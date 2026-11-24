@@ -19,14 +19,12 @@ import androidx.core.content.ContextCompat
 import com.uwu.animex.R
 import androidx.documentfile.provider.DocumentFile
 import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
-import com.uwu.animex.ui.common.BatteryOptimizationDialog
 import com.uwu.animex.ui.detail.bestDirect
 import kotlinx.coroutines.launch
 
@@ -58,7 +56,6 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<Cuplix?>(null) }
-    var showBatteryDialog by remember { mutableStateOf(false) }
     var asked by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -96,7 +93,6 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
                 ),
             )
             onMessage(ctx.getString(R.string.cuplix_downloading))
-            if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
         }
     }
 
@@ -108,15 +104,6 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
             Downloads.setFolder(ctx, uri)
             if (clip != null) proceed(clip)
         }
-
-    if (showBatteryDialog) {
-        BatteryOptimizationDialog(
-            onDismiss = { showBatteryDialog = false },
-            title = stringResource(R.string.download_keep_alive_title),
-            message =
-                stringResource(R.string.download_keep_alive_message),
-        )
-    }
 
     return { clip ->
         val folderOk =

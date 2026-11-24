@@ -39,7 +39,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Explore
@@ -83,7 +82,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.uwu.animex.R
 import com.uwu.animex.core.notification.AppNotifier
-import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.notifications.AlarmManagerScheduler
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
@@ -517,9 +515,7 @@ private fun PageIndicator(
 }
 
 fun needsNotificationSetup(context: Context): Boolean =
-    !AppNotifier.canPost(context) ||
-        !AlarmManagerScheduler.canScheduleExact(context) ||
-        BatteryOptimization.isRestricted(context)
+    !AppNotifier.canPost(context) || !AlarmManagerScheduler.canScheduleExact(context)
 
 private data class SetupItem(
     val icon: ImageVector,
@@ -542,12 +538,10 @@ private fun rememberSetupState(): SetupState {
 
     var notifOk by remember { mutableStateOf(AppNotifier.canPost(ctx)) }
     var alarmOk by remember { mutableStateOf(AlarmManagerScheduler.canScheduleExact(ctx)) }
-    var batteryOk by remember { mutableStateOf(!BatteryOptimization.isRestricted(ctx)) }
 
     fun refresh() {
         notifOk = AppNotifier.canPost(ctx)
         alarmOk = AlarmManagerScheduler.canScheduleExact(ctx)
-        batteryOk = !BatteryOptimization.isRestricted(ctx)
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -587,14 +581,6 @@ private fun rememberSetupState(): SetupState {
                 body = ctx.getString(R.string.onboard_perm_alarm_body),
                 granted = alarmOk,
                 onGrant = { AlarmManagerScheduler.openExactAlarmSettings(ctx) },
-            ),
-            SetupItem(
-                icon = Icons.Outlined.BatteryChargingFull,
-                title = ctx.getString(R.string.onboard_perm_battery_title),
-                cta = ctx.getString(R.string.onboard_perm_battery_cta),
-                body = ctx.getString(R.string.onboard_perm_battery_body),
-                granted = batteryOk,
-                onGrant = { BatteryOptimization.requestIgnore(ctx) },
             ),
         ),
     )

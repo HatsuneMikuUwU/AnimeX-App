@@ -53,7 +53,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
-import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.data.anilist.AniListTracker
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.download.Downloads
@@ -70,7 +69,6 @@ import com.uwu.animex.ui.character.CharacterListTab
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
-import com.uwu.animex.ui.common.BatteryOptimizationDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
@@ -247,7 +245,6 @@ internal fun EpisodeListContent(
     val ctx = LocalContext.current
     var pendingEp by remember { mutableStateOf<Episode?>(null) }
     var pick by remember { mutableStateOf<Pair<Episode, List<Server>>?>(null) }
-    var showBatteryDialog by remember { mutableStateOf(false) }
     var asked by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -423,7 +420,6 @@ internal fun EpisodeListContent(
             ),
         )
         snackbar.show(scope, ctx.getString(R.string.detail_downloading_episode, ep.index.orEmpty()))
-        if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
     }
 
     fun loadServers(ep: Episode) {
@@ -653,14 +649,6 @@ internal fun EpisodeListContent(
             Downloads.setFolder(ctx, uri)
             if (ep != null) proceedDownload(ep)
         }
-
-    if (showBatteryDialog) {
-        BatteryOptimizationDialog(
-            onDismiss = { showBatteryDialog = false },
-            title = stringResource(R.string.download_keep_alive_title),
-            message = stringResource(R.string.download_keep_alive_message),
-        )
-    }
 
     pick?.let { (ep, servers) ->
         AppDialog(
