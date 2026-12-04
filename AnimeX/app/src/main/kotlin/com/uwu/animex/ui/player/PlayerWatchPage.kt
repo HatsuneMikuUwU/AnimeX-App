@@ -355,7 +355,6 @@ internal fun PlayerWatchPage(
         } else {
             curEpisodeObj.views?.takeIf { it.isNotBlank() } ?: movie?.views?.takeIf { it.isNotBlank() }
         }
-    val viewsSuffix = stringResource(R.string.watch_views_suffix)
     val viewsDisplay = rawViews?.let { stringResource(R.string.watch_views_count, fmtNum(it)) }
     val dateDisplay = AniZip.formatDate(epMeta?.airDate) ?: uploadDate?.takeIf { it.isNotBlank() }
     val genreTags =
@@ -1094,6 +1093,7 @@ private fun YouTubeDescriptionSheetPanel(
     onClose: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val viewsSuffix = stringResource(R.string.watch_views_suffix)
     var dragY by remember { mutableFloatStateOf(0f) }
     val dismissPx = with(LocalDensity.current) { 96.dp.toPx() }
 
@@ -2082,6 +2082,7 @@ private fun EpisodeCommentsPanel(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val snackScope = rememberCoroutineScope()
     val state by viewModel.state.collectAsStateWithLifecycle()
