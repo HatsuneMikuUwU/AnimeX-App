@@ -575,4 +575,101 @@
     <string name="notif_center_last_episode">Episode terakhir yang diketahui: %1$d</string>
     <string name="notif_center_no_episode_data">Belum ada data episode</string>
     <string name="notif_center_stop_watching">Berhenti pantau</string>
+
+    <!-- Update screen -->
+    <string name="update_downloading">Lagi unduh update…</string>
+    <string name="update_progress_desc">v%1$s · %2$d%%</string>
+    <string name="update_ready">Update siap dipasang</string>
+    <string name="update_ready_desc">v%1$s · ketuk untuk install</string>
+    <string name="update_available">Pembaruan AnimeX tersedia</string>
+    <string name="update_available_desc">Versi baru siap dipasang</string>
+    <string name="update_available_title">Pembaruan tersedia</string>
+    <string name="update_no_update">Belum ada update. Kamu lagi di v%1$s.</string>
+    <string name="update_allow_install">Izinkan install</string>
+    <string name="update_install">Install</string>
+    <string name="update_view_changelog">Lihat catatan perubahan</string>
+    <string name="update_skip_version">Lewati versi ini</string>
+    <string name="update_no_changelog">Tidak ada catatan perubahan.</string>
+
+    <!-- Search -->
+    <string name="search_empty_title">Belum ada yang kamu cari nih</string>
+    <string name="search_empty_desc">Riwayat pencarianmu bakal muncul di sini.</string>
+    <string name="search_no_match_title">Gak ada yang nyambung</string>
+    <string name="search_no_match_desc">Coba pakai kata kunci lain.</string>
+    <string name="search_suggestions">Saran</string>
+    <string name="search_use_title">Pakai judul ini</string>
+    <string name="search_history">Riwayat</string>
+    <string name="search_clear_all">Bersihin semua</string>
+    <string name="search_image_none">Gak ketemu anime dari gambar itu</string>
+    <string name="search_image_failed">Gagal cari dari gambar</string>
+    <string name="search_by_image">Cari dari gambar</string>
+    <string name="search_searching">Nyari…</string>
+    <string name="search_catalog_failed">Gagal buka di katalog</string>
+    <string name="search_category">Kategori</string>
+    <string name="search_studio">Studio</string>
+    <string name="search_studio_empty">Studionya kosong nih</string>
+    <string name="search_year">Tahun</string>
+    <string name="search_year_empty">Tahunnya kosong nih</string>
+    <string name="search_category_empty">Kategorinya kosong nih</string>
+    <string name="search_anime_studio">Studio anime</string>
+    <string name="search_type_empty">Tipenya kosong nih</string>
+    <string name="search_airing_format">Format tayang</string>
+    <string name="crop_free">Bebas</string>
+    <string name="crop_square">Persegi</string>
+    <string name="crop_adjust">Sesuaikan gambar</string>
+    <string name="crop_open_failed">Gambar tidak bisa dibuka</string>
+    <string name="crop_search_area">Cari dari area ini</string>
+
+    <!-- Profile and about -->
+    <string name="about_offline">Mode offline</string>
+    <string name="about_offline_desc">Unduh episode, tonton tanpa kuota</string>
+    <string name="about_mal_sync">Sinkron MAL</string>
+    <string name="about_mal_sync_desc">Progres nonton nyambung ke MyAnimeList</string>
+    <string name="about_release_notifications">Notifikasi rilis</string>
+    <string name="about_release_notifications_desc">Tahu begitu episode baru tayang</string>
+    <string name="about_material_you">Material You</string>
+    <string name="about_material_you_desc">Warna dinamis ngikutin tema sistem</string>
+    <string name="about_links">Tautan</string>
+    <string name="about_built_with">Dibangun dengan</string>
+    <string name="about_made_for_community">Made for Anime Community</string>
+    <string name="about_logo_desc">Logo AnimeX</string>
+    <string name="about_tagline">Nonton anime jadi gampang</string>
+    <string name="about_unofficial">Aplikasi tidak resmi</string>
+    <string name="about_source_code">Kode sumber</string>
+    <string name="about_source_code_desc">HatsuneMikuUwU/AnimeX-App</string>
+    <string name="about_releases">Rilis</string>
+    <string name="about_releases_desc">Catatan versi dan APK terbaru</string>
+    <string name="about_report_issue">Laporkan kendala</string>
+    <string name="about_report_issue_desc">Ada bug atau usulan fitur? Kabarin di sini</string>
+    <string name="about_check_updates">Cek pembaruan</string>
+    <string name="about_current_version">Kamu lagi di v%1$s</string>
+    <string name="profile_history_search_failed">Gagal nyari: %1$s</string>
+    <string name="profile_history_pick">Pilih yang paling pas</string>
+    <string name="profile_history_empty">Belum ada riwayat</string>
+    <string name="profile_history_open">Buka</string>
+    <string name="profile_history_not_found">"%1$s" gak ketemu di sumber AnimeX</string>
+
+    <!-- Characters, login, main -->
+    <string name="character_not_found">Karakternya gak ketemu</string>
+    <string name="character_role_main">Utama</string>
+    <string name="character_role_supporting">Pendukung</string>
+    <string name="character_role_background">Figuran</string>
+    <string name="auth_fill_required">Email/username dan password wajib diisi</string>
+    <string name="auth_login">Login</string>
+    <string name="auth_sign_in">Masuk ke akun</string>
+    <string name="auth_same_account">Gunakan akun yang sama seperti di Animein</string>
+    <string name="auth_email">Email atau username</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_hide_password">Sembunyikan password</string>
+    <string name="auth_show_password">Tampilkan password</string>
+    <string name="auth_sign_in_cta">Masuk</string>
+    <string name="auth_create_account">Buat akun baru</string>
+    <string name="auth_shared_account">Pakai akun bersama</string>
+    <string name="auth_later">Nanti saja</string>
+    <string name="main_schedule">Jadwal</string>
+    <string name="main_explore">Explore</string>
+    <string name="main_bookmark">Bookmark</string>
+    <string name="main_clear_search">Bersihin pencarian</string>
+    <string name="main_search_hint">Mau nonton apa?</string>
+    <string name="main_profile">Profil</string>
 </resources>

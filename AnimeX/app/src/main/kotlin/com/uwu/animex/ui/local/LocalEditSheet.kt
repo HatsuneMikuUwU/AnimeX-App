@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import androidx.compose.ui.res.stringResource
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -74,7 +76,7 @@ fun LocalEditSheet(
                 TextButton(
                     onClick = hapticClick(block = onDismiss),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Gak usah deh") }
+                ) { Text(stringResource(R.string.common_never_mind)) }
                 Button(
                     onClick =
                         hapticClick {
@@ -83,7 +85,7 @@ fun LocalEditSheet(
                         },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text("Tambahin")
+                    Text(stringResource(R.string.action_add))
                 }
             }
 
@@ -94,7 +96,7 @@ fun LocalEditSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 STATUS_ORDER.forEach { (option, icon) ->
-                    val label = option?.label ?: "Kosong"
+                    val label = option?.label ?: stringResource(R.string.edit_empty)
                     val tooltipState = rememberTooltipState()
                     TooltipBox(
                         positionProvider =

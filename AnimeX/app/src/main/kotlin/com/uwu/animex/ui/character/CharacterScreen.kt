@@ -30,6 +30,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import coil3.compose.AsyncImage
 import com.uwu.animex.data.api.AnimeCharacter
 import com.uwu.animex.data.api.CharacterRole
@@ -68,7 +70,7 @@ fun CharacterListTab(
         when (p) {
             CharacterPhase.Loading -> CharacterListPlaceholder()
             CharacterPhase.Empty ->
-                AnimatedEmptyState(icon = Icons.Outlined.People, title = "Karakternya gak ketemu")
+                AnimatedEmptyState(icon = Icons.Outlined.People, title = stringResource(R.string.character_not_found))
             CharacterPhase.Content ->
                 LazyColumn(
                     state = listState,
@@ -161,8 +163,8 @@ private fun CharacterListRow(
 
 private fun roleLabel(r: CharacterRole?): String? =
     when (r) {
-        CharacterRole.MAIN -> "Utama"
-        CharacterRole.SUPPORTING -> "Pendukung"
-        CharacterRole.BACKGROUND -> "Figuran"
+        CharacterRole.MAIN -> stringResource(R.string.character_role_main)
+        CharacterRole.SUPPORTING -> stringResource(R.string.character_role_supporting)
+        CharacterRole.BACKGROUND -> stringResource(R.string.character_role_background)
         null -> null
     }

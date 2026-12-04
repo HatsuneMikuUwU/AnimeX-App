@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.BuildConfig
 import com.uwu.animex.data.update.AppUpdate
@@ -111,22 +113,22 @@ fun UpdateBanner(
             when (val s = state) {
                 is AppUpdate.State.Downloading ->
                     Quadruple(
-                        "Lagi unduh update…",
-                        "v${s.release.tag} · ${(s.progress * 100).toInt()}%",
+                        stringResource(R.string.update_downloading),
+                        stringResource(R.string.update_progress_desc, s.release.tag, (s.progress * 100).toInt()),
                         cs.secondaryContainer,
                         cs.onSecondaryContainer,
                     )
                 is AppUpdate.State.Ready ->
                     Quadruple(
-                        "Update siap dipasang",
-                        "v${s.release.tag} · ketuk untuk install",
+                        stringResource(R.string.update_ready),
+                        stringResource(R.string.update_ready_desc, s.release.tag),
                         cs.primaryContainer,
                         cs.onPrimaryContainer,
                     )
                 is AppUpdate.State.Available ->
                     Quadruple(
-                        "Pembaruan AnimeX tersedia",
-                        "Versi baru siap dipasang",
+                        stringResource(R.string.update_available),
+                        stringResource(R.string.update_available_desc),
                         cs.primaryContainer,
                         cs.onPrimaryContainer,
                     )
@@ -251,7 +253,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                 onBack = onBack,
                 title = {
                     Text(
-                        "Pembaruan tersedia",
+                        stringResource(R.string.update_available_title),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -274,11 +276,11 @@ fun UpdateScreen(onBack: () -> Unit) {
                             FilledTonalButton(
                                 onClick = hapticClick { scope.launch { AppUpdate.check() } },
                                 shapes = ButtonDefaults.shapes(),
-                            ) { Text("Coba lagi") }
+                            ) { Text(stringResource(R.string.action_retry)) }
                         }
                     else ->
                         Text(
-                            "Belum ada update. Kamu lagi di v${BuildConfig.VERSION_NAME}.",
+                            stringResource(R.string.update_no_update, BuildConfig.VERSION_NAME),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                 }
@@ -366,9 +368,9 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                                         !AppUpdate.canRequestInstall(ctx)
                                     ) {
-                                        "Izinkan install"
+                                        stringResource(R.string.update_allow_install)
                                     } else {
-                                        "Install"
+                                        stringResource(R.string.update_install)
                                     },
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -390,7 +392,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     modifier = Modifier.size(ButtonDefaults.IconSize),
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text("Unduh", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.watch_download), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -417,7 +419,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                             modifier = Modifier.size(ButtonDefaults.IconSize),
                         )
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text("Lihat catatan perubahan")
+                        Text(stringResource(R.string.update_view_changelog))
                     }
 
                     TextButton(
@@ -429,7 +431,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                     ) {
                         Text(
-                            "Lewati versi ini",
+                            stringResource(R.string.update_skip_version),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -504,7 +506,7 @@ private fun VersionCard(
 
 @Composable
 private fun ChangelogBlock(body: String) {
-    val text = body.trim().ifBlank { "Tidak ada catatan perubahan." }
+    val text = body.trim().ifBlank { stringResource(R.string.update_no_changelog) }
     Column(Modifier.fillMaxWidth()) {
         text.lines().forEach { line ->
             val t = line.trim()

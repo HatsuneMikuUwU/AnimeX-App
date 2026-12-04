@@ -575,4 +575,101 @@
     <string name="notif_center_last_episode">Last known episode: %1$d</string>
     <string name="notif_center_no_episode_data">No episode data yet</string>
     <string name="notif_center_stop_watching">Stop following</string>
+
+    <!-- Update screen -->
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_progress_desc">v%1$s · %2$d%%</string>
+    <string name="update_ready">Update ready to install</string>
+    <string name="update_ready_desc">v%1$s · tap to install</string>
+    <string name="update_available">AnimeX update available</string>
+    <string name="update_available_desc">A new version is ready to install</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_no_update">No update yet. You are on v%1$s.</string>
+    <string name="update_allow_install">Allow install</string>
+    <string name="update_install">Install</string>
+    <string name="update_view_changelog">View changelog</string>
+    <string name="update_skip_version">Skip this version</string>
+    <string name="update_no_changelog">No changelog available.</string>
+
+    <!-- Search -->
+    <string name="search_empty_title">Nothing searched yet</string>
+    <string name="search_empty_desc">Your search history shows up here.</string>
+    <string name="search_no_match_title">Nothing matches</string>
+    <string name="search_no_match_desc">Try another keyword.</string>
+    <string name="search_suggestions">Suggestions</string>
+    <string name="search_use_title">Use this title</string>
+    <string name="search_history">History</string>
+    <string name="search_clear_all">Clear all</string>
+    <string name="search_image_none">No anime found from that image</string>
+    <string name="search_image_failed">Could not search from the image</string>
+    <string name="search_by_image">Search by image</string>
+    <string name="search_searching">Searching…</string>
+    <string name="search_catalog_failed">Could not open it in the catalog</string>
+    <string name="search_category">Category</string>
+    <string name="search_studio">Studio</string>
+    <string name="search_studio_empty">No studios yet</string>
+    <string name="search_year">Year</string>
+    <string name="search_year_empty">No years yet</string>
+    <string name="search_category_empty">No categories yet</string>
+    <string name="search_anime_studio">Anime studio</string>
+    <string name="search_type_empty">No types yet</string>
+    <string name="search_airing_format">Airing format</string>
+    <string name="crop_free">Free</string>
+    <string name="crop_square">Square</string>
+    <string name="crop_adjust">Adjust the image</string>
+    <string name="crop_open_failed">Could not open the image</string>
+    <string name="crop_search_area">Search this area</string>
+
+    <!-- Profile and about -->
+    <string name="about_offline">Offline mode</string>
+    <string name="about_offline_desc">Download episodes, watch without data</string>
+    <string name="about_mal_sync">MAL sync</string>
+    <string name="about_mal_sync_desc">Watch progress synced to MyAnimeList</string>
+    <string name="about_release_notifications">Release notifications</string>
+    <string name="about_release_notifications_desc">Know as soon as a new episode airs</string>
+    <string name="about_material_you">Material You</string>
+    <string name="about_material_you_desc">Dynamic colors from your system theme</string>
+    <string name="about_links">Links</string>
+    <string name="about_built_with">Built with</string>
+    <string name="about_made_for_community">Made for the Anime Community</string>
+    <string name="about_logo_desc">AnimeX logo</string>
+    <string name="about_tagline">Watching anime made easy</string>
+    <string name="about_unofficial">Unofficial app</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_source_code_desc">HatsuneMikuUwU/AnimeX-App</string>
+    <string name="about_releases">Releases</string>
+    <string name="about_releases_desc">Version notes and the latest APK</string>
+    <string name="about_report_issue">Report an issue</string>
+    <string name="about_report_issue_desc">Found a bug or want a feature? Tell us here</string>
+    <string name="about_check_updates">Check for updates</string>
+    <string name="about_current_version">You are on v%1$s</string>
+    <string name="profile_history_search_failed">Search failed: %1$s</string>
+    <string name="profile_history_pick">Pick the closest match</string>
+    <string name="profile_history_empty">No history yet</string>
+    <string name="profile_history_open">Open</string>
+    <string name="profile_history_not_found">"%1$s" was not found in the AnimeX source</string>
+
+    <!-- Characters, login, main -->
+    <string name="character_not_found">Character not found</string>
+    <string name="character_role_main">Main</string>
+    <string name="character_role_supporting">Supporting</string>
+    <string name="character_role_background">Background</string>
+    <string name="auth_fill_required">Email/username and password are required</string>
+    <string name="auth_login">Login</string>
+    <string name="auth_sign_in">Sign in to your account</string>
+    <string name="auth_same_account">Use the same account as you do on Animein</string>
+    <string name="auth_email">Email or username</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_hide_password">Hide password</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_sign_in_cta">Sign in</string>
+    <string name="auth_create_account">Create a new account</string>
+    <string name="auth_shared_account">Use a shared account</string>
+    <string name="auth_later">Later</string>
+    <string name="main_schedule">Schedule</string>
+    <string name="main_explore">Explore</string>
+    <string name="main_bookmark">Bookmarks</string>
+    <string name="main_clear_search">Clear search</string>
+    <string name="main_search_hint">What do you want to watch?</string>
+    <string name="main_profile">Profile</string>
 </resources>

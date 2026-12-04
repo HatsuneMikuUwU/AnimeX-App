@@ -41,8 +41,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.materialkolor.ktx.rememberTonalPalette
+import com.uwu.animex.R
 import com.materialkolor.ktx.toneColor
 import com.uwu.animex.data.tracker.ListRank
 import com.uwu.animex.data.tracker.ListRankings
@@ -73,7 +75,7 @@ internal fun StatsPlaceholder(
                 fontWeight = FontWeight.Bold,
             )
             Button(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Text("Coba lagi")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
@@ -82,9 +84,9 @@ internal fun StatsPlaceholder(
 internal enum class StatMode(
     val label: String,
 ) {
-    TITLES("Judul"),
-    TIME("Waktu"),
-    SCORE("Skor"),
+    TITLES("Titles"),
+    TIME("Time"),
+    SCORE("Score"),
 }
 
 internal fun fmt(value: Double): String =

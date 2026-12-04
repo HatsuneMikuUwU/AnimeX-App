@@ -56,6 +56,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.user.DefaultAccount
 import com.uwu.animex.data.user.UserApi
@@ -84,6 +87,7 @@ fun LoginScreen(
     onLoggedIn: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
+    val ctx = LocalContext.current
     var identity by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showPass by remember { mutableStateOf(false) }
@@ -95,7 +99,7 @@ fun LoginScreen(
 
     fun doLogin() {
         if (identity.isBlank() || password.isBlank()) {
-            error = "Email/username dan password wajib diisi"
+            error = ctx.getString(R.string.auth_fill_required)
             return
         }
         busy = true
@@ -136,7 +140,7 @@ fun LoginScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Login",
+                        stringResource(R.string.auth_login),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -165,13 +169,13 @@ fun LoginScreen(
                 }
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    "Masuk ke akun",
+                    stringResource(R.string.auth_sign_in),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Gunakan akun yang sama seperti di Animein",
+                    stringResource(R.string.auth_same_account),
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -181,7 +185,7 @@ fun LoginScreen(
 
                 LoginField(
                     icon = Icons.Outlined.Person,
-                    label = "Email atau username",
+                    label = stringResource(R.string.auth_email),
                     value = identity,
                     onValueChange = { identity = it },
                     index = 0,
@@ -194,7 +198,7 @@ fun LoginScreen(
                 )
                 LoginField(
                     icon = Icons.Outlined.Lock,
-                    label = "Password",
+                    label = stringResource(R.string.auth_password),
                     value = password,
                     onValueChange = { password = it },
                     index = 1,
@@ -205,7 +209,7 @@ fun LoginScreen(
                         IconButton(onClick = hapticClick { showPass = !showPass }) {
                             Icon(
                                 if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (showPass) "Sembunyikan password" else "Tampilkan password",
+                                contentDescription = if (showPass) stringResource(R.string.auth_hide_password) else stringResource(R.string.auth_show_password),
                             )
                         }
                     },
@@ -249,9 +253,9 @@ fun LoginScreen(
                     if (busy) {
                         AppLoadingIndicator(Modifier.size(24.dp), color = cs.onPrimary)
                         Spacer(Modifier.width(8.dp))
-                        Text("Sabar bentar ya…")
+                        Text(stringResource(R.string.common_just_a_moment))
                     } else {
-                        Text("Masuk", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.auth_sign_in_cta), fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -261,7 +265,7 @@ fun LoginScreen(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
                 ) {
-                    Text("Buat akun baru")
+                    Text(stringResource(R.string.auth_create_account))
                 }
                 if (DefaultAccount.isConfigured) {
                     Spacer(Modifier.height(8.dp))
@@ -271,12 +275,12 @@ fun LoginScreen(
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
                     ) {
-                        Text("Pakai akun bersama")
+                        Text(stringResource(R.string.auth_shared_account))
                     }
                 }
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = hapticClick(block = onBack), enabled = !busy) {
-                    Text("Nanti saja")
+                    Text(stringResource(R.string.auth_later))
                 }
                 Spacer(Modifier.height(16.dp + LocalBottomInset.current))
             }
