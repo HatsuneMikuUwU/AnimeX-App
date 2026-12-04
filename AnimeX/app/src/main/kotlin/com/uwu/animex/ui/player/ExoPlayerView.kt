@@ -398,7 +398,7 @@ private fun ExoPlayer.onAppBackgrounded(backgroundPlay: Boolean) {
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-internal fun PlaybackException.toStreamMessage(): String {
+internal fun PlaybackException.toStreamMessage(context: Context): String {
     val chain = generateSequence<Throwable>(this) { it.cause }
     val networkFailure = isTransientNetworkError()
     val httpStatus = chain.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
@@ -406,30 +406,30 @@ internal fun PlaybackException.toStreamMessage(): String {
         chain.any {
             it.javaClass.simpleName == "CleartextNotPermittedException" || it is UnknownServiceException
         } ->
-            "Server ini cuma dukung HTTP (gak aman), jadi diblokir."
+            context.getString(R.string.stream_err_cleartext)
         networkFailure && !ConnectivityMonitor.isOnline() ->
-            "Kamu lagi offline nih, stream gak bisa diputar."
+            context.getString(R.string.stream_err_offline)
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-            "Servernya kelamaan jawab."
+            context.getString(R.string.stream_err_timeout)
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
-            "Gak bisa nyambung ke server stream."
+            context.getString(R.string.stream_err_connect)
         httpStatus == 401 || httpStatus == 403 ->
-            "Link videonya ditolak server (kemungkinan udah kedaluwarsa)."
+            context.getString(R.string.stream_err_rejected)
         httpStatus == 404 || httpStatus == 410 ->
-            "Videonya udah gak ada di server ini."
+            context.getString(R.string.stream_err_gone)
         httpStatus == 429 ->
-            "Server lagi kebanjiran request, coba lagi sebentar."
+            context.getString(R.string.stream_err_ratelimited)
         httpStatus != null && httpStatus >= 500 ->
-            "Server streamnya lagi bermasalah."
+            context.getString(R.string.stream_err_server)
         errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-            "File videonya gak ketemu."
+            context.getString(R.string.stream_err_file_missing)
         errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
             errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->
-            "Format videonya rusak atau gak didukung."
+            context.getString(R.string.stream_err_format)
         errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
             errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ||
             errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ->
-            "HP kamu gak bisa decode video ini."
-        else -> message ?: "Gagal putar stream"
+            context.getString(R.string.stream_err_decode)
+        else -> message ?: context.getString(R.string.stream_err_generic)
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -93,20 +94,22 @@ internal fun SleepTimerSheet(
     onDismiss: () -> Unit,
     onSelect: (SleepSelection) -> Unit,
 ) {
+    val ctx = LocalContext.current
+    val sleepOptions = sleepOptions(ctx)
     PlayerOptionSheet(
         options =
-            SLEEP_OPTIONS.mapIndexed { index, label ->
+            sleepOptions.mapIndexed { index, label ->
                 val icon =
                     when (index) {
                         0 -> Icons.Outlined.TimerOff
-                        SLEEP_OPTIONS.lastIndex -> Icons.Outlined.Bedtime
+                        sleepOptions.lastIndex -> Icons.Outlined.Bedtime
                         else -> Icons.Outlined.Timer
                     }
                 PlayerSheetOption(icon, label)
             },
         selected = sleepSelectedIndex(deadlineMs, nowMs, afterEpisode),
         onDismiss = onDismiss,
-    ) { index -> onSelect(sleepSelection(index)) }
+    ) { index -> onSelect(sleepSelection(ctx, index)) }
 }
 
 @Composable

@@ -33,7 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.hapticClick
@@ -63,13 +65,13 @@ internal fun EndSuggestions(
         ) {
             Column(Modifier.padding(horizontal = 24.dp).padding(end = 48.dp)) {
                 Text(
-                    "Lanjut nonton yang lain?",
+                    stringResource(R.string.player_continue_other),
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    if (movies.isEmpty()) "Nyari rekomendasi…" else "Rekomendasi mirip $animeTitle",
+                    if (movies.isEmpty()) stringResource(R.string.player_finding_recommendations) else stringResource(R.string.player_similar_to, animeTitle),
                     color = Color.White.copy(alpha = 0.7f),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
@@ -94,7 +96,7 @@ internal fun EndSuggestions(
                         Box {
                             Poster(m.image_poster, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = 12.dp)
                             Text(
-                                if (sm.percent >= 100) "Saran" else "${sm.percent}%",
+                                if (sm.percent >= 100) stringResource(R.string.player_suggested) else "${sm.percent}%",
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
@@ -124,7 +126,7 @@ internal fun EndSuggestions(
             modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(Icons.Outlined.Close, contentDescription = "Tutup")
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close))
         }
     }
 }
