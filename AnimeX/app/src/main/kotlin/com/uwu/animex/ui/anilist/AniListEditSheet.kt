@@ -545,7 +545,7 @@ fun AniListEditSheet(
             }
 
             when (val s = state) {
-                is AniState.Failed -> Notice("AniList: ${s.msg}. Cuma status lokal yang bakal disimpan.")
+                is AniState.Failed -> Notice(stringResource(R.string.edit_anilist_failed, s.msg))
                 AniState.Loading, is AniState.Ready -> {
                     ProgressRow(
                         icon = Icons.Outlined.PlayCircleOutline,
@@ -624,7 +624,7 @@ fun AniListEditSheet(
                     ) { showCustomLists = true }
                     SwitchRow(
                         Icons.Outlined.VisibilityOff,
-                        "Sembunyikan dari daftar status",
+                        stringResource(R.string.edit_hide_from_status),
                         hidden,
                         { hidden = it },
                         groupedItemShape(1, 3),
@@ -680,7 +680,7 @@ fun AniListEditSheet(
             if (mirrorCandidate != null) {
                 SwitchRow(
                     Icons.Outlined.Cloud,
-                    "Sinkron juga ke MAL",
+                    stringResource(R.string.edit_sync_to_mal),
                     mirrorOn,
                     { SyncSourcePref.setMirror(it) },
                     groupedItemShape(footerIndex++, footerCount),

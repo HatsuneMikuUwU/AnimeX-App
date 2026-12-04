@@ -236,11 +236,11 @@ object AppUpdate {
                     val actual = digest.digest().joinToString("") { "%02x".format(it) }
                     if (release.sha256 == null) {
                         out.delete()
-                        error("Rilis ini tidak menyertakan checksum, update dibatalkan demi keamanan")
+                        error("This release has no checksum, the update was cancelled for safety")
                     }
                     if (!checksumMatches(release.sha256, actual)) {
                         out.delete()
-                        error("Checksum file unduhan tidak cocok, unduhan dibatalkan")
+                        error("The downloaded file checksum does not match, download cancelled")
                     }
                     out
                 }

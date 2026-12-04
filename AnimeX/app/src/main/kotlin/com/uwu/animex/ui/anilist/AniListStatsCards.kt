@@ -132,7 +132,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Schedule,
                 "%.2f".format(Locale.US, s.plannedMinutes / 1440.0),
-                "Hari direncanakan",
+                stringResource(R.string.stats_days_planned),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 midLeaning,
@@ -173,12 +173,12 @@ private fun AniHighlightGrid(s: ListStats) {
 
 private fun statusLabel(key: String?) =
     when (key) {
-        "CURRENT" -> "Lagi Nonton"
-        "COMPLETED" -> "Selesai"
-        "PAUSED" -> "Ditunda"
-        "DROPPED" -> "Dihentikan"
-        "PLANNING" -> "Mau Ditonton"
-        "REPEATING" -> "Nonton Ulang"
+        "CURRENT" -> "Watching"
+        "COMPLETED" -> "Completed"
+        "PAUSED" -> "On hold"
+        "DROPPED" -> "Dropped"
+        "PLANNING" -> "Plan to watch"
+        "REPEATING" -> "Rewatching"
         else -> key ?: "?"
     }
 

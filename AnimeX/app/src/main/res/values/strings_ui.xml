@@ -532,6 +532,23 @@
 
     <!-- Common UI -->
     <string name="battery_keep_notifications">So episode notifications are not late</string>
+    <string name="battery_dialog_body">Battery saving can stop AnimeX from checking for new episodes in the background. Turn off battery restrictions for AnimeX so new episode notifications keep arriving.</string>
+    <string name="notif_update_bigtext">%1$s. Tap to read the changelog and download.</string>
+    <string name="notif_whats_new">What\'s new</string>
+    <string name="notif_new_replies_in">%1$d new replies in %2$s</string>
+    <string name="notif_new_replies">%1$d new replies to your comment</string>
+    <string name="notif_replied_to_you">%1$s replied to your comment</string>
+    <string name="disc_login_to_join">Log in to join the discussion</string>
+    <string name="disc_send">Send</string>
+    <string name="disc_no_replies">No replies yet</string>
+    <string name="disc_edit_comment">Edit the comment</string>
+    <string name="disc_edit_discussion">Edit the discussion</string>
+    <string name="stats_no_data">No data yet</string>
+    <string name="stats_show_less">Show less</string>
+    <string name="stats_show_all">Show all (%1$d)</string>
+    <string name="edit_anilist_failed">AniList: %1$s. Only the local status will be saved.</string>
+    <string name="edit_hide_from_status">Hide from the status list</string>
+    <string name="edit_sync_to_mal">Sync to MAL too</string>
     <string name="common_offline_cached">You are offline, showing saved data</string>
     <string name="common_image_load_failed">Could not load the image. Tap to try again</string>
     <string name="common_see_all">See all</string>

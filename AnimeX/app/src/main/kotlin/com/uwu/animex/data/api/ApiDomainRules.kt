@@ -10,23 +10,23 @@ object ApiDomainConfig {
         val candidate = if (trimmed.startsWith("//")) "https:$trimmed" else trimmed
         val schemeEnd = candidate.indexOf("://")
         if (schemeEnd <= 0 || candidate.substring(0, schemeEnd).lowercase() !in setOf("http", "https")) {
-            throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            throw ApiException.Config("Invalid API domain; use an HTTP(S) address with a valid host")
         }
 
         val afterScheme = candidate.substring(schemeEnd + 3)
         val authority = afterScheme.substringBefore('/')
         if ('@' in authority) {
-            throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            throw ApiException.Config("Invalid API domain; use an HTTP(S) address with a valid host")
         }
         if (afterScheme.any { it.isWhitespace() || it == '\\' }) {
-            throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            throw ApiException.Config("Invalid API domain; use an HTTP(S) address with a valid host")
         }
         if ('?' in afterScheme || '#' in afterScheme) {
             throw ApiException.Config("Domain API tidak boleh memakai query atau fragment")
         }
 
         val secured = UrlSecurity.secureOrNull(candidate)
-            ?: throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            ?: throw ApiException.Config("Invalid API domain; use an HTTP(S) address with a valid host")
         return secured.trimEnd('/') + "/"
     }
 }

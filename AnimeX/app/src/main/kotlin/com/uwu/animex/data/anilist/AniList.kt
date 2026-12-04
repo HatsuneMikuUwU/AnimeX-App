@@ -146,7 +146,7 @@ object AniList {
         if (CLIENT_ID.isBlank()) {
             _message.value =
                 "ANILIST_KEY is not set. Register an app at anilist.co/settings/developer, then set env . Daftarkan aplikasi di anilist.co/settings/developer, lalu set env " +
-                "ANILIST_KEY atau anilist.key di local.properties."
+                "ANILIST_KEY or anilist.key in local.properties."
             return
         }
         val page = repo.loginRequest() ?: run {
@@ -275,7 +275,7 @@ object AniList {
     }
 
     suspend fun toggleFavorite(movie: Movie): Boolean {
-        if (!_loggedIn.value) throw IllegalStateException("Belum login ke AniList")
+        if (!_loggedIn.value) throw IllegalStateException("Not logged in to AniList")
         val movieId = movie.id ?: throw IllegalStateException("This anime was not found on AniList")
         val aniId =
             aniListIdFor(movieId) ?: findId(movie)

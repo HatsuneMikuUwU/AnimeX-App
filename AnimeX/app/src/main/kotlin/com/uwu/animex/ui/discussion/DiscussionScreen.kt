@@ -677,14 +677,19 @@ private fun DiscussionInputBar(
                         )
                     } else {
                         Text(
-                            "Login untuk ikut diskusi",
+                            stringResource(R.string.disc_login_to_join),
                             style = MaterialTheme.typography.bodyLarge,
                             color = cs.onSurfaceVariant,
                         )
                     }
                 }
                 FloatingGlassButton(
-                    contentDescription = if (loggedIn) "Kirim" else "Login",
+                    contentDescription =
+                            if (loggedIn) {
+                                stringResource(R.string.disc_send)
+                            } else {
+                                stringResource(R.string.auth_login)
+                            },
                     onClick =
                         hapticClick {
                             if (!loggedIn) {
@@ -1116,7 +1121,7 @@ internal fun DiscussionRow(
                             )
                         thread.replies.isEmpty() ->
                             Text(
-                                "Belum ada balasan",
+                                stringResource(R.string.disc_no_replies),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = cs.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -1151,7 +1156,12 @@ internal fun DiscussionRow(
     if (editDialog) {
         AppDialog(
             icon = Icons.Outlined.Edit,
-            title = if (isEpisode) "Edit komentar" else "Edit diskusi",
+            title =
+                if (isEpisode) {
+                    stringResource(R.string.disc_edit_comment)
+                } else {
+                    stringResource(R.string.disc_edit_discussion)
+                },
             onDismiss = { if (!actionBusy) editDialog = false },
             text = {
                 OutlinedTextField(

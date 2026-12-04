@@ -22,7 +22,7 @@ enum class DohProvider(
     val endpoint: String? = null,
     val bootstrapIps: List<String> = emptyList(),
 ) {
-    SYSTEM("Sistem", "Gunakan DNS bawaan Android atau jaringan"),
+    SYSTEM("Sistem", "Use the Android default DNS or the network DNS"),
     CLOUDFLARE(
         "Cloudflare",
         "DNS terenkripsi Cloudflare (1.1.1.1)",
@@ -37,7 +37,7 @@ enum class DohProvider(
     ),
     QUAD9(
         "Quad9",
-        "DNS terenkripsi dengan perlindungan domain berbahaya",
+        "Encrypted DNS with protection against harmful domains",
         "https://dns.quad9.net/dns-query",
         listOf("9.9.9.9", "149.112.112.112"),
     ),
@@ -106,7 +106,7 @@ object DohDns : Dns {
 
     private fun createResolver(provider: DohProvider): Dns {
         val endpoint = provider.endpoint?.toHttpUrl()
-            ?: error("Resolver DoH tidak punya endpoint")
+            ?: error("The DoH resolver has no endpoint")
         val bootstrapHosts = provider.bootstrapIps.map { InetAddress.getByName(it) }
         val bootstrapClient =
             OkHttpClient

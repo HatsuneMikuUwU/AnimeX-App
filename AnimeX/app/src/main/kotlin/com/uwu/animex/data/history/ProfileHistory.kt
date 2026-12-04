@@ -22,7 +22,7 @@ data class ProfileHistoryState(
     val loaded: Boolean = false,
 )
 
-const val HISTORY_TODAY = "Hari ini"
+const val HISTORY_TODAY = "Today"
 
 const val HISTORY_YESTERDAY = "Kemarin"
 
@@ -38,8 +38,8 @@ fun historyGroup(
             "EEEE",
             Locale.getDefault(),
         ).format(Date(millis)).replaceFirstChar { it.uppercase() }
-        days < 14 -> "Minggu lalu"
-        days < 21 -> "2 minggu lalu"
+        days < 14 -> "Last week"
+        days < 21 -> "2 weeks ago"
         days < 28 -> "3 minggu lalu"
         days < 35 -> "Bulan lalu"
         days < 60 -> "2 bulan lalu"

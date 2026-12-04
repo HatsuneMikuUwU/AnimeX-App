@@ -152,12 +152,12 @@ object DataBackup {
                 try {
                     JSONObject(text)
                 } catch (_: Exception) {
-                    throw InvalidBackupException("Berkas bukan backup AnimeX yang valid")
+                    throw InvalidBackupException("This file is not a valid AnimeX backup")
                 }
-            if (root.optString("app") != APP) throw InvalidBackupException("Berkas bukan backup AnimeX yang valid")
+            if (root.optString("app") != APP) throw InvalidBackupException("This file is not a valid AnimeX backup")
             if (root.optInt("format", 0) > FORMAT) {
                 throw InvalidBackupException(
-                    "Backup dibuat dari versi AnimeX yang lebih baru, perbarui aplikasinya dulu",
+                    "The backup was made by a newer AnimeX version, update the app dulu",
                 )
             }
 

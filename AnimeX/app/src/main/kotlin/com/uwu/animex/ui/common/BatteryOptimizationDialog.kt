@@ -13,9 +13,7 @@ import com.uwu.animex.core.notification.BatteryOptimization
 fun BatteryOptimizationDialog(
     onDismiss: () -> Unit,
     title: String = stringResource(R.string.battery_keep_notifications),
-    message: String =
-        "Hemat baterai bisa nahan AnimeX ngecek episode baru di latar belakang. " +
-            "Matiin pembatasan baterai buat AnimeX supaya notif episode baru tetap masuk.",
+    message: String = stringResource(R.string.battery_dialog_body),
 ) {
     val ctx = LocalContext.current
     AppDialog(

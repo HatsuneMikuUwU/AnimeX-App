@@ -364,10 +364,10 @@ object Downloads {
         if (!append) {
             return resolver.openOutputStream(uri, "wt")
                 ?: resolver.openOutputStream(uri)
-                ?: error("Gak bisa nulis ke folder unduhan")
+                ?: error("Could not write to the download folder")
         }
         runCatching { resolver.openOutputStream(uri, "wa") }.getOrNull()?.let { return it }
-        val pfd = resolver.openFileDescriptor(uri, "rw") ?: error("Gak bisa nulis ke folder unduhan")
+        val pfd = resolver.openFileDescriptor(uri, "rw") ?: error("Could not write to the download folder")
         return try {
             ParcelFileDescriptor.AutoCloseOutputStream(pfd).also { stream ->
                 stream.channel.position(stream.channel.size())
@@ -389,7 +389,7 @@ object Downloads {
                 ?.let { DocumentFile.fromSingleUri(ctx, Uri.parse(it)) }
                 ?.takeIf { it.exists() }
         if (existing != null) return existing to false
-        val created = root.createFile(mime, baseName(item)) ?: error("Gak bisa bikin file di folder unduhan")
+        val created = root.createFile(mime, baseName(item)) ?: error("Could not create a file in the download folder")
         update(item.id, save = true) { it.copy(fileUri = created.uri.toString(), segDone = 0, bytes = 0L) }
         return created to true
     }

@@ -154,12 +154,12 @@ object AppNotifier {
                 .setStyle(
                     NotificationCompat
                         .BigTextStyle()
-                        .bigText("$text. Ketuk untuk melihat catatan perubahan dan unduh."),
+                        .bigText(context.getString(R.string.notif_update_bigtext, text)),
                 ).setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(openUpdateIntent(context, REQUEST_APP_UPDATE))
-                .addAction(0, "Apa yang baru", openUpdateIntent(context, REQUEST_APP_UPDATE_ACTION))
+                .addAction(0, context.getString(R.string.notif_whats_new), openUpdateIntent(context, REQUEST_APP_UPDATE_ACTION))
                 .setAutoCancel(true)
                 .build()
         NotificationManagerCompat.from(context).notify(AppUpdate.NOTIFICATION_ID, notif)
@@ -301,13 +301,13 @@ object AppNotifier {
         message: String,
         newCount: Int = 1,
     ): Boolean {
-        val sender = author?.takeIf(String::isNotBlank) ?: "Seseorang"
+        val sender = author?.takeIf(String::isNotBlank) ?: context.getString(R.string.notif_someone)
         val label = title?.takeIf(String::isNotBlank)
         val header =
             when {
-                newCount > 1 && label != null -> "$newCount balasan baru di $label"
-                newCount > 1 -> "$newCount balasan baru untuk komentarmu"
-                else -> "$sender membalas komentarmu"
+                newCount > 1 && label != null -> context.getString(R.string.notif_new_replies_in, newCount, label)
+                newCount > 1 -> context.getString(R.string.notif_new_replies, newCount)
+                else -> context.getString(R.string.notif_replied_to_you, sender)
             }
         val body =
             when {

@@ -220,7 +220,7 @@ internal fun BarCard(
         ModeChips(modes, mode) { mode = it }
         Spacer(Modifier.height(12.dp))
         if (items.isEmpty()) {
-            Text("Belum ada data", color = cs.onSurfaceVariant)
+            Text(stringResource(R.string.stats_no_data), color = cs.onSurfaceVariant)
         } else {
             val max = remember(items, mode) { items.maxOf { it.valueFor(mode) }.takeIf { it > 0 } ?: 1.0 }
             val chartHeight = 120.dp
@@ -283,7 +283,7 @@ internal fun RankCard(
         ModeChips(StatMode.entries, mode) { mode = it }
         Spacer(Modifier.height(8.dp))
         if (all.isEmpty()) {
-            Text("Belum ada data", color = cs.onSurfaceVariant)
+            Text(stringResource(R.string.stats_no_data), color = cs.onSurfaceVariant)
         } else {
             shown.forEachIndexed { index, r -> RankRow(index + 1, r) }
             if (all.size > 5) {
@@ -292,7 +292,13 @@ internal fun RankCard(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(if (expanded) "Tampilkan lebih sedikit" else "Tampilkan semua (${all.size})")
+                    Text(
+                        if (expanded) {
+                            stringResource(R.string.stats_show_less)
+                        } else {
+                            stringResource(R.string.stats_show_all, all.size)
+                        },
+                    )
                 }
             }
         }

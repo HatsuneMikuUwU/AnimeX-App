@@ -146,7 +146,7 @@ object AniSkip {
     ): AniSkipActionResult =
         withContext(Dispatchers.IO) {
             if (!UUID_REGEX.matches(skipId)) {
-                return@withContext AniSkipActionResult.Error("ID skip tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid skip id")
             }
             val payload =
                 JsonObject()
@@ -195,10 +195,10 @@ object AniSkip {
     ): AniSkipActionResult =
         withContext(Dispatchers.IO) {
             if (malId < 1 || episode < 0) {
-                return@withContext AniSkipActionResult.Error("ID anime atau episode tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid anime or episode id")
             }
             if (startMs < 0L || endMs <= startMs) {
-                return@withContext AniSkipActionResult.Error("Rentang waktu skip tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid skip time range")
             }
             if (!UUID_REGEX.matches(submitterId)) {
                 return@withContext AniSkipActionResult.Error("Submitter ID tidak valid")
