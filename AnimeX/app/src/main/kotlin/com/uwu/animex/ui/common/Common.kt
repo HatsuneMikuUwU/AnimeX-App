@@ -39,7 +39,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -112,7 +114,7 @@ fun ErrorState(
             FilledTonalButton(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Coba lagi")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
@@ -138,7 +140,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text("Lagi offline, nampilin data yang tersimpan", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.common_offline_cached), style = MaterialTheme.typography.labelMedium)
             }
         }
     }

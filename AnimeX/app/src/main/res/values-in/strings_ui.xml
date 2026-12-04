@@ -509,4 +509,33 @@
     <string name="notif_discussion_activity">Aktivitas diskusi</string>
     <string name="notif_discussion_summary">Ada komentar dan balasan baru di diskusimu</string>
     <string name="notif_anime_fallback">Anime</string>
+
+    <!-- Library lists -->
+    <string name="list_title_new_episodes">Episode Baru</string>
+    <string name="list_title_trending">Sedang Hangat</string>
+    <string name="list_title_new_titles">Judul Baru</string>
+    <string name="list_title_popular">Populer</string>
+    <string name="list_title_continue">Lanjut Nonton</string>
+    <string name="list_title_most_expected">Paling Ditunggu</string>
+    <string name="list_title_today">Jadwal Hari Ini</string>
+    <string name="list_title_default">Daftar</string>
+    <string name="list_clear_history_title">Hapus semua riwayat?</string>
+    <string name="list_clear_history_desc">Semua anime di Lanjut Nonton bakal dihapus dari daftar.</string>
+    <string name="list_history_cleared">Lanjut Nonton dihapus</string>
+    <string name="list_clear_all">Hapus semua</string>
+    <string name="list_view_grid">Tampilan grid</string>
+    <string name="list_view_list">Tampilan list</string>
+    <string name="list_no_history_title">Belum pernah nonton apa-apa nih</string>
+    <string name="list_no_history_desc">Anime yang kamu tonton bakal muncul di sini.</string>
+    <string name="common_no_results">Yah, gak ada hasilnya</string>
+    <string name="list_clear_filter">Hapus filter</string>
+
+    <!-- Common UI -->
+    <string name="battery_keep_notifications">Biar notif episode gak telat</string>
+    <string name="common_offline_cached">Lagi offline, nampilin data yang tersimpan</string>
+    <string name="common_image_load_failed">Gagal memuat gambar. Ketuk untuk mencoba lagi</string>
+    <string name="common_see_all">Lihat semuanya</string>
+    <string name="continue_remove_title">Buang dari Lanjut Nonton?</string>
+    <string name="continue_remove_desc">Progres nonton "%1$s" bakal dihapus.</string>
+    <string name="home_play_episode_one">Putar Episode 1</string>
 </resources>

@@ -509,4 +509,33 @@
     <string name="notif_discussion_activity">Discussion activity</string>
     <string name="notif_discussion_summary">New comments and replies in your discussions</string>
     <string name="notif_anime_fallback">Anime</string>
+
+    <!-- Library lists -->
+    <string name="list_title_new_episodes">New episodes</string>
+    <string name="list_title_trending">Trending</string>
+    <string name="list_title_new_titles">New titles</string>
+    <string name="list_title_popular">Popular</string>
+    <string name="list_title_continue">Continue watching</string>
+    <string name="list_title_most_expected">Most expected</string>
+    <string name="list_title_today">Today\'s schedule</string>
+    <string name="list_title_default">List</string>
+    <string name="list_clear_history_title">Clear all history?</string>
+    <string name="list_clear_history_desc">Every anime in Continue watching will be removed from the list.</string>
+    <string name="list_history_cleared">Continue watching cleared</string>
+    <string name="list_clear_all">Clear all</string>
+    <string name="list_view_grid">Grid view</string>
+    <string name="list_view_list">List view</string>
+    <string name="list_no_history_title">You have not watched anything yet</string>
+    <string name="list_no_history_desc">The anime you watch show up here.</string>
+    <string name="common_no_results">No results found</string>
+    <string name="list_clear_filter">Clear filter</string>
+
+    <!-- Common UI -->
+    <string name="battery_keep_notifications">So episode notifications are not late</string>
+    <string name="common_offline_cached">You are offline, showing saved data</string>
+    <string name="common_image_load_failed">Could not load the image. Tap to try again</string>
+    <string name="common_see_all">See all</string>
+    <string name="continue_remove_title">Remove from Continue watching?</string>
+    <string name="continue_remove_desc">Watch progress for "%1$s" will be deleted.</string>
+    <string name="home_play_episode_one">Play episode 1</string>
 </resources>

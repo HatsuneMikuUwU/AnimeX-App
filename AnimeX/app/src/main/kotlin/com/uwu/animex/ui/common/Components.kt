@@ -55,11 +55,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.Appearance
@@ -155,7 +157,7 @@ fun Poster(
             }
             Icon(
                 Icons.Outlined.BrokenImage,
-                contentDescription = "Gagal memuat gambar. Ketuk untuk mencoba lagi",
+                contentDescription = stringResource(R.string.common_image_load_failed),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -271,7 +273,7 @@ fun SectionHeader(
         )
         if (onMore != null) {
             FilledTonalIconButton(onClick = hapticClick(block = onMore), shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Lihat semuanya")
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.common_see_all))
             }
         }
     }

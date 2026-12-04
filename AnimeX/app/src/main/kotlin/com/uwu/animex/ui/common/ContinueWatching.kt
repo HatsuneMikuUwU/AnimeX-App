@@ -46,7 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.network.runSuspendCatching
@@ -378,8 +380,8 @@ fun ContinueWatchingRow(
         AppDialog(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { pendingRemove = null },
-            title = "Buang dari Lanjut Nonton?",
-            text = { Text("Progres nonton \"${target.title.orEmpty()}\" bakal dihapus.") },
+            title = stringResource(R.string.continue_remove_title),
+            text = { Text(stringResource(R.string.continue_remove_desc, target.title.orEmpty())) },
             confirmButton = {
                 DialogDestructiveButton("Hapus") {
                     onRemove(target)
@@ -431,8 +433,8 @@ fun ContinueWatchingGrid(
         AppDialog(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { pendingRemove = null },
-            title = "Buang dari Lanjut Nonton?",
-            text = { Text("Progres nonton \"${target.title.orEmpty()}\" bakal dihapus.") },
+            title = stringResource(R.string.continue_remove_title),
+            text = { Text(stringResource(R.string.continue_remove_desc, target.title.orEmpty())) },
             confirmButton = {
                 DialogDestructiveButton("Hapus") {
                     onRemove(target)

@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.util.WindowBlurEffect
 
@@ -101,7 +103,7 @@ fun DialogCheckRow(
 
 @Composable
 fun DialogCancelButton(
-    label: String = "Gak usah deh",
+    label: String = stringResource(R.string.common_never_mind),
     onClick: () -> Unit,
 ) {
     FilledTonalButton(
