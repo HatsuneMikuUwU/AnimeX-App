@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.api.CuplixAllFeed
 import com.uwu.animex.data.api.cuplixKey
@@ -98,14 +100,14 @@ fun CuplixAllScreen(
                     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpenSaved)) {
                         Icon(
                             Icons.Outlined.BookmarkBorder,
-                            contentDescription = "Cuplix tersimpan",
+                            contentDescription = stringResource(R.string.cuplix_saved_tab),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpenHistory)) {
                         Icon(
                             Icons.Outlined.History,
-                            contentDescription = "Riwayat Cuplix",
+                            contentDescription = stringResource(R.string.cuplix_history_title),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -161,7 +163,7 @@ fun CuplixAllScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    if (clips.isEmpty()) "Gagal memuat Cuplix. Coba lagi" else "Gagal muat lagi. Coba lagi",
+                                    if (clips.isEmpty()) stringResource(R.string.cuplix_load_failed) else stringResource(R.string.player_load_more_failed),
                                 )
                             }
                         }

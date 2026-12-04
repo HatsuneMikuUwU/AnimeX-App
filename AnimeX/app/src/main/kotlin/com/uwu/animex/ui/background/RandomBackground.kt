@@ -12,9 +12,9 @@ import kotlin.random.Random
 enum class RandomInterval(
     val label: String,
 ) {
-    ON_LAUNCH("Tiap buka app"),
-    DAILY("Tiap hari"),
-    EVERY_3_DAYS("Tiap 3 hari"),
+    ON_LAUNCH("Every app start"),
+    DAILY("Every day"),
+    EVERY_3_DAYS("Every 3 days"),
 }
 
 object RandomBackground {

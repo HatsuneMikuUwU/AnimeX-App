@@ -209,7 +209,7 @@ object AppUpdate {
                     val digest = MessageDigest.getInstance("SHA-256")
                     val req = Request.Builder().url(release.apkUrl).build()
                     http.newCall(req).execute().use { resp ->
-                        if (!resp.isSuccessful) error("Download gagal HTTP ${resp.code}")
+                        if (!resp.isSuccessful) error("Download failed with HTTP ${resp.code}")
                         val body = resp.body
                         val total = body.contentLength().takeIf { it > 0 } ?: release.sizeBytes
                         body.byteStream().use { input ->
@@ -231,16 +231,16 @@ object AppUpdate {
                     }
                     if (release.sizeBytes > 0 && out.length() != release.sizeBytes) {
                         out.delete()
-                        error("Ukuran file unduhan tidak sesuai, coba unduh ulang")
+                        error("The downloaded file size does not match, download it again")
                     }
                     val actual = digest.digest().joinToString("") { "%02x".format(it) }
                     if (release.sha256 == null) {
                         out.delete()
-                        error("Rilis ini tidak menyertakan checksum, update dibatalkan demi keamanan")
+                        error("This release has no checksum, the update was cancelled for safety")
                     }
                     if (!checksumMatches(release.sha256, actual)) {
                         out.delete()
-                        error("Checksum file unduhan tidak cocok, unduhan dibatalkan")
+                        error("The downloaded file checksum does not match, download cancelled")
                     }
                     out
                 }
@@ -284,7 +284,7 @@ object AppUpdate {
             context.startActivity(intent)
         } catch (e: Exception) {
             Log.e(TAG, "install failed", e)
-            _state.value = State.Error(e.message ?: "Gagal buka installer")
+            _state.value = State.Error(e.message ?: "Could not open the installer")
         }
     }
 
@@ -328,7 +328,7 @@ object AppUpdate {
                 .Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_download)
                 .setContentTitle("Update siap dipasang")
-                .setContentText("v${release.tag.removePrefix("v")} sudah terunduh. Ketuk untuk install.")
+                .setContentText("v${release.tag.removePrefix("v")} finished downloading. Tap to install.")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(open)
                 .setAutoCancel(true)

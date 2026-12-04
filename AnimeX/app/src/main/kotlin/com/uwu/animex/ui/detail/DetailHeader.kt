@@ -2,9 +2,9 @@
 
 package com.uwu.animex.ui.detail
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
+import com.uwu.animex.ui.common.AnimatedVisibility
+import com.uwu.animex.ui.common.animateContentSize
+import com.uwu.animex.ui.common.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,7 +61,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -163,9 +165,9 @@ internal fun Header(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         if (playTarget == null && histIdx != null) {
-                            "Lanjut Episode $histIdx"
+                            stringResource(R.string.detail_continue_episode, histIdx)
                         } else {
-                            "Sabar bentar ya…"
+                            stringResource(R.string.common_just_a_moment)
                         },
                     )
                 } else {
@@ -174,12 +176,12 @@ internal fun Header(
                     Text(
                         when {
                             isContinueNext && playTarget != null ->
-                                "Lanjut ke Episode ${playTarget.index.orEmpty()}"
+                                stringResource(R.string.detail_continue_to_episode, playTarget.index.orEmpty())
                             isResume && playTarget != null ->
-                                "Lanjut Episode ${playTarget.index.orEmpty()}"
+                                stringResource(R.string.detail_continue_episode, playTarget.index.orEmpty())
                             playTarget != null ->
-                                "Putar Episode ${playTarget.index.orEmpty()}"
-                            else -> "Episodenya belum ada nih"
+                                stringResource(R.string.detail_play_episode, playTarget.index.orEmpty())
+                            else -> stringResource(R.string.detail_no_episodes_yet)
                         },
                     )
                 }
@@ -271,7 +273,7 @@ internal fun StatStrip(
         listOfNotNull(
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
-                    "Dilihat",
+                    stringResource(R.string.detail_views),
                     fmtNum(m.views),
                     Icons.Outlined.PlayCircleOutline,
                     scheme.primaryContainer,
@@ -282,7 +284,7 @@ internal fun StatStrip(
             },
             m.score.cleanInfo()?.let {
                 StripItem(
-                    "Skor",
+                    stringResource(R.string.detail_score),
                     it,
                     Icons.Outlined.Star,
                     scheme.secondaryContainer,
@@ -291,7 +293,7 @@ internal fun StatStrip(
             },
             m.duration.cleanInfo()?.let {
                 StripItem(
-                    "Durasi",
+                    stringResource(R.string.detail_duration),
                     it,
                     Icons.Outlined.Timer,
                     neutral,
@@ -301,7 +303,7 @@ internal fun StatStrip(
             },
             if (!hideStats && m.favorites.orEmpty().isNotBlank()) {
                 StripItem(
-                    "Favorit",
+                    stringResource(R.string.detail_favorites),
                     fmtNum(m.favorites),
                     Icons.Outlined.Star,
                     scheme.secondaryContainer,
@@ -312,10 +314,10 @@ internal fun StatStrip(
             },
             m.season
                 .cleanInfo()
-                ?.let { StripItem("Season", it, Icons.Outlined.WbSunny, neutral, onNeutral, colored = false) },
+                ?.let { StripItem(stringResource(R.string.detail_season), it, Icons.Outlined.WbSunny, neutral, onNeutral, colored = false) },
             m.studio.cleanInfo()?.let {
                 StripItem(
-                    "Studio",
+                    stringResource(R.string.detail_studio),
                     it,
                     Icons.Outlined.Business,
                     scheme.tertiaryContainer,
@@ -326,7 +328,7 @@ internal fun StatStrip(
                 .takeIf { ongoing && it.isNotEmpty() }
                 ?.let {
                     StripItem(
-                        "Jadwal",
+                        stringResource(R.string.detail_schedule),
                         it.joinToString(" \u2022 "),
                         Icons.Outlined.Schedule,
                         neutral,
@@ -443,7 +445,7 @@ internal fun SynonymsTile(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel("Judul lain", Icons.Outlined.Translate)
+            CardLabel(stringResource(R.string.detail_other_titles), Icons.Outlined.Translate)
             FlowRow(
                 modifier = Modifier.padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -481,7 +483,7 @@ internal fun ExpandableSynopsis(
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel("Sinopsis", Icons.Outlined.Description)
+            CardLabel(stringResource(R.string.detail_synopsis), Icons.Outlined.Description)
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -509,12 +511,21 @@ internal fun ExpandableSynopsis(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            if (expanded) "Tutup" else "Selengkapnya",
+                            if (expanded) {
+                                stringResource(R.string.action_close)
+                            } else {
+                                stringResource(R.string.detail_read_more)
+                            },
                             style = MaterialTheme.typography.labelLarge,
                         )
                         Icon(
                             Icons.Outlined.ExpandMore,
-                            contentDescription = if (expanded) "Tutup synopsis" else "Baca selengkapnya",
+                            contentDescription =
+                                if (expanded) {
+                                    stringResource(R.string.detail_close_synopsis)
+                                } else {
+                                    stringResource(R.string.detail_read_more_short)
+                                },
                             modifier = Modifier.padding(start = 2.dp).size(18.dp).rotate(rotation),
                         )
                     }
@@ -612,9 +623,9 @@ internal fun HeaderLandscape(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (playTarget == null && histIdx != null) {
-                                "Lanjut Episode $histIdx"
+                                stringResource(R.string.detail_continue_episode, histIdx)
                             } else {
-                                "Sabar bentar ya…"
+                                stringResource(R.string.common_just_a_moment)
                             },
                         )
                     } else {
@@ -623,10 +634,10 @@ internal fun HeaderLandscape(
                         Text(
                             when {
                                 isContinueNext && playTarget != null ->
-                                    "Lanjut ke Episode ${playTarget.index.orEmpty()}"
-                                isResume && playTarget != null -> "Lanjut Episode ${playTarget.index.orEmpty()}"
-                                playTarget != null -> "Putar Episode ${playTarget.index.orEmpty()}"
-                                else -> "Episodenya belum ada nih"
+                                    stringResource(R.string.detail_continue_to_episode, playTarget.index.orEmpty())
+                                isResume && playTarget != null -> stringResource(R.string.detail_continue_episode, playTarget.index.orEmpty())
+                                playTarget != null -> stringResource(R.string.detail_play_episode, playTarget.index.orEmpty())
+                                else -> stringResource(R.string.detail_no_episodes_yet)
                             },
                         )
                     }

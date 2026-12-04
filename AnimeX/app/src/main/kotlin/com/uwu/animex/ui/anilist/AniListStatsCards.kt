@@ -2,7 +2,7 @@
 
 package com.uwu.animex.ui.anilist
 
-import androidx.compose.animation.AnimatedContent
+import com.uwu.animex.ui.common.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.tracker.ListStats
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.profile.BarCard
@@ -53,22 +55,22 @@ internal fun AniListStatsSection(
         label = "ani-stats",
     ) { s ->
         if (s == null) {
-            StatsPlaceholder(loading, onRetry, message = "Statistik AniList gagal dimuat")
+            StatsPlaceholder(loading, onRetry, message = stringResource(R.string.stats_anilist_failed))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AniHighlightGrid(s)
-                DonutCard("Distribusi status", "Total anime", s.statuses.toSlices(::statusLabel, statusColors()))
-                BarCard("Skor", listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
-                BarCard("Jumlah episode", StatMode.entries, s.lengths, label = { it.key ?: "?" })
-                DonutCard("Distribusi format", "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
-                DonutCard("Negara asal", "Total anime", s.countries.toSlices(::countryLabel, emptyMap()))
-                BarCard("Tahun rilis", StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
-                BarCard("Tahun nonton", StatMode.entries, s.startYears, label = { it.key ?: "?" })
-                RankCard("Genre", s.genres)
-                RankCard("Tag", s.tags)
-                RankCard("Studio", s.studios)
-                RankCard("Staff", s.staff)
-                RankCard("Pengisi suara", s.voiceActors)
+                DonutCard(stringResource(R.string.stats_status_distribution), stringResource(R.string.stats_total_anime), s.statuses.toSlices(::statusLabel, statusColors()))
+                BarCard(stringResource(R.string.stats_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
+                BarCard(stringResource(R.string.stats_episode_count), StatMode.entries, s.lengths, label = { it.key ?: "?" })
+                DonutCard(stringResource(R.string.stats_format_distribution), stringResource(R.string.stats_total_anime), s.formats.toSlices(::formatLabel, emptyMap()))
+                DonutCard(stringResource(R.string.stats_origin_country), stringResource(R.string.stats_total_anime), s.countries.toSlices(::countryLabel, emptyMap()))
+                BarCard(stringResource(R.string.stats_release_year), StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
+                BarCard(stringResource(R.string.stats_year_watched), StatMode.entries, s.startYears, label = { it.key ?: "?" })
+                RankCard(stringResource(R.string.stats_genres), s.genres)
+                RankCard(stringResource(R.string.stats_tags), s.tags)
+                RankCard(stringResource(R.string.stats_studios), s.studios)
+                RankCard(stringResource(R.string.stats_staff), s.staff)
+                RankCard(stringResource(R.string.stats_voice_actors), s.voiceActors)
             }
         }
     }
@@ -90,7 +92,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Star,
                 fmt(s.meanScore),
-                "Rata-rata skor",
+                stringResource(R.string.stats_average_score),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 topLeaning,
@@ -99,7 +101,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.AutoMirrored.Outlined.List,
                 s.count.toString(),
-                "Total anime",
+                stringResource(R.string.stats_total_anime),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 topMirrored,
@@ -119,7 +121,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Event,
                 "%.2f".format(Locale.US, s.minutes / 1440.0),
-                "Hari nonton",
+                stringResource(R.string.stats_days_watched),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 midMirrored,
@@ -130,7 +132,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Schedule,
                 "%.2f".format(Locale.US, s.plannedMinutes / 1440.0),
-                "Hari direncanakan",
+                stringResource(R.string.stats_days_planned),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 midLeaning,
@@ -159,7 +161,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Repeat,
                 s.totalRewatches?.toString() ?: "0",
-                "Nonton ulang",
+                stringResource(R.string.stats_rewatched),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 botMirrored,
@@ -171,12 +173,12 @@ private fun AniHighlightGrid(s: ListStats) {
 
 private fun statusLabel(key: String?) =
     when (key) {
-        "CURRENT" -> "Lagi Nonton"
-        "COMPLETED" -> "Selesai"
-        "PAUSED" -> "Ditunda"
-        "DROPPED" -> "Dihentikan"
-        "PLANNING" -> "Mau Ditonton"
-        "REPEATING" -> "Nonton Ulang"
+        "CURRENT" -> "Watching"
+        "COMPLETED" -> "Completed"
+        "PAUSED" -> "On hold"
+        "DROPPED" -> "Dropped"
+        "PLANNING" -> "Plan to watch"
+        "REPEATING" -> "Rewatching"
         else -> key ?: "?"
     }
 

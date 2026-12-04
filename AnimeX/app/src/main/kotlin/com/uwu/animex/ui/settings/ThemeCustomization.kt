@@ -73,11 +73,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kmpalette.rememberPaletteState
 import com.materialkolor.palette.themeColors
+import com.uwu.animex.R
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ContrastPreset
 import com.uwu.animex.data.local.PaletteRole
@@ -119,15 +121,15 @@ internal fun ContrastDialog(onDismiss: () -> Unit) {
 
     AppDialog(
         icon = Icons.Outlined.Contrast,
-        title = "Kontras",
+        title = stringResource(R.string.settings_contrast),
         onDismiss = cancel,
         confirmButton = {
-            DialogConfirmButton("Simpan") {
+            DialogConfirmButton(stringResource(R.string.action_save)) {
                 confirmed = true
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = "Gak usah deh", onClick = cancel) },
+        dismissButton = { DialogCancelButton(label = stringResource(R.string.common_never_mind), onClick = cancel) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -158,15 +160,15 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
 
     AppDialog(
         icon = Icons.Outlined.Timer,
-        title = "Durasi animasi",
+        title = stringResource(R.string.settings_animation_duration),
         onDismiss = onDismiss,
         confirmButton = {
-            DialogConfirmButton("Simpan") {
+            DialogConfirmButton(stringResource(R.string.action_save)) {
                 Appearance.setColorAnimationMs(selected)
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = "Gak usah deh", onClick = onDismiss) },
+        dismissButton = { DialogCancelButton(label = stringResource(R.string.common_never_mind), onClick = onDismiss) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -174,7 +176,12 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
             ) {
                 (COLOR_ANIM_OPTIONS_MS + original).distinct().sorted().forEach { ms ->
                     DialogOptionRow(
-                        label = if (ms == COLOR_ANIM_DEFAULT_MS) "$ms ms (bawaan)" else "$ms ms",
+                        label =
+                            if (ms == COLOR_ANIM_DEFAULT_MS) {
+                                stringResource(R.string.settings_ms_default, ms)
+                            } else {
+                                stringResource(R.string.settings_ms, ms)
+                            },
                         selected = ms == selected,
                         onClick = { selected = ms },
                     )
@@ -276,7 +283,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                 val image = decodeImageBitmap(context, uri)
                 if (image == null) {
                     extracting = false
-                    Toast.makeText(context, "Gagal membaca gambar", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.theme_image_read_failed), Toast.LENGTH_SHORT).show()
                 } else {
                     pendingImage = image
                 }
@@ -286,7 +293,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
     var showCmfSheet by remember { mutableStateOf(false) }
     if (showCmfSheet) {
         ColorPickSheet(
-            title = "Seed tersier (CMF)",
+            title = stringResource(R.string.theme_tertiary_seed),
             initial = settings.cmfTertiarySeed.let { if (it != 0) Color(it) else color },
             onApply = { Appearance.setCmfTertiarySeed(it.toArgb()) },
             onDismiss = { showCmfSheet = false },
@@ -294,18 +301,18 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
     }
 
     ColorSheetScaffold(
-        startLabel = "Pakai preset",
+        startLabel = stringResource(R.string.theme_use_preset),
         onStart = {
             Appearance.setCustomSeed(0)
-            Toast.makeText(context, "Kembali ke warna preset", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.theme_back_to_preset), Toast.LENGTH_SHORT).show()
             onDismiss()
         },
-        endLabel = "Selesai",
+        endLabel = stringResource(R.string.action_done),
         onEnd = onDismiss,
         onDismiss = onDismiss,
     ) {
         ColorEditorGroup(
-            label = "Warna dasar",
+            label = stringResource(R.string.theme_base_color),
             color = color,
             hexText = hexText,
             onHexChange = {
@@ -330,7 +337,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
             ) {
                 ShapedIconBadge(Icons.Outlined.Image)
                 Text(
-                    if (extracting) "Membaca gambar..." else "Ambil warna dari gambar",
+                    if (extracting) stringResource(R.string.theme_reading_image) else stringResource(R.string.theme_take_from_image),
                     modifier = Modifier.padding(start = 16.dp),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -344,7 +351,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        "Warna dari gambar",
+                        stringResource(R.string.theme_color_from_image),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -371,9 +378,9 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(SheetGroupGap))
             ColorRoleRow(
                 icon = Icons.Outlined.ColorLens,
-                title = "Seed tersier (CMF)",
+                title = stringResource(R.string.theme_tertiary_seed),
                 argb = settings.cmfTertiarySeed,
-                emptyLabel = "Otomatis dari warna dasar",
+                emptyLabel = stringResource(R.string.theme_auto_from_base),
                 autoColor = MaterialTheme.colorScheme.tertiary,
                 shape = groupedItemShape(0, 1),
                 onClick = { showCmfSheet = true },
@@ -388,7 +395,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    "Palet tonal",
+                    stringResource(R.string.theme_tonal_palette),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -404,9 +411,9 @@ internal fun RoleOverrideSheet(onDismiss: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<PaletteRole?>(null) }
 
     ColorSheetScaffold(
-        startLabel = "Reset semua",
+        startLabel = stringResource(R.string.theme_reset_all),
         onStart = { Appearance.clearRoleOverrides() },
-        endLabel = "Selesai",
+        endLabel = stringResource(R.string.action_done),
         onEnd = onDismiss,
         onDismiss = onDismiss,
         startEnabled = !settings.roleOverrides.isEmpty,
@@ -417,7 +424,7 @@ internal fun RoleOverrideSheet(onDismiss: () -> Unit) {
                 icon = role.icon,
                 title = role.label,
                 argb = settings.roleOverrides.get(role),
-                emptyLabel = "Otomatis",
+                emptyLabel = stringResource(R.string.theme_auto),
                 autoColor = role.themeColor(MaterialTheme.colorScheme),
                 shape = groupedItemShape(index, roles.size),
                 onClick = { editing = role },
@@ -447,9 +454,9 @@ private fun ColorPickSheet(
     var hexText by remember { mutableStateOf(initial.toHexString()) }
 
     ColorSheetScaffold(
-        startLabel = "Gak usah deh",
+        startLabel = stringResource(R.string.common_never_mind),
         onStart = onDismiss,
-        endLabel = "Terapkan",
+        endLabel = stringResource(R.string.settings_apply),
         onEnd = {
             onApply(color)
             onDismiss()
@@ -557,7 +564,7 @@ private fun ColorRoleRow(
             }
             if (argb != 0) {
                 IconButton(onClick = hapticClick(block = onReset), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Restore, contentDescription = "Reset")
+                    Icon(Icons.Outlined.Restore, contentDescription = stringResource(R.string.theme_reset))
                 }
             }
             SeedPreview(if (argb != 0) Color(argb) else autoColor)
@@ -649,7 +656,7 @@ private fun HsvSliders(
                 emit()
             },
         )
-        Text("Saturasi", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.theme_saturation), style = MaterialTheme.typography.labelMedium)
         Slider(
             state = satState,
             onValueChange = {
@@ -658,7 +665,7 @@ private fun HsvSliders(
                 emit()
             },
         )
-        Text("Kecerahan", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.theme_brightness), style = MaterialTheme.typography.labelMedium)
         Slider(
             state = valueState,
             onValueChange = {

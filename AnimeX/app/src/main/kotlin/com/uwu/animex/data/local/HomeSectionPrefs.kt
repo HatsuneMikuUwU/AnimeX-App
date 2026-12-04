@@ -14,13 +14,13 @@ enum class HomeSection(
     val title: String,
 ) {
     Cuplix("cuplix", "Cuplix"),
-    ContinueWatching("history", "Lanjut Nonton"),
-    NewEpisodes("update", "Episode Baru"),
-    Hot("hot", "Sedang Hangat"),
-    NewTitles("new", "Judul Baru"),
-    Today("today", "Jadwal Hari Ini"),
-    Waiting("waiting", "Paling Ditunggu"),
-    Popular("popular", "Populer"),
+    ContinueWatching("history", "Continue watching"),
+    NewEpisodes("update", "New episodes"),
+    Hot("hot", "Trending"),
+    NewTitles("new", "New titles"),
+    Today("today", "Today schedule"),
+    Waiting("waiting", "Most expected"),
+    Popular("popular", "Popular"),
 }
 
 data class HomeSectionLayout(

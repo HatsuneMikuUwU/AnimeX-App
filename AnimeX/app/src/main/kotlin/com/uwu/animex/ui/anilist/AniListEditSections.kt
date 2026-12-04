@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SheetItemSurface
@@ -54,6 +55,7 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.common.toggleHaptic
 import com.uwu.animex.ui.tracker.ProgressRow
+import com.uwu.animex.R
 import com.uwu.animex.ui.tracker.SCORE_LABELS
 import kotlinx.coroutines.launch
 
@@ -204,14 +206,14 @@ internal fun DecimalScoreRow(
                 },
                 enabled = value > 0,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = "Kurangin") }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.edit_decrease)) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onChange((value + 0.5).coerceAtMost(10.0))
                 },
                 enabled = value < 10,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Add, contentDescription = "Tambahin") }
+            ) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.edit_increase)) }
         }
     }
 }

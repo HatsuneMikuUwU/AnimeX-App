@@ -2,7 +2,7 @@
 
 package com.uwu.animex.ui.mal
 
-import androidx.compose.animation.AnimatedContent
+import com.uwu.animex.ui.common.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,7 +23,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.mal.MalStats
 import com.uwu.animex.data.tracker.ListStats
 import com.uwu.animex.ui.common.AppMotion
@@ -50,23 +52,23 @@ internal fun MalStatsSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MalHighlightGrid(malStats, s)
-        DonutCard("Distribusi status", "Total anime", malStats.toStatusSlices())
+        DonutCard(stringResource(R.string.stats_status_distribution), stringResource(R.string.stats_total_anime), malStats.toStatusSlices())
         AnimatedContent(
             targetState = libraryLoading || libraryFailed,
             transitionSpec = { AppMotion.fadeThrough() },
             label = "mal-stats-library",
         ) { placeholder ->
             if (placeholder) {
-                StatsPlaceholder(loading = libraryLoading, onRetry = onRetry, message = "Statistik MAL gagal dimuat")
+                StatsPlaceholder(loading = libraryLoading, onRetry = onRetry, message = stringResource(R.string.stats_mal_failed))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BarCard("Skor", listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
-                    BarCard("Jumlah episode", StatMode.entries, s.lengths, label = { it.key ?: "?" })
-                    DonutCard("Distribusi format", "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
-                    BarCard("Tahun rilis", StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
-                    BarCard("Tahun nonton", StatMode.entries, s.startYears, label = { it.key ?: "?" })
-                    RankCard("Genre", s.genres)
-                    RankCard("Studio", s.studios)
+                    BarCard(stringResource(R.string.stats_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
+                    BarCard(stringResource(R.string.stats_episode_count), StatMode.entries, s.lengths, label = { it.key ?: "?" })
+                    DonutCard(stringResource(R.string.stats_format_distribution), stringResource(R.string.stats_total_anime), s.formats.toSlices(::formatLabel, emptyMap()))
+                    BarCard(stringResource(R.string.stats_release_year), StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
+                    BarCard(stringResource(R.string.stats_year_watched), StatMode.entries, s.startYears, label = { it.key ?: "?" })
+                    RankCard(stringResource(R.string.stats_genres), s.genres)
+                    RankCard(stringResource(R.string.stats_studios), s.studios)
                 }
             }
         }
@@ -93,7 +95,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.Outlined.Star,
                 fmt(malStats?.mean_score ?: s.meanScore),
-                "Rata-rata skor",
+                stringResource(R.string.stats_average_score),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 topLeaning,
@@ -102,7 +104,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.AutoMirrored.Outlined.List,
                 (malStats?.num_items ?: s.count).toString(),
-                "Total anime",
+                stringResource(R.string.stats_total_anime),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 topMirrored,
@@ -113,7 +115,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.Outlined.PlayCircleOutline,
                 (malStats?.num_episodes ?: s.episodes).toString(),
-                "Episode",
+                stringResource(R.string.stats_episodes),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 midLeaning,
@@ -122,7 +124,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.Outlined.Event,
                 "%.2f".format(Locale.US, malStats?.num_days ?: s.minutes / 1440.0),
-                "Hari nonton",
+                stringResource(R.string.stats_days_watched),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 midMirrored,
@@ -133,7 +135,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.Outlined.Schedule,
                 "%.2f".format(Locale.US, s.plannedMinutes / 1440.0),
-                "Hari direncanakan",
+                stringResource(R.string.stats_days_planned),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 midLeaning,
@@ -142,7 +144,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.Outlined.Info,
                 fmt(s.standardDeviation),
-                "Standar deviasi",
+                stringResource(R.string.stats_std_deviation),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 midMirrored,
@@ -162,7 +164,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.Outlined.Repeat,
                 malStats?.num_times_rewatched?.toString() ?: "—",
-                "Nonton ulang",
+                stringResource(R.string.stats_rewatched),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 botMirrored,
@@ -176,10 +178,10 @@ private fun MalHighlightGrid(
 private fun MalStats?.toStatusSlices(): List<StatSlice> {
     val colors = statusColors()
     return listOf(
-        StatSlice("Lagi Nonton", this?.num_items_watching ?: 0, colors.getValue("CURRENT")),
-        StatSlice("Selesai", this?.num_items_completed ?: 0, colors.getValue("COMPLETED")),
-        StatSlice("Ditunda", this?.num_items_on_hold ?: 0, colors.getValue("PAUSED")),
-        StatSlice("Dihentikan", this?.num_items_dropped ?: 0, colors.getValue("DROPPED")),
-        StatSlice("Mau Ditonton", this?.num_items_plan_to_watch ?: 0, colors.getValue("PLANNING")),
+        StatSlice("Watching", this?.num_items_watching ?: 0, colors.getValue("CURRENT")),
+        StatSlice("Completed", this?.num_items_completed ?: 0, colors.getValue("COMPLETED")),
+        StatSlice("On hold", this?.num_items_on_hold ?: 0, colors.getValue("PAUSED")),
+        StatSlice("Dropped", this?.num_items_dropped ?: 0, colors.getValue("DROPPED")),
+        StatSlice("Plan to watch", this?.num_items_plan_to_watch ?: 0, colors.getValue("PLANNING")),
     )
 }

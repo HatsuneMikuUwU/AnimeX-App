@@ -2,8 +2,9 @@
 
 package com.uwu.animex.ui.player
 
+import android.content.Context
 import android.os.SystemClock
-import androidx.compose.animation.AnimatedVisibility
+import com.uwu.animex.ui.common.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +50,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.api.SkipStamp
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppMotion
@@ -58,9 +62,12 @@ import com.uwu.animex.ui.common.rememberStableHapticAction
 
 private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 
-internal val SLEEP_OPTIONS = listOf("Mati") + SLEEP_TIMER_MINUTES.map { "$it menit" } + "Setelah episode ini"
+internal fun sleepOptions(context: Context): List<String> =
+    listOf(context.getString(R.string.player_sleep_off)) +
+        SLEEP_TIMER_MINUTES.map { context.getString(R.string.player_sleep_minutes, it) } +
+        context.getString(R.string.player_sleep_end_of_episode)
 
-private val SLEEP_OPTION_END_OF_EPISODE = SLEEP_OPTIONS.lastIndex
+private val SLEEP_OPTION_END_OF_EPISODE = SLEEP_TIMER_MINUTES.size + 1
 
 private var lastTimedSleepOption = -1
 
@@ -74,14 +81,15 @@ private fun sleepRemainingMinutes(
 ): Long = ((deadlineMs - nowMs).coerceAtLeast(0L) + MS_PER_MINUTE - 1) / MS_PER_MINUTE
 
 internal fun sleepButtonLabel(
+    context: Context,
     deadlineMs: Long,
     nowMs: Long,
     afterEpisode: Boolean,
 ): String =
     when {
-        deadlineMs > 0L -> "Tidur ${sleepRemainingMinutes(deadlineMs, nowMs)}m"
-        afterEpisode -> "Tidur: akhir ep"
-        else -> "Timer tidur"
+        deadlineMs > 0L -> context.getString(R.string.player_sleep_remaining, sleepRemainingMinutes(deadlineMs, nowMs))
+        afterEpisode -> context.getString(R.string.player_sleep_at_end_ep)
+        else -> context.getString(R.string.player_sleep_timer)
     }
 
 internal fun sleepSelectedIndex(
@@ -106,15 +114,19 @@ internal data class SleepSelection(
     val message: String,
 )
 
-internal fun sleepSelection(index: Int): SleepSelection =
+internal fun sleepSelection(
+    context: Context,
+    index: Int,
+): SleepSelection =
     when (index) {
-        0 -> SleepSelection(0L, false, "Timer tidur dimatikan")
-        SLEEP_OPTION_END_OF_EPISODE -> SleepSelection(0L, true, "Berhenti setelah episode ini")
+        0 -> SleepSelection(0L, false, context.getString(R.string.player_sleep_cancelled))
+        SLEEP_OPTION_END_OF_EPISODE ->
+            SleepSelection(0L, true, context.getString(R.string.player_sleep_stop_after_ep))
         else -> {
             val minutes = SLEEP_TIMER_MINUTES[index - 1]
             lastTimedSleepOption = index
             val deadline = SystemClock.elapsedRealtime() + minutes * MS_PER_MINUTE
-            SleepSelection(deadline, false, "Berhenti dalam $minutes menit")
+            SleepSelection(deadline, false, context.getString(R.string.player_sleep_stop_in, minutes))
         }
     }
 
@@ -137,7 +149,7 @@ internal fun SpeedPanel(
         exit = AppMotion.slideOutEnd(),
     ) {
         PlayerOptionPanel(
-            title = "Kecepatan",
+            title = stringResource(R.string.player_speed),
             options = speedChoices().map(::speedLabel),
             selected = speedChoices().indexOf(speed),
             onDismiss = onDismiss,
@@ -156,18 +168,19 @@ internal fun SleepTimerPanel(
     onDismiss: () -> Unit,
     onSelect: (deadlineMs: Long, afterEpisode: Boolean, message: String) -> Unit,
 ) {
+    val ctx = LocalContext.current
     AnimatedVisibility(
         visible = visible,
         enter = AppMotion.slideInEnd(),
         exit = AppMotion.slideOutEnd(),
     ) {
         PlayerOptionPanel(
-            title = "Timer tidur",
-            options = SLEEP_OPTIONS,
+            title = stringResource(R.string.player_sleep_timer),
+            options = sleepOptions(ctx),
             selected = sleepSelectedIndex(deadlineMs, nowMs, afterEpisode),
             onDismiss = onDismiss,
         ) { index ->
-            val choice = sleepSelection(index)
+            val choice = sleepSelection(ctx, index)
             onSelect(choice.deadlineMs, choice.afterEpisode, choice.message)
         }
     }
@@ -329,7 +342,7 @@ internal fun PlayerOptionPanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup", tint = Color.White)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close), tint = Color.White)
                 }
             }
             LazyColumn(Modifier.fillMaxSize()) {

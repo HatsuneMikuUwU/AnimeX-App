@@ -24,7 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.background.screenContainerColor
@@ -51,9 +53,9 @@ fun CategoryScreen(
 ) {
     val vm: GenresViewModel = viewModel(factory = ExploreViewModels.genresFactory())
     ExploreListScaffold(
-        title = "Kategori",
+        title = stringResource(R.string.search_category),
         onBack = onBack,
-        emptyMessage = "Kategorinya kosong nih",
+        emptyMessage = stringResource(R.string.search_category_empty),
         viewModel = vm,
     ) { item ->
         GenreCard(item, modifier = Modifier.fillMaxWidth()) {
@@ -70,16 +72,16 @@ fun StudioScreen(
 ) {
     val vm: StudiosViewModel = viewModel(factory = ExploreViewModels.studiosFactory())
     ExploreListScaffold(
-        title = "Studio",
+        title = stringResource(R.string.search_studio),
         onBack = onBack,
-        emptyMessage = "Studionya kosong nih",
+        emptyMessage = stringResource(R.string.search_studio_empty),
         viewModel = vm,
         cardHeight = 80.dp,
     ) { item ->
         TypeCard(
             item.displayName,
             modifier = Modifier.fillMaxWidth(),
-            supporting = "Studio anime",
+            supporting = stringResource(R.string.search_anime_studio),
             showTrailing = true,
         ) {
             onFilter("studio", item.displayName, item.displayName)
@@ -96,14 +98,14 @@ fun TypeScreen(
     ExploreListScaffold(
         title = "Tipe",
         onBack = onBack,
-        emptyMessage = "Tipenya kosong nih",
+        emptyMessage = stringResource(R.string.search_type_empty),
         viewModel = vm,
         cardHeight = 80.dp,
     ) { item ->
         TypeCard(
             item.displayName,
             modifier = Modifier.fillMaxWidth(),
-            supporting = "Format tayang",
+            supporting = stringResource(R.string.search_airing_format),
             showTrailing = true,
         ) {
             onFilter("type", item.displayName, item.displayName)
@@ -118,9 +120,9 @@ fun YearScreen(
 ) {
     val vm: YearsViewModel = viewModel(factory = ExploreViewModels.yearsFactory())
     ExploreListScaffold(
-        title = "Tahun",
+        title = stringResource(R.string.search_year),
         onBack = onBack,
-        emptyMessage = "Tahunnya kosong nih",
+        emptyMessage = stringResource(R.string.search_year_empty),
         viewModel = vm,
     ) { item ->
         YearCard(item, modifier = Modifier.fillMaxWidth()) {

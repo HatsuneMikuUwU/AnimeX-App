@@ -6,7 +6,7 @@
 
 package com.uwu.animex.ui.profile
 
-import androidx.compose.animation.AnimatedContent
+import com.uwu.animex.ui.common.AnimatedContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +73,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedNavIcon
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -274,8 +276,8 @@ internal class ProfileTabState(
 
 private val profileTabs =
     listOf(
-        ProfileTab("Statistik", Icons.Outlined.BarChart, Icons.Filled.BarChart),
-        ProfileTab("Riwayat", Icons.Outlined.History, Icons.Filled.History),
+        ProfileTab("Statistics", Icons.Outlined.BarChart, Icons.Filled.BarChart),
+        ProfileTab("History", Icons.Outlined.History, Icons.Filled.History),
     )
 
 @Composable
@@ -290,7 +292,7 @@ private fun ProfileHero(user: ProfileInfo) {
             if (!pic.isNullOrBlank()) {
                 AsyncImage(
                     model = pic,
-                    contentDescription = "Foto profil",
+                    contentDescription = stringResource(R.string.cd_profile_photo),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -305,7 +307,7 @@ private fun ProfileHero(user: ProfileInfo) {
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            user.name ?: "Sabar bentar ya…",
+            user.name ?: stringResource(R.string.common_just_a_moment),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = cs.onSurface,
@@ -322,7 +324,7 @@ private fun ProfileHero(user: ProfileInfo) {
             user.birthday?.let { InfoPill(Icons.Outlined.Cake, it) }
             InfoPill(
                 Icons.Outlined.Schedule,
-                if (user.joined != null) "Gabung sejak ${user.joined}" else "Sabar bentar ya…",
+                if (user.joined != null) "Gabung sejak ${user.joined}" else stringResource(R.string.common_just_a_moment),
             )
         }
     }

@@ -139,15 +139,15 @@ class AnimeDownloadService : Service() {
         return NotificationCompat
             .Builder(this, Downloads.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_download)
-            .setContentTitle("Lagi ngunduh episode nih")
-            .setContentText(if (active.isEmpty()) "Dikit lagi kelar…" else "${active.size} unduhan · $percent%")
+            .setContentTitle("Downloading episodes")
+            .setContentText(if (active.isEmpty()) "Almost done…" else "${active.size} unduhan · $percent%")
             .setProgress(100, percent, known.isEmpty())
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openAppIntent())
-            .addAction(android.R.drawable.ic_media_pause, "Pause semua", pauseAll)
+            .addAction(android.R.drawable.ic_media_pause, "Pause all", pauseAll)
             .build()
     }
 
@@ -157,11 +157,11 @@ class AnimeDownloadService : Service() {
                 .Builder(this, Downloads.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_download)
                 .setContentTitle("Unduhan di-pause")
-                .setContentText("Waktu layanan unduhan dari Android udah habis. Buka aplikasinya buat lanjut.")
+                .setContentText("Android ended the download service time. Open the app to continue.")
                 .setStyle(
                     NotificationCompat
                         .BigTextStyle()
-                        .bigText("Waktu layanan unduhan dari Android udah habis. Buka aplikasinya buat lanjut."),
+                        .bigText("Android ended the download service time. Open the app to continue."),
                 ).setAutoCancel(true)
                 .setContentIntent(openAppIntent())
                 .build()

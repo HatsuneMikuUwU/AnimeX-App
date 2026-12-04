@@ -41,8 +41,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.materialkolor.ktx.rememberTonalPalette
+import com.uwu.animex.R
 import com.materialkolor.ktx.toneColor
 import com.uwu.animex.data.tracker.ListRank
 import com.uwu.animex.data.tracker.ListRankings
@@ -73,7 +75,7 @@ internal fun StatsPlaceholder(
                 fontWeight = FontWeight.Bold,
             )
             Button(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Text("Coba lagi")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
@@ -82,9 +84,9 @@ internal fun StatsPlaceholder(
 internal enum class StatMode(
     val label: String,
 ) {
-    TITLES("Judul"),
-    TIME("Waktu"),
-    SCORE("Skor"),
+    TITLES("Titles"),
+    TIME("Time"),
+    SCORE("Score"),
 }
 
 internal fun fmt(value: Double): String =
@@ -218,7 +220,7 @@ internal fun BarCard(
         ModeChips(modes, mode) { mode = it }
         Spacer(Modifier.height(12.dp))
         if (items.isEmpty()) {
-            Text("Belum ada data", color = cs.onSurfaceVariant)
+            Text(stringResource(R.string.stats_no_data), color = cs.onSurfaceVariant)
         } else {
             val max = remember(items, mode) { items.maxOf { it.valueFor(mode) }.takeIf { it > 0 } ?: 1.0 }
             val chartHeight = 120.dp
@@ -281,7 +283,7 @@ internal fun RankCard(
         ModeChips(StatMode.entries, mode) { mode = it }
         Spacer(Modifier.height(8.dp))
         if (all.isEmpty()) {
-            Text("Belum ada data", color = cs.onSurfaceVariant)
+            Text(stringResource(R.string.stats_no_data), color = cs.onSurfaceVariant)
         } else {
             shown.forEachIndexed { index, r -> RankRow(index + 1, r) }
             if (all.size > 5) {
@@ -290,7 +292,13 @@ internal fun RankCard(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(if (expanded) "Tampilkan lebih sedikit" else "Tampilkan semua (${all.size})")
+                    Text(
+                        if (expanded) {
+                            stringResource(R.string.stats_show_less)
+                        } else {
+                            stringResource(R.string.stats_show_all, all.size)
+                        },
+                    )
                 }
             }
         }
@@ -328,7 +336,7 @@ private fun RankRow(
         Column(Modifier.weight(1f)) {
             Text(r.name ?: "?", fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "${r.count} judul · ${r.minutes / 60} jam · skor ${fmt(r.meanScore)}",
+                stringResource(R.string.stats_rank_detail, r.count, r.minutes / 60, fmt(r.meanScore)),
                 style = MaterialTheme.typography.labelMedium,
                 color = cs.onSurfaceVariant,
             )

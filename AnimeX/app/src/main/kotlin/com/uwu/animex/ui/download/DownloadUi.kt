@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.text.format.Formatter
-import androidx.compose.animation.AnimatedVisibility
+import com.uwu.animex.ui.common.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,12 +48,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
@@ -107,7 +109,7 @@ fun DownloadStatusButton(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (item == null) {
-                StatusIcon(Icons.Outlined.Download, "Unduh")
+                StatusIcon(Icons.Outlined.Download, stringResource(R.string.watch_download))
             } else {
                 when (item.status) {
                     Downloads.Status.QUEUED ->
@@ -121,17 +123,17 @@ fun DownloadStatusButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> StatusIcon(Icons.Outlined.Pause, "Lagi di-pause")
+                    Downloads.Status.PAUSED -> StatusIcon(Icons.Outlined.Pause, stringResource(R.string.watch_dl_paused))
                     Downloads.Status.COMPLETED ->
                         StatusIcon(
                             Icons.Outlined.CheckCircle,
-                            "Udah kelar diunduh",
+                            stringResource(R.string.detail_download_done),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     Downloads.Status.FAILED ->
                         StatusIcon(
                             Icons.Outlined.Error,
-                            "Gagal",
+                            stringResource(R.string.common_failed),
                             tint = MaterialTheme.colorScheme.error,
                         )
                 }
@@ -143,14 +145,14 @@ fun DownloadStatusButton(
             when (item.status) {
                 Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
                     DropdownMenuItem(
-                        text = { Text("Pause") },
+                        text = { Text(stringResource(R.string.watch_dl_pause)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.pause(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Gak jadi") },
+                        text = { Text(stringResource(R.string.action_cancel)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -159,14 +161,14 @@ fun DownloadStatusButton(
                 }
                 Downloads.Status.PAUSED -> {
                     DropdownMenuItem(
-                        text = { Text("Lanjut") },
+                        text = { Text(stringResource(R.string.watch_dl_resume)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.resume(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(stringResource(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -175,14 +177,14 @@ fun DownloadStatusButton(
                 }
                 Downloads.Status.FAILED -> {
                     DropdownMenuItem(
-                        text = { Text("Coba lagi dong") },
+                        text = { Text(stringResource(R.string.action_retry)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.retry(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(stringResource(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -191,7 +193,7 @@ fun DownloadStatusButton(
                 }
                 Downloads.Status.COMPLETED ->
                     DropdownMenuItem(
-                        text = { Text("Hapus file unduhannya") },
+                        text = { Text(stringResource(R.string.watch_dl_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -227,12 +229,14 @@ private fun statusLine(
     val quality = d.meta.quality?.takeIf { it.isNotBlank() }
     val status =
         when (d.status) {
-            Downloads.Status.QUEUED -> "Ngantri dulu…"
+            Downloads.Status.QUEUED -> ctx.getString(R.string.download_status_queued)
             Downloads.Status.DOWNLOADING ->
                 if (d.percent >= 0f) "${d.percent.toInt()}% · $size" else size
-            Downloads.Status.PAUSED -> "Di-pause · $size"
-            Downloads.Status.COMPLETED -> "Kelar · $size"
-            Downloads.Status.FAILED -> d.error?.let { "Gagal: $it" } ?: "Gagal"
+            Downloads.Status.PAUSED -> ctx.getString(R.string.download_status_paused, size)
+            Downloads.Status.COMPLETED -> ctx.getString(R.string.download_status_completed, size)
+            Downloads.Status.FAILED ->
+                d.error?.let { ctx.getString(R.string.download_status_failed, it) }
+                    ?: ctx.getString(R.string.common_failed)
         }
     return listOfNotNull(quality, status).joinToString(" · ")
 }
@@ -252,7 +256,7 @@ fun DownloadsPage(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Unduhan",
+                        stringResource(R.string.downloads_title),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -287,8 +291,8 @@ fun DownloadsScreen(
     if (groups.isEmpty()) {
         AnimatedEmptyState(
             icon = Icons.Outlined.Download,
-            title = "Belum ada unduhan",
-            message = "Unduh episode dari halaman detail biar bisa ditonton tanpa internet.",
+            title = stringResource(R.string.downloads_empty_title),
+            message = stringResource(R.string.downloads_empty_desc),
         )
         return
     }
@@ -422,8 +426,8 @@ private fun DownloadGroupCard(
                     )
                     Text(
                         listOfNotNull(
-                            "$done kelar",
-                            active.takeIf { it > 0 }?.let { "$it lagi jalan" },
+                            ctx.getString(R.string.download_done_count, done),
+                            active.takeIf { it > 0 }?.let { ctx.getString(R.string.download_active_count, it) },
                             total,
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
@@ -433,7 +437,12 @@ private fun DownloadGroupCard(
                 }
                 Icon(
                     if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Tutup daftar episode" else "Buka daftar episode",
+                    contentDescription =
+                        if (expanded) {
+                            stringResource(R.string.download_hide_episodes)
+                        } else {
+                            stringResource(R.string.download_show_episodes)
+                        },
                     modifier = Modifier.padding(12.dp),
                 )
             }

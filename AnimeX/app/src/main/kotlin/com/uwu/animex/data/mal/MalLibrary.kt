@@ -23,7 +23,7 @@ object MalLibrary {
     private val cache =
         TrackerLibraryCache(
             source = TrackerSource.MAL,
-            failureMessage = "Gagal muat list MAL",
+            failureMessage = "Could not load the MAL list",
             onMetadata = { _supportedSorting.value = it.supportedListSorting.toList() },
         )
     private var prefs: SharedPreferences? = null
@@ -154,7 +154,7 @@ fun List<LibraryItem>.countIn(status: WatchStatus): Int {
 }
 
 fun List<LibraryItem>.inRewatching(sorting: ListSorting): List<LibraryItem> =
-    LibraryList("Nonton Ulang", SyncWatchType.WATCHING, filter { it.isRewatched }).sorted(sorting)
+    LibraryList("Rewatching", SyncWatchType.WATCHING, filter { it.isRewatched }).sorted(sorting)
 
 fun List<LibraryItem>.countRewatching(): Int = count { it.isRewatched }
 

@@ -6,7 +6,7 @@ enum class SyncWatchType(
     val internalId: Int,
     val label: String,
 ) {
-    NONE(-1, "Kosong"),
+    NONE(-1, "Empty"),
     WATCHING(0, WatchStatus.WATCHING.label),
     COMPLETED(1, WatchStatus.COMPLETED.label),
     ONHOLD(2, WatchStatus.ON_HOLD.label),
@@ -42,14 +42,14 @@ enum class SyncWatchType(
 enum class ListSorting(
     val label: String,
 ) {
-    UpdatedNew("Baru diupdate"),
-    UpdatedOld("Lama diupdate"),
-    AlphabeticalA("Judul A-Z"),
-    AlphabeticalZ("Judul Z-A"),
-    RatingHigh("Skor tertinggi"),
-    RatingLow("Skor terendah"),
-    ReleaseDateNew("Rilis terbaru"),
-    ReleaseDateOld("Rilis terlama"),
+    UpdatedNew("Recently updated"),
+    UpdatedOld("Least recently updated"),
+    AlphabeticalA("Title A-Z"),
+    AlphabeticalZ("Title Z-A"),
+    RatingHigh("Highest score"),
+    RatingLow("Lowest score"),
+    ReleaseDateNew("Newest release"),
+    ReleaseDateOld("Oldest release"),
 }
 
 data class SyncStatus(

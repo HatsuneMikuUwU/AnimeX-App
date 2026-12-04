@@ -49,10 +49,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Translator
@@ -168,7 +170,7 @@ internal fun EpisodeRow(
                     )
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
                         if (done) {
-                            Icon(Icons.Outlined.Check, contentDescription = "Udah kamu tonton", tint = Color.White)
+                            Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.detail_episode_watched), tint = Color.White)
                         } else {
                             Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
                         }
@@ -258,7 +260,7 @@ internal fun DownloadButton(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (item == null) {
-                Icon(Icons.Outlined.Download, contentDescription = "Unduh")
+                Icon(Icons.Outlined.Download, contentDescription = stringResource(R.string.watch_download))
             } else {
                 when (item.status) {
                     Downloads.Status.QUEUED ->
@@ -272,17 +274,17 @@ internal fun DownloadButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> Icon(Icons.Outlined.Pause, contentDescription = "Lagi di-pause")
+                    Downloads.Status.PAUSED -> Icon(Icons.Outlined.Pause, contentDescription = stringResource(R.string.watch_dl_paused))
                     Downloads.Status.COMPLETED ->
                         Icon(
                             Icons.Outlined.CheckCircle,
-                            contentDescription = "Udah kelar diunduh",
+                            contentDescription = stringResource(R.string.detail_download_done),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     Downloads.Status.FAILED ->
                         Icon(
                             Icons.Outlined.Error,
-                            contentDescription = "Gagal",
+                            contentDescription = stringResource(R.string.common_failed),
                             tint = MaterialTheme.colorScheme.error,
                         )
                 }
@@ -294,14 +296,14 @@ internal fun DownloadButton(
             when (item.status) {
                 Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
                     DropdownMenuItem(
-                        text = { Text("Pause") },
+                        text = { Text(stringResource(R.string.watch_dl_pause)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.pause(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Gak jadi") },
+                        text = { Text(stringResource(R.string.action_cancel)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -310,14 +312,14 @@ internal fun DownloadButton(
                 }
                 Downloads.Status.PAUSED -> {
                     DropdownMenuItem(
-                        text = { Text("Lanjut") },
+                        text = { Text(stringResource(R.string.watch_dl_resume)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.resume(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(stringResource(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -326,14 +328,14 @@ internal fun DownloadButton(
                 }
                 Downloads.Status.FAILED -> {
                     DropdownMenuItem(
-                        text = { Text("Coba lagi dong") },
+                        text = { Text(stringResource(R.string.action_retry)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.retry(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(stringResource(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -342,7 +344,7 @@ internal fun DownloadButton(
                 }
                 Downloads.Status.COMPLETED ->
                     DropdownMenuItem(
-                        text = { Text("Hapus file unduhannya") },
+                        text = { Text(stringResource(R.string.watch_dl_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -390,10 +392,10 @@ private fun OverviewWithTranslate(
             Spacer(Modifier.width(8.dp))
             Text(
                 when {
-                    loading -> "Lagi nerjemahin..."
-                    failed -> "Gagal, coba lagi"
-                    showTranslated -> "Tampilkan teks asli"
-                    else -> "Terjemahkan"
+                    loading -> stringResource(R.string.translate_in_progress)
+                    failed -> stringResource(R.string.translate_failed)
+                    showTranslated -> stringResource(R.string.watch_original_text)
+                    else -> stringResource(R.string.watch_translate)
                 },
                 style = MaterialTheme.typography.labelLarge,
             )

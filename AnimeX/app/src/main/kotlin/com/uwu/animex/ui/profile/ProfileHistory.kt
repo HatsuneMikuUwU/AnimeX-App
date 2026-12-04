@@ -2,8 +2,8 @@
 
 package com.uwu.animex.ui.profile
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
+import com.uwu.animex.ui.common.AnimatedVisibility
+import com.uwu.animex.ui.common.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +42,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.uwu.animex.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.history.HISTORY_TODAY
@@ -71,6 +74,7 @@ internal fun ProfileHistorySection(
 ) {
     LaunchedEffect(Unit) { onLoad() }
     val cs = MaterialTheme.colorScheme
+    val ctxLocal = LocalContext.current
     val scope = rememberCoroutineScope()
     var resolving by remember { mutableStateOf<Int?>(null) }
     var picking by remember { mutableStateOf<Pair<ProfileHistoryItem, List<Movie>>?>(null) }
@@ -93,10 +97,10 @@ internal fun ProfileHistorySection(
                         onOpenDetail(bestId)
                     }
                     found.ranked.isNotEmpty() -> picking = item to found.ranked
-                    else -> snackbar.show(scope, "\"${item.title}\" gak ketemu di sumber AnimeX")
+                    else -> snackbar.show(scope, ctxLocal.getString(R.string.profile_history_not_found, item.title))
                 }
             } catch (e: Exception) {
-                snackbar.show(scope, "Gagal nyari: ${e.toUserMessage()}")
+                snackbar.show(scope, ctxLocal.getString(R.string.profile_history_search_failed, e.toUserMessage()))
             } finally {
                 resolving = null
             }
@@ -107,7 +111,7 @@ internal fun ProfileHistorySection(
         AppDialog(
             icon = Icons.Outlined.Link,
             onDismiss = { picking = null },
-            title = "Pilih yang paling pas",
+            title = stringResource(R.string.profile_history_pick),
             text = {
                 Column {
                     Text(
@@ -141,7 +145,7 @@ internal fun ProfileHistorySection(
                     }
                 }
             },
-            confirmButton = { DialogCancelButton("Gak usah deh") { picking = null } },
+            confirmButton = { DialogCancelButton(stringResource(R.string.common_never_mind)) { picking = null } },
         )
     }
     when {
@@ -156,7 +160,7 @@ internal fun ProfileHistorySection(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.History, contentDescription = null, tint = cs.onSurfaceVariant)
-                Text("Belum ada riwayat", color = cs.onSurfaceVariant)
+                Text(stringResource(R.string.profile_history_empty), color = cs.onSurfaceVariant)
             }
         else -> {
             val groups = remember(state.items) {
@@ -264,7 +268,12 @@ private fun HistoryGroup(
             Spacer(Modifier.size(8.dp))
             Icon(
                 Icons.Outlined.ExpandMore,
-                contentDescription = if (open) "Tutup" else "Buka",
+                contentDescription =
+                        if (open) {
+                            stringResource(R.string.action_close)
+                        } else {
+                            stringResource(R.string.profile_history_open)
+                        },
                 modifier = Modifier.size(22.dp).rotate(rotation),
                 tint = cs.onSurfaceVariant,
             )

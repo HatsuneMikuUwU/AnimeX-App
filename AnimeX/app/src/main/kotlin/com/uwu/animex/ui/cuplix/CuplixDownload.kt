@@ -14,17 +14,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import com.uwu.animex.R
 import androidx.documentfile.provider.DocumentFile
 import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
-import com.uwu.animex.ui.common.BatteryOptimizationDialog
 import com.uwu.animex.ui.detail.bestDirect
 import kotlinx.coroutines.launch
 
@@ -56,7 +56,6 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<Cuplix?>(null) }
-    var showBatteryDialog by remember { mutableStateOf(false) }
     var asked by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -73,7 +72,7 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
             val server = resolveClipServer(clip)
             val link = server?.link
             if (link.isNullOrBlank()) {
-                onMessage("Gak ada server yang bisa dipakai buat unduh")
+                onMessage(ctx.getString(R.string.watch_no_server_for_download))
                 return@launch
             }
             val start = clip.clipStartTimeMs()
@@ -93,8 +92,7 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
                     clipEndMs = end,
                 ),
             )
-            onMessage("Lagi ngunduh Cuplix")
-            if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
+            onMessage(ctx.getString(R.string.cuplix_downloading))
         }
     }
 
@@ -106,16 +104,6 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
             Downloads.setFolder(ctx, uri)
             if (clip != null) proceed(clip)
         }
-
-    if (showBatteryDialog) {
-        BatteryOptimizationDialog(
-            onDismiss = { showBatteryDialog = false },
-            title = "Biar unduhan gak putus",
-            message =
-                "Hemat baterai bisa nahan unduhan AnimeX pas layar mati atau app di latar belakang. " +
-                    "Matiin pembatasan baterai buat AnimeX supaya unduhan lanjut terus.",
-        )
-    }
 
     return { clip ->
         val folderOk =

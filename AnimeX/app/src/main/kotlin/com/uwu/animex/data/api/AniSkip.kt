@@ -146,7 +146,7 @@ object AniSkip {
     ): AniSkipActionResult =
         withContext(Dispatchers.IO) {
             if (!UUID_REGEX.matches(skipId)) {
-                return@withContext AniSkipActionResult.Error("ID skip tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid skip id")
             }
             val payload =
                 JsonObject()
@@ -172,14 +172,14 @@ object AniSkip {
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Gagal mengirim vote (${r.code})",
+                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Could not send the vote (${r.code})",
                         )
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AniSkipActionResult.Error(e.message ?: "Koneksi gagal")
+                AniSkipActionResult.Error(e.message ?: "Connection failed")
             }
         }
 
@@ -195,13 +195,13 @@ object AniSkip {
     ): AniSkipActionResult =
         withContext(Dispatchers.IO) {
             if (malId < 1 || episode < 0) {
-                return@withContext AniSkipActionResult.Error("ID anime atau episode tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid anime or episode id")
             }
             if (startMs < 0L || endMs <= startMs) {
-                return@withContext AniSkipActionResult.Error("Rentang waktu skip tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid skip time range")
             }
             if (!UUID_REGEX.matches(submitterId)) {
-                return@withContext AniSkipActionResult.Error("Submitter ID tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid submitter id")
             }
             val safeProvider = providerName.trim().ifEmpty { "AnimeX" }.take(64)
             val payload =
@@ -233,14 +233,14 @@ object AniSkip {
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Gagal mengirim waktu skip (${r.code})",
+                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Could not send the skip time (${r.code})",
                         )
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AniSkipActionResult.Error(e.message ?: "Koneksi gagal")
+                AniSkipActionResult.Error(e.message ?: "Connection failed")
             }
         }
 

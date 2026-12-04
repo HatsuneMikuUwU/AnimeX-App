@@ -2,9 +2,7 @@
 
 package com.uwu.animex.ui.common
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.rememberTransition
+import com.uwu.animex.ui.common.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,8 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
@@ -172,17 +172,15 @@ fun PaginatedMovieGrid(
                 else -> PagedPhase.Content
             }
         val phase = rememberHeldPhase(targetPhase, PagedPhase.Loading)
-        val transitionState = remember { MutableTransitionState(phase) }
-        transitionState.targetState = phase
-        rememberTransition(transitionState, label = "paged-grid-phase").AnimatedContent(
-            transitionSpec = { AppMotion.fadeThrough() },
+        AnimatedContent(
+            targetState = phase,
             modifier = Modifier.fillMaxSize(),
         ) { p ->
             when (p) {
                 PagedPhase.Loading -> GridPlaceholder()
                 PagedPhase.Error -> ErrorState(error.orEmpty(), { viewModel.retryInitial() })
                 PagedPhase.Empty ->
-                    AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = "Yah, gak ada hasilnya")
+                    AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = stringResource(R.string.common_no_results))
                 PagedPhase.Content -> {
                     LazyVerticalGrid(
                         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
@@ -234,7 +232,7 @@ fun PaginatedMovieGrid(
                                     onClick = hapticClick { viewModel.retryLoadMore() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Gagal muat lagi. Coba lagi") }
+                                ) { Text(stringResource(R.string.player_load_more_failed)) }
                             }
                         }
                     }

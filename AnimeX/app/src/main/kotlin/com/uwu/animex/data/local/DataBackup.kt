@@ -132,7 +132,7 @@ object DataBackup {
 
             val out =
                 app.contentResolver.openOutputStream(uri, "wt")
-                    ?: throw java.io.IOException("Gagal membuka berkas tujuan")
+                    ?: throw java.io.IOException("Could not open the target file")
             out.use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
 
             Summary(bookmarks.size, history.size, progress.size, searches.size, alerts.size)
@@ -146,18 +146,18 @@ object DataBackup {
             val app = context.applicationContext
             val text =
                 app.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                    ?: throw java.io.IOException("Gagal membuka berkas backup")
+                    ?: throw java.io.IOException("Could not open the backup file")
 
             val root =
                 try {
                     JSONObject(text)
                 } catch (_: Exception) {
-                    throw InvalidBackupException("Berkas bukan backup AnimeX yang valid")
+                    throw InvalidBackupException("This file is not a valid AnimeX backup")
                 }
-            if (root.optString("app") != APP) throw InvalidBackupException("Berkas bukan backup AnimeX yang valid")
+            if (root.optString("app") != APP) throw InvalidBackupException("This file is not a valid AnimeX backup")
             if (root.optInt("format", 0) > FORMAT) {
                 throw InvalidBackupException(
-                    "Backup dibuat dari versi AnimeX yang lebih baru, perbarui aplikasinya dulu",
+                    "The backup was made by a newer AnimeX version, update the app firstdulu",
                 )
             }
 

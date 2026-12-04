@@ -32,14 +32,14 @@ private val ID_MONTHS =
         "feb" to "Feb",
         "mar" to "Mar",
         "apr" to "Apr",
-        "may" to "Mei",
+        "may" to "May",
         "jun" to "Jun",
         "jul" to "Jul",
-        "aug" to "Agu",
+        "aug" to "Aug",
         "sep" to "Sep",
-        "oct" to "Okt",
+        "oct" to "Oct",
         "nov" to "Nov",
-        "dec" to "Des",
+        "dec" to "Dec",
     )
 
 private val ID_AGO = Regex("""^(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago""", RegexOption.IGNORE_CASE)
@@ -53,15 +53,15 @@ internal fun malHistoryTimeId(time: String): String {
     ID_AGO.find(t)?.let { m ->
         val unit =
             when (m.groupValues[2].lowercase()) {
-                "second" -> "detik"
-                "minute" -> "menit"
-                "hour" -> "jam"
-                "day" -> "hari"
-                "week" -> "minggu"
-                "month" -> "bulan"
-                else -> "tahun"
+                "second" -> "second"
+                "minute" -> "minute"
+                "hour" -> "hour"
+                "day" -> "day"
+                "week" -> "week"
+                "month" -> "month"
+                else -> "year"
             }
-        return "${m.groupValues[1]} $unit yang lalu"
+        return "${m.groupValues[1]} $unit ago"
     }
 
     fun clock(s: String) =
@@ -71,8 +71,8 @@ internal fun malHistoryTimeId(time: String): String {
             "%02d:%s".format(h, m.groupValues[2])
         }
     return when {
-        t.startsWith("Today", ignoreCase = true) -> "Hari ini" + clock(t.substring(5))
-        t.startsWith("Yesterday", ignoreCase = true) -> "Kemarin" + clock(t.substring(9))
+        t.startsWith("Today", ignoreCase = true) -> "Today" + clock(t.substring(5))
+        t.startsWith("Yesterday", ignoreCase = true) -> "Yesterday" + clock(t.substring(9))
         else ->
             DATE_PART.find(t)?.let { m ->
                 val mon = ID_MONTHS[m.groupValues[1].lowercase()] ?: return t

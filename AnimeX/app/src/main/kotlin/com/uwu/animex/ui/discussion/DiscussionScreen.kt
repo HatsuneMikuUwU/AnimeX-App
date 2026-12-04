@@ -3,11 +3,10 @@
 package com.uwu.animex.ui.discussion
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
+import com.uwu.animex.ui.common.AnimatedContent
+import com.uwu.animex.ui.common.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -100,9 +99,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
@@ -208,10 +210,26 @@ fun DiscussionScreen(
     val listState = rememberLazyListState()
     val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
     val backdrop = rememberBlurBackdrop()
+    val ctx = LocalContext.current
     val isEpisode = scope == DiscussionScope.Episode
-    val headerTitle = if (isEpisode) "Komentar" else "Diskusi"
-    val emptyTitle = if (isEpisode) "Belum ada komentar" else "Belum ada diskusi"
-    val inputHint = if (isEpisode) "Tulis komentar..." else "Tulis diskusi..."
+    val headerTitle =
+        if (isEpisode) {
+            stringResource(R.string.player_comments)
+        } else {
+            stringResource(R.string.disc_discussions)
+        }
+    val emptyTitle =
+        if (isEpisode) {
+            stringResource(R.string.player_no_comments)
+        } else {
+            stringResource(R.string.disc_empty_discussions)
+        }
+    val inputHint =
+        if (isEpisode) {
+            stringResource(R.string.watch_write_comment)
+        } else {
+            stringResource(R.string.disc_write_discussion)
+        }
     val items =
         when (val s = state) {
             is UiState.Ready -> s.value
@@ -336,7 +354,7 @@ fun DiscussionScreen(
                 backdrop = backdrop,
                 onBack = onBack,
                 trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
-                trailingDescription = "Keluar",
+                trailingDescription = stringResource(R.string.action_logout),
                 trailingTint = MaterialTheme.colorScheme.error,
                 onTrailingClick = { logoutDialog = true },
                 title = {
@@ -379,7 +397,7 @@ fun DiscussionScreen(
                             AnimatedEmptyState(
                                 icon = Icons.Outlined.Forum,
                                 title = emptyTitle,
-                                message = "Jadilah yang pertama!",
+                                message = stringResource(R.string.watch_be_first),
                             )
                         } else {
                             LazyColumn(
@@ -400,7 +418,7 @@ fun DiscussionScreen(
                                             onClick = hapticClick { viewModel.retryLoadMore() },
                                             modifier = Modifier.fillMaxWidth(),
                                             shapes = ButtonDefaults.shapes(),
-                                        ) { Text("Gagal muat lagi. Coba lagi") }
+                                        ) { Text(stringResource(R.string.player_load_more_failed)) }
                                     }
                                 } else if (loadingMore) {
                                     items(
@@ -430,7 +448,13 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) "Komentar diperbarui" else "Diskusi diperbarui",
+                                                    ctx.getString(
+                                                        if (isEpisode) {
+                                                            R.string.watch_comment_updated
+                                                        } else {
+                                                            R.string.disc_updated_discussion
+                                                        },
+                                                    ),
                                                 )
                                             }
                                         },
@@ -439,14 +463,20 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) "Komentar dihapus" else "Diskusi dihapus",
+                                                    ctx.getString(
+                                                        if (isEpisode) {
+                                                            R.string.watch_comment_deleted
+                                                        } else {
+                                                            R.string.disc_deleted_discussion
+                                                        },
+                                                    ),
                                                 )
                                             }
                                         },
                                         onReport = { item, onComplete ->
                                             viewModel.report(item) {
                                                 onComplete()
-                                                snackbar.show(snackScope, "Laporan dikirim")
+                                                snackbar.show(snackScope, ctx.getString(R.string.watch_report_sent))
                                             }
                                         },
                                         onReact = { item, type -> viewModel.react(item, type) },
@@ -469,7 +499,12 @@ fun DiscussionScreen(
                 loggedIn = loggedIn,
                 sending = sending,
                 backdrop = backdrop,
-                placeholder = if (replyTarget != null) "Tulis balasan..." else inputHint,
+                placeholder =
+                    if (replyTarget != null) {
+                        stringResource(R.string.watch_write_reply)
+                    } else {
+                        inputHint
+                    },
                 replyTo = replyTarget,
                 onCancelReply = ::cancelReply,
                 focusRequester = focusRequester,
@@ -484,7 +519,7 @@ fun DiscussionScreen(
                         viewModel.reply(target.parent, text) {
                             draft = ""
                             replyTarget = null
-                            snackbar.show(snackScope, "Balasan terkirim")
+                            snackbar.show(snackScope, ctx.getString(R.string.disc_reply_sent))
                             target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
                                 loadThread(target.parent, threadOf(id))
                             }
@@ -503,11 +538,11 @@ fun DiscussionScreen(
     if (logoutDialog) {
         AppDialog(
             icon = Icons.AutoMirrored.Outlined.Logout,
-            title = "Keluar dari akun?",
+            title = stringResource(R.string.disc_logout_title),
             onDismiss = { logoutDialog = false },
-            text = { Text("Kamu perlu login lagi untuk ikut diskusi.") },
+            text = { Text(stringResource(R.string.disc_logout_desc)) },
             confirmButton = {
-                DialogDestructiveButton("Keluar") {
+                DialogDestructiveButton(stringResource(R.string.action_logout)) {
                     logoutDialog = false
                     UserSession.clear()
                 }
@@ -529,7 +564,7 @@ private fun DiscussionInputBar(
     replyTo: ReplyTarget?,
     onCancelReply: () -> Unit,
     focusRequester: FocusRequester,
-    placeholder: String = "Tulis diskusi...",
+    placeholder: String = stringResource(R.string.disc_write_discussion),
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -597,7 +632,7 @@ private fun DiscussionInputBar(
                         IconButton(onClick = hapticClick(block = onCancelReply)) {
                             Icon(
                                 Icons.Outlined.Close,
-                                contentDescription = "Batal membalas",
+                                contentDescription = stringResource(R.string.watch_cancel_reply),
                                 tint = cs.onSurfaceVariant,
                             )
                         }
@@ -641,14 +676,19 @@ private fun DiscussionInputBar(
                         )
                     } else {
                         Text(
-                            "Login untuk ikut diskusi",
+                            stringResource(R.string.disc_login_to_join),
                             style = MaterialTheme.typography.bodyLarge,
                             color = cs.onSurfaceVariant,
                         )
                     }
                 }
                 FloatingGlassButton(
-                    contentDescription = if (loggedIn) "Kirim" else "Login",
+                    contentDescription =
+                            if (loggedIn) {
+                                stringResource(R.string.disc_send)
+                            } else {
+                                stringResource(R.string.auth_login)
+                            },
                     onClick =
                         hapticClick {
                             if (!loggedIn) {
@@ -703,13 +743,7 @@ private fun SwipeToReply(
                 if (!enabled) return@pointerInput
                 var crossed = false
                 val settle: () -> Unit = {
-                    scope.launch {
-                        animate(
-                            initialValue = offset,
-                            targetValue = 0f,
-                            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
-                        ) { value, _ -> offset = value }
-                    }
+                    offset = 0f
                 }
                 detectHorizontalDragGestures(
                     onDragStart = { crossed = false },
@@ -1009,7 +1043,7 @@ internal fun DiscussionRow(
                                     },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Hapus") },
+                                    text = { Text(stringResource(R.string.action_delete)) },
                                     enabled = !actionBusy,
                                     onClick = {
                                         actionsExpanded = false
@@ -1068,19 +1102,23 @@ internal fun DiscussionRow(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!expanded) {
-                    ThreadToggle("Lihat $replyCount balasan", enabled = hasId, onClick = onToggleReplies)
+                    ThreadToggle(
+                        stringResource(R.string.disc_view_replies, replyCount),
+                        enabled = hasId,
+                        onClick = onToggleReplies,
+                    )
                 } else {
                     when {
                         thread.loading ->
                             Text(
-                                "Memuat balasan...",
+                                stringResource(R.string.disc_loading_replies),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = cs.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                             )
                         thread.replies.isEmpty() ->
                             Text(
-                                "Belum ada balasan",
+                                stringResource(R.string.disc_no_replies),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = cs.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -1106,7 +1144,11 @@ internal fun DiscussionRow(
                             }
                         }
                     }
-                    ThreadToggle("Sembunyikan balasan", enabled = true, onClick = onToggleReplies)
+                    ThreadToggle(
+                        stringResource(R.string.disc_hide_replies),
+                        enabled = true,
+                        onClick = onToggleReplies,
+                    )
                 }
             }
         }
@@ -1115,20 +1157,25 @@ internal fun DiscussionRow(
     if (editDialog) {
         AppDialog(
             icon = Icons.Outlined.Edit,
-            title = if (isEpisode) "Edit komentar" else "Edit diskusi",
+            title =
+                if (isEpisode) {
+                    stringResource(R.string.disc_edit_comment)
+                } else {
+                    stringResource(R.string.disc_edit_discussion)
+                },
             onDismiss = { if (!actionBusy) editDialog = false },
             text = {
                 OutlinedTextField(
                     value = editText,
                     onValueChange = { editText = it },
-                    label = { Text("Teks") },
+                    label = { Text(stringResource(R.string.disc_field_text)) },
                     minLines = 2,
                     maxLines = 6,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
-                DialogConfirmButton("Simpan") {
+                DialogConfirmButton(stringResource(R.string.action_save)) {
                     if (!actionBusy && editText.isNotBlank() && editText.trim() != discussion.body().trim()) {
                         onEdit(discussion, editText.trim()) { editDialog = false }
                     }
@@ -1141,11 +1188,16 @@ internal fun DiscussionRow(
     if (deleteDialog) {
         AppDialog(
             icon = Icons.Outlined.Delete,
-            title = if (isEpisode) "Hapus komentar?" else "Hapus diskusi?",
+            title =
+                if (isEpisode) {
+                    stringResource(R.string.disc_delete_comment_title)
+                } else {
+                    stringResource(R.string.disc_delete_discussion_title)
+                },
             onDismiss = { if (!actionBusy) deleteDialog = false },
-            text = { Text("Tindakan ini tidak dapat dibatalkan.") },
+            text = { Text(stringResource(R.string.disc_delete_irreversible)) },
             confirmButton = {
-                DialogDestructiveButton("Hapus") {
+                DialogDestructiveButton(stringResource(R.string.action_delete)) {
                     if (!actionBusy) onDelete(discussion) { deleteDialog = false }
                 }
             },
@@ -1156,11 +1208,16 @@ internal fun DiscussionRow(
     if (reportDialog) {
         AppDialog(
             icon = Icons.Outlined.Flag,
-            title = if (isEpisode) "Laporkan komentar?" else "Laporkan diskusi?",
+            title =
+                if (isEpisode) {
+                    stringResource(R.string.disc_report_comment_title)
+                } else {
+                    stringResource(R.string.disc_report_discussion_title)
+                },
             onDismiss = { if (!actionBusy) reportDialog = false },
-            text = { Text("Laporan akan dikirim ke moderator untuk ditinjau.") },
+            text = { Text(stringResource(R.string.disc_report_desc)) },
             confirmButton = {
-                DialogConfirmButton("Laporkan") {
+                DialogConfirmButton(stringResource(R.string.disc_report)) {
                     if (!actionBusy) onReport(discussion) { reportDialog = false }
                 }
             },

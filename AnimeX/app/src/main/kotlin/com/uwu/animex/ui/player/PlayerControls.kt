@@ -7,8 +7,9 @@ import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.os.SystemClock
 import android.provider.Settings
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
+import androidx.annotation.StringRes
+import com.uwu.animex.ui.common.AnimatedVisibility
+import com.uwu.animex.ui.common.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -88,6 +89,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +101,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
+import com.uwu.animex.R
 import com.uwu.animex.data.api.SkipStamp
 import com.uwu.animex.data.api.SkipType
 import com.uwu.animex.data.local.PlayerButton
@@ -117,12 +120,12 @@ import kotlin.math.roundToInt
 
 @androidx.annotation.OptIn(UnstableApi::class)
 enum class PlayerResize(
-    val label: String,
+    @StringRes val labelRes: Int,
     val exoMode: Int,
 ) {
-    Fit("Pas layar", AspectRatioFrameLayout.RESIZE_MODE_FIT),
-    Fill("Rentangkan", AspectRatioFrameLayout.RESIZE_MODE_FILL),
-    Zoom("Zoom", AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
+    Fit(R.string.player_resize_fit, AspectRatioFrameLayout.RESIZE_MODE_FIT),
+    Fill(R.string.player_resize_fill, AspectRatioFrameLayout.RESIZE_MODE_FILL),
+    Zoom(R.string.player_resize_zoom, AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
     ;
 
     fun next(): PlayerResize = entries[(ordinal + 1) % entries.size]
@@ -167,7 +170,12 @@ private fun YouTubeAutoplayButton(
     ) {
         Icon(
             if (checked) Icons.Outlined.PlayCircleOutline else Icons.Outlined.PauseCircleOutline,
-            contentDescription = if (checked) "Autoplay aktif" else "Autoplay mati",
+            contentDescription =
+                if (checked) {
+                    stringResource(R.string.player_autoplay_on)
+                } else {
+                    stringResource(R.string.player_autoplay_off)
+                },
             tint = Color.White,
             modifier = Modifier.size(24.dp),
         )
@@ -311,7 +319,7 @@ fun PlayerChrome(
         player.pause()
         onSleepTimer(0L, false)
         onSleepExpired()
-        showHint("Timer tidur abis, video dijeda")
+        showHint(ctx.getString(R.string.player_sleep_expired))
     }
 
     fun seekBy(delta: Long) {
@@ -745,7 +753,7 @@ fun PlayerChrome(
                                     }
                                     5 -> {
                                         if (accY < -pullUpFullscreenThresholdPx && hint == null) {
-                                            showHint("Lepas buat layar penuh")
+                                            showHint(ctx.getString(R.string.player_release_fullscreen))
                                         }
                                     }
                                 }
@@ -832,7 +840,7 @@ fun PlayerChrome(
                         ) {
                             Icon(
                                 Icons.Outlined.KeyboardArrowDown,
-                                contentDescription = "Kecilkan ke mini player",
+                                contentDescription = stringResource(R.string.player_minimize_to_mini),
                                 tint = Color.White,
                                 modifier = Modifier.size(28.dp),
                             )
@@ -847,7 +855,13 @@ fun PlayerChrome(
                             onToggle = {
                                 val next = !autoplayEnabled
                                 PlayerPrefs.setAutoplayEnabled(next)
-                                showHint(if (next) "Autoplay aktif" else "Autoplay nonaktif")
+                                showHint(
+                                    if (next) {
+                                        ctx.getString(R.string.player_autoplay_on)
+                                    } else {
+                                        ctx.getString(R.string.player_autoplay_off)
+                                    },
+                                )
                                 poke++
                             },
                         )
@@ -855,7 +869,7 @@ fun PlayerChrome(
                         OverlayButton(onBack) {
                             Icon(
                                 Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = "Balik",
+                                contentDescription = stringResource(R.string.action_back),
                                 tint = Color.White,
                             )
                         }
@@ -881,7 +895,7 @@ fun PlayerChrome(
                         if (onComment != null) {
                             Spacer(Modifier.width(8.dp))
                             OverlayButton(onComment) {
-                                Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
+                                Icon(Icons.Outlined.Forum, contentDescription = stringResource(R.string.player_cd_episode_comments), tint = Color.White)
                             }
                             Spacer(Modifier.width(4.dp))
                         } else {
@@ -912,7 +926,7 @@ fun PlayerChrome(
                         ) {
                             Icon(
                                 Icons.Outlined.SkipPrevious,
-                                contentDescription = "Episode sebelumnya",
+                                contentDescription = stringResource(R.string.player_cd_prev_episode),
                                 tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
                                 modifier = Modifier.size(sideIcon),
                             )
@@ -930,7 +944,7 @@ fun PlayerChrome(
                     ) {
                         Icon(
                             Icons.Outlined.Replay10,
-                            contentDescription = "Mundur 10 detik",
+                            contentDescription = stringResource(R.string.player_cd_rewind_10),
                             tint = Color.White,
                             modifier = Modifier.size(sideIcon),
                         )
@@ -958,7 +972,7 @@ fun PlayerChrome(
                                         playWhenReady -> Icons.Outlined.Pause
                                         else -> Icons.Outlined.PlayArrow
                                     },
-                                contentDescription = "Putar atau jeda",
+                                contentDescription = stringResource(R.string.player_cd_play_pause),
                                 tint = Color.White,
                                 modifier = Modifier.size(mainIcon),
                             )
@@ -976,7 +990,7 @@ fun PlayerChrome(
                     ) {
                         Icon(
                             Icons.Outlined.Forward10,
-                            contentDescription = "Maju 10 detik",
+                            contentDescription = stringResource(R.string.player_cd_forward_10),
                             tint = Color.White,
                             modifier = Modifier.size(sideIcon),
                         )
@@ -995,7 +1009,7 @@ fun PlayerChrome(
                         ) {
                             Icon(
                                 Icons.Outlined.SkipNext,
-                                contentDescription = "Episode selanjutnya",
+                                contentDescription = stringResource(R.string.player_cd_next_episode),
                                 tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
                                 modifier = Modifier.size(sideIcon),
                             )
@@ -1052,7 +1066,7 @@ fun PlayerChrome(
                             ) {
                                 Icon(
                                     Icons.Outlined.Fullscreen,
-                                    contentDescription = "Layar penuh",
+                                    contentDescription = stringResource(R.string.settings_fullscreen),
                                     tint = Color.White,
                                 )
                             }
@@ -1118,25 +1132,25 @@ fun PlayerChrome(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             if (PlayerButton.LOCK !in hiddenButtons) {
-                                PillButton(Icons.Outlined.Lock, "Kunci") { onLockedChange(true) }
+                                PillButton(Icons.Outlined.Lock, stringResource(R.string.player_pill_lock)) { onLockedChange(true) }
                             }
                             if (streamUrl.isNotBlank() && PlayerButton.EXTERNAL !in hiddenButtons) {
-                                PillButton(Icons.AutoMirrored.Outlined.OpenInNew, "Eksternal") {
+                                PillButton(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.player_pill_external)) {
                                     player.pause()
                                     ExternalPlayer.open(ctx, externalLauncher, epId, streamUrl, title, onMessage)
                                     poke++
                                 }
                             }
                             if (PlayerButton.ROTATE !in hiddenButtons) {
-                                PillButton(Icons.Outlined.FullscreenExit, "Kecilkan") {
+                                PillButton(Icons.Outlined.FullscreenExit, stringResource(R.string.player_pill_shrink)) {
                                     onToggleFullscreen()
                                 }
                             }
                             if (PlayerButton.RESIZE !in hiddenButtons) {
-                                PillButton(Icons.Outlined.AspectRatio, resize.label) {
+                                PillButton(Icons.Outlined.AspectRatio, stringResource(resize.labelRes)) {
                                     val n = resize.next()
                                     onResize(n)
-                                    showHint(n.label)
+                                    showHint(ctx.getString(n.labelRes))
                                     poke++
                                 }
                             }
@@ -1149,26 +1163,26 @@ fun PlayerChrome(
                             if (PlayerButton.SLEEP !in hiddenButtons) {
                                 PillButton(
                                     Icons.Outlined.Bedtime,
-                                    sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode),
+                                    sleepButtonLabel(ctx, sleepDeadlineMs, sleepNow, sleepAfterEpisode),
                                 ) {
                                     visible = false
                                     onOpenSleep()
                                 }
                             }
                             if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
-                                PillButton(Icons.Outlined.HighQuality, "Kualitas") {
+                                PillButton(Icons.Outlined.HighQuality, stringResource(R.string.player_pill_quality)) {
                                     visible = false
                                     onSources()
                                 }
                             }
                             if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
-                                PillButton(Icons.Outlined.VideoLibrary, "Episode") {
+                                PillButton(Icons.Outlined.VideoLibrary, stringResource(R.string.player_pill_episodes)) {
                                     visible = false
                                     onEpisodes()
                                 }
                             }
                             if (opVisible) {
-                                PillButton(Icons.Outlined.FastForward, "Lewati OP") { skipOp() }
+                                PillButton(Icons.Outlined.FastForward, stringResource(R.string.player_skip_op)) { skipOp() }
                             }
                         }
                     }
@@ -1204,7 +1218,7 @@ fun PlayerChrome(
                     ) {
                         Icon(
                             Icons.Outlined.ThumbUp,
-                            contentDescription = "Upvote skip",
+                            contentDescription = stringResource(R.string.player_vote_up),
                             tint = if (stampVote == true) MaterialTheme.colorScheme.primary else Color.White,
                             modifier =
                                 Modifier
@@ -1222,7 +1236,7 @@ fun PlayerChrome(
                         )
                         Icon(
                             Icons.Outlined.ThumbDown,
-                            contentDescription = "Downvote skip",
+                            contentDescription = stringResource(R.string.player_vote_down),
                             tint = if (stampVote == false) MaterialTheme.colorScheme.error else Color.White,
                             modifier =
                                 Modifier
@@ -1391,7 +1405,7 @@ fun PlayerChrome(
             modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
         ) {
             OverlayButton({ onLockedChange(false) }) {
-                Icon(Icons.Outlined.Lock, contentDescription = "Buka kuncinya", tint = Color.White)
+                Icon(Icons.Outlined.Lock, contentDescription = stringResource(R.string.player_unlock), tint = Color.White)
             }
         }
     }

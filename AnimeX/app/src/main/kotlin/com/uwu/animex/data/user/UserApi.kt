@@ -33,7 +33,7 @@ object UserApi {
     private suspend fun domain(): String {
         if (Api.activeDomain.isBlank()) Api.ensureReady()
         val d = Api.activeDomain.trimEnd('/')
-        if (d.isBlank()) throw ApiException.Config("Domain API belum siap")
+        if (d.isBlank()) throw ApiException.Config("The API domain is not ready yet")
         return "$d/"
     }
 
@@ -164,7 +164,7 @@ object UserApi {
             )
         val user =
             dataOf(root)?.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
-                ?: throw ApiException.Remote("Profil tidak ditemukan")
+                ?: throw ApiException.Remote("Profile not found")
         return UserProfile(
             id = user.str("id") ?: id,
             username = user.str("username"),
@@ -200,7 +200,7 @@ object UserApi {
                 NativeCore.path(NativeCore.AUTH_LOGIN),
                 form = mapOf("username_or_email" to usernameOrEmail, "password" to password),
             )
-        return sessionFrom(root, "Kredensial login tidak valid")
+        return sessionFrom(root, "Invalid login credentials")
     }
 
     data class Discussion(

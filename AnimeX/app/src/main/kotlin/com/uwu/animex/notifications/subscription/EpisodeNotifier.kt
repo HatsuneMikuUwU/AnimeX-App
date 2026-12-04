@@ -6,6 +6,7 @@ import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
+import com.uwu.animex.R
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.api.Api
@@ -54,8 +55,8 @@ object EpisodeNotifier {
 
             NotificationHistory.add(
                 SubscriptionStore(
-                    title = item.title ?: "Anime",
-                    content = AppNotifier.episodeText(item.episode, episodeTitle),
+                    title = item.title ?: app.getString(R.string.notif_anime_fallback),
+                    content = AppNotifier.episodeText(app, item.episode, episodeTitle),
                     mediaId = item.movieId,
                     episode = item.episode ?: 0,
                     image = item.poster,

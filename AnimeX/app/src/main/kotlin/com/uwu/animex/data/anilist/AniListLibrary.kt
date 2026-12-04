@@ -14,7 +14,7 @@ object AniListLibrary {
     private val cache =
         TrackerLibraryCache(
             source = TrackerSource.ANILIST,
-            failureMessage = "Gagal muat list AniList",
+            failureMessage = "Could not load the AniList list",
         )
 
     private var initialized = false

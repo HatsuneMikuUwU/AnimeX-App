@@ -47,6 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import coil3.compose.AsyncImage
 import com.uwu.animex.data.api.TraceMoe
 import com.uwu.animex.data.model.ExploreData
@@ -85,7 +87,7 @@ internal fun CategoryContent(
     ) {
         if (genres.isNotEmpty()) {
             item {
-                SectionHeader("Kategori", onMore = onOpenCategory, topPadding = 4.dp, icon = Icons.Outlined.Category)
+                SectionHeader(stringResource(R.string.search_category), onMore = onOpenCategory, topPadding = 4.dp, icon = Icons.Outlined.Category)
             }
             itemsIndexed(genres) { index, item ->
                 GenreCard(
@@ -107,7 +109,7 @@ internal fun CategoryContent(
 
         item {
             SectionHeader(
-                "Studio",
+                stringResource(R.string.search_studio),
                 onMore = onOpenStudio,
                 topPadding = if (genres.isEmpty()) 4.dp else 18.dp,
                 icon = Icons.Outlined.Movie,
@@ -127,7 +129,7 @@ internal fun CategoryContent(
                 }
             } else {
                 Text(
-                    "Studionya kosong nih",
+                    stringResource(R.string.search_studio_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
                     fontSize = 13.sp,
@@ -136,7 +138,7 @@ internal fun CategoryContent(
         }
 
         if (years.isNotEmpty()) {
-            item { SectionHeader("Tahun", onMore = onOpenYear, icon = Icons.Outlined.CalendarMonth) }
+            item { SectionHeader(stringResource(R.string.search_year), onMore = onOpenYear, icon = Icons.Outlined.CalendarMonth) }
             itemsIndexed(years) { index, item ->
                 YearCard(
                     item = item,

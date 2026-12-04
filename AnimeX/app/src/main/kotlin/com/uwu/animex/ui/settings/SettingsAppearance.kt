@@ -64,9 +64,11 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.data.local.PaletteStyle
@@ -106,13 +108,13 @@ internal fun UiScaleGroup() {
 
     SettingGroup(
         icon = Icons.Outlined.ZoomIn,
-        title = "Skala UI",
+        title = stringResource(R.string.settings_ui_scale),
         initiallyExpanded = false,
     ) {
         SwitchItem(
             icon = Icons.Outlined.AspectRatio,
-            title = "Skala otomatis",
-            subtitle = "Sesuaikan ukuran tampilan dengan lebar layar perangkat",
+            title = stringResource(R.string.settings_auto_scale),
+            subtitle = stringResource(R.string.settings_auto_scale_desc),
             shape = itemShape(0, 3),
             checked = settings.autoScaleUi,
             enabled = true,
@@ -120,12 +122,12 @@ internal fun UiScaleGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.ZoomIn,
-            title = "Skala tampilan",
+            title = stringResource(R.string.settings_display_scale),
             subtitle =
                 if (settings.autoScaleUi) {
-                    "Dimatikan saat skala otomatis aktif"
+                    stringResource(R.string.settings_scale_disabled_auto)
                 } else {
-                    "${settings.uiScale.toUiScalePercent()}% dari ukuran bawaan sistem"
+                    stringResource(R.string.settings_scale_percent_system, settings.uiScale.toUiScalePercent())
                 },
             shape = itemShape(1, 3),
             container = itemContainer(),
@@ -137,12 +139,12 @@ internal fun UiScaleGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.FormatSize,
-            title = "Ukuran font",
+            title = stringResource(R.string.settings_font_size),
             subtitle =
                 if (settings.autoScaleUi) {
-                    "Dimatikan saat skala otomatis aktif"
+                    stringResource(R.string.settings_scale_disabled_auto)
                 } else {
-                    "${settings.fontScale.toUiScalePercent()}% dari ukuran bawaan"
+                    stringResource(R.string.settings_scale_percent_default, settings.fontScale.toUiScalePercent())
                 },
             shape = itemShape(2, 3),
             container = itemContainer(),
@@ -157,10 +159,8 @@ internal fun UiScaleGroup() {
     if (showDensityDialog) {
         LiveScaleDialog(
             icon = Icons.Outlined.ZoomIn,
-            title = "Skala tampilan",
-            description =
-                "Menskala seluruh tampilan aplikasi (elemen dan teks), di atas zoom layar sistem. " +
-                    "Diterapkan setelah menekan Terapkan.",
+            title = stringResource(R.string.settings_display_scale),
+            description = stringResource(R.string.settings_display_scale_desc),
             currentScale = settings.uiScale,
             min = UI_SCALE_MIN,
             max = UI_SCALE_MAX,
@@ -175,10 +175,8 @@ internal fun UiScaleGroup() {
     if (showFontDialog) {
         LiveScaleDialog(
             icon = Icons.Outlined.FormatSize,
-            title = "Ukuran font",
-            description =
-                "Mengatur ukuran teks saja, di atas skala tampilan dan ukuran font sistem. " +
-                    "Diterapkan setelah menekan Terapkan.",
+            title = stringResource(R.string.settings_font_size),
+            description = stringResource(R.string.settings_font_size_desc),
             currentScale = settings.fontScale,
             min = FONT_SCALE_MIN,
             max = FONT_SCALE_MAX,
@@ -214,19 +212,19 @@ internal fun CustomizationGroup() {
 
     SettingGroup(
         icon = Icons.Outlined.DesignServices,
-        title = "Kustomisasi",
+        title = stringResource(R.string.settings_customization),
         initiallyExpanded = false,
     ) {
         PrefItem(
             icon = Icons.Outlined.Palette,
-            title = "Skema warna",
-            subtitle = "Tema aplikasi akan didasarkan pada warna yang dipilih",
+            title = stringResource(R.string.settings_color_scheme),
+            subtitle = stringResource(R.string.settings_color_scheme_desc),
             shape = itemShape(0, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !dynamicActive,
             onDisabledClick = {
-                Toast.makeText(ctx, "Matikan warna dinamis dulu buat ganti skema warna", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.getString(R.string.settings_disable_dynamic_first), Toast.LENGTH_SHORT).show()
             },
             onClick = { showAccentSheet = true },
             badge = cs.primary,
@@ -235,19 +233,19 @@ internal fun CustomizationGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Colorize,
-            title = "Warna kustom",
+            title = stringResource(R.string.settings_custom_color),
             subtitle =
                 if (settings.customSeed != 0) {
-                    "Aktif, ${settings.seedColor.toHexString()}"
+                    stringResource(R.string.settings_custom_color_active, settings.seedColor.toHexString())
                 } else {
-                    "Pilih warna sendiri atau ambil dari gambar"
+                    stringResource(R.string.settings_custom_color_desc)
                 },
             shape = itemShape(1, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !dynamicActive,
             onDisabledClick = {
-                Toast.makeText(ctx, "Matikan warna dinamis dulu buat pakai warna kustom", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.getString(R.string.settings_custom_color_needs), Toast.LENGTH_SHORT).show()
             },
             onClick = { showCustomColorSheet = true },
             badge = cs.primary,
@@ -255,7 +253,7 @@ internal fun CustomizationGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Style,
-            title = "Gaya palet",
+            title = stringResource(R.string.settings_palette_style),
             subtitle = settings.paletteStyle.label,
             shape = itemShape(2, itemCount),
             container = itemContainer(),
@@ -266,12 +264,17 @@ internal fun CustomizationGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Tune,
-            title = "Spek warna",
+            title = stringResource(R.string.settings_color_spec),
             subtitle =
                 if (settings.paletteStyle.forcesSpec2026) {
-                    "Expressive (2026), otomatis untuk gaya CMF"
+                    stringResource(R.string.settings_color_spec_cmf)
                 } else if (runningSpec != settings.colorSpec) {
-                    "${settings.colorSpec.label}, berjalan sebagai ${runningSpec.label} di gaya ${settings.paletteStyle.label}"
+                    stringResource(
+                        R.string.settings_color_spec_running,
+                        settings.colorSpec.label,
+                        runningSpec.label,
+                        settings.paletteStyle.label,
+                    )
                 } else {
                     settings.colorSpec.label
                 },
@@ -280,7 +283,7 @@ internal fun CustomizationGroup() {
             content = cs.onSurface,
             enabled = !settings.paletteStyle.forcesSpec2026,
             onDisabledClick = {
-                Toast.makeText(ctx, "CMF selalu memakai spek 2026", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.getString(R.string.settings_color_spec_cmf_toast), Toast.LENGTH_SHORT).show()
             },
             onClick = { showSpecDialog = true },
             badge = cs.primary,
@@ -288,7 +291,7 @@ internal fun CustomizationGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Contrast,
-            title = "Kontras",
+            title = stringResource(R.string.settings_contrast),
             subtitle = settings.contrast.contrastLabel(),
             shape = itemShape(4, itemCount),
             container = itemContainer(),
@@ -299,12 +302,12 @@ internal fun CustomizationGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Palette,
-            title = "Warna per peran",
+            title = stringResource(R.string.settings_color_roles),
             subtitle =
                 if (settings.roleOverrides.isEmpty) {
-                    "Kunci palet primary, secondary, tertiary, dan lainnya ke warna tertentu"
+                    stringResource(R.string.settings_color_roles_desc)
                 } else {
-                    "${settings.roleOverrides.count} peran dikunci"
+                    stringResource(R.string.settings_color_roles_locked, settings.roleOverrides.count)
                 },
             shape = itemShape(5, itemCount),
             container = itemContainer(),
@@ -315,8 +318,8 @@ internal fun CustomizationGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Animation,
-            title = "Animasi perubahan warna",
-            subtitle = "Warna aplikasi berubah halus saat skema, mode, atau gaya palet diganti",
+            title = stringResource(R.string.settings_animate_color_change),
+            subtitle = stringResource(R.string.settings_animate_color_change_desc),
             shape = itemShape(6, itemCount),
             checked = settings.animateColorChange,
             enabled = true,
@@ -325,8 +328,8 @@ internal fun CustomizationGroup() {
         if (settings.animateColorChange) {
             PrefItem(
                 icon = Icons.Outlined.Timer,
-                title = "Durasi animasi",
-                subtitle = "${settings.colorAnimationMs} ms",
+                title = stringResource(R.string.settings_animation_duration),
+                subtitle = stringResource(R.string.settings_animation_duration_value, settings.colorAnimationMs),
                 shape = itemShape(7, itemCount),
                 container = itemContainer(),
                 content = cs.onSurface,
@@ -337,12 +340,12 @@ internal fun CustomizationGroup() {
         }
         SwitchItem(
             icon = Icons.Outlined.FormatColorFill,
-            title = "Warna-warna yang dinamis",
+            title = stringResource(R.string.settings_dynamic_colors),
             subtitle =
                 if (DynamicColorSupported) {
-                    "Jika diaktifkan, warna aplikasi akan mengikuti warna wallpaper kamu (Material You)"
+                    stringResource(R.string.settings_dynamic_colors_desc)
                 } else {
-                    "Butuh Android 12 ke atas"
+                    stringResource(R.string.settings_needs_android_12)
                 },
             shape = itemShape(7 + animExtra, itemCount),
             checked = dynamicActive,
@@ -351,8 +354,8 @@ internal fun CustomizationGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Contrast,
-            title = "Mode AMOLED",
-            subtitle = "Latar jadi hitam total di mode gelap, lebih hemat baterai di layar OLED",
+            title = stringResource(R.string.settings_amoled),
+            subtitle = stringResource(R.string.settings_amoled_desc),
             shape = itemShape(8 + animExtra, itemCount),
             checked = settings.amoled,
             enabled = true,
@@ -360,12 +363,12 @@ internal fun CustomizationGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.BlurOn,
-            title = "Efek blur",
+            title = stringResource(R.string.settings_blur),
             subtitle =
                 if (BlurSupported) {
-                    "Aktifkan efek blur untuk aplikasi"
+                    stringResource(R.string.settings_blur_desc)
                 } else {
-                    "Butuh Android 13 ke atas"
+                    stringResource(R.string.settings_needs_android_13)
                 },
             shape = itemShape(9 + animExtra, itemCount),
             checked = settings.blur && BlurSupported,
@@ -374,19 +377,19 @@ internal fun CustomizationGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Tab,
-            title = "Efek bar",
+            title = stringResource(R.string.settings_bar_effect),
             subtitle =
                 if (barEffectEnabled) {
-                    "${settings.barEffect.label} untuk tab bar, toolbar, dan search bar"
+                    stringResource(R.string.settings_bar_effect_desc, settings.barEffect.label)
                 } else {
-                    "Nyalakan efek blur dulu"
+                    stringResource(R.string.settings_bar_effect_needs_blur)
                 },
             shape = itemShape(10 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = barEffectEnabled,
             onDisabledClick = {
-                Toast.makeText(ctx, "Nyalakan efek blur dulu buat ngatur ini", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.getString(R.string.settings_bar_effect_needs_blur_toast), Toast.LENGTH_SHORT).show()
             },
             onClick = { showBarEffectDialog = true },
             badge = cs.primary,
@@ -394,8 +397,8 @@ internal fun CustomizationGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.ViewCarousel,
-            title = "Ukuran poster",
-            subtitle = "${settings.homeCardScale.toUiScalePercent()}% dari ukuran bawaan",
+            title = stringResource(R.string.settings_poster_size),
+            subtitle = stringResource(R.string.settings_scale_percent_default, settings.homeCardScale.toUiScalePercent()),
             shape = itemShape(11 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
@@ -405,8 +408,8 @@ internal fun CustomizationGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Tag,
-            title = "Angka disingkat",
-            subtitle = "Jumlah dilihat dan favorit tampil singkat, misalnya 15.571 jadi 15,5k",
+            title = stringResource(R.string.settings_compact_numbers),
+            subtitle = stringResource(R.string.settings_compact_numbers_desc),
             shape = itemShape(12 + animExtra, itemCount),
             checked = settings.compactNumbers,
             enabled = true,
@@ -414,8 +417,8 @@ internal fun CustomizationGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.VisibilityOff,
-            title = "Sembunyikan dilihat & favorit",
-            subtitle = "Sembunyikan jumlah dilihat dan favorit di kartu dan halaman detail",
+            title = stringResource(R.string.settings_hide_stats),
+            subtitle = stringResource(R.string.settings_hide_stats_desc),
             shape = itemShape(13 + animExtra, itemCount),
             checked = settings.hideStats,
             enabled = true,
@@ -423,8 +426,8 @@ internal fun CustomizationGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.TouchApp,
-            title = "Getaran",
-            subtitle = "Getar halus saat menekan tombol, kartu, switch, slider, menu, dll",
+            title = stringResource(R.string.settings_haptics),
+            subtitle = stringResource(R.string.settings_haptics_desc),
             shape = itemShape(14 + animExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
@@ -435,10 +438,8 @@ internal fun CustomizationGroup() {
     if (showCardScaleDialog) {
         LiveScaleDialog(
             icon = Icons.Outlined.ViewCarousel,
-            title = "Ukuran poster",
-            description =
-                "Mengatur lebar kartu di daftar beranda (Lanjut Nonton, Episode Baru, Sedang Hangat, dan lainnya). " +
-                    "Perubahan langsung terlihat saat slider digeser. Poster di dalam kartu ikut menyesuaikan.",
+            title = stringResource(R.string.settings_poster_size),
+            description = stringResource(R.string.settings_poster_size_desc),
             currentScale = settings.homeCardScale,
             min = HOME_CARD_SCALE_MIN,
             max = HOME_CARD_SCALE_MAX,
@@ -479,7 +480,7 @@ internal fun CustomizationGroup() {
     if (showStyleDialog) {
         OptionDialog(
             icon = Icons.Outlined.Style,
-            title = "Gaya palet",
+            title = stringResource(R.string.settings_palette_style),
             options = PaletteStyle.entries,
             selected = settings.paletteStyle,
             label = { it.label },
@@ -491,7 +492,7 @@ internal fun CustomizationGroup() {
     if (showBarEffectDialog) {
         OptionDialog(
             icon = Icons.Outlined.Tab,
-            title = "Efek bar",
+            title = stringResource(R.string.settings_bar_effect),
             options = BarEffect.entries,
             selected = settings.barEffect,
             label = { it.label },
@@ -503,7 +504,7 @@ internal fun CustomizationGroup() {
     if (showSpecDialog) {
         OptionDialog(
             icon = Icons.Outlined.Tune,
-            title = "Spek warna",
+            title = stringResource(R.string.settings_color_spec),
             options = offeredSpecs,
             selected = if (settings.colorSpec in offeredSpecs) settings.colorSpec else runningSpec,
             label = { it.label },
@@ -550,14 +551,14 @@ private fun LiveScaleDialog(
         title = title,
         onDismiss = cancel,
         confirmButton = {
-            DialogConfirmButton(if (live) "Simpan" else "Terapkan") {
+            DialogConfirmButton(if (live) stringResource(R.string.action_save) else stringResource(R.string.settings_apply)) {
                 confirmed = true
                 if (!live && selected != original) onApply(selected)
                 onDismiss()
                 if (selected != original) onSaved()
             }
         },
-        dismissButton = { DialogCancelButton(label = "Gak usah deh", onClick = cancel) },
+        dismissButton = { DialogCancelButton(label = stringResource(R.string.common_never_mind), onClick = cancel) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -616,12 +617,12 @@ internal fun BackgroundGroup() {
 
     SettingGroup(
         icon = Icons.Outlined.Animation,
-        title = "Latar animasi",
+        title = stringResource(R.string.settings_background),
         initiallyExpanded = false,
     ) {
         PrefItem(
             icon = Icons.Outlined.Animation,
-            title = "Pilih latar",
+            title = stringResource(R.string.settings_pick_background),
             subtitle = "${settings.backgroundType.label}: ${settings.backgroundType.description}",
             shape = itemShape(0, count),
             container = itemContainer(),
@@ -633,7 +634,7 @@ internal fun BackgroundGroup() {
         if (random) {
             PrefItem(
                 icon = Icons.Outlined.Shuffle,
-                title = "Ganti latar acak",
+                title = stringResource(R.string.settings_shuffle_background),
                 subtitle = settings.randomInterval.label,
                 shape = itemShape(1, count),
                 container = itemContainer(),
@@ -645,12 +646,12 @@ internal fun BackgroundGroup() {
         }
         SwitchItem(
             icon = Icons.Outlined.Layers,
-            title = "Parallax latar",
+            title = stringResource(R.string.settings_background_parallax),
             subtitle =
                 if (none) {
-                    "Pilih latar animasi dulu"
+                    stringResource(R.string.settings_background_parallax_needs)
                 } else {
-                    "Latar bergeser halus mengikuti kemiringan HP"
+                    stringResource(R.string.settings_background_parallax_desc)
                 },
             shape = itemShape(count - 2, count),
             checked = settings.backgroundParallax,
@@ -659,12 +660,17 @@ internal fun BackgroundGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Celebration,
-            title = "Tema musiman",
+            title = stringResource(R.string.settings_seasonal_theme),
             subtitle =
                 when {
-                    none -> "Pilih latar animasi dulu"
-                    event != null -> "Lagi musim ${event.label}, latar khusus tampil sampai ${event.endLabel}"
-                    else -> "Latar khusus saat Halloween, Natal, dan Tahun Baru"
+                    none -> stringResource(R.string.settings_background_parallax_needs)
+                    event != null ->
+                        stringResource(
+                            R.string.settings_seasonal_theme_active,
+                            event.label,
+                            event.endLabel,
+                        )
+                    else -> stringResource(R.string.settings_seasonal_theme_desc)
                 },
             shape = itemShape(count - 1, count),
             checked = settings.seasonalThemes,
@@ -676,7 +682,7 @@ internal fun BackgroundGroup() {
     if (showPicker) {
         OptionDialog(
             icon = Icons.Outlined.Animation,
-            title = "Latar animasi",
+            title = stringResource(R.string.settings_background),
             options = types,
             selected = settings.backgroundType,
             label = { it.label },
@@ -687,7 +693,7 @@ internal fun BackgroundGroup() {
     if (showIntervalDialog) {
         OptionDialog(
             icon = Icons.Outlined.Shuffle,
-            title = "Ganti latar acak",
+            title = stringResource(R.string.settings_shuffle_background),
             options = RandomInterval.entries,
             selected = settings.randomInterval,
             label = { it.label },
@@ -702,14 +708,14 @@ internal fun NightModeGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     SettingGroup(
         icon = Icons.Outlined.BrightnessMedium,
-        title = "Mode malam",
+        title = stringResource(R.string.settings_night_mode),
         initiallyExpanded = false,
     ) {
         val options =
             listOf(
-                Triple("Gelap", Icons.Outlined.DarkMode, ThemeMode.DARK),
-                Triple("Terang", Icons.Outlined.LightMode, ThemeMode.LIGHT),
-                Triple("Sistem", Icons.Outlined.SettingsSuggest, ThemeMode.SYSTEM),
+                Triple(stringResource(R.string.settings_mode_dark), Icons.Outlined.DarkMode, ThemeMode.DARK),
+                Triple(stringResource(R.string.settings_mode_light), Icons.Outlined.LightMode, ThemeMode.LIGHT),
+                Triple(stringResource(R.string.settings_mode_system), Icons.Outlined.SettingsSuggest, ThemeMode.SYSTEM),
             )
         options.forEachIndexed { index, (label, icon, mode) ->
             NightModeItem(

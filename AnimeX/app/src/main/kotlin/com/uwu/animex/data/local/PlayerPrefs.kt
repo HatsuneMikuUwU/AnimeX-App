@@ -25,7 +25,7 @@ enum class PlayerOrientation(
     val label: String,
     val activityInfo: Int,
 ) {
-    Free("Bebas aja", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
+    Free("Free", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
     Portrait("Portrait", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT),
     Landscape("Landscape", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
     ReversePortrait("Portrait kebalik", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),

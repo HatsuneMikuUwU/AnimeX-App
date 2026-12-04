@@ -64,7 +64,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -130,7 +132,12 @@ internal fun EmbedTopBar(
                 OverlayButton(onBack) {
                     Icon(
                         if (compact) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = if (compact) "Kecilkan ke mini player" else "Balik",
+                        contentDescription =
+                            if (compact) {
+                                stringResource(R.string.player_minimize_to_mini)
+                            } else {
+                                stringResource(R.string.action_back)
+                            },
                         tint = Color.White,
                     )
                 }
@@ -143,26 +150,26 @@ internal fun EmbedTopBar(
                 )
                 if (showSources) {
                     OverlayButton(onSources) {
-                        Icon(Icons.Outlined.HighQuality, contentDescription = "Kualitas", tint = Color.White)
+                        Icon(Icons.Outlined.HighQuality, contentDescription = stringResource(R.string.player_pill_quality), tint = Color.White)
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 if (onComment != null) {
                     OverlayButton(onComment) {
-                        Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
+                        Icon(Icons.Outlined.Forum, contentDescription = stringResource(R.string.player_cd_episode_comments), tint = Color.White)
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 if (showLock) {
                     OverlayButton({ onLock(true) }) {
-                        Icon(Icons.Outlined.LockOpen, contentDescription = "Kunci layar dulu", tint = Color.White)
+                        Icon(Icons.Outlined.LockOpen, contentDescription = stringResource(R.string.player_lock_screen_first), tint = Color.White)
                     }
                 }
             }
         } else {
             Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp)) {
                 OverlayButton({ onLock(false) }) {
-                    Icon(Icons.Outlined.Lock, contentDescription = "Buka kuncinya", tint = Color.White)
+                    Icon(Icons.Outlined.Lock, contentDescription = stringResource(R.string.player_unlock), tint = Color.White)
                 }
             }
         }
@@ -239,13 +246,13 @@ internal fun EpisodePanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Episode",
+                    stringResource(R.string.player_pill_episodes),
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup", tint = Color.White)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close), tint = Color.White)
                 }
             }
             val error = state.error
@@ -274,7 +281,7 @@ internal fun EpisodePanel(
                             ) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        "Ep ${ep.index.orEmpty()}",
+                                        stringResource(R.string.player_ep_short, ep.index.orEmpty()),
                                         color = Color.White,
                                         style = MaterialTheme.typography.bodyLarge,
                                     )
@@ -291,7 +298,7 @@ internal fun EpisodePanel(
                                 if (Progress.isDone(ep.id)) {
                                     Icon(
                                         Icons.Outlined.CheckCircle,
-                                        contentDescription = "Sudah ditonton",
+                                        contentDescription = stringResource(R.string.player_watched),
                                         tint = Color(0xB3FFFFFF),
                                     )
                                 }
@@ -303,7 +310,7 @@ internal fun EpisodePanel(
                                     onClick = hapticClick { viewModel.loadMoreEpisodes() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Gagal muat lagi. Coba lagi", color = Color.White) }
+                                ) { Text(stringResource(R.string.player_load_more_failed), color = Color.White) }
                             }
                         } else if (state.loadingMore) {
                             item(key = "more-loading") {
@@ -386,14 +393,14 @@ internal fun CommentsPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Komentar",
+                    stringResource(R.string.player_comments),
                     color = cs.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup", tint = cs.onSurface)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close), tint = cs.onSurface)
                 }
             }
             UiStateContent(
@@ -404,8 +411,8 @@ internal fun CommentsPanel(
                 if (items.isEmpty()) {
                     AnimatedEmptyState(
                         icon = Icons.Outlined.Forum,
-                        title = "Belum ada komentar",
-                        message = "Belum ada yang berkomentar di episode ini",
+                        title = stringResource(R.string.player_no_comments),
+                        message = stringResource(R.string.player_no_comments_desc),
                     )
                 } else {
                     LazyColumn(
@@ -438,7 +445,7 @@ internal fun CommentsPanel(
                                     onClick = hapticClick { viewModel.retryLoadMore() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Gagal muat lagi. Coba lagi") }
+                                ) { Text(stringResource(R.string.player_load_more_failed)) }
                             }
                         } else if (loadingMore) {
                             items(count = 2, key = { "load-more-placeholder-$it" }) { index ->
@@ -470,7 +477,7 @@ internal fun PlayerLoadError(
             contentAlignment = Alignment.Center,
         ) {
             IconButton(onClick = hapticClick(block = onRetry)) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "Coba lagi", tint = Color.White)
+                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.action_retry), tint = Color.White)
             }
         }
         return
@@ -500,7 +507,7 @@ internal fun PlayerLoadError(
                 ) {
                     Icon(Icons.Outlined.Refresh, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Coba lagi")
+                    Text(stringResource(R.string.action_retry))
                 }
             }
             if (compact) {

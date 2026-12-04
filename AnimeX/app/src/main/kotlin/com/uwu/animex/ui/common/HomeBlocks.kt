@@ -2,7 +2,7 @@
 
 package com.uwu.animex.ui.common
 
-import androidx.compose.animation.core.animateDpAsState
+import com.uwu.animex.ui.common.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +52,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.History
@@ -312,7 +314,7 @@ fun RandomPreviewPager(
                     ) {
                         Icon(
                             Icons.Outlined.PlayArrow,
-                            contentDescription = "Putar Episode 1",
+                            contentDescription = stringResource(R.string.home_play_episode_one),
                             modifier = Modifier.size(28.dp),
                         )
                     }

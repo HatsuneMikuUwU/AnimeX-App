@@ -12,9 +12,9 @@ class ResponseCache(
     private val maxDiskBytes: Long = DEFAULT_MAX_DISK_BYTES,
 ) {
     init {
-        require(memoryBytes > 0) { "memoryBytes harus lebih besar dari 0" }
-        require(maxStaleMs >= 0L) { "maxStaleMs tidak boleh negatif" }
-        require(maxDiskBytes > 0L) { "maxDiskBytes harus lebih besar dari 0" }
+        require(memoryBytes > 0) { "memoryBytes must be greater than 0" }
+        require(maxStaleMs >= 0L) { "maxStaleMs must not be negative" }
+        require(maxDiskBytes > 0L) { "maxDiskBytes must be greater than 0" }
     }
 
     private class Entry(

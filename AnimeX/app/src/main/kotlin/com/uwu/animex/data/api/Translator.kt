@@ -170,7 +170,7 @@ object Translator {
                 lastError = e
             }
         }
-        throw lastError ?: IOException("Semua endpoint terjemahan sedang istirahat (429)")
+        throw lastError ?: IOException("Every translation endpoint is resting (429)")
     }
 
     private fun execute(req: Request): String =

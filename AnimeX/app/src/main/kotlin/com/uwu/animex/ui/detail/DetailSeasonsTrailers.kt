@@ -47,7 +47,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -73,7 +75,11 @@ internal fun SeasonListTab(
     onOpen: (String) -> Unit,
 ) {
     if (seasons.isEmpty()) {
-        AnimatedEmptyState(icon = Icons.Outlined.Layers, title = "Gak ada season lainnya", modifier = modifier)
+        AnimatedEmptyState(
+            icon = Icons.Outlined.Layers,
+            title = stringResource(R.string.detail_no_other_season),
+            modifier = modifier,
+        )
         return
     }
     LazyColumn(
@@ -172,7 +178,7 @@ internal fun SeasonCard(
                         ).padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        "Yang lagi dibuka",
+                        stringResource(R.string.detail_currently_open),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold,
@@ -262,8 +268,8 @@ internal fun TrailerRow(
 internal fun EpisodesNotAiredTab(modifier: Modifier = Modifier) {
     AnimatedEmptyState(
         icon = Icons.Outlined.Schedule,
-        title = "Belum tayang",
-        message = "Episodenya muncul di sini setelah anime ini tayang.",
+        title = stringResource(R.string.detail_not_aired),
+        message = stringResource(R.string.detail_not_aired_desc),
         modifier = modifier,
     )
 }
@@ -312,13 +318,13 @@ internal fun TrailerCard(
             ) {
                 Icon(
                     Icons.Outlined.PlayArrow,
-                    contentDescription = "Putar trailer",
+                    contentDescription = stringResource(R.string.detail_play_trailer),
                     tint = Color.White,
                     modifier = Modifier.size(32.dp),
                 )
             }
             Text(
-                text = trailer.title?.takeIf { it.isNotBlank() } ?: "Trailer",
+                text = trailer.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.detail_trailer),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = Color.White,
                 maxLines = 1,

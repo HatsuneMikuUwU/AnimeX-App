@@ -53,24 +53,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
 import com.image.cropview.CropType
 import com.image.cropview.EdgeType
 import com.image.cropview.ImageCropView
+import com.uwu.animex.R
 import com.image.cropview.rememberSaveableImageCrop
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.UiScaled
 
-private val cropOptions =
-    listOf(
-        CropType.FREE_STYLE to "Bebas",
-        CropType.SQUARE to "Persegi",
-        CropType.RATIO_3_2 to "3:2",
-        CropType.RATIO_4_3 to "4:3",
-        CropType.RATIO_16_9 to "16:9",
-        CropType.RATIO_9_16 to "9:16",
-    )
+private fun cropOptions(
+    free: String,
+    square: String,
+) = listOf(
+    CropType.FREE_STYLE to free,
+    CropType.SQUARE to square,
+    CropType.RATIO_3_2 to "3:2",
+    CropType.RATIO_4_3 to "4:3",
+    CropType.RATIO_16_9 to "16:9",
+    CropType.RATIO_9_16 to "9:16",
+)
 
 @Composable
 fun ImageCropScreen(
@@ -120,7 +124,7 @@ fun ImageCropScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
                         TopAppBar(
-                            title = { Text("Sesuaikan gambar", fontWeight = FontWeight.Bold) },
+                            title = { Text(stringResource(R.string.crop_adjust), fontWeight = FontWeight.Bold) },
                             navigationIcon = {
                                 FilledTonalIconButton(
                                     onClick = hapticClick(block = onBack),
@@ -132,7 +136,7 @@ fun ImageCropScreen(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                         ),
                                 ) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Batal")
+                                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_cancel))
                                 }
                             },
                             actions = {
@@ -147,7 +151,7 @@ fun ImageCropScreen(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                         ),
                                 ) {
-                                    Icon(Icons.Outlined.RestartAlt, contentDescription = "Reset")
+                                    Icon(Icons.Outlined.RestartAlt, contentDescription = stringResource(R.string.theme_reset))
                                 }
                             },
                             windowInsets = WindowInsets(0),
@@ -162,7 +166,7 @@ fun ImageCropScreen(
                         if (source == null || imageCrop == null) {
                             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                                 if (loadFailed) {
-                                    Text("Gambar tidak bisa dibuka", color = MaterialTheme.colorScheme.error)
+                                    Text(stringResource(R.string.crop_open_failed), color = MaterialTheme.colorScheme.error)
                                 } else {
                                     AppLoadingIndicator()
                                 }
@@ -213,7 +217,7 @@ fun ImageCropScreen(
                                 Spacer(
                                     Modifier.size(ButtonDefaults.iconSpacingFor(ButtonDefaults.MediumContainerHeight)),
                                 )
-                                Text("Cari dari area ini", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.crop_search_area), style = MaterialTheme.typography.titleMedium)
                             }
                         }
                     }
@@ -236,7 +240,10 @@ private fun CropTypeRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        cropOptions.forEach { (type, label) ->
+        cropOptions(
+            free = stringResource(R.string.crop_free),
+            square = stringResource(R.string.crop_square),
+        ).forEach { (type, label) ->
             ExpressiveToggleChip(
                 selected = type == selected,
                 onClick = { onSelect(type) },

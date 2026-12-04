@@ -22,7 +22,7 @@ data class ProfileHistoryState(
     val loaded: Boolean = false,
 )
 
-const val HISTORY_TODAY = "Hari ini"
+const val HISTORY_TODAY = "Today"
 
 const val HISTORY_YESTERDAY = "Kemarin"
 
@@ -38,12 +38,12 @@ fun historyGroup(
             "EEEE",
             Locale.getDefault(),
         ).format(Date(millis)).replaceFirstChar { it.uppercase() }
-        days < 14 -> "Minggu lalu"
-        days < 21 -> "2 minggu lalu"
-        days < 28 -> "3 minggu lalu"
-        days < 35 -> "Bulan lalu"
-        days < 60 -> "2 bulan lalu"
-        else -> "Lebih lama"
+        days < 14 -> "Last week"
+        days < 21 -> "2 weeks ago"
+        days < 28 -> "3 weeks ago"
+        days < 35 -> "Last month"
+        days < 60 -> "2 months ago"
+        else -> "Longer ago"
     }
 }
 
@@ -73,8 +73,8 @@ fun historyTimeId(
     val cal = Calendar.getInstance().apply { timeInMillis = millis }
     val clock = "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
     return when (val days = dayDiff(millis, now)) {
-        in Int.MIN_VALUE..0 -> "Hari ini, $clock"
-        1 -> "Kemarin, $clock"
+        in Int.MIN_VALUE..0 -> "Today, $clock"
+        1 -> "Yesterday, $clock"
         else -> {
             val year = cal.get(Calendar.YEAR)
             val sameYear = year == Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.YEAR)

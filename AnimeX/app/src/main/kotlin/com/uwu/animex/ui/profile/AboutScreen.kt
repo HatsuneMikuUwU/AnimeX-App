@@ -63,6 +63,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import com.uwu.animex.BuildConfig
 import com.uwu.animex.R
 import com.uwu.animex.ui.background.screenContainerColor
@@ -79,23 +81,23 @@ private const val REPO_URL = "https://github.com/HatsuneMikuUwU/AnimeX-App"
 
 private data class AboutHighlight(
     val icon: ImageVector,
-    val title: String,
-    val desc: String,
+    @StringRes val titleRes: Int,
+    @StringRes val descRes: Int,
 )
 
 private data class AboutLink(
     val icon: ImageVector,
-    val title: String,
-    val subtitle: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
     val onClick: () -> Unit,
 )
 
 private val HIGHLIGHTS =
     listOf(
-        AboutHighlight(Icons.Outlined.Download, "Mode offline", "Unduh episode, tonton tanpa kuota"),
-        AboutHighlight(Icons.Outlined.Sync, "Sinkron MAL", "Progres nonton nyambung ke MyAnimeList"),
-        AboutHighlight(Icons.Outlined.Notifications, "Notifikasi rilis", "Tahu begitu episode baru tayang"),
-        AboutHighlight(Icons.Outlined.Palette, "Material You", "Warna dinamis ngikutin tema sistem"),
+        AboutHighlight(Icons.Outlined.Download, R.string.about_offline, R.string.about_offline_desc),
+        AboutHighlight(Icons.Outlined.Sync, R.string.about_mal_sync, R.string.about_mal_sync_desc),
+        AboutHighlight(Icons.Outlined.Notifications, R.string.about_release_notifications, R.string.about_release_notifications_desc),
+        AboutHighlight(Icons.Outlined.Palette, R.string.about_material_you, R.string.about_material_you_desc),
     )
 
 private val STACK =
@@ -126,17 +128,17 @@ fun AboutScreen(
     val uri = LocalUriHandler.current
     val links =
         listOf(
-            AboutLink(Icons.Outlined.Code, "Kode sumber", "HatsuneMikuUwU/AnimeX-App") { uri.openUri(REPO_URL) },
-            AboutLink(Icons.Outlined.NewReleases, "Rilis", "Catatan versi dan APK terbaru") {
+            AboutLink(Icons.Outlined.Code, R.string.about_source_code, R.string.about_source_code_desc) { uri.openUri(REPO_URL) },
+            AboutLink(Icons.Outlined.NewReleases, R.string.about_releases, R.string.about_releases_desc) {
                 uri.openUri("$REPO_URL/releases/latest")
             },
-            AboutLink(Icons.Outlined.BugReport, "Laporkan kendala", "Ada bug atau usulan fitur? Kabarin di sini") {
+            AboutLink(Icons.Outlined.BugReport, R.string.about_report_issue, R.string.about_report_issue_desc) {
                 uri.openUri("$REPO_URL/issues")
             },
             AboutLink(
                 Icons.Outlined.SystemUpdate,
-                "Cek pembaruan",
-                "Kamu lagi di v${BuildConfig.VERSION_NAME}",
+                R.string.about_check_updates,
+                R.string.about_current_version,
                 onOpenUpdate,
             ),
         )
@@ -148,7 +150,7 @@ fun AboutScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Tentang",
+                        stringResource(R.string.settings_about),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -171,10 +173,10 @@ fun AboutScreen(
                 Spacer(Modifier.height(28.dp))
                 HighlightGrid()
                 Spacer(Modifier.height(28.dp))
-                SectionTitle("Tautan")
+                SectionTitle(stringResource(R.string.about_links))
                 LinkGroup(links)
                 Spacer(Modifier.height(28.dp))
-                SectionTitle("Dibangun dengan")
+                SectionTitle(stringResource(R.string.about_built_with))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -197,7 +199,7 @@ fun AboutScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Made for Anime Community",
+                        stringResource(R.string.about_made_for_community),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -224,7 +226,7 @@ private fun AboutHero() {
             )
             Image(
                 painterResource(R.mipmap.ic_launcher_foreground),
-                contentDescription = "Logo AnimeX",
+                contentDescription = stringResource(R.string.about_logo_desc),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
@@ -237,7 +239,7 @@ private fun AboutHero() {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "Nonton anime jadi gampang",
+            stringResource(R.string.about_tagline),
             style = MaterialTheme.typography.bodyLarge,
             color = cs.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -307,12 +309,16 @@ private fun HighlightTile(
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                item.title,
+                stringResource(item.titleRes),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = content,
             )
-            Text(item.desc, style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.8f))
+            Text(
+                stringResource(item.descRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = content.copy(alpha = 0.8f),
+            )
         }
     }
 }
@@ -365,12 +371,12 @@ private fun LinkGroup(links: List<AboutLink>) {
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            link.title,
+                            stringResource(link.titleRes),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            link.subtitle,
+                            stringResource(link.subtitleRes, BuildConfig.VERSION_NAME),
                             style = MaterialTheme.typography.bodyMedium,
                             color = cs.onSurfaceVariant,
                             maxLines = 1,
@@ -415,14 +421,13 @@ private fun DisclaimerCard() {
         Icon(Icons.Outlined.Info, contentDescription = null, tint = cs.onTertiaryContainer)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                "Aplikasi tidak resmi",
+                stringResource(R.string.about_unofficial),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = cs.onTertiaryContainer,
             )
             Text(
-                "AnimeX tidak menyimpan berkas media di server sendiri. Semua data, konten, dan materi " +
-                    "hak cipta berasal dari layanan pihak ketiga dan tetap milik pemiliknya masing-masing.",
+                stringResource(R.string.about_disclaimer),
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onTertiaryContainer,
             )

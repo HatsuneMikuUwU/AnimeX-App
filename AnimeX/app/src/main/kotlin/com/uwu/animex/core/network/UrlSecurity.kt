@@ -20,5 +20,5 @@ object UrlSecurity {
     }
 
     fun secure(url: String): String =
-        secureOrNull(url) ?: throw IllegalArgumentException("URL harus berupa alamat HTTP(S) yang valid")
+        secureOrNull(url) ?: throw IllegalArgumentException("The URL must be a valid HTTP(S) address")
 }

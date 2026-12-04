@@ -574,7 +574,7 @@ object Api {
         val gate = Secrets.apiGateUrl
         if (gate.isBlank()) {
             if (activeDomain.isNotBlank()) return
-            throw ApiException.Config("API_GATE_URL belum diisi (env atau api.gate di local.properties)")
+            throw ApiException.Config("API_GATE_URL is not set (env or api.gate in local.properties)")
         }
 
         val now = SystemClock.elapsedRealtime()
@@ -594,7 +594,7 @@ object Api {
             val config = RemoteConfigParser.parse(json)
             val resolvedMainDomain =
                 config.domainApi.takeIf { it.isNotBlank() }?.let(::normalizeDomain)
-                    ?: throw ApiException.Remote("Server gak ngasih domain_api yang valid")
+                    ?: throw ApiException.Remote("The server did not return a valid domain_api")
             val resolvedAlphaDomain =
                 config.domainApiAlpha
                     ?.let { runCatching { normalizeDomain(it) }.getOrNull() }
@@ -1035,7 +1035,7 @@ object Api {
             val list = results.mapNotNull { it.getOrNull() }.flatten().distinctBy { it.id to it.day }
             if (list.isEmpty()) {
                 results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
-                throw ApiException.Remote("Jadwal kosong di semua hari (cek endpoint 3/2/schedule/data)")
+                throw ApiException.Remote("Schedule empty on every day (check endpoint 3/2/schedule/data)")
             }
             list
         }

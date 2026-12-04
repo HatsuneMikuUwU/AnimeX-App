@@ -42,12 +42,12 @@ abstract class AuthRepo(
         }
 
     suspend fun <T> withAuth(block: suspend (AuthData) -> T): T {
-        val auth = freshAuth() ?: throw IllegalStateException("Kamu belum login")
+        val auth = freshAuth() ?: throw IllegalStateException("You are not logged in")
         return try {
             block(auth)
         } catch (e: HttpException) {
             if (e.code != 401) throw e
-            val again = freshAuth(force = true) ?: throw IllegalStateException("Sesi habis, login lagi ya")
+            val again = freshAuth(force = true) ?: throw IllegalStateException("Your session expired, log in again")
             block(again)
         }
     }

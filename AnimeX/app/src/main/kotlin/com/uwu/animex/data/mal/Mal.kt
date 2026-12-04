@@ -127,7 +127,7 @@ object Mal {
 
     fun startLogin(context: Context) {
         if (CLIENT_ID.isBlank()) {
-            _message.value = "MAL_KEY belum diisi nih (env MAL_KEY atau mal.key di local.properties)"
+            _message.value = "MAL_KEY is not set (env MAL_KEY or mal.key in local.properties)"
             return
         }
         val page = repo.loginRequest() ?: return
@@ -146,7 +146,7 @@ object Mal {
             _busy.value = true
             try {
                 if (!repo.login(uri.toString())) {
-                    _message.value = "Gagal login MAL"
+                    _message.value = "MAL login failed"
                     return@launch
                 }
                 _loggedIn.value = true
@@ -158,7 +158,7 @@ object Mal {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _message.value = "Gagal login MAL: ${e.toUserMessage()}"
+                _message.value = "MAL login failed: ${e.toUserMessage()}"
             } finally {
                 _busy.value = false
             }
@@ -186,7 +186,7 @@ object Mal {
         if (_history.value.loading) return
         val name = _user.value?.name ?: runCatching { refreshUser() }.getOrNull()?.name
         if (name.isNullOrBlank()) {
-            _history.value = _history.value.copy(error = "Profil MAL belum termuat")
+            _history.value = _history.value.copy(error = "The MAL profile is not loaded yet")
             return
         }
         _history.value = _history.value.copy(loading = true, error = null)

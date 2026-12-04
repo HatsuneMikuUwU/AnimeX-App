@@ -3,8 +3,8 @@
 package com.uwu.animex.ui.detail
 
 import android.content.Context
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import com.uwu.animex.ui.common.AnimatedContent
+import com.uwu.animex.ui.common.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,10 +66,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.anilist.AniList
@@ -291,13 +293,17 @@ fun DetailScreen(
         if (badgeStatus == WatchStatus.WATCHING || badgeStatus == WatchStatus.PLAN_TO_WATCH) unwatchedCount else 0
 
     val landscape = isLandscape()
+    val tabInfoLabel = stringResource(R.string.detail_tab_info)
+    val tabEpisodeLabel = stringResource(R.string.watch_section_episodes)
+    val tabSeasonLabel = stringResource(R.string.detail_season)
+    val tabCharacterLabel = stringResource(R.string.detail_characters)
     val detailTabs =
-        remember {
+        remember(tabInfoLabel, tabEpisodeLabel, tabSeasonLabel, tabCharacterLabel) {
             listOf(
-                DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, 0),
-                DetailTab("Episode", Icons.Outlined.VideoLibrary, Icons.Filled.VideoLibrary, 1),
-                DetailTab("Season", Icons.Outlined.Layers, Icons.Filled.Layers, 2),
-                DetailTab("Karakter", Icons.Outlined.People, Icons.Filled.People, 3),
+                DetailTab(tabInfoLabel, Icons.Outlined.Info, Icons.Filled.Info, 0),
+                DetailTab(tabEpisodeLabel, Icons.Outlined.VideoLibrary, Icons.Filled.VideoLibrary, 1),
+                DetailTab(tabSeasonLabel, Icons.Outlined.Layers, Icons.Filled.Layers, 2),
+                DetailTab(tabCharacterLabel, Icons.Outlined.People, Icons.Filled.People, 3),
             )
         }
     LaunchedEffect(detailTabs.size) {
@@ -351,7 +357,7 @@ fun DetailScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.Share,
-                                contentDescription = "Bagikan",
+                                contentDescription = stringResource(R.string.watch_share),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
@@ -363,7 +369,7 @@ fun DetailScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.Forum,
-                                contentDescription = "Diskusi",
+                                contentDescription = stringResource(R.string.detail_discussion),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
@@ -373,18 +379,22 @@ fun DetailScreen(
                                 if (movie == null) return@hapticClick
                                 if (alertOn) {
                                     EpisodeAlerts.disable(alertKey)
-                                    snackbar.show(snackScope, "Notif episode baru dimatiin")
+                                    snackbar.show(snackScope, ctx.getString(R.string.detail_notif_off))
                                 } else {
                                     EpisodeAlerts.enable(movie.copy(id = movieId), episodeCount)
                                     if (needsNotificationSetup(ctx)) NotificationRouter.pendingOpenSetup.value = true
-                                    snackbar.show(snackScope, "Nanti kamu dikasih tau kalau ada episode baru")
+                                    snackbar.show(snackScope, ctx.getString(R.string.detail_notif_on))
                                 }
                             },
                         ) {
                             Icon(
                                 if (alertOn) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
                                 contentDescription =
-                                    if (alertOn) "Matiin notif episode baru" else "Notif episode baru",
+                                    if (alertOn) {
+                                        stringResource(R.string.watch_disable_notifications)
+                                    } else {
+                                        stringResource(R.string.watch_enable_notifications)
+                                    },
                                 tint =
                                     if (alertOn) {
                                         MaterialTheme.colorScheme.primary
@@ -413,7 +423,7 @@ fun DetailScreen(
                                         } catch (e: Exception) {
                                             snackbar.show(
                                                 snackScope,
-                                                "Gagal update favorite di AniList: ${e.toUserMessage()}",
+                                                ctx.getString(R.string.detail_favorite_anilist_failed, e.toUserMessage()),
                                             )
                                         } finally {
                                             favOverride = null
@@ -431,7 +441,11 @@ fun DetailScreen(
                                     Icon(
                                         if (f) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                         contentDescription =
-                                            if (f) "Buang dari favorites" else "Tambahin ke favorites",
+                                            if (f) {
+                                                stringResource(R.string.detail_fav_remove)
+                                            } else {
+                                                stringResource(R.string.detail_fav_add)
+                                            },
                                         tint =
                                             if (f) {
                                                 MaterialTheme.colorScheme.error
@@ -474,7 +488,7 @@ fun DetailScreen(
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.padding(end = 4.dp),
                                 ) {
-                                    Icon(episodeSort.icon, contentDescription = "Urutkan episode")
+                                    Icon(episodeSort.icon, contentDescription = stringResource(R.string.detail_sort_episodes))
                                 }
                             }
                             ExtendedFloatingActionButton(
@@ -501,7 +515,13 @@ fun DetailScreen(
                                         transitionSpec = { AppMotion.crossfade(motion) },
                                         label = "fab-status-text",
                                     ) { (s, rw) ->
-                                        Text(if (rw) "Nonton Ulang" else s?.label ?: "Atur Status Dong")
+                                        Text(
+                                            if (rw) {
+                                                stringResource(R.string.watch_rewatch)
+                                            } else {
+                                                s?.label ?: stringResource(R.string.watch_set_status)
+                                            },
+                                        )
                                     }
                                 },
                             )

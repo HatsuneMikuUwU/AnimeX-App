@@ -13,8 +13,8 @@ import android.provider.Settings
 import android.view.OrientationEventListener
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
+import com.uwu.animex.ui.common.AnimatedVisibility
+import com.uwu.animex.ui.common.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -89,6 +89,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -101,6 +102,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
+import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniSkipActionResult
@@ -684,7 +686,7 @@ fun PlayerScreen(
             streamError = null
             sel = next
         } else {
-            streamError = reason ?: "Semua server gagal diputar nih"
+            streamError = reason ?: ctx.getString(R.string.player_all_servers_failed)
         }
     }
 
@@ -734,22 +736,22 @@ fun PlayerScreen(
     val openExternalCurrent: () -> Unit = {
         val link = currentServer?.takeIf { it.isDirect }?.link.orEmpty()
         if (link.isBlank()) {
-            showMessage("Sumber belum siap")
+            showMessage(ctx.getString(R.string.player_sources_not_ready))
         } else {
             playerRef?.pause()
             ExternalPlayer.open(ctx, chipExternalLauncher, activeEpId, link, activeTitle, showMessage)
         }
     }
 
-    val qualityChipLabel = currentServer?.quality?.takeIf { it.isNotBlank() } ?: "Kualitas"
-    val sleepChipLabel = sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode)
+    val qualityChipLabel = currentServer?.quality?.takeIf { it.isNotBlank() } ?: stringResource(R.string.player_pill_quality)
+    val sleepChipLabel = sleepButtonLabel(ctx, sleepDeadlineMs, sleepNow, sleepAfterEpisode)
     val sleepActive = sleepDeadlineMs > 0L || sleepAfterEpisode
 
     val chips =
         buildList {
             add(
                 WatchChip(Icons.Outlined.HighQuality, qualityChipLabel) {
-                    if (servers.size > 1) showDialog = true else showMessage("Kualitas lain belum tersedia")
+                    if (servers.size > 1) showDialog = true else showMessage(ctx.getString(R.string.player_other_quality_missing))
                 },
             )
             add(
@@ -767,7 +769,7 @@ fun PlayerScreen(
                 ) { showSleep = true },
             )
             add(
-                WatchChip(Icons.AutoMirrored.Outlined.OpenInNew, "Eksternal") {
+                WatchChip(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.player_pill_external)) {
                     openExternalCurrent()
                 },
             )
@@ -844,9 +846,9 @@ fun PlayerScreen(
             },
             onStreamError = { err ->
                 if (PlayerPrefs.switchOnFailure.value) {
-                    tryNextServer(servers, fromIdx, err.toStreamMessage())
+                    tryNextServer(servers, fromIdx, err.toStreamMessage(ctx))
                 } else {
-                    streamError = err.toStreamMessage()
+                    streamError = err.toStreamMessage(ctx)
                 }
             },
         ) { player ->
@@ -1187,7 +1189,11 @@ fun PlayerScreen(
                                                         Icons.Outlined.KeyboardArrowDown
                                                     },
                                                     contentDescription =
-                                                        if (fullscreen) "Balik" else "Kecilkan ke mini player",
+                                                        if (fullscreen) {
+                                                            stringResource(R.string.action_back)
+                                                        } else {
+                                                            stringResource(R.string.player_minimize_to_mini)
+                                                        },
                                                     tint = Color.White,
                                                 )
                                             }
@@ -1197,7 +1203,7 @@ fun PlayerScreen(
                             is UiState.Error -> {
                                 PlayerLoadError(
                                     title = activeTitle,
-                                    message = "Yah gagal load: ${s.msg}",
+                                    message = "${stringResource(R.string.player_load_failed)} ${s.msg}",
                                     onRetry = { retryServers() },
                                     onBack = topBarBackOrMinimize,
                                     compact = !fullscreen,
@@ -1208,7 +1214,7 @@ fun PlayerScreen(
                                 if (servers.isEmpty()) {
                                     PlayerLoadError(
                                         title = activeTitle,
-                                        message = "Gak ada server yang bisa dipake",
+                                        message = stringResource(R.string.player_no_usable_server),
                                         onRetry = { retryServers() },
                                         onBack = topBarBackOrMinimize,
                                         compact = !fullscreen,
@@ -1235,7 +1241,7 @@ fun PlayerScreen(
                                                             showDialog = true
                                                         },
                                                         shapes = ButtonDefaults.shapes(),
-                                                    ) { Text("Pilih server lain") }
+                                                    ) { Text(stringResource(R.string.player_pick_other_server)) }
                                                 }
                                             },
                                         )
@@ -1271,7 +1277,7 @@ fun PlayerScreen(
                                                 }
                                             }
                                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                                Text("Buka player eksternal dulu…", color = Color.White)
+                                                Text(stringResource(R.string.player_open_external_first), color = Color.White)
                                             }
                                         }
                                     } else {
@@ -1314,18 +1320,22 @@ fun PlayerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    if (fullscreen) "Episode berikutnya mulai dalam $n…" else "Lanjut dalam $n…",
+                                    if (fullscreen) {
+                                        stringResource(R.string.player_next_episode_in, n)
+                                    } else {
+                                        stringResource(R.string.player_continue_in, n)
+                                    },
                                     color = Color.White,
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                                 TextButton(
                                     onClick = hapticClick { goNext() },
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Putar") }
+                                ) { Text(stringResource(R.string.player_play)) }
                                 TextButton(
                                     onClick = hapticClick { autoNext = null },
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Batal") }
+                                ) { Text(stringResource(R.string.action_cancel)) }
                             }
                         }
                     }
@@ -1478,7 +1488,7 @@ fun PlayerScreen(
                                                 miniPlayWhenReady -> Icons.Outlined.Pause
                                                 else -> Icons.Outlined.PlayArrow
                                             },
-                                            contentDescription = "Putar atau jeda",
+                                            contentDescription = stringResource(R.string.player_cd_play_pause),
                                             tint = cs.onSurface,
                                             modifier = Modifier.size(24.dp),
                                         )
@@ -1505,7 +1515,7 @@ fun PlayerScreen(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Close,
-                                        contentDescription = "Tutup mini player",
+                                        contentDescription = stringResource(R.string.player_close_mini),
                                         tint = cs.onSurface,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -1625,7 +1635,7 @@ fun PlayerScreen(
                                             miniPlayWhenReady -> Icons.Outlined.Pause
                                             else -> Icons.Outlined.PlayArrow
                                         },
-                                        contentDescription = "Putar atau jeda",
+                                        contentDescription = stringResource(R.string.player_cd_play_pause),
                                         tint = cs.onSurface,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -1637,7 +1647,7 @@ fun PlayerScreen(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Close,
-                                        contentDescription = "Tutup",
+                                        contentDescription = stringResource(R.string.action_close),
                                         tint = cs.onSurface,
                                         modifier = Modifier.size(17.dp),
                                     )

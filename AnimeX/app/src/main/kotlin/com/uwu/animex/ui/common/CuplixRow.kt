@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.model.Cuplix
 
@@ -87,7 +89,7 @@ fun CuplixRow(
                     Modifier.width(154.dp * scale).aspectRatio(CUPLIX_POSTER_RATIO),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextButton(onClick = onRetryLoadMore) { Text("Gagal muat lagi. Coba lagi") }
+                    TextButton(onClick = onRetryLoadMore) { Text(stringResource(R.string.player_load_more_failed)) }
                 }
             }
         }

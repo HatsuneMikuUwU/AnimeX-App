@@ -2,10 +2,10 @@ package com.uwu.animex.ui.cuplix
 
 import android.content.Context
 import android.os.Build
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
+import com.uwu.animex.ui.common.animateContentSize
+import com.uwu.animex.ui.common.Animatable
+import com.uwu.animex.ui.common.animateDpAsState
+import com.uwu.animex.ui.common.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -100,6 +101,7 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.uwu.animex.R
 import androidx.media3.ui.PlayerView
 import com.uwu.animex.core.cache.ClipMediaCache
 import com.uwu.animex.core.network.NetworkModule
@@ -524,7 +526,12 @@ internal fun CuplixClipPage(
                 saved = isSaved,
                 onToggleSave = {
                     val nowSaved = CuplixSaved.toggle(clip)
-                    val message = if (nowSaved) "Cuplix disimpan" else "Dihapus dari tersimpan"
+                    val message =
+                        if (nowSaved) {
+                            ctx.getString(R.string.cuplix_saved_toast)
+                        } else {
+                            ctx.getString(R.string.cuplix_removed_saved)
+                        }
                     onMessage(message)
                 },
                 download = download,
@@ -590,12 +597,12 @@ internal fun CuplixClipPage(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "Video gagal dimuat",
+                    stringResource(R.string.cuplix_video_failed),
                     color = Color.White,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
-                Button(onClick = { attempt++ }) { Text("Coba lagi") }
+                Button(onClick = { attempt++ }) { Text(stringResource(R.string.action_retry)) }
             }
         }
 
@@ -733,6 +740,7 @@ private fun ClipRail(
     onOpenAnime: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -743,9 +751,10 @@ private fun ClipRail(
             icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
             label =
                 if (rememberHideStats()) {
-                    "Suka"
+                    stringResource(R.string.cuplix_like)
                 } else {
-                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0)) ?: "Suka"
+                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0))
+                        ?: stringResource(R.string.cuplix_like)
                 },
             onClick = onToggleLike,
         )
@@ -753,19 +762,19 @@ private fun ClipRail(
             icon = Icons.Outlined.Forum,
             label =
                 if (rememberHideStats()) {
-                    "Komentar"
+                    stringResource(R.string.player_comments)
                 } else {
-                    cuplixCountText(clip.count_comments) ?: "Komentar"
+                    cuplixCountText(clip.count_comments) ?: stringResource(R.string.player_comments)
                 },
             onClick = onComment,
         )
-        RailAction(icon = Icons.Outlined.Share, label = "Bagikan", onClick = onShare)
+        RailAction(icon = Icons.Outlined.Share, label = stringResource(R.string.watch_share), onClick = onShare)
         RailAction(
             icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            label = if (saved) "Tersimpan" else "Simpan",
+            label = if (saved) stringResource(R.string.cuplix_rail_saved) else stringResource(R.string.cuplix_rail_save),
             onClick = onToggleSave,
         )
-        RailSlot(label = downloadLabel(download), onClick = null) {
+        RailSlot(label = downloadLabel(ctx, download), onClick = null) {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
                 DownloadStatusButton(download, onStart = onDownload, iconShadow = true)
             }
@@ -798,14 +807,18 @@ private fun ClipRail(
     }
 }
 
-private fun downloadLabel(item: Downloads.Item?): String =
+private fun downloadLabel(
+    context: android.content.Context,
+    item: Downloads.Item?,
+): String =
     when (item?.status) {
-        null -> "Unduh"
-        Downloads.Status.QUEUED -> "Antre"
-        Downloads.Status.DOWNLOADING -> if (item.percent >= 0f) "${item.percent.toInt()}%" else "Unduh"
-        Downloads.Status.PAUSED -> "Pause"
-        Downloads.Status.COMPLETED -> "Diunduh"
-        Downloads.Status.FAILED -> "Gagal"
+        null -> context.getString(R.string.watch_download)
+        Downloads.Status.QUEUED -> context.getString(R.string.cuplix_dl_queued)
+        Downloads.Status.DOWNLOADING ->
+            if (item.percent >= 0f) "${item.percent.toInt()}%" else context.getString(R.string.watch_download)
+        Downloads.Status.PAUSED -> context.getString(R.string.watch_dl_pause)
+        Downloads.Status.COMPLETED -> context.getString(R.string.cuplix_dl_done)
+        Downloads.Status.FAILED -> context.getString(R.string.common_failed)
     }
 
 @Composable

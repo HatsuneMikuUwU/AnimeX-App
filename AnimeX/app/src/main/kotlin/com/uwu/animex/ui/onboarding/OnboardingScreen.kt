@@ -8,15 +8,15 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
+import com.uwu.animex.ui.common.AnimatedContent
+import com.uwu.animex.ui.common.AnimatedVisibility
+import com.uwu.animex.ui.common.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import com.uwu.animex.ui.common.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import com.uwu.animex.ui.common.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +39,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Explore
@@ -73,6 +72,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -80,8 +80,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.uwu.animex.R
 import com.uwu.animex.core.notification.AppNotifier
-import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.notifications.AlarmManagerScheduler
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
@@ -123,32 +123,40 @@ fun OnboardingScreen(
         if (permissionsOnly) {
             emptyList()
         } else {
+            val page1Title = stringResource(R.string.onboard_page1_title)
+            val page1Body = stringResource(R.string.onboard_page1_body)
+            val page2Title = stringResource(R.string.onboard_page2_title)
+            val page2Body = stringResource(R.string.onboard_page2_body)
+            val page3Title = stringResource(R.string.onboard_page3_title)
+            val page3Body = stringResource(R.string.onboard_page3_body)
+            val page4Title = stringResource(R.string.onboard_page4_title)
+            val page4Body = stringResource(R.string.onboard_page4_body)
             listOf(
                 OnboardPage(
                     icon = Icons.Outlined.PlayArrow,
-                    title = "Halo, selamat datang di AnimeX!",
-                    body = "Nonton anime jadi gampang nih. Ngebut, bersih, dan nggak ada iklan.",
+                    title = page1Title,
+                    body = page1Body,
                     heroShape = MaterialShapes.Cookie9Sided.toShape(),
                     accentShape = MaterialShapes.Sunny.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Explore,
-                    title = "Cari apa aja, ketemu",
-                    body = "Ketik judul favoritmu, atau kulik lewat kategori, studio, tahun, dan tipe.",
+                    title = page2Title,
+                    body = page2Body,
                     heroShape = MaterialShapes.Clover4Leaf.toShape(),
                     accentShape = MaterialShapes.Cookie6Sided.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Download,
-                    title = "Simpen dulu, nonton nanti",
-                    body = "Episode ke-download di background, jadi bisa ditonton kapan aja tanpa kuota.",
+                    title = page3Title,
+                    body = page3Body,
                     heroShape = MaterialShapes.SoftBurst.toShape(),
                     accentShape = MaterialShapes.Pill.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Notifications,
-                    title = "Anti ketinggalan episode",
-                    body = "Sambungin ke MyAnimeList, terus dapet notif begitu episode baru rilis.",
+                    title = page4Title,
+                    body = page4Body,
                     heroShape = MaterialShapes.Flower.toShape(),
                     accentShape = MaterialShapes.Sunny.toShape(),
                 ),
@@ -186,9 +194,17 @@ fun OnboardingScreen(
     val cta =
         when {
             current != null && !current.granted -> CtaState(current.cta, current.icon)
-            !isLast -> CtaState("Lanjut", Icons.AutoMirrored.Outlined.ArrowForward)
-            setup.allGranted -> CtaState(if (permissionsOnly) "Siap" else "Yuk nonton", Icons.Outlined.Check)
-            else -> CtaState("Lengkapi izin", Icons.AutoMirrored.Outlined.ArrowBack)
+            !isLast -> CtaState(stringResource(R.string.action_continue), Icons.AutoMirrored.Outlined.ArrowForward)
+            setup.allGranted ->
+                CtaState(
+                    if (permissionsOnly) {
+                        stringResource(R.string.onboard_ready)
+                    } else {
+                        stringResource(R.string.onboard_lets_watch)
+                    },
+                    Icons.Outlined.Check,
+                )
+            else -> CtaState(stringResource(R.string.onboard_complete_permissions), Icons.AutoMirrored.Outlined.ArrowBack)
         }
 
     BackHandler(enabled = permissionsOnly || pagerState.currentPage > 0) {
@@ -263,7 +279,7 @@ fun OnboardingScreen(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Outlined.ArrowBack,
-                                    contentDescription = "Kembali",
+                                    contentDescription = stringResource(R.string.action_back),
                                     modifier = Modifier.size(24.dp),
                                 )
                             }
@@ -499,9 +515,7 @@ private fun PageIndicator(
 }
 
 fun needsNotificationSetup(context: Context): Boolean =
-    !AppNotifier.canPost(context) ||
-        !AlarmManagerScheduler.canScheduleExact(context) ||
-        BatteryOptimization.isRestricted(context)
+    !AppNotifier.canPost(context) || !AlarmManagerScheduler.canScheduleExact(context)
 
 private data class SetupItem(
     val icon: ImageVector,
@@ -524,12 +538,10 @@ private fun rememberSetupState(): SetupState {
 
     var notifOk by remember { mutableStateOf(AppNotifier.canPost(ctx)) }
     var alarmOk by remember { mutableStateOf(AlarmManagerScheduler.canScheduleExact(ctx)) }
-    var batteryOk by remember { mutableStateOf(!BatteryOptimization.isRestricted(ctx)) }
 
     fun refresh() {
         notifOk = AppNotifier.canPost(ctx)
         alarmOk = AlarmManagerScheduler.canScheduleExact(ctx)
-        batteryOk = !BatteryOptimization.isRestricted(ctx)
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -550,9 +562,9 @@ private fun rememberSetupState(): SetupState {
         listOf(
             SetupItem(
                 icon = Icons.Outlined.Notifications,
-                title = "Izinin notifikasi",
-                cta = "Izinkan notifikasi",
-                body = "Biar kabar episode baru bisa muncul di layar HP kamu.",
+                title = ctx.getString(R.string.onboard_perm_notifications_title),
+                cta = ctx.getString(R.string.onboard_perm_notifications_cta),
+                body = ctx.getString(R.string.onboard_perm_notifications_body),
                 granted = notifOk,
                 onGrant = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -564,19 +576,11 @@ private fun rememberSetupState(): SetupState {
             ),
             SetupItem(
                 icon = Icons.Outlined.Alarm,
-                title = "Alarm biar tepat waktu",
-                cta = "Izinkan alarm",
-                body = "Biar notif muncul pas banget saat episodenya rilis, bukan telat.",
+                title = ctx.getString(R.string.onboard_perm_alarm_title),
+                cta = ctx.getString(R.string.onboard_perm_alarm_cta),
+                body = ctx.getString(R.string.onboard_perm_alarm_body),
                 granted = alarmOk,
                 onGrant = { AlarmManagerScheduler.openExactAlarmSettings(ctx) },
-            ),
-            SetupItem(
-                icon = Icons.Outlined.BatteryChargingFull,
-                title = "Jangan sampai dimatiin sistem",
-                cta = "Izinkan di background",
-                body = "Matiin pembatasan baterai biar AnimeX nggak dimatiin sistem pas lagi di background.",
-                granted = batteryOk,
-                onGrant = { BatteryOptimization.requestIgnore(ctx) },
             ),
         ),
     )

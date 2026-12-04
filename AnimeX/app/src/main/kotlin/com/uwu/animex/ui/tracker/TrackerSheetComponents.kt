@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.uwu.animex.R
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.ShapedIconBadge
@@ -265,7 +267,7 @@ internal fun DateField(
             }
             if (date != null) {
                 IconButton(onClick = hapticClick(block = onClear), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Hapus tanggal")
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.tracker_clear_date))
                 }
             }
         }
@@ -359,7 +361,7 @@ internal fun DeleteRow(
         ) {
             ShapedIconBadge(Icons.Outlined.DeleteOutline, style = BadgeStyle.Error)
             Text(
-                "Hapus",
+                stringResource(R.string.action_delete),
                 Modifier.padding(horizontal = 16.dp),
                 color = tint,
                 style = MaterialTheme.typography.bodyLarge,

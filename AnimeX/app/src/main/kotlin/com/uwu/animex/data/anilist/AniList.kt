@@ -145,12 +145,12 @@ object AniList {
     fun startLogin(context: Context) {
         if (CLIENT_ID.isBlank()) {
             _message.value =
-                "ANILIST_KEY belum diisi. Daftarkan aplikasi di anilist.co/settings/developer, lalu set env " +
-                "ANILIST_KEY atau anilist.key di local.properties."
+                "ANILIST_KEY is not set. Register an app at anilist.co/settings/developer, then set env . Daftarkan aplikasi di anilist.co/settings/developer, lalu set env " +
+                "ANILIST_KEY or anilist.key in local.properties."
             return
         }
         val page = repo.loginRequest() ?: run {
-            _message.value = "Gagal menyiapkan login AniList"
+            _message.value = "Could not prepare the AniList login"
             return
         }
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -169,7 +169,7 @@ object AniList {
             try {
                 if (!repo.login(uri.toString())) {
                     _message.value =
-                        "Gagal login AniList. Pastikan redirect URI di dashboard AniList adalah ${REDIRECT_URI}."
+                        "AniList login failed. Make sure the redirect URI in the AniList dashboard is ${REDIRECT_URI}."
                     return@launch
                 }
                 _loggedIn.value = true
@@ -182,7 +182,7 @@ object AniList {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _message.value = "Gagal login AniList: ${e.toUserMessage()}"
+                _message.value = "AniList login failed: ${e.toUserMessage()}"
             } finally {
                 _busy.value = false
             }
@@ -220,7 +220,7 @@ object AniList {
     }
 
     suspend fun refreshUser(): AniListUser {
-        val authUser = repo.authUser() ?: throw IllegalStateException("Kamu belum login")
+        val authUser = repo.authUser() ?: throw IllegalStateException("You are not logged in")
         val fallback = AniListUser(authUser.id, authUser.name, authUser.profilePicture)
         val previous = _user.value
         _statsLoading.value = statsInflight.incrementAndGet() > 0
@@ -257,7 +257,7 @@ object AniList {
         val movieId = movie.id ?: return
         val aniId =
             aniListIdFor(movieId) ?: resolve(movie)?.id?.toIntOrNull()
-                ?: throw IllegalStateException("Anime ini gak ketemu di AniList")
+                ?: throw IllegalStateException("This anime was not found on AniList")
         repo.withAuth { (repo.api as AniListApi).setFavourite(it, aniId, favorite) }
         val current = _favorites.value
         saveFavorites(
@@ -275,11 +275,11 @@ object AniList {
     }
 
     suspend fun toggleFavorite(movie: Movie): Boolean {
-        if (!_loggedIn.value) throw IllegalStateException("Belum login ke AniList")
-        val movieId = movie.id ?: throw IllegalStateException("Anime ini gak ketemu di AniList")
+        if (!_loggedIn.value) throw IllegalStateException("Not logged in to AniList")
+        val movieId = movie.id ?: throw IllegalStateException("This anime was not found on AniList")
         val aniId =
             aniListIdFor(movieId) ?: findId(movie)
-                ?: throw IllegalStateException("Anime ini gak ketemu di AniList")
+                ?: throw IllegalStateException("This anime was not found on AniList")
         val current = repo.withAuth { (repo.api as AniListApi).isFavourite(it, aniId) }
         setFavorite(movie, !current)
         return !current
@@ -314,13 +314,13 @@ object AniList {
     }
 
     suspend fun editData(movie: Movie): AniListEditData {
-        val movieId = movie.id ?: throw IllegalStateException("Anime ini gak ketemu di AniList")
+        val movieId = movie.id ?: throw IllegalStateException("This anime was not found on AniList")
         val aniId =
             aniListIdFor(movieId) ?: resolve(movie)?.id?.toIntOrNull()
-                ?: throw IllegalStateException("Anime ini gak ketemu di AniList")
+                ?: throw IllegalStateException("This anime was not found on AniList")
         val data =
             repo.withAuth { (repo.api as AniListApi).editData(it, aniId) }
-                ?: throw IllegalStateException("Anime ini gak ketemu di AniList")
+                ?: throw IllegalStateException("This anime was not found on AniList")
         cacheId(movieId, aniId)
         cacheTotal(aniId, data.totalEpisodes)
         editCache[movieId] = data

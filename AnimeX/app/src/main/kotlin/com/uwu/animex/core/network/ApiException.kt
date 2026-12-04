@@ -64,27 +64,27 @@ fun IOException.toApiException(): ApiException =
 
 fun Throwable.toUserMessage(): String =
     when (this) {
-        is ApiException.Offline -> "Kamu lagi offline nih. Cek koneksi internetmu dulu ya."
-        is ApiException.Timeout -> "Koneksinya lemot banget, servernya kelamaan jawab."
-        is ApiException.Unreachable -> "Gak bisa nyambung ke server. Coba lagi bentar ya."
-        is ApiException.Blocked -> "Server ini cuma dukung HTTP (gak aman), jadi diblokir."
-        is ApiException.Tls -> "Sertifikat keamanan servernya bermasalah, koneksi dibatalin."
-        is ApiException.Parse -> "Data dari server berantakan, coba lagi nanti ya."
+        is ApiException.Offline -> "You are offline. Check your internet connection."
+        is ApiException.Timeout -> "The connection is slow, the server took too long."
+        is ApiException.Unreachable -> "Could not reach the server. Try again in a moment."
+        is ApiException.Blocked -> "This server only supports HTTP (not secure), so it is blocked."
+        is ApiException.Tls -> "The server certificate is invalid, connection cancelled."
+        is ApiException.Parse -> "The data from the server is malformed, try again later."
         is ApiException.Http -> httpMessage(code)
         is HttpException -> httpMessage(code)
-        is ApiException.Remote -> message ?: "Server ngasih error."
-        is ApiException.Config -> message ?: "Konfigurasi aplikasi belum lengkap."
-        is JsonParseException -> "Data dari server berantakan, coba lagi nanti ya."
-        is IOException -> "Gangguan jaringan, coba lagi ya."
-        else -> message?.takeIf { it.isNotBlank() } ?: "Waduh, ada yang error nih"
+        is ApiException.Remote -> message ?: "The server returned an error."
+        is ApiException.Config -> message ?: "The app configuration is incomplete."
+        is JsonParseException -> "The data from the server is malformed, try again later."
+        is IOException -> "Network problem, try again."
+        else -> message?.takeIf { it.isNotBlank() } ?: "Something went wrong"
     }
 
 private fun httpMessage(code: Int): String =
     when {
-        code == 404 -> "Datanya gak ketemu (404)."
-        code == 429 -> "Servernya lagi rame banget, coba lagi bentar ya."
-        code in 500..599 -> "Servernya lagi bermasalah (HTTP $code)."
-        else -> "Server nolak permintaannya (HTTP $code)."
+        code == 404 -> "The data was not found (404)."
+        code == 429 -> "The server is very busy, try again in a moment."
+        code in 500..599 -> "The server is having problems (HTTP $code)."
+        else -> "The server rejected the request (HTTP $code)."
     }
 
 inline fun <T> runSuspendCatching(block: () -> T): Result<T> =
