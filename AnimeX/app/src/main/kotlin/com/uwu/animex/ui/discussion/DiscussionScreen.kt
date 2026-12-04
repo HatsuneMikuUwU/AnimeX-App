@@ -100,9 +100,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
@@ -209,9 +211,24 @@ fun DiscussionScreen(
     val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
     val backdrop = rememberBlurBackdrop()
     val isEpisode = scope == DiscussionScope.Episode
-    val headerTitle = if (isEpisode) "Komentar" else "Diskusi"
-    val emptyTitle = if (isEpisode) "Belum ada komentar" else "Belum ada diskusi"
-    val inputHint = if (isEpisode) "Tulis komentar..." else "Tulis diskusi..."
+    val headerTitle =
+        if (isEpisode) {
+            stringResource(R.string.player_comments)
+        } else {
+            stringResource(R.string.disc_discussions)
+        }
+    val emptyTitle =
+        if (isEpisode) {
+            stringResource(R.string.player_no_comments)
+        } else {
+            stringResource(R.string.disc_empty_discussions)
+        }
+    val inputHint =
+        if (isEpisode) {
+            stringResource(R.string.watch_write_comment)
+        } else {
+            stringResource(R.string.disc_write_discussion)
+        }
     val items =
         when (val s = state) {
             is UiState.Ready -> s.value
@@ -336,7 +353,7 @@ fun DiscussionScreen(
                 backdrop = backdrop,
                 onBack = onBack,
                 trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
-                trailingDescription = "Keluar",
+                trailingDescription = stringResource(R.string.action_logout),
                 trailingTint = MaterialTheme.colorScheme.error,
                 onTrailingClick = { logoutDialog = true },
                 title = {
@@ -379,7 +396,7 @@ fun DiscussionScreen(
                             AnimatedEmptyState(
                                 icon = Icons.Outlined.Forum,
                                 title = emptyTitle,
-                                message = "Jadilah yang pertama!",
+                                message = stringResource(R.string.watch_be_first),
                             )
                         } else {
                             LazyColumn(
@@ -400,7 +417,7 @@ fun DiscussionScreen(
                                             onClick = hapticClick { viewModel.retryLoadMore() },
                                             modifier = Modifier.fillMaxWidth(),
                                             shapes = ButtonDefaults.shapes(),
-                                        ) { Text("Gagal muat lagi. Coba lagi") }
+                                        ) { Text(stringResource(R.string.player_load_more_failed)) }
                                     }
                                 } else if (loadingMore) {
                                     items(
@@ -430,7 +447,11 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) "Komentar diperbarui" else "Diskusi diperbarui",
+                                                    if (isEpisode) {
+                                                        stringResource(R.string.watch_comment_updated)
+                                                    } else {
+                                                        stringResource(R.string.disc_updated_discussion)
+                                                    },
                                                 )
                                             }
                                         },
@@ -439,14 +460,18 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) "Komentar dihapus" else "Diskusi dihapus",
+                                                    if (isEpisode) {
+                                                        stringResource(R.string.watch_comment_deleted)
+                                                    } else {
+                                                        stringResource(R.string.disc_deleted_discussion)
+                                                    },
                                                 )
                                             }
                                         },
                                         onReport = { item, onComplete ->
                                             viewModel.report(item) {
                                                 onComplete()
-                                                snackbar.show(snackScope, "Laporan dikirim")
+                                                snackbar.show(snackScope, stringResource(R.string.watch_report_sent))
                                             }
                                         },
                                         onReact = { item, type -> viewModel.react(item, type) },
@@ -469,7 +494,12 @@ fun DiscussionScreen(
                 loggedIn = loggedIn,
                 sending = sending,
                 backdrop = backdrop,
-                placeholder = if (replyTarget != null) "Tulis balasan..." else inputHint,
+                placeholder =
+                    if (replyTarget != null) {
+                        stringResource(R.string.watch_write_reply)
+                    } else {
+                        inputHint
+                    },
                 replyTo = replyTarget,
                 onCancelReply = ::cancelReply,
                 focusRequester = focusRequester,
@@ -484,7 +514,7 @@ fun DiscussionScreen(
                         viewModel.reply(target.parent, text) {
                             draft = ""
                             replyTarget = null
-                            snackbar.show(snackScope, "Balasan terkirim")
+                            snackbar.show(snackScope, stringResource(R.string.disc_reply_sent))
                             target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
                                 loadThread(target.parent, threadOf(id))
                             }
@@ -503,11 +533,11 @@ fun DiscussionScreen(
     if (logoutDialog) {
         AppDialog(
             icon = Icons.AutoMirrored.Outlined.Logout,
-            title = "Keluar dari akun?",
+            title = stringResource(R.string.disc_logout_title),
             onDismiss = { logoutDialog = false },
-            text = { Text("Kamu perlu login lagi untuk ikut diskusi.") },
+            text = { Text(stringResource(R.string.disc_logout_desc)) },
             confirmButton = {
-                DialogDestructiveButton("Keluar") {
+                DialogDestructiveButton(stringResource(R.string.action_logout)) {
                     logoutDialog = false
                     UserSession.clear()
                 }
@@ -529,7 +559,7 @@ private fun DiscussionInputBar(
     replyTo: ReplyTarget?,
     onCancelReply: () -> Unit,
     focusRequester: FocusRequester,
-    placeholder: String = "Tulis diskusi...",
+    placeholder: String = stringResource(R.string.disc_write_discussion),
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -597,7 +627,7 @@ private fun DiscussionInputBar(
                         IconButton(onClick = hapticClick(block = onCancelReply)) {
                             Icon(
                                 Icons.Outlined.Close,
-                                contentDescription = "Batal membalas",
+                                contentDescription = stringResource(R.string.watch_cancel_reply),
                                 tint = cs.onSurfaceVariant,
                             )
                         }
