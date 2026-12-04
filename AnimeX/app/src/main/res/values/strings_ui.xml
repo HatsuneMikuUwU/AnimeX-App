@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI strings (default locale: English). Indonesian lives in values-in/strings_ui.xml. -->
+<resources>
+    <!-- Common actions and words -->
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_back">Back</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_done">Done</string>
+    <string name="action_add">Add</string>
+    <string name="common_never_mind">Never mind</string>
+    <string name="common_just_a_moment">Just a moment…</string>
+    <string name="common_failed">Failed</string>
+    <string name="common_processing">Processing…</string>
+    <string name="error_unknown">unknown error</string>
+    <string name="cd_profile_photo">Profile photo</string>
+
+    <!-- Settings: notifications -->
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_background_notifications">Background notifications</string>
+    <string name="settings_notifications_disabled_system">AnimeX notifications are turned off in system settings</string>
+    <string name="settings_notifications_desc_fcm">App updates arrive through Google Push; new episodes are announced at air time</string>
+    <string name="settings_notifications_desc_local">New episodes are announced at air time. App update news needs Google Play Services</string>
+    <string name="settings_notifications_permission_denied">Notification permission denied. Turn it on from system settings</string>
+    <string name="settings_app_updates">App updates</string>
+    <string name="settings_app_updates_desc">Get notified when a new AnimeX version is out</string>
+    <string name="settings_beta_updates">Include beta versions</string>
+    <string name="settings_beta_updates_desc">Get beta release news, not only stable versions</string>
+    <string name="settings_new_episodes">New episodes</string>
+    <string name="settings_new_episodes_desc">Get notified when an episode of your picked anime airs on schedule</string>
+    <string name="settings_discussions">Discussions &amp; replies</string>
+    <string name="settings_discussions_desc">New comments in discussions you follow, and replies to your comments</string>
+    <string name="settings_system_notification">System notification settings</string>
+    <string name="settings_system_notification_desc">Adjust sound, vibration, and notification channels</string>
+
+    <!-- Settings: network -->
+    <string name="settings_network">Network</string>
+
+    <!-- Settings: about -->
+    <string name="settings_about">About</string>
+    <string name="settings_about_animex">About AnimeX</string>
+    <string name="settings_about_animex_desc">Version %1$s, source code, release notes, and bug reports</string>
+    <string name="settings_join_telegram">Tap to join the Telegram channel</string>
+
+    <!-- Settings: accounts -->
+    <string name="settings_accounts">Accounts</string>
+    <string name="settings_login_mal">Log in to MAL</string>
+    <string name="settings_mal_profile">Tap to view your MAL profile</string>
+    <string name="settings_mal_connect">Sync your watch progress to your MAL list</string>
+    <string name="settings_login_anilist">Log in to AniList</string>
+    <string name="settings_anilist_profile">Tap to view your AniList profile</string>
+    <string name="settings_anilist_connect">Sync your watch progress to your AniList list</string>
+    <string name="cd_profile_photo_anilist">AniList profile photo</string>
+
+    <!-- Settings: sync source -->
+    <string name="settings_sync_source">Sync source</string>
+    <string name="settings_sync_local">Local</string>
+
+    <!-- Settings: storage -->
+    <string name="settings_storage">Storage</string>
+    <string name="settings_downloads">Downloads</string>
+    <string name="settings_downloads_desc">Downloaded episodes for watching offline</string>
+    <string name="settings_backup">Back up data</string>
+    <string name="settings_backup_desc">Save bookmarks, history, watch progress, and settings to one file</string>
+    <string name="settings_backup_done">Backup finished, %1$d items saved</string>
+    <string name="settings_backup_failed">Could not create the backup: %1$s</string>
+    <string name="settings_restore">Restore data</string>
+    <string name="settings_restore_desc">Restore from a backup file, merged with the data you have now</string>
+    <string name="settings_restore_confirm_title">Restore from backup?</string>
+    <string name="settings_restore_confirm_text">Bookmarks, history, watch progress, episode reminders, appearance settings, and player settings from the backup will be merged into your current data. Items with the same id are overwritten by the backup version. MAL login and offline downloads are not included.</string>
+    <string name="settings_restore_done">Restore finished, %1$d items recovered</string>
+    <string name="settings_restore_failed">Restore failed: %1$s</string>
+    <string name="settings_clear_cache">Clear cache</string>
+    <string name="settings_clearing">Clearing…</string>
+    <string name="settings_cache_desc_size">Posters and API data · %1$s</string>
+    <string name="settings_cache_desc">Posters and API data</string>
+    <string name="settings_clear_cache_confirm_title">Clear all cache?</string>
+    <string name="settings_clear_cache_confirm_text">Cached posters and API data will be deleted and downloaded again when needed. Bookmarks, watch history, and your MAL login stay safe.</string>
+    <string name="settings_cache_cleared">Cache cleared, %1$s freed</string>
+    <string name="settings_cache_clear_failed">Could not clear the cache</string>
+
+    <!-- Settings: UI scale -->
+    <string name="settings_ui_scale">UI scale</string>
+    <string name="settings_auto_scale">Automatic scale</string>
+    <string name="settings_auto_scale_desc">Fit the interface size to the screen width of your device</string>
+    <string name="settings_display_scale">Display scale</string>
+    <string name="settings_scale_disabled_auto">Disabled while automatic scale is on</string>
+    <string name="settings_scale_percent_system">%1$s%% of the system default size</string>
+    <string name="settings_font_size">Font size</string>
+    <string name="settings_scale_percent_default">%1$s%% of the default size</string>
+    <string name="settings_display_scale_desc">Scales the whole interface (elements and text) on top of the system zoom. Applied after you press Apply.</string>
+    <string name="settings_font_size_desc">Changes text size only, on top of the display scale and the system font size. Applied after you press Apply.</string>
+    <string name="settings_apply">Apply</string>
+
+    <!-- Settings: customization -->
+    <string name="settings_customization">Customization</string>
+    <string name="settings_color_scheme">Color scheme</string>
+    <string name="settings_color_scheme_desc">The app theme is built from the color you pick</string>
+    <string name="settings_disable_dynamic_first">Turn off dynamic color first to change the color scheme</string>
+    <string name="settings_custom_color">Custom color</string>
+    <string name="settings_custom_color_active">On, %1$s</string>
+    <string name="settings_custom_color_desc">Pick a color yourself or take one from an image</string>
+    <string name="settings_custom_color_needs">Turn off dynamic color first to use a custom color</string>
+    <string name="settings_palette_style">Palette style</string>
+    <string name="settings_color_spec">Color spec</string>
+    <string name="settings_color_spec_cmf">Expressive (2026), automatic for CMF styles</string>
+    <string name="settings_color_spec_running">%1$s, running as %2$s in the %3$s style</string>
+    <string name="settings_color_spec_cmf_toast">CMF always uses the 2026 spec</string>
+    <string name="settings_contrast">Contrast</string>
+    <string name="settings_color_roles">Color per role</string>
+    <string name="settings_color_roles_desc">Lock primary, secondary, tertiary, and other palette roles to specific colors</string>
+    <string name="settings_color_roles_locked">%1$d roles locked</string>
+    <string name="settings_animate_color_change">Color change animation</string>
+    <string name="settings_animate_color_change_desc">The app colors fade smoothly when the scheme, mode, or palette style changes</string>
+    <string name="settings_animation_duration">Animation duration</string>
+    <string name="settings_dynamic_colors">Dynamic colors</string>
+    <string name="settings_dynamic_colors_desc">When on, app colors follow your wallpaper (Material You)</string>
+    <string name="settings_needs_android_12">Requires Android 12 or newer</string>
+    <string name="settings_amoled">AMOLED mode</string>
+    <string name="settings_amoled_desc">Pure black background in dark mode, saves battery on OLED screens</string>
+    <string name="settings_blur">Blur effect</string>
+    <string name="settings_blur_desc">Turn on blur for the app</string>
+    <string name="settings_needs_android_13">Requires Android 13 or newer</string>
+    <string name="settings_bar_effect">Bar effect</string>
+    <string name="settings_bar_effect_desc">%1$s for the tab bar, toolbar, and search bar</string>
+    <string name="settings_bar_effect_needs_blur">Turn on the blur effect first</string>
+    <string name="settings_bar_effect_needs_blur_toast">Turn on the blur effect first to change this</string>
+    <string name="settings_poster_size">Poster size</string>
+    <string name="settings_poster_size_desc">Sets the card width on the home rails (Continue Watching, New Episodes, Trending, and more). The change shows while you drag the slider. Posters inside cards resize too.</string>
+    <string name="settings_compact_numbers">Shortened numbers</string>
+    <string name="settings_compact_numbers_desc">View and favorite counts are shortened, e.g. 15,571 becomes 15.5k</string>
+    <string name="settings_hide_stats">Hide views &amp; favorites</string>
+    <string name="settings_hide_stats_desc">Hide view and favorite counts on cards and the detail page</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="settings_haptics_desc">Light vibration when pressing buttons, cards, switches, sliders, menus, and more</string>
+
+    <!-- Settings: animated background -->
+    <string name="settings_background">Animated background</string>
+    <string name="settings_pick_background">Choose background</string>
+    <string name="settings_shuffle_background">Shuffle background</string>
+    <string name="settings_background_parallax">Background parallax</string>
+    <string name="settings_background_parallax_needs">Choose an animated background first</string>
+    <string name="settings_background_parallax_desc">The background shifts smoothly as you tilt the phone</string>
+    <string name="settings_seasonal_theme">Seasonal theme</string>
+    <string name="settings_seasonal_theme_active">It is %1$s season, the special background shows until %2$s</string>
+    <string name="settings_seasonal_theme_desc">Special backgrounds for Halloween, Christmas, and New Year</string>
+
+    <!-- Settings: night mode -->
+    <string name="settings_night_mode">Night mode</string>
+    <string name="settings_mode_dark">Dark</string>
+    <string name="settings_mode_light">Light</string>
+    <string name="settings_mode_system">System</string>
+    <string name="settings_animation_duration_value">%1$s ms</string>
+
+    <!-- Settings: player -->
+    <string name="settings_player">Player</string>
+    <string name="settings_watched_threshold">When an episode counts as watched</string>
+    <string name="settings_switch_quality_on_fail">Switch quality when loading fails</string>
+    <string name="settings_switch_quality_on_fail_desc">If the video errors, another quality is tried automatically</string>
+    <string name="settings_screen_orientation">Screen orientation</string>
+    <string name="settings_show_loading">Show the loading spinner in the middle</string>
+    <string name="settings_show_loading_desc">A spinner while the video is buffering</string>
+    <string name="settings_remember_levels">Remember last brightness &amp; volume</string>
+    <string name="settings_remember_levels_desc">When you open the player, brightness and volume go back to what they were</string>
+    <string name="settings_autoplay">Autoplay the next episode</string>
+    <string name="settings_autoplay_desc">When one ends, a countdown takes you to the next episode</string>
+    <string name="settings_invert_duration">Invert the duration display</string>
+    <string name="settings_invert_duration_desc">Left = time left, right = current position</string>
+    <string name="settings_fullscreen">Fullscreen</string>
+    <string name="settings_fullscreen_desc">Hide the status and navigation bars while watching</string>
+    <string name="settings_reduce_motion">Reduce animation</string>
+    <string name="settings_reduce_motion_desc">Control animations are faster, almost gone</string>
+    <string name="settings_always_external">Always open in an external player</string>
+    <string name="settings_always_external_desc">Direct streams open in VLC/MX/others instead of here</string>
+    <string name="settings_external_player">Preferred external player</string>
+    <string name="settings_external_auto">Let the system choose</string>
+    <string name="settings_player_gestures">Player gestures</string>
+    <string name="settings_player_gestures_desc">Double tap, hold for 2x, swipe to seek / brightness / volume</string>
+    <string name="settings_swap_volume_brightness">Swap the volume &amp; brightness swipe</string>
+    <string name="settings_swap_volume_brightness_desc">Left = volume, right = brightness (the default is the reverse)</string>
+    <string name="settings_swap_indicator">Swap the indicator side</string>
+    <string name="settings_swap_indicator_desc">The volume &amp; brightness indicators appear on the opposite side of the screen</string>
+    <string name="settings_percent_indicator">Show volume &amp; brightness as percent</string>
+    <string name="settings_percent_indicator_desc" formatted="false">Swiping volume or brightness shows 0–100%</string>
+    <string name="settings_volume_boost">Volume boost</string>
+    <string name="settings_volume_boost_desc" formatted="false">Keep swiping past 100% to reach 200%. If the sound distorts, turn it back down</string>
+    <string name="settings_audio_focus">Audio focus</string>
+    <string name="settings_audio_focus_desc">The video pauses automatically when another app (music, a call) plays sound</string>
+    <string name="settings_pause_headset">Pause when the headset is unplugged</string>
+    <string name="settings_pause_headset_desc">So the sound does not suddenly come out of the speaker</string>
+    <string name="settings_background_play">Play in the background</string>
+    <string name="settings_background_play_desc">Audio keeps going when the screen is off or the app is closed; the controls are in the notification</string>
+    <string name="settings_hide_buttons">Hide buttons</string>
+    <string name="settings_hide_buttons_none">All buttons show in fullscreen</string>
+    <string name="settings_hide_buttons_list">Hidden in fullscreen: %1$s</string>
+    <string name="settings_controls_timeout">Controls hide after</string>
+    <string name="settings_seconds">%1$d sec</string>
+    <string name="settings_seconds_default">%1$d sec (default)</string>
+    <string name="settings_skip_intro_length">Skip intro length</string>
+    <string name="settings_enable_aniskip">Enable AniSkip</string>
+    <string name="settings_enable_aniskip_desc">Show skip buttons for opening, ending, and recap markers from AniSkip</string>
+    <string name="settings_auto_skip_op">Auto-skip opening</string>
+    <string name="settings_auto_skip_ed">Auto-skip ending</string>
+    <string name="settings_auto_skip_recap">Auto-skip recap</string>
+    <string name="settings_auto_skip_desc">Skip automatically when an AniSkip marker is detected</string>
+    <!-- Settings: color editor -->
+    <string name="settings_ms">%1$d ms</string>
+    <string name="settings_ms_default">%1$d ms (default)</string>
+    <string name="theme_image_read_failed">Could not read the image</string>
+    <string name="theme_use_preset">Use preset</string>
+    <string name="theme_back_to_preset">Back to the preset color</string>
+    <string name="theme_reading_image">Reading the image…</string>
+    <string name="theme_take_from_image">Pick a color from an image</string>
+    <string name="theme_color_from_image">Colors from the image</string>
+    <string name="theme_tertiary_seed">Tertiary seed (CMF)</string>
+    <string name="theme_auto_from_base">Automatic from the base color</string>
+    <string name="theme_tonal_palette">Tonal palette</string>
+    <string name="theme_reset_all">Reset all</string>
+    <string name="theme_auto">Automatic</string>
+    <string name="theme_base_color">Base color</string>
+    <string name="theme_saturation">Saturation</string>
+    <string name="theme_brightness">Brightness</string>
+    <string name="theme_reset">Reset</string>
+</resources>

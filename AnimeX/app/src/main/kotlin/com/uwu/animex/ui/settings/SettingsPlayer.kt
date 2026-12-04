@@ -6,6 +6,7 @@
 
 package com.uwu.animex.ui.settings
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -43,8 +44,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -56,6 +59,7 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 @Composable
 internal fun PlayerGroup() {
     val cs = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
     val hidden by PlayerPrefs.hiddenButtons.collectAsStateWithLifecycle()
     val gesturesEnabled by PlayerPrefs.gesturesEnabled.collectAsStateWithLifecycle()
     val progressPref by PlayerPrefs.progressPreference.collectAsStateWithLifecycle()
@@ -90,10 +94,10 @@ internal fun PlayerGroup() {
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.PlayCircle, title = "Pemutar", initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.PlayCircle, title = stringResource(R.string.settings_player), initiallyExpanded = false) {
         PrefItem(
             icon = Icons.Outlined.Percent,
-            title = "Kapan episode dianggap udah ditonton",
+            title = stringResource(R.string.settings_watched_threshold),
             subtitle = "${(progressPref * 100).toInt()}%",
             shape = itemShape(0, 26),
             container = cs.surfaceContainerHighest,
@@ -104,8 +108,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Sync,
-            title = "Ganti kualitas kalau gagal load",
-            subtitle = "Kalau video error, otomatis coba kualitas lain",
+            title = stringResource(R.string.settings_switch_quality_on_fail),
+            subtitle = stringResource(R.string.settings_switch_quality_on_fail_desc),
             shape = itemShape(1, 26),
             checked = switchOnFail,
             enabled = true,
@@ -113,7 +117,7 @@ internal fun PlayerGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.ScreenRotation,
-            title = "Orientasi layar",
+            title = stringResource(R.string.settings_screen_orientation),
             subtitle = orientation.label,
             shape = itemShape(2, 26),
             container = cs.surfaceContainerHighest,
@@ -124,8 +128,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.HourglassEmpty,
-            title = "Tunjukin loading di tengah",
-            subtitle = "Lingkaran loading pas video lagi nunggu",
+            title = stringResource(R.string.settings_show_loading),
+            subtitle = stringResource(R.string.settings_show_loading_desc),
             shape = itemShape(3, 26),
             checked = showLoading,
             enabled = true,
@@ -133,8 +137,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.BrightnessMedium,
-            title = "Ingat kecerahan & volume terakhir",
-            subtitle = "Pas buka player, kecerahan dan volume balik ke yang kemarin",
+            title = stringResource(R.string.settings_remember_levels),
+            subtitle = stringResource(R.string.settings_remember_levels_desc),
             shape = itemShape(4, 26),
             checked = rememberLevels,
             enabled = true,
@@ -142,8 +146,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.PlayArrow,
-            title = "Autoplay episode berikutnya",
-            subtitle = "Abis selesai, hitung mundur terus gas ke episode berikutnya",
+            title = stringResource(R.string.settings_autoplay),
+            subtitle = stringResource(R.string.settings_autoplay_desc),
             shape = itemShape(5, 26),
             checked = autoplay,
             enabled = true,
@@ -151,8 +155,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Schedule,
-            title = "Balik tampilan durasi",
-            subtitle = "Kiri = sisa waktu, kanan = posisi sekarang",
+            title = stringResource(R.string.settings_invert_duration),
+            subtitle = stringResource(R.string.settings_invert_duration_desc),
             shape = itemShape(6, 26),
             checked = invertDuration,
             enabled = true,
@@ -160,8 +164,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Fullscreen,
-            title = "Layar penuh",
-            subtitle = "Sembunyiin status bar & navigasi pas nonton",
+            title = stringResource(R.string.settings_fullscreen),
+            subtitle = stringResource(R.string.settings_fullscreen_desc),
             shape = itemShape(7, 26),
             checked = playerFullscreen,
             enabled = true,
@@ -169,8 +173,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.SlowMotionVideo,
-            title = "Kurangin animasi",
-            subtitle = "Animasi kontrol lebih cepet / hampir gak ada",
+            title = stringResource(R.string.settings_reduce_motion),
+            subtitle = stringResource(R.string.settings_reduce_motion_desc),
             shape = itemShape(8, 26),
             checked = reduceMotion,
             enabled = true,
@@ -178,8 +182,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.AutoMirrored.Outlined.OpenInNew,
-            title = "Selalu buka di player eksternal",
-            subtitle = "Stream direct langsung dibuka di VLC/MX/dll, bukan di sini",
+            title = stringResource(R.string.settings_always_external),
+            subtitle = stringResource(R.string.settings_always_external_desc),
             shape = itemShape(9, 26),
             checked = alwaysExternal,
             enabled = true,
@@ -187,8 +191,8 @@ internal fun PlayerGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Apps,
-            title = "Player eksternal favorit",
-            subtitle = if (externalPkg.isBlank()) "Biar sistem yang milih" else externalPkg,
+            title = stringResource(R.string.settings_external_player),
+            subtitle = if (externalPkg.isBlank()) stringResource(R.string.settings_external_auto) else externalPkg,
             shape = itemShape(10, 26),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
@@ -198,8 +202,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.TouchApp,
-            title = "Gestur player",
-            subtitle = "Double tap, tahan buat 2x, geser seek / kecerahan / volume",
+            title = stringResource(R.string.settings_player_gestures),
+            subtitle = stringResource(R.string.settings_player_gestures_desc),
             shape = itemShape(11, 26),
             checked = gesturesEnabled,
             enabled = true,
@@ -207,8 +211,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.SwapVert,
-            title = "Tukar geser volume & kecerahan",
-            subtitle = "Kiri = volume, kanan = kecerahan (default kebalikannya)",
+            title = stringResource(R.string.settings_swap_volume_brightness),
+            subtitle = stringResource(R.string.settings_swap_volume_brightness_desc),
             shape = itemShape(12, 26),
             checked = swapVolBright,
             enabled = gesturesEnabled,
@@ -216,8 +220,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.SwapVert,
-            title = "Tukar posisi indikator",
-            subtitle = "Indikator volume & kecerahan muncul di sisi layar yang berlawanan",
+            title = stringResource(R.string.settings_swap_indicator),
+            subtitle = stringResource(R.string.settings_swap_indicator_desc),
             shape = itemShape(13, 26),
             checked = swapIndicator,
             enabled = gesturesEnabled,
@@ -225,8 +229,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.AutoMirrored.Outlined.VolumeUp,
-            title = "Volume & kecerahan ditampilin persen",
-            subtitle = "Geser volume atau kecerahan nunjukin 0–100%",
+            title = stringResource(R.string.settings_percent_indicator),
+            subtitle = stringResource(R.string.settings_percent_indicator_desc),
             shape = itemShape(14, 26),
             checked = displayVolPer,
             enabled = gesturesEnabled,
@@ -234,8 +238,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.AutoMirrored.Outlined.VolumeUp,
-            title = "Penguat volume",
-            subtitle = "Geser volume lagi setelah 100% buat naik sampai 200%. Kalau suara pecah, turunin lagi",
+            title = stringResource(R.string.settings_volume_boost),
+            subtitle = stringResource(R.string.settings_volume_boost_desc),
             shape = itemShape(15, 26),
             checked = volumeBoost,
             enabled = gesturesEnabled,
@@ -243,8 +247,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.MusicNote,
-            title = "Fokus audio",
-            subtitle = "Video otomatis jeda kalau app lain (musik, telepon) lagi bunyi",
+            title = stringResource(R.string.settings_audio_focus),
+            subtitle = stringResource(R.string.settings_audio_focus_desc),
             shape = itemShape(16, 26),
             checked = audioFocus,
             enabled = true,
@@ -252,8 +256,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Headphones,
-            title = "Jeda saat headset dicabut",
-            subtitle = "Biar suara gak tiba-tiba keluar dari speaker",
+            title = stringResource(R.string.settings_pause_headset),
+            subtitle = stringResource(R.string.settings_pause_headset_desc),
             shape = itemShape(17, 26),
             checked = pauseOnNoisy,
             enabled = true,
@@ -261,8 +265,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.PlayCircle,
-            title = "Putar di latar belakang",
-            subtitle = "Audio tetap jalan pas layar mati atau app ditutup, kontrolnya ada di notifikasi",
+            title = stringResource(R.string.settings_background_play),
+            subtitle = stringResource(R.string.settings_background_play_desc),
             shape = itemShape(18, 26),
             checked = backgroundPlay,
             enabled = true,
@@ -270,13 +274,15 @@ internal fun PlayerGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.VisibilityOff,
-            title = "Sembunyiin tombol",
+            title = stringResource(R.string.settings_hide_buttons),
             subtitle =
                 if (hidden.isEmpty()) {
-                    "Semua tombol keliatan di layar penuh"
+                    stringResource(R.string.settings_hide_buttons_none)
                 } else {
-                    "Disembunyiin di layar penuh: " +
-                        PlayerButton.entries.filter { it in hidden }.joinToString { it.label }
+                    stringResource(
+                        R.string.settings_hide_buttons_list,
+                        PlayerButton.entries.filter { it in hidden }.joinToString { it.label },
+                    )
                 },
             shape = itemShape(19, 26),
             container = cs.surfaceContainerHighest,
@@ -287,8 +293,8 @@ internal fun PlayerGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Timer,
-            title = "Kontrol hilang setelah",
-            subtitle = "${controlsTimeout / 1000} detik",
+            title = stringResource(R.string.settings_controls_timeout),
+            subtitle = stringResource(R.string.settings_seconds, controlsTimeout / 1000),
             shape = itemShape(20, 26),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
@@ -298,8 +304,8 @@ internal fun PlayerGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.FastForward,
-            title = "Panjang skip intro",
-            subtitle = "${skipIntroMs / 1000} detik",
+            title = stringResource(R.string.settings_skip_intro_length),
+            subtitle = stringResource(R.string.settings_seconds, skipIntroMs / 1000),
             shape = itemShape(21, 26),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
@@ -309,8 +315,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.FastForward,
-            title = "Aktifkan AniSkip",
-            subtitle = "Tampilkan tombol lewati opening, ending, dan recap dari AniSkip",
+            title = stringResource(R.string.settings_enable_aniskip),
+            subtitle = stringResource(R.string.settings_enable_aniskip_desc),
             shape = itemShape(22, 26),
             checked = aniSkipEnabled,
             enabled = true,
@@ -318,8 +324,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.FastForward,
-            title = "Auto-skip opening",
-            subtitle = "Otomatis lewati opening saat penanda AniSkip terdeteksi",
+            title = stringResource(R.string.settings_auto_skip_op),
+            subtitle = stringResource(R.string.settings_auto_skip_desc),
             shape = itemShape(23, 26),
             checked = autoSkipOp,
             enabled = aniSkipEnabled,
@@ -327,8 +333,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.FastForward,
-            title = "Auto-skip ending",
-            subtitle = "Otomatis lewati ending saat penanda AniSkip terdeteksi",
+            title = stringResource(R.string.settings_auto_skip_ed),
+            subtitle = stringResource(R.string.settings_auto_skip_desc),
             shape = itemShape(24, 26),
             checked = autoSkipEd,
             enabled = aniSkipEnabled,
@@ -336,8 +342,8 @@ internal fun PlayerGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.FastForward,
-            title = "Auto-skip recap",
-            subtitle = "Otomatis lewati recap saat penanda AniSkip terdeteksi",
+            title = stringResource(R.string.settings_auto_skip_recap),
+            subtitle = stringResource(R.string.settings_auto_skip_desc),
             shape = itemShape(25, 26),
             checked = autoSkipRecap,
             enabled = aniSkipEnabled,
@@ -350,18 +356,19 @@ internal fun PlayerGroup() {
             val ms: Int,
             val label: String,
         )
-        val options = listOf(
-            SkipIntroOpt(60_000, "60 detik"),
-            SkipIntroOpt(75_000, "75 detik"),
-            SkipIntroOpt(85_000, "85 detik (bawaan)"),
-            SkipIntroOpt(90_000, "90 detik"),
-            SkipIntroOpt(105_000, "105 detik"),
-            SkipIntroOpt(120_000, "120 detik"),
-        )
+        val options =
+            listOf(
+                SkipIntroOpt(60_000, durationLabel(ctx, 60)),
+                SkipIntroOpt(75_000, durationLabel(ctx, 75)),
+                SkipIntroOpt(85_000, durationLabel(ctx, 85, default = true)),
+                SkipIntroOpt(90_000, durationLabel(ctx, 90)),
+                SkipIntroOpt(105_000, durationLabel(ctx, 105)),
+                SkipIntroOpt(120_000, durationLabel(ctx, 120)),
+            )
         val selected = options.firstOrNull { it.ms == skipIntroMs } ?: options[2]
         OptionDialog(
             icon = Icons.Outlined.FastForward,
-            title = "Panjang skip intro",
+            title = stringResource(R.string.settings_skip_intro_length),
             options = options,
             selected = selected,
             label = { it.label },
@@ -375,18 +382,19 @@ internal fun PlayerGroup() {
             val ms: Int,
             val label: String,
         )
-        val options = listOf(
-            TimeoutOpt(2000, "2 detik"),
-            TimeoutOpt(3000, "3 detik"),
-            TimeoutOpt(4000, "4 detik"),
-            TimeoutOpt(5000, "5 detik"),
-            TimeoutOpt(8000, "8 detik"),
-            TimeoutOpt(10000, "10 detik"),
-        )
+        val options =
+            listOf(
+                TimeoutOpt(2000, durationLabel(ctx, 2)),
+                TimeoutOpt(3000, durationLabel(ctx, 3)),
+                TimeoutOpt(4000, durationLabel(ctx, 4)),
+                TimeoutOpt(5000, durationLabel(ctx, 5)),
+                TimeoutOpt(8000, durationLabel(ctx, 8)),
+                TimeoutOpt(10000, durationLabel(ctx, 10)),
+            )
         val selected = options.firstOrNull { it.ms == controlsTimeout } ?: options[2]
         OptionDialog(
             icon = Icons.Outlined.Timer,
-            title = "Kontrol hilang setelah",
+            title = stringResource(R.string.settings_controls_timeout),
             options = options,
             selected = selected,
             label = { it.label },
@@ -406,11 +414,11 @@ internal fun PlayerGroup() {
             val pkg: String,
             val label: String,
         )
-        val options = listOf(ExtOpt("", "Biar sistem yang milih")) + installed.map { ExtOpt(it.packageName, it.label) }
+        val options = listOf(ExtOpt("", stringResource(R.string.settings_external_auto))) + installed.map { ExtOpt(it.packageName, it.label) }
         val selected = options.firstOrNull { it.pkg == externalPkg } ?: options.first()
         OptionDialog(
             icon = Icons.Outlined.Apps,
-            title = "Player eksternal favorit",
+            title = stringResource(R.string.settings_external_player),
             options = options,
             selected = selected,
             label = { it.label },
@@ -436,7 +444,7 @@ internal fun PlayerGroup() {
         val selected = options.firstOrNull { it.value == progressPref } ?: options[3]
         OptionDialog(
             icon = Icons.Outlined.Percent,
-            title = "Kapan episode dianggap udah ditonton",
+            title = stringResource(R.string.settings_watched_threshold),
             options = options,
             selected = selected,
             label = { it.label },
@@ -448,7 +456,7 @@ internal fun PlayerGroup() {
     if (showOrientDialog) {
         OptionDialog(
             icon = Icons.Outlined.ScreenRotation,
-            title = "Orientasi layar",
+            title = stringResource(R.string.settings_screen_orientation),
             options = PlayerOrientation.entries,
             selected = orientation,
             label = { it.label },
@@ -461,15 +469,15 @@ internal fun PlayerGroup() {
         var draft by remember { mutableStateOf(hidden) }
         AppDialog(
             icon = Icons.Outlined.VisibilityOff,
-            title = "Sembunyiin tombol",
+            title = stringResource(R.string.settings_hide_buttons),
             onDismiss = { showDialog = false },
             confirmButton = {
-                DialogConfirmButton("OK") {
+                DialogConfirmButton(stringResource(R.string.action_ok)) {
                     PlayerPrefs.setHiddenButtons(draft)
                     showDialog = false
                 }
             },
-            dismissButton = { DialogCancelButton(label = "Gak usah deh", onClick = { showDialog = false }) },
+            dismissButton = { DialogCancelButton(label = stringResource(R.string.common_never_mind), onClick = { showDialog = false }) },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
@@ -487,3 +495,15 @@ internal fun PlayerGroup() {
         )
     }
 }
+
+@Composable
+private fun durationLabel(
+    context: Context,
+    seconds: Int,
+    default: Boolean = false,
+): String =
+    if (default) {
+        context.getString(R.string.settings_seconds_default, seconds)
+    } else {
+        context.getString(R.string.settings_seconds, seconds)
+    }

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI strings, Indonesian. English (default) lives in values/strings_ui.xml. -->
+<resources>
+    <!-- Common actions and words -->
+    <string name="action_delete">Hapus</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_ok">OK</string>
+    <string name="action_retry">Coba lagi</string>
+    <string name="action_back">Balik</string>
+    <string name="action_continue">Lanjut</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_add">Tambahin</string>
+    <string name="common_never_mind">Gak usah deh</string>
+    <string name="common_just_a_moment">Sabar bentar ya…</string>
+    <string name="common_failed">Gagal</string>
+    <string name="common_processing">Lagi memproses…</string>
+    <string name="error_unknown">kesalahan tak dikenal</string>
+    <string name="cd_profile_photo">Foto profil</string>
+
+    <!-- Settings: notifications -->
+    <string name="settings_notifications">Notifikasi</string>
+    <string name="settings_background_notifications">Notifikasi latar belakang</string>
+    <string name="settings_notifications_disabled_system">Notifikasi AnimeX lagi dimatiin di setelan sistem</string>
+    <string name="settings_notifications_desc_fcm">Update app lewat Google Push, episode baru diingetin pas jam tayang</string>
+    <string name="settings_notifications_desc_local">Episode baru diingetin pas jam tayang. Kabar update app butuh Google Play Services</string>
+    <string name="settings_notifications_permission_denied">Izin notifikasi ditolak. Nyalain dari setelan sistem ya</string>
+    <string name="settings_app_updates">Update aplikasi</string>
+    <string name="settings_app_updates_desc">Kabar saat ada versi AnimeX baru</string>
+    <string name="settings_beta_updates">Sertakan versi beta</string>
+    <string name="settings_beta_updates_desc">Dapat kabar rilis beta, bukan cuma versi stabil</string>
+    <string name="settings_new_episodes">Episode baru</string>
+    <string name="settings_new_episodes_desc">Kabar saat episode anime pilihanmu tayang sesuai jadwal</string>
+    <string name="settings_discussions">Diskusi &amp; balasan</string>
+    <string name="settings_discussions_desc">Kabar komentar baru di diskusi yang kamu ikuti dan balasan komentarmu</string>
+    <string name="settings_system_notification">Setelan notifikasi sistem</string>
+    <string name="settings_system_notification_desc">Atur suara, getar, dan saluran notifikasi</string>
+
+    <!-- Settings: network -->
+    <string name="settings_network">Jaringan</string>
+
+    <!-- Settings: about -->
+    <string name="settings_about">Tentang</string>
+    <string name="settings_about_animex">Tentang AnimeX</string>
+    <string name="settings_about_animex_desc">Versi %1$s, kode sumber, catatan rilis, dan lapor kendala</string>
+    <string name="settings_join_telegram">Ketuk buat gabung channel Telegram</string>
+
+    <!-- Settings: accounts -->
+    <string name="settings_accounts">Akun</string>
+    <string name="settings_login_mal">Login MAL</string>
+    <string name="settings_mal_profile">Ketuk buat lihat profil MAL</string>
+    <string name="settings_mal_connect">Sambungin progres nonton ke daftar MAL kamu</string>
+    <string name="settings_login_anilist">Login AniList</string>
+    <string name="settings_anilist_profile">Ketuk buat lihat profil AniList</string>
+    <string name="settings_anilist_connect">Sambungin progres nonton ke daftar AniList kamu</string>
+    <string name="cd_profile_photo_anilist">Foto profil AniList</string>
+
+    <!-- Settings: sync source -->
+    <string name="settings_sync_source">Sumber sync</string>
+    <string name="settings_sync_local">Lokal</string>
+
+    <!-- Settings: storage -->
+    <string name="settings_storage">Penyimpanan</string>
+    <string name="settings_downloads">Unduhan</string>
+    <string name="settings_downloads_desc">Episode yang diunduh buat ditonton tanpa internet</string>
+    <string name="settings_backup">Backup data</string>
+    <string name="settings_backup_desc">Simpan bookmark, riwayat, progres nonton, dan pengaturan ke satu berkas</string>
+    <string name="settings_backup_done">Backup selesai, %1$d data disimpan</string>
+    <string name="settings_backup_failed">Gagal bikin backup: %1$s</string>
+    <string name="settings_restore">Restore data</string>
+    <string name="settings_restore_desc">Pulihkan dari berkas backup, digabung dengan data yang ada sekarang</string>
+    <string name="settings_restore_confirm_title">Restore dari backup?</string>
+    <string name="settings_restore_confirm_text">Bookmark, riwayat, progres nonton, pengingat episode, pengaturan tampilan, dan pengaturan pemutar dari backup bakal digabung ke data sekarang. Data dengan id yang sama ditimpa versi backup. Login MAL dan unduhan offline nggak ikut.</string>
+    <string name="settings_restore_done">Restore selesai, %1$d data dipulihkan</string>
+    <string name="settings_restore_failed">Gagal restore: %1$s</string>
+    <string name="settings_clear_cache">Hapus cache</string>
+    <string name="settings_clearing">Lagi menghapus…</string>
+    <string name="settings_cache_desc_size">Poster, dan data API · %1$s</string>
+    <string name="settings_cache_desc">Poster, dan data API</string>
+    <string name="settings_clear_cache_confirm_title">Hapus semua cache?</string>
+    <string name="settings_clear_cache_confirm_text">Poster dan data API, yang kesimpen bakal dihapus, nanti diunduh lagi pas dibutuhin. Bookmark, riwayat nonton, dan login MAL tetap aman.</string>
+    <string name="settings_cache_cleared">Cache dihapus, %1$s dibebaskan</string>
+    <string name="settings_cache_clear_failed">Gagal menghapus cache</string>
+
+    <!-- Settings: UI scale -->
+    <string name="settings_ui_scale">Skala UI</string>
+    <string name="settings_auto_scale">Skala otomatis</string>
+    <string name="settings_auto_scale_desc">Sesuaikan ukuran tampilan dengan lebar layar perangkat</string>
+    <string name="settings_display_scale">Skala tampilan</string>
+    <string name="settings_scale_disabled_auto">Dimatikan saat skala otomatis aktif</string>
+    <string name="settings_scale_percent_system">%1$s%% dari ukuran bawaan sistem</string>
+    <string name="settings_font_size">Ukuran font</string>
+    <string name="settings_scale_percent_default">%1$s%% dari ukuran bawaan</string>
+    <string name="settings_display_scale_desc">Menskala seluruh tampilan aplikasi (elemen dan teks), di atas zoom layar sistem. Diterapkan setelah menekan Terapkan.</string>
+    <string name="settings_font_size_desc">Mengatur ukuran teks saja, di atas skala tampilan dan ukuran font sistem. Diterapkan setelah menekan Terapkan.</string>
+    <string name="settings_apply">Terapkan</string>
+
+    <!-- Settings: customization -->
+    <string name="settings_customization">Kustomisasi</string>
+    <string name="settings_color_scheme">Skema warna</string>
+    <string name="settings_color_scheme_desc">Tema aplikasi akan didasarkan pada warna yang dipilih</string>
+    <string name="settings_disable_dynamic_first">Matikan warna dinamis dulu buat ganti skema warna</string>
+    <string name="settings_custom_color">Warna kustom</string>
+    <string name="settings_custom_color_active">Aktif, %1$s</string>
+    <string name="settings_custom_color_desc">Pilih warna sendiri atau ambil dari gambar</string>
+    <string name="settings_custom_color_needs">Matikan warna dinamis dulu buat pakai warna kustom</string>
+    <string name="settings_palette_style">Gaya palet</string>
+    <string name="settings_color_spec">Spek warna</string>
+    <string name="settings_color_spec_cmf">Expressive (2026), otomatis untuk gaya CMF</string>
+    <string name="settings_color_spec_running">%1$s, berjalan sebagai %2$s di gaya %3$s</string>
+    <string name="settings_color_spec_cmf_toast">CMF selalu memakai spek 2026</string>
+    <string name="settings_contrast">Kontras</string>
+    <string name="settings_color_roles">Warna per peran</string>
+    <string name="settings_color_roles_desc">Kunci palet primary, secondary, tertiary, dan lainnya ke warna tertentu</string>
+    <string name="settings_color_roles_locked">%1$d peran dikunci</string>
+    <string name="settings_animate_color_change">Animasi perubahan warna</string>
+    <string name="settings_animate_color_change_desc">Warna aplikasi berubah halus saat skema, mode, atau gaya palet diganti</string>
+    <string name="settings_animation_duration">Durasi animasi</string>
+    <string name="settings_dynamic_colors">Warna-warna yang dinamis</string>
+    <string name="settings_dynamic_colors_desc">Jika diaktifkan, warna aplikasi akan mengikuti warna wallpaper kamu (Material You)</string>
+    <string name="settings_needs_android_12">Butuh Android 12 ke atas</string>
+    <string name="settings_amoled">Mode AMOLED</string>
+    <string name="settings_amoled_desc">Latar jadi hitam total di mode gelap, lebih hemat baterai di layar OLED</string>
+    <string name="settings_blur">Efek blur</string>
+    <string name="settings_blur_desc">Aktifkan efek blur untuk aplikasi</string>
+    <string name="settings_needs_android_13">Butuh Android 13 ke atas</string>
+    <string name="settings_bar_effect">Efek bar</string>
+    <string name="settings_bar_effect_desc">%1$s untuk tab bar, toolbar, dan search bar</string>
+    <string name="settings_bar_effect_needs_blur">Nyalakan efek blur dulu</string>
+    <string name="settings_bar_effect_needs_blur_toast">Nyalakan efek blur dulu buat ngatur ini</string>
+    <string name="settings_poster_size">Ukuran poster</string>
+    <string name="settings_poster_size_desc">Mengatur lebar kartu di daftar beranda (Lanjut Nonton, Episode Baru, Sedang Hangat, dan lainnya). Perubahan langsung terlihat saat slider digeser. Poster di dalam kartu ikut menyesuaikan.</string>
+    <string name="settings_compact_numbers">Angka disingkat</string>
+    <string name="settings_compact_numbers_desc">Jumlah dilihat dan favorit tampil singkat, misalnya 15.571 jadi 15,5k</string>
+    <string name="settings_hide_stats">Sembunyikan dilihat &amp; favorit</string>
+    <string name="settings_hide_stats_desc">Sembunyikan jumlah dilihat dan favorit di kartu dan halaman detail</string>
+    <string name="settings_haptics">Getaran</string>
+    <string name="settings_haptics_desc">Getar halus saat menekan tombol, kartu, switch, slider, menu, dll</string>
+
+    <!-- Settings: animated background -->
+    <string name="settings_background">Latar animasi</string>
+    <string name="settings_pick_background">Pilih latar</string>
+    <string name="settings_shuffle_background">Ganti latar acak</string>
+    <string name="settings_background_parallax">Parallax latar</string>
+    <string name="settings_background_parallax_needs">Pilih latar animasi dulu</string>
+    <string name="settings_background_parallax_desc">Latar bergeser halus mengikuti kemiringan HP</string>
+    <string name="settings_seasonal_theme">Tema musiman</string>
+    <string name="settings_seasonal_theme_active">Lagi musim %1$s, latar khusus tampil sampai %2$s</string>
+    <string name="settings_seasonal_theme_desc">Latar khusus saat Halloween, Natal, dan Tahun Baru</string>
+
+    <!-- Settings: night mode -->
+    <string name="settings_night_mode">Mode malam</string>
+    <string name="settings_mode_dark">Gelap</string>
+    <string name="settings_mode_light">Terang</string>
+    <string name="settings_mode_system">Sistem</string>
+    <string name="settings_animation_duration_value">%1$s ms</string>
+
+    <!-- Settings: player -->
+    <string name="settings_player">Pemutar</string>
+    <string name="settings_watched_threshold">Kapan episode dianggap udah ditonton</string>
+    <string name="settings_switch_quality_on_fail">Ganti kualitas kalau gagal load</string>
+    <string name="settings_switch_quality_on_fail_desc">Kalau video error, otomatis coba kualitas lain</string>
+    <string name="settings_screen_orientation">Orientasi layar</string>
+    <string name="settings_show_loading">Tunjukin loading di tengah</string>
+    <string name="settings_show_loading_desc">Lingkaran loading pas video lagi nunggu</string>
+    <string name="settings_remember_levels">Ingat kecerahan &amp; volume terakhir</string>
+    <string name="settings_remember_levels_desc">Pas buka player, kecerahan dan volume balik ke yang kemarin</string>
+    <string name="settings_autoplay">Autoplay episode berikutnya</string>
+    <string name="settings_autoplay_desc">Abis selesai, hitung mundur terus gas ke episode berikutnya</string>
+    <string name="settings_invert_duration">Balik tampilan durasi</string>
+    <string name="settings_invert_duration_desc">Kiri = sisa waktu, kanan = posisi sekarang</string>
+    <string name="settings_fullscreen">Layar penuh</string>
+    <string name="settings_fullscreen_desc">Sembunyiin status bar &amp; navigasi pas nonton</string>
+    <string name="settings_reduce_motion">Kurangin animasi</string>
+    <string name="settings_reduce_motion_desc">Animasi kontrol lebih cepet / hampir gak ada</string>
+    <string name="settings_always_external">Selalu buka di player eksternal</string>
+    <string name="settings_always_external_desc">Stream direct langsung dibuka di VLC/MX/dll, bukan di sini</string>
+    <string name="settings_external_player">Player eksternal favorit</string>
+    <string name="settings_external_auto">Biar sistem yang milih</string>
+    <string name="settings_player_gestures">Gestur player</string>
+    <string name="settings_player_gestures_desc">Double tap, tahan buat 2x, geser seek / kecerahan / volume</string>
+    <string name="settings_swap_volume_brightness">Tukar geser volume &amp; kecerahan</string>
+    <string name="settings_swap_volume_brightness_desc">Kiri = volume, kanan = kecerahan (default kebalikannya)</string>
+    <string name="settings_swap_indicator">Tukar posisi indikator</string>
+    <string name="settings_swap_indicator_desc">Indikator volume &amp; kecerahan muncul di sisi layar yang berlawanan</string>
+    <string name="settings_percent_indicator">Volume &amp; kecerahan ditampilin persen</string>
+    <string name="settings_percent_indicator_desc" formatted="false">Geser volume atau kecerahan nunjukin 0–100%</string>
+    <string name="settings_volume_boost">Penguat volume</string>
+    <string name="settings_volume_boost_desc" formatted="false">Geser volume lagi setelah 100% buat naik sampai 200%. Kalau suara pecah, turunin lagi</string>
+    <string name="settings_audio_focus">Fokus audio</string>
+    <string name="settings_audio_focus_desc">Video otomatis jeda kalau app lain (musik, telepon) lagi bunyi</string>
+    <string name="settings_pause_headset">Jeda saat headset dicabut</string>
+    <string name="settings_pause_headset_desc">Biar suara gak tiba-tiba keluar dari speaker</string>
+    <string name="settings_background_play">Putar di latar belakang</string>
+    <string name="settings_background_play_desc">Audio tetap jalan pas layar mati atau app ditutup, kontrolnya ada di notifikasi</string>
+    <string name="settings_hide_buttons">Sembunyiin tombol</string>
+    <string name="settings_hide_buttons_none">Semua tombol keliatan di layar penuh</string>
+    <string name="settings_hide_buttons_list">Disembunyiin di layar penuh: %1$s</string>
+    <string name="settings_controls_timeout">Kontrol hilang setelah</string>
+    <string name="settings_seconds">%1$d detik</string>
+    <string name="settings_seconds_default">%1$d detik (bawaan)</string>
+    <string name="settings_skip_intro_length">Panjang skip intro</string>
+    <string name="settings_enable_aniskip">Aktifkan AniSkip</string>
+    <string name="settings_enable_aniskip_desc">Tampilkan tombol lewati opening, ending, dan recap dari AniSkip</string>
+    <string name="settings_auto_skip_op">Auto-skip opening</string>
+    <string name="settings_auto_skip_ed">Auto-skip ending</string>
+    <string name="settings_auto_skip_recap">Auto-skip recap</string>
+    <string name="settings_auto_skip_desc">Otomatis lewati saat penanda AniSkip terdeteksi</string>
+    <!-- Settings: color editor -->
+    <string name="settings_ms">%1$d ms</string>
+    <string name="settings_ms_default">%1$d ms (bawaan)</string>
+    <string name="theme_image_read_failed">Gagal membaca gambar</string>
+    <string name="theme_use_preset">Pakai preset</string>
+    <string name="theme_back_to_preset">Kembali ke warna preset</string>
+    <string name="theme_reading_image">Membaca gambar…</string>
+    <string name="theme_take_from_image">Ambil warna dari gambar</string>
+    <string name="theme_color_from_image">Warna dari gambar</string>
+    <string name="theme_tertiary_seed">Seed tersier (CMF)</string>
+    <string name="theme_auto_from_base">Otomatis dari warna dasar</string>
+    <string name="theme_tonal_palette">Palet tonal</string>
+    <string name="theme_reset_all">Reset semua</string>
+    <string name="theme_auto">Otomatis</string>
+    <string name="theme_base_color">Warna dasar</string>
+    <string name="theme_saturation">Saturasi</string>
+    <string name="theme_brightness">Kecerahan</string>
+    <string name="theme_reset">Reset</string>
+</resources>
