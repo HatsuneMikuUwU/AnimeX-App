@@ -201,7 +201,7 @@ object AniSkip {
                 return@withContext AniSkipActionResult.Error("Invalid skip time range")
             }
             if (!UUID_REGEX.matches(submitterId)) {
-                return@withContext AniSkipActionResult.Error("Submitter ID tidak valid")
+                return@withContext AniSkipActionResult.Error("Invalid submitter id")
             }
             val safeProvider = providerName.trim().ifEmpty { "AnimeX" }.take(64)
             val payload =

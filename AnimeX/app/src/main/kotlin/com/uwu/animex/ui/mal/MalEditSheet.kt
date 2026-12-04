@@ -524,7 +524,7 @@ fun MalEditSheet(
                     )
                     ValueRow(
                         icon = Icons.Outlined.EventRepeat,
-                        label = "Nilai Nonton Ulang: ${REWATCH_LABELS[rewatchValue]}",
+                        label = stringResource(R.string.edit_rewatch_value, REWATCH_LABELS[rewatchValue]),
                         shape = groupedItemShape(2, 3),
                         minusEnabled = rewatchValue > 0,
                         plusEnabled = rewatchValue < 5,

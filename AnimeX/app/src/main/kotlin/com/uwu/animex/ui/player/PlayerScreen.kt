@@ -1488,7 +1488,7 @@ fun PlayerScreen(
                                                 miniPlayWhenReady -> Icons.Outlined.Pause
                                                 else -> Icons.Outlined.PlayArrow
                                             },
-                                            contentDescription = "Putar atau jeda",
+                                            contentDescription = stringResource(R.string.player_cd_play_pause),
                                             tint = cs.onSurface,
                                             modifier = Modifier.size(24.dp),
                                         )
@@ -1635,7 +1635,7 @@ fun PlayerScreen(
                                             miniPlayWhenReady -> Icons.Outlined.Pause
                                             else -> Icons.Outlined.PlayArrow
                                         },
-                                        contentDescription = "Putar atau jeda",
+                                        contentDescription = stringResource(R.string.player_cd_play_pause),
                                         tint = cs.onSurface,
                                         modifier = Modifier.size(20.dp),
                                     )

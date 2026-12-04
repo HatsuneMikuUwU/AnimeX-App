@@ -549,6 +549,10 @@
     <string name="edit_anilist_failed">AniList: %1$s. Cuma status lokal yang bakal disimpan.</string>
     <string name="edit_hide_from_status">Sembunyikan dari daftar status</string>
     <string name="edit_sync_to_mal">Sinkron juga ke MAL</string>
+    <string name="disc_view_replies">Lihat %1$d balasan</string>
+    <string name="cuplix_like">Suka</string>
+    <string name="edit_rewatch_value">Nilai Nonton Ulang: %1$s</string>
+    <string name="notif_tap_to_view_replies">Ketuk untuk melihat balasan di %1$s</string>
     <string name="common_offline_cached">Lagi offline, nampilin data yang tersimpan</string>
     <string name="common_image_load_failed">Gagal memuat gambar. Ketuk untuk mencoba lagi</string>
     <string name="common_see_all">Lihat semuanya</string>

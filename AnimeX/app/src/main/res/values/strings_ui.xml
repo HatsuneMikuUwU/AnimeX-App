@@ -549,6 +549,10 @@
     <string name="edit_anilist_failed">AniList: %1$s. Only the local status will be saved.</string>
     <string name="edit_hide_from_status">Hide from the status list</string>
     <string name="edit_sync_to_mal">Sync to MAL too</string>
+    <string name="disc_view_replies">View %1$d replies</string>
+    <string name="cuplix_like">Like</string>
+    <string name="edit_rewatch_value">Rewatch value: %1$s</string>
+    <string name="notif_tap_to_view_replies">Tap to view the replies in %1$s</string>
     <string name="common_offline_cached">You are offline, showing saved data</string>
     <string name="common_image_load_failed">Could not load the image. Tap to try again</string>
     <string name="common_see_all">See all</string>

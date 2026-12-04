@@ -751,9 +751,10 @@ private fun ClipRail(
             icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
             label =
                 if (rememberHideStats()) {
-                    "Suka"
+                    stringResource(R.string.cuplix_like)
                 } else {
-                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0)) ?: "Suka"
+                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0))
+                        ?: stringResource(R.string.cuplix_like)
                 },
             onClick = onToggleLike,
         )

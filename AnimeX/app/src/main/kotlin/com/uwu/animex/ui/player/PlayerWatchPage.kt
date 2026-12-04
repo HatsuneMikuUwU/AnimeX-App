@@ -1741,7 +1741,7 @@ private fun YouTubeEpisodeListItem(
                     ) {
                         Icon(Icons.Outlined.Check, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(11.dp))
                         Text(
-                            "Ditonton",
+                            stringResource(R.string.watch_views),
                             color = cs.onPrimaryContainer,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium,

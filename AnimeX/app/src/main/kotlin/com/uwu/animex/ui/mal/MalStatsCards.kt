@@ -178,10 +178,10 @@ private fun MalHighlightGrid(
 private fun MalStats?.toStatusSlices(): List<StatSlice> {
     val colors = statusColors()
     return listOf(
-        StatSlice("Lagi Nonton", this?.num_items_watching ?: 0, colors.getValue("CURRENT")),
-        StatSlice("Selesai", this?.num_items_completed ?: 0, colors.getValue("COMPLETED")),
-        StatSlice("Ditunda", this?.num_items_on_hold ?: 0, colors.getValue("PAUSED")),
-        StatSlice("Dihentikan", this?.num_items_dropped ?: 0, colors.getValue("DROPPED")),
-        StatSlice("Mau Ditonton", this?.num_items_plan_to_watch ?: 0, colors.getValue("PLANNING")),
+        StatSlice("Watching", this?.num_items_watching ?: 0, colors.getValue("CURRENT")),
+        StatSlice("Completed", this?.num_items_completed ?: 0, colors.getValue("COMPLETED")),
+        StatSlice("On hold", this?.num_items_on_hold ?: 0, colors.getValue("PAUSED")),
+        StatSlice("Dropped", this?.num_items_dropped ?: 0, colors.getValue("DROPPED")),
+        StatSlice("Plan to watch", this?.num_items_plan_to_watch ?: 0, colors.getValue("PLANNING")),
     )
 }

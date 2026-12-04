@@ -1109,7 +1109,11 @@ internal fun DiscussionRow(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!expanded) {
-                    ThreadToggle("Lihat $replyCount balasan", enabled = hasId, onClick = onToggleReplies)
+                    ThreadToggle(
+                        stringResource(R.string.disc_view_replies, replyCount),
+                        enabled = hasId,
+                        onClick = onToggleReplies,
+                    )
                 } else {
                     when {
                         thread.loading ->

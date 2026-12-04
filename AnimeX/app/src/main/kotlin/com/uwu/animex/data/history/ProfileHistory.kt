@@ -40,10 +40,10 @@ fun historyGroup(
         ).format(Date(millis)).replaceFirstChar { it.uppercase() }
         days < 14 -> "Last week"
         days < 21 -> "2 weeks ago"
-        days < 28 -> "3 minggu lalu"
-        days < 35 -> "Bulan lalu"
-        days < 60 -> "2 bulan lalu"
-        else -> "Lebih lama"
+        days < 28 -> "3 weeks ago"
+        days < 35 -> "Last month"
+        days < 60 -> "2 months ago"
+        else -> "Longer ago"
     }
 }
 
