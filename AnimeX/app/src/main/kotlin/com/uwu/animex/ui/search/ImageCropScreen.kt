@@ -64,15 +64,17 @@ import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.UiScaled
 
-private val cropOptions =
-    listOf(
-        CropType.FREE_STYLE to stringResource(R.string.crop_free),
-        CropType.SQUARE to stringResource(R.string.crop_square),
-        CropType.RATIO_3_2 to "3:2",
-        CropType.RATIO_4_3 to "4:3",
-        CropType.RATIO_16_9 to "16:9",
-        CropType.RATIO_9_16 to "9:16",
-    )
+private fun cropOptions(
+    free: String,
+    square: String,
+) = listOf(
+    CropType.FREE_STYLE to free,
+    CropType.SQUARE to square,
+    CropType.RATIO_3_2 to "3:2",
+    CropType.RATIO_4_3 to "4:3",
+    CropType.RATIO_16_9 to "16:9",
+    CropType.RATIO_9_16 to "9:16",
+)
 
 @Composable
 fun ImageCropScreen(
@@ -238,7 +240,10 @@ private fun CropTypeRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        cropOptions.forEach { (type, label) ->
+        cropOptions(
+            free = stringResource(R.string.crop_free),
+            square = stringResource(R.string.crop_square),
+        ).forEach { (type, label) ->
             ExpressiveToggleChip(
                 selected = type == selected,
                 onClick = { onSelect(type) },

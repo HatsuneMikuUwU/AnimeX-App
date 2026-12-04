@@ -255,7 +255,7 @@ private fun CenterTabSheet(
                     index = index,
                     count = entries.size,
                     icon = t.icon,
-                    label = "${t.label} (${counts.getValue(t)})",
+                    label = "${stringResource(t.labelRes)} (${counts.getValue(t)})",
                     selected = t == current,
                     onClick = { onSelect(t) },
                 )
