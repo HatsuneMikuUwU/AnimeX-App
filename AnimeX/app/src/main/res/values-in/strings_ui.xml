@@ -538,4 +538,41 @@
     <string name="continue_remove_title">Buang dari Lanjut Nonton?</string>
     <string name="continue_remove_desc">Progres nonton "%1$s" bakal dihapus.</string>
     <string name="home_play_episode_one">Putar Episode 1</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_page1_title">Halo, selamat datang di AnimeX!</string>
+    <string name="onboard_page1_body">Nonton anime jadi gampang nih. Ngebut, bersih, dan nggak ada iklan.</string>
+    <string name="onboard_page2_title">Cari apa aja, ketemu</string>
+    <string name="onboard_page2_body">Ketik judul favoritmu, atau kulik lewat kategori, studio, tahun, dan tipe.</string>
+    <string name="onboard_page3_title">Simpen dulu, nonton nanti</string>
+    <string name="onboard_page3_body">Episode ke-download di background, jadi bisa ditonton kapan aja tanpa kuota.</string>
+    <string name="onboard_page4_title">Anti ketinggalan episode</string>
+    <string name="onboard_page4_body">Sambungin ke MyAnimeList, terus dapet notif begitu episode baru rilis.</string>
+    <string name="onboard_ready">Siap</string>
+    <string name="onboard_lets_watch">Yuk nonton</string>
+    <string name="onboard_complete_permissions">Lengkapi izin</string>
+    <string name="onboard_perm_notifications_title">Izinin notifikasi</string>
+    <string name="onboard_perm_notifications_cta">Izinkan notifikasi</string>
+    <string name="onboard_perm_notifications_body">Biar kabar episode baru bisa muncul di layar HP kamu.</string>
+    <string name="onboard_perm_alarm_title">Alarm biar tepat waktu</string>
+    <string name="onboard_perm_alarm_cta">Izinkan alarm</string>
+    <string name="onboard_perm_alarm_body">Biar notif muncul pas banget saat episodenya rilis, bukan telat.</string>
+    <string name="onboard_perm_battery_title">Jangan sampai dimatiin sistem</string>
+    <string name="onboard_perm_battery_cta">Izinkan di background</string>
+    <string name="onboard_perm_battery_body">Matiin pembatasan baterai biar AnimeX nggak dimatiin sistem pas lagi di background.</string>
+
+    <!-- Notification center -->
+    <string name="notif_center_title">Pusat notifikasi</string>
+    <string name="notif_center_tab_history">Riwayat</string>
+    <string name="notif_center_tab_watching">Dipantau</string>
+    <string name="notif_center_clear_history">Hapus semua riwayat</string>
+    <string name="notif_center_pick_list">Pilih daftar</string>
+    <string name="notif_center_empty_history">Belum ada kabar episode baru</string>
+    <string name="notif_center_empty_history_desc">Tandai anime sebagai Lagi Ditonton atau Mau Ditonton, atau pasang lonceng di halaman detail.</string>
+    <string name="notif_center_remove_history">Hapus dari riwayat</string>
+    <string name="notif_center_empty_watching">Belum ada anime yang dipantau</string>
+    <string name="notif_center_empty_watching_desc">Ketuk ikon lonceng di halaman detail anime.</string>
+    <string name="notif_center_last_episode">Episode terakhir yang diketahui: %1$d</string>
+    <string name="notif_center_no_episode_data">Belum ada data episode</string>
+    <string name="notif_center_stop_watching">Berhenti pantau</string>
 </resources>

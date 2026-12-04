@@ -37,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.ui.background.screenContainerColor
@@ -70,11 +72,11 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.util.WindowBlurEffect
 
 private enum class CenterTab(
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
-    History("Riwayat", Icons.Outlined.History),
-    Watching("Dipantau", Icons.Outlined.Notifications),
+    History(R.string.notif_center_tab_history, Icons.Outlined.History),
+    Watching(R.string.notif_center_tab_watching, Icons.Outlined.Notifications),
 }
 
 @Composable
@@ -101,7 +103,7 @@ fun NotificationCenterScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Pusat notifikasi",
+                        stringResource(R.string.notif_center_title),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -114,7 +116,7 @@ fun NotificationCenterScreen(
                 } else {
                     null
                 },
-                trailingDescription = "Hapus semua riwayat",
+                trailingDescription = stringResource(R.string.notif_center_clear_history),
                 onTrailingClick = { NotificationHistory.clear() },
             )
         },
@@ -123,8 +125,8 @@ fun NotificationCenterScreen(
                 onClick = hapticClick { showSheet = true },
                 expanded = fabExpanded,
                 shape = RoundedCornerShape(16.dp),
-                icon = { Icon(current.icon, contentDescription = "Pilih daftar") },
-                text = { Text("${current.label} (${counts.getValue(current)})") },
+                icon = { Icon(current.icon, contentDescription = stringResource(R.string.notif_center_pick_list)) },
+                text = { Text("${stringResource(current.labelRes)} (${counts.getValue(current)})") },
             )
         },
         containerColor = screenContainerColor(),
@@ -147,8 +149,8 @@ fun NotificationCenterScreen(
                         if (history.isEmpty()) {
                             AnimatedEmptyState(
                                 icon = CenterTab.History.icon,
-                                title = "Belum ada kabar episode baru",
-                                message = "Tandai anime sebagai Lagi Ditonton atau Mau Ditonton, atau pasang lonceng di halaman detail.",
+                                title = stringResource(R.string.notif_center_empty_history),
+                                message = stringResource(R.string.notif_center_empty_history_desc),
                             )
                         } else {
                             LazyColumn(
@@ -169,7 +171,7 @@ fun NotificationCenterScreen(
                                         title = item.title,
                                         body = item.content,
                                         actionIcon = Icons.Outlined.Close,
-                                        actionDescription = "Hapus dari riwayat",
+                                        actionDescription = stringResource(R.string.notif_center_remove_history),
                                         onClick = { onOpen(item.mediaId) },
                                         onAction = { NotificationHistory.remove(item) },
                                     )
@@ -181,8 +183,8 @@ fun NotificationCenterScreen(
                         if (watching.isEmpty()) {
                             AnimatedEmptyState(
                                 icon = CenterTab.Watching.icon,
-                                title = "Belum ada anime yang dipantau",
-                                message = "Ketuk ikon lonceng di halaman detail anime.",
+                                title = stringResource(R.string.notif_center_empty_watching),
+                                message = stringResource(R.string.notif_center_empty_watching_desc),
                             )
                         } else {
                             LazyColumn(
@@ -193,16 +195,16 @@ fun NotificationCenterScreen(
                                 items(watching, key = { it.movieId }) { item ->
                                     NotificationCard(
                                         imageUrl = item.imagePoster,
-                                        label = "Dipantau",
-                                        title = item.title ?: "Anime",
+                                        label = stringResource(R.string.notif_center_tab_watching),
+                                        title = item.title ?: stringResource(R.string.notif_anime_fallback),
                                         body =
                                             if (item.lastEpisode > 0) {
-                                                "Episode terakhir yang diketahui: ${item.lastEpisode}"
+                                                stringResource(R.string.notif_center_last_episode, item.lastEpisode)
                                             } else {
-                                                "Belum ada data episode"
+                                                stringResource(R.string.notif_center_no_episode_data)
                                             },
                                         actionIcon = Icons.Outlined.NotificationsOff,
-                                        actionDescription = "Berhenti pantau",
+                                        actionDescription = stringResource(R.string.notif_center_stop_watching),
                                         onClick = { onOpen(item.movieId) },
                                         onAction = { EpisodeAlerts.disable(item.movieId) },
                                     )

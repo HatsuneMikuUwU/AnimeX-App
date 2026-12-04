@@ -538,4 +538,41 @@
     <string name="continue_remove_title">Remove from Continue watching?</string>
     <string name="continue_remove_desc">Watch progress for "%1$s" will be deleted.</string>
     <string name="home_play_episode_one">Play episode 1</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_page1_title">Hello, welcome to AnimeX!</string>
+    <string name="onboard_page1_body">Watching anime is easy here. Fast, clean, and with no ads.</string>
+    <string name="onboard_page2_title">Find anything you look for</string>
+    <string name="onboard_page2_body">Type your favourite title, or browse by category, studio, year, and type.</string>
+    <string name="onboard_page3_title">Save it now, watch it later</string>
+    <string name="onboard_page3_body">Episodes download in the background, so you can watch them any time without data.</string>
+    <string name="onboard_page4_title">Never miss an episode</string>
+    <string name="onboard_page4_body">Connect MyAnimeList and get a notification as soon as a new episode is out.</string>
+    <string name="onboard_ready">Ready</string>
+    <string name="onboard_lets_watch">Let us watch</string>
+    <string name="onboard_complete_permissions">Finish permissions</string>
+    <string name="onboard_perm_notifications_title">Allow notifications</string>
+    <string name="onboard_perm_notifications_cta">Allow notifications</string>
+    <string name="onboard_perm_notifications_body">So news about new episodes can show on your phone screen.</string>
+    <string name="onboard_perm_alarm_title">Alarms for being on time</string>
+    <string name="onboard_perm_alarm_cta">Allow alarms</string>
+    <string name="onboard_perm_alarm_body">So the notification arrives exactly when the episode is released, not late.</string>
+    <string name="onboard_perm_battery_title">Do not let the system kill it</string>
+    <string name="onboard_perm_battery_cta">Allow in the background</string>
+    <string name="onboard_perm_battery_body">Turn off battery restrictions so the system does not kill AnimeX while it runs in the background.</string>
+
+    <!-- Notification center -->
+    <string name="notif_center_title">Notification center</string>
+    <string name="notif_center_tab_history">History</string>
+    <string name="notif_center_tab_watching">Following</string>
+    <string name="notif_center_clear_history">Clear all history</string>
+    <string name="notif_center_pick_list">Pick a list</string>
+    <string name="notif_center_empty_history">No new episode news yet</string>
+    <string name="notif_center_empty_history_desc">Mark an anime as Watching or Plan to watch, or ring the bell on its detail page.</string>
+    <string name="notif_center_remove_history">Remove from history</string>
+    <string name="notif_center_empty_watching">No anime followed yet</string>
+    <string name="notif_center_empty_watching_desc">Tap the bell icon on an anime detail page.</string>
+    <string name="notif_center_last_episode">Last known episode: %1$d</string>
+    <string name="notif_center_no_episode_data">No episode data yet</string>
+    <string name="notif_center_stop_watching">Stop following</string>
 </resources>
