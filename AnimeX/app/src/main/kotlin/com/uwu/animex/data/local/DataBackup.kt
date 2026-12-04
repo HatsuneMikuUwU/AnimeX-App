@@ -132,7 +132,7 @@ object DataBackup {
 
             val out =
                 app.contentResolver.openOutputStream(uri, "wt")
-                    ?: throw java.io.IOException("Gagal membuka berkas tujuan")
+                    ?: throw java.io.IOException("Could not open the target file")
             out.use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
 
             Summary(bookmarks.size, history.size, progress.size, searches.size, alerts.size)
@@ -146,7 +146,7 @@ object DataBackup {
             val app = context.applicationContext
             val text =
                 app.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                    ?: throw java.io.IOException("Gagal membuka berkas backup")
+                    ?: throw java.io.IOException("Could not open the backup file")
 
             val root =
                 try {

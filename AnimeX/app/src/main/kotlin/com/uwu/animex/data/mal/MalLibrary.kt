@@ -23,7 +23,7 @@ object MalLibrary {
     private val cache =
         TrackerLibraryCache(
             source = TrackerSource.MAL,
-            failureMessage = "Gagal muat list MAL",
+            failureMessage = "Could not load the MAL list",
             onMetadata = { _supportedSorting.value = it.supportedListSorting.toList() },
         )
     private var prefs: SharedPreferences? = null

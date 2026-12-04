@@ -672,4 +672,53 @@
     <string name="main_clear_search">Clear search</string>
     <string name="main_search_hint">What do you want to watch?</string>
     <string name="main_profile">Profile</string>
+
+    <!-- Cuplix -->
+    <string name="cuplix_history_title">Cuplix history</string>
+    <string name="cuplix_load_failed">Could not load Cuplix. Try again</string>
+    <string name="cuplix_load_failed_short">Could not load Cuplix.</string>
+    <string name="cuplix_load_more_failed">Could not load more Cuplix. Swipe up to try again.</string>
+    <string name="cuplix_not_available">Cuplix is not available yet.</string>
+    <string name="cuplix_clear_history">Clear all history</string>
+    <string name="cuplix_history_empty">No Cuplix history yet</string>
+    <string name="cuplix_clear_history_title">Clear all history?</string>
+    <string name="cuplix_clear_history_desc">Every Cuplix you watched will be removed from the history. Saved Cuplix are not affected.</string>
+    <string name="cuplix_history_cleared">Cuplix history cleared</string>
+    <string name="cuplix_clear_saved">Clear all saved</string>
+    <string name="cuplix_saved_empty">No saved Cuplix yet</string>
+    <string name="cuplix_saved_empty_desc">Tap the save icon in Cuplix to keep the ones you like.</string>
+    <string name="cuplix_clear_saved_title">Clear all saved?</string>
+    <string name="cuplix_clear_saved_desc">Every Cuplix you saved will be removed from this list. Watch history is not affected.</string>
+    <string name="cuplix_saved_cleared">All saved Cuplix cleared</string>
+    <string name="cuplix_removed_saved">Removed from saved</string>
+    <string name="cuplix_saved_toast">Cuplix saved</string>
+    <string name="cuplix_video_failed">Video failed to load</string>
+    <string name="cuplix_rail_saved">Saved</string>
+    <string name="cuplix_rail_save">Save</string>
+    <string name="cuplix_dl_queued">Queued</string>
+    <string name="cuplix_dl_done">Downloaded</string>
+    <string name="cuplix_downloading">Downloading Cuplix</string>
+    <string name="cuplix_sound_on">Turn sound on</string>
+    <string name="cuplix_mute">Mute</string>
+    <string name="cuplix_swipe_up">Swipe up</string>
+
+    <!-- Bookmarks -->
+    <string name="bookmark_sort">Sort</string>
+    <string name="bookmark_filter_status">Filter status</string>
+    <string name="bookmark_empty_title">No anime in \"%1$s\" yet</string>
+    <string name="bookmark_empty_desc">Save your favourite anime here so you can find them again easily.</string>
+    <string name="bookmark_not_found">"%1$s" was not found in the AnimeX source</string>
+    <string name="bookmark_not_found_pick">"%1$s" is not in the AnimeX source yet, open it first to pick the right one</string>
+    <string name="bookmark_list_load_failed">Could not load the %1$s list: %2$s</string>
+    <string name="cuplix_saved_tab">Saved Cuplix</string>
+    <string name="cuplix_history_empty_desc">The Cuplix you watch show up here.</string>
+    <string name="detail_marked_unwatched">%1$s marked as unwatched</string>
+    <string name="detail_marked_watched">%1$s marked as watched</string>
+    <string name="detail_marked_watched_upto">Marked as watched up to %1$s</string>
+    <string name="detail_favorite_anilist_failed">Could not update the favourite on AniList: %1$s</string>
+    <string name="disc_field_text">Text</string>
+    <string name="disc_delete_comment_title">Delete the comment?</string>
+    <string name="disc_delete_discussion_title">Delete the discussion?</string>
+    <string name="disc_delete_irreversible">This cannot be undone.</string>
+    <string name="search_not_in_catalog"> is not in the catalog yet</string>
 </resources>

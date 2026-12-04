@@ -33,7 +33,7 @@ object UserApi {
     private suspend fun domain(): String {
         if (Api.activeDomain.isBlank()) Api.ensureReady()
         val d = Api.activeDomain.trimEnd('/')
-        if (d.isBlank()) throw ApiException.Config("Domain API belum siap")
+        if (d.isBlank()) throw ApiException.Config("The API domain is not ready yet")
         return "$d/"
     }
 

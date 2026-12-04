@@ -672,4 +672,53 @@
     <string name="main_clear_search">Bersihin pencarian</string>
     <string name="main_search_hint">Mau nonton apa?</string>
     <string name="main_profile">Profil</string>
+
+    <!-- Cuplix -->
+    <string name="cuplix_history_title">Riwayat Cuplix</string>
+    <string name="cuplix_load_failed">Gagal memuat Cuplix. Coba lagi</string>
+    <string name="cuplix_load_failed_short">Gagal memuat Cuplix.</string>
+    <string name="cuplix_load_more_failed">Gagal memuat Cuplix lagi. Geser ke atas untuk coba lagi.</string>
+    <string name="cuplix_not_available">Cuplix belum tersedia.</string>
+    <string name="cuplix_clear_history">Hapus semua riwayat</string>
+    <string name="cuplix_history_empty">Belum ada riwayat Cuplix</string>
+    <string name="cuplix_clear_history_title">Hapus semua riwayat?</string>
+    <string name="cuplix_clear_history_desc">Semua Cuplix yang sudah ditonton bakal dihapus dari riwayat. Cuplix tersimpan nggak ikut terhapus.</string>
+    <string name="cuplix_history_cleared">Riwayat Cuplix dihapus</string>
+    <string name="cuplix_clear_saved">Hapus semua tersimpan</string>
+    <string name="cuplix_saved_empty">Belum ada Cuplix tersimpan</string>
+    <string name="cuplix_saved_empty_desc">Tap ikon simpan di Cuplix buat nyimpen yang kamu suka.</string>
+    <string name="cuplix_clear_saved_title">Hapus semua tersimpan?</string>
+    <string name="cuplix_clear_saved_desc">Semua Cuplix yang kamu simpan bakal dihapus dari daftar ini. Riwayat tontonan nggak ikut terhapus.</string>
+    <string name="cuplix_saved_cleared">Semua Cuplix tersimpan dihapus</string>
+    <string name="cuplix_removed_saved">Dihapus dari tersimpan</string>
+    <string name="cuplix_saved_toast">Cuplix disimpan</string>
+    <string name="cuplix_video_failed">Video gagal dimuat</string>
+    <string name="cuplix_rail_saved">Tersimpan</string>
+    <string name="cuplix_rail_save">Simpan</string>
+    <string name="cuplix_dl_queued">Antre</string>
+    <string name="cuplix_dl_done">Diunduh</string>
+    <string name="cuplix_downloading">Lagi ngunduh Cuplix</string>
+    <string name="cuplix_sound_on">Nyalakan suara</string>
+    <string name="cuplix_mute">Bisukan</string>
+    <string name="cuplix_swipe_up">Geser ke atas</string>
+
+    <!-- Bookmarks -->
+    <string name="bookmark_sort">Urutkan</string>
+    <string name="bookmark_filter_status">Filter status</string>
+    <string name="bookmark_empty_title">Belum ada anime di \"%1$s\"</string>
+    <string name="bookmark_empty_desc">Simpan anime favoritmu di sini biar gampang ditemukan lagi.</string>
+    <string name="bookmark_not_found">"%1$s" gak ketemu di sumber AnimeX</string>
+    <string name="bookmark_not_found_pick">"%1$s" belum ketemu di sumber AnimeX, buka dulu buat milih yang pas</string>
+    <string name="bookmark_list_load_failed">Gagal muat list %1$s: %2$s</string>
+    <string name="cuplix_saved_tab">Cuplix tersimpan</string>
+    <string name="cuplix_history_empty_desc">Cuplix yang kamu tonton bakal muncul di sini.</string>
+    <string name="detail_marked_unwatched">%1$s ditandai belum ditonton</string>
+    <string name="detail_marked_watched">%1$s ditandai telah ditonton</string>
+    <string name="detail_marked_watched_upto">Ditandai telah ditonton sampai %1$s</string>
+    <string name="detail_favorite_anilist_failed">Gagal update favorite di AniList: %1$s</string>
+    <string name="disc_field_text">Teks</string>
+    <string name="disc_delete_comment_title">Hapus komentar?</string>
+    <string name="disc_delete_discussion_title">Hapus diskusi?</string>
+    <string name="disc_delete_irreversible">Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="search_not_in_catalog"> belum ada di katalog</string>
 </resources>

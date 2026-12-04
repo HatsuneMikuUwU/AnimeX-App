@@ -625,7 +625,7 @@ internal fun HeaderLandscape(
                             if (playTarget == null && histIdx != null) {
                                 "Lanjut Episode $histIdx"
                             } else {
-                                "Sabar bentar ya…"
+                                stringResource(R.string.common_just_a_moment)
                             },
                         )
                     } else {

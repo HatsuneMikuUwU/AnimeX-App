@@ -95,7 +95,7 @@ object TraceMoe {
         val bmp =
             resolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, opts)
-            } ?: error("Gagal baca gambar")
+            } ?: error("Could not read the image")
         val scale = min(1f, maxSide.toFloat() / max(bmp.width, bmp.height).toFloat())
         val w = (bmp.width * scale).toInt().coerceAtLeast(1)
         val h = (bmp.height * scale).toInt().coerceAtLeast(1)

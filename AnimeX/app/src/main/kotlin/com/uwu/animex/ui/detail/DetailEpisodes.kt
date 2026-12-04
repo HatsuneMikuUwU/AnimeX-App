@@ -578,7 +578,7 @@ internal fun EpisodeListContent(
         val epId = ep.id ?: return
         if (watched) {
             Progress.markUnwatched(epId)
-            snackbar.show(scope, "${episodeLabel(ep)} ditandai belum ditonton")
+            snackbar.show(scope, ctx.getString(R.string.detail_marked_unwatched, episodeLabel(ep)))
         } else {
             Progress.markDone(listOf(epId))
             advanceContinueWatching(ep, ep.index?.trim()?.toDoubleOrNull() ?: return)
@@ -586,7 +586,7 @@ internal fun EpisodeListContent(
                 .trim()
                 .toIntOrNull()
                 ?.let(::syncWatched)
-            snackbar.show(scope, "${episodeLabel(ep)} ditandai telah ditonton")
+            snackbar.show(scope, ctx.getString(R.string.detail_marked_watched, episodeLabel(ep)))
         }
     }
 
@@ -609,7 +609,7 @@ internal fun EpisodeListContent(
                 .trim()
                 .toIntOrNull()
                 ?.let(::syncWatched)
-            snackbar.show(scope, "Ditandai telah ditonton sampai ${episodeLabel(ep)}")
+            snackbar.show(scope, ctx.getString(R.string.detail_marked_watched_upto, episodeLabel(ep)))
         }
     }
 

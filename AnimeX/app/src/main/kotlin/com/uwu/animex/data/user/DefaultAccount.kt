@@ -28,7 +28,7 @@ object DefaultAccount {
         get() = username.isNotBlank() && password.isNotBlank()
 
     suspend fun signIn(): UserProfile {
-        check(isConfigured) { "Akun bersama belum tersedia" }
+        check(isConfigured) { "The shared account is not available yet" }
         return UserApi.login(username, password).copy(isDefaultAccount = true)
     }
 }

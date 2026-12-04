@@ -14,7 +14,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import com.uwu.animex.R
 import androidx.documentfile.provider.DocumentFile
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.notification.BatteryOptimization
@@ -73,7 +75,7 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
             val server = resolveClipServer(clip)
             val link = server?.link
             if (link.isNullOrBlank()) {
-                onMessage("Gak ada server yang bisa dipakai buat unduh")
+                onMessage(ctx.getString(R.string.watch_no_server_for_download))
                 return@launch
             }
             val start = clip.clipStartTimeMs()
@@ -93,7 +95,7 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
                     clipEndMs = end,
                 ),
             )
-            onMessage("Lagi ngunduh Cuplix")
+            onMessage(ctx.getString(R.string.cuplix_downloading))
             if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
         }
     }
@@ -110,10 +112,9 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
     if (showBatteryDialog) {
         BatteryOptimizationDialog(
             onDismiss = { showBatteryDialog = false },
-            title = "Biar unduhan gak putus",
+            title = stringResource(R.string.download_keep_alive_title),
             message =
-                "Hemat baterai bisa nahan unduhan AnimeX pas layar mati atau app di latar belakang. " +
-                    "Matiin pembatasan baterai buat AnimeX supaya unduhan lanjut terus.",
+                stringResource(R.string.download_keep_alive_message),
         )
     }
 

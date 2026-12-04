@@ -325,9 +325,9 @@ object Downloads {
         id: String,
     ) {
         try {
-            val tree = _folderUri.value ?: error("Kamu belum milih folder unduhan")
+            val tree = _folderUri.value ?: error("You have not picked a download folder")
             val root = DocumentFile.fromTreeUri(ctx, Uri.parse(tree))
-            if (root == null || !root.canWrite()) error("Folder unduhan gak bisa diakses. Pilih ulang foldernya ya.")
+            if (root == null || !root.canWrite()) error("The download folder is not accessible. Pick the folder again.")
             val item = _items.value[id] ?: return
             when {
                 item.meta.isClip -> clip(ctx, id, root)
@@ -488,7 +488,7 @@ object Downloads {
     private fun resolve(
         base: String,
         ref: String,
-    ): String = base.toHttpUrl().resolve(ref)?.toString() ?: error("URL playlist-nya gak valid")
+    ): String = base.toHttpUrl().resolve(ref)?.toString() ?: error("The playlist URL is not valid")
 
     private fun fetchBytes(
         job: Job,
@@ -513,7 +513,7 @@ object Downloads {
                 last = e
             }
         }
-        throw last ?: IllegalStateException("Gagal ngunduh segmen")
+        throw last ?: IllegalStateException("Could not download the segment")
     }
 
     private suspend fun hls(
@@ -541,7 +541,7 @@ object Downloads {
                     }
                 }
             }
-            playlistUrl = resolve(playlistUrl, bestUrl ?: error("Playlist-nya gak valid"))
+            playlistUrl = resolve(playlistUrl, bestUrl ?: error("The playlist is not valid"))
             text = String(fetchBytes(job, playlistUrl, hdr))
         }
 
@@ -566,18 +566,18 @@ object Downloads {
                             keyUri = hlsAttribute(line, "URI")?.let { resolve(playlistUrl, it) }
                             keyIv = hlsAttribute(line, "IV")
                         }
-                        else -> error("Enkripsi $method belum didukung")
+                        else -> error("Encryption $method is not supported yet")
                     }
                 }
                 line.startsWith("#EXT-X-MAP:") ->
                     mapUri = hlsAttribute(line, "URI")?.let { resolve(playlistUrl, it) }
-                line.startsWith("#EXT-X-BYTERANGE") -> error("Playlist byte-range belum didukung")
+                line.startsWith("#EXT-X-BYTERANGE") -> error("Byte-range playlists are not supported yet")
                 line.startsWith("#EXT-X-ENDLIST") -> ended = true
                 line.isNotEmpty() && !line.startsWith("#") ->
                     segs += Seg(resolve(playlistUrl, line), keyUri, keyIv, seq + segs.size)
             }
         }
-        if (!ended) error("Siaran langsung gak bisa diunduh")
+        if (!ended) error("Live streams cannot be downloaded")
         if (segs.isEmpty()) error("Playlist kosong")
 
         val (doc, fresh) =

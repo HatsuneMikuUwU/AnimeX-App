@@ -55,7 +55,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.anilist.AniFavorite
@@ -116,7 +119,7 @@ private enum class BookmarkFilter(
     ON_HOLD(WatchStatus.ON_HOLD.label, WatchStatus.ON_HOLD, WatchStatus.ON_HOLD.icon),
     DROPPED(WatchStatus.DROPPED.label, WatchStatus.DROPPED, WatchStatus.DROPPED.icon),
     PLAN_TO_WATCH(WatchStatus.PLAN_TO_WATCH.label, WatchStatus.PLAN_TO_WATCH, WatchStatus.PLAN_TO_WATCH.icon),
-    REWATCHING("Nonton Ulang", null, Icons.Outlined.Repeat),
+    REWATCHING("Rewatching", null, Icons.Outlined.Repeat),
     FAVORITE("Favorite", null, Icons.Outlined.FavoriteBorder),
 }
 
@@ -125,6 +128,7 @@ fun BookmarkScreen(
     onOpen: (String) -> Unit,
     viewModel: BookmarkViewModel = viewModel(),
 ) {
+    val ctx = LocalContext.current
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val aniLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
     val pref by SyncSourcePref.source.collectAsStateWithLifecycle()
@@ -209,12 +213,12 @@ fun BookmarkScreen(
                                 onOpen(found.exact.id.orEmpty())
                             }
                             found.candidates.isNotEmpty() -> picking = entry to found.candidates
-                            else -> snackbar.show(scope, "\"${entry.name}\" gak ketemu di sumber AnimeX")
+                            else -> snackbar.show(scope, ctx.getString(R.string.bookmark_not_found, entry.name))
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        snackbar.show(scope, "Gagal nyari: ${e.toUserMessage()}")
+                        snackbar.show(scope, ctx.getString(R.string.profile_history_search_failed, e.toUserMessage()))
                     } finally {
                         resolving = null
                     }
@@ -238,13 +242,13 @@ fun BookmarkScreen(
                         } else {
                             snackbar.show(
                                 scope,
-                                "\"${entry.name}\" belum ketemu di sumber AnimeX, buka dulu buat milih yang pas",
+                                ctx.getString(R.string.bookmark_not_found_pick, entry.name),
                             )
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        snackbar.show(scope, "Gagal nyari: ${e.toUserMessage()}")
+                        snackbar.show(scope, ctx.getString(R.string.profile_history_search_failed, e.toUserMessage()))
                     } finally {
                         resolving = null
                     }
@@ -255,7 +259,7 @@ fun BookmarkScreen(
                 AppDialog(
                     icon = Icons.Outlined.Link,
                     onDismiss = { picking = null },
-                    title = "Pilih yang paling pas",
+                    title = stringResource(R.string.profile_history_pick),
                     text = {
                         Column {
                             Text(
@@ -289,7 +293,7 @@ fun BookmarkScreen(
                             }
                         }
                     },
-                    confirmButton = { DialogCancelButton("Gak usah deh") { picking = null } },
+                    confirmButton = { DialogCancelButton(stringResource(R.string.common_never_mind)) { picking = null } },
                 )
             }
 
@@ -358,7 +362,7 @@ fun BookmarkScreen(
                             )
                         rewatchList.isEmpty() ->
                             if (malError != null) {
-                                CenterText("Gagal muat list $sourceName: $malError")
+                                CenterText(ctx.getString(R.string.bookmark_list_load_failed, sourceName, malError))
                             } else {
                                 BookmarkEmptyState(filter.label)
                             }
@@ -427,7 +431,7 @@ fun BookmarkScreen(
                             )
                         malList.isEmpty() && localOnly.isEmpty() ->
                             if (malError != null) {
-                                CenterText("Gagal muat list $sourceName: $malError")
+                                CenterText(ctx.getString(R.string.bookmark_list_load_failed, sourceName, malError))
                             } else {
                                 BookmarkEmptyState(filter.label)
                             }
@@ -476,14 +480,14 @@ fun BookmarkScreen(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.padding(end = 4.dp),
                 ) {
-                    Icon(sorting.icon, contentDescription = "Urutkan")
+                    Icon(sorting.icon, contentDescription = stringResource(R.string.bookmark_sort))
                 }
             }
             ExtendedFloatingActionButton(
                 onClick = hapticClick { showFilter = true },
                 expanded = fabExpanded,
                 shape = RoundedCornerShape(16.dp),
-                icon = { Icon(filter.icon, contentDescription = "Filter status") },
+                icon = { Icon(filter.icon, contentDescription = stringResource(R.string.bookmark_filter_status)) },
                 text = { Text(filter.label) },
             )
         }
@@ -694,6 +698,6 @@ private fun MalCard(
 internal fun BookmarkEmptyState(filterLabel: String) =
     AnimatedEmptyState(
         icon = Icons.Outlined.BookmarkBorder,
-        title = "Belum ada anime di \"$filterLabel\"",
-        message = "Simpan anime favoritmu di sini biar gampang ditemukan lagi.",
+        title = stringResource(R.string.bookmark_empty_title, filterLabel),
+        message = stringResource(R.string.bookmark_empty_desc),
     )

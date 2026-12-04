@@ -383,7 +383,7 @@ fun ContinueWatchingRow(
             title = stringResource(R.string.continue_remove_title),
             text = { Text(stringResource(R.string.continue_remove_desc, target.title.orEmpty())) },
             confirmButton = {
-                DialogDestructiveButton("Hapus") {
+                DialogDestructiveButton(stringResource(R.string.action_delete)) {
                     onRemove(target)
                     pendingRemove = null
                 }
@@ -436,7 +436,7 @@ fun ContinueWatchingGrid(
             title = stringResource(R.string.continue_remove_title),
             text = { Text(stringResource(R.string.continue_remove_desc, target.title.orEmpty())) },
             confirmButton = {
-                DialogDestructiveButton("Hapus") {
+                DialogDestructiveButton(stringResource(R.string.action_delete)) {
                     onRemove(target)
                     pendingRemove = null
                 }

@@ -1045,7 +1045,7 @@ internal fun DiscussionRow(
                                     },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Hapus") },
+                                    text = { Text(stringResource(R.string.action_delete)) },
                                     enabled = !actionBusy,
                                     onClick = {
                                         actionsExpanded = false
@@ -1157,14 +1157,14 @@ internal fun DiscussionRow(
                 OutlinedTextField(
                     value = editText,
                     onValueChange = { editText = it },
-                    label = { Text("Teks") },
+                    label = { Text(stringResource(R.string.disc_field_text)) },
                     minLines = 2,
                     maxLines = 6,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
-                DialogConfirmButton("Simpan") {
+                DialogConfirmButton(stringResource(R.string.action_save)) {
                     if (!actionBusy && editText.isNotBlank() && editText.trim() != discussion.body().trim()) {
                         onEdit(discussion, editText.trim()) { editDialog = false }
                     }
@@ -1177,11 +1177,16 @@ internal fun DiscussionRow(
     if (deleteDialog) {
         AppDialog(
             icon = Icons.Outlined.Delete,
-            title = if (isEpisode) "Hapus komentar?" else "Hapus diskusi?",
+            title =
+                if (isEpisode) {
+                    stringResource(R.string.disc_delete_comment_title)
+                } else {
+                    stringResource(R.string.disc_delete_discussion_title)
+                },
             onDismiss = { if (!actionBusy) deleteDialog = false },
-            text = { Text("Tindakan ini tidak dapat dibatalkan.") },
+            text = { Text(stringResource(R.string.disc_delete_irreversible)) },
             confirmButton = {
-                DialogDestructiveButton("Hapus") {
+                DialogDestructiveButton(stringResource(R.string.action_delete)) {
                     if (!actionBusy) onDelete(discussion) { deleteDialog = false }
                 }
             },

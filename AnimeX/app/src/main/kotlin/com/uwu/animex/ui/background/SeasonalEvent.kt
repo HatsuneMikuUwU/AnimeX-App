@@ -4,18 +4,18 @@ import java.util.Calendar
 
 private val MonthNames =
     listOf(
-        "Januari",
-        "Februari",
-        "Maret",
+        "January",
+        "February",
+        "March",
         "April",
-        "Mei",
-        "Juni",
-        "Juli",
-        "Agustus",
+        "May",
+        "June",
+        "July",
+        "August",
         "September",
-        "Oktober",
+        "October",
         "November",
-        "Desember",
+        "December",
     )
 
 enum class SeasonalEvent(
@@ -27,8 +27,8 @@ enum class SeasonalEvent(
     val endDay: Int,
 ) {
     HALLOWEEN("Halloween", BackgroundType.HALLOWEEN, 10, 24, 11, 1),
-    NEW_YEAR("Tahun Baru", BackgroundType.FIREWORKS, 12, 31, 1, 1),
-    WINTER_HOLIDAYS("Liburan Natal", BackgroundType.SNOW, 12, 20, 1, 7),
+    NEW_YEAR("New Year", BackgroundType.FIREWORKS, 12, 31, 1, 1),
+    WINTER_HOLIDAYS("Christmas holidays", BackgroundType.SNOW, 12, 20, 1, 7),
     ;
 
     val endLabel: String

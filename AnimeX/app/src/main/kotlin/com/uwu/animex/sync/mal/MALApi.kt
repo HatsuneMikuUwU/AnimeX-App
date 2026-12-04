@@ -226,7 +226,7 @@ class MALApi : SyncAPI() {
         build: (Request.Builder) -> Request.Builder,
     ): String =
         withContext(Dispatchers.IO) {
-            val bearer = token ?: throw IllegalStateException("Kamu belum login")
+            val bearer = token ?: throw IllegalStateException("You are not logged in")
             val request = build(Request.Builder()).header("Authorization", "Bearer $bearer").build()
             http.newCall(request).execute().use { r ->
                 val text = r.body.string()

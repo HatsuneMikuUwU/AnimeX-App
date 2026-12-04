@@ -423,7 +423,7 @@ fun DetailScreen(
                                         } catch (e: Exception) {
                                             snackbar.show(
                                                 snackScope,
-                                                "Gagal update favorite di AniList: ${e.toUserMessage()}",
+                                                ctx.getString(R.string.detail_favorite_anilist_failed, e.toUserMessage()),
                                             )
                                         } finally {
                                             favOverride = null

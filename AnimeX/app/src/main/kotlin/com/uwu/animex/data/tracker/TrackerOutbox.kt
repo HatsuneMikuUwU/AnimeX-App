@@ -238,7 +238,7 @@ object TrackerOutbox {
         source.repo.requireLibraryRefresh = true
     }
 
-    private fun requireContext(): Context = appContext ?: error("TrackerOutbox belum di-init")
+    private fun requireContext(): Context = appContext ?: error("TrackerOutbox is not initialised")
 
     private fun db() = AnimeDatabase.get(requireContext())
 

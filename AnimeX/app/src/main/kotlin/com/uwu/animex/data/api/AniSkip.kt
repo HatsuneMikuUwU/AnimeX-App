@@ -172,14 +172,14 @@ object AniSkip {
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Gagal mengirim vote (${r.code})",
+                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Could not send the vote (${r.code})",
                         )
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AniSkipActionResult.Error(e.message ?: "Koneksi gagal")
+                AniSkipActionResult.Error(e.message ?: "Connection failed")
             }
         }
 
@@ -233,14 +233,14 @@ object AniSkip {
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Gagal mengirim waktu skip (${r.code})",
+                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Could not send the skip time (${r.code})",
                         )
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AniSkipActionResult.Error(e.message ?: "Koneksi gagal")
+                AniSkipActionResult.Error(e.message ?: "Connection failed")
             }
         }
 

@@ -157,11 +157,11 @@ class AnimeDownloadService : Service() {
                 .Builder(this, Downloads.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_download)
                 .setContentTitle("Unduhan di-pause")
-                .setContentText("Waktu layanan unduhan dari Android udah habis. Buka aplikasinya buat lanjut.")
+                .setContentText("Android ended the download service time. Open the app to continue.")
                 .setStyle(
                     NotificationCompat
                         .BigTextStyle()
-                        .bigText("Waktu layanan unduhan dari Android udah habis. Buka aplikasinya buat lanjut."),
+                        .bigText("Android ended the download service time. Open the app to continue."),
                 ).setAutoCancel(true)
                 .setContentIntent(openAppIntent())
                 .build()

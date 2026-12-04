@@ -430,7 +430,7 @@ private fun BrowseCategories(
                                     results = null
                                     onOpen(id)
                                 } else {
-                                    snackbar.show(scope, "\"${hit.displayTitle}\" belum ada di katalog")
+                                    snackbar.show(scope, "\"${hit.displayTitle}\context.getString(R.string.search_not_in_catalog))
                                 }
                             } catch (t: Throwable) {
                                 snackbar.show(scope, t.message?.take(100) ?: context.getString(R.string.search_catalog_failed))
