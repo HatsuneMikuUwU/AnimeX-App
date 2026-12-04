@@ -74,6 +74,7 @@ internal fun ProfileHistorySection(
 ) {
     LaunchedEffect(Unit) { onLoad() }
     val cs = MaterialTheme.colorScheme
+    val ctxLocal = LocalContext.current
     val scope = rememberCoroutineScope()
     var resolving by remember { mutableStateOf<Int?>(null) }
     var picking by remember { mutableStateOf<Pair<ProfileHistoryItem, List<Movie>>?>(null) }
