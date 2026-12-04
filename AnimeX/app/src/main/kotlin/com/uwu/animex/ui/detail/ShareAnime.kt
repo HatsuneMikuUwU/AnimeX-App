@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.uwu.animex.R
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.toEpisodeIndex
@@ -27,7 +28,7 @@ internal fun shareAnime(
     val genres = movie.genre?.trim()?.takeIf { it.isNotEmpty() }
     val text =
         buildString {
-            append("Nonton \"$title\" di AnimeX")
+            append(context.getString(R.string.share_watch_message, title))
             if (meta.isNotEmpty()) append("\n$meta")
             if (genres != null) append("\n$genres")
             val id = movie.id?.trim()?.takeIf { it.isNotEmpty() }
@@ -40,7 +41,7 @@ internal fun shareAnime(
             putExtra(Intent.EXTRA_SUBJECT, title)
             putExtra(Intent.EXTRA_TEXT, text)
         }
-    val chooser = Intent.createChooser(send, "Bagikan anime")
+    val chooser = Intent.createChooser(send, context.getString(R.string.share_anime))
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(chooser) }
 }
@@ -63,14 +64,14 @@ internal fun shareEpisode(
             if (idx != null) append("&idx=").append(Uri.encode(idx))
             append("&t=").append(Uri.encode(title))
         }
-    val text = "Nonton \"$label\" di AnimeX\n\nBuka episode ini: $link\n\n$APP_LINK"
+    val text = context.getString(R.string.share_watch_episode_message, label, link, APP_LINK)
     val send =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, label)
             putExtra(Intent.EXTRA_TEXT, text)
         }
-    val chooser = Intent.createChooser(send, "Bagikan episode")
+    val chooser = Intent.createChooser(send, context.getString(R.string.share_episode))
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(chooser) }
 }
@@ -104,7 +105,7 @@ internal fun shareCuplix(
             ?.takeIf { it.isNotEmpty() && !it.equals(title, ignoreCase = true) }
     val text =
         buildString {
-            append("Nonton cuplikan \"$label\" di AnimeX")
+            append(context.getString(R.string.share_clip_message, label))
             if (captionLine != null) append("\n$captionLine")
             append("\n\nBuka cuplikan ini: $link\n\n$APP_LINK")
         }
@@ -114,7 +115,7 @@ internal fun shareCuplix(
             putExtra(Intent.EXTRA_SUBJECT, label)
             putExtra(Intent.EXTRA_TEXT, text)
         }
-    val chooser = Intent.createChooser(send, "Bagikan Cuplix")
+    val chooser = Intent.createChooser(send, context.getString(R.string.share_cuplix))
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(chooser) }
 }

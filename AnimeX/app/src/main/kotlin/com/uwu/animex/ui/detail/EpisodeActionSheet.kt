@@ -18,7 +18,9 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -65,18 +67,30 @@ internal fun EpisodeActionSheet(
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             val actions =
                 buildList {
-                    add(Triple(Icons.Outlined.OpenInBrowser, "Putar di browser", onBrowser))
-                    add(Triple(Icons.AutoMirrored.Outlined.OpenInNew, "Putar di player eksternal", onExternal))
+                    add(Triple(Icons.Outlined.OpenInBrowser, stringResource(R.string.ep_action_browser), onBrowser))
+                    add(
+                        Triple(
+                            Icons.AutoMirrored.Outlined.OpenInNew,
+                            stringResource(R.string.ep_action_external),
+                            onExternal,
+                        ),
+                    )
                     if (onDiscussion != null) {
-                        add(Triple(Icons.Outlined.Forum, "Komentar episode", onDiscussion))
+                        add(Triple(Icons.Outlined.Forum, stringResource(R.string.player_cd_episode_comments), onDiscussion))
                     }
                     if (!watched) {
-                        add(Triple(Icons.Outlined.Visibility, "Tandai telah ditonton", onToggleWatched))
+                        add(Triple(Icons.Outlined.Visibility, stringResource(R.string.ep_mark_watched), onToggleWatched))
                     } else if (canUnwatch) {
-                        add(Triple(Icons.Outlined.VisibilityOff, "Tandai belum ditonton", onToggleWatched))
+                        add(Triple(Icons.Outlined.VisibilityOff, stringResource(R.string.ep_mark_unwatched), onToggleWatched))
                     }
                     if (canMarkUpTo && (!watched || canUnwatch)) {
-                        add(Triple(Icons.Outlined.DoneAll, "Tandai telah ditonton sampai episode ini", onWatchedUpTo))
+                        add(
+                            Triple(
+                                Icons.Outlined.DoneAll,
+                                stringResource(R.string.ep_mark_watched_upto),
+                                onWatchedUpTo,
+                            ),
+                        )
                     }
                 }
             actions.forEachIndexed { index, (icon, label, action) ->
