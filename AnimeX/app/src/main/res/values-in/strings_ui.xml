@@ -412,4 +412,60 @@
     <string name="share_episode">Bagikan episode</string>
     <string name="share_clip_message">Nonton cuplikan "%1$s" di AnimeX</string>
     <string name="share_cuplix">Bagikan Cuplix</string>
+    <!-- Tracker edit sheets -->
+    <string name="action_logout">Logout</string>
+    <string name="edit_decrease">Kurangin</string>
+    <string name="edit_increase">Tambahin</string>
+    <string name="edit_rewatching">Nonton Ulang</string>
+    <string name="edit_total_rewatch">Total Nonton Ulang</string>
+    <string name="edit_empty">Kosong</string>
+    <string name="edit_custom_list">Custom list</string>
+    <string name="edit_anilist_no_custom_list">Akun AniList kamu belum punya custom list.</string>
+    <string name="edit_remove_from_list">Buang dari daftar?</string>
+    <string name="edit_remove_entry_desc">Entri ini bakal dihapus dari daftar %1$s kamu.</string>
+    <string name="edit_remove_status_desc">Status anime ini bakal dihapus dari Bookmark.</string>
+    <string name="edit_mal_not_found">Anime ini gak ketemu di MAL. Cuma status lokal yang bakal disimpan.</string>
+    <string name="edit_mal_failed">MAL: %1$s. Cuma status lokal yang bakal disimpan.</string>
+    <string name="edit_start_date">Tanggal Mulai</string>
+    <string name="edit_finish_date">Tanggal Selesai</string>
+    <string name="mal_episode_label">Episode</string>
+
+    <!-- Tracker profiles -->
+    <string name="anilist_logout_title">Logout dari AniList?</string>
+    <string name="anilist_logout_desc">Sinkronisasi ke AniList bakal berhenti sampai kamu login lagi. Akun MAL tetap tersambung.</string>
+    <string name="mal_logout_title">Logout dari MAL?</string>
+    <string name="mal_logout_desc">Sinkronisasi ke MyAnimeList bakal berhenti sampai kamu login lagi. Status tontonan yang kesimpen di HP ini juga bakal dihapus.</string>
+    <string name="profile_peek_anilist">Intip profil di AniList</string>
+    <string name="profile_peek_mal">Intip profil di MAL</string>
+    <string name="anilist_connect_title">Sambungin AniList</string>
+    <string name="anilist_connect_desc">Progres nonton, status, dan rating bakal otomatis nyambung ke daftar AniList kamu. Kalau akun MAL juga tersambung, satu perubahan dikirim ke keduanya.</string>
+    <string name="anilist_login_with">Login pakai AniList</string>
+    <string name="mal_connect_title">Sambungin MyAnimeList</string>
+    <string name="mal_connect_desc">Progres nonton dan status anime bakal otomatis nyambung ke daftar MAL kamu.</string>
+    <string name="mal_login_with">Login pakai MAL</string>
+    <string name="profile_history_anilist_failed">Riwayat AniList gagal dimuat</string>
+    <string name="profile_history_mal_failed">Riwayat MAL gagal dimuat</string>
+
+    <!-- Tracker stats -->
+    <string name="stats_anilist_failed">Statistik AniList gagal dimuat</string>
+    <string name="stats_mal_failed">Statistik MAL gagal dimuat</string>
+    <string name="stats_status_distribution">Distribusi status</string>
+    <string name="stats_total_anime">Total anime</string>
+    <string name="stats_score">Skor</string>
+    <string name="stats_episode_count">Jumlah episode</string>
+    <string name="stats_format_distribution">Distribusi format</string>
+    <string name="stats_origin_country">Negara asal</string>
+    <string name="stats_release_year">Tahun rilis</string>
+    <string name="stats_year_watched">Tahun nonton</string>
+    <string name="stats_genres">Genre</string>
+    <string name="stats_tags">Tag</string>
+    <string name="stats_studios">Studio</string>
+    <string name="stats_staff">Staff</string>
+    <string name="stats_voice_actors">Pengisi suara</string>
+    <string name="stats_average_score">Rata-rata skor</string>
+    <string name="stats_episodes">Episode</string>
+    <string name="stats_days_watched">Hari nonton</string>
+    <string name="stats_rewatched">Nonton ulang</string>
+    <string name="stats_days_planned">Hari direncanakan</string>
+    <string name="stats_std_deviation">Standar deviasi</string>
 </resources>

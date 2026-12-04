@@ -15,11 +15,11 @@ import kotlinx.coroutines.launch
 enum class WatchStatus(
     val label: String,
 ) {
-    WATCHING("Lagi Ditonton"),
-    COMPLETED("Selesai"),
-    ON_HOLD("Ditunda"),
-    DROPPED("Dihentikan"),
-    PLAN_TO_WATCH("Mau Ditonton"),
+    WATCHING("Watching"),
+    COMPLETED("Completed"),
+    ON_HOLD("On hold"),
+    DROPPED("Dropped"),
+    PLAN_TO_WATCH("Plan to watch"),
 }
 
 data class BookmarkEntry(

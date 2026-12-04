@@ -412,4 +412,60 @@
     <string name="share_episode">Share episode</string>
     <string name="share_clip_message">Watch the clip "%1$s" on AnimeX</string>
     <string name="share_cuplix">Share Cuplix</string>
+    <!-- Tracker edit sheets -->
+    <string name="action_logout">Log out</string>
+    <string name="edit_decrease">Decrease</string>
+    <string name="edit_increase">Increase</string>
+    <string name="edit_rewatching">Rewatching</string>
+    <string name="edit_total_rewatch">Total rewatches</string>
+    <string name="edit_empty">Empty</string>
+    <string name="edit_custom_list">Custom list</string>
+    <string name="edit_anilist_no_custom_list">Your AniList account has no custom lists yet.</string>
+    <string name="edit_remove_from_list">Remove from the list?</string>
+    <string name="edit_remove_entry_desc">This entry will be deleted from your %1$s list.</string>
+    <string name="edit_remove_status_desc">The status of this anime will be deleted from Bookmarks.</string>
+    <string name="edit_mal_not_found">This anime was not found on MAL. Only the local status will be saved.</string>
+    <string name="edit_mal_failed">MAL: %1$s. Only the local status will be saved.</string>
+    <string name="edit_start_date">Start date</string>
+    <string name="edit_finish_date">Finish date</string>
+    <string name="mal_episode_label">Episode</string>
+
+    <!-- Tracker profiles -->
+    <string name="anilist_logout_title">Log out of AniList?</string>
+    <string name="anilist_logout_desc">Syncing to AniList stops until you log in again. Your MAL account stays connected.</string>
+    <string name="mal_logout_title">Log out of MAL?</string>
+    <string name="mal_logout_desc">Syncing to MyAnimeList stops until you log in again. Watch status saved on this phone is deleted too.</string>
+    <string name="profile_peek_anilist">Peek at your AniList profile</string>
+    <string name="profile_peek_mal">Peek at your MAL profile</string>
+    <string name="anilist_connect_title">Connect AniList</string>
+    <string name="anilist_connect_desc">Watch progress, status, and ratings sync automatically to your AniList. If your MAL account is connected too, one change is sent to both.</string>
+    <string name="anilist_login_with">Log in with AniList</string>
+    <string name="mal_connect_title">Connect MyAnimeList</string>
+    <string name="mal_connect_desc">Watch progress and anime status sync automatically to your MAL list.</string>
+    <string name="mal_login_with">Log in with MAL</string>
+    <string name="profile_history_anilist_failed">Could not load AniList history</string>
+    <string name="profile_history_mal_failed">Could not load MAL history</string>
+
+    <!-- Tracker stats -->
+    <string name="stats_anilist_failed">Could not load AniList stats</string>
+    <string name="stats_mal_failed">Could not load MAL stats</string>
+    <string name="stats_status_distribution">Status distribution</string>
+    <string name="stats_total_anime">Total anime</string>
+    <string name="stats_score">Score</string>
+    <string name="stats_episode_count">Episode count</string>
+    <string name="stats_format_distribution">Format distribution</string>
+    <string name="stats_origin_country">Country of origin</string>
+    <string name="stats_release_year">Release year</string>
+    <string name="stats_year_watched">Year watched</string>
+    <string name="stats_genres">Genres</string>
+    <string name="stats_tags">Tags</string>
+    <string name="stats_studios">Studios</string>
+    <string name="stats_staff">Staff</string>
+    <string name="stats_voice_actors">Voice actors</string>
+    <string name="stats_average_score">Average score</string>
+    <string name="stats_episodes">Episodes</string>
+    <string name="stats_days_watched">Days watched</string>
+    <string name="stats_rewatched">Rewatches</string>
+    <string name="stats_days_planned">Days planned</string>
+    <string name="stats_std_deviation">Standard deviation</string>
 </resources>

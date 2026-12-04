@@ -56,9 +56,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.R
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.local.statusOf
@@ -248,7 +250,7 @@ fun MalEditSheet(
             try {
                 val s = state
                 if (s is MalState.Ready) {
-                    val malId = s.anime.id.toIntOrNull() ?: throw IllegalStateException("ID MAL-nya gak valid")
+                    val malId = s.anime.id.toIntOrNull() ?: throw IllegalStateException("That MAL id is not valid")
                     Mal.update(
                         malId,
                         SyncStatus(
@@ -308,7 +310,7 @@ fun MalEditSheet(
                     val removed = s.anime.id
                         .toIntOrNull()
                         ?.let { Mal.delete(it) } ?: true
-                    if (!removed) throw IllegalStateException("Gagal menghapus dari MyAnimeList")
+                    if (!removed) throw IllegalStateException("Failed to delete from MyAnimeList")
                 }
                 if (mirrorTo != null) {
                     TrackerMirror.delete(mirrorTo, movie)
@@ -354,17 +356,17 @@ fun MalEditSheet(
         AppDialog(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { confirmDelete = false },
-            title = "Buang dari daftar?",
+            title = stringResource(R.string.edit_remove_from_list),
             text = {
                 Text(
                     if (state is MalState.Ready && !isNew) {
-                        "Entri ini bakal dihapus dari daftar MyAnimeList kamu."
+                        stringResource(R.string.edit_remove_entry_desc, "MyAnimeList")
                     } else {
-                        "Status anime ini bakal dihapus dari Bookmark."
+                        stringResource(R.string.edit_remove_status_desc)
                     },
                 )
             },
-            confirmButton = { DialogDestructiveButton("Hapus") { delete() } },
+            confirmButton = { DialogDestructiveButton(stringResource(R.string.action_delete)) { delete() } },
             dismissButton = { DialogCancelButton { confirmDelete = false } },
         )
     }
@@ -389,13 +391,13 @@ fun MalEditSheet(
                 TextButton(
                     onClick = hapticClick(block = onDismiss),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Gak usah deh") }
+                ) { Text(stringResource(R.string.common_never_mind)) }
                 Button(
                     onClick = hapticClick { apply() },
                     enabled = !saving && state != MalState.Loading,
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(if (isNew) "Tambahin" else "Simpan")
+                    Text(if (isNew) stringResource(R.string.action_add) else stringResource(R.string.action_save))
                 }
             }
 
@@ -406,7 +408,7 @@ fun MalEditSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 STATUS_ORDER.forEach { (option, icon) ->
-                    val label = option?.label ?: "Kosong"
+                    val label = option?.label ?: stringResource(R.string.edit_empty)
                     val tooltipState = rememberTooltipState()
                     TooltipBox(
                         positionProvider =
@@ -442,14 +444,14 @@ fun MalEditSheet(
 
             when (val s = state) {
                 null -> Unit
-                MalState.NotFound -> Notice("Anime ini gak ketemu di MAL. Cuma status lokal yang bakal disimpan.")
-                is MalState.Failed -> Notice("MAL: ${s.msg}. Cuma status lokal yang bakal disimpan.")
+                MalState.NotFound -> Notice(stringResource(R.string.edit_mal_not_found))
+                is MalState.Failed -> Notice(stringResource(R.string.edit_mal_failed, s.msg))
                 MalState.Loading, is MalState.Ready -> {
                     ProgressRow(
                         icon = Icons.Outlined.PlayCircleOutline,
                         value = progress,
                         total = total,
-                        label = "Episode",
+                        label = stringResource(R.string.mal_episode_label),
                         max = total,
                         shape = groupedItemShape(0, 2),
                         onValueChange = { changeProgress(it) },
@@ -472,7 +474,7 @@ fun MalEditSheet(
 
                     DateField(
                         Icons.Outlined.CalendarToday,
-                        "Tanggal Mulai",
+                        stringResource(R.string.edit_start_date),
                         startDate,
                         { picker = 0 },
                         { startDate = null },
@@ -480,7 +482,7 @@ fun MalEditSheet(
                     )
                     DateField(
                         Icons.Outlined.EventAvailable,
-                        "Tanggal Selesai",
+                        stringResource(R.string.edit_finish_date),
                         endDate,
                         { picker = 1 },
                         { endDate = null },
@@ -504,7 +506,7 @@ fun MalEditSheet(
 
                     SwitchRow(
                         Icons.Outlined.Repeat,
-                        "Nonton Ulang",
+                        stringResource(R.string.edit_rewatching),
                         rewatching,
                         { rewatching = it },
                         groupedItemShape(0, 3),
@@ -513,7 +515,7 @@ fun MalEditSheet(
                         icon = Icons.Outlined.RepeatOne,
                         value = rewatchCount,
                         total = null,
-                        label = "Total Nonton Ulang",
+                        label = stringResource(R.string.edit_total_rewatch),
                         max = null,
                         shape = groupedItemShape(1, 3),
                         onValueChange = { rewatchCount = it },

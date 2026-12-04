@@ -15,7 +15,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -62,12 +64,12 @@ fun AniListProfileScreen(
         AppDialog(
             icon = Icons.AutoMirrored.Outlined.Logout,
             onDismiss = { confirmLogout = false },
-            title = "Logout dari AniList?",
+            title = stringResource(R.string.anilist_logout_title),
             text = {
-                Text("Sinkronisasi ke AniList bakal berhenti sampai kamu login lagi. Akun MAL tetap tersambung.")
+                Text(stringResource(R.string.anilist_logout_desc))
             },
             confirmButton = {
-                DialogDestructiveButton("Logout") {
+                DialogDestructiveButton(stringResource(R.string.action_logout)) {
                     AniList.logout()
                     confirmLogout = false
                 }
@@ -85,7 +87,7 @@ fun AniListProfileScreen(
                 (
                     {
                         ProfileActions(
-                            openLabel = "Intip profil di AniList",
+                            openLabel = stringResource(R.string.profile_peek_anilist),
                             onOpen = { user?.name?.let { uriHandler.openUri(AniList.PROFILE_URL + it) } },
                             onLogout = { confirmLogout = true },
                         )
@@ -115,11 +117,9 @@ fun AniListProfileScreen(
     ) {
         if (!loggedIn) {
             LoginPrompt(
-                title = "Sambungin AniList",
-                description =
-                    "Progres nonton, status, dan rating bakal otomatis nyambung ke daftar AniList kamu. Kalau " +
-                        "akun MAL juga tersambung, satu perubahan dikirim ke keduanya.",
-                buttonText = "Login pakai AniList",
+                title = stringResource(R.string.anilist_connect_title),
+                description = stringResource(R.string.anilist_connect_desc),
+                buttonText = stringResource(R.string.anilist_login_with),
                 busy = busy,
                 onLogin = { AniList.startLogin(context) },
             )
@@ -142,7 +142,7 @@ fun AniListProfileScreen(
                         movieIdFor = { AniList.movieIdFor(it) },
                         link = { movieId, aniId -> AniList.link(movieId, aniId) },
                         snackbar = snackbar,
-                        failedMessage = "Riwayat AniList gagal dimuat",
+                        failedMessage = stringResource(R.string.profile_history_anilist_failed),
                     )
                 },
             ) {
