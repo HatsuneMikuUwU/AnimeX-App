@@ -1150,7 +1150,7 @@ fun PlayerChrome(
                                 PillButton(Icons.Outlined.AspectRatio, stringResource(resize.labelRes)) {
                                     val n = resize.next()
                                     onResize(n)
-                                    showHint(stringResource(n.labelRes))
+                                    showHint(ctx.getString(n.labelRes))
                                     poke++
                                 }
                             }

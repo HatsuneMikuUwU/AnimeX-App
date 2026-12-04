@@ -487,4 +487,26 @@
     <string name="stats_rewatched">Rewatches</string>
     <string name="stats_days_planned">Days planned</string>
     <string name="stats_std_deviation">Standard deviation</string>
+    <!-- Notifications -->
+    <string name="notif_episode_aired">A new episode has aired!</string>
+    <string name="notif_episode_named">Episode %1$d : %2$s - Just released!</string>
+    <string name="notif_episode_numbered">Episode %1$d - Just released!</string>
+    <string name="notif_new_version">A new AnimeX version is available</string>
+    <string name="notif_version_ready">Version %1$s is ready to install</string>
+    <string name="notif_update_available">AnimeX update available</string>
+    <string name="notif_new_episode_excited">A new episode is out!</string>
+    <string name="notif_open_anime">Open anime</string>
+    <string name="notif_new_episodes">New episodes</string>
+    <string name="notif_new_episodes_summary">New episodes from the anime you follow</string>
+    <string name="notif_episode_comments">Episode comments</string>
+    <string name="notif_anime_discussion">Anime discussion</string>
+    <string name="notif_someone">Someone</string>
+    <string name="notif_new_comments_in">%1$d new comments in %2$s</string>
+    <string name="notif_new_comment_in">New comment in %1$s</string>
+    <string name="notif_commented_in">%1$s joined the discussion</string>
+    <string name="notif_view_comments">View comments</string>
+    <string name="notif_view_replies">View replies</string>
+    <string name="notif_discussion_activity">Discussion activity</string>
+    <string name="notif_discussion_summary">New comments and replies in your discussions</string>
+    <string name="notif_anime_fallback">Anime</string>
 </resources>

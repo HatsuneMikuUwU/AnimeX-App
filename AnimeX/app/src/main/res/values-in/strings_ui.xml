@@ -487,4 +487,26 @@
     <string name="stats_rewatched">Nonton ulang</string>
     <string name="stats_days_planned">Hari direncanakan</string>
     <string name="stats_std_deviation">Standar deviasi</string>
+    <!-- Notifications -->
+    <string name="notif_episode_aired">Episode baru sudah tayang!</string>
+    <string name="notif_episode_named">Episode %1$d : %2$s - Baru dirilis!</string>
+    <string name="notif_episode_numbered">Episode %1$d - Baru dirilis!</string>
+    <string name="notif_new_version">Ada versi AnimeX yang baru</string>
+    <string name="notif_version_ready">Versi %1$s siap dipasang</string>
+    <string name="notif_update_available">Pembaruan AnimeX tersedia</string>
+    <string name="notif_new_episode_excited">Ada episode baru!</string>
+    <string name="notif_open_anime">Buka anime</string>
+    <string name="notif_new_episodes">Episode baru</string>
+    <string name="notif_new_episodes_summary">Ada episode baru dari anime pantauanmu</string>
+    <string name="notif_episode_comments">Komentar episode</string>
+    <string name="notif_anime_discussion">Diskusi anime</string>
+    <string name="notif_someone">Seseorang</string>
+    <string name="notif_new_comments_in">%1$d komentar baru di %2$s</string>
+    <string name="notif_new_comment_in">Komentar baru di %1$s</string>
+    <string name="notif_commented_in">%1$s ikut berkomentar di diskusi ini</string>
+    <string name="notif_view_comments">Lihat komentar</string>
+    <string name="notif_view_replies">Lihat balasan</string>
+    <string name="notif_discussion_activity">Aktivitas diskusi</string>
+    <string name="notif_discussion_summary">Ada komentar dan balasan baru di diskusimu</string>
+    <string name="notif_anime_fallback">Anime</string>
 </resources>

@@ -100,6 +100,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -210,6 +211,7 @@ fun DiscussionScreen(
     val listState = rememberLazyListState()
     val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
     val backdrop = rememberBlurBackdrop()
+    val ctx = LocalContext.current
     val isEpisode = scope == DiscussionScope.Episode
     val headerTitle =
         if (isEpisode) {
@@ -447,11 +449,13 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) {
-                                                        stringResource(R.string.watch_comment_updated)
-                                                    } else {
-                                                        stringResource(R.string.disc_updated_discussion)
-                                                    },
+                                                    ctx.getString(
+                                                        if (isEpisode) {
+                                                            R.string.watch_comment_updated
+                                                        } else {
+                                                            R.string.disc_updated_discussion
+                                                        },
+                                                    ),
                                                 )
                                             }
                                         },
@@ -460,18 +464,20 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) {
-                                                        stringResource(R.string.watch_comment_deleted)
-                                                    } else {
-                                                        stringResource(R.string.disc_deleted_discussion)
-                                                    },
+                                                    ctx.getString(
+                                                        if (isEpisode) {
+                                                            R.string.watch_comment_deleted
+                                                        } else {
+                                                            R.string.disc_deleted_discussion
+                                                        },
+                                                    ),
                                                 )
                                             }
                                         },
                                         onReport = { item, onComplete ->
                                             viewModel.report(item) {
                                                 onComplete()
-                                                snackbar.show(snackScope, stringResource(R.string.watch_report_sent))
+                                                snackbar.show(snackScope, ctx.getString(R.string.watch_report_sent))
                                             }
                                         },
                                         onReact = { item, type -> viewModel.react(item, type) },
@@ -514,7 +520,7 @@ fun DiscussionScreen(
                         viewModel.reply(target.parent, text) {
                             draft = ""
                             replyTarget = null
-                            snackbar.show(snackScope, stringResource(R.string.disc_reply_sent))
+                            snackbar.show(snackScope, ctx.getString(R.string.disc_reply_sent))
                             target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
                                 loadThread(target.parent, threadOf(id))
                             }
