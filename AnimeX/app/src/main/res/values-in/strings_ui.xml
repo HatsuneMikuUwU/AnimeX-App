@@ -548,6 +548,11 @@
     <string name="disc_report_desc">Laporan akan dikirim ke moderator untuk ditinjau.</string>
     <string name="disc_report">Laporkan</string>
     <string name="detail_downloading_episode">Lagi ngunduh Episode %1$s</string>
+    <string name="disc_loading_replies">Memuat balasan…</string>
+    <string name="disc_hide_replies">Sembunyikan balasan</string>
+    <string name="stats_rank_detail">%1$d judul · %2$d jam · skor %3$s</string>
+    <string name="settings_cuplix_off_title">Nonaktifkan Cuplix</string>
+    <string name="settings_cuplix_off_desc">Sembunyikan Cuplix dari beranda dan matikan putar klip pendeknya</string>
     <string name="stats_no_data">Belum ada data</string>
     <string name="stats_show_less">Tampilkan lebih sedikit</string>
     <string name="stats_show_all">Tampilkan semua (%1$d)</string>

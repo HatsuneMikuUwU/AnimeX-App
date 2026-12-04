@@ -75,8 +75,8 @@ internal fun HomeGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.PlayCircleOutline,
-            title = "Nonaktifkan Cuplix",
-            subtitle = "Sembunyikan Cuplix dari beranda dan matikan putar klip pendeknya",
+            title = stringResource(R.string.settings_cuplix_off_title),
+            subtitle = stringResource(R.string.settings_cuplix_off_desc),
             shape = itemShape(1, 2),
             checked = !cuplixEnabled,
             enabled = true,

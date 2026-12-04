@@ -548,6 +548,11 @@
     <string name="disc_report_desc">The report is sent to a moderator for review.</string>
     <string name="disc_report">Report</string>
     <string name="detail_downloading_episode">Downloading episode %1$s</string>
+    <string name="disc_loading_replies">Loading replies…</string>
+    <string name="disc_hide_replies">Hide replies</string>
+    <string name="stats_rank_detail">%1$d titles · %2$d h · score %3$s</string>
+    <string name="settings_cuplix_off_title">Disable Cuplix</string>
+    <string name="settings_cuplix_off_desc">Hide Cuplix from the home screen and turn off short clip playback</string>
     <string name="stats_no_data">No data yet</string>
     <string name="stats_show_less">Show less</string>
     <string name="stats_show_all">Show all (%1$d)</string>

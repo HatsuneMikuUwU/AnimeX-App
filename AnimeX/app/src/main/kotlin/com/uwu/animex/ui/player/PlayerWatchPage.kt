@@ -1862,7 +1862,7 @@ private fun rememberEpisodeDownload(
                 favorites = movie?.favorites,
             ),
         )
-        snackbar.show(scope, "Lagi ngunduh Episode ${ep.index.orEmpty()}")
+        snackbar.show(scope, ctx.getString(R.string.detail_downloading_episode, ep.index.orEmpty()))
         if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
     }
 
@@ -2275,7 +2275,7 @@ private fun EpisodeCommentsPanel(
                     viewModel.reply(target.parent, text) {
                         draft = ""
                         replyTarget = null
-                        snackbar.show(snackScope, "Balasan terkirim")
+                        snackbar.show(snackScope, ctx.getString(R.string.disc_reply_sent))
                         target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
                             loadThread(target.parent, threadOf(id))
                         }

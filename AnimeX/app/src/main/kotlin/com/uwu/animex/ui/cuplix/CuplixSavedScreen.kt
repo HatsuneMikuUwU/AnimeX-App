@@ -57,7 +57,7 @@ fun CuplixSavedScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Cuplix Tersimpan",
+                        stringResource(R.string.cuplix_saved_tab),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

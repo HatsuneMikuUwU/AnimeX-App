@@ -336,7 +336,7 @@ private fun RankRow(
         Column(Modifier.weight(1f)) {
             Text(r.name ?: "?", fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "${r.count} judul · ${r.minutes / 60} jam · skor ${fmt(r.meanScore)}",
+                stringResource(R.string.stats_rank_detail, r.count, r.minutes / 60, fmt(r.meanScore)),
                 style = MaterialTheme.typography.labelMedium,
                 color = cs.onSurfaceVariant,
             )

@@ -1118,7 +1118,7 @@ internal fun DiscussionRow(
                     when {
                         thread.loading ->
                             Text(
-                                "Memuat balasan...",
+                                stringResource(R.string.disc_loading_replies),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = cs.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -1151,7 +1151,11 @@ internal fun DiscussionRow(
                             }
                         }
                     }
-                    ThreadToggle("Sembunyikan balasan", enabled = true, onClick = onToggleReplies)
+                    ThreadToggle(
+                        stringResource(R.string.disc_hide_replies),
+                        enabled = true,
+                        onClick = onToggleReplies,
+                    )
                 }
             }
         }
