@@ -721,4 +721,14 @@
     <string name="disc_delete_discussion_title">Hapus diskusi?</string>
     <string name="disc_delete_irreversible">Tindakan ini tidak dapat dibatalkan.</string>
     <string name="search_not_in_catalog"> belum ada di katalog</string>
+    <string name="list_pick_season">Pilih season</string>
+    <string name="main_search">Cari</string>
+    <string name="player_next_episode_in">Episode berikutnya mulai dalam %1$d…</string>
+    <string name="player_continue_in">Lanjut dalam %1$d…</string>
+    <string name="about_disclaimer">AnimeX tidak menyimpan berkas media di server sendiri. Semua data, konten, dan materi hak cipta berasal dari layanan pihak ketiga dan tetap milik pemiliknya masing-masing.</string>
+    <string name="schedule_pick_day">Pilih hari</string>
+    <string name="settings_home_order_title">Atur daftar beranda</string>
+    <string name="settings_home_order_desc">Pindahkan urutan daftar di beranda</string>
+    <string name="settings_home_order_changed">Urutan daftar sudah diubah</string>
+    <string name="tracker_clear_date">Hapus tanggal</string>
 </resources>

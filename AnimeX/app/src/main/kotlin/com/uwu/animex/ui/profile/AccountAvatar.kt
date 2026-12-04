@@ -21,8 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
@@ -44,14 +46,19 @@ fun AccountAvatar(modifier: Modifier = Modifier) {
     if (!pic.isNullOrBlank()) {
         AsyncImage(
             model = pic,
-            contentDescription = "Profil",
+            contentDescription = stringResource(R.string.main_profile),
             contentScale = ContentScale.Crop,
             modifier = modifier.size(32.dp).clip(CircleShape),
         )
     } else {
         Icon(
             Icons.Outlined.AccountCircle,
-            contentDescription = if (malLoggedIn || aniLoggedIn) "Profil" else "Login",
+            contentDescription =
+                if (malLoggedIn || aniLoggedIn) {
+                    stringResource(R.string.main_profile)
+                } else {
+                    stringResource(R.string.auth_login)
+                },
             modifier = modifier.size(32.dp),
         )
     }

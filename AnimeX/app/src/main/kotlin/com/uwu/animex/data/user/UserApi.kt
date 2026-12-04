@@ -164,7 +164,7 @@ object UserApi {
             )
         val user =
             dataOf(root)?.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
-                ?: throw ApiException.Remote("Profil tidak ditemukan")
+                ?: throw ApiException.Remote("Profile not found")
         return UserProfile(
             id = user.str("id") ?: id,
             username = user.str("username"),

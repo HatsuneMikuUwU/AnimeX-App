@@ -1320,7 +1320,11 @@ fun PlayerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    if (fullscreen) "Episode berikutnya mulai dalam $n…" else "Lanjut dalam $n…",
+                                    if (fullscreen) {
+                                        stringResource(R.string.player_next_episode_in, n)
+                                    } else {
+                                        stringResource(R.string.player_continue_in, n)
+                                    },
                                     color = Color.White,
                                     style = MaterialTheme.typography.labelLarge,
                                 )

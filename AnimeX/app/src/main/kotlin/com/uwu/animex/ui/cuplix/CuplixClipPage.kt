@@ -740,6 +740,7 @@ private fun ClipRail(
     onOpenAnime: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,

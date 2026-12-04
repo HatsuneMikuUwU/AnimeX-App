@@ -145,13 +145,16 @@ private const val BOOKMARK_TAB = 3
 
 private val MAIN_FADE_EXTRA = 16.dp
 
-private val NAV =
-    listOf(
-        NavItem("Home", Icons.Outlined.Home, Icons.Filled.Home),
-        NavItem(stringResource(R.string.main_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
-        NavItem(stringResource(R.string.main_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
-        NavItem(stringResource(R.string.main_bookmark), Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
-    )
+private fun navItems(
+    schedule: String,
+    explore: String,
+    bookmarks: String,
+) = listOf(
+    NavItem("Home", Icons.Outlined.Home, Icons.Filled.Home),
+    NavItem(schedule, Icons.Outlined.DateRange, Icons.Filled.DateRange),
+    NavItem(explore, Icons.Outlined.Explore, Icons.Filled.Explore),
+    NavItem(bookmarks, Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
+)
 
 private const val PRELOAD_HOME_TIMEOUT_MS = 3_000L
 
@@ -304,8 +307,14 @@ fun MainScreen(
     }
 
     val landscape = isLandscape()
+    val navBase =
+        navItems(
+            schedule = stringResource(R.string.main_schedule),
+            explore = stringResource(R.string.main_explore),
+            bookmarks = stringResource(R.string.main_bookmark),
+        )
     val navItems =
-        NAV.mapIndexed { i, item ->
+        navBase.mapIndexed { i, item ->
             if (i == BOOKMARK_TAB && syncSource != SyncSource.LOCAL) {
                 NavItem(syncSource.label, Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
             } else {
@@ -338,7 +347,7 @@ fun MainScreen(
                         FloatingActionButton(
                             onClick = { scope.launch { searchBarState.animateToExpanded() } },
                         ) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Cari")
+                            Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.main_search))
                         }
                     },
                 ) {

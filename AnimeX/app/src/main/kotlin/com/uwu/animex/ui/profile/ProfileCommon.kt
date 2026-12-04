@@ -276,8 +276,8 @@ internal class ProfileTabState(
 
 private val profileTabs =
     listOf(
-        ProfileTab("Statistik", Icons.Outlined.BarChart, Icons.Filled.BarChart),
-        ProfileTab("Riwayat", Icons.Outlined.History, Icons.Filled.History),
+        ProfileTab("Statistics", Icons.Outlined.BarChart, Icons.Filled.BarChart),
+        ProfileTab("History", Icons.Outlined.History, Icons.Filled.History),
     )
 
 @Composable
@@ -292,7 +292,7 @@ private fun ProfileHero(user: ProfileInfo) {
             if (!pic.isNullOrBlank()) {
                 AsyncImage(
                     model = pic,
-                    contentDescription = "Foto profil",
+                    contentDescription = stringResource(R.string.cd_profile_photo),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )

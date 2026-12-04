@@ -34,7 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
@@ -58,11 +60,11 @@ internal fun HomeGroup() {
     SettingGroup(icon = Icons.Outlined.Dashboard, title = "Beranda", initiallyExpanded = false) {
         PrefItem(
             icon = Icons.Outlined.ViewAgenda,
-            title = "Atur daftar beranda",
+            title = stringResource(R.string.settings_home_order_title),
             subtitle =
                 when {
-                    layout.isDefault -> "Pindahkan urutan daftar di beranda"
-                    else -> "Urutan daftar sudah diubah"
+                    layout.isDefault -> stringResource(R.string.settings_home_order_desc)
+                    else -> stringResource(R.string.settings_home_order_changed)
                 },
             shape = itemShape(0, 2),
             container = itemContainer(),

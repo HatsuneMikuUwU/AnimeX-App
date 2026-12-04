@@ -373,7 +373,7 @@ fun FilterListScreen(
                     onClick = hapticClick { showSeasonSheet = true },
                     expanded = fabExpanded,
                     shape = RoundedCornerShape(16.dp),
-                    icon = { Icon(seasonIcon(season), contentDescription = "Pilih season") },
+                    icon = { Icon(seasonIcon(season), contentDescription = stringResource(R.string.list_pick_season)) },
                     text = { Text(seasonLabel) },
                 )
             }

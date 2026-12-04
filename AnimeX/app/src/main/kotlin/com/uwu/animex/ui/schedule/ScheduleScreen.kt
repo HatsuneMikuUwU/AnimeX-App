@@ -42,9 +42,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -176,7 +178,7 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
             onClick = hapticClick { showDay = true },
             expanded = fabExpanded,
             shape = RoundedCornerShape(16.dp),
-            icon = { Icon(DAY_ICONS[day], contentDescription = "Pilih hari") },
+            icon = { Icon(DAY_ICONS[day], contentDescription = stringResource(R.string.schedule_pick_day)) },
             text = { Text(dayLabel(day)) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
         )

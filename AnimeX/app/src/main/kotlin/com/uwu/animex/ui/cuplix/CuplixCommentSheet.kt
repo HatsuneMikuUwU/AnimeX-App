@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -69,6 +70,7 @@ fun CuplixCommentSheet(
         ),
 ) {
     val cs = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -152,19 +154,19 @@ fun CuplixCommentSheet(
                                     onEdit = { item, text, onComplete ->
                                         viewModel.edit(item, text) {
                                             onComplete()
-                                            snackbar.show(snackScope, stringResource(R.string.watch_comment_updated))
+                                            snackbar.show(snackScope, ctx.getString(R.string.watch_comment_updated))
                                         }
                                     },
                                     onDelete = { item, onComplete ->
                                         viewModel.delete(item) {
                                             onComplete()
-                                            snackbar.show(snackScope, stringResource(R.string.watch_comment_deleted))
+                                            snackbar.show(snackScope, ctx.getString(R.string.watch_comment_deleted))
                                         }
                                     },
                                     onReport = { item, onComplete ->
                                         viewModel.report(item) {
                                             onComplete()
-                                            snackbar.show(snackScope, stringResource(R.string.watch_report_sent))
+                                            snackbar.show(snackScope, ctx.getString(R.string.watch_report_sent))
                                         }
                                     },
                                     onReact = { _, _ -> },

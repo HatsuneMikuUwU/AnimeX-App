@@ -623,7 +623,7 @@ internal fun HeaderLandscape(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (playTarget == null && histIdx != null) {
-                                "Lanjut Episode $histIdx"
+                                stringResource(R.string.detail_continue_episode, histIdx)
                             } else {
                                 stringResource(R.string.common_just_a_moment)
                             },

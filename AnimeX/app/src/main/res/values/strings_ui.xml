@@ -721,4 +721,14 @@
     <string name="disc_delete_discussion_title">Delete the discussion?</string>
     <string name="disc_delete_irreversible">This cannot be undone.</string>
     <string name="search_not_in_catalog"> is not in the catalog yet</string>
+    <string name="list_pick_season">Pick a season</string>
+    <string name="main_search">Search</string>
+    <string name="player_next_episode_in">Next episode starts in %1$d…</string>
+    <string name="player_continue_in">Continuing in %1$d…</string>
+    <string name="about_disclaimer">AnimeX does not host media files on its own servers. All data, content, and copyrighted material comes from third-party services and remains the property of their respective owners.</string>
+    <string name="schedule_pick_day">Pick a day</string>
+    <string name="settings_home_order_title">Arrange the home rails</string>
+    <string name="settings_home_order_desc">Move the order of the rails on the home screen</string>
+    <string name="settings_home_order_changed">Rail order changed</string>
+    <string name="tracker_clear_date">Clear the date</string>
 </resources>

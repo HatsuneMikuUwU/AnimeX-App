@@ -427,8 +427,7 @@ private fun DisclaimerCard() {
                 color = cs.onTertiaryContainer,
             )
             Text(
-                "AnimeX tidak menyimpan berkas media di server sendiri. Semua data, konten, dan materi " +
-                    "hak cipta berasal dari layanan pihak ketiga dan tetap milik pemiliknya masing-masing.",
+                stringResource(R.string.about_disclaimer),
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onTertiaryContainer,
             )
