@@ -73,8 +73,8 @@ fun historyTimeId(
     val cal = Calendar.getInstance().apply { timeInMillis = millis }
     val clock = "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
     return when (val days = dayDiff(millis, now)) {
-        in Int.MIN_VALUE..0 -> "Hari ini, $clock"
-        1 -> "Kemarin, $clock"
+        in Int.MIN_VALUE..0 -> "Today, $clock"
+        1 -> "Yesterday, $clock"
         else -> {
             val year = cal.get(Calendar.YEAR)
             val sameYear = year == Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.YEAR)

@@ -66,7 +66,7 @@ object TraceMoe {
             get() =
                 anilist?.title?.best()?.takeIf { it.isNotBlank() }
                     ?: filename?.substringBeforeLast(".")?.takeIf { it.isNotBlank() }
-                    ?: "Tidak dikenal"
+                    ?: "Unknown"
     }
 
     data class Response(

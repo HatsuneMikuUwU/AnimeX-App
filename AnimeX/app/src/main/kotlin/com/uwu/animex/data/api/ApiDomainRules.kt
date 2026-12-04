@@ -22,7 +22,7 @@ object ApiDomainConfig {
             throw ApiException.Config("Invalid API domain; use an HTTP(S) address with a valid host")
         }
         if ('?' in afterScheme || '#' in afterScheme) {
-            throw ApiException.Config("Domain API tidak boleh memakai query atau fragment")
+            throw ApiException.Config("The API domain must not use a query or fragment")
         }
 
         val secured = UrlSecurity.secureOrNull(candidate)

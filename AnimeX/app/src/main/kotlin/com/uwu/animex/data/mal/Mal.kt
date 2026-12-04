@@ -127,7 +127,7 @@ object Mal {
 
     fun startLogin(context: Context) {
         if (CLIENT_ID.isBlank()) {
-            _message.value = "MAL_KEY is not set (env MAL_KEY atau mal.key di local.properties)"
+            _message.value = "MAL_KEY is not set (env MAL_KEY or mal.key in local.properties)"
             return
         }
         val page = repo.loginRequest() ?: return

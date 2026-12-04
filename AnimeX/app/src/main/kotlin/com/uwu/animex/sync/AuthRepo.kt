@@ -47,7 +47,7 @@ abstract class AuthRepo(
             block(auth)
         } catch (e: HttpException) {
             if (e.code != 401) throw e
-            val again = freshAuth(force = true) ?: throw IllegalStateException("Sesi habis, login lagi ya")
+            val again = freshAuth(force = true) ?: throw IllegalStateException("Your session expired, log in again")
             block(again)
         }
     }

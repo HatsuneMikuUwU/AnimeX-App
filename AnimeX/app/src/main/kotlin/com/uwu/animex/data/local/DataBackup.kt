@@ -157,7 +157,7 @@ object DataBackup {
             if (root.optString("app") != APP) throw InvalidBackupException("This file is not a valid AnimeX backup")
             if (root.optInt("format", 0) > FORMAT) {
                 throw InvalidBackupException(
-                    "The backup was made by a newer AnimeX version, update the app dulu",
+                    "The backup was made by a newer AnimeX version, update the app firstdulu",
                 )
             }
 

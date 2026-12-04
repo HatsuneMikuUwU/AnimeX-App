@@ -314,7 +314,7 @@ object AppNotifier {
                 message.isNotBlank() && newCount > 1 -> "$sender: $message"
                 message.isNotBlank() -> message
                 label != null -> context.getString(R.string.notif_tap_to_view_replies, label ?: "")
-                else -> "Ketuk untuk melihat balasan"
+                else -> context.getString(R.string.notif_tap_to_view_replies, "")
             }
         return showDiscussion(
             context = context,

@@ -200,7 +200,7 @@ object UserApi {
                 NativeCore.path(NativeCore.AUTH_LOGIN),
                 form = mapOf("username_or_email" to usernameOrEmail, "password" to password),
             )
-        return sessionFrom(root, "Kredensial login tidak valid")
+        return sessionFrom(root, "Invalid login credentials")
     }
 
     data class Discussion(

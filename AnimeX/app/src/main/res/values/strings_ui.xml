@@ -543,6 +543,11 @@
     <string name="disc_no_replies">No replies yet</string>
     <string name="disc_edit_comment">Edit the comment</string>
     <string name="disc_edit_discussion">Edit the discussion</string>
+    <string name="disc_report_comment_title">Report the comment?</string>
+    <string name="disc_report_discussion_title">Report the discussion?</string>
+    <string name="disc_report_desc">The report is sent to a moderator for review.</string>
+    <string name="disc_report">Report</string>
+    <string name="detail_downloading_episode">Downloading episode %1$s</string>
     <string name="stats_no_data">No data yet</string>
     <string name="stats_show_less">Show less</string>
     <string name="stats_show_all">Show all (%1$d)</string>

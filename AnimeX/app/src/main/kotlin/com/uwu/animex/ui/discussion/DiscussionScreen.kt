@@ -1211,11 +1211,16 @@ internal fun DiscussionRow(
     if (reportDialog) {
         AppDialog(
             icon = Icons.Outlined.Flag,
-            title = if (isEpisode) "Laporkan komentar?" else "Laporkan diskusi?",
+            title =
+                if (isEpisode) {
+                    stringResource(R.string.disc_report_comment_title)
+                } else {
+                    stringResource(R.string.disc_report_discussion_title)
+                },
             onDismiss = { if (!actionBusy) reportDialog = false },
-            text = { Text("Laporan akan dikirim ke moderator untuk ditinjau.") },
+            text = { Text(stringResource(R.string.disc_report_desc)) },
             confirmButton = {
-                DialogConfirmButton("Laporkan") {
+                DialogConfirmButton(stringResource(R.string.disc_report)) {
                     if (!actionBusy) onReport(discussion) { reportDialog = false }
                 }
             },

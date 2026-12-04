@@ -543,6 +543,11 @@
     <string name="disc_no_replies">Belum ada balasan</string>
     <string name="disc_edit_comment">Edit komentar</string>
     <string name="disc_edit_discussion">Edit diskusi</string>
+    <string name="disc_report_comment_title">Laporkan komentar?</string>
+    <string name="disc_report_discussion_title">Laporkan diskusi?</string>
+    <string name="disc_report_desc">Laporan akan dikirim ke moderator untuk ditinjau.</string>
+    <string name="disc_report">Laporkan</string>
+    <string name="detail_downloading_episode">Lagi ngunduh Episode %1$s</string>
     <string name="stats_no_data">Belum ada data</string>
     <string name="stats_show_less">Tampilkan lebih sedikit</string>
     <string name="stats_show_all">Tampilkan semua (%1$d)</string>

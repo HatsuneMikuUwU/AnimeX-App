@@ -422,7 +422,7 @@ internal fun EpisodeListContent(
                 favorites = movie?.favorites,
             ),
         )
-        snackbar.show(scope, "Lagi ngunduh Episode ${ep.index.orEmpty()}")
+        snackbar.show(scope, ctx.getString(R.string.detail_downloading_episode, ep.index.orEmpty()))
         if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
     }
 
