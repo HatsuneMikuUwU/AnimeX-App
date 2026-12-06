@@ -24,10 +24,10 @@ enum class BackgroundType(
     SHAPES({ AppStrings.get(R.string.str_3d_shapes) }, { AppStrings.get(R.string.str_floating_rotating_3d_shapes) }),
     SNOW({ AppStrings.get(R.string.str_snow) }, { AppStrings.get(R.string.str_snowflakes_drifting_in_the_wind) }),
     GRID({ "Grid" }, { AppStrings.get(R.string.str_dots_breathing_in_a_wave) }),
-    PARTICLES({ "Partikel" }, { AppStrings.get(R.string.str_drifting_dots_connected_by_lines) }),
+    PARTICLES({ AppStrings.get(R.string.str_bg_particles) }, { AppStrings.get(R.string.str_drifting_dots_connected_by_lines) }),
     LAVA({ "Lava" }, { AppStrings.get(R.string.str_lava_blobs_rising_falling_and_merging) }),
     HALLOWEEN({ "Halloween" }, { AppStrings.get(R.string.str_flying_bats_and_glowing_pumpkins_under) }),
-    FIREWORKS({ "Kembang api" }, { AppStrings.get(R.string.str_rockets_launching_and_bursting_into_colorful) }),
+    FIREWORKS({ AppStrings.get(R.string.str_bg_fireworks) }, { AppStrings.get(R.string.str_rockets_launching_and_bursting_into_colorful) }),
     RANDOM({ AppStrings.get(R.string.str_random) }, { AppStrings.get(R.string.str_background_changes_automatically_on_schedule) }),
     ;
 

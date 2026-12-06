@@ -233,7 +233,7 @@ private fun statusLine(
             Downloads.Status.DOWNLOADING ->
                 if (d.percent >= 0f) "${d.percent.toInt()}% · $size" else size
             Downloads.Status.PAUSED -> AppStrings.get(R.string.fmt_paused, size)
-            Downloads.Status.COMPLETED -> "Kelar · $size"
+            Downloads.Status.COMPLETED -> AppStrings.get(R.string.fmt_done_with_size, size)
             Downloads.Status.FAILED -> d.error?.let { AppStrings.get(R.string.fmt_failed, it) } ?: AppStrings.get(R.string.str_failed)
         }
     return listOfNotNull(quality, status).joinToString(" · ")
@@ -424,7 +424,7 @@ private fun DownloadGroupCard(
                     )
                     Text(
                         listOfNotNull(
-                            "$done kelar",
+                            AppStrings.get(R.string.fmt_done_count, done),
                             active.takeIf { it > 0 }?.let { AppStrings.get(R.string.fmt_running, it) },
                             total,
                         ).joinToString(" · "),

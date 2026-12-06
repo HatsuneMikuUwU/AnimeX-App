@@ -150,7 +150,7 @@ fun AboutScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Tentang",
+                        AppStrings.get(R.string.settings_about),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

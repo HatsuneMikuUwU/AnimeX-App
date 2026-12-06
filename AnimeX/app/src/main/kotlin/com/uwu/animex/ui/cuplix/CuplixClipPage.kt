@@ -806,10 +806,10 @@ private fun ClipRail(
 private fun downloadLabel(item: Downloads.Item?): String =
     when (item?.status) {
         null -> AppStrings.get(R.string.str_download)
-        Downloads.Status.QUEUED -> "Antre"
+        Downloads.Status.QUEUED -> AppStrings.get(R.string.str_queued_short)
         Downloads.Status.DOWNLOADING -> if (item.percent >= 0f) "${item.percent.toInt()}%" else AppStrings.get(R.string.str_download)
-        Downloads.Status.PAUSED -> "Pause"
-        Downloads.Status.COMPLETED -> "Diunduh"
+        Downloads.Status.PAUSED -> AppStrings.get(R.string.action_pause)
+        Downloads.Status.COMPLETED -> AppStrings.get(R.string.str_downloaded_short)
         Downloads.Status.FAILED -> AppStrings.get(R.string.str_failed)
     }
 

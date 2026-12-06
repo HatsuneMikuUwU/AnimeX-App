@@ -2,6 +2,8 @@ package com.uwu.animex.sync.mal
 
 import androidx.core.text.HtmlCompat
 import com.uwu.animex.data.history.ProfileHistoryItem
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal object MalHistoryParser {
     private val OPTIONS = setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
@@ -42,7 +44,7 @@ internal object MalHistoryParser {
                     key = key,
                     mediaId = id,
                     title = title,
-                    action = action.ifBlank { "Diperbarui" },
+                    action = action.ifBlank { AppStrings.get(R.string.str_updated) },
                     time = malHistoryTimeId(time),
                     group = malHistoryGroup(time),
                     url = "https://myanimelist.net/anime/$id",

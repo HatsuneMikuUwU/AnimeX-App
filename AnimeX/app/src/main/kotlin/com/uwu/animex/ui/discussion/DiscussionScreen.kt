@@ -448,7 +448,7 @@ fun DiscussionScreen(
                                         onReport = { item, onComplete ->
                                             viewModel.report(item) {
                                                 onComplete()
-                                                snackbar.show(snackScope, "Laporan dikirim")
+                                                snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
                                             }
                                         },
                                         onReact = { item, type -> viewModel.react(item, type) },
@@ -581,7 +581,7 @@ private fun DiscussionInputBar(
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "Membalas ${target.username}",
+                                AppStrings.get(R.string.fmt_replying_to, target.username),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = cs.primary,

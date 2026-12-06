@@ -317,7 +317,7 @@ fun PlayerChrome(
         player.pause()
         onSleepTimer(0L, false)
         onSleepExpired()
-        showHint("Timer tidur abis, video dijeda")
+        showHint(AppStrings.get(R.string.str_sleep_timer_ended))
     }
 
     fun seekBy(delta: Long) {
@@ -853,7 +853,7 @@ fun PlayerChrome(
                             onToggle = {
                                 val next = !autoplayEnabled
                                 PlayerPrefs.setAutoplayEnabled(next)
-                                showHint(if (next) AppStrings.get(R.string.str_autoplay_on) else "Autoplay nonaktif")
+                                showHint(if (next) AppStrings.get(R.string.str_autoplay_on) else AppStrings.get(R.string.str_autoplay_disabled))
                                 poke++
                             },
                         )
@@ -1134,7 +1134,7 @@ fun PlayerChrome(
                                 }
                             }
                             if (PlayerButton.ROTATE !in hiddenButtons) {
-                                PillButton(Icons.Outlined.FullscreenExit, "Kecilkan") {
+                                PillButton(Icons.Outlined.FullscreenExit, AppStrings.get(R.string.str_minimize)) {
                                     onToggleFullscreen()
                                 }
                             }
@@ -1295,7 +1295,7 @@ fun PlayerChrome(
         swipeSeek?.let { target ->
             val delta = (target - pos) / 1000
             Text(
-                text = formatTime(target) + "  (" + (if (delta >= 0) "+" else "") + delta + " dtk)",
+                text = formatTime(target) + "  (" + (if (delta >= 0) "+" else "") + delta + AppStrings.get(R.string.str_sec_paren_suffix),
                 color = Color.White,
                 style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                 modifier =
@@ -1366,7 +1366,7 @@ fun PlayerChrome(
 
         val topHint =
             when {
-                holding -> "${speedLabel(HOLD_SPEED)} Mempercepat"
+                holding -> AppStrings.get(R.string.fmt_speeding_up, speedLabel(HOLD_SPEED))
                 else -> hint
             }
         if (topHint != null) {

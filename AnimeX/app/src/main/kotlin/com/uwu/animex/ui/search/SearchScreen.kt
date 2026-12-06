@@ -167,7 +167,7 @@ fun SearchHistoryList(
         if (suggestions.isNotEmpty()) {
             item(key = "suggest-header") {
                 Text(
-                    "Saran",
+                    AppStrings.get(R.string.str_suggestions),
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
                 )

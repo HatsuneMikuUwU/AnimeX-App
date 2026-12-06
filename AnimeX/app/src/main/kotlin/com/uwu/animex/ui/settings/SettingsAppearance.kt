@@ -163,7 +163,7 @@ internal fun UiScaleGroup() {
             title = AppStrings.get(R.string.str_display_scale),
             description =
                 AppStrings.get(R.string.str_scales_the_entire_app_ui_elements) +
-                    "Diterapkan setelah menekan Terapkan.",
+                    AppStrings.get(R.string.str_applied_after_apply),
             currentScale = settings.uiScale,
             min = UI_SCALE_MIN,
             max = UI_SCALE_MAX,
@@ -181,7 +181,7 @@ internal fun UiScaleGroup() {
             title = AppStrings.get(R.string.str_font_size),
             description =
                 AppStrings.get(R.string.str_adjusts_text_size_only_on_top) +
-                    "Diterapkan setelah menekan Terapkan.",
+                    AppStrings.get(R.string.str_applied_after_apply),
             currentScale = settings.fontScale,
             min = FONT_SCALE_MIN,
             max = FONT_SCALE_MAX,
@@ -241,7 +241,7 @@ internal fun CustomizationGroup() {
             title = AppStrings.get(R.string.str_custom_color),
             subtitle =
                 if (settings.customSeed != 0) {
-                    "Aktif, ${settings.seedColor.toHexString()}"
+                    AppStrings.get(R.string.fmt_active_color, settings.seedColor.toHexString())
                 } else {
                     AppStrings.get(R.string.str_pick_your_own_color_or_extract)
                 },
@@ -307,7 +307,7 @@ internal fun CustomizationGroup() {
                 if (settings.roleOverrides.isEmpty) {
                     AppStrings.get(R.string.str_lock_primary_secondary_tertiary_and_other)
                 } else {
-                    "${settings.roleOverrides.count} peran dikunci"
+                    AppStrings.get(R.string.fmt_roles_locked, settings.roleOverrides.count)
                 },
             shape = itemShape(5, itemCount),
             container = itemContainer(),

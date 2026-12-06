@@ -253,7 +253,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                 onBack = onBack,
                 title = {
                     Text(
-                        "Pembaruan tersedia",
+                        AppStrings.get(R.string.str_update_available),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -333,7 +333,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth().height(8.dp),
                             )
                             Text(
-                                "Mengunduh… ${(s.progress * 100).toInt()}%",
+                                AppStrings.get(R.string.fmt_downloading_percent, (s.progress * 100).toInt()),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -368,9 +368,9 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                                         !AppUpdate.canRequestInstall(ctx)
                                     ) {
-                                        "Izinkan install"
+                                        AppStrings.get(R.string.str_allow_install)
                                     } else {
-                                        "Install"
+                                        AppStrings.get(R.string.str_install)
                                     },
                                     fontWeight = FontWeight.Bold,
                                 )

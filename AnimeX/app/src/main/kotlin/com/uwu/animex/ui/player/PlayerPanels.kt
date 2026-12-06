@@ -82,8 +82,8 @@ internal fun sleepButtonLabel(
     afterEpisode: Boolean,
 ): String =
     when {
-        deadlineMs > 0L -> "Tidur ${sleepRemainingMinutes(deadlineMs, nowMs)}m"
-        afterEpisode -> "Tidur: akhir ep"
+        deadlineMs > 0L -> AppStrings.get(R.string.fmt_sleep_remaining, sleepRemainingMinutes(deadlineMs, nowMs))
+        afterEpisode -> AppStrings.get(R.string.str_sleep_end_ep)
         else -> AppStrings.get(R.string.str_sleep_timer)
     }
 
@@ -111,7 +111,7 @@ internal data class SleepSelection(
 
 internal fun sleepSelection(index: Int): SleepSelection =
     when (index) {
-        0 -> SleepSelection(0L, false, "Timer tidur dimatikan")
+        0 -> SleepSelection(0L, false, AppStrings.get(R.string.str_sleep_timer_off))
         SLEEP_OPTION_END_OF_EPISODE -> SleepSelection(0L, true, AppStrings.get(R.string.str_stop_after_this_episode))
         else -> {
             val minutes = SLEEP_TIMER_MINUTES[index - 1]

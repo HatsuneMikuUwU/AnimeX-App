@@ -189,7 +189,7 @@ fun OnboardingScreen(
         when {
             current != null && !current.granted -> CtaState(current.cta, current.icon)
             !isLast -> CtaState(AppStrings.get(R.string.str_continue), Icons.AutoMirrored.Outlined.ArrowForward)
-            setup.allGranted -> CtaState(if (permissionsOnly) "Siap" else AppStrings.get(R.string.str_let_s_watch), Icons.Outlined.Check)
+            setup.allGranted -> CtaState(if (permissionsOnly) AppStrings.get(R.string.str_ready_action) else AppStrings.get(R.string.str_let_s_watch), Icons.Outlined.Check)
             else -> CtaState(AppStrings.get(R.string.str_grant_permissions), Icons.AutoMirrored.Outlined.ArrowBack)
         }
 
@@ -567,7 +567,7 @@ private fun rememberSetupState(): SetupState {
             SetupItem(
                 icon = Icons.Outlined.Alarm,
                 title = AppStrings.get(R.string.str_exact_alarm_for_timely_alerts),
-                cta = "Izinkan alarm",
+                cta = AppStrings.get(R.string.str_allow_alarm),
                 body = AppStrings.get(R.string.str_so_alerts_arrive_right_when_episodes),
                 granted = alarmOk,
                 onGrant = { AlarmManagerScheduler.openExactAlarmSettings(ctx) },

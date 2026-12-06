@@ -390,7 +390,7 @@ internal fun PlayerWatchPage(
                     dateText = dateDisplay,
                     ratingText = (epMeta?.rating?.takeIf { it.isNotBlank() } ?: movie?.score?.takeIf { it.isNotBlank() })
                         ?.let { "★ ${it.replace('.', ',')}" },
-                    runtimeText = epMeta?.runtime?.let { "$it mnt" },
+                    runtimeText = epMeta?.runtime?.let { AppStrings.get(R.string.fmt_min_short, it) },
                     hashtags = genreTags,
                     onClick = onOpenDescription,
                 )
@@ -616,7 +616,7 @@ private fun YouTubeWatchHeader(
                 }
                 append("  ")
                 withStyle(SpanStyle(color = cs.onSurface, fontWeight = FontWeight.SemiBold)) {
-                    append("...selengkapnya")
+                    append(AppStrings.get(R.string.str_ellipsis_more))
                 }
             }
         }
@@ -786,7 +786,7 @@ private fun YouTubeActionPillsRow(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        "Sblm",
+                        AppStrings.get(R.string.str_prev_short),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
                         color = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
@@ -862,14 +862,14 @@ private fun YouTubeActionPillsRow(
             val dlLabel =
                 when (currentDownload?.status) {
                     null -> AppStrings.get(R.string.str_download)
-                    Downloads.Status.QUEUED -> "Antrean..."
+                    Downloads.Status.QUEUED -> AppStrings.get(R.string.str_queuing)
                     Downloads.Status.DOWNLOADING ->
                         if (currentDownload.percent >= 0f) {
                             "${currentDownload.percent.toInt()}%"
                         } else {
-                            "Mengunduh"
+                            AppStrings.get(R.string.str_downloading)
                         }
-                    Downloads.Status.PAUSED -> "Dijeda"
+                    Downloads.Status.PAUSED -> AppStrings.get(R.string.str_paused_short)
                     Downloads.Status.COMPLETED -> AppStrings.get(R.string.str_saved)
                     Downloads.Status.FAILED -> AppStrings.get(R.string.str_download_failed)
                 }
@@ -1147,7 +1147,7 @@ private fun YouTubeDescriptionSheetPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Deskripsi",
+                    AppStrings.get(R.string.str_description),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -1234,7 +1234,7 @@ private fun YouTubeDescriptionSheetPanel(
                                 }
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    if (showTranslated) "Teks asli" else "Terjemahkan",
+                                    if (showTranslated) AppStrings.get(R.string.str_original_text) else AppStrings.get(R.string.str_translate),
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             }
@@ -1387,7 +1387,7 @@ private fun WatchSortButton(
             modifier = Modifier.size(18.dp).graphicsLayer { scaleY = flip },
         )
         Text(
-            if (newestFirst) AppStrings.get(R.string.str_latest) else "Terlama",
+            if (newestFirst) AppStrings.get(R.string.str_latest) else AppStrings.get(R.string.str_oldest),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
             color = if (newestFirst) cs.onSurface else cs.onSecondaryContainer,
@@ -1677,7 +1677,7 @@ private fun YouTubeEpisodeListItem(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            "Diputar",
+                            AppStrings.get(R.string.str_playing_now),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = cs.onPrimary,
@@ -2196,7 +2196,7 @@ private fun EpisodeCommentsPanel(
                                 onReport = { item, onComplete ->
                                     viewModel.report(item) {
                                         onComplete()
-                                        snackbar.show(snackScope, "Laporan dikirim")
+                                        snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
                                     }
                                 },
                                 onReact = { item, type -> viewModel.react(item, type) },
@@ -2317,7 +2317,7 @@ internal fun CommentInputBar(
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Membalas ${replyTo.username}",
+                        AppStrings.get(R.string.fmt_replying_to, replyTo.username),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = cs.primary,

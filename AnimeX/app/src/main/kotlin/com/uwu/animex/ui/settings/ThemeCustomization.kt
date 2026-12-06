@@ -332,7 +332,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
             ) {
                 ShapedIconBadge(Icons.Outlined.Image)
                 Text(
-                    if (extracting) "Membaca gambar..." else AppStrings.get(R.string.str_pick_color_from_image),
+                    if (extracting) AppStrings.get(R.string.str_reading_image) else AppStrings.get(R.string.str_pick_color_from_image),
                     modifier = Modifier.padding(start = 16.dp),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -390,7 +390,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    "Palet tonal",
+                    AppStrings.get(R.string.str_tonal_palette),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

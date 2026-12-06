@@ -174,7 +174,7 @@ object AniSkip {
                         AniSkipActionResult.Ok(
                             message =
                                 parsed?.message?.takeIf { it.isNotBlank() }
-                                    ?: if (upvote) "Vote positif terkirim" else "Vote negatif terkirim",
+                                    ?: if (upvote) AppStrings.get(R.string.str_upvote_sent) else AppStrings.get(R.string.str_downvote_sent),
                         )
                     } else {
                         AniSkipActionResult.Error(

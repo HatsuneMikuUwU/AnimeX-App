@@ -395,7 +395,7 @@ private fun OverviewWithTranslate(
                     loading -> AppStrings.get(R.string.str_translating)
                     failed -> AppStrings.get(R.string.str_failed_try_again)
                     showTranslated -> AppStrings.get(R.string.str_show_original_text)
-                    else -> "Terjemahkan"
+                    else -> AppStrings.get(R.string.str_translate)
                 },
                 style = MaterialTheme.typography.labelLarge,
             )

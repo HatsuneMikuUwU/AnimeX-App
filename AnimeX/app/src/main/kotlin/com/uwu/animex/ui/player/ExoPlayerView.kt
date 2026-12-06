@@ -411,7 +411,7 @@ internal fun PlaybackException.toStreamMessage(): String {
         networkFailure && !ConnectivityMonitor.isOnline() ->
             AppStrings.get(R.string.str_you_re_offline_stream_cannot_be)
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-            "Servernya kelamaan jawab."
+            AppStrings.get(R.string.str_server_timeout)
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
             AppStrings.get(R.string.str_cannot_connect_to_streaming_server)
         httpStatus == 401 || httpStatus == 403 ->

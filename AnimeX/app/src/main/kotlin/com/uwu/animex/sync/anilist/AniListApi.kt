@@ -896,7 +896,7 @@ class AniListApi : SyncAPI() {
                     } else {
                         listOfNotNull(status.replaceFirstChar { it.uppercase() }.takeIf { it.isNotBlank() }, progress)
                             .joinToString(" ")
-                            .ifBlank { "Diperbarui" }
+                            .ifBlank { AppStrings.get(R.string.str_updated) }
                     }
                 val epoch = a.get("createdAt")?.takeIf { it.isJsonPrimitive }?.asLong ?: 0L
                 ProfileHistoryItem(

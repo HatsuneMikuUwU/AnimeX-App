@@ -64,7 +64,7 @@ internal fun MalStatsSection(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     BarCard(AppStrings.get(R.string.str_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
                     BarCard(AppStrings.get(R.string.str_episode_count), StatMode.entries, s.lengths, label = { it.key ?: "?" })
-                    DonutCard("Distribusi format", "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
+                    DonutCard(AppStrings.get(R.string.str_format_distribution), "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
                     BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
                     BarCard(AppStrings.get(R.string.str_watch_year), StatMode.entries, s.startYears, label = { it.key ?: "?" })
                     RankCard("Genre", s.genres)

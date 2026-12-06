@@ -255,7 +255,7 @@ private fun TopResultCard(
                     modifier = Modifier.size(30.dp),
                 )
                 Text(
-                    "${hit.similarityPercent}% mirip",
+                    AppStrings.get(R.string.fmt_similarity_percent, hit.similarityPercent),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )

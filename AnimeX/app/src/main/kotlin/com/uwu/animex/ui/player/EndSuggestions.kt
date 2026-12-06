@@ -96,7 +96,7 @@ internal fun EndSuggestions(
                         Box {
                             Poster(m.image_poster, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = 12.dp)
                             Text(
-                                if (sm.percent >= 100) "Saran" else "${sm.percent}%",
+                                if (sm.percent >= 100) AppStrings.get(R.string.str_suggestions) else "${sm.percent}%",
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,

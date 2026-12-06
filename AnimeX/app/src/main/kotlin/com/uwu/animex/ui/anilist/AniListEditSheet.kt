@@ -633,7 +633,7 @@ fun AniListEditSheet(
                         { hidden = it },
                         groupedItemShape(1, 3),
                     )
-                    SwitchRow(Icons.Outlined.Lock, "Privat", isPrivate, { isPrivate = it }, groupedItemShape(2, 3))
+                    SwitchRow(Icons.Outlined.Lock, AppStrings.get(R.string.str_private), isPrivate, { isPrivate = it }, groupedItemShape(2, 3))
 
                     Spacer(Modifier.height(SheetGroupGap))
 

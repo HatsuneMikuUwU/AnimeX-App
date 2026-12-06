@@ -62,8 +62,8 @@ internal fun AniListStatsSection(
                 DonutCard(AppStrings.get(R.string.str_status_distribution), "Total anime", s.statuses.toSlices(::statusLabel, statusColors()))
                 BarCard(AppStrings.get(R.string.str_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
                 BarCard(AppStrings.get(R.string.str_episode_count), StatMode.entries, s.lengths, label = { it.key ?: "?" })
-                DonutCard("Distribusi format", "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
-                DonutCard("Negara asal", "Total anime", s.countries.toSlices(::countryLabel, emptyMap()))
+                DonutCard(AppStrings.get(R.string.str_format_distribution), "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
+                DonutCard(AppStrings.get(R.string.str_country_of_origin), "Total anime", s.countries.toSlices(::countryLabel, emptyMap()))
                 BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
                 BarCard(AppStrings.get(R.string.str_watch_year), StatMode.entries, s.startYears, label = { it.key ?: "?" })
                 RankCard("Genre", s.genres)
@@ -184,9 +184,9 @@ private fun statusLabel(key: String?) =
 
 private fun countryLabel(key: String?) =
     when (key) {
-        "JP" -> "Jepang"
-        "CN" -> "Tiongkok"
-        "KR" -> "Korea Selatan"
-        "TW" -> "Taiwan"
+        "JP" -> AppStrings.get(R.string.str_country_japan)
+        "CN" -> AppStrings.get(R.string.str_country_china)
+        "KR" -> AppStrings.get(R.string.str_country_south_korea)
+        "TW" -> AppStrings.get(R.string.str_country_taiwan)
         else -> key ?: "?"
     }

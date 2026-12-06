@@ -277,7 +277,7 @@ internal class ProfileTabState(
 private val profileTabs: List<ProfileTab>
     get() =
     listOf(
-        ProfileTab("Statistik", Icons.Outlined.BarChart, Icons.Filled.BarChart),
+        ProfileTab(AppStrings.get(R.string.str_statistics), Icons.Outlined.BarChart, Icons.Filled.BarChart),
         ProfileTab(AppStrings.get(R.string.str_history), Icons.Outlined.History, Icons.Filled.History),
     )
 

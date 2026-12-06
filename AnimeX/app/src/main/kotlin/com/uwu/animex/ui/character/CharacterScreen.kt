@@ -163,8 +163,8 @@ private fun CharacterListRow(
 
 private fun roleLabel(r: CharacterRole?): String? =
     when (r) {
-        CharacterRole.MAIN -> "Utama"
-        CharacterRole.SUPPORTING -> "Pendukung"
-        CharacterRole.BACKGROUND -> "Figuran"
+        CharacterRole.MAIN -> AppStrings.get(R.string.str_role_main)
+        CharacterRole.SUPPORTING -> AppStrings.get(R.string.str_role_supporting)
+        CharacterRole.BACKGROUND -> AppStrings.get(R.string.str_role_background)
         null -> null
     }

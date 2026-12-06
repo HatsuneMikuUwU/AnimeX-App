@@ -164,7 +164,7 @@ fun CuplixCommentSheet(
                                     onReport = { item, onComplete ->
                                         viewModel.report(item) {
                                             onComplete()
-                                            snackbar.show(snackScope, "Laporan dikirim")
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
                                         }
                                     },
                                     onReact = { _, _ -> },

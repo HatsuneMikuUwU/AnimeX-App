@@ -67,7 +67,7 @@ fun IOException.toApiException(): ApiException =
 fun Throwable.toUserMessage(): String =
     when (this) {
         is ApiException.Offline -> AppStrings.get(R.string.str_you_re_offline_please_check_your)
-        is ApiException.Timeout -> "Koneksinya lemot banget, servernya kelamaan jawab."
+        is ApiException.Timeout -> AppStrings.get(R.string.str_connection_timeout_slow)
         is ApiException.Unreachable -> AppStrings.get(R.string.str_cannot_connect_to_server_please_try)
         is ApiException.Blocked -> AppStrings.get(R.string.str_this_server_only_supports_insecure_http)
         is ApiException.Tls -> AppStrings.get(R.string.str_server_security_certificate_error_connection_can)

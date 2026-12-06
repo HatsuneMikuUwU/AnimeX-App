@@ -66,8 +66,8 @@ import com.uwu.animex.data.local.AppStrings
 
 private val cropOptions =
     listOf(
-        CropType.FREE_STYLE to "Bebas",
-        CropType.SQUARE to "Persegi",
+        CropType.FREE_STYLE to AppStrings.get(R.string.str_crop_free),
+        CropType.SQUARE to AppStrings.get(R.string.str_crop_square),
         CropType.RATIO_3_2 to "3:2",
         CropType.RATIO_4_3 to "4:3",
         CropType.RATIO_16_9 to "16:9",

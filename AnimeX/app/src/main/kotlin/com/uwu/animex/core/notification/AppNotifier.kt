@@ -254,7 +254,7 @@ object AppNotifier {
         newCount: Int = 1,
     ): Boolean {
         val label = title?.takeIf(String::isNotBlank) ?: if (scope == DiscussionScope.Episode) AppStrings.get(R.string.str_episode_comments) else AppStrings.get(R.string.str_anime_discussions)
-        val sender = author?.takeIf(String::isNotBlank) ?: "Seseorang"
+        val sender = author?.takeIf(String::isNotBlank) ?: AppStrings.get(R.string.str_someone)
         val header =
             if (newCount > 1) {
                 AppStrings.get(R.string.fmt_new_comments_in, newCount, label)
@@ -291,13 +291,13 @@ object AppNotifier {
         message: String,
         newCount: Int = 1,
     ): Boolean {
-        val sender = author?.takeIf(String::isNotBlank) ?: "Seseorang"
+        val sender = author?.takeIf(String::isNotBlank) ?: AppStrings.get(R.string.str_someone)
         val label = title?.takeIf(String::isNotBlank)
         val header =
             when {
                 newCount > 1 && label != null -> AppStrings.get(R.string.fmt_new_replies_in, newCount, label)
                 newCount > 1 -> AppStrings.get(R.string.fmt_new_replies_to_your_comment, newCount)
-                else -> "$sender membalas komentarmu"
+                else -> AppStrings.get(R.string.fmt_replied_to_your_comment, sender)
             }
         val body =
             when {
