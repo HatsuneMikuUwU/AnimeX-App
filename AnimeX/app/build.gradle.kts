@@ -47,8 +47,8 @@ ksp {
 }
 
 val appName = "AnimeX"
-val appVersion = "1.2.2"
-val appVersionCode = 42
+val appVersion = "1.2.3"
+val appVersionCode = 43
 
 android {
     namespace = "com.uwu.animex"
