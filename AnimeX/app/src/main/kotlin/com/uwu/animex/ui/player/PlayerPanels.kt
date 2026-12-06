@@ -55,10 +55,12 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 
-internal val SLEEP_OPTIONS = listOf("Mati") + SLEEP_TIMER_MINUTES.map { "$it menit" } + "Setelah episode ini"
+internal val SLEEP_OPTIONS = listOf(AppStrings.get(R.string.str_off)) + SLEEP_TIMER_MINUTES.map { AppStrings.get(R.string.fmt_minutes, it) } + "Setelah episode ini"
 
 private val SLEEP_OPTION_END_OF_EPISODE = SLEEP_OPTIONS.lastIndex
 
@@ -81,7 +83,7 @@ internal fun sleepButtonLabel(
     when {
         deadlineMs > 0L -> "Tidur ${sleepRemainingMinutes(deadlineMs, nowMs)}m"
         afterEpisode -> "Tidur: akhir ep"
-        else -> "Timer tidur"
+        else -> AppStrings.get(R.string.str_sleep_timer)
     }
 
 internal fun sleepSelectedIndex(
@@ -109,12 +111,12 @@ internal data class SleepSelection(
 internal fun sleepSelection(index: Int): SleepSelection =
     when (index) {
         0 -> SleepSelection(0L, false, "Timer tidur dimatikan")
-        SLEEP_OPTION_END_OF_EPISODE -> SleepSelection(0L, true, "Berhenti setelah episode ini")
+        SLEEP_OPTION_END_OF_EPISODE -> SleepSelection(0L, true, AppStrings.get(R.string.str_stop_after_this_episode))
         else -> {
             val minutes = SLEEP_TIMER_MINUTES[index - 1]
             lastTimedSleepOption = index
             val deadline = SystemClock.elapsedRealtime() + minutes * MS_PER_MINUTE
-            SleepSelection(deadline, false, "Berhenti dalam $minutes menit")
+            SleepSelection(deadline, false, AppStrings.get(R.string.fmt_stop_in_minutes, minutes))
         }
     }
 
@@ -137,7 +139,7 @@ internal fun SpeedPanel(
         exit = AppMotion.slideOutEnd(),
     ) {
         PlayerOptionPanel(
-            title = "Kecepatan",
+            title = AppStrings.get(R.string.str_speed),
             options = speedChoices().map(::speedLabel),
             selected = speedChoices().indexOf(speed),
             onDismiss = onDismiss,
@@ -162,7 +164,7 @@ internal fun SleepTimerPanel(
         exit = AppMotion.slideOutEnd(),
     ) {
         PlayerOptionPanel(
-            title = "Timer tidur",
+            title = AppStrings.get(R.string.str_sleep_timer),
             options = SLEEP_OPTIONS,
             selected = sleepSelectedIndex(deadlineMs, nowMs, afterEpisode),
             onDismiss = onDismiss,
@@ -329,7 +331,7 @@ internal fun PlayerOptionPanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup", tint = Color.White)
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close), tint = Color.White)
                 }
             }
             LazyColumn(Modifier.fillMaxSize()) {
@@ -354,7 +356,7 @@ internal fun PlayerOptionPanel(
                             modifier = Modifier.weight(1f),
                         )
                         if (current) {
-                            Icon(Icons.Outlined.Check, contentDescription = "Dipilih", tint = Color(0xB3FFFFFF))
+                            Icon(Icons.Outlined.Check, contentDescription = AppStrings.get(R.string.str_selected), tint = Color(0xB3FFFFFF))
                         }
                     }
                 }

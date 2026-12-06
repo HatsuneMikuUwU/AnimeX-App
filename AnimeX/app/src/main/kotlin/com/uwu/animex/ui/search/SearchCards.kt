@@ -51,6 +51,8 @@ import coil3.compose.AsyncImage
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -302,7 +304,7 @@ fun YearCard(
             horizontalAlignment = Alignment.End,
         ) {
             Text(
-                item.subtitle ?: "Tahun",
+                item.subtitle ?: AppStrings.get(R.string.str_years),
                 fontSize = 12.sp,
                 color = Color.White.copy(alpha = 0.7f),
             )

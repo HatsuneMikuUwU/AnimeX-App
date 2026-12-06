@@ -88,6 +88,8 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.ThreadState
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun OverlayButton(
@@ -130,7 +132,7 @@ internal fun EmbedTopBar(
                 OverlayButton(onBack) {
                     Icon(
                         if (compact) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = if (compact) "Kecilkan ke mini player" else "Balik",
+                        contentDescription = if (compact) AppStrings.get(R.string.str_minimize_to_mini_player) else AppStrings.get(R.string.str_back),
                         tint = Color.White,
                     )
                 }
@@ -143,26 +145,26 @@ internal fun EmbedTopBar(
                 )
                 if (showSources) {
                     OverlayButton(onSources) {
-                        Icon(Icons.Outlined.HighQuality, contentDescription = "Kualitas", tint = Color.White)
+                        Icon(Icons.Outlined.HighQuality, contentDescription = AppStrings.get(R.string.str_quality), tint = Color.White)
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 if (onComment != null) {
                     OverlayButton(onComment) {
-                        Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
+                        Icon(Icons.Outlined.Forum, contentDescription = AppStrings.get(R.string.str_episode_comments), tint = Color.White)
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 if (showLock) {
                     OverlayButton({ onLock(true) }) {
-                        Icon(Icons.Outlined.LockOpen, contentDescription = "Kunci layar dulu", tint = Color.White)
+                        Icon(Icons.Outlined.LockOpen, contentDescription = AppStrings.get(R.string.str_lock_screen), tint = Color.White)
                     }
                 }
             }
         } else {
             Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp)) {
                 OverlayButton({ onLock(false) }) {
-                    Icon(Icons.Outlined.Lock, contentDescription = "Buka kuncinya", tint = Color.White)
+                    Icon(Icons.Outlined.Lock, contentDescription = AppStrings.get(R.string.str_unlock), tint = Color.White)
                 }
             }
         }
@@ -239,13 +241,13 @@ internal fun EpisodePanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Episode",
+                    AppStrings.get(R.string.str_episode),
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup", tint = Color.White)
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close), tint = Color.White)
                 }
             }
             val error = state.error
@@ -291,7 +293,7 @@ internal fun EpisodePanel(
                                 if (Progress.isDone(ep.id)) {
                                     Icon(
                                         Icons.Outlined.CheckCircle,
-                                        contentDescription = "Sudah ditonton",
+                                        contentDescription = AppStrings.get(R.string.str_watched_3),
                                         tint = Color(0xB3FFFFFF),
                                     )
                                 }
@@ -303,7 +305,7 @@ internal fun EpisodePanel(
                                     onClick = hapticClick { viewModel.loadMoreEpisodes() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Gagal muat lagi. Coba lagi", color = Color.White) }
+                                ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again), color = Color.White) }
                             }
                         } else if (state.loadingMore) {
                             item(key = "more-loading") {
@@ -386,14 +388,14 @@ internal fun CommentsPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Komentar",
+                    AppStrings.get(R.string.str_comments),
                     color = cs.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup", tint = cs.onSurface)
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close), tint = cs.onSurface)
                 }
             }
             UiStateContent(
@@ -404,8 +406,8 @@ internal fun CommentsPanel(
                 if (items.isEmpty()) {
                     AnimatedEmptyState(
                         icon = Icons.Outlined.Forum,
-                        title = "Belum ada komentar",
-                        message = "Belum ada yang berkomentar di episode ini",
+                        title = AppStrings.get(R.string.str_no_comments_yet),
+                        message = AppStrings.get(R.string.str_no_one_has_commented_on_this),
                     )
                 } else {
                     LazyColumn(
@@ -438,7 +440,7 @@ internal fun CommentsPanel(
                                     onClick = hapticClick { viewModel.retryLoadMore() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Gagal muat lagi. Coba lagi") }
+                                ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                             }
                         } else if (loadingMore) {
                             items(count = 2, key = { "load-more-placeholder-$it" }) { index ->
@@ -470,7 +472,7 @@ internal fun PlayerLoadError(
             contentAlignment = Alignment.Center,
         ) {
             IconButton(onClick = hapticClick(block = onRetry)) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "Coba lagi", tint = Color.White)
+                Icon(Icons.Outlined.Refresh, contentDescription = AppStrings.get(R.string.str_try_again), tint = Color.White)
             }
         }
         return
@@ -500,7 +502,7 @@ internal fun PlayerLoadError(
                 ) {
                     Icon(Icons.Outlined.Refresh, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Coba lagi")
+                    Text(AppStrings.get(R.string.str_try_again))
                 }
             }
             if (compact) {

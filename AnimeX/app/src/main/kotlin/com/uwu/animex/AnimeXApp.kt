@@ -1,6 +1,7 @@
 package com.uwu.animex
 
 import android.app.Application
+import android.content.Context
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -15,6 +16,7 @@ import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.Translator
+import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
@@ -34,8 +36,14 @@ import kotlinx.coroutines.launch
 class AnimeXApp :
     Application(),
     SingletonImageLoader.Factory {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguagePrefs.wrapContext(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
+
+        AppLanguagePrefs.init(this)
 
         DohSettings.init(this)
         ConnectivityMonitor.init(this)

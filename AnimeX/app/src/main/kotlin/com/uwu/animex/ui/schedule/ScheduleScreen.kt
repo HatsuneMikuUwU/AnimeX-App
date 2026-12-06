@@ -59,8 +59,10 @@ import com.uwu.animex.ui.list.isGridScrollingUp
 import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import java.util.Calendar
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
-val DAYS = listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")
+val DAYS = listOf(AppStrings.get(R.string.str_monday), AppStrings.get(R.string.str_tuesday), AppStrings.get(R.string.str_wednesday), AppStrings.get(R.string.str_thursday), AppStrings.get(R.string.str_friday), AppStrings.get(R.string.str_saturday), AppStrings.get(R.string.str_sunday))
 
 private fun dayLabel(i: Int) = DAYS[i].lowercase().replaceFirstChar { it.uppercase() }
 
@@ -165,7 +167,7 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
             UiStateContent(state = state, onRetry = { viewModel.refresh() }) { data ->
                 val list = data.filter { it.day.equals(DAYS[day], true) }
                 if (list.isEmpty()) {
-                    AnimatedEmptyState(icon = Icons.Outlined.EventBusy, title = "Jadwalnya kosong nih")
+                    AnimatedEmptyState(icon = Icons.Outlined.EventBusy, title = AppStrings.get(R.string.str_schedule_is_empty))
                 } else {
                     MovieGrid(list, onOpen, bottomPad = fabClearance(), showTime = true, gridState = gridState)
                 }
@@ -176,7 +178,7 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
             onClick = hapticClick { showDay = true },
             expanded = fabExpanded,
             shape = RoundedCornerShape(16.dp),
-            icon = { Icon(DAY_ICONS[day], contentDescription = "Pilih hari") },
+            icon = { Icon(DAY_ICONS[day], contentDescription = AppStrings.get(R.string.str_select_day)) },
             text = { Text(dayLabel(day)) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
         )

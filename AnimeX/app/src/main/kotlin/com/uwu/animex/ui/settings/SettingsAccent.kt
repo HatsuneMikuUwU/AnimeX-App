@@ -60,6 +60,8 @@ import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun ColorSchemePreview() {
@@ -95,7 +97,7 @@ internal fun ColorSchemePreview() {
             ) {
                 Icon(
                     Icons.Outlined.Edit,
-                    contentDescription = "Ubah",
+                    contentDescription = AppStrings.get(R.string.str_change),
                     modifier = Modifier.size(16.dp),
                     tint = scheme.inversePrimary,
                 )

@@ -58,6 +58,8 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun rememberTotalEpisodes(
@@ -378,10 +380,10 @@ fun ContinueWatchingRow(
         AppDialog(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { pendingRemove = null },
-            title = "Buang dari Lanjut Nonton?",
-            text = { Text("Progres nonton \"${target.title.orEmpty()}\" bakal dihapus.") },
+            title = AppStrings.get(R.string.str_remove_from_continue_watching),
+            text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted, target.title.orEmpty())) },
             confirmButton = {
-                DialogDestructiveButton("Hapus") {
+                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
                     onRemove(target)
                     pendingRemove = null
                 }
@@ -431,10 +433,10 @@ fun ContinueWatchingGrid(
         AppDialog(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { pendingRemove = null },
-            title = "Buang dari Lanjut Nonton?",
-            text = { Text("Progres nonton \"${target.title.orEmpty()}\" bakal dihapus.") },
+            title = AppStrings.get(R.string.str_remove_from_continue_watching),
+            text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted_2, target.title.orEmpty())) },
             confirmButton = {
-                DialogDestructiveButton("Hapus") {
+                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
                     onRemove(target)
                     pendingRemove = null
                 }

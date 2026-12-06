@@ -76,10 +76,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.Appearance
@@ -143,12 +145,13 @@ private const val BOOKMARK_TAB = 3
 
 private val MAIN_FADE_EXTRA = 16.dp
 
-private val NAV =
+@Composable
+private fun rememberNavItems(): List<NavItem> =
     listOf(
-        NavItem("Home", Icons.Outlined.Home, Icons.Filled.Home),
-        NavItem("Jadwal", Icons.Outlined.DateRange, Icons.Filled.DateRange),
-        NavItem("Explore", Icons.Outlined.Explore, Icons.Filled.Explore),
-        NavItem("Bookmark", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
+        NavItem(stringResource(R.string.nav_home), Icons.Outlined.Home, Icons.Filled.Home),
+        NavItem(stringResource(R.string.nav_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
+        NavItem(stringResource(R.string.nav_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
+        NavItem(stringResource(R.string.nav_bookmark), Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
     )
 
 private const val PRELOAD_HOME_TIMEOUT_MS = 3_000L
@@ -286,7 +289,7 @@ fun MainScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (hasSearchText) {
                         IconButton(onClick = hapticClick { clearSearch() }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Bersihin pencarian")
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
                         }
                     }
                     if (!hideProfile) {
@@ -297,13 +300,14 @@ fun MainScreen(
                     }
                 }
             },
-            placeholder = { Text("Mau nonton apa?") },
+            placeholder = { Text(stringResource(R.string.search_placeholder)) },
         )
     }
 
     val landscape = isLandscape()
+    val baseNav = rememberNavItems()
     val navItems =
-        NAV.mapIndexed { i, item ->
+        baseNav.mapIndexed { i, item ->
             if (i == BOOKMARK_TAB && syncSource != SyncSource.LOCAL) {
                 NavItem(syncSource.label, Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
             } else {
@@ -336,7 +340,7 @@ fun MainScreen(
                         FloatingActionButton(
                             onClick = { scope.launch { searchBarState.animateToExpanded() } },
                         ) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Cari")
+                            Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search_action))
                         }
                     },
                 ) {
@@ -360,13 +364,13 @@ fun MainScreen(
                                     Icon(Icons.Outlined.Notifications, contentDescription = null)
                                 }
                             },
-                            label = { Text("Notifikasi") },
+                            label = { Text(stringResource(R.string.nav_notifications)) },
                         )
                         NavigationRailItem(
                             selected = false,
                             onClick = hapticClick(block = onOpenProfile),
                             icon = { AccountAvatar() },
-                            label = { Text("Profil") },
+                            label = { Text(stringResource(R.string.nav_profile)) },
                         )
                     }
                 }
@@ -456,7 +460,7 @@ fun MainScreen(
                                             onClick = hapticClick { clearSearch() },
                                             shapes = IconButtonDefaults.shapes(),
                                         ) {
-                                            Icon(Icons.Outlined.Close, contentDescription = "Bersihin pencarian")
+                                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
                                         }
                                     }
                                 }
@@ -526,7 +530,7 @@ fun MainScreen(
                                 ),
                         )
                         FloatingGlassButton(
-                            contentDescription = "Pusat notifikasi",
+                            contentDescription = stringResource(R.string.notifications_center_cd),
                             onClick = hapticClick(block = onOpenNotifications),
                             backdrop = backdrop,
                             size = 56.dp,

@@ -56,8 +56,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -107,12 +109,12 @@ internal fun <T> OptionDialog(
         title = title,
         onDismiss = cancel,
         confirmButton = {
-            DialogConfirmButton("OK") {
+            DialogConfirmButton(stringResource(R.string.action_ok)) {
                 confirmed = true
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = "Gak usah deh", onClick = cancel) },
+        dismissButton = { DialogCancelButton(onClick = cancel) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -211,7 +213,7 @@ internal fun SettingGroup(
             IconButton(onClick = toggle, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Ciutkan" else "Lebarkan",
+                    contentDescription = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
                     modifier = Modifier.rotate(rotation),
                     tint = cs.onSurface,
                 )

@@ -87,6 +87,8 @@ import com.uwu.animex.ui.viewmodel.SearchViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private val ExploreFabClearance = 96.dp
 
@@ -149,14 +151,14 @@ fun SearchHistoryList(
             all.isEmpty() && typed.isBlank() ->
                 AnimatedEmptyState(
                     icon = Icons.Outlined.History,
-                    title = "Belum ada yang kamu cari nih",
-                    message = "Riwayat pencarianmu bakal muncul di sini.",
+                    title = AppStrings.get(R.string.str_nothing_searched_yet),
+                    message = AppStrings.get(R.string.str_your_search_history_will_appear_here),
                 )
             else ->
                 AnimatedEmptyState(
                     icon = Icons.Outlined.SearchOff,
-                    title = "Gak ada yang nyambung",
-                    message = "Coba pakai kata kunci lain.",
+                    title = AppStrings.get(R.string.str_no_connection),
+                    message = AppStrings.get(R.string.str_try_using_different_keywords),
                 )
         }
         return
@@ -195,7 +197,7 @@ fun SearchHistoryList(
                     },
                     trailingContent = {
                         IconButton(onClick = hapticClick { onFill(title) }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Icons.Outlined.NorthWest, contentDescription = "Pakai judul ini")
+                            Icon(Icons.Outlined.NorthWest, contentDescription = AppStrings.get(R.string.str_use_this_title))
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -224,20 +226,20 @@ fun SearchHistoryList(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "Riwayat",
+                            AppStrings.get(R.string.str_history),
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.weight(1f),
                         )
                         TextButton(
                             onClick = hapticClick { SearchHistory.clear() },
                             shapes = ButtonDefaults.shapes(),
-                        ) { Text("Bersihin semua") }
+                        ) { Text(AppStrings.get(R.string.str_clear_all_2)) }
                     }
                 }
             } else if (suggestions.isNotEmpty()) {
                 item(key = "history-header-typed") {
                     Text(
-                        "Riwayat",
+                        AppStrings.get(R.string.str_history),
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
                     )
@@ -251,7 +253,7 @@ fun SearchHistoryList(
                             onClick = hapticClick { SearchHistory.remove(item) },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Hapus")
+                            Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.action_delete))
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -324,12 +326,12 @@ private fun BrowseCategories(
                     }
                 val hits = TraceMoe.search(jpeg)
                 if (hits.isEmpty()) {
-                    snackbar.show(scope, "Gak ketemu anime dari gambar itu")
+                    snackbar.show(scope, AppStrings.get(R.string.str_no_anime_found_from_that_image))
                 } else {
                     results = hits
                 }
             } catch (t: Throwable) {
-                snackbar.show(scope, t.message?.take(120) ?: "Gagal cari dari gambar")
+                snackbar.show(scope, t.message?.take(120) ?: AppStrings.get(R.string.str_image_search_failed))
             } finally {
                 searching = false
             }
@@ -389,10 +391,10 @@ private fun BrowseCategories(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 } else {
-                    Icon(Icons.Outlined.ImageSearch, contentDescription = "Cari dari gambar")
+                    Icon(Icons.Outlined.ImageSearch, contentDescription = AppStrings.get(R.string.str_search_by_image))
                 }
             },
-            text = { Text(if (searching) "Nyari…" else "Cari dari gambar") },
+            text = { Text(if (searching) AppStrings.get(R.string.str_searching) else AppStrings.get(R.string.str_search_by_image)) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
         )
 
@@ -428,10 +430,10 @@ private fun BrowseCategories(
                                     results = null
                                     onOpen(id)
                                 } else {
-                                    snackbar.show(scope, "\"${hit.displayTitle}\" belum ada di katalog")
+                                    snackbar.show(scope, AppStrings.get(R.string.fmt_is_not_in_the_catalog_yet, hit.displayTitle))
                                 }
                             } catch (t: Throwable) {
-                                snackbar.show(scope, t.message?.take(100) ?: "Gagal buka di katalog")
+                                snackbar.show(scope, t.message?.take(100) ?: AppStrings.get(R.string.str_failed_to_open_in_catalog))
                             } finally {
                                 resolvingId = null
                             }

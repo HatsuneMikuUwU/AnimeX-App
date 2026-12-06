@@ -1,6 +1,8 @@
 package com.uwu.animex.data.user
 
 import com.uwu.animex.BuildConfig
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal fun unmaskAccountSecret(
     hex: String,
@@ -28,7 +30,7 @@ object DefaultAccount {
         get() = username.isNotBlank() && password.isNotBlank()
 
     suspend fun signIn(): UserProfile {
-        check(isConfigured) { "Akun bersama belum tersedia" }
+        check(isConfigured) { AppStrings.get(R.string.str_shared_account_is_not_available_yet) }
         return UserApi.login(username, password).copy(isDefaultAccount = true)
     }
 }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import com.uwu.animex.data.local.AppStrings
 
 class AnimeDownloadService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -139,15 +140,15 @@ class AnimeDownloadService : Service() {
         return NotificationCompat
             .Builder(this, Downloads.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_download)
-            .setContentTitle("Lagi ngunduh episode nih")
-            .setContentText(if (active.isEmpty()) "Dikit lagi kelar…" else "${active.size} unduhan · $percent%")
+            .setContentTitle(AppStrings.get(R.string.str_downloading_episode))
+            .setContentText(if (active.isEmpty()) AppStrings.get(R.string.str_almost_done) else AppStrings.get(R.string.fmt_downloads, active.size, percent))
             .setProgress(100, percent, known.isEmpty())
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openAppIntent())
-            .addAction(android.R.drawable.ic_media_pause, "Pause semua", pauseAll)
+            .addAction(android.R.drawable.ic_media_pause, AppStrings.get(R.string.str_pause_all), pauseAll)
             .build()
     }
 
@@ -156,12 +157,12 @@ class AnimeDownloadService : Service() {
             NotificationCompat
                 .Builder(this, Downloads.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_download)
-                .setContentTitle("Unduhan di-pause")
-                .setContentText("Waktu layanan unduhan dari Android udah habis. Buka aplikasinya buat lanjut.")
+                .setContentTitle(AppStrings.get(R.string.str_download_paused))
+                .setContentText(AppStrings.get(R.string.str_android_download_service_time_limit_reached))
                 .setStyle(
                     NotificationCompat
                         .BigTextStyle()
-                        .bigText("Waktu layanan unduhan dari Android udah habis. Buka aplikasinya buat lanjut."),
+                        .bigText(AppStrings.get(R.string.str_android_download_service_time_limit_reached)),
                 ).setAutoCancel(true)
                 .setContentIntent(openAppIntent())
                 .build()

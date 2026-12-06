@@ -32,6 +32,7 @@ import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.data.local.AppStrings
 
 object AppUpdate {
     private const val TAG = "AppUpdate"
@@ -209,7 +210,7 @@ object AppUpdate {
                     val digest = MessageDigest.getInstance("SHA-256")
                     val req = Request.Builder().url(release.apkUrl).build()
                     http.newCall(req).execute().use { resp ->
-                        if (!resp.isSuccessful) error("Download gagal HTTP ${resp.code}")
+                        if (!resp.isSuccessful) error(AppStrings.get(R.string.fmt_download_failed_http, resp.code))
                         val body = resp.body
                         val total = body.contentLength().takeIf { it > 0 } ?: release.sizeBytes
                         body.byteStream().use { input ->
@@ -231,16 +232,16 @@ object AppUpdate {
                     }
                     if (release.sizeBytes > 0 && out.length() != release.sizeBytes) {
                         out.delete()
-                        error("Ukuran file unduhan tidak sesuai, coba unduh ulang")
+                        error(AppStrings.get(R.string.str_downloaded_file_size_mismatch_please_re))
                     }
                     val actual = digest.digest().joinToString("") { "%02x".format(it) }
                     if (release.sha256 == null) {
                         out.delete()
-                        error("Rilis ini tidak menyertakan checksum, update dibatalkan demi keamanan")
+                        error(AppStrings.get(R.string.str_this_release_has_no_checksum_update))
                     }
                     if (!checksumMatches(release.sha256, actual)) {
                         out.delete()
-                        error("Checksum file unduhan tidak cocok, unduhan dibatalkan")
+                        error(AppStrings.get(R.string.str_downloaded_file_checksum_mismatch_download_cance))
                     }
                     out
                 }
@@ -284,7 +285,7 @@ object AppUpdate {
             context.startActivity(intent)
         } catch (e: Exception) {
             Log.e(TAG, "install failed", e)
-            _state.value = State.Error(e.message ?: "Gagal buka installer")
+            _state.value = State.Error(e.message ?: AppStrings.get(R.string.str_failed_to_open_installer))
         }
     }
 
@@ -327,8 +328,8 @@ object AppUpdate {
             NotificationCompat
                 .Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_download)
-                .setContentTitle("Update siap dipasang")
-                .setContentText("v${release.tag.removePrefix("v")} sudah terunduh. Ketuk untuk install.")
+                .setContentTitle(AppStrings.get(R.string.str_update_ready_to_install))
+                .setContentText(AppStrings.get(R.string.fmt_v_downloaded_tap_to_install, release.tag.removePrefix("v")))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(open)
                 .setAutoCancel(true)

@@ -15,17 +15,23 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 enum class SkipType(
     val apiValue: String,
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    Opening("op", "Lewati opening"),
-    Ending("ed", "Lewati ending"),
-    Recap("recap", "Lewati recap"),
-    MixedOpening("mixed-op", "Lewati opening"),
-    MixedEnding("mixed-ed", "Lewati ending"),
+    Opening("op", { AppStrings.get(R.string.str_skip_opening) }),
+    Ending("ed", { AppStrings.get(R.string.str_skip_ending) }),
+    Recap("recap", { AppStrings.get(R.string.str_skip_recap) }),
+    MixedOpening("mixed-op", { AppStrings.get(R.string.str_skip_opening) }),
+    MixedEnding("mixed-ed", { AppStrings.get(R.string.str_skip_ending) }),
     ;
+
+    val label: String
+        get() = labelProvider()
+
 
     companion object {
         fun fromApi(value: String?): SkipType? = entries.firstOrNull { it.apiValue == value }
@@ -146,7 +152,7 @@ object AniSkip {
     ): AniSkipActionResult =
         withContext(Dispatchers.IO) {
             if (!UUID_REGEX.matches(skipId)) {
-                return@withContext AniSkipActionResult.Error("ID skip tidak valid")
+                return@withContext AniSkipActionResult.Error(AppStrings.get(R.string.str_invalid_skip_id))
             }
             val payload =
                 JsonObject()
@@ -172,14 +178,14 @@ object AniSkip {
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Gagal mengirim vote (${r.code})",
+                            parsed?.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.fmt_failed_to_submit_vote, r.code),
                         )
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AniSkipActionResult.Error(e.message ?: "Koneksi gagal")
+                AniSkipActionResult.Error(e.message ?: AppStrings.get(R.string.str_connection_failed))
             }
         }
 
@@ -195,13 +201,13 @@ object AniSkip {
     ): AniSkipActionResult =
         withContext(Dispatchers.IO) {
             if (malId < 1 || episode < 0) {
-                return@withContext AniSkipActionResult.Error("ID anime atau episode tidak valid")
+                return@withContext AniSkipActionResult.Error(AppStrings.get(R.string.str_invalid_anime_or_episode_id))
             }
             if (startMs < 0L || endMs <= startMs) {
-                return@withContext AniSkipActionResult.Error("Rentang waktu skip tidak valid")
+                return@withContext AniSkipActionResult.Error(AppStrings.get(R.string.str_invalid_skip_time_range))
             }
             if (!UUID_REGEX.matches(submitterId)) {
-                return@withContext AniSkipActionResult.Error("Submitter ID tidak valid")
+                return@withContext AniSkipActionResult.Error(AppStrings.get(R.string.str_invalid_submitter_id))
             }
             val safeProvider = providerName.trim().ifEmpty { "AnimeX" }.take(64)
             val payload =
@@ -228,19 +234,19 @@ object AniSkip {
                     if (r.isSuccessful) {
                         invalidate(malId, episode)
                         AniSkipActionResult.Ok(
-                            message = parsed?.message?.takeIf { it.isNotBlank() } ?: "Waktu skip terkirim",
+                            message = parsed?.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_skip_time_submitted),
                             skipId = parsed?.skipId,
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: "Gagal mengirim waktu skip (${r.code})",
+                            parsed?.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.fmt_failed_to_submit_skip_time, r.code),
                         )
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AniSkipActionResult.Error(e.message ?: "Koneksi gagal")
+                AniSkipActionResult.Error(e.message ?: AppStrings.get(R.string.str_connection_failed))
             }
         }
 

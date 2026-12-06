@@ -32,9 +32,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
@@ -55,15 +57,18 @@ internal fun HomeGroup() {
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.Dashboard, title = "Beranda", initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.Dashboard, title = stringResource(R.string.settings_home), initiallyExpanded = false) {
         PrefItem(
             icon = Icons.Outlined.ViewAgenda,
-            title = "Atur daftar beranda",
+            title = stringResource(R.string.settings_home_reorder),
             subtitle =
-                when {
-                    layout.isDefault -> "Pindahkan urutan daftar di beranda"
-                    else -> "Urutan daftar sudah diubah"
-                },
+                stringResource(
+                    if (layout.isDefault) {
+                        R.string.settings_home_reorder_default
+                    } else {
+                        R.string.settings_home_reorder_custom
+                    },
+                ),
             shape = itemShape(0, 2),
             container = itemContainer(),
             content = cs.onSurface,
@@ -73,8 +78,8 @@ internal fun HomeGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.PlayCircleOutline,
-            title = "Nonaktifkan Cuplix",
-            subtitle = "Sembunyikan Cuplix dari beranda dan matikan putar klip pendeknya",
+            title = stringResource(R.string.settings_home_disable_cuplix),
+            subtitle = stringResource(R.string.settings_home_disable_cuplix_subtitle),
             shape = itemShape(1, 2),
             checked = !cuplixEnabled,
             enabled = true,
@@ -120,7 +125,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
                             index = 0,
                             count = 1,
                             icon = Icons.Outlined.RestartAlt,
-                            label = "Atur ulang ke bawaan",
+                            label = stringResource(R.string.settings_home_reset_default),
                             selected = false,
                             onClick = HomeSectionPrefs::reset,
                         )
@@ -160,10 +165,16 @@ private fun HomeSectionRow(
                 color = cs.onSurface,
             )
             IconButton(onClick = moveUp, enabled = index > 0) {
-                Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "Naikkan ${section.title}")
+                Icon(
+                    Icons.Outlined.KeyboardArrowUp,
+                    contentDescription = stringResource(R.string.settings_home_move_up_cd, section.title),
+                )
             }
             IconButton(onClick = moveDown, enabled = index < count - 1) {
-                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Turunkan ${section.title}")
+                Icon(
+                    Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.settings_home_move_down_cd, section.title),
+                )
             }
         }
     }

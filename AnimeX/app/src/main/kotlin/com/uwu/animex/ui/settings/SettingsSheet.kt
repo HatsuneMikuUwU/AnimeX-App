@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -55,8 +56,10 @@ import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -82,11 +85,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.uwu.animex.BuildConfig
+import com.uwu.animex.R
 import com.uwu.animex.core.cache.AppCache
 import com.uwu.animex.core.network.DohProvider
 import com.uwu.animex.core.network.DohSettings
@@ -96,6 +101,8 @@ import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.core.notification.NotificationSettings
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.local.AppLanguage
+import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.DataBackup
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
@@ -174,6 +181,7 @@ fun SettingsSheet(
                         BackgroundGroup()
                         UiScaleGroup()
                         NightModeGroup()
+                        LanguageGroup()
                         NotificationsGroup()
                         PlayerGroup()
                         NetworkGroup()
@@ -184,6 +192,33 @@ fun SettingsSheet(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LanguageGroup() {
+    val ctx = LocalContext.current
+    val selected by AppLanguagePrefs.language.collectAsStateWithLifecycle()
+    SettingGroup(
+        icon = Icons.Outlined.Translate,
+        title = stringResource(R.string.settings_language),
+        initiallyExpanded = false,
+    ) {
+        val options =
+            listOf(
+                Triple(stringResource(R.string.language_system), Icons.Outlined.SettingsSuggest, AppLanguage.SYSTEM),
+                Triple(stringResource(R.string.language_english), Icons.Outlined.Language, AppLanguage.ENGLISH),
+                Triple(stringResource(R.string.language_indonesian), Icons.Outlined.Language, AppLanguage.INDONESIAN),
+            )
+        options.forEachIndexed { index, (label, icon, lang) ->
+            NightModeItem(
+                title = label,
+                icon = icon,
+                selected = selected == lang,
+                shape = itemShape(index, options.size),
+                onClick = { AppLanguagePrefs.set(ctx, lang) },
+            )
         }
     }
 }
@@ -209,7 +244,7 @@ private fun NotificationsGroup() {
             if (granted) {
                 change { copy(enabled = true) }
             } else {
-                Toast.makeText(ctx, "Izin notifikasi ditolak. Nyalain dari setelan sistem ya", Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, ctx.getString(R.string.settings_notif_permission_denied), Toast.LENGTH_LONG).show()
                 AppNotifier.openSystemSettings(ctx)
             }
         }
@@ -227,15 +262,15 @@ private fun NotificationsGroup() {
         }
     }
 
-    SettingGroup(icon = Icons.Outlined.Notifications, title = "Notifikasi", initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.Notifications, title = stringResource(R.string.settings_notifications), initiallyExpanded = false) {
         SwitchItem(
             icon = Icons.Outlined.NotificationsActive,
-            title = "Notifikasi latar belakang",
+            title = stringResource(R.string.settings_notif_background),
             subtitle =
                 when {
-                    !systemAllowed -> "Notifikasi AnimeX lagi dimatiin di setelan sistem"
-                    fcmActive -> "Update app lewat Google Push, episode baru diingetin pas jam tayang"
-                    else -> "Episode baru diingetin pas jam tayang. Kabar update app butuh Google Play Services"
+                    !systemAllowed -> stringResource(R.string.settings_notif_system_disabled)
+                    fcmActive -> stringResource(R.string.settings_notif_fcm_subtitle)
+                    else -> stringResource(R.string.settings_notif_no_fcm_subtitle)
                 },
             shape = itemShape(0, itemCount),
             checked = s.enabled,
@@ -244,8 +279,8 @@ private fun NotificationsGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Update,
-            title = "Update aplikasi",
-            subtitle = "Kabar saat ada versi AnimeX baru",
+            title = stringResource(R.string.settings_notif_app_updates),
+            subtitle = stringResource(R.string.settings_notif_app_updates_subtitle),
             shape = itemShape(1, itemCount),
             checked = s.appUpdates,
             enabled = s.enabled,
@@ -253,8 +288,8 @@ private fun NotificationsGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Science,
-            title = "Sertakan versi beta",
-            subtitle = "Dapat kabar rilis beta, bukan cuma versi stabil",
+            title = stringResource(R.string.settings_notif_prereleases),
+            subtitle = stringResource(R.string.settings_notif_prereleases_subtitle),
             shape = itemShape(2, itemCount),
             checked = s.prereleases,
             enabled = s.enabled && s.appUpdates,
@@ -262,8 +297,8 @@ private fun NotificationsGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Notifications,
-            title = "Episode baru",
-            subtitle = "Kabar saat episode anime pilihanmu tayang sesuai jadwal",
+            title = stringResource(R.string.settings_notif_new_episodes),
+            subtitle = stringResource(R.string.settings_notif_new_episodes_subtitle),
             shape = itemShape(3, itemCount),
             checked = s.episodes,
             enabled = s.enabled,
@@ -272,8 +307,8 @@ private fun NotificationsGroup() {
         if (loggedIn) {
             SwitchItem(
                 icon = Icons.Outlined.NotificationsActive,
-                title = "Diskusi & balasan",
-                subtitle = "Kabar komentar baru di diskusi yang kamu ikuti dan balasan komentarmu",
+                title = stringResource(R.string.settings_notif_discussions),
+                subtitle = stringResource(R.string.settings_notif_discussions_subtitle),
                 shape = itemShape(4, itemCount),
                 checked = s.discussions,
                 enabled = s.enabled,
@@ -282,8 +317,8 @@ private fun NotificationsGroup() {
         }
         PrefItem(
             icon = Icons.Outlined.Settings,
-            title = "Setelan notifikasi sistem",
-            subtitle = "Atur suara, getar, dan saluran notifikasi",
+            title = stringResource(R.string.settings_notif_system_settings),
+            subtitle = stringResource(R.string.settings_notif_system_settings_subtitle),
             shape = itemShape(itemCount - 1, itemCount),
             container = cs.secondaryContainer,
             content = cs.onSecondaryContainer,
@@ -298,7 +333,7 @@ private fun NetworkGroup() {
     val selected by DohSettings.selected.collectAsStateWithLifecycle()
     var showDnsDialog by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.Cloud, title = "Jaringan", initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.Cloud, title = stringResource(R.string.settings_network), initiallyExpanded = false) {
         PrefItem(
             icon = Icons.Outlined.Cloud,
             title = "DNS over HTTPS",
@@ -330,11 +365,11 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
 
-    SettingGroup(icon = Icons.Outlined.Forum, title = "Tentang", initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.Forum, title = stringResource(R.string.settings_about), initiallyExpanded = false) {
         PrefItem(
             icon = Icons.Outlined.Info,
-            title = "Tentang AnimeX",
-            subtitle = "Versi ${BuildConfig.VERSION_NAME}, kode sumber, catatan rilis, dan lapor kendala",
+            title = stringResource(R.string.settings_about_animex),
+            subtitle = stringResource(R.string.settings_about_animex_subtitle, BuildConfig.VERSION_NAME),
             shape = itemShape(0, 2),
             container = cs.primaryContainer,
             content = cs.onPrimaryContainer,
@@ -343,7 +378,7 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
         PrefItem(
             icon = Icons.AutoMirrored.Outlined.Send,
             title = "MikuDayo",
-            subtitle = "Ketuk buat gabung channel Telegram",
+            subtitle = stringResource(R.string.settings_telegram_subtitle),
             shape = itemShape(1, 2),
             container = cs.tertiaryContainer,
             content = cs.onTertiaryContainer,
@@ -364,11 +399,14 @@ private fun AccountsGroup(
     val aniListUser by AniList.user.collectAsStateWithLifecycle()
     val pic = user?.picture
 
-    SettingGroup(icon = Icons.Outlined.ManageAccounts, title = "Akun") {
+    SettingGroup(icon = Icons.Outlined.ManageAccounts, title = stringResource(R.string.settings_accounts)) {
         PrefItem(
             icon = Icons.Outlined.AccountCircle,
-            title = if (loggedIn) user?.name ?: "Sabar bentar ya…" else "Login MAL",
-            subtitle = if (loggedIn) "Ketuk buat lihat profil MAL" else "Sambungin progres nonton ke daftar MAL kamu",
+            title = if (loggedIn) user?.name ?: stringResource(R.string.settings_loading_wait) else stringResource(R.string.settings_mal_login),
+            subtitle =
+                stringResource(
+                    if (loggedIn) R.string.settings_mal_profile_subtitle else R.string.settings_mal_connect_subtitle,
+                ),
             shape = itemShape(0, 2),
             container = cs.secondaryContainer,
             content = cs.onSecondaryContainer,
@@ -385,7 +423,7 @@ private fun AccountsGroup(
                     if (loggedIn && !pic.isNullOrBlank()) {
                         AsyncImage(
                             model = pic,
-                            contentDescription = "Foto profil",
+                            contentDescription = stringResource(R.string.settings_profile_photo_cd),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -402,13 +440,15 @@ private fun AccountsGroup(
         )
         PrefItem(
             icon = Icons.Outlined.AccountCircle,
-            title = if (aniListLoggedIn) aniListUser?.name ?: "Sabar bentar ya…" else "Login AniList",
+            title = if (aniListLoggedIn) aniListUser?.name ?: stringResource(R.string.settings_loading_wait) else stringResource(R.string.settings_anilist_login),
             subtitle =
-                if (aniListLoggedIn) {
-                    "Ketuk buat lihat profil AniList"
-                } else {
-                    "Sambungin progres nonton ke daftar AniList kamu"
-                },
+                stringResource(
+                    if (aniListLoggedIn) {
+                        R.string.settings_anilist_profile_subtitle
+                    } else {
+                        R.string.settings_anilist_connect_subtitle
+                    },
+                ),
             shape = itemShape(1, 2),
             container = cs.primaryContainer,
             content = cs.onPrimaryContainer,
@@ -425,7 +465,7 @@ private fun AccountsGroup(
                     if (aniListLoggedIn && !aniListUser?.avatar.isNullOrBlank()) {
                         AsyncImage(
                             model = aniListUser?.avatar,
-                            contentDescription = "Foto profil AniList",
+                            contentDescription = stringResource(R.string.settings_anilist_photo_cd),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -453,12 +493,13 @@ private fun SyncSourceGroup() {
     val current = SyncSourcePref.effective(pref, malLoggedIn, aniListLoggedIn)
     SettingGroup(
         icon = Icons.Outlined.Sync,
-        title = "Sumber sync",
+        title = stringResource(R.string.settings_sync_source),
         initiallyExpanded = false,
     ) {
+        val localLabel = stringResource(R.string.settings_sync_local)
         val options =
             buildList {
-                add(Triple("Lokal", Icons.Outlined.PhoneAndroid, SyncSource.LOCAL))
+                add(Triple(localLabel, Icons.Outlined.PhoneAndroid, SyncSource.LOCAL))
                 if (malLoggedIn) add(Triple("MyAnimeList", Icons.Outlined.Cloud, SyncSource.MAL))
                 if (aniListLoggedIn) add(Triple("AniList", Icons.Outlined.Cloud, SyncSource.ANILIST))
             }
@@ -498,8 +539,13 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                 working = false
                 val msg =
                     result.fold(
-                        onSuccess = { "Backup selesai, ${it.total} data disimpan" },
-                        onFailure = { "Gagal bikin backup: ${it.message ?: "kesalahan tak dikenal"}" },
+                        onSuccess = { ctx.getString(R.string.settings_backup_done, it.total) },
+                        onFailure = {
+                            ctx.getString(
+                                R.string.settings_backup_failed,
+                                it.message ?: ctx.getString(R.string.settings_unknown_error),
+                            )
+                        },
                     )
                 Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
             }
@@ -511,13 +557,13 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
 
     SettingGroup(
         icon = Icons.Outlined.Storage,
-        title = "Penyimpanan",
+        title = stringResource(R.string.settings_storage),
         initiallyExpanded = false,
     ) {
         PrefItem(
             icon = Icons.Outlined.Download,
-            title = "Unduhan",
-            subtitle = "Episode yang diunduh buat ditonton tanpa internet",
+            title = stringResource(R.string.settings_downloads),
+            subtitle = stringResource(R.string.settings_downloads_subtitle),
             shape = itemShape(0, 4),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
@@ -527,13 +573,11 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
         )
         PrefItem(
             icon = Icons.Outlined.Backup,
-            title = "Backup data",
+            title = stringResource(R.string.settings_backup),
             subtitle =
-                if (working) {
-                    "Lagi memproses…"
-                } else {
-                    "Simpan bookmark, riwayat, progres nonton, dan pengaturan ke satu berkas"
-                },
+                stringResource(
+                    if (working) R.string.settings_backup_processing else R.string.settings_backup_subtitle,
+                ),
             shape = itemShape(1, 4),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
@@ -544,8 +588,8 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
         )
         PrefItem(
             icon = Icons.Outlined.Restore,
-            title = "Restore data",
-            subtitle = "Pulihkan dari berkas backup, digabung dengan data yang ada sekarang",
+            title = stringResource(R.string.settings_restore),
+            subtitle = stringResource(R.string.settings_restore_subtitle),
             shape = itemShape(2, 4),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
@@ -556,12 +600,16 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
         )
         PrefItem(
             icon = Icons.Outlined.DeleteSweep,
-            title = "Hapus cache",
+            title = stringResource(R.string.settings_clear_cache),
             subtitle =
                 when {
-                    clearing -> "Lagi menghapus…"
-                    sizeBytes != null -> "Poster, dan data API · ${Formatter.formatShortFileSize(ctx, sizeBytes ?: 0L)}"
-                    else -> "Poster, dan data API"
+                    clearing -> stringResource(R.string.settings_clear_cache_clearing)
+                    sizeBytes != null ->
+                        stringResource(
+                            R.string.settings_clear_cache_size_subtitle,
+                            Formatter.formatShortFileSize(ctx, sizeBytes ?: 0L),
+                        )
+                    else -> stringResource(R.string.settings_clear_cache_subtitle)
                 },
             shape = itemShape(3, 4),
             container = itemContainer(),
@@ -577,16 +625,10 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
         AppDialog(
             icon = Icons.Outlined.Restore,
             onDismiss = { pendingRestore = null },
-            title = "Restore dari backup?",
-            text = {
-                Text(
-                    "Bookmark, riwayat, progres nonton, pengingat episode, pengaturan tampilan, dan pengaturan pemutar dari backup " +
-                        "bakal digabung ke data sekarang. Data dengan id yang sama ditimpa versi backup. " +
-                        "Login MAL dan unduhan offline nggak ikut.",
-                )
-            },
+            title = stringResource(R.string.settings_restore_dialog_title),
+            text = { Text(stringResource(R.string.settings_restore_dialog_body)) },
             confirmButton = {
-                DialogConfirmButton("Restore") {
+                DialogConfirmButton(stringResource(R.string.action_restore)) {
                     pendingRestore = null
                     working = true
                     scope.launch {
@@ -594,8 +636,13 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                         working = false
                         val msg =
                             result.fold(
-                                onSuccess = { "Restore selesai, ${it.total} data dipulihkan" },
-                                onFailure = { "Gagal restore: ${it.message ?: "kesalahan tak dikenal"}" },
+                                onSuccess = { ctx.getString(R.string.settings_restore_done, it.total) },
+                                onFailure = {
+                                    ctx.getString(
+                                        R.string.settings_restore_failed,
+                                        it.message ?: ctx.getString(R.string.settings_unknown_error),
+                                    )
+                                },
                             )
                         Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
                     }
@@ -609,15 +656,10 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
         AppDialog(
             icon = Icons.Outlined.DeleteSweep,
             onDismiss = { confirm = false },
-            title = "Hapus semua cache?",
-            text = {
-                Text(
-                    "Poster dan data API, yang kesimpen bakal dihapus, nanti diunduh lagi pas dibutuhin. " +
-                        "Bookmark, riwayat nonton, dan login MAL tetap aman.",
-                )
-            },
+            title = stringResource(R.string.settings_clear_cache_dialog_title),
+            text = { Text(stringResource(R.string.settings_clear_cache_dialog_body)) },
             confirmButton = {
-                DialogDestructiveButton("Hapus") {
+                DialogDestructiveButton(stringResource(R.string.action_delete)) {
                     confirm = false
                     clearing = true
                     scope.launch {
@@ -629,9 +671,12 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                             .makeText(
                                 ctx,
                                 if (freed != null) {
-                                    "Cache dihapus, ${Formatter.formatShortFileSize(ctx, freed)} dibebaskan"
+                                    ctx.getString(
+                                        R.string.settings_clear_cache_done,
+                                        Formatter.formatShortFileSize(ctx, freed),
+                                    )
                                 } else {
-                                    "Gagal menghapus cache"
+                                    ctx.getString(R.string.settings_clear_cache_failed)
                                 },
                                 Toast.LENGTH_SHORT,
                             ).show()

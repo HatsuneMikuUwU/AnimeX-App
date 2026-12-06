@@ -93,18 +93,20 @@ import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.delay
 import java.util.Calendar
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private enum class HistoryPhase { Pending, Empty, Content }
 
-private val TITLES =
-    mapOf(
-        "update" to "Episode Baru",
-        "hot" to "Sedang Hangat",
-        "new" to "Judul Baru",
-        "popular" to "Populer",
-        "history" to "Lanjut Nonton",
-        "waiting" to "Paling Ditunggu",
-        "today" to "Jadwal Hari Ini",
+private val TITLES: Map<String, String>
+    get() = mapOf(
+        "update" to AppStrings.get(R.string.str_new_episodes),
+        "hot" to AppStrings.get(R.string.str_trending),
+        "new" to AppStrings.get(R.string.str_new_titles),
+        "popular" to AppStrings.get(R.string.str_popular),
+        "history" to AppStrings.get(R.string.str_continue_watching),
+        "waiting" to AppStrings.get(R.string.str_most_anticipated),
+        "today" to AppStrings.get(R.string.str_today_s_schedule),
     )
 
 @Composable
@@ -121,12 +123,12 @@ fun ListScreen(
     val allHistory by History.items.collectAsStateWithLifecycle()
     if (confirmClear) {
         CuplixClearDialog(
-            title = "Hapus semua riwayat?",
-            message = "Semua anime di Lanjut Nonton bakal dihapus dari daftar.",
+            title = AppStrings.get(R.string.str_clear_all_history_2),
+            message = AppStrings.get(R.string.str_all_anime_in_continue_watching_will),
             onConfirm = {
                 confirmClear = false
                 History.clear()
-                Toast.makeText(ctx, "Lanjut Nonton dihapus", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, AppStrings.get(R.string.str_removed_from_continue_watching), Toast.LENGTH_SHORT).show()
             },
             onDismiss = { confirmClear = false },
         )
@@ -139,7 +141,7 @@ fun ListScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        TITLES[key] ?: "Daftar",
+                        TITLES[key] ?: AppStrings.get(R.string.str_sign_up),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -153,9 +155,9 @@ fun ListScreen(
                     },
                 trailingDescription =
                     when {
-                        key == "history" -> "Hapus semua"
-                        asList -> "Tampilan grid"
-                        else -> "Tampilan list"
+                        key == "history" -> AppStrings.get(R.string.str_clear_all)
+                        asList -> AppStrings.get(R.string.str_grid_view)
+                        else -> AppStrings.get(R.string.str_list_view)
                     },
                 onTrailingClick = { if (key == "history") confirmClear = true else asList = !asList },
             )
@@ -186,8 +188,8 @@ fun ListScreen(
                         HistoryPhase.Empty ->
                             AnimatedEmptyState(
                                 icon = Icons.Outlined.History,
-                                title = "Belum pernah nonton apa-apa nih",
-                                message = "Anime yang kamu tonton bakal muncul di sini.",
+                                title = AppStrings.get(R.string.str_you_haven_t_watched_anything_yet),
+                                message = AppStrings.get(R.string.str_anime_you_watch_will_appear_here),
                             )
                         HistoryPhase.Content ->
                             ContinueWatchingGrid(history, onOpen, onPlay, bottomPad = 16.dp) { movie ->
@@ -209,7 +211,7 @@ fun ListScreen(
                     UiStateContent(state = scheduleState, onRetry = { scheduleVm.refresh() }) { data ->
                         val list = data.filter { it.day.equals(todayLabel, true) }
                         if (list.isEmpty()) {
-                            AnimatedEmptyState(icon = Icons.Outlined.EventBusy, title = "Jadwalnya kosong nih")
+                            AnimatedEmptyState(icon = Icons.Outlined.EventBusy, title = AppStrings.get(R.string.str_schedule_is_empty))
                         } else {
                             MovieGrid(list, onOpen, bottomPad = 16.dp, showTime = true, asList = asList)
                         }
@@ -227,7 +229,7 @@ fun ListScreen(
                 ) {
                     UiStateContent(state = homeState, onRetry = { homeVm.refresh() }) { data ->
                         if (data.waiting.isEmpty()) {
-                            AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = "Yah, gak ada hasilnya")
+                            AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = AppStrings.get(R.string.str_no_results_found))
                         } else {
                             MovieGrid(data.waiting, onOpen, bottomPad = 16.dp, showReleaseDate = true, asList = asList)
                         }
@@ -331,7 +333,7 @@ fun FilterListScreen(
                 DetailActionButton(enabled = true, onClick = hapticClick { asList = !asList }) {
                     Icon(
                         if (asList) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
-                        contentDescription = if (asList) "Tampilan grid" else "Tampilan list",
+                        contentDescription = if (asList) AppStrings.get(R.string.str_grid_view) else AppStrings.get(R.string.str_list_view),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -360,7 +362,7 @@ fun FilterListScreen(
                 } else {
                     Icons.Outlined.ViewAgenda
                 },
-                trailingDescription = if (asList) "Tampilan grid" else "Tampilan list",
+                trailingDescription = if (asList) AppStrings.get(R.string.str_grid_view) else AppStrings.get(R.string.str_list_view),
                 onTrailingClick = { asList = !asList },
                 actions = toolbarActions,
             )
@@ -371,7 +373,7 @@ fun FilterListScreen(
                     onClick = hapticClick { showSeasonSheet = true },
                     expanded = fabExpanded,
                     shape = RoundedCornerShape(16.dp),
-                    icon = { Icon(seasonIcon(season), contentDescription = "Pilih season") },
+                    icon = { Icon(seasonIcon(season), contentDescription = AppStrings.get(R.string.str_select_season)) },
                     text = { Text(seasonLabel) },
                 )
             }
@@ -425,7 +427,7 @@ private fun GenreFilterButton(
             AppBadgedBox(count = selected.size) {
                 Icon(
                     Icons.Outlined.FilterList,
-                    contentDescription = "Filter genre",
+                    contentDescription = AppStrings.get(R.string.str_genre_filter),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -437,7 +439,7 @@ private fun GenreFilterButton(
         ) {
             if (selected.isNotEmpty()) {
                 DropdownMenuItem(
-                    text = { Text("Hapus filter") },
+                    text = { Text(AppStrings.get(R.string.str_clear_filter)) },
                     leadingIcon = { Icon(Icons.Outlined.Close, contentDescription = null) },
                     onClick = hapticClick { onClear() },
                 )

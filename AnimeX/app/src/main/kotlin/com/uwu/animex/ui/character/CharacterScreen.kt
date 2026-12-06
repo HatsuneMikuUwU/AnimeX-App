@@ -40,6 +40,8 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private enum class CharacterPhase { Loading, Empty, Content }
 
@@ -68,7 +70,7 @@ fun CharacterListTab(
         when (p) {
             CharacterPhase.Loading -> CharacterListPlaceholder()
             CharacterPhase.Empty ->
-                AnimatedEmptyState(icon = Icons.Outlined.People, title = "Karakternya gak ketemu")
+                AnimatedEmptyState(icon = Icons.Outlined.People, title = AppStrings.get(R.string.str_character_not_found))
             CharacterPhase.Content ->
                 LazyColumn(
                     state = listState,

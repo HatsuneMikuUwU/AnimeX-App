@@ -52,6 +52,8 @@ import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
 import java.util.Locale
 import kotlin.math.roundToLong
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun StatsPlaceholder(
@@ -73,18 +75,24 @@ internal fun StatsPlaceholder(
                 fontWeight = FontWeight.Bold,
             )
             Button(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Text("Coba lagi")
+                Text(AppStrings.get(R.string.str_try_again))
             }
         }
     }
 }
 
 internal enum class StatMode(
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    TITLES("Judul"),
-    TIME("Waktu"),
-    SCORE("Skor"),
+    TITLES({ AppStrings.get(R.string.str_titles) }),
+    TIME({ AppStrings.get(R.string.str_time) }),
+    SCORE({ AppStrings.get(R.string.str_score) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 internal fun fmt(value: Double): String =
@@ -102,7 +110,7 @@ internal fun formatLabel(key: String?) =
         "TV_SPECIAL" -> "TV Special"
         "CM" -> "CM"
         "PV" -> "PV"
-        "UNKNOWN" -> "Lainnya"
+        "UNKNOWN" -> AppStrings.get(R.string.str_more_2)
         else -> key ?: "?"
     }
 
@@ -218,7 +226,7 @@ internal fun BarCard(
         ModeChips(modes, mode) { mode = it }
         Spacer(Modifier.height(12.dp))
         if (items.isEmpty()) {
-            Text("Belum ada data", color = cs.onSurfaceVariant)
+            Text(AppStrings.get(R.string.str_no_data_yet), color = cs.onSurfaceVariant)
         } else {
             val max = remember(items, mode) { items.maxOf { it.valueFor(mode) }.takeIf { it > 0 } ?: 1.0 }
             val chartHeight = 120.dp
@@ -281,7 +289,7 @@ internal fun RankCard(
         ModeChips(StatMode.entries, mode) { mode = it }
         Spacer(Modifier.height(8.dp))
         if (all.isEmpty()) {
-            Text("Belum ada data", color = cs.onSurfaceVariant)
+            Text(AppStrings.get(R.string.str_no_data_yet), color = cs.onSurfaceVariant)
         } else {
             shown.forEachIndexed { index, r -> RankRow(index + 1, r) }
             if (all.size > 5) {
@@ -290,7 +298,7 @@ internal fun RankCard(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(if (expanded) "Tampilkan lebih sedikit" else "Tampilkan semua (${all.size})")
+                    Text(if (expanded) AppStrings.get(R.string.str_show_less) else AppStrings.get(R.string.fmt_show_all, all.size))
                 }
             }
         }
@@ -328,7 +336,7 @@ private fun RankRow(
         Column(Modifier.weight(1f)) {
             Text(r.name ?: "?", fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "${r.count} judul · ${r.minutes / 60} jam · skor ${fmt(r.meanScore)}",
+                AppStrings.get(R.string.fmt_titles_hrs_score, r.count, r.minutes / 60, fmt(r.meanScore)),
                 style = MaterialTheme.typography.labelMedium,
                 color = cs.onSurfaceVariant,
             )

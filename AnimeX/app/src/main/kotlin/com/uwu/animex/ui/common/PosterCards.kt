@@ -55,6 +55,8 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -314,7 +316,7 @@ fun NewTitleCard(
                     if (!hideStats) {
                         StatLine(
                             { StarBadge() },
-                            "${fmtNum(m.favorites)} favorit",
+                            AppStrings.get(R.string.fmt_favorites, fmtNum(m.favorites)),
                             MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 14.sp,
                         )

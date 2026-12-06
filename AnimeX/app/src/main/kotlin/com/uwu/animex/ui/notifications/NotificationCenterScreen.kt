@@ -68,13 +68,21 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.detail.isScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.util.WindowBlurEffect
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private enum class CenterTab(
-    val label: String,
+    private val labelProvider: () -> String,
     val icon: ImageVector,
 ) {
-    History("Riwayat", Icons.Outlined.History),
-    Watching("Dipantau", Icons.Outlined.Notifications),
+    History({ AppStrings.get(R.string.str_history) }, Icons.Outlined.History),
+    Watching({ AppStrings.get(R.string.str_watched) }, Icons.Outlined.Notifications),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 @Composable
@@ -101,7 +109,7 @@ fun NotificationCenterScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Pusat notifikasi",
+                        AppStrings.get(R.string.notifications_center_cd),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -114,7 +122,7 @@ fun NotificationCenterScreen(
                 } else {
                     null
                 },
-                trailingDescription = "Hapus semua riwayat",
+                trailingDescription = AppStrings.get(R.string.str_clear_all_history),
                 onTrailingClick = { NotificationHistory.clear() },
             )
         },
@@ -123,7 +131,7 @@ fun NotificationCenterScreen(
                 onClick = hapticClick { showSheet = true },
                 expanded = fabExpanded,
                 shape = RoundedCornerShape(16.dp),
-                icon = { Icon(current.icon, contentDescription = "Pilih daftar") },
+                icon = { Icon(current.icon, contentDescription = AppStrings.get(R.string.str_select_list)) },
                 text = { Text("${current.label} (${counts.getValue(current)})") },
             )
         },
@@ -147,8 +155,8 @@ fun NotificationCenterScreen(
                         if (history.isEmpty()) {
                             AnimatedEmptyState(
                                 icon = CenterTab.History.icon,
-                                title = "Belum ada kabar episode baru",
-                                message = "Tandai anime sebagai Lagi Ditonton atau Mau Ditonton, atau pasang lonceng di halaman detail.",
+                                title = AppStrings.get(R.string.str_no_new_episode_alerts_yet),
+                                message = AppStrings.get(R.string.str_mark_an_anime_as_watching_or),
                             )
                         } else {
                             LazyColumn(
@@ -169,7 +177,7 @@ fun NotificationCenterScreen(
                                         title = item.title,
                                         body = item.content,
                                         actionIcon = Icons.Outlined.Close,
-                                        actionDescription = "Hapus dari riwayat",
+                                        actionDescription = AppStrings.get(R.string.str_remove_from_history),
                                         onClick = { onOpen(item.mediaId) },
                                         onAction = { NotificationHistory.remove(item) },
                                     )
@@ -181,8 +189,8 @@ fun NotificationCenterScreen(
                         if (watching.isEmpty()) {
                             AnimatedEmptyState(
                                 icon = CenterTab.Watching.icon,
-                                title = "Belum ada anime yang dipantau",
-                                message = "Ketuk ikon lonceng di halaman detail anime.",
+                                title = AppStrings.get(R.string.str_no_watched_anime_yet),
+                                message = AppStrings.get(R.string.str_tap_the_bell_icon_on_an),
                             )
                         } else {
                             LazyColumn(
@@ -193,16 +201,16 @@ fun NotificationCenterScreen(
                                 items(watching, key = { it.movieId }) { item ->
                                     NotificationCard(
                                         imageUrl = item.imagePoster,
-                                        label = "Dipantau",
+                                        label = AppStrings.get(R.string.str_watched),
                                         title = item.title ?: "Anime",
                                         body =
                                             if (item.lastEpisode > 0) {
-                                                "Episode terakhir yang diketahui: ${item.lastEpisode}"
+                                                AppStrings.get(R.string.fmt_last_known_episode, item.lastEpisode)
                                             } else {
-                                                "Belum ada data episode"
+                                                AppStrings.get(R.string.str_no_episode_data_yet)
                                             },
                                         actionIcon = Icons.Outlined.NotificationsOff,
-                                        actionDescription = "Berhenti pantau",
+                                        actionDescription = AppStrings.get(R.string.str_stop_watching),
                                         onClick = { onOpen(item.movieId) },
                                         onAction = { EpisodeAlerts.disable(item.movieId) },
                                     )

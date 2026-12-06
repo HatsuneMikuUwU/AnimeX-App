@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.UnknownServiceException
 import kotlin.math.abs
+import com.uwu.animex.data.local.AppStrings
 
 private const val BUFFER_MIN_MS = 30_000
 private const val BUFFER_MAX_MS = 90_000
@@ -406,30 +407,30 @@ internal fun PlaybackException.toStreamMessage(): String {
         chain.any {
             it.javaClass.simpleName == "CleartextNotPermittedException" || it is UnknownServiceException
         } ->
-            "Server ini cuma dukung HTTP (gak aman), jadi diblokir."
+            AppStrings.get(R.string.str_this_server_only_supports_insecure_http)
         networkFailure && !ConnectivityMonitor.isOnline() ->
-            "Kamu lagi offline nih, stream gak bisa diputar."
+            AppStrings.get(R.string.str_you_re_offline_stream_cannot_be)
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
             "Servernya kelamaan jawab."
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
-            "Gak bisa nyambung ke server stream."
+            AppStrings.get(R.string.str_cannot_connect_to_streaming_server)
         httpStatus == 401 || httpStatus == 403 ->
-            "Link videonya ditolak server (kemungkinan udah kedaluwarsa)."
+            AppStrings.get(R.string.str_video_link_was_rejected_by_the)
         httpStatus == 404 || httpStatus == 410 ->
-            "Videonya udah gak ada di server ini."
+            AppStrings.get(R.string.str_this_video_is_no_longer_on)
         httpStatus == 429 ->
-            "Server lagi kebanjiran request, coba lagi sebentar."
+            AppStrings.get(R.string.str_server_is_receiving_too_many_requests)
         httpStatus != null && httpStatus >= 500 ->
-            "Server streamnya lagi bermasalah."
+            AppStrings.get(R.string.str_the_streaming_server_is_having_issues)
         errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-            "File videonya gak ketemu."
+            AppStrings.get(R.string.str_video_file_not_found)
         errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
             errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->
-            "Format videonya rusak atau gak didukung."
+            AppStrings.get(R.string.str_video_format_is_corrupted_or_unsupported)
         errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
             errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ||
             errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ->
-            "HP kamu gak bisa decode video ini."
-        else -> message ?: "Gagal putar stream"
+            AppStrings.get(R.string.str_your_device_cannot_decode_this_video)
+        else -> message ?: AppStrings.get(R.string.str_failed_to_play_stream)
     }
 }

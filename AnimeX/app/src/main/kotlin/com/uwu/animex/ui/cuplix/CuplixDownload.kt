@@ -27,6 +27,8 @@ import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.ui.common.BatteryOptimizationDialog
 import com.uwu.animex.ui.detail.bestDirect
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal const val OPEN_ENDED_CLIP_MS = 60_000L
 
@@ -73,7 +75,7 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
             val server = resolveClipServer(clip)
             val link = server?.link
             if (link.isNullOrBlank()) {
-                onMessage("Gak ada server yang bisa dipakai buat unduh")
+                onMessage(AppStrings.get(R.string.str_no_server_available_for_download))
                 return@launch
             }
             val start = clip.clipStartTimeMs()
@@ -93,7 +95,7 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
                     clipEndMs = end,
                 ),
             )
-            onMessage("Lagi ngunduh Cuplix")
+            onMessage(AppStrings.get(R.string.str_downloading_cuplix))
             if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
         }
     }
@@ -110,10 +112,10 @@ internal fun rememberClipDownload(onMessage: (String) -> Unit): (Cuplix) -> Unit
     if (showBatteryDialog) {
         BatteryOptimizationDialog(
             onDismiss = { showBatteryDialog = false },
-            title = "Biar unduhan gak putus",
+            title = AppStrings.get(R.string.str_keep_downloads_running_smoothly),
             message =
-                "Hemat baterai bisa nahan unduhan AnimeX pas layar mati atau app di latar belakang. " +
-                    "Matiin pembatasan baterai buat AnimeX supaya unduhan lanjut terus.",
+                AppStrings.get(R.string.str_battery_saver_may_interrupt_animex_downloads) +
+                    AppStrings.get(R.string.str_disable_battery_restrictions_for_animex_so_2),
         )
     }
 

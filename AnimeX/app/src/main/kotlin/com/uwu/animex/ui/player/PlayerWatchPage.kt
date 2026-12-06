@@ -195,6 +195,8 @@ import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -203,7 +205,7 @@ internal data class WatchChip(
     val onClick: () -> Unit,
 )
 
-private val WATCH_SECTIONS = listOf("Episode", "Saran")
+private val WATCH_SECTIONS = listOf(AppStrings.get(R.string.str_episode), "Saran")
 
 @Composable
 internal fun PlayerWatchPage(
@@ -348,7 +350,7 @@ internal fun PlayerWatchPage(
         } else {
             curEpisodeObj.views?.takeIf { it.isNotBlank() } ?: movie?.views?.takeIf { it.isNotBlank() }
         }
-    val viewsDisplay = rawViews?.let { "${fmtNum(it)} ditonton" }
+    val viewsDisplay = rawViews?.let { AppStrings.get(R.string.fmt_views, fmtNum(it)) }
     val dateDisplay = AniZip.formatDate(epMeta?.airDate) ?: uploadDate?.takeIf { it.isNotBlank() }
     val genreTags =
         remember(movie?.genre) {
@@ -401,7 +403,7 @@ internal fun PlayerWatchPage(
                             movie
                                 ?.favorites
                                 ?.takeIf { it.isNotBlank() && !hideStats }
-                                ?.let { "${fmtNum(it)} favorit" },
+                                ?.let { AppStrings.get(R.string.fmt_favorites_3, fmtNum(it)) },
                         ).joinToString(" • "),
                     alertActive = alertActive,
                     alertEnabled = movie != null && movieId != null,
@@ -410,11 +412,11 @@ internal fun PlayerWatchPage(
                         val id = movieId ?: return@YouTubeChannelBar
                         if (alertActive) {
                             EpisodeAlerts.disable(id)
-                            snackbar.show(snackScope, "Notifikasi episode baru dimatikan")
+                            snackbar.show(snackScope, AppStrings.get(R.string.str_new_episode_notifications_disabled))
                         } else {
                             EpisodeAlerts.enable(m.copy(id = id), episodeList.episodes.size)
                             if (needsNotificationSetup(ctx)) NotificationRouter.pendingOpenSetup.value = true
-                            snackbar.show(snackScope, "Notifikasi episode baru diaktifkan")
+                            snackbar.show(snackScope, AppStrings.get(R.string.str_new_episode_notifications_enabled))
                         }
                     },
                     onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
@@ -714,7 +716,7 @@ private fun YouTubeChannelBar(
             ) {
                 Icon(
                     if (alertActive) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
-                    contentDescription = if (alertActive) "Matikan notifikasi" else "Aktifkan notifikasi",
+                    contentDescription = if (alertActive) AppStrings.get(R.string.str_turn_off_notifications) else AppStrings.get(R.string.str_enable_notifications),
                     tint = if (alertActive) cs.onPrimaryContainer else cs.onSurface,
                     modifier = Modifier.size(18.dp),
                 )
@@ -774,7 +776,7 @@ private fun YouTubeActionPillsRow(
                 ) {
                     Icon(
                         Icons.Outlined.SkipPrevious,
-                        contentDescription = "Episode sebelumnya",
+                        contentDescription = AppStrings.get(R.string.str_previous_episode),
                         tint = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
                         modifier = Modifier.size(18.dp),
                     )
@@ -800,14 +802,14 @@ private fun YouTubeActionPillsRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        "Lanjut",
+                        AppStrings.get(R.string.str_continue),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
                         color = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
                     )
                     Icon(
                         Icons.Outlined.SkipNext,
-                        contentDescription = "Episode selanjutnya",
+                        contentDescription = AppStrings.get(R.string.str_next_episode),
                         tint = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
                         modifier = Modifier.size(18.dp),
                     )
@@ -837,7 +839,7 @@ private fun YouTubeActionPillsRow(
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                if (rewatching) "Nonton Ulang" else status?.label ?: "Atur status",
+                if (rewatching) AppStrings.get(R.string.str_rewatching) else status?.label ?: AppStrings.get(R.string.str_set_status_2),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 color = cs.onSurface,
@@ -847,14 +849,14 @@ private fun YouTubeActionPillsRow(
 
         YouTubePillActionChip(
             icon = Icons.Outlined.Share,
-            label = "Bagikan",
+            label = AppStrings.get(R.string.str_share),
             onClick = onShare,
         )
 
         Box {
             val dlLabel =
                 when (currentDownload?.status) {
-                    null -> "Unduh"
+                    null -> AppStrings.get(R.string.str_download)
                     Downloads.Status.QUEUED -> "Antrean..."
                     Downloads.Status.DOWNLOADING ->
                         if (currentDownload.percent >= 0f) {
@@ -863,8 +865,8 @@ private fun YouTubeActionPillsRow(
                             "Mengunduh"
                         }
                     Downloads.Status.PAUSED -> "Dijeda"
-                    Downloads.Status.COMPLETED -> "Tersimpan"
-                    Downloads.Status.FAILED -> "Gagal unduh"
+                    Downloads.Status.COMPLETED -> AppStrings.get(R.string.str_saved)
+                    Downloads.Status.FAILED -> AppStrings.get(R.string.str_download_failed)
                 }
             val dlHighlighted = currentDownload?.status == Downloads.Status.COMPLETED
             Row(
@@ -918,14 +920,14 @@ private fun YouTubeActionPillsRow(
                 when (item.status) {
                     Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
                         DropdownMenuItem(
-                            text = { Text("Pause") },
+                            text = { Text(AppStrings.get(R.string.action_pause)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.pause(ctx, id)
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Batalkan") },
+                            text = { Text(AppStrings.get(R.string.str_cancel_3)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -934,14 +936,14 @@ private fun YouTubeActionPillsRow(
                     }
                     Downloads.Status.PAUSED -> {
                         DropdownMenuItem(
-                            text = { Text("Lanjutkan") },
+                            text = { Text(AppStrings.get(R.string.str_resume)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.resume(ctx, id)
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Hapus") },
+                            text = { Text(AppStrings.get(R.string.action_delete)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -950,14 +952,14 @@ private fun YouTubeActionPillsRow(
                     }
                     Downloads.Status.FAILED -> {
                         DropdownMenuItem(
-                            text = { Text("Coba lagi") },
+                            text = { Text(AppStrings.get(R.string.str_try_again)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.retry(ctx, id)
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Hapus") },
+                            text = { Text(AppStrings.get(R.string.action_delete)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -966,7 +968,7 @@ private fun YouTubeActionPillsRow(
                     }
                     Downloads.Status.COMPLETED ->
                         DropdownMenuItem(
-                            text = { Text("Hapus unduhan") },
+                            text = { Text(AppStrings.get(R.string.str_delete_download)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -1146,7 +1148,7 @@ private fun YouTubeDescriptionSheetPanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onClose)) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup deskripsi")
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_description))
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)
@@ -1176,7 +1178,7 @@ private fun YouTubeDescriptionSheetPanel(
                             ?: movie?.favorites?.takeIf { it.isNotBlank() }?.let { fmtNum(it) }
                             ?: "—"
                     }
-                val countLabel = if (viewsText != null) "Ditonton" else "Favorit"
+                val countLabel = if (viewsText != null) AppStrings.get(R.string.str_watched_2) else AppStrings.get(R.string.str_favorites)
                 val releaseVal = dateText ?: movie?.year?.takeIf { it.isNotBlank() } ?: "—"
 
                 Row(
@@ -1187,9 +1189,9 @@ private fun YouTubeDescriptionSheetPanel(
                         .padding(vertical = 14.dp, horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    YouTubeStatColumn(value = scoreVal, label = "Penilaian")
+                    YouTubeStatColumn(value = scoreVal, label = AppStrings.get(R.string.str_rating))
                     YouTubeStatColumn(value = countVal, label = countLabel)
-                    YouTubeStatColumn(value = releaseVal, label = if (epNumber != null) "Rilis Ep $epNumber" else "Rilis")
+                    YouTubeStatColumn(value = releaseVal, label = if (epNumber != null) AppStrings.get(R.string.fmt_released_ep, epNumber) else AppStrings.get(R.string.str_releases))
                 }
 
                 if (overview != null) {
@@ -1246,7 +1248,7 @@ private fun YouTubeDescriptionSheetPanel(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            "Sinopsis $animeTitle",
+                            AppStrings.get(R.string.fmt_synopsis_of, animeTitle),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
@@ -1261,9 +1263,9 @@ private fun YouTubeDescriptionSheetPanel(
                 val metaBadges =
                     listOfNotNull(
                         movie?.type?.takeIf { it.isNotBlank() }?.let { "Tipe: $it" },
-                        movie?.status?.takeIf { it.isNotBlank() }?.let { "Status: $it" },
+                        movie?.status?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_status, it) },
                         movie?.studio?.takeIf { it.isNotBlank() }?.let { "Studio: $it" },
-                        movie?.season?.takeIf { it.isNotBlank() }?.let { "Musim: $it" },
+                        movie?.season?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_season, it) },
                         movie?.duration?.takeIf { it.isNotBlank() }?.let { "Durasi: $it" },
                     )
                 if (metaBadges.isNotEmpty()) {
@@ -1309,7 +1311,7 @@ private fun YouTubeDescriptionSheetPanel(
                         Column(Modifier.weight(1f)) {
                             Text(animeTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
-                                "Buka halaman detail anime",
+                                AppStrings.get(R.string.str_open_anime_detail_page),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cs.primary,
                             )
@@ -1375,12 +1377,12 @@ private fun WatchSortButton(
     ) {
         Icon(
             Icons.AutoMirrored.Outlined.Sort,
-            contentDescription = if (newestFirst) "Urutan: terbaru dulu" else "Urutan: terlama dulu",
+            contentDescription = if (newestFirst) AppStrings.get(R.string.str_sort_newest_first) else AppStrings.get(R.string.str_sort_oldest_first),
             tint = if (newestFirst) cs.onSurface else cs.onSecondaryContainer,
             modifier = Modifier.size(18.dp).graphicsLayer { scaleY = flip },
         )
         Text(
-            if (newestFirst) "Terbaru" else "Terlama",
+            if (newestFirst) AppStrings.get(R.string.str_latest) else "Terlama",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
             color = if (newestFirst) cs.onSurface else cs.onSecondaryContainer,
@@ -1401,7 +1403,7 @@ private fun LazyListScope.watchSimilarFeedItems(
         similar.isEmpty() ->
             item(key = "recs-empty") {
                 Text(
-                    "Belum ada saran serupa untuk anime ini.",
+                    AppStrings.get(R.string.str_no_similar_recommendations_for_this_anime),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1508,7 +1510,7 @@ private fun YouTubeRecommendationCard(
                     listOfNotNull(
                         movie.studio?.takeIf { it.isNotBlank() }
                             ?: movie.genre?.split(',')?.firstOrNull()?.trim()?.takeIf { it.isNotBlank() },
-                        movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let { "${fmtNum(it)} ditonton" },
+                        movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views_2, fmtNum(it)) },
                         movie.year?.takeIf { it.isNotBlank() },
                     )
                 if (metaParts.isNotEmpty()) {
@@ -1528,7 +1530,7 @@ private fun YouTubeRecommendationCard(
             ) {
                 Icon(
                     Icons.Outlined.MoreVert,
-                    contentDescription = "Opsi anime",
+                    contentDescription = AppStrings.get(R.string.str_anime_options),
                     tint = cs.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
@@ -1550,7 +1552,7 @@ private fun LazyListScope.watchEpisodeItems(
     onPick: (Episode) -> Unit,
 ) {
     if (movieId == null) {
-        item(key = "episodes-unavailable") { WatchMessage("Daftar episode gak tersedia", null) }
+        item(key = "episodes-unavailable") { WatchMessage(AppStrings.get(R.string.str_episode_list_unavailable), null) }
         return
     }
     val error = list.error
@@ -1590,7 +1592,7 @@ private fun LazyListScope.watchEpisodeItems(
                 contentType = { "episode" },
             ) { ep -> WatchYouTubeEpisodeRow(ep) }
             if (list.moreError) {
-                item(key = "episodes-more-error") { WatchMessage("Gagal muat episode lainnya", onLoadMore) }
+                item(key = "episodes-more-error") { WatchMessage(AppStrings.get(R.string.str_failed_to_load_more_episodes), onLoadMore) }
             } else if (list.loadingMore) {
                 items(3, key = { "episode-more-placeholder-$it" }, contentType = { "episodePlaceholder" }) {
                     EpisodeRowPlaceholder(horizontalPadding = 12.dp)
@@ -1709,7 +1711,7 @@ private fun YouTubeEpisodeListItem(
                     ) {
                         Icon(Icons.Outlined.Check, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(11.dp))
                         Text(
-                            "Ditonton",
+                            AppStrings.get(R.string.str_watched_2),
                             color = cs.onPrimaryContainer,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium,
@@ -1754,7 +1756,7 @@ private fun YouTubeEpisodeListItem(
             )
             val subInfo =
                 listOfNotNull(
-                    ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let { "${fmtNum(it)} ditonton" },
+                    ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views_3, fmtNum(it)) },
                     meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" },
                     AniZip.formatDate(meta?.airDate) ?: ep.key_time?.takeIf { it.isNotBlank() },
                 )
@@ -1788,7 +1790,7 @@ private fun WatchMessage(
         )
         if (onRetry != null) {
             TextButton(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Text("Coba lagi")
+                Text(AppStrings.get(R.string.str_try_again))
             }
         }
     }
@@ -1830,7 +1832,7 @@ private fun rememberEpisodeDownload(
                 favorites = movie?.favorites,
             ),
         )
-        snackbar.show(scope, "Lagi ngunduh Episode ${ep.index.orEmpty()}")
+        snackbar.show(scope, AppStrings.get(R.string.fmt_downloading_episode_2, ep.index.orEmpty()))
         if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
     }
 
@@ -1845,12 +1847,12 @@ private fun rememberEpisodeDownload(
                             .sortedByDescending { it.qualityValue }
                     when {
                         direct.isEmpty() ->
-                            snackbar.show(scope, "Gak ada server yang bisa dipakai buat unduh")
+                            snackbar.show(scope, AppStrings.get(R.string.str_no_server_available_for_download))
                         direct.size == 1 -> startDownload(ep, direct.first())
                         else -> pick = ep to direct
                     }
                 }.onFailure {
-                    snackbar.show(scope, "Gagal muat server: ${it.toUserMessage()}")
+                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers_4, it.toUserMessage()))
                 }
         }
     }
@@ -1894,10 +1896,10 @@ private fun rememberEpisodeDownload(
     if (showBatteryDialog) {
         BatteryOptimizationDialog(
             onDismiss = { showBatteryDialog = false },
-            title = "Biar unduhan gak putus",
+            title = AppStrings.get(R.string.str_keep_downloads_running_smoothly),
             message =
-                "Hemat baterai bisa nahan unduhan AnimeX pas layar mati atau app di latar belakang. " +
-                    "Matiin pembatasan baterai buat AnimeX supaya unduhan lanjut terus.",
+                AppStrings.get(R.string.str_battery_saver_may_interrupt_animex_downloads) +
+                    AppStrings.get(R.string.str_disable_battery_restrictions_for_animex_so_2),
         )
     }
 
@@ -1905,7 +1907,7 @@ private fun rememberEpisodeDownload(
         AppDialog(
             icon = Icons.Outlined.Download,
             onDismiss = { pick = null },
-            title = "Mau kualitas yang mana?",
+            title = AppStrings.get(R.string.str_which_quality_do_you_prefer),
             text = {
                 Column {
                     servers.forEach { sv ->
@@ -1921,7 +1923,7 @@ private fun rememberEpisodeDownload(
                     }
                 }
             },
-            confirmButton = { DialogCancelButton("Gak usah deh") { pick = null } },
+            confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { pick = null } },
         )
     }
 
@@ -1954,11 +1956,11 @@ private fun CommentsPreviewCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Komentar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(AppStrings.get(R.string.str_comments), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Icon(
                 Icons.Outlined.UnfoldMore,
-                contentDescription = "Buka komentar",
+                contentDescription = AppStrings.get(R.string.str_open_comments),
                 tint = cs.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
@@ -1981,7 +1983,7 @@ private fun CommentsPreviewCard(
                         Box(Modifier.size(26.dp).clip(CircleShape).defaultPlaceholder())
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            "Memuat komentar...",
+                            AppStrings.get(R.string.str_loading_comments),
                             modifier = Modifier.weight(1f).defaultPlaceholder(),
                             style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
@@ -1989,7 +1991,7 @@ private fun CommentsPreviewCard(
                     }
                 1 ->
                     Text(
-                        "Gagal memuat komentar. Ketuk buat coba lagi.",
+                        AppStrings.get(R.string.str_failed_to_load_comments_tap_to),
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -2005,7 +2007,7 @@ private fun CommentsPreviewCard(
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                         ) {
                             Text(
-                                "Tambahkan komentar...",
+                                AppStrings.get(R.string.str_add_a_comment),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cs.onSurfaceVariant,
                             )
@@ -2134,13 +2136,13 @@ private fun EpisodeCommentsPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Komentar",
+                AppStrings.get(R.string.str_comments),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = hapticClick(block = onClose)) {
-                Icon(Icons.Outlined.Close, contentDescription = "Tutup komentar")
+                Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
             }
         }
         HorizontalDivider(color = cs.outlineVariant)
@@ -2153,8 +2155,8 @@ private fun EpisodeCommentsPanel(
                 if (items.isEmpty()) {
                     AnimatedEmptyState(
                         icon = Icons.Outlined.Forum,
-                        title = "Belum ada komentar",
-                        message = "Jadilah yang pertama!",
+                        title = AppStrings.get(R.string.str_no_comments_yet),
+                        message = AppStrings.get(R.string.str_be_the_first),
                     )
                 } else {
                     LazyColumn(
@@ -2177,13 +2179,13 @@ private fun EpisodeCommentsPanel(
                                 onEdit = { item, text, onComplete ->
                                     viewModel.edit(item, text) {
                                         onComplete()
-                                        snackbar.show(snackScope, "Komentar diperbarui")
+                                        snackbar.show(snackScope, AppStrings.get(R.string.str_comment_updated))
                                     }
                                 },
                                 onDelete = { item, onComplete ->
                                     viewModel.delete(item) {
                                         onComplete()
-                                        snackbar.show(snackScope, "Komentar dihapus")
+                                        snackbar.show(snackScope, AppStrings.get(R.string.str_comment_deleted))
                                     }
                                 },
                                 onReport = { item, onComplete ->
@@ -2202,7 +2204,7 @@ private fun EpisodeCommentsPanel(
                                     onClick = hapticClick { viewModel.retryLoadMore() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Gagal muat lagi. Coba lagi") }
+                                ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                             }
                         } else if (loadingMore) {
                             items(
@@ -2223,7 +2225,7 @@ private fun EpisodeCommentsPanel(
             loggedIn = loggedIn,
             sending = sending,
             username = session?.username,
-            placeholder = if (replyTarget != null) "Tulis balasan..." else "Tulis komentar...",
+            placeholder = if (replyTarget != null) AppStrings.get(R.string.str_write_a_reply) else AppStrings.get(R.string.str_write_a_comment),
             replyTo = replyTarget,
             onCancelReply = ::cancelReply,
             focusRequester = focusRequester,
@@ -2239,7 +2241,7 @@ private fun EpisodeCommentsPanel(
                     viewModel.reply(target.parent, text) {
                         draft = ""
                         replyTarget = null
-                        snackbar.show(snackScope, "Balasan terkirim")
+                        snackbar.show(snackScope, AppStrings.get(R.string.str_reply_sent))
                         target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
                             loadThread(target.parent, threadOf(id))
                         }
@@ -2276,13 +2278,13 @@ internal fun CommentInputBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Mau ikut komentar?",
+                AppStrings.get(R.string.str_want_to_join_the_comments),
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = hapticClick(block = onNeedLogin), shapes = ButtonDefaults.shapes()) {
-                Text("Login")
+                Text(AppStrings.get(R.string.str_log_in))
             }
         }
         return
@@ -2326,7 +2328,7 @@ internal fun CommentInputBar(
                     )
                 }
                 IconButton(onClick = hapticClick(block = onCancelReply)) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Batal membalas", tint = cs.onSurfaceVariant)
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_cancel_reply), tint = cs.onSurfaceVariant)
                 }
             }
         }
@@ -2374,7 +2376,7 @@ internal fun CommentInputBar(
                     )
                 } else {
                     Text(
-                        "Login dulu buat komentar",
+                        AppStrings.get(R.string.str_log_in_first_to_comment),
                         style = MaterialTheme.typography.bodyLarge,
                         color = cs.onSurfaceVariant,
                     )
@@ -2395,13 +2397,13 @@ internal fun CommentInputBar(
                     sending -> AppLoadingIndicator(Modifier.size(24.dp))
                     !loggedIn -> Icon(
                         Icons.AutoMirrored.Outlined.Login,
-                        contentDescription = "Login",
+                        contentDescription = AppStrings.get(R.string.str_log_in),
                         tint = cs.onSurface,
                     )
                     else ->
                         Icon(
                             Icons.AutoMirrored.Outlined.Send,
-                            contentDescription = "Kirim",
+                            contentDescription = AppStrings.get(R.string.str_send),
                             tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                         )
                 }

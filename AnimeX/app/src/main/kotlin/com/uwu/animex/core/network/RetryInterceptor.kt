@@ -8,6 +8,8 @@ import java.net.UnknownServiceException
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 class RetryInterceptor(
     private val maxRetries: Int = 3,
@@ -42,9 +44,9 @@ class RetryInterceptor(
                 Thread.sleep(maxOf(retryAfterMs, backoff + jitter))
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
-                throw IOException("Retry dibatalkan")
+                throw IOException(AppStrings.get(R.string.str_retry_cancelled))
             }
-            if (chain.call().isCanceled()) throw IOException("Request dibatalkan")
+            if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
         }
     }
 

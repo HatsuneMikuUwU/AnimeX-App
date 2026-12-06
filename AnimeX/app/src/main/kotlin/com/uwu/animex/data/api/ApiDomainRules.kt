@@ -3,6 +3,8 @@ package com.uwu.animex.data.api
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.UrlSecurity
 import kotlinx.coroutines.CancellationException
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object ApiDomainConfig {
     fun normalize(raw: String): String {
@@ -10,23 +12,23 @@ object ApiDomainConfig {
         val candidate = if (trimmed.startsWith("//")) "https:$trimmed" else trimmed
         val schemeEnd = candidate.indexOf("://")
         if (schemeEnd <= 0 || candidate.substring(0, schemeEnd).lowercase() !in setOf("http", "https")) {
-            throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            throw ApiException.Config(AppStrings.get(R.string.str_invalid_api_domain_use_a_valid))
         }
 
         val afterScheme = candidate.substring(schemeEnd + 3)
         val authority = afterScheme.substringBefore('/')
         if ('@' in authority) {
-            throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            throw ApiException.Config(AppStrings.get(R.string.str_invalid_api_domain_use_a_valid))
         }
         if (afterScheme.any { it.isWhitespace() || it == '\\' }) {
-            throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            throw ApiException.Config(AppStrings.get(R.string.str_invalid_api_domain_use_a_valid))
         }
         if ('?' in afterScheme || '#' in afterScheme) {
-            throw ApiException.Config("Domain API tidak boleh memakai query atau fragment")
+            throw ApiException.Config(AppStrings.get(R.string.str_api_domain_must_not_contain_a))
         }
 
         val secured = UrlSecurity.secureOrNull(candidate)
-            ?: throw ApiException.Config("Domain API tidak valid; gunakan alamat HTTP(S) dengan host yang valid")
+            ?: throw ApiException.Config(AppStrings.get(R.string.str_invalid_api_domain_use_a_valid))
         return secured.trimEnd('/') + "/"
     }
 }

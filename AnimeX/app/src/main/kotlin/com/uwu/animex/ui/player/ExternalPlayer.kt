@@ -12,6 +12,8 @@ import androidx.core.os.BundleCompat
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal fun needsUriReadGrant(scheme: String?): Boolean = scheme.equals("content", ignoreCase = true)
 
@@ -91,7 +93,7 @@ object ExternalPlayer {
     ): Boolean {
         val showMessage: (String) -> Unit = onMessage ?: { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
         if (url.isBlank()) {
-            showMessage("Link videonya kosong nih")
+            showMessage(AppStrings.get(R.string.str_video_link_is_empty))
             return false
         }
         val pkg = PlayerPrefs.externalPackage.value
@@ -116,13 +118,13 @@ object ExternalPlayer {
         } catch (_: Exception) {
             try {
                 intent.setPackage(null)
-                val chooser = Intent.createChooser(intent, "Buka pake")
+                val chooser = Intent.createChooser(intent, AppStrings.get(R.string.str_open_with))
                 if (needsUriReadGrant(uri.scheme)) chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 launcher.launch(chooser)
                 History.commit(epId)
                 true
             } catch (_: Exception) {
-                showMessage("Gak nemu player eksternal")
+                showMessage(AppStrings.get(R.string.str_no_external_player_found))
                 false
             }
         }

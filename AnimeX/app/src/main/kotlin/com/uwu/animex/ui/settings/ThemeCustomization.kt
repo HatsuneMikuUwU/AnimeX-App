@@ -106,6 +106,8 @@ import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun ContrastDialog(onDismiss: () -> Unit) {
@@ -119,15 +121,15 @@ internal fun ContrastDialog(onDismiss: () -> Unit) {
 
     AppDialog(
         icon = Icons.Outlined.Contrast,
-        title = "Kontras",
+        title = AppStrings.get(R.string.str_contrast),
         onDismiss = cancel,
         confirmButton = {
-            DialogConfirmButton("Simpan") {
+            DialogConfirmButton(AppStrings.get(R.string.str_save)) {
                 confirmed = true
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = "Gak usah deh", onClick = cancel) },
+        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = cancel) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -158,15 +160,15 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
 
     AppDialog(
         icon = Icons.Outlined.Timer,
-        title = "Durasi animasi",
+        title = AppStrings.get(R.string.str_animation_duration),
         onDismiss = onDismiss,
         confirmButton = {
-            DialogConfirmButton("Simpan") {
+            DialogConfirmButton(AppStrings.get(R.string.str_save)) {
                 Appearance.setColorAnimationMs(selected)
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = "Gak usah deh", onClick = onDismiss) },
+        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = onDismiss) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -174,7 +176,7 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
             ) {
                 (COLOR_ANIM_OPTIONS_MS + original).distinct().sorted().forEach { ms ->
                     DialogOptionRow(
-                        label = if (ms == COLOR_ANIM_DEFAULT_MS) "$ms ms (bawaan)" else "$ms ms",
+                        label = if (ms == COLOR_ANIM_DEFAULT_MS) AppStrings.get(R.string.fmt_ms_default, ms) else "$ms ms",
                         selected = ms == selected,
                         onClick = { selected = ms },
                     )
@@ -276,7 +278,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                 val image = decodeImageBitmap(context, uri)
                 if (image == null) {
                     extracting = false
-                    Toast.makeText(context, "Gagal membaca gambar", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, AppStrings.get(R.string.str_failed_to_read_image_2), Toast.LENGTH_SHORT).show()
                 } else {
                     pendingImage = image
                 }
@@ -286,7 +288,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
     var showCmfSheet by remember { mutableStateOf(false) }
     if (showCmfSheet) {
         ColorPickSheet(
-            title = "Seed tersier (CMF)",
+            title = AppStrings.get(R.string.str_tertiary_seed_cmf),
             initial = settings.cmfTertiarySeed.let { if (it != 0) Color(it) else color },
             onApply = { Appearance.setCmfTertiarySeed(it.toArgb()) },
             onDismiss = { showCmfSheet = false },
@@ -294,18 +296,18 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
     }
 
     ColorSheetScaffold(
-        startLabel = "Pakai preset",
+        startLabel = AppStrings.get(R.string.str_use_preset),
         onStart = {
             Appearance.setCustomSeed(0)
-            Toast.makeText(context, "Kembali ke warna preset", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, AppStrings.get(R.string.str_back_to_preset_colors), Toast.LENGTH_SHORT).show()
             onDismiss()
         },
-        endLabel = "Selesai",
+        endLabel = AppStrings.get(R.string.str_completed),
         onEnd = onDismiss,
         onDismiss = onDismiss,
     ) {
         ColorEditorGroup(
-            label = "Warna dasar",
+            label = AppStrings.get(R.string.str_base_color),
             color = color,
             hexText = hexText,
             onHexChange = {
@@ -330,7 +332,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
             ) {
                 ShapedIconBadge(Icons.Outlined.Image)
                 Text(
-                    if (extracting) "Membaca gambar..." else "Ambil warna dari gambar",
+                    if (extracting) "Membaca gambar..." else AppStrings.get(R.string.str_pick_color_from_image),
                     modifier = Modifier.padding(start = 16.dp),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -344,7 +346,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        "Warna dari gambar",
+                        AppStrings.get(R.string.str_color_from_image),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -371,9 +373,9 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(SheetGroupGap))
             ColorRoleRow(
                 icon = Icons.Outlined.ColorLens,
-                title = "Seed tersier (CMF)",
+                title = AppStrings.get(R.string.str_tertiary_seed_cmf),
                 argb = settings.cmfTertiarySeed,
-                emptyLabel = "Otomatis dari warna dasar",
+                emptyLabel = AppStrings.get(R.string.str_automatic_from_base_color),
                 autoColor = MaterialTheme.colorScheme.tertiary,
                 shape = groupedItemShape(0, 1),
                 onClick = { showCmfSheet = true },
@@ -404,9 +406,9 @@ internal fun RoleOverrideSheet(onDismiss: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<PaletteRole?>(null) }
 
     ColorSheetScaffold(
-        startLabel = "Reset semua",
+        startLabel = AppStrings.get(R.string.str_reset_all),
         onStart = { Appearance.clearRoleOverrides() },
-        endLabel = "Selesai",
+        endLabel = AppStrings.get(R.string.str_completed),
         onEnd = onDismiss,
         onDismiss = onDismiss,
         startEnabled = !settings.roleOverrides.isEmpty,
@@ -417,7 +419,7 @@ internal fun RoleOverrideSheet(onDismiss: () -> Unit) {
                 icon = role.icon,
                 title = role.label,
                 argb = settings.roleOverrides.get(role),
-                emptyLabel = "Otomatis",
+                emptyLabel = AppStrings.get(R.string.str_auto_2),
                 autoColor = role.themeColor(MaterialTheme.colorScheme),
                 shape = groupedItemShape(index, roles.size),
                 onClick = { editing = role },
@@ -447,9 +449,9 @@ private fun ColorPickSheet(
     var hexText by remember { mutableStateOf(initial.toHexString()) }
 
     ColorSheetScaffold(
-        startLabel = "Gak usah deh",
+        startLabel = AppStrings.get(R.string.action_cancel),
         onStart = onDismiss,
-        endLabel = "Terapkan",
+        endLabel = AppStrings.get(R.string.str_apply),
         onEnd = {
             onApply(color)
             onDismiss()
@@ -557,7 +559,7 @@ private fun ColorRoleRow(
             }
             if (argb != 0) {
                 IconButton(onClick = hapticClick(block = onReset), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Restore, contentDescription = "Reset")
+                    Icon(Icons.Outlined.Restore, contentDescription = AppStrings.get(R.string.action_reset))
                 }
             }
             SeedPreview(if (argb != 0) Color(argb) else autoColor)
@@ -649,7 +651,7 @@ private fun HsvSliders(
                 emit()
             },
         )
-        Text("Saturasi", style = MaterialTheme.typography.labelMedium)
+        Text(AppStrings.get(R.string.str_saturation), style = MaterialTheme.typography.labelMedium)
         Slider(
             state = satState,
             onValueChange = {
@@ -658,7 +660,7 @@ private fun HsvSliders(
                 emit()
             },
         )
-        Text("Kecerahan", style = MaterialTheme.typography.labelMedium)
+        Text(AppStrings.get(R.string.str_brightness), style = MaterialTheme.typography.labelMedium)
         Slider(
             state = valueState,
             onValueChange = {

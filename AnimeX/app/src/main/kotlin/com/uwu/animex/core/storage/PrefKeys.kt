@@ -118,6 +118,11 @@ object PrefKeys {
         const val ORDER = "order"
     }
 
+    object Language {
+        const val FILE = "language"
+        const val CODE = "code"
+    }
+
     object Mal {
         const val FILE = "mal"
         const val AUTO_SYNC = "auto_sync"

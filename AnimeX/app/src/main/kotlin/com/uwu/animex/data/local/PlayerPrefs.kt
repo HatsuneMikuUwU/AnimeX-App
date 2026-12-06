@@ -7,29 +7,42 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
+import com.uwu.animex.R
 
 enum class PlayerButton(
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    LOCK("Kunci"),
-    EXTERNAL("Eksternal"),
-    ROTATE("Putar"),
-    RESIZE("Ukuran"),
-    SPEED("Kecepatan"),
-    SLEEP("Timer tidur"),
-    QUALITY("Kualitas"),
-    EPISODES("Episode"),
+    LOCK({ AppStrings.get(R.string.str_lock) }),
+    EXTERNAL({ AppStrings.get(R.string.str_external) }),
+    ROTATE({ AppStrings.get(R.string.str_play) }),
+    RESIZE({ AppStrings.get(R.string.str_size) }),
+    SPEED({ AppStrings.get(R.string.str_speed) }),
+    SLEEP({ AppStrings.get(R.string.str_sleep_timer) }),
+    QUALITY({ AppStrings.get(R.string.str_quality) }),
+    EPISODES({ AppStrings.get(R.string.str_episode) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 enum class PlayerOrientation(
-    val label: String,
+    private val labelProvider: () -> String,
     val activityInfo: Int,
 ) {
-    Free("Bebas aja", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
-    Portrait("Portrait", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT),
-    Landscape("Landscape", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
-    ReversePortrait("Portrait kebalik", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
-    ReverseLandscape("Landscape kebalik", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
+    Free({ AppStrings.get(R.string.str_auto) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
+    Portrait({ "Portrait" }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT),
+    Landscape({ "Landscape" }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
+    ReversePortrait({ AppStrings.get(R.string.str_reverse_portrait) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
+    ReverseLandscape({ AppStrings.get(R.string.str_reverse_landscape) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 object PlayerPrefs {

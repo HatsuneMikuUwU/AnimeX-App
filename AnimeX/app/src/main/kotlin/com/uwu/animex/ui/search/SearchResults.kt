@@ -56,6 +56,8 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private const val PREVIEW_LIMIT = 3
 
@@ -85,7 +87,7 @@ internal fun CategoryContent(
     ) {
         if (genres.isNotEmpty()) {
             item {
-                SectionHeader("Kategori", onMore = onOpenCategory, topPadding = 4.dp, icon = Icons.Outlined.Category)
+                SectionHeader(AppStrings.get(R.string.str_categories), onMore = onOpenCategory, topPadding = 4.dp, icon = Icons.Outlined.Category)
             }
             itemsIndexed(genres) { index, item ->
                 GenreCard(
@@ -107,7 +109,7 @@ internal fun CategoryContent(
 
         item {
             SectionHeader(
-                "Studio",
+                AppStrings.get(R.string.str_studios),
                 onMore = onOpenStudio,
                 topPadding = if (genres.isEmpty()) 4.dp else 18.dp,
                 icon = Icons.Outlined.Movie,
@@ -127,7 +129,7 @@ internal fun CategoryContent(
                 }
             } else {
                 Text(
-                    "Studionya kosong nih",
+                    AppStrings.get(R.string.str_no_studios_found),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
                     fontSize = 13.sp,
@@ -136,7 +138,7 @@ internal fun CategoryContent(
         }
 
         if (years.isNotEmpty()) {
-            item { SectionHeader("Tahun", onMore = onOpenYear, icon = Icons.Outlined.CalendarMonth) }
+            item { SectionHeader(AppStrings.get(R.string.str_years), onMore = onOpenYear, icon = Icons.Outlined.CalendarMonth) }
             itemsIndexed(years) { index, item ->
                 YearCard(
                     item = item,
@@ -151,7 +153,7 @@ internal fun CategoryContent(
         }
 
         item {
-            SectionHeader("Tipe", onMore = onOpenType, icon = Icons.Outlined.Tv)
+            SectionHeader(AppStrings.get(R.string.str_types), onMore = onOpenType, icon = Icons.Outlined.Tv)
             Row(
                 Modifier
                     .horizontalScroll(rememberScrollState())

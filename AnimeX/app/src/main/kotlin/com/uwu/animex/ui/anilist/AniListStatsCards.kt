@@ -39,6 +39,8 @@ import com.uwu.animex.ui.profile.formatLabel
 import com.uwu.animex.ui.profile.statusColors
 import com.uwu.animex.ui.profile.toSlices
 import java.util.Locale
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun AniListStatsSection(
@@ -53,22 +55,22 @@ internal fun AniListStatsSection(
         label = "ani-stats",
     ) { s ->
         if (s == null) {
-            StatsPlaceholder(loading, onRetry, message = "Statistik AniList gagal dimuat")
+            StatsPlaceholder(loading, onRetry, message = AppStrings.get(R.string.str_failed_to_load_anilist_stats))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AniHighlightGrid(s)
-                DonutCard("Distribusi status", "Total anime", s.statuses.toSlices(::statusLabel, statusColors()))
-                BarCard("Skor", listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
-                BarCard("Jumlah episode", StatMode.entries, s.lengths, label = { it.key ?: "?" })
+                DonutCard(AppStrings.get(R.string.str_status_distribution), "Total anime", s.statuses.toSlices(::statusLabel, statusColors()))
+                BarCard(AppStrings.get(R.string.str_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
+                BarCard(AppStrings.get(R.string.str_episode_count), StatMode.entries, s.lengths, label = { it.key ?: "?" })
                 DonutCard("Distribusi format", "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
                 DonutCard("Negara asal", "Total anime", s.countries.toSlices(::countryLabel, emptyMap()))
-                BarCard("Tahun rilis", StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
-                BarCard("Tahun nonton", StatMode.entries, s.startYears, label = { it.key ?: "?" })
+                BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
+                BarCard(AppStrings.get(R.string.str_watch_year), StatMode.entries, s.startYears, label = { it.key ?: "?" })
                 RankCard("Genre", s.genres)
                 RankCard("Tag", s.tags)
-                RankCard("Studio", s.studios)
+                RankCard(AppStrings.get(R.string.str_studios), s.studios)
                 RankCard("Staff", s.staff)
-                RankCard("Pengisi suara", s.voiceActors)
+                RankCard(AppStrings.get(R.string.str_voice_actors), s.voiceActors)
             }
         }
     }
@@ -90,7 +92,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Star,
                 fmt(s.meanScore),
-                "Rata-rata skor",
+                AppStrings.get(R.string.str_mean_score),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 topLeaning,
@@ -110,7 +112,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.PlayCircleOutline,
                 s.episodes.toString(),
-                "Episode",
+                AppStrings.get(R.string.str_episode),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 midLeaning,
@@ -119,7 +121,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Event,
                 "%.2f".format(Locale.US, s.minutes / 1440.0),
-                "Hari nonton",
+                AppStrings.get(R.string.str_days_watched),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 midMirrored,
@@ -130,7 +132,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Schedule,
                 "%.2f".format(Locale.US, s.plannedMinutes / 1440.0),
-                "Hari direncanakan",
+                AppStrings.get(R.string.str_days_planned),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 midLeaning,
@@ -139,7 +141,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Info,
                 fmt(s.standardDeviation),
-                "Standar deviasi",
+                AppStrings.get(R.string.str_standard_deviation),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 midMirrored,
@@ -159,7 +161,7 @@ private fun AniHighlightGrid(s: ListStats) {
             HighlightTile(
                 Icons.Outlined.Repeat,
                 s.totalRewatches?.toString() ?: "0",
-                "Nonton ulang",
+                AppStrings.get(R.string.str_rewatch),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 botMirrored,
@@ -171,12 +173,12 @@ private fun AniHighlightGrid(s: ListStats) {
 
 private fun statusLabel(key: String?) =
     when (key) {
-        "CURRENT" -> "Lagi Nonton"
-        "COMPLETED" -> "Selesai"
-        "PAUSED" -> "Ditunda"
-        "DROPPED" -> "Dihentikan"
-        "PLANNING" -> "Mau Ditonton"
-        "REPEATING" -> "Nonton Ulang"
+        "CURRENT" -> AppStrings.get(R.string.str_watching)
+        "COMPLETED" -> AppStrings.get(R.string.str_completed)
+        "PAUSED" -> AppStrings.get(R.string.str_on_hold)
+        "DROPPED" -> AppStrings.get(R.string.str_dropped)
+        "PLANNING" -> AppStrings.get(R.string.episode_channel_plan_to_watch_name)
+        "REPEATING" -> AppStrings.get(R.string.str_rewatching)
         else -> key ?: "?"
     }
 

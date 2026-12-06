@@ -61,6 +61,8 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.UiScaled
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private val cropOptions =
     listOf(
@@ -120,7 +122,7 @@ fun ImageCropScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
                         TopAppBar(
-                            title = { Text("Sesuaikan gambar", fontWeight = FontWeight.Bold) },
+                            title = { Text(AppStrings.get(R.string.str_adjust_image), fontWeight = FontWeight.Bold) },
                             navigationIcon = {
                                 FilledTonalIconButton(
                                     onClick = hapticClick(block = onBack),
@@ -132,7 +134,7 @@ fun ImageCropScreen(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                         ),
                                 ) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Batal")
+                                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_cancel_2))
                                 }
                             },
                             actions = {
@@ -147,7 +149,7 @@ fun ImageCropScreen(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                         ),
                                 ) {
-                                    Icon(Icons.Outlined.RestartAlt, contentDescription = "Reset")
+                                    Icon(Icons.Outlined.RestartAlt, contentDescription = AppStrings.get(R.string.action_reset))
                                 }
                             },
                             windowInsets = WindowInsets(0),
@@ -162,7 +164,7 @@ fun ImageCropScreen(
                         if (source == null || imageCrop == null) {
                             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                                 if (loadFailed) {
-                                    Text("Gambar tidak bisa dibuka", color = MaterialTheme.colorScheme.error)
+                                    Text(AppStrings.get(R.string.str_image_cannot_be_opened), color = MaterialTheme.colorScheme.error)
                                 } else {
                                     AppLoadingIndicator()
                                 }
@@ -213,7 +215,7 @@ fun ImageCropScreen(
                                 Spacer(
                                     Modifier.size(ButtonDefaults.iconSpacingFor(ButtonDefaults.MediumContainerHeight)),
                                 )
-                                Text("Cari dari area ini", style = MaterialTheme.typography.titleMedium)
+                                Text(AppStrings.get(R.string.str_search_this_area), style = MaterialTheme.typography.titleMedium)
                             }
                         }
                     }

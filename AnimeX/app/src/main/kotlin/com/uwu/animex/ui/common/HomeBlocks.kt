@@ -60,6 +60,8 @@ import com.uwu.animex.ui.common.hapticClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -312,7 +314,7 @@ fun RandomPreviewPager(
                     ) {
                         Icon(
                             Icons.Outlined.PlayArrow,
-                            contentDescription = "Putar Episode 1",
+                            contentDescription = AppStrings.get(R.string.str_play_episode_1),
                             modifier = Modifier.size(28.dp),
                         )
                     }

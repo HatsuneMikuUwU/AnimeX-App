@@ -6,6 +6,8 @@ import com.uwu.animex.data.history.historyGroup
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal fun malHistoryGroup(time: String): String {
     val t = time.trim()
@@ -32,7 +34,7 @@ private val ID_MONTHS =
         "feb" to "Feb",
         "mar" to "Mar",
         "apr" to "Apr",
-        "may" to "Mei",
+        "may" to AppStrings.get(R.string.str_may),
         "jun" to "Jun",
         "jul" to "Jul",
         "aug" to "Agu",
@@ -61,7 +63,7 @@ internal fun malHistoryTimeId(time: String): String {
                 "month" -> "bulan"
                 else -> "tahun"
             }
-        return "${m.groupValues[1]} $unit yang lalu"
+        return AppStrings.get(R.string.fmt_ago, m.groupValues[1], unit)
     }
 
     fun clock(s: String) =
@@ -71,8 +73,8 @@ internal fun malHistoryTimeId(time: String): String {
             "%02d:%s".format(h, m.groupValues[2])
         }
     return when {
-        t.startsWith("Today", ignoreCase = true) -> "Hari ini" + clock(t.substring(5))
-        t.startsWith("Yesterday", ignoreCase = true) -> "Kemarin" + clock(t.substring(9))
+        t.startsWith("Today", ignoreCase = true) -> AppStrings.get(R.string.str_today) + clock(t.substring(5))
+        t.startsWith("Yesterday", ignoreCase = true) -> AppStrings.get(R.string.str_yesterday) + clock(t.substring(9))
         else ->
             DATE_PART.find(t)?.let { m ->
                 val mon = ID_MONTHS[m.groupValues[1].lowercase()] ?: return t

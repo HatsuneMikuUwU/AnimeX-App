@@ -27,6 +27,8 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun AccountAvatar(modifier: Modifier = Modifier) {
@@ -44,14 +46,14 @@ fun AccountAvatar(modifier: Modifier = Modifier) {
     if (!pic.isNullOrBlank()) {
         AsyncImage(
             model = pic,
-            contentDescription = "Profil",
+            contentDescription = AppStrings.get(R.string.nav_profile),
             contentScale = ContentScale.Crop,
             modifier = modifier.size(32.dp).clip(CircleShape),
         )
     } else {
         Icon(
             Icons.Outlined.AccountCircle,
-            contentDescription = if (malLoggedIn || aniLoggedIn) "Profil" else "Login",
+            contentDescription = if (malLoggedIn || aniLoggedIn) AppStrings.get(R.string.nav_profile) else AppStrings.get(R.string.str_log_in),
             modifier = modifier.size(32.dp),
         )
     }

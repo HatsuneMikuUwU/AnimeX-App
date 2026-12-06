@@ -39,6 +39,8 @@ import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object Downloads {
     const val CHANNEL_ID = "downloads"
@@ -325,9 +327,9 @@ object Downloads {
         id: String,
     ) {
         try {
-            val tree = _folderUri.value ?: error("Kamu belum milih folder unduhan")
+            val tree = _folderUri.value ?: error(AppStrings.get(R.string.str_you_haven_t_selected_a_download))
             val root = DocumentFile.fromTreeUri(ctx, Uri.parse(tree))
-            if (root == null || !root.canWrite()) error("Folder unduhan gak bisa diakses. Pilih ulang foldernya ya.")
+            if (root == null || !root.canWrite()) error(AppStrings.get(R.string.str_download_folder_is_inaccessible_please_choose))
             val item = _items.value[id] ?: return
             when {
                 item.meta.isClip -> clip(ctx, id, root)
@@ -364,10 +366,10 @@ object Downloads {
         if (!append) {
             return resolver.openOutputStream(uri, "wt")
                 ?: resolver.openOutputStream(uri)
-                ?: error("Gak bisa nulis ke folder unduhan")
+                ?: error(AppStrings.get(R.string.str_cannot_write_to_download_folder))
         }
         runCatching { resolver.openOutputStream(uri, "wa") }.getOrNull()?.let { return it }
-        val pfd = resolver.openFileDescriptor(uri, "rw") ?: error("Gak bisa nulis ke folder unduhan")
+        val pfd = resolver.openFileDescriptor(uri, "rw") ?: error(AppStrings.get(R.string.str_cannot_write_to_download_folder))
         return try {
             ParcelFileDescriptor.AutoCloseOutputStream(pfd).also { stream ->
                 stream.channel.position(stream.channel.size())
@@ -389,7 +391,7 @@ object Downloads {
                 ?.let { DocumentFile.fromSingleUri(ctx, Uri.parse(it)) }
                 ?.takeIf { it.exists() }
         if (existing != null) return existing to false
-        val created = root.createFile(mime, baseName(item)) ?: error("Gak bisa bikin file di folder unduhan")
+        val created = root.createFile(mime, baseName(item)) ?: error(AppStrings.get(R.string.str_cannot_create_file_in_download_folder))
         update(item.id, save = true) { it.copy(fileUri = created.uri.toString(), segDone = 0, bytes = 0L) }
         return created to true
     }
@@ -457,7 +459,7 @@ object Downloads {
                     }
                     o.flush()
                     progress(id, written, if (total > 0) written * 100f / total else -1f)
-                    if (total > 0 && written < total) error("Unduhan putus di tengah jalan")
+                    if (total > 0 && written < total) error(AppStrings.get(R.string.str_download_interrupted))
                 }
             }
         }
@@ -488,7 +490,7 @@ object Downloads {
     private fun resolve(
         base: String,
         ref: String,
-    ): String = base.toHttpUrl().resolve(ref)?.toString() ?: error("URL playlist-nya gak valid")
+    ): String = base.toHttpUrl().resolve(ref)?.toString() ?: error(AppStrings.get(R.string.str_invalid_playlist_url))
 
     private fun fetchBytes(
         job: Job,
@@ -513,7 +515,7 @@ object Downloads {
                 last = e
             }
         }
-        throw last ?: IllegalStateException("Gagal ngunduh segmen")
+        throw last ?: IllegalStateException(AppStrings.get(R.string.str_failed_to_download_segment))
     }
 
     private suspend fun hls(
@@ -541,7 +543,7 @@ object Downloads {
                     }
                 }
             }
-            playlistUrl = resolve(playlistUrl, bestUrl ?: error("Playlist-nya gak valid"))
+            playlistUrl = resolve(playlistUrl, bestUrl ?: error(AppStrings.get(R.string.str_invalid_playlist)))
             text = String(fetchBytes(job, playlistUrl, hdr))
         }
 
@@ -566,19 +568,19 @@ object Downloads {
                             keyUri = hlsAttribute(line, "URI")?.let { resolve(playlistUrl, it) }
                             keyIv = hlsAttribute(line, "IV")
                         }
-                        else -> error("Enkripsi $method belum didukung")
+                        else -> error(AppStrings.get(R.string.fmt_encryption_is_not_supported_yet, method))
                     }
                 }
                 line.startsWith("#EXT-X-MAP:") ->
                     mapUri = hlsAttribute(line, "URI")?.let { resolve(playlistUrl, it) }
-                line.startsWith("#EXT-X-BYTERANGE") -> error("Playlist byte-range belum didukung")
+                line.startsWith("#EXT-X-BYTERANGE") -> error(AppStrings.get(R.string.str_byte_range_playlists_are_not_supported))
                 line.startsWith("#EXT-X-ENDLIST") -> ended = true
                 line.isNotEmpty() && !line.startsWith("#") ->
                     segs += Seg(resolve(playlistUrl, line), keyUri, keyIv, seq + segs.size)
             }
         }
-        if (!ended) error("Siaran langsung gak bisa diunduh")
-        if (segs.isEmpty()) error("Playlist kosong")
+        if (!ended) error(AppStrings.get(R.string.str_live_streams_cannot_be_downloaded))
+        if (segs.isEmpty()) error(AppStrings.get(R.string.str_empty_playlist))
 
         val (doc, fresh) =
             if (mapUri != null) {

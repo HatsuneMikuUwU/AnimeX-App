@@ -1,12 +1,14 @@
 package com.uwu.animex.sync
 
 import com.uwu.animex.data.local.WatchStatus
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 enum class SyncWatchType(
     val internalId: Int,
     val label: String,
 ) {
-    NONE(-1, "Kosong"),
+    NONE(-1, AppStrings.get(R.string.str_empty)),
     WATCHING(0, WatchStatus.WATCHING.label),
     COMPLETED(1, WatchStatus.COMPLETED.label),
     ONHOLD(2, WatchStatus.ON_HOLD.label),
@@ -42,14 +44,14 @@ enum class SyncWatchType(
 enum class ListSorting(
     val label: String,
 ) {
-    UpdatedNew("Baru diupdate"),
-    UpdatedOld("Lama diupdate"),
+    UpdatedNew(AppStrings.get(R.string.str_recently_updated)),
+    UpdatedOld(AppStrings.get(R.string.str_oldest_updated)),
     AlphabeticalA("Judul A-Z"),
     AlphabeticalZ("Judul Z-A"),
-    RatingHigh("Skor tertinggi"),
-    RatingLow("Skor terendah"),
-    ReleaseDateNew("Rilis terbaru"),
-    ReleaseDateOld("Rilis terlama"),
+    RatingHigh(AppStrings.get(R.string.str_highest_score)),
+    RatingLow(AppStrings.get(R.string.str_lowest_score)),
+    ReleaseDateNew(AppStrings.get(R.string.str_newest_releases)),
+    ReleaseDateOld(AppStrings.get(R.string.str_oldest_releases)),
 }
 
 data class SyncStatus(

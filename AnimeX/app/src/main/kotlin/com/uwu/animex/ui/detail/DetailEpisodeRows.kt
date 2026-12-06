@@ -65,6 +65,8 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun EpisodeRow(
@@ -139,7 +141,7 @@ internal fun EpisodeRow(
     val title = if (shownTitle.isNullOrBlank()) "Episode ${ep.index.orEmpty()}" else "${ep.index.orEmpty()}. $shownTitle"
     val extraInfo =
         listOfNotNull(
-            meta?.rating?.let { "Nilai: ${it.replace('.', ',')}" },
+            meta?.rating?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
             meta?.runtime?.let { "${it}m" },
             AniZip.formatDate(meta?.airDate),
         )
@@ -168,7 +170,7 @@ internal fun EpisodeRow(
                     )
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
                         if (done) {
-                            Icon(Icons.Outlined.Check, contentDescription = "Udah kamu tonton", tint = Color.White)
+                            Icon(Icons.Outlined.Check, contentDescription = AppStrings.get(R.string.str_already_watched), tint = Color.White)
                         } else {
                             Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
                         }
@@ -258,7 +260,7 @@ internal fun DownloadButton(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (item == null) {
-                Icon(Icons.Outlined.Download, contentDescription = "Unduh")
+                Icon(Icons.Outlined.Download, contentDescription = AppStrings.get(R.string.str_download))
             } else {
                 when (item.status) {
                     Downloads.Status.QUEUED ->
@@ -272,17 +274,17 @@ internal fun DownloadButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> Icon(Icons.Outlined.Pause, contentDescription = "Lagi di-pause")
+                    Downloads.Status.PAUSED -> Icon(Icons.Outlined.Pause, contentDescription = AppStrings.get(R.string.str_paused))
                     Downloads.Status.COMPLETED ->
                         Icon(
                             Icons.Outlined.CheckCircle,
-                            contentDescription = "Udah kelar diunduh",
+                            contentDescription = AppStrings.get(R.string.str_download_complete),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     Downloads.Status.FAILED ->
                         Icon(
                             Icons.Outlined.Error,
-                            contentDescription = "Gagal",
+                            contentDescription = AppStrings.get(R.string.str_failed),
                             tint = MaterialTheme.colorScheme.error,
                         )
                 }
@@ -294,14 +296,14 @@ internal fun DownloadButton(
             when (item.status) {
                 Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
                     DropdownMenuItem(
-                        text = { Text("Pause") },
+                        text = { Text(AppStrings.get(R.string.action_pause)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.pause(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Gak jadi") },
+                        text = { Text(AppStrings.get(R.string.str_cancel)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -310,14 +312,14 @@ internal fun DownloadButton(
                 }
                 Downloads.Status.PAUSED -> {
                     DropdownMenuItem(
-                        text = { Text("Lanjut") },
+                        text = { Text(AppStrings.get(R.string.str_continue)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.resume(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(AppStrings.get(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -326,14 +328,14 @@ internal fun DownloadButton(
                 }
                 Downloads.Status.FAILED -> {
                     DropdownMenuItem(
-                        text = { Text("Coba lagi dong") },
+                        text = { Text(AppStrings.get(R.string.str_try_again_2)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.retry(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(AppStrings.get(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -342,7 +344,7 @@ internal fun DownloadButton(
                 }
                 Downloads.Status.COMPLETED ->
                     DropdownMenuItem(
-                        text = { Text("Hapus file unduhannya") },
+                        text = { Text(AppStrings.get(R.string.str_delete_downloaded_file)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -390,9 +392,9 @@ private fun OverviewWithTranslate(
             Spacer(Modifier.width(8.dp))
             Text(
                 when {
-                    loading -> "Lagi nerjemahin..."
-                    failed -> "Gagal, coba lagi"
-                    showTranslated -> "Tampilkan teks asli"
+                    loading -> AppStrings.get(R.string.str_translating)
+                    failed -> AppStrings.get(R.string.str_failed_try_again)
+                    showTranslated -> AppStrings.get(R.string.str_show_original_text)
                     else -> "Terjemahkan"
                 },
                 style = MaterialTheme.typography.labelLarge,

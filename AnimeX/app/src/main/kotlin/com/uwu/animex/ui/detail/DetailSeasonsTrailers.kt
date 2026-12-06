@@ -63,6 +63,8 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.rememberStatusLongClick
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun SeasonListTab(
@@ -73,7 +75,7 @@ internal fun SeasonListTab(
     onOpen: (String) -> Unit,
 ) {
     if (seasons.isEmpty()) {
-        AnimatedEmptyState(icon = Icons.Outlined.Layers, title = "Gak ada season lainnya", modifier = modifier)
+        AnimatedEmptyState(icon = Icons.Outlined.Layers, title = AppStrings.get(R.string.str_no_other_seasons), modifier = modifier)
         return
     }
     LazyColumn(
@@ -172,7 +174,7 @@ internal fun SeasonCard(
                         ).padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        "Yang lagi dibuka",
+                        AppStrings.get(R.string.str_currently_open),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold,
@@ -193,7 +195,7 @@ internal fun SeasonCard(
                 )
                 StatLine(
                     { StarBadge() },
-                    "${fmtNum(movie.favorites)} favorit",
+                    AppStrings.get(R.string.fmt_favorites_2, fmtNum(movie.favorites)),
                     MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -262,8 +264,8 @@ internal fun TrailerRow(
 internal fun EpisodesNotAiredTab(modifier: Modifier = Modifier) {
     AnimatedEmptyState(
         icon = Icons.Outlined.Schedule,
-        title = "Belum tayang",
-        message = "Episodenya muncul di sini setelah anime ini tayang.",
+        title = AppStrings.get(R.string.str_not_yet_aired),
+        message = AppStrings.get(R.string.str_episodes_will_appear_here_once_this),
         modifier = modifier,
     )
 }
@@ -312,7 +314,7 @@ internal fun TrailerCard(
             ) {
                 Icon(
                     Icons.Outlined.PlayArrow,
-                    contentDescription = "Putar trailer",
+                    contentDescription = AppStrings.get(R.string.str_play_trailer),
                     tint = Color.White,
                     modifier = Modifier.size(32.dp),
                 )

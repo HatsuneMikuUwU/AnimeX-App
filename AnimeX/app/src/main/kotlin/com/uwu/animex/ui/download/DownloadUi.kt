@@ -71,6 +71,8 @@ import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun DownloadStatusButton(
@@ -107,7 +109,7 @@ fun DownloadStatusButton(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (item == null) {
-                StatusIcon(Icons.Outlined.Download, "Unduh")
+                StatusIcon(Icons.Outlined.Download, AppStrings.get(R.string.str_download))
             } else {
                 when (item.status) {
                     Downloads.Status.QUEUED ->
@@ -121,17 +123,17 @@ fun DownloadStatusButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> StatusIcon(Icons.Outlined.Pause, "Lagi di-pause")
+                    Downloads.Status.PAUSED -> StatusIcon(Icons.Outlined.Pause, AppStrings.get(R.string.str_paused))
                     Downloads.Status.COMPLETED ->
                         StatusIcon(
                             Icons.Outlined.CheckCircle,
-                            "Udah kelar diunduh",
+                            AppStrings.get(R.string.str_download_complete),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     Downloads.Status.FAILED ->
                         StatusIcon(
                             Icons.Outlined.Error,
-                            "Gagal",
+                            AppStrings.get(R.string.str_failed),
                             tint = MaterialTheme.colorScheme.error,
                         )
                 }
@@ -143,14 +145,14 @@ fun DownloadStatusButton(
             when (item.status) {
                 Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
                     DropdownMenuItem(
-                        text = { Text("Pause") },
+                        text = { Text(AppStrings.get(R.string.action_pause)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.pause(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Gak jadi") },
+                        text = { Text(AppStrings.get(R.string.str_cancel)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -159,14 +161,14 @@ fun DownloadStatusButton(
                 }
                 Downloads.Status.PAUSED -> {
                     DropdownMenuItem(
-                        text = { Text("Lanjut") },
+                        text = { Text(AppStrings.get(R.string.str_continue)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.resume(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(AppStrings.get(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -175,14 +177,14 @@ fun DownloadStatusButton(
                 }
                 Downloads.Status.FAILED -> {
                     DropdownMenuItem(
-                        text = { Text("Coba lagi dong") },
+                        text = { Text(AppStrings.get(R.string.str_try_again_2)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.retry(ctx, id)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Hapus") },
+                        text = { Text(AppStrings.get(R.string.action_delete)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -191,7 +193,7 @@ fun DownloadStatusButton(
                 }
                 Downloads.Status.COMPLETED ->
                     DropdownMenuItem(
-                        text = { Text("Hapus file unduhannya") },
+                        text = { Text(AppStrings.get(R.string.str_delete_downloaded_file)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -227,12 +229,12 @@ private fun statusLine(
     val quality = d.meta.quality?.takeIf { it.isNotBlank() }
     val status =
         when (d.status) {
-            Downloads.Status.QUEUED -> "Ngantri dulu…"
+            Downloads.Status.QUEUED -> AppStrings.get(R.string.str_queued)
             Downloads.Status.DOWNLOADING ->
                 if (d.percent >= 0f) "${d.percent.toInt()}% · $size" else size
-            Downloads.Status.PAUSED -> "Di-pause · $size"
+            Downloads.Status.PAUSED -> AppStrings.get(R.string.fmt_paused, size)
             Downloads.Status.COMPLETED -> "Kelar · $size"
-            Downloads.Status.FAILED -> d.error?.let { "Gagal: $it" } ?: "Gagal"
+            Downloads.Status.FAILED -> d.error?.let { AppStrings.get(R.string.fmt_failed, it) } ?: AppStrings.get(R.string.str_failed)
         }
     return listOfNotNull(quality, status).joinToString(" · ")
 }
@@ -252,7 +254,7 @@ fun DownloadsPage(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Unduhan",
+                        AppStrings.get(R.string.download_channel_name),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -287,8 +289,8 @@ fun DownloadsScreen(
     if (groups.isEmpty()) {
         AnimatedEmptyState(
             icon = Icons.Outlined.Download,
-            title = "Belum ada unduhan",
-            message = "Unduh episode dari halaman detail biar bisa ditonton tanpa internet.",
+            title = AppStrings.get(R.string.str_no_downloads_yet),
+            message = AppStrings.get(R.string.str_download_episodes_from_the_detail_page),
         )
         return
     }
@@ -423,7 +425,7 @@ private fun DownloadGroupCard(
                     Text(
                         listOfNotNull(
                             "$done kelar",
-                            active.takeIf { it > 0 }?.let { "$it lagi jalan" },
+                            active.takeIf { it > 0 }?.let { AppStrings.get(R.string.fmt_running, it) },
                             total,
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
@@ -433,7 +435,7 @@ private fun DownloadGroupCard(
                 }
                 Icon(
                     if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Tutup daftar episode" else "Buka daftar episode",
+                    contentDescription = if (expanded) AppStrings.get(R.string.str_close_episode_list) else AppStrings.get(R.string.str_open_episode_list),
                     modifier = Modifier.padding(12.dp),
                 )
             }

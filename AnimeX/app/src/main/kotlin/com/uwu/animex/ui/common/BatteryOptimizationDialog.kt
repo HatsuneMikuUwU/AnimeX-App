@@ -6,14 +6,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.uwu.animex.core.notification.BatteryOptimization
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun BatteryOptimizationDialog(
     onDismiss: () -> Unit,
-    title: String = "Biar notif episode gak telat",
+    title: String = AppStrings.get(R.string.str_so_episode_alerts_arrive_on_time),
     message: String =
-        "Hemat baterai bisa nahan AnimeX ngecek episode baru di latar belakang. " +
-            "Matiin pembatasan baterai buat AnimeX supaya notif episode baru tetap masuk.",
+        AppStrings.get(R.string.str_battery_saver_may_stop_animex_from) +
+            AppStrings.get(R.string.str_disable_battery_restrictions_for_animex_so),
 ) {
     val ctx = LocalContext.current
     AppDialog(
@@ -21,7 +23,7 @@ fun BatteryOptimizationDialog(
         title = title,
         onDismiss = onDismiss,
         confirmButton = {
-            DialogConfirmButton(label = "Izinkan") {
+            DialogConfirmButton(label = AppStrings.get(R.string.str_allow)) {
                 BatteryOptimization.requestIgnore(ctx)
                 onDismiss()
             }

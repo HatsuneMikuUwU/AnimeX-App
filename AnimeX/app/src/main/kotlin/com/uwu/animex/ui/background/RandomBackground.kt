@@ -8,13 +8,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import java.util.TimeZone
 import kotlin.random.Random
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 enum class RandomInterval(
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    ON_LAUNCH("Tiap buka app"),
-    DAILY("Tiap hari"),
-    EVERY_3_DAYS("Tiap 3 hari"),
+    ON_LAUNCH({ AppStrings.get(R.string.str_every_app_launch) }),
+    DAILY({ AppStrings.get(R.string.str_daily) }),
+    EVERY_3_DAYS({ AppStrings.get(R.string.str_every_3_days) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 object RandomBackground {

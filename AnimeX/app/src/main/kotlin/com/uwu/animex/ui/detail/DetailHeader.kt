@@ -77,6 +77,8 @@ import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.releaseYearLabel
 import kotlinx.coroutines.flow.map
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun Header(
@@ -163,9 +165,9 @@ internal fun Header(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         if (playTarget == null && histIdx != null) {
-                            "Lanjut Episode $histIdx"
+                            AppStrings.get(R.string.fmt_resume_episode, histIdx)
                         } else {
-                            "Sabar bentar ya…"
+                            AppStrings.get(R.string.settings_loading_wait)
                         },
                     )
                 } else {
@@ -174,12 +176,12 @@ internal fun Header(
                     Text(
                         when {
                             isContinueNext && playTarget != null ->
-                                "Lanjut ke Episode ${playTarget.index.orEmpty()}"
+                                AppStrings.get(R.string.fmt_continue_to_episode, playTarget.index.orEmpty())
                             isResume && playTarget != null ->
-                                "Lanjut Episode ${playTarget.index.orEmpty()}"
+                                AppStrings.get(R.string.fmt_resume_episode_2, playTarget.index.orEmpty())
                             playTarget != null ->
-                                "Putar Episode ${playTarget.index.orEmpty()}"
-                            else -> "Episodenya belum ada nih"
+                                AppStrings.get(R.string.fmt_play_episode, playTarget.index.orEmpty())
+                            else -> AppStrings.get(R.string.str_no_episodes_yet)
                         },
                     )
                 }
@@ -282,7 +284,7 @@ internal fun StatStrip(
             },
             m.score.cleanInfo()?.let {
                 StripItem(
-                    "Skor",
+                    AppStrings.get(R.string.str_score),
                     it,
                     Icons.Outlined.Star,
                     scheme.secondaryContainer,
@@ -301,7 +303,7 @@ internal fun StatStrip(
             },
             if (!hideStats && m.favorites.orEmpty().isNotBlank()) {
                 StripItem(
-                    "Favorit",
+                    AppStrings.get(R.string.str_favorites),
                     fmtNum(m.favorites),
                     Icons.Outlined.Star,
                     scheme.secondaryContainer,
@@ -315,7 +317,7 @@ internal fun StatStrip(
                 ?.let { StripItem("Season", it, Icons.Outlined.WbSunny, neutral, onNeutral, colored = false) },
             m.studio.cleanInfo()?.let {
                 StripItem(
-                    "Studio",
+                    AppStrings.get(R.string.str_studios),
                     it,
                     Icons.Outlined.Business,
                     scheme.tertiaryContainer,
@@ -326,7 +328,7 @@ internal fun StatStrip(
                 .takeIf { ongoing && it.isNotEmpty() }
                 ?.let {
                     StripItem(
-                        "Jadwal",
+                        AppStrings.get(R.string.nav_schedule),
                         it.joinToString(" \u2022 "),
                         Icons.Outlined.Schedule,
                         neutral,
@@ -481,7 +483,7 @@ internal fun ExpandableSynopsis(
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel("Sinopsis", Icons.Outlined.Description)
+            CardLabel(AppStrings.get(R.string.str_synopsis), Icons.Outlined.Description)
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -509,12 +511,12 @@ internal fun ExpandableSynopsis(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            if (expanded) "Tutup" else "Selengkapnya",
+                            if (expanded) AppStrings.get(R.string.str_close) else AppStrings.get(R.string.str_more),
                             style = MaterialTheme.typography.labelLarge,
                         )
                         Icon(
                             Icons.Outlined.ExpandMore,
-                            contentDescription = if (expanded) "Tutup synopsis" else "Baca selengkapnya",
+                            contentDescription = if (expanded) AppStrings.get(R.string.str_close_synopsis) else AppStrings.get(R.string.str_read_more),
                             modifier = Modifier.padding(start = 2.dp).size(18.dp).rotate(rotation),
                         )
                     }
@@ -534,9 +536,9 @@ internal fun InfoSection(
     val period =
         aired?.let {
             if (isAiredFinished(m.status)) {
-                Triple("Periode tayang", "${it.first} – ${it.second}", Icons.Outlined.CalendarMonth)
+                Triple(AppStrings.get(R.string.str_airing_period), "${it.first} – ${it.second}", Icons.Outlined.CalendarMonth)
             } else {
-                Triple("Mulai tayang", it.first, Icons.Outlined.CalendarMonth)
+                Triple(AppStrings.get(R.string.str_airing_start), it.first, Icons.Outlined.CalendarMonth)
             }
         }
     val synonyms =
@@ -612,9 +614,9 @@ internal fun HeaderLandscape(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (playTarget == null && histIdx != null) {
-                                "Lanjut Episode $histIdx"
+                                AppStrings.get(R.string.fmt_resume_episode_3, histIdx)
                             } else {
-                                "Sabar bentar ya…"
+                                AppStrings.get(R.string.settings_loading_wait)
                             },
                         )
                     } else {
@@ -623,10 +625,10 @@ internal fun HeaderLandscape(
                         Text(
                             when {
                                 isContinueNext && playTarget != null ->
-                                    "Lanjut ke Episode ${playTarget.index.orEmpty()}"
-                                isResume && playTarget != null -> "Lanjut Episode ${playTarget.index.orEmpty()}"
-                                playTarget != null -> "Putar Episode ${playTarget.index.orEmpty()}"
-                                else -> "Episodenya belum ada nih"
+                                    AppStrings.get(R.string.fmt_continue_to_episode_2, playTarget.index.orEmpty())
+                                isResume && playTarget != null -> AppStrings.get(R.string.fmt_resume_episode_4, playTarget.index.orEmpty())
+                                playTarget != null -> AppStrings.get(R.string.fmt_play_episode_2, playTarget.index.orEmpty())
+                                else -> AppStrings.get(R.string.str_no_episodes_yet)
                             },
                         )
                     }

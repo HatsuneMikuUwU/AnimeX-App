@@ -38,6 +38,8 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun CuplixHistoryScreen(
@@ -56,14 +58,14 @@ fun CuplixHistoryScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Riwayat Cuplix",
+                        AppStrings.get(R.string.str_cuplix_history),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
                 trailingIcon = if (history.isNotEmpty()) Icons.Outlined.DeleteSweep else null,
-                trailingDescription = "Hapus semua riwayat",
+                trailingDescription = AppStrings.get(R.string.str_clear_all_history),
                 onTrailingClick = { confirmClear = true },
             )
         },
@@ -73,8 +75,8 @@ fun CuplixHistoryScreen(
             if (history.isEmpty()) {
                 AnimatedEmptyState(
                     icon = Icons.Outlined.History,
-                    title = "Belum ada riwayat Cuplix",
-                    message = "Cuplix yang kamu tonton bakal muncul di sini.",
+                    title = AppStrings.get(R.string.str_no_cuplix_history_yet),
+                    message = AppStrings.get(R.string.str_cuplix_you_watch_will_appear_here),
                 )
             } else {
                 LazyVerticalGrid(
@@ -100,14 +102,14 @@ fun CuplixHistoryScreen(
 
     if (confirmClear) {
         CuplixClearDialog(
-            title = "Hapus semua riwayat?",
+            title = AppStrings.get(R.string.str_clear_all_history_2),
             message =
-                "Semua Cuplix yang sudah ditonton bakal dihapus dari riwayat. " +
-                    "Cuplix tersimpan nggak ikut terhapus.",
+                AppStrings.get(R.string.str_all_watched_cuplix_will_be_removed) +
+                    AppStrings.get(R.string.str_saved_cuplix_will_not_be_deleted),
             onConfirm = {
                 confirmClear = false
                 CuplixWatched.clear()
-                Toast.makeText(ctx, "Riwayat Cuplix dihapus", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, AppStrings.get(R.string.str_cuplix_history_cleared), Toast.LENGTH_SHORT).show()
             },
             onDismiss = { confirmClear = false },
         )

@@ -103,6 +103,8 @@ import com.uwu.animex.ui.tracker.todayStr
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private sealed interface AniState {
     data object Loading : AniState
@@ -122,12 +124,12 @@ private enum class AniStatus(
     val icon: ImageVector,
     val watch: WatchStatus,
 ) {
-    CURRENT("CURRENT", "Lagi Ditonton", Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
-    PLANNING("PLANNING", "Mau Ditonton", Icons.Outlined.Schedule, WatchStatus.PLAN_TO_WATCH),
-    COMPLETED("COMPLETED", "Selesai", Icons.Outlined.CheckCircleOutline, WatchStatus.COMPLETED),
-    DROPPED("DROPPED", "Dihentikan", Icons.Outlined.DeleteOutline, WatchStatus.DROPPED),
-    PAUSED("PAUSED", "Ditunda", Icons.Outlined.PauseCircleOutline, WatchStatus.ON_HOLD),
-    REPEATING("REPEATING", "Nonton Ulang", Icons.Outlined.Repeat, WatchStatus.COMPLETED),
+    CURRENT("CURRENT", AppStrings.get(R.string.episode_channel_watching_name), Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
+    PLANNING("PLANNING", AppStrings.get(R.string.episode_channel_plan_to_watch_name), Icons.Outlined.Schedule, WatchStatus.PLAN_TO_WATCH),
+    COMPLETED("COMPLETED", AppStrings.get(R.string.str_completed), Icons.Outlined.CheckCircleOutline, WatchStatus.COMPLETED),
+    DROPPED("DROPPED", AppStrings.get(R.string.str_dropped), Icons.Outlined.DeleteOutline, WatchStatus.DROPPED),
+    PAUSED("PAUSED", AppStrings.get(R.string.str_on_hold), Icons.Outlined.PauseCircleOutline, WatchStatus.ON_HOLD),
+    REPEATING("REPEATING", AppStrings.get(R.string.str_rewatching), Icons.Outlined.Repeat, WatchStatus.COMPLETED),
     ;
 
     companion object {
@@ -147,7 +149,7 @@ private enum class AniStatus(
 
 internal val SMILEYS =
     listOf(
-        Triple(1, Icons.Outlined.SentimentDissatisfied, "Kurang"),
+        Triple(1, Icons.Outlined.SentimentDissatisfied, AppStrings.get(R.string.str_decrease_2)),
         Triple(2, Icons.Outlined.SentimentNeutral, "Biasa"),
         Triple(3, Icons.Outlined.SentimentSatisfied, "Bagus"),
     )
@@ -329,7 +331,7 @@ fun AniListEditSheet(
                     if (!isNew &&
                         !AniList.delete(s.data.mediaId)
                     ) {
-                        throw IllegalStateException("Gagal menghapus dari AniList")
+                        throw IllegalStateException(AppStrings.get(R.string.str_failed_to_remove_from_anilist))
                     }
                 } else if (s is AniState.Ready) {
                     val opts = s.data.options
@@ -388,7 +390,7 @@ fun AniListEditSheet(
                     !isNew &&
                     !AniList.delete(s.data.mediaId)
                 ) {
-                    throw IllegalStateException("Gagal menghapus dari AniList")
+                    throw IllegalStateException(AppStrings.get(R.string.str_failed_to_remove_from_anilist))
                 }
                 if (mirrorTo != null) {
                     TrackerMirror.delete(mirrorTo, movie)
@@ -437,10 +439,10 @@ fun AniListEditSheet(
         AppDialog(
             icon = Icons.AutoMirrored.Outlined.ListAlt,
             onDismiss = { showCustomLists = false },
-            title = "Custom list",
+            title = AppStrings.get(R.string.str_custom_list),
             text = {
                 if (options.customLists.isEmpty()) {
-                    Text("Akun AniList kamu belum punya custom list.")
+                    Text(AppStrings.get(R.string.str_your_anilist_account_has_no_custom))
                 } else {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         options.customLists.forEach { name ->
@@ -480,17 +482,17 @@ fun AniListEditSheet(
         AppDialog(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { confirmDelete = false },
-            title = "Buang dari daftar?",
+            title = AppStrings.get(R.string.str_remove_from_list),
             text = {
                 Text(
                     if (ready != null && !isNew) {
-                        "Entri ini bakal dihapus dari daftar AniList kamu."
+                        AppStrings.get(R.string.str_this_entry_will_be_removed_from)
                     } else {
-                        "Status anime ini bakal dihapus dari Bookmark."
+                        AppStrings.get(R.string.str_this_anime_s_status_will_be)
                     },
                 )
             },
-            confirmButton = { DialogDestructiveButton("Hapus") { delete() } },
+            confirmButton = { DialogDestructiveButton(AppStrings.get(R.string.action_delete)) { delete() } },
             dismissButton = { DialogCancelButton { confirmDelete = false } },
         )
     }
@@ -515,13 +517,13 @@ fun AniListEditSheet(
                 TextButton(
                     onClick = hapticClick(block = onDismiss),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Gak usah deh") }
+                ) { Text(AppStrings.get(R.string.action_cancel)) }
                 Button(
                     onClick = hapticClick { apply() },
                     enabled = !saving && state != AniState.Loading && detailsLoaded,
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(if (isNew) "Tambahin" else "Simpan")
+                    Text(if (isNew) AppStrings.get(R.string.str_add) else AppStrings.get(R.string.str_save))
                 }
             }
 
@@ -533,7 +535,7 @@ fun AniListEditSheet(
                 STATUS_ORDER.forEach { (option, icon) ->
                     ToggleIcon(
                         icon = icon,
-                        label = option?.label ?: "Kosong",
+                        label = option?.label ?: AppStrings.get(R.string.str_empty),
                         checked = status != AniStatus.REPEATING && status?.watch == option,
                     ) {
                         val target = AniStatus.fromWatch(option)
@@ -543,13 +545,13 @@ fun AniListEditSheet(
             }
 
             when (val s = state) {
-                is AniState.Failed -> Notice("AniList: ${s.msg}. Cuma status lokal yang bakal disimpan.")
+                is AniState.Failed -> Notice(AppStrings.get(R.string.fmt_anilist_only_local_status_will_be, s.msg))
                 AniState.Loading, is AniState.Ready -> {
                     ProgressRow(
                         icon = Icons.Outlined.PlayCircleOutline,
                         value = progress,
                         total = total,
-                        label = "Episode",
+                        label = AppStrings.get(R.string.str_episode),
                         max = total,
                         shape = groupedItemShape(0, 2),
                         onValueChange = { changeProgress(it) },
@@ -568,7 +570,7 @@ fun AniListEditSheet(
 
                     DateField(
                         Icons.Outlined.CalendarToday,
-                        "Tanggal Mulai",
+                        AppStrings.get(R.string.str_start_date),
                         startDate,
                         { picker = 0 },
                         { startDate = null },
@@ -576,7 +578,7 @@ fun AniListEditSheet(
                     )
                     DateField(
                         Icons.Outlined.EventAvailable,
-                        "Tanggal Selesai",
+                        AppStrings.get(R.string.str_finish_date),
                         endDate,
                         { picker = 1 },
                         { endDate = null },
@@ -587,7 +589,7 @@ fun AniListEditSheet(
 
                     ValueRow(
                         icon = Icons.Outlined.PriorityHigh,
-                        label = "Prioritas: ${PRIORITY_LABELS[priority.coerceIn(0, 2)]}",
+                        label = AppStrings.get(R.string.fmt_priority, PRIORITY_LABELS[priority.coerceIn(0, 2)]),
                         shape = groupedItemShape(0, 3),
                         minusEnabled = priority > 0,
                         plusEnabled = priority < 2,
@@ -596,7 +598,7 @@ fun AniListEditSheet(
                     )
                     SwitchRow(
                         Icons.Outlined.Repeat,
-                        "Nonton Ulang",
+                        AppStrings.get(R.string.str_rewatching),
                         status == AniStatus.REPEATING,
                         { status = if (it) AniStatus.REPEATING else AniStatus.CURRENT },
                         groupedItemShape(1, 3),
@@ -605,7 +607,7 @@ fun AniListEditSheet(
                         icon = Icons.Outlined.RepeatOne,
                         value = repeat,
                         total = null,
-                        label = "Total Nonton Ulang",
+                        label = AppStrings.get(R.string.str_total_rewatches),
                         max = null,
                         shape = groupedItemShape(2, 3),
                         onValueChange = { repeat = it },
@@ -617,12 +619,12 @@ fun AniListEditSheet(
 
                     ActionRow(
                         icon = Icons.AutoMirrored.Outlined.ListAlt,
-                        title = "Custom list",
+                        title = AppStrings.get(R.string.str_custom_list),
                         shape = groupedItemShape(0, 3),
                     ) { showCustomLists = true }
                     SwitchRow(
                         Icons.Outlined.VisibilityOff,
-                        "Sembunyikan dari daftar status",
+                        AppStrings.get(R.string.str_hide_from_status_lists),
                         hidden,
                         { hidden = it },
                         groupedItemShape(1, 3),
@@ -631,7 +633,7 @@ fun AniListEditSheet(
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(Icons.AutoMirrored.Outlined.Notes, "Catatan pribadi", notes, { notes = it })
+                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, { notes = it })
 
                     if (advancedVisible) {
                         Spacer(Modifier.height(SheetGroupGap))
@@ -678,7 +680,7 @@ fun AniListEditSheet(
             if (mirrorCandidate != null) {
                 SwitchRow(
                     Icons.Outlined.Cloud,
-                    "Sinkron juga ke MAL",
+                    AppStrings.get(R.string.str_also_sync_to_mal),
                     mirrorOn,
                     { SyncSourcePref.setMirror(it) },
                     groupedItemShape(footerIndex++, footerCount),
@@ -686,7 +688,7 @@ fun AniListEditSheet(
             }
             SwitchRow(
                 Icons.Outlined.Sync,
-                "Sinkron otomatis",
+                AppStrings.get(R.string.str_auto_sync),
                 autoSync,
                 { AniList.updateAutoSync(it) },
                 groupedItemShape(footerIndex++, footerCount),

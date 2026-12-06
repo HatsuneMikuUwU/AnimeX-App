@@ -29,6 +29,8 @@ import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import kotlinx.coroutines.launch
 import java.util.Locale
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun AniListProfileScreen(
@@ -62,12 +64,12 @@ fun AniListProfileScreen(
         AppDialog(
             icon = Icons.AutoMirrored.Outlined.Logout,
             onDismiss = { confirmLogout = false },
-            title = "Logout dari AniList?",
+            title = AppStrings.get(R.string.str_log_out_of_anilist),
             text = {
-                Text("Sinkronisasi ke AniList bakal berhenti sampai kamu login lagi. Akun MAL tetap tersambung.")
+                Text(AppStrings.get(R.string.str_anilist_sync_will_pause_until_you))
             },
             confirmButton = {
-                DialogDestructiveButton("Logout") {
+                DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
                     AniList.logout()
                     confirmLogout = false
                 }
@@ -85,7 +87,7 @@ fun AniListProfileScreen(
                 (
                     {
                         ProfileActions(
-                            openLabel = "Intip profil di AniList",
+                            openLabel = AppStrings.get(R.string.str_view_profile_on_anilist),
                             onOpen = { user?.name?.let { uriHandler.openUri(AniList.PROFILE_URL + it) } },
                             onLogout = { confirmLogout = true },
                         )
@@ -115,11 +117,11 @@ fun AniListProfileScreen(
     ) {
         if (!loggedIn) {
             LoginPrompt(
-                title = "Sambungin AniList",
+                title = AppStrings.get(R.string.str_connect_anilist),
                 description =
-                    "Progres nonton, status, dan rating bakal otomatis nyambung ke daftar AniList kamu. Kalau " +
-                        "akun MAL juga tersambung, satu perubahan dikirim ke keduanya.",
-                buttonText = "Login pakai AniList",
+                    AppStrings.get(R.string.str_watch_progress_status_and_ratings_will) +
+                        AppStrings.get(R.string.str_your_mal_account_is_also_connected),
+                buttonText = AppStrings.get(R.string.str_log_in_with_anilist),
                 busy = busy,
                 onLogin = { AniList.startLogin(context) },
             )
@@ -142,7 +144,7 @@ fun AniListProfileScreen(
                         movieIdFor = { AniList.movieIdFor(it) },
                         link = { movieId, aniId -> AniList.link(movieId, aniId) },
                         snackbar = snackbar,
-                        failedMessage = "Riwayat AniList gagal dimuat",
+                        failedMessage = AppStrings.get(R.string.str_failed_to_load_anilist_history),
                     )
                 },
             ) {

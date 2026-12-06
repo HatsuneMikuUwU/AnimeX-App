@@ -64,6 +64,8 @@ import java.io.IOException
 import java.lang.reflect.Type
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object Api {
     const val API_LIMIT = 30
@@ -594,7 +596,7 @@ object Api {
             val config = RemoteConfigParser.parse(json)
             val resolvedMainDomain =
                 config.domainApi.takeIf { it.isNotBlank() }?.let(::normalizeDomain)
-                    ?: throw ApiException.Remote("Server gak ngasih domain_api yang valid")
+                    ?: throw ApiException.Remote(AppStrings.get(R.string.str_server_did_not_return_a_valid))
             val resolvedAlphaDomain =
                 config.domainApiAlpha
                     ?.let { runCatching { normalizeDomain(it) }.getOrNull() }

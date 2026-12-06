@@ -35,6 +35,8 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.abs
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object EpisodeNotificationService {
     const val EXTRA_MOVIE_ID = "movie_id"
@@ -56,13 +58,13 @@ object EpisodeNotificationService {
     private val clockTimeRegex = Regex("""(?:^|[^\d])(\d{1,2})[:.](\d{2})(?:\s*(?:WIB|WIT|WITA))?""")
     private val dayMap =
         mapOf(
-            "SENIN" to Calendar.MONDAY,
-            "SELASA" to Calendar.TUESDAY,
-            "RABU" to Calendar.WEDNESDAY,
-            "KAMIS" to Calendar.THURSDAY,
-            "JUMAT" to Calendar.FRIDAY,
-            "SABTU" to Calendar.SATURDAY,
-            "MINGGU" to Calendar.SUNDAY,
+            AppStrings.get(R.string.str_monday) to Calendar.MONDAY,
+            AppStrings.get(R.string.str_tuesday) to Calendar.TUESDAY,
+            AppStrings.get(R.string.str_wednesday) to Calendar.WEDNESDAY,
+            AppStrings.get(R.string.str_thursday) to Calendar.THURSDAY,
+            AppStrings.get(R.string.str_friday) to Calendar.FRIDAY,
+            AppStrings.get(R.string.str_saturday) to Calendar.SATURDAY,
+            AppStrings.get(R.string.str_sunday) to Calendar.SUNDAY,
         )
 
     private val mutex = Mutex()

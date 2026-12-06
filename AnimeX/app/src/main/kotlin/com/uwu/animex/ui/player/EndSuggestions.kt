@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun EndSuggestions(
@@ -63,13 +65,13 @@ internal fun EndSuggestions(
         ) {
             Column(Modifier.padding(horizontal = 24.dp).padding(end = 48.dp)) {
                 Text(
-                    "Lanjut nonton yang lain?",
+                    AppStrings.get(R.string.str_watch_something_else),
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    if (movies.isEmpty()) "Nyari rekomendasi…" else "Rekomendasi mirip $animeTitle",
+                    if (movies.isEmpty()) AppStrings.get(R.string.str_finding_recommendations) else AppStrings.get(R.string.fmt_recommendations_similar_to, animeTitle),
                     color = Color.White.copy(alpha = 0.7f),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
@@ -124,7 +126,7 @@ internal fun EndSuggestions(
             modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(Icons.Outlined.Close, contentDescription = "Tutup")
+            Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close))
         }
     }
 }

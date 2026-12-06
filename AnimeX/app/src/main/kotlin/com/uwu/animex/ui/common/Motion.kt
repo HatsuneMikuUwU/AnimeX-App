@@ -43,6 +43,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.delay
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object AppMotion {
     const val FADE_OUT_MS = 90
@@ -210,7 +212,7 @@ fun <T> UiStateContent(
             UiPhase.Loading -> {
                 Box(
                     Modifier.fillMaxSize().clearAndSetSemantics {
-                        contentDescription = "Memuat konten"
+                        contentDescription = AppStrings.get(R.string.str_loading_content)
                         liveRegion = LiveRegionMode.Polite
                     },
                 ) { loading() }

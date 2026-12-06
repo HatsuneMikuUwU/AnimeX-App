@@ -2,6 +2,8 @@ package com.uwu.animex.sync
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 abstract class AuthRepo(
     open val api: AuthAPI,
@@ -42,12 +44,12 @@ abstract class AuthRepo(
         }
 
     suspend fun <T> withAuth(block: suspend (AuthData) -> T): T {
-        val auth = freshAuth() ?: throw IllegalStateException("Kamu belum login")
+        val auth = freshAuth() ?: throw IllegalStateException(AppStrings.get(R.string.str_you_are_not_logged_in))
         return try {
             block(auth)
         } catch (e: HttpException) {
             if (e.code != 401) throw e
-            val again = freshAuth(force = true) ?: throw IllegalStateException("Sesi habis, login lagi ya")
+            val again = freshAuth(force = true) ?: throw IllegalStateException(AppStrings.get(R.string.str_session_expired_please_log_in_again))
             block(again)
         }
     }

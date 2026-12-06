@@ -38,6 +38,8 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun CuplixSavedScreen(
@@ -55,14 +57,14 @@ fun CuplixSavedScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        "Cuplix Tersimpan",
+                        AppStrings.get(R.string.str_saved_cuplix_2),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
                 trailingIcon = if (saved.isNotEmpty()) Icons.Outlined.DeleteSweep else null,
-                trailingDescription = "Hapus semua tersimpan",
+                trailingDescription = AppStrings.get(R.string.str_clear_all_saved),
                 onTrailingClick = { confirmClear = true },
             )
         },
@@ -72,8 +74,8 @@ fun CuplixSavedScreen(
             if (saved.isEmpty()) {
                 AnimatedEmptyState(
                     icon = Icons.Outlined.BookmarkBorder,
-                    title = "Belum ada Cuplix tersimpan",
-                    message = "Tap ikon simpan di Cuplix buat nyimpen yang kamu suka.",
+                    title = AppStrings.get(R.string.str_no_saved_cuplix_yet),
+                    message = AppStrings.get(R.string.str_tap_the_save_icon_on_cuplix),
                 )
             } else {
                 LazyVerticalGrid(
@@ -99,12 +101,12 @@ fun CuplixSavedScreen(
 
     if (confirmClear) {
         CuplixClearDialog(
-            title = "Hapus semua tersimpan?",
-            message = "Semua Cuplix yang kamu simpan bakal dihapus dari daftar ini. Riwayat tontonan nggak ikut terhapus.",
+            title = AppStrings.get(R.string.str_clear_all_saved_2),
+            message = AppStrings.get(R.string.str_all_saved_cuplix_will_be_removed),
             onConfirm = {
                 confirmClear = false
                 CuplixSaved.clear()
-                Toast.makeText(ctx, "Semua Cuplix tersimpan dihapus", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, AppStrings.get(R.string.str_all_saved_cuplix_deleted), Toast.LENGTH_SHORT).show()
             },
             onDismiss = { confirmClear = false },
         )

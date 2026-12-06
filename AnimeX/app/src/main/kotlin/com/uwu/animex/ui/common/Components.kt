@@ -67,6 +67,8 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import java.text.NumberFormat
 import java.util.Locale
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal val EpisodePrefix = Regex("^Episode\\s*", RegexOption.IGNORE_CASE)
 
@@ -155,7 +157,7 @@ fun Poster(
             }
             Icon(
                 Icons.Outlined.BrokenImage,
-                contentDescription = "Gagal memuat gambar. Ketuk untuk mencoba lagi",
+                contentDescription = AppStrings.get(R.string.str_failed_to_load_image_tap_to),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -271,7 +273,7 @@ fun SectionHeader(
         )
         if (onMore != null) {
             FilledTonalIconButton(onClick = hapticClick(block = onMore), shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Lihat semuanya")
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = AppStrings.get(R.string.str_see_all))
             }
         }
     }

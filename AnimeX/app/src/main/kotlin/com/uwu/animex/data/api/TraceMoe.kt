@@ -15,6 +15,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.ByteArrayOutputStream
 import kotlin.math.max
 import kotlin.math.min
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object TraceMoe {
     private val gson = Gson()
@@ -66,7 +68,7 @@ object TraceMoe {
             get() =
                 anilist?.title?.best()?.takeIf { it.isNotBlank() }
                     ?: filename?.substringBeforeLast(".")?.takeIf { it.isNotBlank() }
-                    ?: "Tidak dikenal"
+                    ?: AppStrings.get(R.string.str_unknown)
     }
 
     data class Response(
@@ -95,7 +97,7 @@ object TraceMoe {
         val bmp =
             resolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, opts)
-            } ?: error("Gagal baca gambar")
+            } ?: error(AppStrings.get(R.string.str_failed_to_read_image))
         val scale = min(1f, maxSide.toFloat() / max(bmp.width, bmp.height).toFloat())
         val w = (bmp.width * scale).toInt().coerceAtLeast(1)
         val h = (bmp.height * scale).toInt().coerceAtLeast(1)

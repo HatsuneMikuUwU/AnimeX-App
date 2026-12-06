@@ -15,32 +15,43 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 enum class DohProvider(
-    val label: String,
-    val description: String,
+    private val labelProvider: () -> String,
+    private val descriptionProvider: () -> String,
     val endpoint: String? = null,
     val bootstrapIps: List<String> = emptyList(),
 ) {
-    SYSTEM("Sistem", "Gunakan DNS bawaan Android atau jaringan"),
+    SYSTEM({ AppStrings.get(R.string.theme_system) }, { AppStrings.get(R.string.str_use_android_or_network_default_dns) }),
     CLOUDFLARE(
-        "Cloudflare",
-        "DNS terenkripsi Cloudflare (1.1.1.1)",
+        { "Cloudflare" },
+        { AppStrings.get(R.string.str_cloudflare_encrypted_dns_1_1_1) },
         "https://cloudflare-dns.com/dns-query",
         listOf("1.1.1.1", "1.0.0.1"),
     ),
     GOOGLE(
-        "Google",
-        "DNS terenkripsi Google",
+        { "Google" },
+        { AppStrings.get(R.string.str_google_encrypted_dns) },
         "https://dns.google/dns-query",
         listOf("8.8.8.8", "8.8.4.4"),
     ),
     QUAD9(
-        "Quad9",
-        "DNS terenkripsi dengan perlindungan domain berbahaya",
+        { "Quad9" },
+        { AppStrings.get(R.string.str_encrypted_dns_with_malicious_domain_protection) },
         "https://dns.quad9.net/dns-query",
         listOf("9.9.9.9", "149.112.112.112"),
     ),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
+    val description: String
+        get() = descriptionProvider()
+
 }
 
 object DohSettings {
@@ -106,7 +117,7 @@ object DohDns : Dns {
 
     private fun createResolver(provider: DohProvider): Dns {
         val endpoint = provider.endpoint?.toHttpUrl()
-            ?: error("Resolver DoH tidak punya endpoint")
+            ?: error(AppStrings.get(R.string.str_doh_resolver_has_no_endpoint))
         val bootstrapHosts = provider.bootstrapIps.map { InetAddress.getByName(it) }
         val bootstrapClient =
             OkHttpClient

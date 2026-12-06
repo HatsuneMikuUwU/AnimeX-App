@@ -58,6 +58,8 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun ProfileHistorySection(
@@ -93,10 +95,10 @@ internal fun ProfileHistorySection(
                         onOpenDetail(bestId)
                     }
                     found.ranked.isNotEmpty() -> picking = item to found.ranked
-                    else -> snackbar.show(scope, "\"${item.title}\" gak ketemu di sumber AnimeX")
+                    else -> snackbar.show(scope, AppStrings.get(R.string.fmt_was_not_found_on_animex_source_3, item.title))
                 }
             } catch (e: Exception) {
-                snackbar.show(scope, "Gagal nyari: ${e.toUserMessage()}")
+                snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed_3, e.toUserMessage()))
             } finally {
                 resolving = null
             }
@@ -107,7 +109,7 @@ internal fun ProfileHistorySection(
         AppDialog(
             icon = Icons.Outlined.Link,
             onDismiss = { picking = null },
-            title = "Pilih yang paling pas",
+            title = AppStrings.get(R.string.str_pick_the_best_match),
             text = {
                 Column {
                     Text(
@@ -141,7 +143,7 @@ internal fun ProfileHistorySection(
                     }
                 }
             },
-            confirmButton = { DialogCancelButton("Gak usah deh") { picking = null } },
+            confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { picking = null } },
         )
     }
     when {
@@ -156,7 +158,7 @@ internal fun ProfileHistorySection(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.History, contentDescription = null, tint = cs.onSurfaceVariant)
-                Text("Belum ada riwayat", color = cs.onSurfaceVariant)
+                Text(AppStrings.get(R.string.str_no_history_yet), color = cs.onSurfaceVariant)
             }
         else -> {
             val groups = remember(state.items) {
@@ -199,7 +201,7 @@ private fun HistoryPlaceholder() {
                 ) {
                     Text("Placeholder", Modifier.weight(1f).defaultPlaceholder(), fontSize = 16.sp, maxLines = 1)
                     Spacer(Modifier.size(8.dp))
-                    Text("0 item", Modifier.defaultPlaceholder(), style = MaterialTheme.typography.labelMedium)
+                    Text(AppStrings.get(R.string.str_0_items), Modifier.defaultPlaceholder(), style = MaterialTheme.typography.labelMedium)
                 }
                 repeat(if (group == 0) 3 else 2) {
                     Row(
@@ -260,11 +262,11 @@ private fun HistoryGroup(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text("${items.size} item", color = cs.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+            Text(AppStrings.get(R.string.fmt_items, items.size), color = cs.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.size(8.dp))
             Icon(
                 Icons.Outlined.ExpandMore,
-                contentDescription = if (open) "Tutup" else "Buka",
+                contentDescription = if (open) AppStrings.get(R.string.str_close) else AppStrings.get(R.string.str_open),
                 modifier = Modifier.size(22.dp).rotate(rotation),
                 tint = cs.onSurfaceVariant,
             )

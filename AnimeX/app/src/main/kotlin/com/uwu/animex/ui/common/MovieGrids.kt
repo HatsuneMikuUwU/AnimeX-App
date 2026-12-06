@@ -37,6 +37,8 @@ import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.PagedListViewModel
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun MovieGrid(
@@ -182,7 +184,7 @@ fun PaginatedMovieGrid(
                 PagedPhase.Loading -> GridPlaceholder()
                 PagedPhase.Error -> ErrorState(error.orEmpty(), { viewModel.retryInitial() })
                 PagedPhase.Empty ->
-                    AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = "Yah, gak ada hasilnya")
+                    AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = AppStrings.get(R.string.str_no_results_found))
                 PagedPhase.Content -> {
                     LazyVerticalGrid(
                         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
@@ -234,7 +236,7 @@ fun PaginatedMovieGrid(
                                     onClick = hapticClick { viewModel.retryLoadMore() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Gagal muat lagi. Coba lagi") }
+                                ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                             }
                         }
                     }

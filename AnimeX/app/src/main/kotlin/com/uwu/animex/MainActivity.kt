@@ -1,5 +1,6 @@
 package com.uwu.animex
 
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
@@ -20,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CuplixPrefs
@@ -47,9 +49,15 @@ import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguagePrefs.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        AppLanguagePrefs.init(this)
+        AppNotifier.createChannels(this)
         Appearance.init(this)
         val systemNight =
             (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -106,6 +114,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppLanguagePrefs.syncFromSystem(this)
     }
 
     override fun onNewIntent(intent: Intent) {

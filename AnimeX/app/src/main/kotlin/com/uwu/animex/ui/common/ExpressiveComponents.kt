@@ -68,13 +68,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun AppLoadingIndicator(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
 ) {
-    val accessibleModifier = modifier.clearAndSetSemantics { contentDescription = "Sedang memuat" }
+    val accessibleModifier = modifier.clearAndSetSemantics { contentDescription = AppStrings.get(R.string.str_loading) }
     if (color == Color.Unspecified) {
         LoadingIndicator(modifier = accessibleModifier)
     } else {

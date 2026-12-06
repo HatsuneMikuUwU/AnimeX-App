@@ -2,6 +2,8 @@ package com.uwu.animex.core.network
 
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object UrlSecurity {
     fun secureOrNull(url: String?): String? {
@@ -20,5 +22,5 @@ object UrlSecurity {
     }
 
     fun secure(url: String): String =
-        secureOrNull(url) ?: throw IllegalArgumentException("URL harus berupa alamat HTTP(S) yang valid")
+        secureOrNull(url) ?: throw IllegalArgumentException(AppStrings.get(R.string.str_url_must_be_a_valid_http))
 }

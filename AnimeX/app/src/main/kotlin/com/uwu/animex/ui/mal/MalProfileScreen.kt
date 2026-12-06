@@ -41,6 +41,8 @@ import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.profile.prettyDate
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun MalProfileScreen(
@@ -72,15 +74,15 @@ fun MalProfileScreen(
         AppDialog(
             icon = Icons.AutoMirrored.Outlined.Logout,
             onDismiss = { confirmLogout = false },
-            title = "Logout dari MAL?",
+            title = AppStrings.get(R.string.str_log_out_of_mal),
             text = {
                 Text(
-                    "Sinkronisasi ke MyAnimeList bakal berhenti sampai kamu login lagi. " +
-                        "Status tontonan yang kesimpen di HP ini juga bakal dihapus.",
+                    AppStrings.get(R.string.str_myanimelist_sync_will_pause_until_you) +
+                        AppStrings.get(R.string.str_watch_status_saved_on_this_device),
                 )
             },
             confirmButton = {
-                DialogDestructiveButton("Logout") {
+                DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
                     Mal.logout()
                     confirmLogout = false
                 }
@@ -112,7 +114,7 @@ fun MalProfileScreen(
                 (
                     {
                         ProfileActions(
-                            openLabel = "Intip profil di MAL",
+                            openLabel = AppStrings.get(R.string.str_view_profile_on_mal),
                             onOpen = { userState?.name?.let { uri.openUri(Mal.PROFILE_URL + it) } },
                             onLogout = { confirmLogout = true },
                         )
@@ -143,9 +145,9 @@ fun MalProfileScreen(
     ) {
         if (!loggedIn) {
             LoginPrompt(
-                title = "Sambungin MyAnimeList",
-                description = "Progres nonton dan status anime bakal otomatis nyambung ke daftar MAL kamu.",
-                buttonText = "Login pakai MAL",
+                title = AppStrings.get(R.string.str_connect_myanimelist),
+                description = AppStrings.get(R.string.str_watch_progress_and_anime_status_will),
+                buttonText = AppStrings.get(R.string.str_log_in_with_mal),
                 busy = busy,
                 onLogin = { Mal.startLogin(ctx) },
             )
@@ -170,7 +172,7 @@ fun MalProfileScreen(
                         movieIdFor = { Mal.movieIdFor(it) },
                         link = { movieId, malId -> Mal.link(movieId, malId) },
                         snackbar = snackbar,
-                        failedMessage = "Riwayat MAL gagal dimuat",
+                        failedMessage = AppStrings.get(R.string.str_failed_to_load_mal_history),
                     )
                 },
             ) {

@@ -105,19 +105,25 @@ import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private enum class BookmarkFilter(
-    val label: String,
+    private val labelProvider: () -> String,
     val status: WatchStatus?,
     val icon: ImageVector,
 ) {
-    WATCHING(WatchStatus.WATCHING.label, WatchStatus.WATCHING, WatchStatus.WATCHING.icon),
-    COMPLETED(WatchStatus.COMPLETED.label, WatchStatus.COMPLETED, WatchStatus.COMPLETED.icon),
-    ON_HOLD(WatchStatus.ON_HOLD.label, WatchStatus.ON_HOLD, WatchStatus.ON_HOLD.icon),
-    DROPPED(WatchStatus.DROPPED.label, WatchStatus.DROPPED, WatchStatus.DROPPED.icon),
-    PLAN_TO_WATCH(WatchStatus.PLAN_TO_WATCH.label, WatchStatus.PLAN_TO_WATCH, WatchStatus.PLAN_TO_WATCH.icon),
-    REWATCHING("Nonton Ulang", null, Icons.Outlined.Repeat),
-    FAVORITE("Favorite", null, Icons.Outlined.FavoriteBorder),
+    WATCHING({ WatchStatus.WATCHING.label }, WatchStatus.WATCHING, WatchStatus.WATCHING.icon),
+    COMPLETED({ WatchStatus.COMPLETED.label }, WatchStatus.COMPLETED, WatchStatus.COMPLETED.icon),
+    ON_HOLD({ WatchStatus.ON_HOLD.label }, WatchStatus.ON_HOLD, WatchStatus.ON_HOLD.icon),
+    DROPPED({ WatchStatus.DROPPED.label }, WatchStatus.DROPPED, WatchStatus.DROPPED.icon),
+    PLAN_TO_WATCH({ WatchStatus.PLAN_TO_WATCH.label }, WatchStatus.PLAN_TO_WATCH, WatchStatus.PLAN_TO_WATCH.icon),
+    REWATCHING({ AppStrings.get(R.string.str_rewatching) }, null, Icons.Outlined.Repeat),
+    FAVORITE({ "Favorite" }, null, Icons.Outlined.FavoriteBorder),
+    ;
+
+    val label: String
+        get() = labelProvider()
 }
 
 @Composable
@@ -209,12 +215,12 @@ fun BookmarkScreen(
                                 onOpen(found.exact.id.orEmpty())
                             }
                             found.candidates.isNotEmpty() -> picking = entry to found.candidates
-                            else -> snackbar.show(scope, "\"${entry.name}\" gak ketemu di sumber AnimeX")
+                            else -> snackbar.show(scope, AppStrings.get(R.string.fmt_was_not_found_on_animex_source, entry.name))
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        snackbar.show(scope, "Gagal nyari: ${e.toUserMessage()}")
+                        snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed, e.toUserMessage()))
                     } finally {
                         resolving = null
                     }
@@ -238,13 +244,13 @@ fun BookmarkScreen(
                         } else {
                             snackbar.show(
                                 scope,
-                                "\"${entry.name}\" belum ketemu di sumber AnimeX, buka dulu buat milih yang pas",
+                                AppStrings.get(R.string.fmt_was_not_found_on_animex_source_2, entry.name),
                             )
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        snackbar.show(scope, "Gagal nyari: ${e.toUserMessage()}")
+                        snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed_2, e.toUserMessage()))
                     } finally {
                         resolving = null
                     }
@@ -255,7 +261,7 @@ fun BookmarkScreen(
                 AppDialog(
                     icon = Icons.Outlined.Link,
                     onDismiss = { picking = null },
-                    title = "Pilih yang paling pas",
+                    title = AppStrings.get(R.string.str_pick_the_best_match),
                     text = {
                         Column {
                             Text(
@@ -289,7 +295,7 @@ fun BookmarkScreen(
                             }
                         }
                     },
-                    confirmButton = { DialogCancelButton("Gak usah deh") { picking = null } },
+                    confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { picking = null } },
                 )
             }
 
@@ -358,7 +364,7 @@ fun BookmarkScreen(
                             )
                         rewatchList.isEmpty() ->
                             if (malError != null) {
-                                CenterText("Gagal muat list $sourceName: $malError")
+                                CenterText(AppStrings.get(R.string.fmt_failed_to_load_list, sourceName, malError))
                             } else {
                                 BookmarkEmptyState(filter.label)
                             }
@@ -427,7 +433,7 @@ fun BookmarkScreen(
                             )
                         malList.isEmpty() && localOnly.isEmpty() ->
                             if (malError != null) {
-                                CenterText("Gagal muat list $sourceName: $malError")
+                                CenterText(AppStrings.get(R.string.fmt_failed_to_load_list_2, sourceName, malError))
                             } else {
                                 BookmarkEmptyState(filter.label)
                             }
@@ -476,14 +482,14 @@ fun BookmarkScreen(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.padding(end = 4.dp),
                 ) {
-                    Icon(sorting.icon, contentDescription = "Urutkan")
+                    Icon(sorting.icon, contentDescription = AppStrings.get(R.string.str_sort))
                 }
             }
             ExtendedFloatingActionButton(
                 onClick = hapticClick { showFilter = true },
                 expanded = fabExpanded,
                 shape = RoundedCornerShape(16.dp),
-                icon = { Icon(filter.icon, contentDescription = "Filter status") },
+                icon = { Icon(filter.icon, contentDescription = AppStrings.get(R.string.str_status_filter)) },
                 text = { Text(filter.label) },
             )
         }
@@ -694,6 +700,6 @@ private fun MalCard(
 internal fun BookmarkEmptyState(filterLabel: String) =
     AnimatedEmptyState(
         icon = Icons.Outlined.BookmarkBorder,
-        title = "Belum ada anime di \"$filterLabel\"",
-        message = "Simpan anime favoritmu di sini biar gampang ditemukan lagi.",
+        title = AppStrings.get(R.string.fmt_no_anime_in_yet, filterLabel),
+        message = AppStrings.get(R.string.str_save_your_favorite_anime_here_so),
     )

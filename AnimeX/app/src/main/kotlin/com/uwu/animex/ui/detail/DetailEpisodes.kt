@@ -89,13 +89,21 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.outlined.History as HistoryIcon
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal enum class EpisodeSort(
-    val label: String,
+    private val labelProvider: () -> String,
     val icon: ImageVector,
 ) {
-    Newest("Episode terbaru", Icons.Outlined.Update),
-    Oldest("Episode terlama", Icons.Outlined.HistoryIcon),
+    Newest({ AppStrings.get(R.string.str_newest_episodes) }, Icons.Outlined.Update),
+    Oldest({ AppStrings.get(R.string.str_oldest_episodes) }, Icons.Outlined.HistoryIcon),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 @Composable
@@ -420,7 +428,7 @@ internal fun EpisodeListContent(
                 favorites = movie?.favorites,
             ),
         )
-        snackbar.show(scope, "Lagi ngunduh Episode ${ep.index.orEmpty()}")
+        snackbar.show(scope, AppStrings.get(R.string.fmt_downloading_episode, ep.index.orEmpty()))
         if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
     }
 
@@ -435,12 +443,12 @@ internal fun EpisodeListContent(
                             .sortedByDescending { it.qualityValue }
                     when {
                         direct.isEmpty() ->
-                            snackbar.show(scope, "Gak ada server yang bisa dipakai buat unduh")
+                            snackbar.show(scope, AppStrings.get(R.string.str_no_server_available_for_download))
                         direct.size == 1 -> startDownload(ep, direct.first())
                         else -> pick = ep to direct
                     }
                 }.onFailure {
-                    snackbar.show(scope, "Gagal muat server: ${it.toUserMessage()}")
+                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers, it.toUserMessage()))
                 }
         }
     }
@@ -511,16 +519,16 @@ internal fun EpisodeListContent(
                 .onSuccess { all ->
                     val link = all.browserLink()
                     if (link == null) {
-                        snackbar.show(scope, "Gak ada server yang bisa dibuka di browser")
+                        snackbar.show(scope, AppStrings.get(R.string.str_no_server_available_to_open_in))
                     } else {
                         runCatching {
                             ctx.startActivity(
                                 Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                             )
-                        }.onFailure { snackbar.show(scope, "Gak nemu browser buat buka link-nya") }
+                        }.onFailure { snackbar.show(scope, AppStrings.get(R.string.str_no_browser_found_to_open_the)) }
                     }
                 }.onFailure {
-                    snackbar.show(scope, "Gagal muat server: ${it.toUserMessage()}")
+                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers_2, it.toUserMessage()))
                 }
         }
     }
@@ -532,14 +540,14 @@ internal fun EpisodeListContent(
                 .onSuccess { all ->
                     val link = all.bestDirect()?.link
                     if (link == null) {
-                        snackbar.show(scope, "Gak ada server yang bisa dipakai buat player eksternal")
+                        snackbar.show(scope, AppStrings.get(R.string.str_no_server_available_for_external_player))
                     } else {
                         movie?.let { History.stage(it.copy(id = it.id ?: id), ep.index, epId) }
                         externalEpId = epId
                         ExternalPlayer.open(ctx, externalLauncher, epId, link, "$title - Ep ${ep.index.orEmpty()}")
                     }
                 }.onFailure {
-                    snackbar.show(scope, "Gagal muat server: ${it.toUserMessage()}")
+                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers_3, it.toUserMessage()))
                 }
         }
     }
@@ -576,7 +584,7 @@ internal fun EpisodeListContent(
         val epId = ep.id ?: return
         if (watched) {
             Progress.markUnwatched(epId)
-            snackbar.show(scope, "${episodeLabel(ep)} ditandai belum ditonton")
+            snackbar.show(scope, AppStrings.get(R.string.fmt_marked_as_unwatched, episodeLabel(ep)))
         } else {
             Progress.markDone(listOf(epId))
             advanceContinueWatching(ep, ep.index?.trim()?.toDoubleOrNull() ?: return)
@@ -584,7 +592,7 @@ internal fun EpisodeListContent(
                 .trim()
                 .toIntOrNull()
                 ?.let(::syncWatched)
-            snackbar.show(scope, "${episodeLabel(ep)} ditandai telah ditonton")
+            snackbar.show(scope, AppStrings.get(R.string.fmt_marked_as_watched, episodeLabel(ep)))
         }
     }
 
@@ -607,7 +615,7 @@ internal fun EpisodeListContent(
                 .trim()
                 .toIntOrNull()
                 ?.let(::syncWatched)
-            snackbar.show(scope, "Ditandai telah ditonton sampai ${episodeLabel(ep)}")
+            snackbar.show(scope, AppStrings.get(R.string.fmt_marked_as_watched_up_to, episodeLabel(ep)))
         }
     }
 
@@ -655,10 +663,10 @@ internal fun EpisodeListContent(
     if (showBatteryDialog) {
         BatteryOptimizationDialog(
             onDismiss = { showBatteryDialog = false },
-            title = "Biar unduhan gak putus",
+            title = AppStrings.get(R.string.str_keep_downloads_running_smoothly),
             message =
-                "Hemat baterai bisa nahan unduhan AnimeX pas layar mati atau app di latar belakang. " +
-                    "Matiin pembatasan baterai buat AnimeX supaya unduhan lanjut terus.",
+                AppStrings.get(R.string.str_battery_saver_may_interrupt_animex_downloads) +
+                    AppStrings.get(R.string.str_disable_battery_restrictions_for_animex_so_2),
         )
     }
 
@@ -666,7 +674,7 @@ internal fun EpisodeListContent(
         AppDialog(
             icon = Icons.Outlined.Download,
             onDismiss = { pick = null },
-            title = "Mau kualitas yang mana?",
+            title = AppStrings.get(R.string.str_which_quality_do_you_prefer),
             text = {
                 Column {
                     servers.forEach { sv ->
@@ -682,7 +690,7 @@ internal fun EpisodeListContent(
                     }
                 }
             },
-            confirmButton = { DialogCancelButton("Gak usah deh") { pick = null } },
+            confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { pick = null } },
         )
     }
 
@@ -721,7 +729,7 @@ internal fun EpisodeListContent(
                     .isEmpty()
             ) {
                 onEpisodeSortChange(EpisodeSort.Newest)
-                snackbar.show(scope, "Gagal muat episode terlama, coba lagi ya")
+                snackbar.show(scope, AppStrings.get(R.string.str_failed_to_load_oldest_episodes_please))
             }
         }
     }

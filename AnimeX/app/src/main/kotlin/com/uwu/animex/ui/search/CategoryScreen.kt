@@ -43,6 +43,8 @@ import com.uwu.animex.ui.viewmodel.LoadViewModel
 import com.uwu.animex.ui.viewmodel.StudiosViewModel
 import com.uwu.animex.ui.viewmodel.TypesViewModel
 import com.uwu.animex.ui.viewmodel.YearsViewModel
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun CategoryScreen(
@@ -51,9 +53,9 @@ fun CategoryScreen(
 ) {
     val vm: GenresViewModel = viewModel(factory = ExploreViewModels.genresFactory())
     ExploreListScaffold(
-        title = "Kategori",
+        title = AppStrings.get(R.string.str_categories),
         onBack = onBack,
-        emptyMessage = "Kategorinya kosong nih",
+        emptyMessage = AppStrings.get(R.string.str_no_categories_found),
         viewModel = vm,
     ) { item ->
         GenreCard(item, modifier = Modifier.fillMaxWidth()) {
@@ -70,9 +72,9 @@ fun StudioScreen(
 ) {
     val vm: StudiosViewModel = viewModel(factory = ExploreViewModels.studiosFactory())
     ExploreListScaffold(
-        title = "Studio",
+        title = AppStrings.get(R.string.str_studios),
         onBack = onBack,
-        emptyMessage = "Studionya kosong nih",
+        emptyMessage = AppStrings.get(R.string.str_no_studios_found),
         viewModel = vm,
         cardHeight = 80.dp,
     ) { item ->
@@ -94,16 +96,16 @@ fun TypeScreen(
 ) {
     val vm: TypesViewModel = viewModel(factory = ExploreViewModels.typesFactory())
     ExploreListScaffold(
-        title = "Tipe",
+        title = AppStrings.get(R.string.str_types),
         onBack = onBack,
-        emptyMessage = "Tipenya kosong nih",
+        emptyMessage = AppStrings.get(R.string.str_no_types_found),
         viewModel = vm,
         cardHeight = 80.dp,
     ) { item ->
         TypeCard(
             item.displayName,
             modifier = Modifier.fillMaxWidth(),
-            supporting = "Format tayang",
+            supporting = AppStrings.get(R.string.str_format),
             showTrailing = true,
         ) {
             onFilter("type", item.displayName, item.displayName)
@@ -118,9 +120,9 @@ fun YearScreen(
 ) {
     val vm: YearsViewModel = viewModel(factory = ExploreViewModels.yearsFactory())
     ExploreListScaffold(
-        title = "Tahun",
+        title = AppStrings.get(R.string.str_years),
         onBack = onBack,
-        emptyMessage = "Tahunnya kosong nih",
+        emptyMessage = AppStrings.get(R.string.str_no_years_found),
         viewModel = vm,
     ) { item ->
         YearCard(item, modifier = Modifier.fillMaxWidth()) {

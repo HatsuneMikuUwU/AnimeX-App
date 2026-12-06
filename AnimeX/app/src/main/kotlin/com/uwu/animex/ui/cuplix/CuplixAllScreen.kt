@@ -49,6 +49,8 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.detail.DetailActionButton
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private const val LOAD_MORE_THRESHOLD = 4
 
@@ -98,14 +100,14 @@ fun CuplixAllScreen(
                     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpenSaved)) {
                         Icon(
                             Icons.Outlined.BookmarkBorder,
-                            contentDescription = "Cuplix tersimpan",
+                            contentDescription = AppStrings.get(R.string.str_saved_cuplix),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpenHistory)) {
                         Icon(
                             Icons.Outlined.History,
-                            contentDescription = "Riwayat Cuplix",
+                            contentDescription = AppStrings.get(R.string.str_cuplix_history),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -161,7 +163,7 @@ fun CuplixAllScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    if (clips.isEmpty()) "Gagal memuat Cuplix. Coba lagi" else "Gagal muat lagi. Coba lagi",
+                                    if (clips.isEmpty()) AppStrings.get(R.string.str_failed_to_load_cuplix_try_again) else AppStrings.get(R.string.str_failed_to_load_more_try_again),
                                 )
                             }
                         }

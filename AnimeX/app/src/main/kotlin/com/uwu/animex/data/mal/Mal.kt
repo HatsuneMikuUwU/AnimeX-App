@@ -34,6 +34,8 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 data class MalStats(
     val num_items_watching: Int? = null,
@@ -139,14 +141,14 @@ object Mal {
     fun handleRedirect(uri: Uri) {
         val denied = uri.getQueryParameter("error")
         if (denied != null) {
-            _message.value = "Login dibatalkan ($denied)"
+            _message.value = AppStrings.get(R.string.fmt_login_cancelled, denied)
             return
         }
         scope.launch {
             _busy.value = true
             try {
                 if (!repo.login(uri.toString())) {
-                    _message.value = "Gagal login MAL"
+                    _message.value = AppStrings.get(R.string.str_mal_login_failed)
                     return@launch
                 }
                 _loggedIn.value = true
@@ -158,7 +160,7 @@ object Mal {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _message.value = "Gagal login MAL: ${e.toUserMessage()}"
+                _message.value = AppStrings.get(R.string.fmt_mal_login_failed, e.toUserMessage())
             } finally {
                 _busy.value = false
             }
@@ -186,7 +188,7 @@ object Mal {
         if (_history.value.loading) return
         val name = _user.value?.name ?: runCatching { refreshUser() }.getOrNull()?.name
         if (name.isNullOrBlank()) {
-            _history.value = _history.value.copy(error = "Profil MAL belum termuat")
+            _history.value = _history.value.copy(error = AppStrings.get(R.string.str_mal_profile_not_loaded_yet))
             return
         }
         _history.value = _history.value.copy(loading = true, error = null)

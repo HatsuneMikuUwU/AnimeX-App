@@ -23,6 +23,8 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object Translator {
     private const val TARGET = "id"
@@ -170,7 +172,7 @@ object Translator {
                 lastError = e
             }
         }
-        throw lastError ?: IOException("Semua endpoint terjemahan sedang istirahat (429)")
+        throw lastError ?: IOException(AppStrings.get(R.string.str_all_translation_endpoints_are_rate_limited))
     }
 
     private fun execute(req: Request): String =

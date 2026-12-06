@@ -3,6 +3,8 @@ package com.uwu.animex.core.network
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 class HostRateLimiterInterceptor : Interceptor {
     private class HostPolicy(
@@ -47,14 +49,14 @@ class HostRateLimiterInterceptor : Interceptor {
                 (slotAt - now).coerceAtLeast(0L)
             }
         if (waitMs <= 0L) return
-        if (chain.call().isCanceled()) throw IOException("Request dibatalkan")
+        if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
         try {
             Thread.sleep(waitMs)
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
-            throw IOException("Request dibatalkan")
+            throw IOException(AppStrings.get(R.string.str_request_cancelled))
         }
-        if (chain.call().isCanceled()) throw IOException("Request dibatalkan")
+        if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
     }
 
     private fun updateFromResponse(

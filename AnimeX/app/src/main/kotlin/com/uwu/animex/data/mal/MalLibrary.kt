@@ -18,12 +18,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object MalLibrary {
     private val cache =
         TrackerLibraryCache(
             source = TrackerSource.MAL,
-            failureMessage = "Gagal muat list MAL",
+            failureMessage = AppStrings.get(R.string.str_failed_to_load_mal_list),
             onMetadata = { _supportedSorting.value = it.supportedListSorting.toList() },
         )
     private var prefs: SharedPreferences? = null
@@ -154,7 +156,7 @@ fun List<LibraryItem>.countIn(status: WatchStatus): Int {
 }
 
 fun List<LibraryItem>.inRewatching(sorting: ListSorting): List<LibraryItem> =
-    LibraryList("Nonton Ulang", SyncWatchType.WATCHING, filter { it.isRewatched }).sorted(sorting)
+    LibraryList(AppStrings.get(R.string.str_rewatching), SyncWatchType.WATCHING, filter { it.isRewatched }).sorted(sorting)
 
 fun List<LibraryItem>.countRewatching(): Int = count { it.isRewatched }
 

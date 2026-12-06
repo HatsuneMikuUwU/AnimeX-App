@@ -35,6 +35,8 @@ import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.theme.topScrim
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private val BarHeight = 56.dp
 
@@ -78,7 +80,7 @@ fun FloatingTopBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FloatingGlassButton(
-                contentDescription = "Balik",
+                contentDescription = AppStrings.get(R.string.str_back),
                 onClick = hapticClick(block = onBack),
                 backdrop = backdrop,
                 size = BarHeight,

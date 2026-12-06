@@ -25,6 +25,8 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlin.math.abs
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal fun List<Server>.bestDirect(): Server? {
     val direct = filter { it.isDirect && !it.link.isNullOrBlank() }
@@ -65,18 +67,18 @@ internal fun EpisodeActionSheet(
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             val actions =
                 buildList {
-                    add(Triple(Icons.Outlined.OpenInBrowser, "Putar di browser", onBrowser))
-                    add(Triple(Icons.AutoMirrored.Outlined.OpenInNew, "Putar di player eksternal", onExternal))
+                    add(Triple(Icons.Outlined.OpenInBrowser, AppStrings.get(R.string.str_play_in_browser), onBrowser))
+                    add(Triple(Icons.AutoMirrored.Outlined.OpenInNew, AppStrings.get(R.string.str_play_in_external_player), onExternal))
                     if (onDiscussion != null) {
-                        add(Triple(Icons.Outlined.Forum, "Komentar episode", onDiscussion))
+                        add(Triple(Icons.Outlined.Forum, AppStrings.get(R.string.str_episode_comments), onDiscussion))
                     }
                     if (!watched) {
-                        add(Triple(Icons.Outlined.Visibility, "Tandai telah ditonton", onToggleWatched))
+                        add(Triple(Icons.Outlined.Visibility, AppStrings.get(R.string.str_mark_as_watched), onToggleWatched))
                     } else if (canUnwatch) {
-                        add(Triple(Icons.Outlined.VisibilityOff, "Tandai belum ditonton", onToggleWatched))
+                        add(Triple(Icons.Outlined.VisibilityOff, AppStrings.get(R.string.str_mark_as_unwatched), onToggleWatched))
                     }
                     if (canMarkUpTo && (!watched || canUnwatch)) {
-                        add(Triple(Icons.Outlined.DoneAll, "Tandai telah ditonton sampai episode ini", onWatchedUpTo))
+                        add(Triple(Icons.Outlined.DoneAll, AppStrings.get(R.string.str_mark_watched_up_to_this_episode), onWatchedUpTo))
                     }
                 }
             actions.forEachIndexed { index, (icon, label, action) ->

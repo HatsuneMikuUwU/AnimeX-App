@@ -88,6 +88,8 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private data class OnboardPage(
     val icon: ImageVector,
@@ -126,29 +128,29 @@ fun OnboardingScreen(
             listOf(
                 OnboardPage(
                     icon = Icons.Outlined.PlayArrow,
-                    title = "Halo, selamat datang di AnimeX!",
-                    body = "Nonton anime jadi gampang nih. Ngebut, bersih, dan nggak ada iklan.",
+                    title = AppStrings.get(R.string.str_hello_welcome_to_animex),
+                    body = AppStrings.get(R.string.str_watching_anime_made_easy_fast_clean),
                     heroShape = MaterialShapes.Cookie9Sided.toShape(),
                     accentShape = MaterialShapes.Sunny.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Explore,
-                    title = "Cari apa aja, ketemu",
-                    body = "Ketik judul favoritmu, atau kulik lewat kategori, studio, tahun, dan tipe.",
+                    title = AppStrings.get(R.string.str_search_anything_and_find_it),
+                    body = AppStrings.get(R.string.str_type_your_favorite_title_or_browse),
                     heroShape = MaterialShapes.Clover4Leaf.toShape(),
                     accentShape = MaterialShapes.Cookie6Sided.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Download,
-                    title = "Simpen dulu, nonton nanti",
-                    body = "Episode ke-download di background, jadi bisa ditonton kapan aja tanpa kuota.",
+                    title = AppStrings.get(R.string.str_save_now_watch_later),
+                    body = AppStrings.get(R.string.str_episodes_download_in_the_background_so),
                     heroShape = MaterialShapes.SoftBurst.toShape(),
                     accentShape = MaterialShapes.Pill.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Notifications,
-                    title = "Anti ketinggalan episode",
-                    body = "Sambungin ke MyAnimeList, terus dapet notif begitu episode baru rilis.",
+                    title = AppStrings.get(R.string.str_never_miss_an_episode),
+                    body = AppStrings.get(R.string.str_connect_to_myanimelist_and_get_notified),
                     heroShape = MaterialShapes.Flower.toShape(),
                     accentShape = MaterialShapes.Sunny.toShape(),
                 ),
@@ -186,9 +188,9 @@ fun OnboardingScreen(
     val cta =
         when {
             current != null && !current.granted -> CtaState(current.cta, current.icon)
-            !isLast -> CtaState("Lanjut", Icons.AutoMirrored.Outlined.ArrowForward)
-            setup.allGranted -> CtaState(if (permissionsOnly) "Siap" else "Yuk nonton", Icons.Outlined.Check)
-            else -> CtaState("Lengkapi izin", Icons.AutoMirrored.Outlined.ArrowBack)
+            !isLast -> CtaState(AppStrings.get(R.string.str_continue), Icons.AutoMirrored.Outlined.ArrowForward)
+            setup.allGranted -> CtaState(if (permissionsOnly) "Siap" else AppStrings.get(R.string.str_let_s_watch), Icons.Outlined.Check)
+            else -> CtaState(AppStrings.get(R.string.str_grant_permissions), Icons.AutoMirrored.Outlined.ArrowBack)
         }
 
     BackHandler(enabled = permissionsOnly || pagerState.currentPage > 0) {
@@ -215,7 +217,7 @@ fun OnboardingScreen(
                         onClick = hapticClick { scope.launch { pagerState.animateScrollToPage(introCount) } },
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Text("Skip", fontWeight = FontWeight.Bold)
+                        Text(AppStrings.get(R.string.action_skip), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -263,7 +265,7 @@ fun OnboardingScreen(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Outlined.ArrowBack,
-                                    contentDescription = "Kembali",
+                                    contentDescription = AppStrings.get(R.string.str_back_2),
                                     modifier = Modifier.size(24.dp),
                                 )
                             }
@@ -550,9 +552,9 @@ private fun rememberSetupState(): SetupState {
         listOf(
             SetupItem(
                 icon = Icons.Outlined.Notifications,
-                title = "Izinin notifikasi",
-                cta = "Izinkan notifikasi",
-                body = "Biar kabar episode baru bisa muncul di layar HP kamu.",
+                title = AppStrings.get(R.string.str_allow_notifications),
+                cta = AppStrings.get(R.string.str_allow_notifications_2),
+                body = AppStrings.get(R.string.str_so_new_episode_alerts_can_appear),
                 granted = notifOk,
                 onGrant = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -564,17 +566,17 @@ private fun rememberSetupState(): SetupState {
             ),
             SetupItem(
                 icon = Icons.Outlined.Alarm,
-                title = "Alarm biar tepat waktu",
+                title = AppStrings.get(R.string.str_exact_alarm_for_timely_alerts),
                 cta = "Izinkan alarm",
-                body = "Biar notif muncul pas banget saat episodenya rilis, bukan telat.",
+                body = AppStrings.get(R.string.str_so_alerts_arrive_right_when_episodes),
                 granted = alarmOk,
                 onGrant = { AlarmManagerScheduler.openExactAlarmSettings(ctx) },
             ),
             SetupItem(
                 icon = Icons.Outlined.BatteryChargingFull,
-                title = "Jangan sampai dimatiin sistem",
-                cta = "Izinkan di background",
-                body = "Matiin pembatasan baterai biar AnimeX nggak dimatiin sistem pas lagi di background.",
+                title = AppStrings.get(R.string.str_prevent_system_from_stopping_app),
+                cta = AppStrings.get(R.string.str_allow_in_background),
+                body = AppStrings.get(R.string.str_disable_battery_restrictions_so_the_system),
                 granted = batteryOk,
                 onGrant = { BatteryOptimization.requestIgnore(ctx) },
             ),

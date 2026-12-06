@@ -16,6 +16,7 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.EpisodeSource
 import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.ui.viewmodel.DiscussionScope
+import com.uwu.animex.data.local.AppStrings
 
 object AppNotifier {
     const val CHANNEL_EPISODES = "episode_alerts_high"
@@ -54,9 +55,9 @@ object AppNotifier {
         episode: Int?,
         episodeTitle: String? = null,
     ): String {
-        if (episode == null) return "Episode baru sudah tayang!"
+        if (episode == null) return AppStrings.get(R.string.str_a_new_episode_is_out)
         val named = if (!episodeTitle.isNullOrBlank()) " : $episodeTitle" else ""
-        return "Episode $episode$named - Baru dirilis!"
+        return AppStrings.get(R.string.fmt_episode_just_released, episode, named)
     }
 
     fun createChannels(context: Context) {
@@ -137,25 +138,25 @@ object AppNotifier {
 
         val text =
             if (version.isNullOrBlank()) {
-                "Ada versi AnimeX yang baru"
+                AppStrings.get(R.string.str_a_new_version_of_animex_is)
             } else {
-                "Versi ${version.removePrefix("v")} siap dipasang"
+                AppStrings.get(R.string.fmt_version_ready_to_install, version.removePrefix("v"))
             }
         val notif =
             NotificationCompat
                 .Builder(context, CHANNEL_APP_UPDATE)
                 .setSmallIcon(R.drawable.ic_stat_download)
-                .setContentTitle("Pembaruan AnimeX tersedia")
+                .setContentTitle(AppStrings.get(R.string.str_animex_update_available))
                 .setContentText(text)
                 .setStyle(
                     NotificationCompat
                         .BigTextStyle()
-                        .bigText("$text. Ketuk untuk melihat catatan perubahan dan unduh."),
+                        .bigText(AppStrings.get(R.string.fmt_tap_to_view_changelog_and_download, text)),
                 ).setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(openUpdateIntent(context, REQUEST_APP_UPDATE))
-                .addAction(0, "Apa yang baru", openUpdateIntent(context, REQUEST_APP_UPDATE_ACTION))
+                .addAction(0, AppStrings.get(R.string.str_what_s_new), openUpdateIntent(context, REQUEST_APP_UPDATE_ACTION))
                 .setAutoCancel(true)
                 .build()
         NotificationManagerCompat.from(context).notify(AppUpdate.NOTIFICATION_ID, notif)
@@ -193,7 +194,7 @@ object AppNotifier {
             NotificationCompat
                 .Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_stat_episode)
-                .setContentTitle(title ?: "Ada episode baru!")
+                .setContentTitle(title ?: AppStrings.get(R.string.str_new_episode_available))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setLargeIcon(thumbnail)
@@ -203,7 +204,7 @@ object AppNotifier {
                 .setShowWhen(true)
                 .setGroup(GROUP_EPISODES)
                 .setContentIntent(open)
-                .addAction(0, "Buka anime", open)
+                .addAction(0, AppStrings.get(R.string.str_open_anime), open)
                 .setAutoCancel(true)
                 .build()
 
@@ -221,8 +222,8 @@ object AppNotifier {
         NotificationCompat
             .Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_episode)
-            .setContentTitle("Episode baru")
-            .setContentText("Ada episode baru dari anime pantauanmu")
+            .setContentTitle(AppStrings.get(R.string.episode_channel_name))
+            .setContentText(AppStrings.get(R.string.str_there_are_new_episodes_from_your))
             .setGroup(GROUP_EPISODES)
             .setGroupSummary(true)
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
@@ -252,19 +253,19 @@ object AppNotifier {
         message: String,
         newCount: Int = 1,
     ): Boolean {
-        val label = title?.takeIf(String::isNotBlank) ?: if (scope == DiscussionScope.Episode) "Komentar episode" else "Diskusi anime"
+        val label = title?.takeIf(String::isNotBlank) ?: if (scope == DiscussionScope.Episode) AppStrings.get(R.string.str_episode_comments) else AppStrings.get(R.string.str_anime_discussions)
         val sender = author?.takeIf(String::isNotBlank) ?: "Seseorang"
         val header =
             if (newCount > 1) {
-                "$newCount komentar baru di $label"
+                AppStrings.get(R.string.fmt_new_comments_in, newCount, label)
             } else {
-                "Komentar baru di $label"
+                AppStrings.get(R.string.fmt_new_comments_in_2, label)
             }
         val body =
             if (message.isNotBlank()) {
                 "$sender: $message"
             } else {
-                "$sender ikut berkomentar di diskusi ini"
+                AppStrings.get(R.string.fmt_also_commented_in_this_discussion, sender)
             }
         return showDiscussion(
             context = context,
@@ -276,7 +277,7 @@ object AppNotifier {
             notifTitle = header,
             notifBody = body,
             notifKey = "thread:${scope.name}:$targetId:$commentId",
-            actionLabel = "Lihat komentar",
+            actionLabel = AppStrings.get(R.string.str_view_comments),
         )
     }
 
@@ -294,16 +295,16 @@ object AppNotifier {
         val label = title?.takeIf(String::isNotBlank)
         val header =
             when {
-                newCount > 1 && label != null -> "$newCount balasan baru di $label"
-                newCount > 1 -> "$newCount balasan baru untuk komentarmu"
+                newCount > 1 && label != null -> AppStrings.get(R.string.fmt_new_replies_in, newCount, label)
+                newCount > 1 -> AppStrings.get(R.string.fmt_new_replies_to_your_comment, newCount)
                 else -> "$sender membalas komentarmu"
             }
         val body =
             when {
                 message.isNotBlank() && newCount > 1 -> "$sender: $message"
                 message.isNotBlank() -> message
-                label != null -> "Ketuk untuk melihat balasan di $label"
-                else -> "Ketuk untuk melihat balasan"
+                label != null -> AppStrings.get(R.string.fmt_tap_to_view_replies_in, label)
+                else -> AppStrings.get(R.string.str_tap_to_view_replies)
             }
         return showDiscussion(
             context = context,
@@ -315,7 +316,7 @@ object AppNotifier {
             notifTitle = header,
             notifBody = body,
             notifKey = "reply:$parentCommentId:$replyId",
-            actionLabel = "Lihat balasan",
+            actionLabel = AppStrings.get(R.string.str_view_replies),
         )
     }
 
@@ -386,8 +387,8 @@ object AppNotifier {
         NotificationCompat
             .Builder(context, CHANNEL_DISCUSSIONS)
             .setSmallIcon(R.drawable.ic_stat_episode)
-            .setContentTitle("Aktivitas diskusi")
-            .setContentText("Ada komentar dan balasan baru di diskusimu")
+            .setContentTitle(AppStrings.get(R.string.str_discussion_activity))
+            .setContentText(AppStrings.get(R.string.str_there_are_new_comments_and_replies))
             .setGroup(GROUP_DISCUSSIONS)
             .setGroupSummary(true)
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)

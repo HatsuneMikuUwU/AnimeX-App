@@ -99,6 +99,8 @@ import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private sealed interface MalState {
     data object Loading : MalState
@@ -114,7 +116,8 @@ private sealed interface MalState {
     ) : MalState
 }
 
-private val REWATCH_LABELS = listOf("—", "Very Low", "Low", "Medium", "High", "Very High")
+private val REWATCH_LABELS: List<String>
+    get() = listOf("—", "Very Low", "Low", "Medium", "High", "Very High")
 
 @Composable
 fun MalEditSheet(
@@ -248,7 +251,7 @@ fun MalEditSheet(
             try {
                 val s = state
                 if (s is MalState.Ready) {
-                    val malId = s.anime.id.toIntOrNull() ?: throw IllegalStateException("ID MAL-nya gak valid")
+                    val malId = s.anime.id.toIntOrNull() ?: throw IllegalStateException(AppStrings.get(R.string.str_invalid_mal_id))
                     Mal.update(
                         malId,
                         SyncStatus(
@@ -308,7 +311,7 @@ fun MalEditSheet(
                     val removed = s.anime.id
                         .toIntOrNull()
                         ?.let { Mal.delete(it) } ?: true
-                    if (!removed) throw IllegalStateException("Gagal menghapus dari MyAnimeList")
+                    if (!removed) throw IllegalStateException(AppStrings.get(R.string.str_failed_to_remove_from_myanimelist))
                 }
                 if (mirrorTo != null) {
                     TrackerMirror.delete(mirrorTo, movie)
@@ -354,17 +357,17 @@ fun MalEditSheet(
         AppDialog(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { confirmDelete = false },
-            title = "Buang dari daftar?",
+            title = AppStrings.get(R.string.str_remove_from_list),
             text = {
                 Text(
                     if (state is MalState.Ready && !isNew) {
-                        "Entri ini bakal dihapus dari daftar MyAnimeList kamu."
+                        AppStrings.get(R.string.str_this_entry_will_be_removed_from_2)
                     } else {
-                        "Status anime ini bakal dihapus dari Bookmark."
+                        AppStrings.get(R.string.str_this_anime_s_status_will_be)
                     },
                 )
             },
-            confirmButton = { DialogDestructiveButton("Hapus") { delete() } },
+            confirmButton = { DialogDestructiveButton(AppStrings.get(R.string.action_delete)) { delete() } },
             dismissButton = { DialogCancelButton { confirmDelete = false } },
         )
     }
@@ -389,13 +392,13 @@ fun MalEditSheet(
                 TextButton(
                     onClick = hapticClick(block = onDismiss),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Gak usah deh") }
+                ) { Text(AppStrings.get(R.string.action_cancel)) }
                 Button(
                     onClick = hapticClick { apply() },
                     enabled = !saving && state != MalState.Loading,
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(if (isNew) "Tambahin" else "Simpan")
+                    Text(if (isNew) AppStrings.get(R.string.str_add) else AppStrings.get(R.string.str_save))
                 }
             }
 
@@ -406,7 +409,7 @@ fun MalEditSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 STATUS_ORDER.forEach { (option, icon) ->
-                    val label = option?.label ?: "Kosong"
+                    val label = option?.label ?: AppStrings.get(R.string.str_empty)
                     val tooltipState = rememberTooltipState()
                     TooltipBox(
                         positionProvider =
@@ -442,14 +445,14 @@ fun MalEditSheet(
 
             when (val s = state) {
                 null -> Unit
-                MalState.NotFound -> Notice("Anime ini gak ketemu di MAL. Cuma status lokal yang bakal disimpan.")
-                is MalState.Failed -> Notice("MAL: ${s.msg}. Cuma status lokal yang bakal disimpan.")
+                MalState.NotFound -> Notice(AppStrings.get(R.string.str_this_anime_was_not_found_on_2))
+                is MalState.Failed -> Notice(AppStrings.get(R.string.fmt_mal_only_local_status_will_be, s.msg))
                 MalState.Loading, is MalState.Ready -> {
                     ProgressRow(
                         icon = Icons.Outlined.PlayCircleOutline,
                         value = progress,
                         total = total,
-                        label = "Episode",
+                        label = AppStrings.get(R.string.str_episode),
                         max = total,
                         shape = groupedItemShape(0, 2),
                         onValueChange = { changeProgress(it) },
@@ -472,7 +475,7 @@ fun MalEditSheet(
 
                     DateField(
                         Icons.Outlined.CalendarToday,
-                        "Tanggal Mulai",
+                        AppStrings.get(R.string.str_start_date),
                         startDate,
                         { picker = 0 },
                         { startDate = null },
@@ -480,7 +483,7 @@ fun MalEditSheet(
                     )
                     DateField(
                         Icons.Outlined.EventAvailable,
-                        "Tanggal Selesai",
+                        AppStrings.get(R.string.str_finish_date),
                         endDate,
                         { picker = 1 },
                         { endDate = null },
@@ -492,7 +495,7 @@ fun MalEditSheet(
                     TextRow(Icons.AutoMirrored.Outlined.Label, "Tag", tags, { tags = it }, groupedItemShape(0, 2))
                     ValueRow(
                         icon = Icons.Outlined.PriorityHigh,
-                        label = "Prioritas: ${PRIORITY_LABELS[priority]}",
+                        label = AppStrings.get(R.string.fmt_priority_2, PRIORITY_LABELS[priority]),
                         shape = groupedItemShape(1, 2),
                         minusEnabled = priority > 0,
                         plusEnabled = priority < 2,
@@ -504,7 +507,7 @@ fun MalEditSheet(
 
                     SwitchRow(
                         Icons.Outlined.Repeat,
-                        "Nonton Ulang",
+                        AppStrings.get(R.string.str_rewatching),
                         rewatching,
                         { rewatching = it },
                         groupedItemShape(0, 3),
@@ -513,7 +516,7 @@ fun MalEditSheet(
                         icon = Icons.Outlined.RepeatOne,
                         value = rewatchCount,
                         total = null,
-                        label = "Total Nonton Ulang",
+                        label = AppStrings.get(R.string.str_total_rewatches),
                         max = null,
                         shape = groupedItemShape(1, 3),
                         onValueChange = { rewatchCount = it },
@@ -522,7 +525,7 @@ fun MalEditSheet(
                     )
                     ValueRow(
                         icon = Icons.Outlined.EventRepeat,
-                        label = "Nilai Nonton Ulang: ${REWATCH_LABELS[rewatchValue]}",
+                        label = AppStrings.get(R.string.fmt_rewatch_value, REWATCH_LABELS[rewatchValue]),
                         shape = groupedItemShape(2, 3),
                         minusEnabled = rewatchValue > 0,
                         plusEnabled = rewatchValue < 5,
@@ -532,7 +535,7 @@ fun MalEditSheet(
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(Icons.AutoMirrored.Outlined.Notes, "Catatan pribadi", notes, { notes = it })
+                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, { notes = it })
                 }
             }
 
@@ -550,7 +553,7 @@ fun MalEditSheet(
             if (mirrorCandidate != null) {
                 SwitchRow(
                     Icons.Outlined.Cloud,
-                    "Sinkron juga ke AniList",
+                    AppStrings.get(R.string.str_also_sync_to_anilist),
                     mirrorOn,
                     { SyncSourcePref.setMirror(it) },
                     groupedItemShape(footerIndex++, footerCount),
@@ -558,7 +561,7 @@ fun MalEditSheet(
             }
             SwitchRow(
                 Icons.Outlined.Sync,
-                "Sinkron otomatis",
+                AppStrings.get(R.string.str_auto_sync),
                 autoSync,
                 { Mal.updateAutoSync(it) },
                 groupedItemShape(footerIndex++, footerCount),

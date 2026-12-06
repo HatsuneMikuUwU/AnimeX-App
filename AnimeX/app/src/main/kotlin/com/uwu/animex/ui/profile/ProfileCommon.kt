@@ -94,6 +94,8 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.min
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun ProfileScaffold(
@@ -234,7 +236,7 @@ internal fun ProfileActions(
         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = openLabel, tint = cs.onSurface)
     }
     DetailActionButton(enabled = true, onClick = hapticClick(block = onLogout)) {
-        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = "Logout", tint = cs.error)
+        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = AppStrings.get(R.string.str_log_out), tint = cs.error)
     }
 }
 
@@ -275,7 +277,7 @@ internal class ProfileTabState(
 private val profileTabs =
     listOf(
         ProfileTab("Statistik", Icons.Outlined.BarChart, Icons.Filled.BarChart),
-        ProfileTab("Riwayat", Icons.Outlined.History, Icons.Filled.History),
+        ProfileTab(AppStrings.get(R.string.str_history), Icons.Outlined.History, Icons.Filled.History),
     )
 
 @Composable
@@ -290,7 +292,7 @@ private fun ProfileHero(user: ProfileInfo) {
             if (!pic.isNullOrBlank()) {
                 AsyncImage(
                     model = pic,
-                    contentDescription = "Foto profil",
+                    contentDescription = AppStrings.get(R.string.settings_profile_photo_cd),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -305,7 +307,7 @@ private fun ProfileHero(user: ProfileInfo) {
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            user.name ?: "Sabar bentar ya…",
+            user.name ?: AppStrings.get(R.string.settings_loading_wait),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = cs.onSurface,
@@ -322,7 +324,7 @@ private fun ProfileHero(user: ProfileInfo) {
             user.birthday?.let { InfoPill(Icons.Outlined.Cake, it) }
             InfoPill(
                 Icons.Outlined.Schedule,
-                if (user.joined != null) "Gabung sejak ${user.joined}" else "Sabar bentar ya…",
+                if (user.joined != null) AppStrings.get(R.string.fmt_joined_since, user.joined) else AppStrings.get(R.string.settings_loading_wait),
             )
         }
     }

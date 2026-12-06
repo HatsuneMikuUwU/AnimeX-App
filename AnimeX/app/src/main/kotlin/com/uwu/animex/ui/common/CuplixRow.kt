@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.model.Cuplix
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
 
@@ -87,7 +89,7 @@ fun CuplixRow(
                     Modifier.width(154.dp * scale).aspectRatio(CUPLIX_POSTER_RATIO),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextButton(onClick = onRetryLoadMore) { Text("Gagal muat lagi. Coba lagi") }
+                    TextButton(onClick = onRetryLoadMore) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                 }
             }
         }
@@ -135,7 +137,7 @@ fun CuplixCard(
             ) {
                 Icon(
                     Icons.Outlined.PlayArrow,
-                    contentDescription = "Putar Cuplix",
+                    contentDescription = AppStrings.get(R.string.str_play_cuplix),
                     tint = Color.White,
                     modifier = Modifier.size(30.dp),
                 )

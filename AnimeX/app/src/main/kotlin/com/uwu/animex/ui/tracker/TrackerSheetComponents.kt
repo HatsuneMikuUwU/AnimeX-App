@@ -61,6 +61,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 internal val STATUS_ORDER: List<Pair<WatchStatus?, androidx.compose.ui.graphics.vector.ImageVector>> =
     listOf(
@@ -177,14 +179,14 @@ internal fun ProgressRow(
                 },
                 enabled = value > 0,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = "Kurangin") }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = AppStrings.get(R.string.str_decrease)) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onPlus()
                 },
                 enabled = max == null || value < max,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Add, contentDescription = "Tambahin") }
+            ) { Icon(Icons.Outlined.Add, contentDescription = AppStrings.get(R.string.str_add)) }
         }
     }
 }
@@ -220,14 +222,14 @@ internal fun ValueRow(
                 },
                 enabled = minusEnabled,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = "Kurangin") }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = AppStrings.get(R.string.str_decrease)) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onPlus()
                 },
                 enabled = plusEnabled,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Add, contentDescription = "Tambahin") }
+            ) { Icon(Icons.Outlined.Add, contentDescription = AppStrings.get(R.string.str_add)) }
         }
     }
 }
@@ -265,7 +267,7 @@ internal fun DateField(
             }
             if (date != null) {
                 IconButton(onClick = hapticClick(block = onClear), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Hapus tanggal")
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_clear_date))
                 }
             }
         }
@@ -359,7 +361,7 @@ internal fun DeleteRow(
         ) {
             ShapedIconBadge(Icons.Outlined.DeleteOutline, style = BadgeStyle.Error)
             Text(
-                "Hapus",
+                AppStrings.get(R.string.action_delete),
                 Modifier.padding(horizontal = 16.dp),
                 color = tint,
                 style = MaterialTheme.typography.bodyLarge,

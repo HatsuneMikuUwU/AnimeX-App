@@ -4,6 +4,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 data class ProfileHistoryItem(
     val key: String,
@@ -38,12 +40,12 @@ fun historyGroup(
             "EEEE",
             Locale.getDefault(),
         ).format(Date(millis)).replaceFirstChar { it.uppercase() }
-        days < 14 -> "Minggu lalu"
-        days < 21 -> "2 minggu lalu"
-        days < 28 -> "3 minggu lalu"
-        days < 35 -> "Bulan lalu"
-        days < 60 -> "2 bulan lalu"
-        else -> "Lebih lama"
+        days < 14 -> AppStrings.get(R.string.str_last_week)
+        days < 21 -> AppStrings.get(R.string.str_2_weeks_ago)
+        days < 28 -> AppStrings.get(R.string.str_3_weeks_ago)
+        days < 35 -> AppStrings.get(R.string.str_last_month)
+        days < 60 -> AppStrings.get(R.string.str_2_months_ago)
+        else -> AppStrings.get(R.string.str_longer)
     }
 }
 
@@ -64,7 +66,7 @@ private fun dayDiff(
     return ((startOfDay(now) - startOfDay(millis) + 12L * 3_600_000L) / 86_400_000L).toInt()
 }
 
-private val ID_MONTH_ABBR = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+private val ID_MONTH_ABBR = listOf("Jan", "Feb", "Mar", "Apr", AppStrings.get(R.string.str_may), "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 
 fun historyTimeId(
     millis: Long,
@@ -73,8 +75,8 @@ fun historyTimeId(
     val cal = Calendar.getInstance().apply { timeInMillis = millis }
     val clock = "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
     return when (val days = dayDiff(millis, now)) {
-        in Int.MIN_VALUE..0 -> "Hari ini, $clock"
-        1 -> "Kemarin, $clock"
+        in Int.MIN_VALUE..0 -> AppStrings.get(R.string.fmt_today, clock)
+        1 -> AppStrings.get(R.string.fmt_yesterday, clock)
         else -> {
             val year = cal.get(Calendar.YEAR)
             val sameYear = year == Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.YEAR)

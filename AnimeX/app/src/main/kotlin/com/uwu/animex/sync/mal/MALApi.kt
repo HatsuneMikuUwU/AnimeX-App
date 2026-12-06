@@ -32,6 +32,8 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 class MALApi : SyncAPI() {
     override val name = "MAL"
@@ -226,7 +228,7 @@ class MALApi : SyncAPI() {
         build: (Request.Builder) -> Request.Builder,
     ): String =
         withContext(Dispatchers.IO) {
-            val bearer = token ?: throw IllegalStateException("Kamu belum login")
+            val bearer = token ?: throw IllegalStateException(AppStrings.get(R.string.str_you_are_not_logged_in))
             val request = build(Request.Builder()).header("Authorization", "Bearer $bearer").build()
             http.newCall(request).execute().use { r ->
                 val text = r.body.string()
@@ -254,7 +256,7 @@ class MALApi : SyncAPI() {
         t: ResponseToken,
         fallbackRefresh: String? = null,
     ): AuthToken {
-        val access = t.access_token ?: throw IllegalStateException("Tokennya kosong")
+        val access = t.access_token ?: throw IllegalStateException(AppStrings.get(R.string.str_token_is_empty))
         val expires = t.expires_in ?: 0L
         return AuthToken(
             accessToken = access,

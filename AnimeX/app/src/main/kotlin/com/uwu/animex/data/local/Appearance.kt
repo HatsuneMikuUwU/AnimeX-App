@@ -16,38 +16,51 @@ import com.uwu.animex.ui.theme.coerceToUiScale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.uwu.animex.R
 
 enum class ThemeMode(
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    SYSTEM("Sistem"),
-    LIGHT("Terang"),
-    DARK("Gelap"),
+    SYSTEM({ AppStrings.get(R.string.theme_system) }),
+    LIGHT({ AppStrings.get(R.string.theme_light) }),
+    DARK({ AppStrings.get(R.string.theme_dark) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 enum class AccentPalette(
-    val label: String,
+    private val labelProvider: () -> String,
     val seed: Color,
 ) {
-    DEFAULT("Bawaan", Color(0xFF415F91)),
-    OLIVE("Zaitun", Color(0xFF4A672D)),
-    PINK("Pink", Color(0xFFB94073)),
-    RED("Merah", Color(0xFFBA1A1A)),
-    ORANGE("Oranye", Color(0xFF944A00)),
-    AMBER("Amber", Color(0xFF8C5300)),
-    YELLOW("Kuning", Color(0xFF795900)),
-    LIME("Lemon", Color(0xFF5E6400)),
-    GREEN("Hijau", Color(0xFF006D39)),
-    CYAN("Sian", Color(0xFF006A64)),
-    TEAL("Teal", Color(0xFF006874)),
-    LIGHT_BLUE("Biru Muda", Color(0xFF00639B)),
-    BLUE("Biru", Color(0xFF335BBC)),
-    INDIGO("Indigo", Color(0xFF5355A9)),
-    PURPLE("Ungu", Color(0xFF6750A4)),
-    DEEP_PURPLE("Ungu Tua", Color(0xFF7E42A4)),
-    BLUE_GREY("Abu Kebiruan", Color(0xFF575D7E)),
-    BROWN("Cokelat", Color(0xFF7D524A)),
-    GREY("Abu-abu", Color(0xFF5F6162)),
+    DEFAULT({ AppStrings.get(R.string.str_default) }, Color(0xFF415F91)),
+    OLIVE({ AppStrings.get(R.string.str_olive) }, Color(0xFF4A672D)),
+    PINK({ "Pink" }, Color(0xFFB94073)),
+    RED({ AppStrings.get(R.string.str_red) }, Color(0xFFBA1A1A)),
+    ORANGE({ AppStrings.get(R.string.str_orange) }, Color(0xFF944A00)),
+    AMBER({ "Amber" }, Color(0xFF8C5300)),
+    YELLOW({ AppStrings.get(R.string.str_yellow) }, Color(0xFF795900)),
+    LIME({ "Lemon" }, Color(0xFF5E6400)),
+    GREEN({ AppStrings.get(R.string.str_green) }, Color(0xFF006D39)),
+    CYAN({ AppStrings.get(R.string.str_cyan) }, Color(0xFF006A64)),
+    TEAL({ "Teal" }, Color(0xFF006874)),
+    LIGHT_BLUE({ AppStrings.get(R.string.str_light_blue) }, Color(0xFF00639B)),
+    BLUE({ AppStrings.get(R.string.str_blue) }, Color(0xFF335BBC)),
+    INDIGO({ "Indigo" }, Color(0xFF5355A9)),
+    PURPLE({ AppStrings.get(R.string.str_purple) }, Color(0xFF6750A4)),
+    DEEP_PURPLE({ AppStrings.get(R.string.str_deep_purple) }, Color(0xFF7E42A4)),
+    BLUE_GREY({ AppStrings.get(R.string.str_blue_grey) }, Color(0xFF575D7E)),
+    BROWN({ AppStrings.get(R.string.str_brown) }, Color(0xFF7D524A)),
+    GREY({ AppStrings.get(R.string.str_grey) }, Color(0xFF5F6162)),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 enum class PaletteStyle(
@@ -145,13 +158,19 @@ fun RoleOverrides.withRole(
     }
 
 enum class ContrastPreset(
-    val label: String,
+    private val labelProvider: () -> String,
     val value: Float,
 ) {
-    REDUCED("Rendah", -1f),
-    STANDARD("Standar", 0f),
-    MEDIUM("Sedang", 0.5f),
-    HIGH("Tinggi", 1f),
+    REDUCED({ AppStrings.get(R.string.str_low) }, -1f),
+    STANDARD({ AppStrings.get(R.string.str_standard) }, 0f),
+    MEDIUM({ AppStrings.get(R.string.str_medium) }, 0.5f),
+    HIGH({ AppStrings.get(R.string.str_high) }, 1f),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 const val CONTRAST_MIN = -1f

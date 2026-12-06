@@ -8,19 +8,26 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.json.JSONArray
 import org.json.JSONObject
+import com.uwu.animex.R
 
 enum class HomeSection(
     val key: String,
-    val title: String,
+    private val titleProvider: () -> String,
 ) {
-    Cuplix("cuplix", "Cuplix"),
-    ContinueWatching("history", "Lanjut Nonton"),
-    NewEpisodes("update", "Episode Baru"),
-    Hot("hot", "Sedang Hangat"),
-    NewTitles("new", "Judul Baru"),
-    Today("today", "Jadwal Hari Ini"),
-    Waiting("waiting", "Paling Ditunggu"),
-    Popular("popular", "Populer"),
+    Cuplix("cuplix", { "Cuplix" }),
+    ContinueWatching("history", { AppStrings.get(R.string.str_continue_watching) }),
+    NewEpisodes("update", { AppStrings.get(R.string.str_new_episodes) }),
+    Hot("hot", { AppStrings.get(R.string.str_trending) }),
+    NewTitles("new", { AppStrings.get(R.string.str_new_titles) }),
+    Today("today", { AppStrings.get(R.string.str_today_s_schedule) }),
+    Waiting("waiting", { AppStrings.get(R.string.str_most_anticipated) }),
+    Popular("popular", { AppStrings.get(R.string.str_popular) }),
+
+    ;
+
+    val title: String
+        get() = titleProvider()
+
 }
 
 data class HomeSectionLayout(

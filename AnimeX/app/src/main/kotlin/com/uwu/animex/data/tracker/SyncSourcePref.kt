@@ -5,13 +5,21 @@ import com.uwu.animex.core.storage.PrefKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 enum class SyncSource(
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    LOCAL("Lokal"),
-    MAL("MAL"),
-    ANILIST("AniList"),
+    LOCAL({ AppStrings.get(R.string.settings_sync_local) }),
+    MAL({ "MAL" }),
+    ANILIST({ "AniList" }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 object SyncSourcePref {

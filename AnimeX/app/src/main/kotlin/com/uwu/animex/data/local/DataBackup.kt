@@ -25,6 +25,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.uwu.animex.R
 
 object DataBackup {
     private const val APP = "AnimeX"
@@ -68,6 +69,7 @@ object DataBackup {
                     .put("app", APP)
                     .put("format", FORMAT)
                     .put("createdAt", System.currentTimeMillis())
+                    .put("language", AppLanguagePrefs.language.value.name)
                     .put(
                         "appearance",
                         JSONObject()
@@ -132,7 +134,7 @@ object DataBackup {
 
             val out =
                 app.contentResolver.openOutputStream(uri, "wt")
-                    ?: throw java.io.IOException("Gagal membuka berkas tujuan")
+                    ?: throw java.io.IOException(AppStrings.get(R.string.str_failed_to_open_destination_file))
             out.use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
 
             Summary(bookmarks.size, history.size, progress.size, searches.size, alerts.size)
@@ -146,18 +148,18 @@ object DataBackup {
             val app = context.applicationContext
             val text =
                 app.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                    ?: throw java.io.IOException("Gagal membuka berkas backup")
+                    ?: throw java.io.IOException(AppStrings.get(R.string.str_failed_to_open_backup_file))
 
             val root =
                 try {
                     JSONObject(text)
                 } catch (_: Exception) {
-                    throw InvalidBackupException("Berkas bukan backup AnimeX yang valid")
+                    throw InvalidBackupException(AppStrings.get(R.string.str_file_is_not_a_valid_animex))
                 }
             if (root.optString("app") != APP) throw InvalidBackupException("Berkas bukan backup AnimeX yang valid")
             if (root.optInt("format", 0) > FORMAT) {
                 throw InvalidBackupException(
-                    "Backup dibuat dari versi AnimeX yang lebih baru, perbarui aplikasinya dulu",
+                    AppStrings.get(R.string.str_this_backup_was_created_by_a),
                 )
             }
 
@@ -212,6 +214,9 @@ object DataBackup {
             if (sync != null) {
                 runCatching { SyncSource.valueOf(sync.optString("source")) }.getOrNull()?.let(SyncSourcePref::set)
                 if (sync.has("mirror")) SyncSourcePref.setMirror(sync.optBoolean("mirror"))
+            }
+            root.str("language")?.takeIf { it.isNotBlank() }?.let {
+                AppLanguagePrefs.set(context, AppLanguage.fromName(it))
             }
 
             Summary(bookmarks.size, history.size, progress.size, searches.size, alerts.size)

@@ -46,6 +46,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 data class AniListEditOptions(
     val scoreFormat: String = "POINT_100",
@@ -414,7 +416,7 @@ class AniListApi : SyncAPI() {
                     ?.firstOrNull()
                     ?.message
                     ?.let { throw IllegalStateException(it) }
-                envelope.data ?: throw IllegalStateException("Respons AniList kosong")
+                envelope.data ?: throw IllegalStateException(AppStrings.get(R.string.str_empty_anilist_response))
             }
         }
 
@@ -477,7 +479,7 @@ class AniListApi : SyncAPI() {
                     .firstOrNull()
                     ?.str("message")
                     ?.let { throw IllegalStateException(it) }
-                root.obj("data") ?: throw IllegalStateException("Respons AniList kosong")
+                root.obj("data") ?: throw IllegalStateException(AppStrings.get(R.string.str_empty_anilist_response))
             }
         }
 
@@ -532,7 +534,7 @@ class AniListApi : SyncAPI() {
                     "hasNextChunk lists { entries { id repeat } } } }"
             val collection =
                 graphData(query, token).obj("MediaListCollection")
-                    ?: throw IllegalStateException("Data daftar AniList kosong")
+                    ?: throw IllegalStateException(AppStrings.get(R.string.str_anilist_list_data_is_empty))
 
             collection
                 .list("lists")
@@ -605,7 +607,7 @@ class AniListApi : SyncAPI() {
                 }
             val viewer =
                 graphData(overviewQuery(), token).obj("Viewer")
-                    ?: throw IllegalStateException("Respons AniList kosong")
+                    ?: throw IllegalStateException(AppStrings.get(R.string.str_empty_anilist_response))
             val rewatchJob = async { runCatching { totalAnimeRewatches(viewer.int("id"), token) }.getOrNull() }
             val anime = viewer.obj("statistics")?.obj("anime")
             val rankings = rankingsJob.await()

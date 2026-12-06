@@ -53,6 +53,8 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.player.CommentInputBar
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,13 +109,13 @@ fun CuplixCommentSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Komentar",
+                    AppStrings.get(R.string.str_comments),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss)) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Tutup komentar")
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)
@@ -126,8 +128,8 @@ fun CuplixCommentSheet(
                     if (items.isEmpty()) {
                         AnimatedEmptyState(
                             icon = Icons.Outlined.Forum,
-                            title = "Belum ada komentar",
-                            message = "Jadilah yang pertama!",
+                            title = AppStrings.get(R.string.str_no_comments_yet),
+                            message = AppStrings.get(R.string.str_be_the_first),
                         )
                     } else {
                         LazyColumn(
@@ -150,13 +152,13 @@ fun CuplixCommentSheet(
                                     onEdit = { item, text, onComplete ->
                                         viewModel.edit(item, text) {
                                             onComplete()
-                                            snackbar.show(snackScope, "Komentar diperbarui")
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_comment_updated))
                                         }
                                     },
                                     onDelete = { item, onComplete ->
                                         viewModel.delete(item) {
                                             onComplete()
-                                            snackbar.show(snackScope, "Komentar dihapus")
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_comment_deleted))
                                         }
                                     },
                                     onReport = { item, onComplete ->
@@ -180,7 +182,7 @@ fun CuplixCommentSheet(
                 loggedIn = loggedIn,
                 sending = sending,
                 username = session?.username,
-                placeholder = "Tulis komentar...",
+                placeholder = AppStrings.get(R.string.str_write_a_comment),
                 replyTo = null,
                 onCancelReply = {},
                 focusRequester = focusRequester,

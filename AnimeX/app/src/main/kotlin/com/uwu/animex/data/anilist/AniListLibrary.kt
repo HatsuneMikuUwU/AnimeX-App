@@ -9,12 +9,14 @@ import com.uwu.animex.sync.LibraryItem
 import com.uwu.animex.sync.SyncResult
 import com.uwu.animex.sync.SyncWatchType
 import kotlinx.coroutines.flow.StateFlow
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object AniListLibrary {
     private val cache =
         TrackerLibraryCache(
             source = TrackerSource.ANILIST,
-            failureMessage = "Gagal muat list AniList",
+            failureMessage = AppStrings.get(R.string.str_failed_to_load_anilist_list),
         )
 
     private var initialized = false

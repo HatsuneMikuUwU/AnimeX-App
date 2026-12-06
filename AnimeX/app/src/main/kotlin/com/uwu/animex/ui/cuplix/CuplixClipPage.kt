@@ -128,6 +128,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private const val HOLD_MS = 250L
 private const val BUFFER_MIN_MS = 5_000
@@ -524,7 +526,7 @@ internal fun CuplixClipPage(
                 saved = isSaved,
                 onToggleSave = {
                     val nowSaved = CuplixSaved.toggle(clip)
-                    val message = if (nowSaved) "Cuplix disimpan" else "Dihapus dari tersimpan"
+                    val message = if (nowSaved) AppStrings.get(R.string.str_cuplix_saved) else AppStrings.get(R.string.str_removed_from_saved)
                     onMessage(message)
                 },
                 download = download,
@@ -590,12 +592,12 @@ internal fun CuplixClipPage(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "Video gagal dimuat",
+                    AppStrings.get(R.string.str_failed_to_load_video),
                     color = Color.White,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
-                Button(onClick = { attempt++ }) { Text("Coba lagi") }
+                Button(onClick = { attempt++ }) { Text(AppStrings.get(R.string.str_try_again)) }
             }
         }
 
@@ -743,9 +745,9 @@ private fun ClipRail(
             icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
             label =
                 if (rememberHideStats()) {
-                    "Suka"
+                    AppStrings.get(R.string.str_like)
                 } else {
-                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0)) ?: "Suka"
+                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0)) ?: AppStrings.get(R.string.str_like)
                 },
             onClick = onToggleLike,
         )
@@ -753,16 +755,16 @@ private fun ClipRail(
             icon = Icons.Outlined.Forum,
             label =
                 if (rememberHideStats()) {
-                    "Komentar"
+                    AppStrings.get(R.string.str_comments)
                 } else {
-                    cuplixCountText(clip.count_comments) ?: "Komentar"
+                    cuplixCountText(clip.count_comments) ?: AppStrings.get(R.string.str_comments)
                 },
             onClick = onComment,
         )
-        RailAction(icon = Icons.Outlined.Share, label = "Bagikan", onClick = onShare)
+        RailAction(icon = Icons.Outlined.Share, label = AppStrings.get(R.string.str_share), onClick = onShare)
         RailAction(
             icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            label = if (saved) "Tersimpan" else "Simpan",
+            label = if (saved) AppStrings.get(R.string.str_saved) else AppStrings.get(R.string.str_save),
             onClick = onToggleSave,
         )
         RailSlot(label = downloadLabel(download), onClick = null) {
@@ -800,12 +802,12 @@ private fun ClipRail(
 
 private fun downloadLabel(item: Downloads.Item?): String =
     when (item?.status) {
-        null -> "Unduh"
+        null -> AppStrings.get(R.string.str_download)
         Downloads.Status.QUEUED -> "Antre"
-        Downloads.Status.DOWNLOADING -> if (item.percent >= 0f) "${item.percent.toInt()}%" else "Unduh"
+        Downloads.Status.DOWNLOADING -> if (item.percent >= 0f) "${item.percent.toInt()}%" else AppStrings.get(R.string.str_download)
         Downloads.Status.PAUSED -> "Pause"
         Downloads.Status.COMPLETED -> "Diunduh"
-        Downloads.Status.FAILED -> "Gagal"
+        Downloads.Status.FAILED -> AppStrings.get(R.string.str_failed)
     }
 
 @Composable

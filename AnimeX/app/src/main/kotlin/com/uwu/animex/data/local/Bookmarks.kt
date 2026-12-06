@@ -11,15 +11,22 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
 
 enum class WatchStatus(
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    WATCHING("Lagi Ditonton"),
-    COMPLETED("Selesai"),
-    ON_HOLD("Ditunda"),
-    DROPPED("Dihentikan"),
-    PLAN_TO_WATCH("Mau Ditonton"),
+    WATCHING({ AppStrings.get(R.string.episode_channel_watching_name) }),
+    COMPLETED({ AppStrings.get(R.string.str_completed) }),
+    ON_HOLD({ AppStrings.get(R.string.str_on_hold) }),
+    DROPPED({ AppStrings.get(R.string.str_dropped) }),
+    PLAN_TO_WATCH({ AppStrings.get(R.string.episode_channel_plan_to_watch_name) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
 }
 
 data class BookmarkEntry(

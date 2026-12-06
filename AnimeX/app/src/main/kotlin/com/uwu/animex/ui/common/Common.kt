@@ -43,6 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.network.ConnectivityMonitor
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
@@ -112,7 +114,7 @@ fun ErrorState(
             FilledTonalButton(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Coba lagi")
+                Text(AppStrings.get(R.string.str_try_again))
             }
         }
     }
@@ -138,7 +140,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text("Lagi offline, nampilin data yang tersimpan", style = MaterialTheme.typography.labelMedium)
+                Text(AppStrings.get(R.string.str_offline_showing_cached_data), style = MaterialTheme.typography.labelMedium)
             }
         }
     }

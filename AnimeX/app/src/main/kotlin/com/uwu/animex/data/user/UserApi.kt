@@ -21,6 +21,8 @@ import okhttp3.MultipartBody
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 object UserApi {
     const val APK_VER = "5.2.2"
@@ -33,7 +35,7 @@ object UserApi {
     private suspend fun domain(): String {
         if (Api.activeDomain.isBlank()) Api.ensureReady()
         val d = Api.activeDomain.trimEnd('/')
-        if (d.isBlank()) throw ApiException.Config("Domain API belum siap")
+        if (d.isBlank()) throw ApiException.Config(AppStrings.get(R.string.str_api_domain_is_not_ready_yet))
         return "$d/"
     }
 
@@ -164,7 +166,7 @@ object UserApi {
             )
         val user =
             dataOf(root)?.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
-                ?: throw ApiException.Remote("Profil tidak ditemukan")
+                ?: throw ApiException.Remote(AppStrings.get(R.string.str_profile_not_found))
         return UserProfile(
             id = user.str("id") ?: id,
             username = user.str("username"),
@@ -200,7 +202,7 @@ object UserApi {
                 NativeCore.path(NativeCore.AUTH_LOGIN),
                 form = mapOf("username_or_email" to usernameOrEmail, "password" to password),
             )
-        return sessionFrom(root, "Kredensial login tidak valid")
+        return sessionFrom(root, AppStrings.get(R.string.str_invalid_login_credentials))
     }
 
     data class Discussion(

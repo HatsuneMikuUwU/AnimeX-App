@@ -9,6 +9,8 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.net.UnknownServiceException
 import javax.net.ssl.SSLException
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 sealed class ApiException(
     message: String,
@@ -64,26 +66,26 @@ fun IOException.toApiException(): ApiException =
 
 fun Throwable.toUserMessage(): String =
     when (this) {
-        is ApiException.Offline -> "Kamu lagi offline nih. Cek koneksi internetmu dulu ya."
+        is ApiException.Offline -> AppStrings.get(R.string.str_you_re_offline_please_check_your)
         is ApiException.Timeout -> "Koneksinya lemot banget, servernya kelamaan jawab."
-        is ApiException.Unreachable -> "Gak bisa nyambung ke server. Coba lagi bentar ya."
-        is ApiException.Blocked -> "Server ini cuma dukung HTTP (gak aman), jadi diblokir."
-        is ApiException.Tls -> "Sertifikat keamanan servernya bermasalah, koneksi dibatalin."
-        is ApiException.Parse -> "Data dari server berantakan, coba lagi nanti ya."
+        is ApiException.Unreachable -> AppStrings.get(R.string.str_cannot_connect_to_server_please_try)
+        is ApiException.Blocked -> AppStrings.get(R.string.str_this_server_only_supports_insecure_http)
+        is ApiException.Tls -> AppStrings.get(R.string.str_server_security_certificate_error_connection_can)
+        is ApiException.Parse -> AppStrings.get(R.string.str_invalid_data_from_server_please_try)
         is ApiException.Http -> httpMessage(code)
         is HttpException -> httpMessage(code)
         is ApiException.Remote -> message ?: "Server ngasih error."
-        is ApiException.Config -> message ?: "Konfigurasi aplikasi belum lengkap."
-        is JsonParseException -> "Data dari server berantakan, coba lagi nanti ya."
-        is IOException -> "Gangguan jaringan, coba lagi ya."
-        else -> message?.takeIf { it.isNotBlank() } ?: "Waduh, ada yang error nih"
+        is ApiException.Config -> message ?: AppStrings.get(R.string.str_app_configuration_is_incomplete)
+        is JsonParseException -> AppStrings.get(R.string.str_invalid_data_from_server_please_try)
+        is IOException -> AppStrings.get(R.string.str_network_error_please_try_again)
+        else -> message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_oops_something_went_wrong)
     }
 
 private fun httpMessage(code: Int): String =
     when {
-        code == 404 -> "Datanya gak ketemu (404)."
-        code == 429 -> "Servernya lagi rame banget, coba lagi bentar ya."
-        code in 500..599 -> "Servernya lagi bermasalah (HTTP $code)."
+        code == 404 -> AppStrings.get(R.string.str_data_not_found_404)
+        code == 429 -> AppStrings.get(R.string.str_server_is_very_busy_please_try)
+        code in 500..599 -> AppStrings.get(R.string.fmt_server_error_http, code)
         else -> "Server nolak permintaannya (HTTP $code)."
     }
 

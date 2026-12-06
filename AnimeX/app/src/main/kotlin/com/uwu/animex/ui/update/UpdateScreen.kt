@@ -71,6 +71,8 @@ import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun UpdateBanner(
@@ -111,22 +113,22 @@ fun UpdateBanner(
             when (val s = state) {
                 is AppUpdate.State.Downloading ->
                     Quadruple(
-                        "Lagi unduh update…",
+                        AppStrings.get(R.string.str_downloading_update),
                         "v${s.release.tag} · ${(s.progress * 100).toInt()}%",
                         cs.secondaryContainer,
                         cs.onSecondaryContainer,
                     )
                 is AppUpdate.State.Ready ->
                     Quadruple(
-                        "Update siap dipasang",
-                        "v${s.release.tag} · ketuk untuk install",
+                        AppStrings.get(R.string.str_update_ready_to_install),
+                        AppStrings.get(R.string.fmt_v_tap_to_install, s.release.tag),
                         cs.primaryContainer,
                         cs.onPrimaryContainer,
                     )
                 is AppUpdate.State.Available ->
                     Quadruple(
-                        "Pembaruan AnimeX tersedia",
-                        "Versi baru siap dipasang",
+                        AppStrings.get(R.string.str_animex_update_available),
+                        AppStrings.get(R.string.str_new_version_ready_to_install),
                         cs.primaryContainer,
                         cs.onPrimaryContainer,
                     )
@@ -274,11 +276,11 @@ fun UpdateScreen(onBack: () -> Unit) {
                             FilledTonalButton(
                                 onClick = hapticClick { scope.launch { AppUpdate.check() } },
                                 shapes = ButtonDefaults.shapes(),
-                            ) { Text("Coba lagi") }
+                            ) { Text(AppStrings.get(R.string.str_try_again)) }
                         }
                     else ->
                         Text(
-                            "Belum ada update. Kamu lagi di v${BuildConfig.VERSION_NAME}.",
+                            AppStrings.get(R.string.fmt_no_updates_available_you_are_on, BuildConfig.VERSION_NAME),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                 }
@@ -390,7 +392,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                     modifier = Modifier.size(ButtonDefaults.IconSize),
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text("Unduh", fontWeight = FontWeight.Bold)
+                                Text(AppStrings.get(R.string.str_download), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -417,7 +419,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                             modifier = Modifier.size(ButtonDefaults.IconSize),
                         )
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text("Lihat catatan perubahan")
+                        Text(AppStrings.get(R.string.str_view_changelog))
                     }
 
                     TextButton(
@@ -429,7 +431,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                     ) {
                         Text(
-                            "Lewati versi ini",
+                            AppStrings.get(R.string.str_skip_this_version),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -504,7 +506,7 @@ private fun VersionCard(
 
 @Composable
 private fun ChangelogBlock(body: String) {
-    val text = body.trim().ifBlank { "Tidak ada catatan perubahan." }
+    val text = body.trim().ifBlank { AppStrings.get(R.string.str_no_changelog_available) }
     Column(Modifier.fillMaxWidth()) {
         text.lines().forEach { line ->
             val t = line.trim()

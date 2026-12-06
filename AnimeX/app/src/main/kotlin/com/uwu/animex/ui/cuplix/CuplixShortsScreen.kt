@@ -69,6 +69,8 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.findActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private const val VIEW_AFTER_MS = 3_000L
 private const val LOAD_MORE_REMAINING = 1
@@ -194,16 +196,16 @@ fun CuplixShortsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        "Gagal memuat Cuplix.",
+                        AppStrings.get(R.string.str_failed_to_load_cuplix),
                         color = Color.White,
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     TextButton(onClick = CuplixFeed::retryLoadMore) {
-                        Text("Coba lagi", color = Color.White)
+                        Text(AppStrings.get(R.string.str_try_again), color = Color.White)
                     }
                 }
             clips.isEmpty() -> Text(
-                "Cuplix belum tersedia.",
+                AppStrings.get(R.string.str_cuplix_is_not_available_yet),
                 Modifier.align(Alignment.Center).padding(24.dp),
                 color = Color.White,
                 style = MaterialTheme.typography.bodyLarge,
@@ -287,7 +289,7 @@ fun CuplixShortsScreen(
             )
         } else if (atLastClip && feed.loadMoreFailed) {
             Text(
-                "Gagal memuat Cuplix lagi. Geser ke atas untuk coba lagi.",
+                AppStrings.get(R.string.str_failed_to_load_more_cuplix_swipe),
                 Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
@@ -308,7 +310,7 @@ fun CuplixShortsScreen(
                 .zIndex(3f),
         ) {
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
-                ShadowIcon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Kembali")
+                ShadowIcon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = AppStrings.get(R.string.str_back_2))
             }
             clips.getOrNull(pagerState.currentPage)?.let { current ->
                 ClipViewsChip(current, Modifier.align(Alignment.Center))
@@ -316,7 +318,7 @@ fun CuplixShortsScreen(
             IconButton(onClick = toggleMute, modifier = Modifier.align(Alignment.CenterEnd)) {
                 ShadowIcon(
                     if (muted) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
-                    contentDescription = if (muted) "Nyalakan suara" else "Bisukan",
+                    contentDescription = if (muted) AppStrings.get(R.string.str_unmute) else AppStrings.get(R.string.str_mute),
                 )
             }
         }
@@ -348,7 +350,7 @@ private fun ScrollHint() {
                 },
         )
         Text(
-            "Geser ke atas",
+            AppStrings.get(R.string.str_swipe_up),
             color = Color.White,
             style = MaterialTheme.typography.labelMedium,
         )

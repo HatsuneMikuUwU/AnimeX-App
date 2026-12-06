@@ -56,6 +56,8 @@ import com.uwu.animex.ui.common.toggleHaptic
 import com.uwu.animex.ui.tracker.ProgressRow
 import com.uwu.animex.ui.tracker.SCORE_LABELS
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun ScoreSection(
@@ -204,14 +206,14 @@ internal fun DecimalScoreRow(
                 },
                 enabled = value > 0,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = "Kurangin") }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = AppStrings.get(R.string.str_decrease)) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onChange((value + 0.5).coerceAtMost(10.0))
                 },
                 enabled = value < 10,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Add, contentDescription = "Tambahin") }
+            ) { Icon(Icons.Outlined.Add, contentDescription = AppStrings.get(R.string.str_add)) }
         }
     }
 }

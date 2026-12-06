@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun CuplixClearDialog(
@@ -20,7 +22,7 @@ internal fun CuplixClearDialog(
         onDismiss = onDismiss,
         title = title,
         text = { Text(message) },
-        confirmButton = { DialogDestructiveButton("Hapus", onClick = onConfirm) },
+        confirmButton = { DialogDestructiveButton(AppStrings.get(R.string.action_delete), onClick = onConfirm) },
         dismissButton = { DialogCancelButton(onClick = onDismiss) },
     )
 }

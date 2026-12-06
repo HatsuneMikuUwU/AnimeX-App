@@ -74,6 +74,7 @@ import com.uwu.animex.ui.common.RotatingCookieFrame
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.data.local.AppStrings
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/AnimeX-App"
 
@@ -92,10 +93,10 @@ private data class AboutLink(
 
 private val HIGHLIGHTS =
     listOf(
-        AboutHighlight(Icons.Outlined.Download, "Mode offline", "Unduh episode, tonton tanpa kuota"),
-        AboutHighlight(Icons.Outlined.Sync, "Sinkron MAL", "Progres nonton nyambung ke MyAnimeList"),
-        AboutHighlight(Icons.Outlined.Notifications, "Notifikasi rilis", "Tahu begitu episode baru tayang"),
-        AboutHighlight(Icons.Outlined.Palette, "Material You", "Warna dinamis ngikutin tema sistem"),
+        AboutHighlight(Icons.Outlined.Download, AppStrings.get(R.string.str_offline_mode), AppStrings.get(R.string.str_download_episodes_watch_offline)),
+        AboutHighlight(Icons.Outlined.Sync, AppStrings.get(R.string.str_sync_mal), AppStrings.get(R.string.str_watch_progress_syncs_to_myanimelist)),
+        AboutHighlight(Icons.Outlined.Notifications, AppStrings.get(R.string.str_release_notifications), AppStrings.get(R.string.str_know_right_when_a_new_episode)),
+        AboutHighlight(Icons.Outlined.Palette, "Material You", AppStrings.get(R.string.str_dynamic_color_follows_system_theme)),
     )
 
 private val STACK =
@@ -126,17 +127,17 @@ fun AboutScreen(
     val uri = LocalUriHandler.current
     val links =
         listOf(
-            AboutLink(Icons.Outlined.Code, "Kode sumber", "HatsuneMikuUwU/AnimeX-App") { uri.openUri(REPO_URL) },
-            AboutLink(Icons.Outlined.NewReleases, "Rilis", "Catatan versi dan APK terbaru") {
+            AboutLink(Icons.Outlined.Code, AppStrings.get(R.string.str_source_code), "HatsuneMikuUwU/AnimeX-App") { uri.openUri(REPO_URL) },
+            AboutLink(Icons.Outlined.NewReleases, AppStrings.get(R.string.str_releases), AppStrings.get(R.string.str_release_notes_and_latest_apk)) {
                 uri.openUri("$REPO_URL/releases/latest")
             },
-            AboutLink(Icons.Outlined.BugReport, "Laporkan kendala", "Ada bug atau usulan fitur? Kabarin di sini") {
+            AboutLink(Icons.Outlined.BugReport, AppStrings.get(R.string.str_report_an_issue), AppStrings.get(R.string.str_found_a_bug_or_have_a)) {
                 uri.openUri("$REPO_URL/issues")
             },
             AboutLink(
                 Icons.Outlined.SystemUpdate,
-                "Cek pembaruan",
-                "Kamu lagi di v${BuildConfig.VERSION_NAME}",
+                AppStrings.get(R.string.str_check_for_updates),
+                AppStrings.get(R.string.fmt_you_are_on_v, BuildConfig.VERSION_NAME),
                 onOpenUpdate,
             ),
         )
@@ -171,10 +172,10 @@ fun AboutScreen(
                 Spacer(Modifier.height(28.dp))
                 HighlightGrid()
                 Spacer(Modifier.height(28.dp))
-                SectionTitle("Tautan")
+                SectionTitle(AppStrings.get(R.string.str_links))
                 LinkGroup(links)
                 Spacer(Modifier.height(28.dp))
-                SectionTitle("Dibangun dengan")
+                SectionTitle(AppStrings.get(R.string.str_built_with))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -224,7 +225,7 @@ private fun AboutHero() {
             )
             Image(
                 painterResource(R.mipmap.ic_launcher_foreground),
-                contentDescription = "Logo AnimeX",
+                contentDescription = AppStrings.get(R.string.str_animex_logo),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
@@ -237,7 +238,7 @@ private fun AboutHero() {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "Nonton anime jadi gampang",
+            AppStrings.get(R.string.str_watching_anime_made_easy),
             style = MaterialTheme.typography.bodyLarge,
             color = cs.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -415,14 +416,14 @@ private fun DisclaimerCard() {
         Icon(Icons.Outlined.Info, contentDescription = null, tint = cs.onTertiaryContainer)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                "Aplikasi tidak resmi",
+                AppStrings.get(R.string.str_unofficial_app),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = cs.onTertiaryContainer,
             )
             Text(
-                "AnimeX tidak menyimpan berkas media di server sendiri. Semua data, konten, dan materi " +
-                    "hak cipta berasal dari layanan pihak ketiga dan tetap milik pemiliknya masing-masing.",
+                AppStrings.get(R.string.str_animex_does_not_host_media_files) +
+                    AppStrings.get(R.string.str_copyrighted_materials_belong_to_third_party),
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onTertiaryContainer,
             )

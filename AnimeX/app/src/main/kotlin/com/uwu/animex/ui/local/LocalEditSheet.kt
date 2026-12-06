@@ -45,6 +45,8 @@ import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.tracker.STATUS_ORDER
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun LocalEditSheet(
@@ -74,7 +76,7 @@ fun LocalEditSheet(
                 TextButton(
                     onClick = hapticClick(block = onDismiss),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Gak usah deh") }
+                ) { Text(AppStrings.get(R.string.action_cancel)) }
                 Button(
                     onClick =
                         hapticClick {
@@ -83,7 +85,7 @@ fun LocalEditSheet(
                         },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text("Tambahin")
+                    Text(AppStrings.get(R.string.str_add))
                 }
             }
 
@@ -94,7 +96,7 @@ fun LocalEditSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 STATUS_ORDER.forEach { (option, icon) ->
-                    val label = option?.label ?: "Kosong"
+                    val label = option?.label ?: AppStrings.get(R.string.str_empty)
                     val tooltipState = rememberTooltipState()
                     TooltipBox(
                         positionProvider =
