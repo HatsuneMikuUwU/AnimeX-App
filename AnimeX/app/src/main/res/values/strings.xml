@@ -820,7 +820,7 @@
     <string name="str_swap_indicator_positions">Swap indicator positions</string>
     <string name="str_swap_volume_brightness_swipes">Swap volume &amp; brightness swipes</string>
     <string name="str_swipe_up">Swipe up</string>
-    <string name="str_swipe_volume_past_100_to_boost">Swipe volume past 100% to boost up to 200%. Lower it if audio distorts</string>
+    <string name="str_swipe_volume_past_100_to_boost" formatted="false">Swipe volume past 100% to boost up to 200%. Lower it if audio distorts</string>
     <string name="str_switch_quality_on_load_failure">Switch quality on load failure</string>
     <string name="str_sync_mal">Sync MAL</string>
     <string name="str_synopsis">Synopsis</string>

@@ -820,7 +820,7 @@
     <string name="str_swap_indicator_positions">Tukar posisi indikator</string>
     <string name="str_swap_volume_brightness_swipes">Tukar geser volume &amp; kecerahan</string>
     <string name="str_swipe_up">Geser ke atas</string>
-    <string name="str_swipe_volume_past_100_to_boost">Geser volume lagi setelah 100% buat naik sampai 200%. Kalau suara pecah, turunin lagi</string>
+    <string name="str_swipe_volume_past_100_to_boost" formatted="false">Geser volume lagi setelah 100% buat naik sampai 200%. Kalau suara pecah, turunin lagi</string>
     <string name="str_switch_quality_on_load_failure">Ganti kualitas kalau gagal load</string>
     <string name="str_sync_mal">Sinkron MAL</string>
     <string name="str_synopsis">Sinopsis</string>
