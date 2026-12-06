@@ -928,4 +928,6 @@
     <string name="action_skip">Lewati</string>
     <string name="str_custom_list">Daftar kustom</string>
     <string name="str_password">Kata sandi</string>
+    <string name="settings_disable_community">Nonaktifkan komentar &amp; diskusi</string>
+    <string name="settings_disable_community_subtitle">Sembunyikan komentar dan diskusi di anime, episode, dan Cuplix, serta matikan notifikasinya</string>
 </resources>

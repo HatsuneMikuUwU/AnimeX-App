@@ -114,6 +114,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.CommunityPrefs
 
 internal data class DetailTab(
     val label: String,
@@ -347,6 +348,7 @@ fun DetailScreen(
                                 else -> null
                             }
                         val alertOn = alertKey != null
+                        val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
                         DetailActionButton(
                             enabled = ready,
                             onClick = hapticClick { if (movie != null) shareAnime(ctx, movie) },
@@ -357,17 +359,19 @@ fun DetailScreen(
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
-                        DetailActionButton(
-                            enabled = ready,
-                            onClick = hapticClick {
-                                if (movie != null) onOpenDiscussion(movieId, movie.title)
-                            },
-                        ) {
-                            Icon(
-                                Icons.Outlined.Forum,
-                                contentDescription = AppStrings.get(R.string.str_discussions),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
+                        if (communityEnabled) {
+                            DetailActionButton(
+                                enabled = ready,
+                                onClick = hapticClick {
+                                    if (movie != null) onOpenDiscussion(movieId, movie.title)
+                                },
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Forum,
+                                    contentDescription = AppStrings.get(R.string.str_discussions),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                         }
                         DetailActionButton(
                             enabled = ready,

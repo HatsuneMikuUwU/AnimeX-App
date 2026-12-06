@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.uwu.animex.data.local.CommunityPrefs
 
 private const val DISCUSSION_PAGE_SIZE = 30
 
@@ -35,13 +36,15 @@ private class DiscussionPager(
     var onReset: (() -> Unit)? = null
     var onFirstPage: ((Int) -> Unit)? = null
 
-    suspend fun loadPage(page: Int): List<UserApi.Discussion> =
-        when (scope) {
+    suspend fun loadPage(page: Int): List<UserApi.Discussion> {
+        if (!CommunityPrefs.enabled.value) return emptyList()
+        return when (scope) {
             DiscussionScope.Movie -> UserApi.discussionList(targetId, page)
             DiscussionScope.Episode -> UserApi.episodeCommentList(targetId, page)
             DiscussionScope.Cuplix ->
                 if (page == initialPage) UserApi.cuplixCommentList(targetId) else emptyList()
         }
+    }
 
     suspend fun loadFirst(force: Boolean): List<UserApi.Discussion> {
         if (force) reset()

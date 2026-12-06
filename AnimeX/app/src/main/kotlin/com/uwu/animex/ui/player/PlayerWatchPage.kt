@@ -197,6 +197,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.CommunityPrefs
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -240,6 +241,7 @@ internal fun PlayerWatchPage(
     val episodeList by playerViewModel.episodeList.collectAsStateWithLifecycle()
     val aniZip by playerViewModel.aniZip.collectAsStateWithLifecycle()
     val commentsState by commentsViewModel.state.collectAsStateWithLifecycle()
+    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
     val synced = rememberSyncedWatched(movieId)
     val hideStats = rememberHideStats()
@@ -450,12 +452,14 @@ internal fun PlayerWatchPage(
                 )
             }
 
-            item(key = "yt-comments-teaser") {
-                CommentsPreviewCard(
-                    state = commentsState,
-                    onClick = onOpenComments,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
+            if (communityEnabled) {
+                item(key = "yt-comments-teaser") {
+                    CommentsPreviewCard(
+                        state = commentsState,
+                        onClick = onOpenComments,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
             }
 
             item(key = "yt-filter-chips") {
@@ -532,7 +536,7 @@ internal fun PlayerWatchPage(
         }
 
         AnimatedVisibility(
-            visible = commentsOpen,
+            visible = commentsOpen && communityEnabled,
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
             enter = slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it },
             exit = slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it },

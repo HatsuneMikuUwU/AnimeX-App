@@ -130,6 +130,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.CommunityPrefs
 
 private const val HOLD_MS = 250L
 private const val BUFFER_MIN_MS = 5_000
@@ -540,7 +541,7 @@ internal fun CuplixClipPage(
             )
         }
 
-        if (showComments) {
+        if (showComments && CommunityPrefs.enabled.collectAsStateWithLifecycle().value) {
             val clipId = clip.id.orEmpty()
             if (clipId.isNotBlank()) {
                 CuplixCommentSheet(
@@ -751,16 +752,18 @@ private fun ClipRail(
                 },
             onClick = onToggleLike,
         )
-        RailAction(
-            icon = Icons.Outlined.Forum,
-            label =
-                if (rememberHideStats()) {
-                    AppStrings.get(R.string.str_comments)
-                } else {
-                    cuplixCountText(clip.count_comments) ?: AppStrings.get(R.string.str_comments)
-                },
-            onClick = onComment,
-        )
+        if (CommunityPrefs.enabled.collectAsStateWithLifecycle().value) {
+            RailAction(
+                icon = Icons.Outlined.Forum,
+                label =
+                    if (rememberHideStats()) {
+                        AppStrings.get(R.string.str_comments)
+                    } else {
+                        cuplixCountText(clip.count_comments) ?: AppStrings.get(R.string.str_comments)
+                    },
+                onClick = onComment,
+            )
+        }
         RailAction(icon = Icons.Outlined.Share, label = AppStrings.get(R.string.str_share), onClick = onShare)
         RailAction(
             icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,

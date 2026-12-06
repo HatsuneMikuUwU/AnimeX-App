@@ -91,6 +91,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.material.icons.outlined.History as HistoryIcon
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.CommunityPrefs
 
 internal enum class EpisodeSort(
     private val labelProvider: () -> String,
@@ -641,13 +642,18 @@ internal fun EpisodeListContent(
                 actionEp = null
                 markWatchedUpTo(ep)
             },
-            onDiscussion = {
-                val epId = ep.id
-                actionEp = null
-                if (!epId.isNullOrBlank()) {
-                    onOpenEpisodeComment(epId, episodeLabel(ep))
-                }
-            },
+            onDiscussion =
+                if (CommunityPrefs.enabled.collectAsStateWithLifecycle().value) {
+                    {
+                        val epId = ep.id
+                        actionEp = null
+                        if (!epId.isNullOrBlank()) {
+                            onOpenEpisodeComment(epId, episodeLabel(ep))
+                        }
+                    }
+                } else {
+                    null
+                },
         )
     }
 

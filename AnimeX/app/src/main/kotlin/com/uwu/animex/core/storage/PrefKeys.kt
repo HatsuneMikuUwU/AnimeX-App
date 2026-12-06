@@ -78,6 +78,11 @@ object PrefKeys {
         const val LOCAL_FAVORITES_DROPPED = "local_favorites_dropped"
     }
 
+    object Community {
+        const val FILE = "community"
+        const val ENABLED = "enabled"
+    }
+
     object Cuplix {
         const val FILE = "cuplix"
         const val ENABLED = "enabled"

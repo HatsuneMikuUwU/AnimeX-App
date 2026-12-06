@@ -928,4 +928,6 @@
     <string name="action_skip">Skip</string>
     <string name="str_custom_list">Custom list</string>
     <string name="str_password">Password</string>
+    <string name="settings_disable_community">Disable comments &amp; discussions</string>
+    <string name="settings_disable_community_subtitle">Hide comments and discussions across anime, episodes, and Cuplix, and turn off discussion alerts</string>
 </resources>

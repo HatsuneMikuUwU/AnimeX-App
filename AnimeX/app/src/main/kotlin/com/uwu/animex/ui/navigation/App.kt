@@ -74,6 +74,7 @@ import com.uwu.animex.ui.settings.SettingsSheet
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.update.UpdateScreen
+import com.uwu.animex.data.local.CommunityPrefs
 
 @Composable
 fun App() {
@@ -157,6 +158,7 @@ fun App() {
     LaunchedEffect(pendingDiscussion) {
         val link = pendingDiscussion ?: return@LaunchedEffect
         NotificationRouter.pendingDiscussion.value = null
+        if (!CommunityPrefs.enabled.value) return@LaunchedEffect
         showSettings = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
         val encodedId = Uri.encode(link.targetId)

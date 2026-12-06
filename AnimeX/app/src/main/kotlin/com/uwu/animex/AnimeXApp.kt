@@ -32,6 +32,7 @@ import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.sync.AccountManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.uwu.animex.data.local.CommunityPrefs
 
 class AnimeXApp :
     Application(),
@@ -51,6 +52,7 @@ class AnimeXApp :
         AccountManager.init(this)
         UserSession.init(this)
         SyncSourcePref.init(this)
+        CommunityPrefs.init(this)
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
         AniZip.init(this)

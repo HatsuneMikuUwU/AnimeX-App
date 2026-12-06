@@ -47,6 +47,7 @@ import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
+import com.uwu.animex.data.local.CommunityPrefs
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
         }
         SyncSourcePref.init(this)
         Onboarding.init(this)
+        CommunityPrefs.init(this)
         CuplixPrefs.init(this)
         HomeSectionPrefs.init(this)
         CuplixSaved.init(this)

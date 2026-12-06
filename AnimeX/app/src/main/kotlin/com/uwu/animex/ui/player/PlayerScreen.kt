@@ -139,6 +139,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.CommunityPrefs
 
 private const val AUTO_NEXT_SECONDS = 5
 
@@ -418,6 +419,7 @@ fun PlayerScreen(
     val fullscreen = expanded && (isLandscape || inPip)
     val orientationPref by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val miniFloating by PlayerPrefs.miniPlayerFloating.collectAsStateWithLifecycle()
+    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     var manualLock by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(inPip) {
@@ -883,7 +885,7 @@ fun PlayerScreen(
                 onEpisodes = { showEpisodes = true },
                 onBack = topBarBackOrMinimize,
                 epId = activeEpId,
-                onComment = openComment,
+                onComment = if (communityEnabled) openComment else null,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
                 compact = !fullscreen,
@@ -1109,8 +1111,8 @@ fun PlayerScreen(
                             uploadDate = curUploadDate,
                             playerViewModel = viewModel,
                             commentsViewModel = commentsViewModel,
-                            commentsOpen = showComments,
-                            onOpenComments = { showComments = true },
+                            commentsOpen = showComments && communityEnabled,
+                            onOpenComments = { if (communityEnabled) showComments = true },
                             onCloseComments = { showComments = false },
                             descriptionOpen = showDescription,
                             onOpenDescription = { showDescription = true },
@@ -1294,7 +1296,7 @@ fun PlayerScreen(
                                                 onSources = { showDialog = true },
                                                 onLock = { locked = it },
                                                 showLock = fullscreen,
-                                                onComment = if (fullscreen) openComment else null,
+                                                onComment = if (fullscreen && communityEnabled) openComment else null,
                                                 compact = !fullscreen,
                                             )
                                         }
@@ -1691,7 +1693,7 @@ fun PlayerScreen(
         }
 
         AnimatedVisibility(
-            visible = showComments && fullscreen,
+            visible = showComments && fullscreen && communityEnabled,
             enter = AppMotion.slideInEnd(),
             exit = AppMotion.slideOutEnd(),
         ) {

@@ -114,6 +114,7 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.clearLoadCache
 import kotlinx.coroutines.launch
+import com.uwu.animex.data.local.CommunityPrefs
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
 
@@ -229,8 +230,9 @@ private fun NotificationsGroup() {
     val ctx = LocalContext.current
     val s by NotificationPrefs.state.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
-    val loggedIn = session?.isAuthenticated == true
-    val itemCount = if (loggedIn) 6 else 5
+    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
+    val showDiscussionNotif = session?.isAuthenticated == true && communityEnabled
+    val itemCount = if (showDiscussionNotif) 6 else 5
     val systemAllowed = AppNotifier.canPost(ctx)
     val fcmActive = remember { BackgroundNotifications.isFcmActive(ctx) }
 
@@ -304,7 +306,7 @@ private fun NotificationsGroup() {
             enabled = s.enabled,
             onChange = { change { copy(episodes = it) } },
         )
-        if (loggedIn) {
+        if (showDiscussionNotif) {
             SwitchItem(
                 icon = Icons.Outlined.NotificationsActive,
                 title = stringResource(R.string.settings_notif_discussions),

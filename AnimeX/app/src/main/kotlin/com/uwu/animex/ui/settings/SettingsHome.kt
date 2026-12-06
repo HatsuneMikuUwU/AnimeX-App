@@ -49,12 +49,15 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.home.icon
 import com.uwu.animex.ui.util.WindowBlurEffect
+import androidx.compose.material.icons.outlined.CommentsDisabled
+import com.uwu.animex.data.local.CommunityPrefs
 
 @Composable
 internal fun HomeGroup() {
     val cs = MaterialTheme.colorScheme
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
 
     SettingGroup(icon = Icons.Outlined.Dashboard, title = stringResource(R.string.settings_home), initiallyExpanded = false) {
@@ -69,7 +72,7 @@ internal fun HomeGroup() {
                         R.string.settings_home_reorder_custom
                     },
                 ),
-            shape = itemShape(0, 2),
+            shape = itemShape(0, 3),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showSheet = true },
@@ -80,10 +83,19 @@ internal fun HomeGroup() {
             icon = Icons.Outlined.PlayCircleOutline,
             title = stringResource(R.string.settings_home_disable_cuplix),
             subtitle = stringResource(R.string.settings_home_disable_cuplix_subtitle),
-            shape = itemShape(1, 2),
+            shape = itemShape(1, 3),
             checked = !cuplixEnabled,
             enabled = true,
             onChange = { CuplixPrefs.setEnabled(!it) },
+        )
+        SwitchItem(
+            icon = Icons.Outlined.CommentsDisabled,
+            title = stringResource(R.string.settings_disable_community),
+            subtitle = stringResource(R.string.settings_disable_community_subtitle),
+            shape = itemShape(2, 3),
+            checked = !communityEnabled,
+            enabled = true,
+            onChange = { CommunityPrefs.setEnabled(!it) },
         )
     }
 
