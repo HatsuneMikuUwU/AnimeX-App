@@ -6,15 +6,18 @@ import com.uwu.animex.data.local.AppStrings
 
 enum class SyncWatchType(
     val internalId: Int,
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    NONE(-1, AppStrings.get(R.string.str_empty)),
-    WATCHING(0, WatchStatus.WATCHING.label),
-    COMPLETED(1, WatchStatus.COMPLETED.label),
-    ONHOLD(2, WatchStatus.ON_HOLD.label),
-    DROPPED(3, WatchStatus.DROPPED.label),
-    PLANTOWATCH(4, WatchStatus.PLAN_TO_WATCH.label),
+    NONE(-1, { AppStrings.get(R.string.str_empty) }),
+    WATCHING(0, { WatchStatus.WATCHING.label }),
+    COMPLETED(1, { WatchStatus.COMPLETED.label }),
+    ONHOLD(2, { WatchStatus.ON_HOLD.label }),
+    DROPPED(3, { WatchStatus.DROPPED.label }),
+    PLANTOWATCH(4, { WatchStatus.PLAN_TO_WATCH.label }),
     ;
+
+    val label: String
+        get() = labelProvider()
 
     fun toWatchStatus(): WatchStatus? =
         when (this) {
@@ -42,16 +45,20 @@ enum class SyncWatchType(
 }
 
 enum class ListSorting(
-    val label: String,
+    private val labelProvider: () -> String,
 ) {
-    UpdatedNew(AppStrings.get(R.string.str_recently_updated)),
-    UpdatedOld(AppStrings.get(R.string.str_oldest_updated)),
-    AlphabeticalA("Judul A-Z"),
-    AlphabeticalZ("Judul Z-A"),
-    RatingHigh(AppStrings.get(R.string.str_highest_score)),
-    RatingLow(AppStrings.get(R.string.str_lowest_score)),
-    ReleaseDateNew(AppStrings.get(R.string.str_newest_releases)),
-    ReleaseDateOld(AppStrings.get(R.string.str_oldest_releases)),
+    UpdatedNew({ AppStrings.get(R.string.str_recently_updated) }),
+    UpdatedOld({ AppStrings.get(R.string.str_oldest_updated) }),
+    AlphabeticalA({ AppStrings.get(R.string.str_title_az) }),
+    AlphabeticalZ({ AppStrings.get(R.string.str_title_za) }),
+    RatingHigh({ AppStrings.get(R.string.str_highest_score) }),
+    RatingLow({ AppStrings.get(R.string.str_lowest_score) }),
+    ReleaseDateNew({ AppStrings.get(R.string.str_newest_releases) }),
+    ReleaseDateOld({ AppStrings.get(R.string.str_oldest_releases) }),
+    ;
+
+    val label: String
+        get() = labelProvider()
 }
 
 data class SyncStatus(

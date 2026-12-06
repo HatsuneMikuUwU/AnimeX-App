@@ -206,7 +206,8 @@ internal data class WatchChip(
     val onClick: () -> Unit,
 )
 
-private val WATCH_SECTIONS = listOf(AppStrings.get(R.string.str_episode), "Saran")
+private val WATCH_SECTIONS: List<String>
+    get() = listOf(AppStrings.get(R.string.str_episode), AppStrings.get(R.string.str_suggestions))
 
 @Composable
 internal fun PlayerWatchPage(
@@ -1178,7 +1179,7 @@ private fun YouTubeDescriptionSheetPanel(
                     if (hideStats) {
                         "—"
                     } else {
-                        viewsText?.removeSuffix(" ditonton")
+                        viewsText?.removeSuffix(" ditonton")?.removeSuffix(" views")
                             ?: movie?.favorites?.takeIf { it.isNotBlank() }?.let { fmtNum(it) }
                             ?: "—"
                     }
@@ -1208,7 +1209,7 @@ private fun YouTubeDescriptionSheetPanel(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            "Ringkasan Episode",
+                            AppStrings.get(R.string.str_episode_summary),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
@@ -1266,11 +1267,11 @@ private fun YouTubeDescriptionSheetPanel(
 
                 val metaBadges =
                     listOfNotNull(
-                        movie?.type?.takeIf { it.isNotBlank() }?.let { "Tipe: $it" },
+                        movie?.type?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_type_value, it) },
                         movie?.status?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_status, it) },
                         movie?.studio?.takeIf { it.isNotBlank() }?.let { "Studio: $it" },
                         movie?.season?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_season, it) },
-                        movie?.duration?.takeIf { it.isNotBlank() }?.let { "Durasi: $it" },
+                        movie?.duration?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_duration_value, it) },
                     )
                 if (metaBadges.isNotEmpty()) {
                     FlowRow(

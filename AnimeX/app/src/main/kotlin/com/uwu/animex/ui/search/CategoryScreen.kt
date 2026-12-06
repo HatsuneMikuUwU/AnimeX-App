@@ -81,7 +81,7 @@ fun StudioScreen(
         TypeCard(
             item.displayName,
             modifier = Modifier.fillMaxWidth(),
-            supporting = "Studio anime",
+            supporting = AppStrings.get(R.string.str_anime_studios),
             showTrailing = true,
         ) {
             onFilter("studio", item.displayName, item.displayName)

@@ -60,7 +60,8 @@ import com.uwu.animex.data.local.AppStrings
 
 private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 
-internal val SLEEP_OPTIONS = listOf(AppStrings.get(R.string.str_off)) + SLEEP_TIMER_MINUTES.map { AppStrings.get(R.string.fmt_minutes, it) } + "Setelah episode ini"
+internal val SLEEP_OPTIONS: List<String>
+    get() = listOf(AppStrings.get(R.string.str_off)) + SLEEP_TIMER_MINUTES.map { AppStrings.get(R.string.fmt_minutes, it) } + AppStrings.get(R.string.str_after_this_episode)
 
 private val SLEEP_OPTION_END_OF_EPISODE = SLEEP_OPTIONS.lastIndex
 

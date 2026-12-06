@@ -215,7 +215,7 @@ internal fun HeaderMeta(
                 .cleanInfo()
                 ?.toTitleCase()
                 ?.let { Icons.Outlined.RssFeed to it },
-            epCount.takeIf { it > 0 }?.let { Icons.Outlined.Timer to "$it episode" },
+            epCount.takeIf { it > 0 }?.let { Icons.Outlined.Timer to AppStrings.get(R.string.fmt_episodes_count, it) },
         )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         lines.forEach { (icon, text) ->
@@ -273,7 +273,7 @@ internal fun StatStrip(
         listOfNotNull(
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
-                    "Dilihat",
+                    AppStrings.get(R.string.str_views),
                     fmtNum(m.views),
                     Icons.Outlined.PlayCircleOutline,
                     scheme.primaryContainer,
@@ -293,7 +293,7 @@ internal fun StatStrip(
             },
             m.duration.cleanInfo()?.let {
                 StripItem(
-                    "Durasi",
+                    AppStrings.get(R.string.str_duration),
                     it,
                     Icons.Outlined.Timer,
                     neutral,
@@ -445,7 +445,7 @@ internal fun SynonymsTile(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel("Judul lain", Icons.Outlined.Translate)
+            CardLabel(AppStrings.get(R.string.str_alternative_titles), Icons.Outlined.Translate)
             FlowRow(
                 modifier = Modifier.padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

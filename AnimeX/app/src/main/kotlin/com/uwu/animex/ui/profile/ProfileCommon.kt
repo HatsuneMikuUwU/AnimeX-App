@@ -274,7 +274,8 @@ internal class ProfileTabState(
     val onSelect: (Int) -> Unit,
 )
 
-private val profileTabs =
+private val profileTabs: List<ProfileTab>
+    get() =
     listOf(
         ProfileTab("Statistik", Icons.Outlined.BarChart, Icons.Filled.BarChart),
         ProfileTab(AppStrings.get(R.string.str_history), Icons.Outlined.History, Icons.Filled.History),

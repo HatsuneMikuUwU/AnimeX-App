@@ -190,7 +190,7 @@ internal fun SeasonCard(
             ) {
                 StatLine(
                     { ViewsBadge() },
-                    "${fmtNum(movie.views)} dilihat",
+                    AppStrings.get(R.string.fmt_views_count, fmtNum(movie.views)),
                     MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 StatLine(

@@ -28,7 +28,8 @@ internal fun malHistoryGroup(time: String): String {
     return HISTORY_TODAY
 }
 
-private val ID_MONTHS =
+private val ID_MONTHS: Map<String, Int>
+    get() =
     mapOf(
         "jan" to "Jan",
         "feb" to "Feb",

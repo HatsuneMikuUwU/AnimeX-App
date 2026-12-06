@@ -417,7 +417,7 @@ private fun DownloadGroupCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        "${group.items.size} episode",
+                        AppStrings.get(R.string.fmt_episodes_count, group.items.size),
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 2.dp),

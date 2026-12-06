@@ -74,7 +74,7 @@ fun Throwable.toUserMessage(): String =
         is ApiException.Parse -> AppStrings.get(R.string.str_invalid_data_from_server_please_try)
         is ApiException.Http -> httpMessage(code)
         is HttpException -> httpMessage(code)
-        is ApiException.Remote -> message ?: "Server ngasih error."
+        is ApiException.Remote -> message ?: AppStrings.get(R.string.str_server_returned_error)
         is ApiException.Config -> message ?: AppStrings.get(R.string.str_app_configuration_is_incomplete)
         is JsonParseException -> AppStrings.get(R.string.str_invalid_data_from_server_please_try)
         is IOException -> AppStrings.get(R.string.str_network_error_please_try_again)
@@ -86,7 +86,7 @@ private fun httpMessage(code: Int): String =
         code == 404 -> AppStrings.get(R.string.str_data_not_found_404)
         code == 429 -> AppStrings.get(R.string.str_server_is_very_busy_please_try)
         code in 500..599 -> AppStrings.get(R.string.fmt_server_error_http, code)
-        else -> "Server nolak permintaannya (HTTP $code)."
+        else -> AppStrings.get(R.string.fmt_server_rejected_http, code)
     }
 
 inline fun <T> runSuspendCatching(block: () -> T): Result<T> =

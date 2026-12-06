@@ -120,17 +120,20 @@ private sealed interface AniState {
 
 private enum class AniStatus(
     val api: String,
-    val label: String,
+    private val labelProvider: () -> String,
     val icon: ImageVector,
     val watch: WatchStatus,
 ) {
-    CURRENT("CURRENT", AppStrings.get(R.string.episode_channel_watching_name), Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
-    PLANNING("PLANNING", AppStrings.get(R.string.episode_channel_plan_to_watch_name), Icons.Outlined.Schedule, WatchStatus.PLAN_TO_WATCH),
-    COMPLETED("COMPLETED", AppStrings.get(R.string.str_completed), Icons.Outlined.CheckCircleOutline, WatchStatus.COMPLETED),
-    DROPPED("DROPPED", AppStrings.get(R.string.str_dropped), Icons.Outlined.DeleteOutline, WatchStatus.DROPPED),
-    PAUSED("PAUSED", AppStrings.get(R.string.str_on_hold), Icons.Outlined.PauseCircleOutline, WatchStatus.ON_HOLD),
-    REPEATING("REPEATING", AppStrings.get(R.string.str_rewatching), Icons.Outlined.Repeat, WatchStatus.COMPLETED),
+    CURRENT("CURRENT", { AppStrings.get(R.string.episode_channel_watching_name) }, Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
+    PLANNING("PLANNING", { AppStrings.get(R.string.episode_channel_plan_to_watch_name) }, Icons.Outlined.Schedule, WatchStatus.PLAN_TO_WATCH),
+    COMPLETED("COMPLETED", { AppStrings.get(R.string.str_completed) }, Icons.Outlined.CheckCircleOutline, WatchStatus.COMPLETED),
+    DROPPED("DROPPED", { AppStrings.get(R.string.str_dropped) }, Icons.Outlined.DeleteOutline, WatchStatus.DROPPED),
+    PAUSED("PAUSED", { AppStrings.get(R.string.str_on_hold) }, Icons.Outlined.PauseCircleOutline, WatchStatus.ON_HOLD),
+    REPEATING("REPEATING", { AppStrings.get(R.string.str_rewatching) }, Icons.Outlined.Repeat, WatchStatus.COMPLETED),
     ;
+
+    val label: String
+        get() = labelProvider()
 
     companion object {
         fun fromApi(value: String?): AniStatus? = entries.firstOrNull { it.api == value }
@@ -147,12 +150,13 @@ private enum class AniStatus(
     }
 }
 
-internal val SMILEYS =
-    listOf(
-        Triple(1, Icons.Outlined.SentimentDissatisfied, AppStrings.get(R.string.str_decrease_2)),
-        Triple(2, Icons.Outlined.SentimentNeutral, "Biasa"),
-        Triple(3, Icons.Outlined.SentimentSatisfied, "Bagus"),
-    )
+internal val SMILEYS: List<Triple<Int, ImageVector, String>>
+    get() =
+        listOf(
+            Triple(1, Icons.Outlined.SentimentDissatisfied, AppStrings.get(R.string.str_decrease_2)),
+            Triple(2, Icons.Outlined.SentimentNeutral, AppStrings.get(R.string.str_smiley_okay)),
+            Triple(3, Icons.Outlined.SentimentSatisfied, AppStrings.get(R.string.str_smiley_good)),
+        )
 
 internal fun scoreText(value: Double): String = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
 

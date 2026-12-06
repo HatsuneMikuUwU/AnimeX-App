@@ -173,7 +173,7 @@ internal fun ClipViewsChip(
     ) {
         ShadowIcon(Icons.Outlined.Visibility, null, size = 16.dp)
         Text(
-            "$views dilihat",
+            AppStrings.get(R.string.fmt_views_count, views),
             color = Color.White,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,

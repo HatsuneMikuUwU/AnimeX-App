@@ -930,4 +930,22 @@
     <string name="str_password">Kata sandi</string>
     <string name="settings_disable_community">Nonaktifkan komentar &amp; diskusi</string>
     <string name="settings_disable_community_subtitle">Sembunyikan komentar dan diskusi di anime, episode, dan Cuplix, serta matikan notifikasinya</string>
+    <string name="str_views">Dilihat</string>
+    <string name="str_duration">Durasi</string>
+    <string name="str_alternative_titles">Judul lain</string>
+    <string name="str_rated_anime">Anime dinilai</string>
+    <string name="str_title_az">Judul A-Z</string>
+    <string name="str_title_za">Judul Z-A</string>
+    <string name="str_after_this_episode">Setelah episode ini</string>
+    <string name="str_suggestions">Saran</string>
+    <string name="str_episode_summary">Ringkasan Episode</string>
+    <string name="str_anime_studios">Studio anime</string>
+    <string name="str_smiley_okay">Biasa</string>
+    <string name="str_smiley_good">Bagus</string>
+    <string name="str_server_returned_error">Server ngasih error.</string>
+    <string name="fmt_server_rejected_http">Server nolak permintaannya (HTTP %1$s).</string>
+    <string name="fmt_episodes_count">%1$s episode</string>
+    <string name="fmt_views_count">%1$s dilihat</string>
+    <string name="fmt_type_value">Tipe: %1$s</string>
+    <string name="fmt_duration_value">Durasi: %1$s</string>
 </resources>

@@ -155,7 +155,7 @@ private fun MalHighlightGrid(
             HighlightTile(
                 Icons.Outlined.StarBorder,
                 s.scores.sumOf { it.count }.toString(),
-                "Anime dinilai",
+                AppStrings.get(R.string.str_rated_anime),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 botLeaning,

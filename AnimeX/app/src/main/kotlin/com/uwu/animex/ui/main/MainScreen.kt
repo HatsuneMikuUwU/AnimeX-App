@@ -300,7 +300,13 @@ fun MainScreen(
                     }
                 }
             },
-            placeholder = { Text(stringResource(R.string.search_placeholder)) },
+            placeholder = {
+                Text(
+                    stringResource(R.string.search_placeholder),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
         )
     }
 

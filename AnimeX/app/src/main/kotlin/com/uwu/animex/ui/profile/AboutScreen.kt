@@ -91,7 +91,8 @@ private data class AboutLink(
     val onClick: () -> Unit,
 )
 
-private val HIGHLIGHTS =
+private val HIGHLIGHTS: List<AboutHighlight>
+    get() =
     listOf(
         AboutHighlight(Icons.Outlined.Download, AppStrings.get(R.string.str_offline_mode), AppStrings.get(R.string.str_download_episodes_watch_offline)),
         AboutHighlight(Icons.Outlined.Sync, AppStrings.get(R.string.str_sync_mal), AppStrings.get(R.string.str_watch_progress_syncs_to_myanimelist)),

@@ -930,4 +930,22 @@
     <string name="str_password">Password</string>
     <string name="settings_disable_community">Disable comments &amp; discussions</string>
     <string name="settings_disable_community_subtitle">Hide comments and discussions across anime, episodes, and Cuplix, and turn off discussion alerts</string>
+    <string name="str_views">Views</string>
+    <string name="str_duration">Duration</string>
+    <string name="str_alternative_titles">Alternative titles</string>
+    <string name="str_rated_anime">Rated anime</string>
+    <string name="str_title_az">Title A-Z</string>
+    <string name="str_title_za">Title Z-A</string>
+    <string name="str_after_this_episode">After this episode</string>
+    <string name="str_suggestions">Suggestions</string>
+    <string name="str_episode_summary">Episode Summary</string>
+    <string name="str_anime_studios">Anime studios</string>
+    <string name="str_smiley_okay">Okay</string>
+    <string name="str_smiley_good">Good</string>
+    <string name="str_server_returned_error">Server returned an error.</string>
+    <string name="fmt_server_rejected_http">Server rejected the request (HTTP %1$s).</string>
+    <string name="fmt_episodes_count">%1$s episodes</string>
+    <string name="fmt_views_count">%1$s views</string>
+    <string name="fmt_type_value">Type: %1$s</string>
+    <string name="fmt_duration_value">Duration: %1$s</string>
 </resources>

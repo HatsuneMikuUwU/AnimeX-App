@@ -66,7 +66,8 @@ private fun dayDiff(
     return ((startOfDay(now) - startOfDay(millis) + 12L * 3_600_000L) / 86_400_000L).toInt()
 }
 
-private val ID_MONTH_ABBR = listOf("Jan", "Feb", "Mar", "Apr", AppStrings.get(R.string.str_may), "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+private val ID_MONTH_ABBR: List<String>
+    get() = listOf("Jan", "Feb", "Mar", "Apr", AppStrings.get(R.string.str_may), "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 
 fun historyTimeId(
     millis: Long,

@@ -62,9 +62,18 @@ import java.util.Calendar
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 
-val DAYS = listOf(AppStrings.get(R.string.str_monday), AppStrings.get(R.string.str_tuesday), AppStrings.get(R.string.str_wednesday), AppStrings.get(R.string.str_thursday), AppStrings.get(R.string.str_friday), AppStrings.get(R.string.str_saturday), AppStrings.get(R.string.str_sunday))
+val DAYS = listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")
 
-private fun dayLabel(i: Int) = DAYS[i].lowercase().replaceFirstChar { it.uppercase() }
+private fun dayLabel(i: Int): String =
+    when (i) {
+        0 -> AppStrings.get(R.string.str_monday)
+        1 -> AppStrings.get(R.string.str_tuesday)
+        2 -> AppStrings.get(R.string.str_wednesday)
+        3 -> AppStrings.get(R.string.str_thursday)
+        4 -> AppStrings.get(R.string.str_friday)
+        5 -> AppStrings.get(R.string.str_saturday)
+        else -> AppStrings.get(R.string.str_sunday)
+    }.lowercase().replaceFirstChar { it.uppercase() }
 
 private val DAY_ICONS: List<ImageVector>
     get() =
