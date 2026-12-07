@@ -188,8 +188,18 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("3/2/explore/year");
   case AUTH_LOGIN:
     return OBFUSCATED_TEXT("auth/login");
+  case AUTH_GUEST:
+    return OBFUSCATED_TEXT("auth/guest");
+  case AUTH_REFRESH:
+    return OBFUSCATED_TEXT("auth/refresh");
+  case AUTH_LOGOUT:
+    return OBFUSCATED_TEXT("auth/logout");
   case USER_PROFILE:
     return OBFUSCATED_TEXT("3/2/user/profile/data");
+  case USER_PROFILE_V2:
+    return OBFUSCATED_TEXT("2/user/profile/data");
+  case EXPLORE_DATA_V2:
+    return OBFUSCATED_TEXT("2/explore/data");
 
   case DISCUSSION_LIST:
     return OBFUSCATED_TEXT("data/movie/discussion/list");

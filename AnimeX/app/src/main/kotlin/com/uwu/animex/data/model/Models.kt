@@ -1,10 +1,74 @@
 package com.uwu.animex.data.model
 
+import com.google.gson.TypeAdapter
+import com.google.gson.annotations.JsonAdapter
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import com.google.gson.stream.JsonWriter
+
+class FlexibleGenreAdapter : TypeAdapter<String?>() {
+    override fun write(
+        out: JsonWriter,
+        value: String?,
+    ) {
+        if (value == null) out.nullValue() else out.value(value)
+    }
+
+    override fun read(input: JsonReader): String? =
+        when (input.peek()) {
+            JsonToken.NULL -> {
+                input.nextNull()
+                null
+            }
+            JsonToken.STRING -> input.nextString()
+            JsonToken.BEGIN_ARRAY -> {
+                val names = ArrayList<String>()
+                input.beginArray()
+                while (input.hasNext()) {
+                    when (input.peek()) {
+                        JsonToken.STRING -> {
+                            input.nextString().trim().takeIf { it.isNotEmpty() }?.let(names::add)
+                        }
+                        JsonToken.BEGIN_OBJECT -> {
+                            readGenreObjectName(input)?.let(names::add)
+                        }
+                        JsonToken.NULL -> input.nextNull()
+                        else -> input.skipValue()
+                    }
+                }
+                input.endArray()
+                names.takeIf { it.isNotEmpty() }?.joinToString(", ")
+            }
+            JsonToken.BEGIN_OBJECT -> readGenreObjectName(input)
+            else -> {
+                input.skipValue()
+                null
+            }
+        }
+
+    private fun readGenreObjectName(input: JsonReader): String? {
+        var name: String? = null
+        input.beginObject()
+        while (input.hasNext()) {
+            val field = input.nextName()
+            if ((field == "name" || field == "title" || field == "label") && input.peek() == JsonToken.STRING) {
+                val value = input.nextString().trim()
+                if (name == null && value.isNotEmpty()) name = value
+            } else {
+                input.skipValue()
+            }
+        }
+        input.endObject()
+        return name
+    }
+}
+
 data class Envelope<T>(
     val status: Int? = null,
     val error: Boolean? = null,
     val data: T? = null,
     val message: String? = null,
+    val code: String? = null,
 )
 
 data class Movie(
@@ -17,6 +81,7 @@ data class Movie(
     val type: String? = null,
     val year: String? = null,
     val status: String? = null,
+    @JsonAdapter(FlexibleGenreAdapter::class)
     val genre: String? = null,
     val studio: String? = null,
     val views: String? = null,
@@ -56,7 +121,11 @@ data class Server(
     val isDirect: Boolean
         get() {
             val l = link.orEmpty().lowercase()
-            return type.equals("direct", true) || ".mp4" in l || ".m3u8" in l
+            return type.equals("direct", true) ||
+                type.equals("hls", true) ||
+                type.equals("mp4", true) ||
+                ".mp4" in l ||
+                ".m3u8" in l
         }
     val qualityValue: Int get() = quality.orEmpty().filter(Char::isDigit).toIntOrNull() ?: 0
 }
@@ -76,6 +145,8 @@ data class EpisodeListData(
 )
 
 data class StreamData(
+    val episode: Episode? = null,
+    val episode_next: Episode? = null,
     val server: List<Server>? = null,
 )
 

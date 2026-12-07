@@ -3,9 +3,12 @@ package com.uwu.animex.data.model
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import com.uwu.animex.data.user.UserApi.Discussion
+import com.uwu.animex.data.user.UserProfile
+import com.uwu.animex.data.user.parseAuthTokens
 import com.uwu.animex.data.user.parseUserApiList
 import com.uwu.animex.data.user.unmaskAccountSecret
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +40,76 @@ class ModelsAndUserParserTest {
             "https://youtube.com/watch?v=dQw4w9WgXcQ",
             Trailer(url_youtube = "youtube.com/watch?v=dQw4w9WgXcQ").youtubeUrl,
         )
+    }
+
+    @Test
+    fun movieGenreParsesBothLegacyStringAndV527ObjectArray() {
+        val v527Json =
+            """
+            {
+              "id": "426",
+              "title": "Judul Anime",
+              "year": 2024,
+              "views": 125430,
+              "genre": [
+                { "id": "14", "name": "Action" },
+                { "id": "7", "name": "Adventure" }
+              ]
+            }
+            """.trimIndent()
+        val v527Movie = gson.fromJson(v527Json, Movie::class.java)
+        assertEquals("Action, Adventure", v527Movie.genre)
+        assertEquals("2024", v527Movie.year)
+        assertEquals("125430", v527Movie.views)
+
+        val legacyMovie = gson.fromJson("""{"id":"1","genre":"Fantasy, Drama"}""", Movie::class.java)
+        assertEquals("Fantasy, Drama", legacyMovie.genre)
+
+        val stringArrayMovie = gson.fromJson("""{"id":"2","genre":["Action","Sci-Fi"]}""", Movie::class.java)
+        assertEquals("Action, Sci-Fi", stringArrayMovie.genre)
+
+        val nullGenreMovie = gson.fromJson("""{"id":"3","genre":null}""", Movie::class.java)
+        assertNull(nullGenreMovie.genre)
+    }
+
+    @Test
+    fun serverIsDirectRecognizesHlsMp4AndDirectTypes() {
+        assertTrue(Server(link = "https://cdn.example.com/stream/1", type = "hls").isDirect)
+        assertTrue(Server(link = "https://cdn.example.com/stream/2", type = "mp4").isDirect)
+        assertTrue(Server(link = "https://cdn.example.com/stream/3", type = "direct").isDirect)
+        assertTrue(Server(link = "https://cdn.example.com/video.m3u8", type = "embed").isDirect)
+        assertFalse(Server(link = "https://cdn.example.com/embed/123", type = "embed").isDirect)
+    }
+
+    @Test
+    fun parseAuthTokensExtractsV527TokenEnvelope() {
+        val json =
+            """
+            {
+              "status": 200,
+              "error": false,
+              "data": {
+                "tokens": {
+                  "guest_token": "guest.jwt.token",
+                  "access_token": "access.jwt.token",
+                  "refresh_token": "refresh.jwt.token",
+                  "expires_in": 600,
+                  "refresh_after": 540
+                }
+              }
+            }
+            """.trimIndent()
+        val now = 1_000_000L
+        val parsed = parseAuthTokens(JsonParser.parseString(json).asJsonObject, nowMs = now)
+        assertEquals("guest.jwt.token", parsed.guestToken)
+        assertEquals("access.jwt.token", parsed.accessToken)
+        assertEquals("refresh.jwt.token", parsed.refreshToken)
+        assertEquals(now + 600_000L, parsed.expiresAtMs)
+        assertEquals(now + 540_000L, parsed.refreshAtMs)
+
+        assertTrue(UserProfile(accessToken = "access.jwt.token").isAuthenticated)
+        assertTrue(UserProfile(id = "123", keyClient = "legacy_key").isAuthenticated)
+        assertFalse(UserProfile(id = "123").isAuthenticated)
     }
 
     @Test

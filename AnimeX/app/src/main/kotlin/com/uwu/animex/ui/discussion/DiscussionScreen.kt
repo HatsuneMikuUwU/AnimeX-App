@@ -545,7 +545,7 @@ fun DiscussionScreen(
             confirmButton = {
                 DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
                     logoutDialog = false
-                    UserSession.clear()
+                    snackScope.launch { UserApi.logout() }
                 }
             },
             dismissButton = { DialogCancelButton { logoutDialog = false } },

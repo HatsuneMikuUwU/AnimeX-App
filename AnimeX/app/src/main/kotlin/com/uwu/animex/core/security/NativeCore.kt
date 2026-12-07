@@ -45,6 +45,11 @@ object NativeCore {
     const val FYP_COMMENT_DELETE = 37
     const val FYP_COMMENT_EDIT = 38
     const val FYP_COMMENT_REPORT = 39
+    const val AUTH_GUEST = 40
+    const val AUTH_REFRESH = 41
+    const val AUTH_LOGOUT = 42
+    const val EXPLORE_DATA_V2 = 43
+    const val USER_PROFILE_V2 = 44
 
     init {
         System.loadLibrary("animexcore")

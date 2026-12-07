@@ -83,6 +83,7 @@ fun Throwable.toUserMessage(): String =
 
 private fun httpMessage(code: Int): String =
     when {
+        code == 401 -> AppStrings.get(R.string.str_auth_required_401)
         code == 404 -> AppStrings.get(R.string.str_data_not_found_404)
         code == 429 -> AppStrings.get(R.string.str_server_is_very_busy_please_try)
         code in 500..599 -> AppStrings.get(R.string.fmt_server_error_http, code)

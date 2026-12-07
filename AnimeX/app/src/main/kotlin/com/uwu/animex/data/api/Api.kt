@@ -44,6 +44,8 @@ import com.uwu.animex.data.model.StreamData
 import com.uwu.animex.data.model.Trailer
 import com.uwu.animex.data.model.TrailerListData
 import com.uwu.animex.data.model.toEpisodeIndex
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -267,6 +269,7 @@ object Api {
         params: Map<String, String>,
         client: OkHttpClient = http,
         headers: Map<String, String> = emptyMap(),
+        includeAuth: Boolean = true,
     ): String =
         withContext(Dispatchers.IO) {
             val url =
@@ -275,26 +278,60 @@ object Api {
                     .newBuilder()
                     .apply { params.forEach { (k, v) -> addQueryParameter(k, v) } }
                     .build()
-            val req =
-                Request
-                    .Builder()
-                    .url(url)
-                    .apply { headers.forEach { (k, v) -> header(k, v) } }
-                    .build()
-            val call = client.newCall(req)
 
-            val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
-            try {
-                call.execute().use { r ->
-                    val body = r.body.string()
-                    if (!r.isSuccessful) throw ApiException.Http(r.code)
-                    body
+            suspend fun executeOnce(
+                guestToken: String?,
+                accessToken: String?,
+            ): Pair<Int, String> {
+                val req =
+                    Request
+                        .Builder()
+                        .url(url)
+                        .apply {
+                            if (!guestToken.isNullOrBlank()) header("X-Guest-Token", guestToken)
+                            if (!accessToken.isNullOrBlank()) header("Authorization", "Bearer $accessToken")
+                            headers.forEach { (k, v) -> header(k, v) }
+                        }.build()
+                val call = client.newCall(req)
+                val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
+                return try {
+                    call.execute().use { r -> r.code to r.body.string() }
+                } catch (e: IOException) {
+                    throw e.toApiException()
+                } finally {
+                    handle.dispose()
                 }
-            } catch (e: IOException) {
-                throw e.toApiException()
-            } finally {
-                handle.dispose()
             }
+
+            var guest = if (includeAuth && !headers.containsKey("X-Guest-Token")) UserApi.ensureGuestToken() else null
+            var bearer = if (includeAuth && !headers.containsKey("Authorization")) UserApi.ensureAccessToken() else null
+            var (code, body) = executeOnce(guest, bearer)
+
+            if (code == 401 && includeAuth) {
+                var retried = false
+                if (!UserSession.refreshToken().isNullOrBlank()) {
+                    val refreshed = UserApi.refreshAccessToken(expectedToken = bearer)
+                    if (!refreshed.isNullOrBlank()) {
+                        bearer = refreshed
+                        retried = true
+                    }
+                }
+                if (!headers.containsKey("X-Guest-Token")) {
+                    val refreshedGuest = UserApi.ensureGuestToken(forceRefresh = true)
+                    if (!refreshedGuest.isNullOrBlank() && refreshedGuest != guest) {
+                        guest = refreshedGuest
+                        retried = true
+                    }
+                }
+                if (retried) {
+                    val retryResult = executeOnce(guest, bearer)
+                    code = retryResult.first
+                    body = retryResult.second
+                }
+            }
+
+            if (code !in 200..299) throw ApiException.Http(code)
+            body
         }
 
     private suspend fun fetchShared(
@@ -303,7 +340,8 @@ object Api {
         path: String,
         params: Map<String, String>,
     ): String {
-        val inflightKey = "$domain|$key"
+        val authFlag = if (UserSession.isLoggedIn()) "1" else "0"
+        val inflightKey = "$domain|$authFlag|$key"
         val deferred =
             synchronized(inflight) {
                 inflight.getOrPut(inflightKey) {
@@ -377,6 +415,7 @@ object Api {
         add(NativeCore.TRAILER_MOVIE, CacheKind.LIST)
         add(NativeCore.TRAILER_GLOBAL, CacheKind.LIST)
         add(NativeCore.EXPLORE_DATA, CacheKind.LIST)
+        add(NativeCore.EXPLORE_DATA_V2, CacheKind.LIST)
         add(NativeCore.EXPLORE_GENRE, CacheKind.STABLE)
         add(NativeCore.EXPLORE_YEAR, CacheKind.STABLE)
         runCatching { NativeCore.searchPlan() }.getOrNull()?.forEach { entry ->
@@ -591,6 +630,7 @@ object Api {
                     emptyMap(),
                     gateHttp,
                     headers = mapOf("X-No-Base-Rewrite" to "1"),
+                    includeAuth = false,
                 )
             val config = RemoteConfigParser.parse(json)
             val resolvedMainDomain =
@@ -1301,12 +1341,14 @@ object Api {
         if (targetNum != null && newestNum != null && newestNum > 0) {
             val approxPage = ((newestNum - targetNum) / API_LIMIT).toInt().coerceAtLeast(1)
             val triedPages = HashSet<Int>()
+            var hitPositiveEnd = false
             for (delta in listOf(0, -1, 1, -2, 2, -3, 3)) {
+                if (delta > 0 && hitPositiveEnd) continue
                 val page = (approxPage + delta).coerceAtLeast(1)
                 if (!triedPages.add(page)) continue
                 val batch = episodes(movieId, page = page)
                 inList(batch)?.let { return it }
-                if (batch.isEmpty() && delta > 0) break
+                if (batch.isEmpty() && delta > 0) hitPositiveEnd = true
             }
         }
 
@@ -1413,7 +1455,10 @@ object Api {
     ): ExploreData {
         val params = if (preview) mapOf("limit" to "3") else mapOf("limit" to "$API_LIMIT")
         val primary = runSuspendCatching { getData(NativeCore.path(NativeCore.EXPLORE_DATA), params, force) }
-        val d = primary.getOrNull()
+        val d =
+            primary.getOrNull()
+                ?: runSuspendCatching { getData(NativeCore.path(NativeCore.EXPLORE_DATA_V2), params, force) }
+                    .getOrNull()
         if (d != null) {
             return ExploreData(
                 type = d.exploreItems("tipe", "type", "types", "movie_type"),

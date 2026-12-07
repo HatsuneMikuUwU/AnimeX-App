@@ -52,6 +52,11 @@ enum EndpointOperation {
   FOR_YOU_PAGE_COMMENT_DELETE = 37,
   FOR_YOU_PAGE_COMMENT_EDIT = 38,
   FOR_YOU_PAGE_COMMENT_REPORT = 39,
+  AUTH_GUEST = 40,
+  AUTH_REFRESH = 41,
+  AUTH_LOGOUT = 42,
+  EXPLORE_DATA_V2 = 43,
+  USER_PROFILE_V2 = 44,
 };
 
 std::string decodeSecret(const char *maskedHexText);
