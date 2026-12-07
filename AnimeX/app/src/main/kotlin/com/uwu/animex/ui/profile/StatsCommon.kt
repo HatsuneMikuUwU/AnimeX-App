@@ -102,8 +102,8 @@ internal fun formatLabel(key: String?) =
     when (key) {
         "TV" -> "TV"
         "TV_SHORT" -> "TV Short"
-        "MOVIE" -> "Movie"
-        "SPECIAL" -> "Special"
+        "MOVIE" -> AppStrings.get(R.string.str_type_movie)
+        "SPECIAL" -> AppStrings.get(R.string.str_type_special)
         "OVA" -> "OVA"
         "ONA" -> "ONA"
         "MUSIC" -> "Music"

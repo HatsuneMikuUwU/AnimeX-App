@@ -179,9 +179,10 @@ fun SearchHistoryList(
             ) { _, movie ->
                 val title = movie.title.orEmpty()
                 val meta =
-                    listOfNotNull(movie.type, movie.year)
-                        .filter { it.isNotBlank() }
-                        .joinToString(" • ")
+                    listOfNotNull(
+                        movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
+                        movie.year?.takeIf { it.isNotBlank() },
+                    ).joinToString(" • ")
                 ListItem(
                     leadingContent = {
                         AsyncImage(

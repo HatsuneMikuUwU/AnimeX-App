@@ -161,8 +161,9 @@ internal fun CategoryContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 types.forEach { item ->
-                    TypeCard(item.displayName) {
-                        onFilter("type", item.displayName, item.displayName)
+                    val label = AppStrings.animeType(item.displayName)
+                    TypeCard(label) {
+                        onFilter("type", item.displayName, label)
                     }
                 }
             }

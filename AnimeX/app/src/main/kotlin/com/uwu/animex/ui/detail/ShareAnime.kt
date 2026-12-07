@@ -23,7 +23,7 @@ internal fun shareAnime(
     if (title.isEmpty()) return
     val meta =
         listOfNotNull(
-            movie.type?.trim()?.takeIf { it.isNotEmpty() },
+            movie.type?.trim()?.takeIf { it.isNotEmpty() }?.let(AppStrings::animeType),
             movie.year?.trim()?.takeIf { it.isNotEmpty() },
         ).joinToString(" • ")
     val genres = movie.genre?.trim()?.takeIf { it.isNotEmpty() }

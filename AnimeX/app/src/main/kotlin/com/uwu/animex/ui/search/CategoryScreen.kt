@@ -102,13 +102,14 @@ fun TypeScreen(
         viewModel = vm,
         cardHeight = 80.dp,
     ) { item ->
+        val label = AppStrings.animeType(item.displayName)
         TypeCard(
-            item.displayName,
+            label,
             modifier = Modifier.fillMaxWidth(),
             supporting = AppStrings.get(R.string.str_format),
             showTrailing = true,
         ) {
-            onFilter("type", item.displayName, item.displayName)
+            onFilter("type", item.displayName, label)
         }
     }
 }

@@ -238,6 +238,7 @@ object AppStrings {
             "movie", "film" -> resolve(R.string.str_type_movie).ifBlank { raw }
             "series", "serial" -> resolve(R.string.str_type_series).ifBlank { raw }
             "special", "spesial" -> resolve(R.string.str_type_special).ifBlank { raw }
+            "live action", "live-action", "live_action" -> "Live Action"
             else -> raw
         }
 

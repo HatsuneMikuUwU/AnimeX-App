@@ -107,6 +107,8 @@ class AppLanguageTest {
         assertEquals("Movie", AppStrings.animeType("MOVIE", ::resolveEn))
         assertEquals("Film", AppStrings.animeType("MOVIE", ::resolveId))
         assertEquals("Serial", AppStrings.animeType("SERIES", ::resolveId))
+        assertEquals("Spesial", AppStrings.animeType("SPECIAL", ::resolveId))
+        assertEquals("Live Action", AppStrings.animeType("LIVE ACTION", ::resolveId))
         assertEquals("OVA", AppStrings.animeType("OVA", ::resolveId))
 
         assertEquals("Semi 2026", AppStrings.animeSeason("Spring 2026", ::resolveId))
