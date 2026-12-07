@@ -1048,4 +1048,18 @@
     <string name="str_unit_sec_short">d</string>
     <string name="str_unit_hr_word">jam</string>
     <string name="str_unit_min_word">menit</string>
+    <string name="str_time_second_one">detik</string>
+    <string name="str_time_second_other">detik</string>
+    <string name="str_time_minute_one">menit</string>
+    <string name="str_time_minute_other">menit</string>
+    <string name="str_time_hour_one">jam</string>
+    <string name="str_time_hour_other">jam</string>
+    <string name="str_time_day_one">hari</string>
+    <string name="str_time_day_other">hari</string>
+    <string name="str_time_week_one">minggu</string>
+    <string name="str_time_week_other">minggu</string>
+    <string name="str_time_month_one">bulan</string>
+    <string name="str_time_month_other">bulan</string>
+    <string name="str_time_year_one">tahun</string>
+    <string name="str_time_year_other">tahun</string>
 </resources>

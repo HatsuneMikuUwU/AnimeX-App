@@ -54,15 +54,16 @@ private val DATE_PART = Regex("""^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{
 internal fun malHistoryTimeId(time: String): String {
     val t = time.trim()
     ID_AGO.find(t)?.let { m ->
+        val singular = (m.groupValues[1].toIntOrNull() ?: 2) == 1
         val unit =
             when (m.groupValues[2].lowercase()) {
-                "second" -> "detik"
-                "minute" -> "menit"
-                "hour" -> "jam"
-                "day" -> "hari"
-                "week" -> "minggu"
-                "month" -> "bulan"
-                else -> "tahun"
+                "second" -> AppStrings.get(if (singular) R.string.str_time_second_one else R.string.str_time_second_other)
+                "minute" -> AppStrings.get(if (singular) R.string.str_time_minute_one else R.string.str_time_minute_other)
+                "hour" -> AppStrings.get(if (singular) R.string.str_time_hour_one else R.string.str_time_hour_other)
+                "day" -> AppStrings.get(if (singular) R.string.str_time_day_one else R.string.str_time_day_other)
+                "week" -> AppStrings.get(if (singular) R.string.str_time_week_one else R.string.str_time_week_other)
+                "month" -> AppStrings.get(if (singular) R.string.str_time_month_one else R.string.str_time_month_other)
+                else -> AppStrings.get(if (singular) R.string.str_time_year_one else R.string.str_time_year_other)
             }
         return AppStrings.get(R.string.fmt_ago, m.groupValues[1], unit)
     }

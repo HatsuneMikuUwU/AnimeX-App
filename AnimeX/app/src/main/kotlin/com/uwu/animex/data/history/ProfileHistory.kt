@@ -24,9 +24,11 @@ data class ProfileHistoryState(
     val loaded: Boolean = false,
 )
 
-const val HISTORY_TODAY = "Hari ini"
+val HISTORY_TODAY: String
+    get() = AppStrings.get(R.string.str_today).ifBlank { "Today" }
 
-const val HISTORY_YESTERDAY = "Kemarin"
+val HISTORY_YESTERDAY: String
+    get() = AppStrings.get(R.string.str_yesterday).ifBlank { "Yesterday" }
 
 fun historyGroup(
     millis: Long,

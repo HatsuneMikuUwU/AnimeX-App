@@ -1048,4 +1048,18 @@
     <string name="str_unit_sec_short">s</string>
     <string name="str_unit_hr_word">hr</string>
     <string name="str_unit_min_word">min</string>
+    <string name="str_time_second_one">second</string>
+    <string name="str_time_second_other">seconds</string>
+    <string name="str_time_minute_one">minute</string>
+    <string name="str_time_minute_other">minutes</string>
+    <string name="str_time_hour_one">hour</string>
+    <string name="str_time_hour_other">hours</string>
+    <string name="str_time_day_one">day</string>
+    <string name="str_time_day_other">days</string>
+    <string name="str_time_week_one">week</string>
+    <string name="str_time_week_other">weeks</string>
+    <string name="str_time_month_one">month</string>
+    <string name="str_time_month_other">months</string>
+    <string name="str_time_year_one">year</string>
+    <string name="str_time_year_other">years</string>
 </resources>
