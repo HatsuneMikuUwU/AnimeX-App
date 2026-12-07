@@ -6,7 +6,6 @@
 
 package com.uwu.animex.ui.settings
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -63,7 +62,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -196,7 +194,6 @@ internal fun UiScaleGroup() {
 
 @Composable
 internal fun CustomizationGroup() {
-    val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val dynamicActive = settings.dynamicColor && DynamicColorSupported
@@ -211,8 +208,7 @@ internal fun CustomizationGroup() {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
-    val animExtra = if (settings.animateColorChange) 1 else 0
-    val itemCount = 15 + animExtra
+    val itemCount = 16
     val barEffectEnabled = settings.blur && BlurSupported
 
     SettingGroup(
@@ -223,14 +219,16 @@ internal fun CustomizationGroup() {
         PrefItem(
             icon = Icons.Outlined.Palette,
             title = AppStrings.get(R.string.str_color_scheme),
-            subtitle = AppStrings.get(R.string.str_app_theme_will_be_based_on),
+            subtitle =
+                if (dynamicActive) {
+                    AppStrings.get(R.string.str_turn_off_dynamic_color_first_to)
+                } else {
+                    AppStrings.get(R.string.str_app_theme_will_be_based_on)
+                },
             shape = itemShape(0, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !dynamicActive,
-            onDisabledClick = {
-                Toast.makeText(ctx, AppStrings.get(R.string.str_turn_off_dynamic_color_first_to), Toast.LENGTH_SHORT).show()
-            },
             onClick = { showAccentSheet = true },
             badge = cs.primary,
             badgeTint = cs.onPrimary,
@@ -240,18 +238,15 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Colorize,
             title = AppStrings.get(R.string.str_custom_color),
             subtitle =
-                if (settings.customSeed != 0) {
-                    AppStrings.get(R.string.fmt_active_color, settings.seedColor.toHexString())
-                } else {
-                    AppStrings.get(R.string.str_pick_your_own_color_or_extract)
+                when {
+                    dynamicActive -> AppStrings.get(R.string.str_turn_off_dynamic_color_first_to_2)
+                    settings.customSeed != 0 -> AppStrings.get(R.string.fmt_active_color, settings.seedColor.toHexString())
+                    else -> AppStrings.get(R.string.str_pick_your_own_color_or_extract)
                 },
             shape = itemShape(1, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !dynamicActive,
-            onDisabledClick = {
-                Toast.makeText(ctx, AppStrings.get(R.string.str_turn_off_dynamic_color_first_to_2), Toast.LENGTH_SHORT).show()
-            },
             onClick = { showCustomColorSheet = true },
             badge = cs.primary,
             badgeTint = cs.onPrimary,
@@ -282,9 +277,6 @@ internal fun CustomizationGroup() {
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !settings.paletteStyle.forcesSpec2026,
-            onDisabledClick = {
-                Toast.makeText(ctx, AppStrings.get(R.string.str_cmf_always_uses_the_2026_spec), Toast.LENGTH_SHORT).show()
-            },
             onClick = { showSpecDialog = true },
             badge = cs.primary,
             badgeTint = cs.onPrimary,
@@ -325,19 +317,23 @@ internal fun CustomizationGroup() {
             enabled = true,
             onChange = Appearance::setAnimateColorChange,
         )
-        if (settings.animateColorChange) {
-            PrefItem(
-                icon = Icons.Outlined.Timer,
-                title = AppStrings.get(R.string.str_animation_duration),
-                subtitle = "${settings.colorAnimationMs} ms",
-                shape = itemShape(7, itemCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-                onClick = { showColorAnimDialog = true },
-            )
-        }
+        PrefItem(
+            icon = Icons.Outlined.Timer,
+            title = AppStrings.get(R.string.str_animation_duration),
+            subtitle =
+                if (settings.animateColorChange) {
+                    "${settings.colorAnimationMs} ms"
+                } else {
+                    AppStrings.get(R.string.str_enable_animate_color_first)
+                },
+            shape = itemShape(7, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = settings.animateColorChange,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showColorAnimDialog = true },
+        )
         SwitchItem(
             icon = Icons.Outlined.FormatColorFill,
             title = AppStrings.get(R.string.str_dynamic_colors),
@@ -347,7 +343,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.str_requires_android_12_or_higher)
                 },
-            shape = itemShape(7 + animExtra, itemCount),
+            shape = itemShape(8, itemCount),
             checked = dynamicActive,
             enabled = DynamicColorSupported,
             onChange = Appearance::setDynamicColor,
@@ -356,7 +352,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Contrast,
             title = AppStrings.get(R.string.str_amoled_mode),
             subtitle = AppStrings.get(R.string.str_pure_black_background_in_dark_mode),
-            shape = itemShape(8 + animExtra, itemCount),
+            shape = itemShape(9, itemCount),
             checked = settings.amoled,
             enabled = true,
             onChange = Appearance::setAmoled,
@@ -370,7 +366,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.str_requires_android_13_or_higher)
                 },
-            shape = itemShape(9 + animExtra, itemCount),
+            shape = itemShape(10, itemCount),
             checked = settings.blur && BlurSupported,
             enabled = BlurSupported,
             onChange = Appearance::setBlur,
@@ -379,18 +375,15 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Tab,
             title = AppStrings.get(R.string.str_bar_effect),
             subtitle =
-                if (barEffectEnabled) {
-                    AppStrings.get(R.string.fmt_for_tab_bar_toolbar_and_search, settings.barEffect.label)
-                } else {
-                    AppStrings.get(R.string.str_enable_blur_effect_first)
+                when {
+                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
+                    barEffectEnabled -> AppStrings.get(R.string.fmt_for_tab_bar_toolbar_and_search, settings.barEffect.label)
+                    else -> AppStrings.get(R.string.str_enable_blur_effect_first)
                 },
-            shape = itemShape(10 + animExtra, itemCount),
+            shape = itemShape(11, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = barEffectEnabled,
-            onDisabledClick = {
-                Toast.makeText(ctx, AppStrings.get(R.string.str_enable_blur_effect_first_to_adjust), Toast.LENGTH_SHORT).show()
-            },
             onClick = { showBarEffectDialog = true },
             badge = cs.primary,
             badgeTint = cs.onPrimary,
@@ -399,7 +392,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.ViewCarousel,
             title = AppStrings.get(R.string.str_poster_size),
             subtitle = AppStrings.get(R.string.fmt_of_default_size_2, settings.homeCardScale.toUiScalePercent()),
-            shape = itemShape(11 + animExtra, itemCount),
+            shape = itemShape(12, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -410,7 +403,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Tag,
             title = AppStrings.get(R.string.str_compact_numbers),
             subtitle = AppStrings.get(R.string.str_shorten_view_and_favorite_counts_e),
-            shape = itemShape(12 + animExtra, itemCount),
+            shape = itemShape(13, itemCount),
             checked = settings.compactNumbers,
             enabled = true,
             onChange = Appearance::setCompactNumbers,
@@ -419,7 +412,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.VisibilityOff,
             title = AppStrings.get(R.string.str_hide_views_favorites),
             subtitle = AppStrings.get(R.string.str_hide_view_and_favorite_counts_on),
-            shape = itemShape(13 + animExtra, itemCount),
+            shape = itemShape(14, itemCount),
             checked = settings.hideStats,
             enabled = true,
             onChange = Appearance::setHideStats,
@@ -428,7 +421,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.TouchApp,
             title = AppStrings.get(R.string.str_haptics),
             subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
-            shape = itemShape(14 + animExtra, itemCount),
+            shape = itemShape(15, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -614,7 +607,7 @@ internal fun BackgroundGroup() {
     var showIntervalDialog by rememberSaveable { mutableStateOf(false) }
     val none = settings.backgroundType == BackgroundType.NONE
     val random = settings.backgroundType == BackgroundType.RANDOM
-    val count = if (random) 4 else 3
+    val count = 4
     val types = remember { BackgroundType.entries.filter { it !in BackgroundType.SEASONAL } }
 
     SettingGroup(
@@ -633,19 +626,23 @@ internal fun BackgroundGroup() {
             badgeTint = cs.onPrimary,
             onClick = { showPicker = true },
         )
-        if (random) {
-            PrefItem(
-                icon = Icons.Outlined.Shuffle,
-                title = AppStrings.get(R.string.str_change_random_background),
-                subtitle = settings.randomInterval.label,
-                shape = itemShape(1, count),
-                container = itemContainer(),
-                content = cs.onSurface,
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-                onClick = { showIntervalDialog = true },
-            )
-        }
+        PrefItem(
+            icon = Icons.Outlined.Shuffle,
+            title = AppStrings.get(R.string.str_change_random_background),
+            subtitle =
+                if (random) {
+                    settings.randomInterval.label
+                } else {
+                    AppStrings.get(R.string.str_select_random_bg_first)
+                },
+            shape = itemShape(1, count),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = random,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showIntervalDialog = true },
+        )
         SwitchItem(
             icon = Icons.Outlined.Layers,
             title = AppStrings.get(R.string.str_background_parallax),

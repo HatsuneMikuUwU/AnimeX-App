@@ -211,7 +211,12 @@ internal fun PlayerGroup() {
         SwitchItem(
             icon = Icons.Outlined.SwapVert,
             title = AppStrings.get(R.string.str_swap_volume_brightness_swipes),
-            subtitle = AppStrings.get(R.string.str_left_volume_right_brightness_default_is),
+            subtitle =
+                if (gesturesEnabled) {
+                    AppStrings.get(R.string.str_left_volume_right_brightness_default_is)
+                } else {
+                    AppStrings.get(R.string.str_enable_gestures_first)
+                },
             shape = itemShape(12, 26),
             checked = swapVolBright,
             enabled = gesturesEnabled,
@@ -220,7 +225,12 @@ internal fun PlayerGroup() {
         SwitchItem(
             icon = Icons.Outlined.SwapVert,
             title = AppStrings.get(R.string.str_swap_indicator_positions),
-            subtitle = AppStrings.get(R.string.str_show_volume_brightness_indicators_on_opposite),
+            subtitle =
+                if (gesturesEnabled) {
+                    AppStrings.get(R.string.str_show_volume_brightness_indicators_on_opposite)
+                } else {
+                    AppStrings.get(R.string.str_enable_gestures_first)
+                },
             shape = itemShape(13, 26),
             checked = swapIndicator,
             enabled = gesturesEnabled,
@@ -229,7 +239,12 @@ internal fun PlayerGroup() {
         SwitchItem(
             icon = Icons.AutoMirrored.Outlined.VolumeUp,
             title = AppStrings.get(R.string.str_show_volume_brightness_as_percentage),
-            subtitle = AppStrings.get(R.string.str_volume_or_brightness_swipe_shows_0),
+            subtitle =
+                if (gesturesEnabled) {
+                    AppStrings.get(R.string.str_volume_or_brightness_swipe_shows_0)
+                } else {
+                    AppStrings.get(R.string.str_enable_gestures_first)
+                },
             shape = itemShape(14, 26),
             checked = displayVolPer,
             enabled = gesturesEnabled,
@@ -238,7 +253,12 @@ internal fun PlayerGroup() {
         SwitchItem(
             icon = Icons.AutoMirrored.Outlined.VolumeUp,
             title = AppStrings.get(R.string.str_volume_boost),
-            subtitle = AppStrings.get(R.string.str_swipe_volume_past_100_to_boost),
+            subtitle =
+                if (gesturesEnabled) {
+                    AppStrings.get(R.string.str_swipe_volume_past_100_to_boost)
+                } else {
+                    AppStrings.get(R.string.str_enable_gestures_first)
+                },
             shape = itemShape(15, 26),
             checked = volumeBoost,
             enabled = gesturesEnabled,
@@ -322,7 +342,12 @@ internal fun PlayerGroup() {
         SwitchItem(
             icon = Icons.Outlined.FastForward,
             title = AppStrings.get(R.string.str_auto_skip_opening),
-            subtitle = AppStrings.get(R.string.str_automatically_skip_openings_when_aniskip_markers),
+            subtitle =
+                if (aniSkipEnabled) {
+                    AppStrings.get(R.string.str_automatically_skip_openings_when_aniskip_markers)
+                } else {
+                    AppStrings.get(R.string.str_enable_aniskip_first)
+                },
             shape = itemShape(23, 26),
             checked = autoSkipOp,
             enabled = aniSkipEnabled,
@@ -331,7 +356,12 @@ internal fun PlayerGroup() {
         SwitchItem(
             icon = Icons.Outlined.FastForward,
             title = AppStrings.get(R.string.str_auto_skip_ending),
-            subtitle = AppStrings.get(R.string.str_automatically_skip_endings_when_aniskip_markers),
+            subtitle =
+                if (aniSkipEnabled) {
+                    AppStrings.get(R.string.str_automatically_skip_endings_when_aniskip_markers)
+                } else {
+                    AppStrings.get(R.string.str_enable_aniskip_first)
+                },
             shape = itemShape(24, 26),
             checked = autoSkipEd,
             enabled = aniSkipEnabled,
@@ -340,7 +370,12 @@ internal fun PlayerGroup() {
         SwitchItem(
             icon = Icons.Outlined.FastForward,
             title = AppStrings.get(R.string.str_auto_skip_recap),
-            subtitle = AppStrings.get(R.string.str_automatically_skip_recaps_when_aniskip_markers),
+            subtitle =
+                if (aniSkipEnabled) {
+                    AppStrings.get(R.string.str_automatically_skip_recaps_when_aniskip_markers)
+                } else {
+                    AppStrings.get(R.string.str_enable_aniskip_first)
+                },
             shape = itemShape(25, 26),
             checked = autoSkipRecap,
             enabled = aniSkipEnabled,

@@ -1062,4 +1062,12 @@
     <string name="str_time_month_other">months</string>
     <string name="str_time_year_one">year</string>
     <string name="str_time_year_other">years</string>
+    <string name="str_enable_animate_color_first">Enable animate color changes first</string>
+    <string name="str_select_random_bg_first">Select Random animated background first</string>
+    <string name="str_community_disabled_reason">Comments &amp; discussions are disabled</string>
+    <string name="str_login_for_discussion_notif">Log in first to enable discussion notifications</string>
+    <string name="str_enable_bg_notif_first">Enable background notifications first</string>
+    <string name="str_enable_app_updates_first">Enable app updates first</string>
+    <string name="str_enable_gestures_first">Enable player gestures first</string>
+    <string name="str_enable_aniskip_first">Enable AniSkip first</string>
 </resources>

@@ -1062,4 +1062,12 @@
     <string name="str_time_month_other">bulan</string>
     <string name="str_time_year_one">tahun</string>
     <string name="str_time_year_other">tahun</string>
+    <string name="str_enable_animate_color_first">Nyalakan animasi perubahan warna dulu</string>
+    <string name="str_select_random_bg_first">Pilih latar animasi Acak dulu</string>
+    <string name="str_community_disabled_reason">Komentar &amp; diskusi lagi dinonaktifkan</string>
+    <string name="str_login_for_discussion_notif">Masuk akun dulu buat aktifkan notifikasi diskusi</string>
+    <string name="str_enable_bg_notif_first">Aktifkan notifikasi latar belakang dulu</string>
+    <string name="str_enable_app_updates_first">Aktifkan pembaruan aplikasi dulu</string>
+    <string name="str_enable_gestures_first">Aktifkan gestur player dulu</string>
+    <string name="str_enable_aniskip_first">Aktifkan AniSkip dulu</string>
 </resources>

@@ -229,9 +229,9 @@ private fun NotificationsGroup() {
     val ctx = LocalContext.current
     val s by NotificationPrefs.state.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
+    val loggedIn = session?.isAuthenticated == true
     val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
-    val showDiscussionNotif = session?.isAuthenticated == true && communityEnabled
-    val itemCount = if (showDiscussionNotif) 6 else 5
+    val itemCount = 6
     val systemAllowed = AppNotifier.canPost(ctx)
     val fcmActive = remember { BackgroundNotifications.isFcmActive(ctx) }
 
@@ -281,7 +281,12 @@ private fun NotificationsGroup() {
         SwitchItem(
             icon = Icons.Outlined.Update,
             title = stringResource(R.string.settings_notif_app_updates),
-            subtitle = stringResource(R.string.settings_notif_app_updates_subtitle),
+            subtitle =
+                if (s.enabled) {
+                    stringResource(R.string.settings_notif_app_updates_subtitle)
+                } else {
+                    stringResource(R.string.str_enable_bg_notif_first)
+                },
             shape = itemShape(1, itemCount),
             checked = s.appUpdates,
             enabled = s.enabled,
@@ -290,7 +295,12 @@ private fun NotificationsGroup() {
         SwitchItem(
             icon = Icons.Outlined.Science,
             title = stringResource(R.string.settings_notif_prereleases),
-            subtitle = stringResource(R.string.settings_notif_prereleases_subtitle),
+            subtitle =
+                when {
+                    !s.enabled -> stringResource(R.string.str_enable_bg_notif_first)
+                    !s.appUpdates -> stringResource(R.string.str_enable_app_updates_first)
+                    else -> stringResource(R.string.settings_notif_prereleases_subtitle)
+                },
             shape = itemShape(2, itemCount),
             checked = s.prereleases,
             enabled = s.enabled && s.appUpdates,
@@ -299,23 +309,32 @@ private fun NotificationsGroup() {
         SwitchItem(
             icon = Icons.Outlined.Notifications,
             title = stringResource(R.string.settings_notif_new_episodes),
-            subtitle = stringResource(R.string.settings_notif_new_episodes_subtitle),
+            subtitle =
+                if (s.enabled) {
+                    stringResource(R.string.settings_notif_new_episodes_subtitle)
+                } else {
+                    stringResource(R.string.str_enable_bg_notif_first)
+                },
             shape = itemShape(3, itemCount),
             checked = s.episodes,
             enabled = s.enabled,
             onChange = { change { copy(episodes = it) } },
         )
-        if (showDiscussionNotif) {
-            SwitchItem(
-                icon = Icons.Outlined.NotificationsActive,
-                title = stringResource(R.string.settings_notif_discussions),
-                subtitle = stringResource(R.string.settings_notif_discussions_subtitle),
-                shape = itemShape(4, itemCount),
-                checked = s.discussions,
-                enabled = s.enabled,
-                onChange = { change { copy(discussions = it) } },
-            )
-        }
+        SwitchItem(
+            icon = Icons.Outlined.NotificationsActive,
+            title = stringResource(R.string.settings_notif_discussions),
+            subtitle =
+                when {
+                    !communityEnabled -> stringResource(R.string.str_community_disabled_reason)
+                    !loggedIn -> stringResource(R.string.str_login_for_discussion_notif)
+                    !s.enabled -> stringResource(R.string.str_enable_bg_notif_first)
+                    else -> stringResource(R.string.settings_notif_discussions_subtitle)
+                },
+            shape = itemShape(4, itemCount),
+            checked = s.discussions && communityEnabled && loggedIn,
+            enabled = s.enabled && loggedIn && communityEnabled,
+            onChange = { change { copy(discussions = it) } },
+        )
         PrefItem(
             icon = Icons.Outlined.Settings,
             title = stringResource(R.string.settings_notif_system_settings),
