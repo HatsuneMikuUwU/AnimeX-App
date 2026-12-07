@@ -8,7 +8,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -46,6 +55,39 @@ private val BarTopPadding = 8.dp
 
 private val FadeExtra = 16.dp
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun stableStatusBarTopPadding(): Dp {
+    val density = LocalDensity.current
+    val view = LocalView.current
+    val composePx = WindowInsets.statusBarsIgnoringVisibility.getTop(density)
+    val resolvedPx =
+        if (composePx > 0) {
+            composePx
+        } else {
+            val rootPx =
+                ViewCompat
+                    .getRootWindowInsets(view)
+                    ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars())
+                    ?.top ?: 0
+            if (rootPx > 0) {
+                rootPx
+            } else {
+                val res = view.resources
+                val id = res.getIdentifier("status_bar_height", "dimen", "android")
+                if (id > 0) res.getDimensionPixelSize(id) else 0
+            }
+        }
+    var lastStablePx by remember { mutableIntStateOf(resolvedPx) }
+    if (resolvedPx > 0 && resolvedPx != lastStablePx) {
+        lastStablePx = resolvedPx
+    }
+    return with(density) { (if (resolvedPx > 0) resolvedPx else lastStablePx).toDp() }
+}
+
+@Composable
+fun floatingTopBarSpace(): Dp = stableStatusBarTopPadding() + BarTopPadding + BarHeight
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingTopBar(
@@ -65,14 +107,14 @@ fun FloatingTopBar(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
 
+    val statusBarTop = stableStatusBarTopPadding()
     Box(
         modifier
             .fillMaxWidth()
             .drawBehind {
                 drawRect(brush, size = Size(size.width, size.height + FadeExtra.toPx()))
-            }.statusBarsPadding()
-            .padding(horizontal = BarHorizontalPadding)
-            .padding(top = BarTopPadding),
+            }.padding(top = statusBarTop + BarTopPadding)
+            .padding(horizontal = BarHorizontalPadding),
     ) {
         Row(
             Modifier.fillMaxWidth(),

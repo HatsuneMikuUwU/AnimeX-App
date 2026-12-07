@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,8 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.clearText
@@ -105,6 +102,8 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.PaginatedMovieGrid
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.floatingTabBarSpace
+import com.uwu.animex.ui.common.floatingTopBarSpace
+import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isLandscape
@@ -244,7 +243,8 @@ fun MainScreen(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     var barHeightPx by rememberSaveable { mutableStateOf(0f) }
-    val estimatedBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+    val statusBarTop = stableStatusBarTopPadding()
+    val estimatedBarHeight = floatingTopBarSpace()
     var query by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(textFieldState) {
@@ -323,7 +323,7 @@ fun MainScreen(
     val topInset =
         when {
             landscape -> 0.dp
-            barHeightPx > 0f -> with(density) { barHeightPx.toDp() }
+            barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, estimatedBarHeight)
             else -> estimatedBarHeight
         }
     val selectTab: (Int) -> Unit = { i ->
@@ -480,7 +480,7 @@ fun MainScreen(
                     }
                 }
 
-                if (!landscape && barHeightPx > 0f) {
+                if (!landscape) {
                     val bg = MaterialTheme.colorScheme.background
                     val fadeHeight = maxOf(floatingTabBarSpace() + MAIN_FADE_EXTRA, topInset + 16.dp)
                     val fadeBrush = remember(bg) { topScrim(bg) }
@@ -505,10 +505,9 @@ fun MainScreen(
                     Row(
                         Modifier
                             .onSizeChanged { barHeightPx = it.height.toFloat() }
-                            .statusBarsPadding()
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .padding(top = 8.dp),
+                            .padding(top = statusBarTop + 8.dp)
+                            .padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
