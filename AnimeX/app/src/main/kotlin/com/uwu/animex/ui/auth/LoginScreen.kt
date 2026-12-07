@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -51,8 +50,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,6 +73,12 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.OutlinedSecureTextField
 
 private const val REGISTER_URL = "https://animeinweb.com"
 
@@ -86,8 +89,8 @@ fun LoginScreen(
     onLoggedIn: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
-    var identity by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val identityState = rememberTextFieldState()
+    val passwordState = rememberTextFieldState()
     var showPass by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -96,6 +99,8 @@ fun LoginScreen(
     val backdrop = rememberBlurBackdrop()
 
     fun doLogin() {
+        val identity = identityState.text.toString()
+        val password = passwordState.text.toString()
         if (identity.isBlank() || password.isBlank()) {
             error = AppStrings.get(R.string.str_email_username_and_password_are_required)
             return
@@ -184,8 +189,7 @@ fun LoginScreen(
                 LoginField(
                     icon = Icons.Outlined.Person,
                     label = AppStrings.get(R.string.str_email_or_username),
-                    value = identity,
-                    onValueChange = { identity = it },
+                    state = identityState,
                     index = 0,
                     enabled = !busy,
                     keyboardOptions =
@@ -197,12 +201,11 @@ fun LoginScreen(
                 LoginField(
                     icon = Icons.Outlined.Lock,
                     label = AppStrings.get(R.string.str_password),
-                    value = password,
-                    onValueChange = { password = it },
+                    state = passwordState,
                     index = 1,
                     enabled = !busy,
-                    visualTransformation =
-                        if (showPass) VisualTransformation.None else PasswordVisualTransformation(),
+                    isPassword = true,
+                    showPassword = showPass,
                     trailing = {
                         IconButton(onClick = hapticClick { showPass = !showPass }) {
                             Icon(
@@ -216,7 +219,7 @@ fun LoginScreen(
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Done,
                         ),
-                    keyboardActions = KeyboardActions(onDone = { doLogin() }),
+                    onKeyboardAction = KeyboardActionHandler { doLogin() },
                 )
 
                 AnimatedVisibility(
@@ -290,40 +293,54 @@ fun LoginScreen(
 private fun LoginField(
     icon: ImageVector,
     label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     index: Int,
     enabled: Boolean,
     modifier: Modifier = Modifier,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    isPassword: Boolean = false,
+    showPassword: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
+    val fieldColors =
+        OutlinedTextFieldDefaults.colors(
+            unfocusedBorderColor = Color.Transparent,
+            focusedBorderColor = Color.Transparent,
+            disabledBorderColor = Color.Transparent,
+        )
     SheetItemSurface(shape = groupedItemShape(index, 2), modifier = modifier) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShapedIconBadge(icon, contentDescription = label)
-            OutlinedTextField(
-                value = value,
-                onValueChange = onValueChange,
-                label = { Text(label) },
-                singleLine = true,
-                enabled = enabled,
-                visualTransformation = visualTransformation,
-                trailingIcon = trailing,
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-                modifier = Modifier.weight(1f),
-                colors =
-                    OutlinedTextFieldDefaults.colors(
-                        unfocusedBorderColor = Color.Transparent,
-                        focusedBorderColor = Color.Transparent,
-                        disabledBorderColor = Color.Transparent,
-                    ),
-            )
+            if (isPassword) {
+                OutlinedSecureTextField(
+                    state = state,
+                    label = { Text(label) },
+                    enabled = enabled,
+                    textObfuscationMode =
+                        if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                    trailingIcon = trailing,
+                    keyboardOptions = keyboardOptions,
+                    onKeyboardAction = onKeyboardAction,
+                    modifier = Modifier.weight(1f),
+                    colors = fieldColors,
+                )
+            } else {
+                OutlinedTextField(
+                    state = state,
+                    label = { Text(label) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    enabled = enabled,
+                    trailingIcon = trailing,
+                    keyboardOptions = keyboardOptions,
+                    onKeyboardAction = onKeyboardAction,
+                    modifier = Modifier.weight(1f),
+                    colors = fieldColors,
+                )
+            }
         }
     }
 }

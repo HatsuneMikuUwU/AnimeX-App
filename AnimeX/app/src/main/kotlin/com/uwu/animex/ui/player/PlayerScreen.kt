@@ -701,7 +701,7 @@ fun PlayerScreen(
     }
     val minimizeOrClose: () -> Unit = {
         if (supportsMiniPlayer) {
-            onMinimize?.invoke()
+            onMinimize()
         } else {
             closeCompletely()
         }
@@ -904,7 +904,7 @@ fun PlayerScreen(
                     if (supportsMiniPlayer && !fullscreen) {
                         { shouldMin ->
                             if (shouldMin || expandAnim.value < 0.72f) {
-                                onMinimize?.invoke()
+                                onMinimize()
                                 animScope.launch {
                                     expandAnim.animateTo(
                                         0f,

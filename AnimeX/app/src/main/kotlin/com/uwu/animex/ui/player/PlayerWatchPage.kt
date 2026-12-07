@@ -198,6 +198,11 @@ import kotlin.math.roundToInt
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.CommunityPrefs
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -2360,16 +2365,28 @@ internal fun CommentInputBar(
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (loggedIn) {
+                    val draftState = rememberTextFieldState(initialText = draft)
+                    val latestDraft by rememberUpdatedState(draft)
+                    val latestOnDraftChange by rememberUpdatedState(onDraftChange)
+                    LaunchedEffect(draft) {
+                        if (draftState.text.toString() != draft) {
+                            draftState.setTextAndPlaceCursorAtEnd(draft)
+                        }
+                    }
+                    LaunchedEffect(draftState) {
+                        snapshotFlow { draftState.text.toString() }.collect { current ->
+                            if (current != latestDraft) latestOnDraftChange(current)
+                        }
+                    }
                     BasicTextField(
-                        value = draft,
-                        onValueChange = onDraftChange,
+                        state = draftState,
                         enabled = !sending,
-                        maxLines = 4,
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
                         cursorBrush = SolidColor(cs.primary),
                         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                        decorationBox = { inner ->
-                            if (draft.isEmpty()) {
+                        decorator = { inner ->
+                            if (draftState.text.isEmpty()) {
                                 Text(
                                     placeholder,
                                     style = MaterialTheme.typography.bodyLarge,

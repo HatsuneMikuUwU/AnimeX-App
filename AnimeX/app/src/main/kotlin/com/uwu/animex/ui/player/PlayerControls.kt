@@ -1188,10 +1188,10 @@ fun PlayerChrome(
             animationSpec = tween(durationMillis = if (reduceMotion) 0 else 180),
             label = "skipPillBottom",
         )
-        val showSkipPill = activeStamp != null && !locked && !shouldAutoSkipActive
-        if (showSkipPill) {
-            val stamp = activeStamp!!
-            val stampVote = stamp.skipId?.let { votedStamps[it] }
+        val stamp = activeStamp
+        if (stamp != null && !locked && !shouldAutoSkipActive) {
+            val skipId = stamp.skipId
+            val stampVote = skipId?.let { votedStamps[it] }
             Row(
                 Modifier
                     .align(Alignment.BottomEnd)
@@ -1200,7 +1200,7 @@ fun PlayerChrome(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (stamp.skipId != null && onVoteStamp != null) {
+                if (skipId != null && onVoteStamp != null) {
                     Row(
                         Modifier
                             .clip(RoundedCornerShape(50))
@@ -1217,9 +1217,8 @@ fun PlayerChrome(
                                     .clip(CircleShape)
                                     .clickable(
                                         onClick = hapticClick {
-                                            val id = stamp.skipId
-                                            if (id != null && stampVote != true) {
-                                                votedStamps = votedStamps + (id to true)
+                                            if (stampVote != true) {
+                                                votedStamps = votedStamps + (skipId to true)
                                                 onVoteStamp(stamp, true)
                                             }
                                         },
@@ -1235,9 +1234,8 @@ fun PlayerChrome(
                                     .clip(CircleShape)
                                     .clickable(
                                         onClick = hapticClick {
-                                            val id = stamp.skipId
-                                            if (id != null && stampVote != false) {
-                                                votedStamps = votedStamps + (id to false)
+                                            if (stampVote != false) {
+                                                votedStamps = votedStamps + (skipId to false)
                                                 onVoteStamp(stamp, false)
                                                 dismissedStamp = stamp
                                             }

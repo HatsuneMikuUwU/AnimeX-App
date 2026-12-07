@@ -58,6 +58,11 @@ import com.uwu.animex.ui.tracker.SCORE_LABELS
 import kotlinx.coroutines.launch
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 
 @Composable
 internal fun ScoreSection(
@@ -156,8 +161,27 @@ internal fun DecimalScoreRow(
     modifier: Modifier = Modifier,
     shape: Shape = SingleItemShape,
 ) {
-    var text by remember { mutableStateOf(scoreText(value)) }
-    LaunchedEffect(value) { if (text.toDoubleOrNull() != value) text = scoreText(value) }
+    val textState = rememberTextFieldState(initialText = scoreText(value))
+    val latestOnChange by rememberUpdatedState(onChange)
+    LaunchedEffect(value) {
+        if (textState.text.toString().toDoubleOrNull() != value) {
+            textState.setTextAndPlaceCursorAtEnd(scoreText(value))
+        }
+    }
+    LaunchedEffect(textState) {
+        snapshotFlow { textState.text.toString() }.collect { raw ->
+            val clean = raw.filter { it.isDigit() || it == '.' }
+            if (clean != raw) {
+                textState.setTextAndPlaceCursorAtEnd(clean)
+            }
+            val parsed = clean.toDoubleOrNull()
+            if (parsed != null) {
+                latestOnChange(parsed.coerceIn(0.0, 10.0))
+            } else if (clean.isEmpty()) {
+                latestOnChange(0.0)
+            }
+        }
+    }
     SheetItemSurface(shape = shape, modifier = modifier) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -167,21 +191,11 @@ internal fun DecimalScoreRow(
                 ShapedIconBadge(icon, contentDescription = label)
                 Spacer(Modifier.width(16.dp))
                 BasicTextField(
-                    value = text,
-                    onValueChange = { raw ->
-                        val clean = raw.filter { it.isDigit() || it == '.' }
-                        text = clean
-                        val parsed = clean.toDoubleOrNull()
-                        if (parsed != null) {
-                            onChange(parsed.coerceIn(0.0, 10.0))
-                        } else if (clean.isEmpty()) {
-                            onChange(0.0)
-                        }
-                    },
+                    state = textState,
                     modifier = Modifier.widthIn(min = 16.dp).width(IntrinsicSize.Min),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 )
                 Text(

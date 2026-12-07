@@ -139,6 +139,10 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import kotlin.math.roundToInt
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.snapshotFlow
 
 private val InputBarHeight = 56.dp
 
@@ -622,16 +626,28 @@ private fun DiscussionInputBar(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (loggedIn) {
+                        val draftState = rememberTextFieldState(initialText = draft)
+                        val latestDraft by rememberUpdatedState(draft)
+                        val latestOnDraftChange by rememberUpdatedState(onDraftChange)
+                        LaunchedEffect(draft) {
+                            if (draftState.text.toString() != draft) {
+                                draftState.setTextAndPlaceCursorAtEnd(draft)
+                            }
+                        }
+                        LaunchedEffect(draftState) {
+                            snapshotFlow { draftState.text.toString() }.collect { current ->
+                                if (current != latestDraft) latestOnDraftChange(current)
+                            }
+                        }
                         BasicTextField(
-                            value = draft,
-                            onValueChange = onDraftChange,
+                            state = draftState,
                             enabled = !sending,
-                            maxLines = 4,
+                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                             textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
                             cursorBrush = SolidColor(cs.primary),
                             modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                            decorationBox = { inner ->
-                                if (draft.isEmpty()) {
+                            decorator = { inner ->
+                                if (draftState.text.isEmpty()) {
                                     Text(
                                         placeholder,
                                         style = MaterialTheme.typography.bodyLarge,
@@ -1120,12 +1136,14 @@ internal fun DiscussionRow(
             title = if (isEpisode) AppStrings.get(R.string.str_edit_comment) else AppStrings.get(R.string.str_edit_discussion),
             onDismiss = { if (!actionBusy) editDialog = false },
             text = {
+                val editState = rememberTextFieldState(initialText = editText)
+                LaunchedEffect(editState) {
+                    snapshotFlow { editState.text.toString() }.collect { editText = it }
+                }
                 OutlinedTextField(
-                    value = editText,
-                    onValueChange = { editText = it },
+                    state = editState,
                     label = { Text(AppStrings.get(R.string.str_text)) },
-                    minLines = 2,
-                    maxLines = 6,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 6),
                     modifier = Modifier.fillMaxWidth(),
                 )
             },

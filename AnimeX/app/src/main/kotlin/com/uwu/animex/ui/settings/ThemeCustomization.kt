@@ -108,6 +108,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 
 @Composable
 internal fun ContrastDialog(onDismiss: () -> Unit) {
@@ -508,11 +513,23 @@ private fun ColorEditorGroup(
             Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val hexState = rememberTextFieldState(initialText = hexText)
+            val latestHex by rememberUpdatedState(hexText)
+            val latestOnHexChange by rememberUpdatedState(onHexChange)
+            LaunchedEffect(hexText) {
+                if (hexState.text.toString() != hexText) {
+                    hexState.setTextAndPlaceCursorAtEnd(hexText)
+                }
+            }
+            LaunchedEffect(hexState) {
+                snapshotFlow { hexState.text.toString() }.collect { current ->
+                    if (current != latestHex) latestOnHexChange(current)
+                }
+            }
             ShapedIconBadge(Icons.Outlined.Tag)
             OutlinedTextField(
-                value = hexText,
-                onValueChange = onHexChange,
-                singleLine = true,
+                state = hexState,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 isError = parseHexColor(hexText) == null,
                 modifier = Modifier.weight(1f),
                 colors =

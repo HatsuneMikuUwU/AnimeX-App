@@ -63,6 +63,12 @@ import java.util.Locale
 import java.util.TimeZone
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 
 internal val STATUS_ORDER: List<Pair<WatchStatus?, androidx.compose.ui.graphics.vector.ImageVector>> =
     listOf(
@@ -146,13 +152,29 @@ internal fun ProgressRow(
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 ShapedIconBadge(icon, contentDescription = label)
                 Spacer(Modifier.width(16.dp))
+                val numState = rememberTextFieldState(initialText = value.toString())
+                val latestValue by rememberUpdatedState(value)
+                val latestOnValueChange by rememberUpdatedState(onValueChange)
+                LaunchedEffect(value) {
+                    val target = value.toString()
+                    if (numState.text.toString() != target) {
+                        numState.setTextAndPlaceCursorAtEnd(target)
+                    }
+                }
+                LaunchedEffect(numState) {
+                    snapshotFlow { numState.text.toString() }.collect { raw ->
+                        val digits = raw.filter(Char::isDigit)
+                        if (digits != raw) numState.setTextAndPlaceCursorAtEnd(digits)
+                        val parsed = digits.toIntOrNull() ?: 0
+                        if (parsed != latestValue) latestOnValueChange(parsed)
+                    }
+                }
                 BasicTextField(
-                    value = value.toString(),
-                    onValueChange = { onValueChange(it.filter(Char::isDigit).toIntOrNull() ?: 0) },
+                    state = numState,
                     modifier = Modifier.width(IntrinsicSize.Min),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 )
                 if (total != null) {
@@ -330,11 +352,23 @@ internal fun TextRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShapedIconBadge(icon, contentDescription = placeholder)
+            val textState = rememberTextFieldState(initialText = value)
+            val latestVal by rememberUpdatedState(value)
+            val latestOnChange by rememberUpdatedState(onChange)
+            LaunchedEffect(value) {
+                if (textState.text.toString() != value) {
+                    textState.setTextAndPlaceCursorAtEnd(value)
+                }
+            }
+            LaunchedEffect(textState) {
+                snapshotFlow { textState.text.toString() }.collect { current ->
+                    if (current != latestVal) latestOnChange(current)
+                }
+            }
             OutlinedTextField(
-                value = value,
-                onValueChange = onChange,
+                state = textState,
                 placeholder = { Text(placeholder) },
-                singleLine = false,
+                lineLimits = TextFieldLineLimits.MultiLine(),
                 modifier = Modifier.weight(1f),
                 colors =
                     OutlinedTextFieldDefaults.colors(
