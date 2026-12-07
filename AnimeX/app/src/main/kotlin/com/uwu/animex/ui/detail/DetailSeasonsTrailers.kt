@@ -149,8 +149,8 @@ internal fun SeasonCard(
                     ),
             )
             val seasonLabel =
-                movie.season?.takeIf { it.isNotBlank() }
-                    ?: movie.type?.takeIf { it.isNotBlank() }
+                movie.season?.takeIf { it.isNotBlank() }?.let(AppStrings::animeSeason)
+                    ?: movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType)
                     ?: "—"
             Text(
                 text = seasonLabel,

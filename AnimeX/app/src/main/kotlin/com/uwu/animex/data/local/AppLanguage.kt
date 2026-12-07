@@ -186,6 +186,7 @@ object AppStrings {
                 "jumat", "jum'at", "friday" -> R.string.str_friday
                 "sabtu", "saturday" -> R.string.str_saturday
                 "minggu", "sunday" -> R.string.str_sunday
+                "random", "acak" -> R.string.str_random
                 else -> return raw
             }
         return get(res).ifBlank { raw }.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase() }
@@ -228,6 +229,7 @@ object AppStrings {
                 Regex("\\bsummer\\b", RegexOption.IGNORE_CASE) to R.string.str_season_summer,
                 Regex("\\b(?:fall|autumn)\\b", RegexOption.IGNORE_CASE) to R.string.str_season_fall,
                 Regex("\\bwinter\\b", RegexOption.IGNORE_CASE) to R.string.str_season_winter,
+                Regex("\\bseason\\b", RegexOption.IGNORE_CASE) to R.string.str_season,
             )
         for ((rx, resId) in pairs) {
             val replacement = get(resId)
