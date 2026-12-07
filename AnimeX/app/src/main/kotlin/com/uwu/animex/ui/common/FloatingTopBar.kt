@@ -46,6 +46,7 @@ import com.uwu.animex.ui.theme.topScrim
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 
 private val BarHeight = 56.dp
 
@@ -77,6 +78,28 @@ fun stableStatusBarTopPadding(): Dp {
                 val id = res.getIdentifier("status_bar_height", "dimen", "android")
                 if (id > 0) res.getDimensionPixelSize(id) else 0
             }
+        }
+    var lastStablePx by remember { mutableIntStateOf(resolvedPx) }
+    if (resolvedPx > 0 && resolvedPx != lastStablePx) {
+        lastStablePx = resolvedPx
+    }
+    return with(density) { (if (resolvedPx > 0) resolvedPx else lastStablePx).toDp() }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun stableNavBarBottomPadding(): Dp {
+    val density = LocalDensity.current
+    val view = LocalView.current
+    val composePx = WindowInsets.navigationBarsIgnoringVisibility.getBottom(density)
+    val resolvedPx =
+        if (composePx > 0) {
+            composePx
+        } else {
+            ViewCompat
+                .getRootWindowInsets(view)
+                ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars())
+                ?.bottom ?: 0
         }
     var lastStablePx by remember { mutableIntStateOf(resolvedPx) }
     if (resolvedPx > 0 && resolvedPx != lastStablePx) {

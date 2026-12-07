@@ -37,6 +37,7 @@ object DataBackup {
         val progress: Int,
         val searches: Int,
         val alerts: Int,
+        val restoredLanguage: AppLanguage? = null,
     ) {
         val total get() = bookmarks + history + progress + searches + alerts
     }
@@ -223,11 +224,9 @@ object DataBackup {
                 runCatching { SyncSource.valueOf(sync.optString("source")) }.getOrNull()?.let(SyncSourcePref::set)
                 if (sync.has("mirror")) SyncSourcePref.setMirror(sync.optBoolean("mirror"))
             }
-            root.str("language")?.takeIf { it.isNotBlank() }?.let {
-                AppLanguagePrefs.set(context, AppLanguage.fromName(it))
-            }
+            val restoredLang = root.str("language")?.takeIf { it.isNotBlank() }?.let(AppLanguage::fromName)
 
-            Summary(bookmarks.size, history.size, progress.size, searches.size, alerts.size)
+            Summary(bookmarks.size, history.size, progress.size, searches.size, alerts.size, restoredLang)
         }
 
     private fun JSONObject.str(key: String): String? = if (isNull(key)) null else optString(key).takeIf { has(key) }

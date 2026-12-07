@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -140,6 +139,7 @@ import kotlin.math.roundToInt
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.ui.common.stableStatusBarTopPadding
 
 private const val AUTO_NEXT_SECONDS = 5
 
@@ -970,7 +970,7 @@ fun PlayerScreen(
         }
 
     val density = LocalDensity.current
-    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusBarTop = stableStatusBarTopPadding()
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenW = maxWidth

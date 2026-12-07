@@ -161,22 +161,32 @@ object AppStrings {
         return if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
     }
 
-    fun airingStatus(raw: String): String {
+    fun airingStatus(raw: String): String = airingStatus(raw, ::get)
+
+    internal fun airingStatus(
+        raw: String,
+        resolve: (Int) -> String,
+    ): String {
         val s = raw.lowercase(Locale.ROOT).trim()
         return when {
             s.contains("ongoing") || s.contains("airing") || s.contains("sedang tayang") ->
-                get(R.string.str_status_ongoing).ifBlank { raw }
+                resolve(R.string.str_status_ongoing).ifBlank { raw }
             s.contains("finish") || s.contains("complete") || s.contains("ended") ||
                 s.contains("selesai") || s.contains("tamat") || s == "done" ->
-                get(R.string.str_status_finished).ifBlank { raw }
+                resolve(R.string.str_status_finished).ifBlank { raw }
             s.contains("upcoming") || s.contains("waiting") || s.contains("not yet") ||
                 s.contains("belum") || s.contains("akan datang") || s == "tba" || s.contains("soon") ->
-                get(R.string.str_status_upcoming).ifBlank { raw }
+                resolve(R.string.str_status_upcoming).ifBlank { raw }
             else -> raw
         }
     }
 
-    fun dayName(raw: String): String {
+    fun dayName(raw: String): String = dayName(raw, ::get)
+
+    internal fun dayName(
+        raw: String,
+        resolve: (Int) -> String,
+    ): String {
         val res =
             when (raw.lowercase(Locale.ROOT).trim()) {
                 "senin", "monday" -> R.string.str_monday
@@ -189,39 +199,54 @@ object AppStrings {
                 "random", "acak" -> R.string.str_random
                 else -> return raw
             }
-        return get(res).ifBlank { raw }.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase() }
+        return resolve(res).ifBlank { raw }.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase() }
     }
 
     private val SCHEDULE_UNIT_RE = Regex("(\\d+)\\s*([hjmd])\\b", RegexOption.IGNORE_CASE)
 
-    fun scheduleTime(raw: String): String {
+    fun scheduleTime(raw: String): String = scheduleTime(raw, ::get)
+
+    internal fun scheduleTime(
+        raw: String,
+        resolve: (Int) -> String,
+    ): String {
         val trimmed = raw.trim()
         if (trimmed.contains("new", ignoreCase = true)) {
-            return get(R.string.str_schedule_new_badge).ifBlank { trimmed }
+            return resolve(R.string.str_schedule_new_badge).ifBlank { trimmed }
         }
         return SCHEDULE_UNIT_RE.replace(trimmed) { m ->
             val num = m.groupValues[1]
             val unit =
                 when (m.groupValues[2].lowercase(Locale.ROOT)) {
-                    "h" -> get(R.string.str_unit_day_short).ifBlank { "h" }
-                    "j" -> get(R.string.str_unit_hour_short).ifBlank { "j" }
-                    "m" -> get(R.string.str_unit_min_short).ifBlank { "m" }
-                    "d" -> get(R.string.str_unit_sec_short).ifBlank { "d" }
+                    "h" -> resolve(R.string.str_unit_day_short).ifBlank { "h" }
+                    "j" -> resolve(R.string.str_unit_hour_short).ifBlank { "j" }
+                    "m" -> resolve(R.string.str_unit_min_short).ifBlank { "m" }
+                    "d" -> resolve(R.string.str_unit_sec_short).ifBlank { "d" }
                     else -> m.groupValues[2]
                 }
             "$num$unit"
         }
     }
 
-    fun animeType(raw: String): String =
+    fun animeType(raw: String): String = animeType(raw, ::get)
+
+    internal fun animeType(
+        raw: String,
+        resolve: (Int) -> String,
+    ): String =
         when (raw.lowercase(Locale.ROOT).trim()) {
-            "movie", "film" -> get(R.string.str_type_movie).ifBlank { raw }
-            "series", "serial" -> get(R.string.str_type_series).ifBlank { raw }
-            "special", "spesial" -> get(R.string.str_type_special).ifBlank { raw }
+            "movie", "film" -> resolve(R.string.str_type_movie).ifBlank { raw }
+            "series", "serial" -> resolve(R.string.str_type_series).ifBlank { raw }
+            "special", "spesial" -> resolve(R.string.str_type_special).ifBlank { raw }
             else -> raw
         }
 
-    fun animeSeason(raw: String): String {
+    fun animeSeason(raw: String): String = animeSeason(raw, ::get)
+
+    internal fun animeSeason(
+        raw: String,
+        resolve: (Int) -> String,
+    ): String {
         var out = raw
         val pairs =
             listOf(
@@ -232,7 +257,7 @@ object AppStrings {
                 Regex("\\bseason\\b", RegexOption.IGNORE_CASE) to R.string.str_season,
             )
         for ((rx, resId) in pairs) {
-            val replacement = get(resId)
+            val replacement = resolve(resId)
             if (replacement.isNotBlank() && rx.containsMatchIn(out)) {
                 out = rx.replace(out, replacement)
             }
@@ -243,9 +268,14 @@ object AppStrings {
     private val DUR_HR_RE = Regex("\\b(?:hrs?|hours?|jam)\\b", RegexOption.IGNORE_CASE)
     private val DUR_MIN_RE = Regex("\\b(?:mins?|minutes?|menit|mnt)\\b", RegexOption.IGNORE_CASE)
 
-    fun animeDuration(raw: String): String {
-        val hr = get(R.string.str_unit_hr_word).ifBlank { "hr" }
-        val min = get(R.string.str_unit_min_word).ifBlank { "min" }
+    fun animeDuration(raw: String): String = animeDuration(raw, ::get)
+
+    internal fun animeDuration(
+        raw: String,
+        resolve: (Int) -> String,
+    ): String {
+        val hr = resolve(R.string.str_unit_hr_word).ifBlank { "hr" }
+        val min = resolve(R.string.str_unit_min_word).ifBlank { "min" }
         return DUR_MIN_RE.replace(DUR_HR_RE.replace(raw, hr), min)
     }
 }

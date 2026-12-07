@@ -390,9 +390,10 @@ fun BookmarkScreen(
                     }
                 }
             } else if (!loggedIn) {
+                val status = filter.status ?: WatchStatus.WATCHING
                 LocalBookmarkList(
-                    list = entries.byStatus(filter.status!!),
-                    status = filter.status,
+                    list = entries.byStatus(status),
+                    status = status,
                     emptyContent = { BookmarkEmptyState(filter.label) },
                     gridState = gridState,
                     fabClear = fabClear,
@@ -401,7 +402,7 @@ fun BookmarkScreen(
                     onOpen = onOpen,
                 )
             } else {
-                val status = filter.status!!
+                val status = filter.status ?: WatchStatus.WATCHING
                 val malList = remember(malItems, status, sorting) { malItems.inStatus(status, sorting) }
                 val inMal = remember(malItems) { malItems.map { it.malId }.toSet() }
 

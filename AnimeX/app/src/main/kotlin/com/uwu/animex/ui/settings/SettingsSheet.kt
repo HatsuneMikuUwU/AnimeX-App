@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
@@ -115,6 +113,7 @@ import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.clearLoadCache
 import kotlinx.coroutines.launch
 import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.ui.common.stableStatusBarTopPadding
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
 
@@ -168,7 +167,7 @@ fun SettingsSheet(
                                 start = 10.dp,
                                 end = 10.dp,
                                 bottom = 10.dp,
-                                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 4.dp,
+                                top = stableStatusBarTopPadding() + 4.dp,
                             ),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -647,6 +646,9 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                                 },
                             )
                         Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                        result.getOrNull()?.restoredLanguage?.let { lang ->
+                            AppLanguagePrefs.set(ctx, lang)
+                        }
                     }
                 }
             },
