@@ -687,7 +687,7 @@ internal fun EpisodeListContent(
                         DialogOptionRow(
                             label =
                                 sv.quality?.takeIf { it.isNotBlank() } ?: sv.name?.takeIf { it.isNotBlank() }
-                                    ?: "Default",
+                                    ?: AppStrings.get(R.string.str_default),
                             selected = false,
                         ) {
                             pick = null

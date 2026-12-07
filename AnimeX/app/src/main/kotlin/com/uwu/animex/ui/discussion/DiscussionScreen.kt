@@ -854,7 +854,7 @@ private fun ReplyItem(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            reply.username ?: "User",
+                            reply.username ?: AppStrings.get(R.string.str_user),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = cs.primary,
@@ -928,7 +928,7 @@ internal fun DiscussionRow(
             "diedit".takeIf { !discussion.timeUpdated.isNullOrBlank() },
         ).joinToString(" · ")
     val replyToComment = {
-        onStartReply(ReplyTarget(discussion, discussion.username ?: "User", discussion.body(), false))
+        onStartReply(ReplyTarget(discussion, discussion.username ?: AppStrings.get(R.string.str_user), discussion.body(), false))
     }
 
     Column(
@@ -988,7 +988,7 @@ internal fun DiscussionRow(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Text(
-                                        discussion.username ?: "User",
+                                        discussion.username ?: AppStrings.get(R.string.str_user),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
                                         color = if (isMine) cs.onPrimaryContainer else cs.primary,
@@ -1114,7 +1114,7 @@ internal fun DiscussionRow(
                                         onStartReply(
                                             ReplyTarget(
                                                 parent = discussion,
-                                                username = reply.username ?: "User",
+                                                username = reply.username ?: AppStrings.get(R.string.str_user),
                                                 snippet = reply.body(),
                                                 mention = true,
                                             ),

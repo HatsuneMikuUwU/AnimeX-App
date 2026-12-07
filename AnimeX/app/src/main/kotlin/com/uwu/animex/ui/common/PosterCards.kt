@@ -76,7 +76,7 @@ fun PortraitCard(
     val chipLabel =
         labelOverride?.takeIf { it.isNotBlank() }
             ?: m.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" }
-    val time = if (showTime) m.time?.takeIf { it.isNotBlank() } else null
+    val time = if (showTime) m.time?.takeIf { it.isNotBlank() }?.let(AppStrings::scheduleTime) else null
     val genre = m.genre?.takeIf { it.isNotBlank() }
     val chipFromGenre = if (genreAsChip) genre?.replace(EpisodePrefix, "Ep ") else null
     Column(

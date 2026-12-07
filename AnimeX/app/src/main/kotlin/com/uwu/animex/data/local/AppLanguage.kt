@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.LocaleList
 import android.os.Looper
 import androidx.annotation.StringRes
+import com.uwu.animex.R
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.storage.PrefKeys
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -158,5 +159,91 @@ object AppStrings {
     ): String {
         val ctx = AppLanguagePrefs.localizedContext() ?: return ""
         return if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
+    }
+
+    fun airingStatus(raw: String): String {
+        val s = raw.lowercase(Locale.ROOT).trim()
+        return when {
+            s.contains("ongoing") || s.contains("airing") || s.contains("sedang tayang") ->
+                get(R.string.str_status_ongoing).ifBlank { raw }
+            s.contains("finish") || s.contains("complete") || s.contains("ended") ||
+                s.contains("selesai") || s.contains("tamat") || s == "done" ->
+                get(R.string.str_status_finished).ifBlank { raw }
+            s.contains("upcoming") || s.contains("waiting") || s.contains("not yet") ||
+                s.contains("belum") || s.contains("akan datang") || s == "tba" || s.contains("soon") ->
+                get(R.string.str_status_upcoming).ifBlank { raw }
+            else -> raw
+        }
+    }
+
+    fun dayName(raw: String): String {
+        val res =
+            when (raw.lowercase(Locale.ROOT).trim()) {
+                "senin", "monday" -> R.string.str_monday
+                "selasa", "tuesday" -> R.string.str_tuesday
+                "rabu", "wednesday" -> R.string.str_wednesday
+                "kamis", "thursday" -> R.string.str_thursday
+                "jumat", "jum'at", "friday" -> R.string.str_friday
+                "sabtu", "saturday" -> R.string.str_saturday
+                "minggu", "sunday" -> R.string.str_sunday
+                else -> return raw
+            }
+        return get(res).ifBlank { raw }.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase() }
+    }
+
+    private val SCHEDULE_UNIT_RE = Regex("(\\d+)\\s*([hjmd])\\b", RegexOption.IGNORE_CASE)
+
+    fun scheduleTime(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.contains("new", ignoreCase = true)) {
+            return get(R.string.str_schedule_new_badge).ifBlank { trimmed }
+        }
+        return SCHEDULE_UNIT_RE.replace(trimmed) { m ->
+            val num = m.groupValues[1]
+            val unit =
+                when (m.groupValues[2].lowercase(Locale.ROOT)) {
+                    "h" -> get(R.string.str_unit_day_short).ifBlank { "h" }
+                    "j" -> get(R.string.str_unit_hour_short).ifBlank { "j" }
+                    "m" -> get(R.string.str_unit_min_short).ifBlank { "m" }
+                    "d" -> get(R.string.str_unit_sec_short).ifBlank { "d" }
+                    else -> m.groupValues[2]
+                }
+            "$num$unit"
+        }
+    }
+
+    fun animeType(raw: String): String =
+        when (raw.lowercase(Locale.ROOT).trim()) {
+            "movie", "film" -> get(R.string.str_type_movie).ifBlank { raw }
+            "series", "serial" -> get(R.string.str_type_series).ifBlank { raw }
+            "special", "spesial" -> get(R.string.str_type_special).ifBlank { raw }
+            else -> raw
+        }
+
+    fun animeSeason(raw: String): String {
+        var out = raw
+        val pairs =
+            listOf(
+                Regex("\\bspring\\b", RegexOption.IGNORE_CASE) to R.string.str_season_spring,
+                Regex("\\bsummer\\b", RegexOption.IGNORE_CASE) to R.string.str_season_summer,
+                Regex("\\b(?:fall|autumn)\\b", RegexOption.IGNORE_CASE) to R.string.str_season_fall,
+                Regex("\\bwinter\\b", RegexOption.IGNORE_CASE) to R.string.str_season_winter,
+            )
+        for ((rx, resId) in pairs) {
+            val replacement = get(resId)
+            if (replacement.isNotBlank() && rx.containsMatchIn(out)) {
+                out = rx.replace(out, replacement)
+            }
+        }
+        return out
+    }
+
+    private val DUR_HR_RE = Regex("\\b(?:hrs?|hours?|jam)\\b", RegexOption.IGNORE_CASE)
+    private val DUR_MIN_RE = Regex("\\b(?:mins?|minutes?|menit|mnt)\\b", RegexOption.IGNORE_CASE)
+
+    fun animeDuration(raw: String): String {
+        val hr = get(R.string.str_unit_hr_word).ifBlank { "hr" }
+        val min = get(R.string.str_unit_min_word).ifBlank { "min" }
+        return DUR_MIN_RE.replace(DUR_HR_RE.replace(raw, hr), min)
     }
 }

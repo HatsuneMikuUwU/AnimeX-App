@@ -207,13 +207,13 @@ internal fun HeaderMeta(
     val epCount = eps.mapNotNull { it.index?.toIntOrNull() }.maxOrNull() ?: eps.size
     val lines =
         listOfNotNull(
-            (listOfNotNull(m.type?.trim()?.takeIf { it.isNotEmpty() }, releaseYearLabel(m)))
+            (listOfNotNull(m.type?.trim()?.takeIf { it.isNotEmpty() }?.let(AppStrings::animeType), releaseYearLabel(m)))
                 .joinToString(" • ")
                 .takeIf { it.isNotEmpty() }
                 ?.let { Icons.Outlined.Tv to it },
             m.status
                 .cleanInfo()
-                ?.toTitleCase()
+                ?.let { AppStrings.airingStatus(it.toTitleCase()) }
                 ?.let { Icons.Outlined.RssFeed to it },
             epCount.takeIf { it > 0 }?.let { Icons.Outlined.Timer to AppStrings.get(R.string.fmt_episodes_count, it) },
         )
@@ -294,7 +294,7 @@ internal fun StatStrip(
             m.duration.cleanInfo()?.let {
                 StripItem(
                     AppStrings.get(R.string.str_duration),
-                    it,
+                    AppStrings.animeDuration(it),
                     Icons.Outlined.Timer,
                     neutral,
                     onNeutral,
@@ -314,7 +314,7 @@ internal fun StatStrip(
             },
             m.season
                 .cleanInfo()
-                ?.let { StripItem("Season", it, Icons.Outlined.WbSunny, neutral, onNeutral, colored = false) },
+                ?.let { StripItem(AppStrings.get(R.string.str_season), AppStrings.animeSeason(it), Icons.Outlined.WbSunny, neutral, onNeutral, colored = false) },
             m.studio.cleanInfo()?.let {
                 StripItem(
                     AppStrings.get(R.string.str_studios),
@@ -324,7 +324,7 @@ internal fun StatStrip(
                     scheme.onTertiaryContainer,
                 )
             },
-            listOfNotNull(m.day.cleanInfo()?.toTitleCase(), m.time.cleanInfo())
+            listOfNotNull(m.day.cleanInfo()?.let(AppStrings::dayName), m.time.cleanInfo()?.let(AppStrings::scheduleTime))
                 .takeIf { ongoing && it.isNotEmpty() }
                 ?.let {
                     StripItem(

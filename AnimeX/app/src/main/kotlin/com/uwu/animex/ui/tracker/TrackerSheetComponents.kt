@@ -80,22 +80,24 @@ internal val STATUS_ORDER: List<Pair<WatchStatus?, androidx.compose.ui.graphics.
         WatchStatus.DROPPED to Icons.Outlined.DeleteOutline,
     )
 
-internal val SCORE_LABELS =
-    listOf(
-        "—",
-        "Appalling",
-        "Horrible",
-        "Very Bad",
-        "Bad",
-        "Average",
-        "Fine",
-        "Good",
-        "Very Good",
-        "Great",
-        "Masterpiece",
-    )
+internal val SCORE_LABELS: List<String>
+    get() =
+        listOf(
+            "—",
+            AppStrings.get(R.string.str_score_appalling),
+            AppStrings.get(R.string.str_score_horrible),
+            AppStrings.get(R.string.str_score_very_bad),
+            AppStrings.get(R.string.str_score_bad),
+            AppStrings.get(R.string.str_score_average),
+            AppStrings.get(R.string.str_score_fine),
+            AppStrings.get(R.string.str_score_good),
+            AppStrings.get(R.string.str_score_very_good),
+            AppStrings.get(R.string.str_score_great),
+            AppStrings.get(R.string.str_score_masterpiece),
+        )
 
-internal val PRIORITY_LABELS = listOf("Low", "Medium", "High")
+internal val PRIORITY_LABELS: List<String>
+    get() = listOf(AppStrings.get(R.string.str_low), AppStrings.get(R.string.str_medium), AppStrings.get(R.string.str_high))
 
 private fun dateFmt() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
 

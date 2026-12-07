@@ -242,7 +242,7 @@ fun RandomPreviewPager(
                     Column(Modifier.weight(1f)) {
                         val meta =
                             listOfNotNull(
-                                m.type,
+                                m.type?.let(AppStrings::animeType),
                                 releaseDateLabel(m),
                             ).filter { it.isNotBlank() }.joinToString(" \u2022 ")
                         if (meta.isNotEmpty()) {

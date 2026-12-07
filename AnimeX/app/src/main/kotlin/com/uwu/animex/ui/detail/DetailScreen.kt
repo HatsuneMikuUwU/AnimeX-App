@@ -299,7 +299,7 @@ fun DetailScreen(
             listOf(
                 DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, 0),
                 DetailTab(AppStrings.get(R.string.str_episode), Icons.Outlined.VideoLibrary, Icons.Filled.VideoLibrary, 1),
-                DetailTab("Season", Icons.Outlined.Layers, Icons.Filled.Layers, 2),
+                DetailTab(AppStrings.get(R.string.str_season), Icons.Outlined.Layers, Icons.Filled.Layers, 2),
                 DetailTab(AppStrings.get(R.string.str_characters), Icons.Outlined.People, Icons.Filled.People, 3),
             )
         }

@@ -407,7 +407,7 @@ internal fun PlayerWatchPage(
                     animeTitle = resolvedAnimeTitle,
                     subtitle =
                         listOfNotNull(
-                            movie?.studio?.takeIf { it.isNotBlank() } ?: movie?.type?.takeIf { it.isNotBlank() },
+                            movie?.studio?.takeIf { it.isNotBlank() } ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
                             movie
                                 ?.favorites
                                 ?.takeIf { it.isNotBlank() && !hideStats }
@@ -731,7 +731,7 @@ private fun YouTubeChannelBar(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    if (alertActive) "Unsubscribe" else "Subscribe",
+                    if (alertActive) AppStrings.get(R.string.str_unsubscribe) else AppStrings.get(R.string.str_subscribe),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = if (alertActive) cs.onPrimaryContainer else cs.onSurface,
@@ -1272,11 +1272,11 @@ private fun YouTubeDescriptionSheetPanel(
 
                 val metaBadges =
                     listOfNotNull(
-                        movie?.type?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_type_value, it) },
-                        movie?.status?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_status, it) },
+                        movie?.type?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_type_value, AppStrings.animeType(it)) },
+                        movie?.status?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_status, AppStrings.airingStatus(it)) },
                         movie?.studio?.takeIf { it.isNotBlank() }?.let { "Studio: $it" },
-                        movie?.season?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_season, it) },
-                        movie?.duration?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_duration_value, it) },
+                        movie?.season?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_season, AppStrings.animeSeason(it)) },
+                        movie?.duration?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_duration_value, AppStrings.animeDuration(it)) },
                     )
                 if (metaBadges.isNotEmpty()) {
                     FlowRow(
@@ -1470,7 +1470,7 @@ private fun YouTubeRecommendationCard(
             )
             val badgeParts =
                 listOfNotNull(
-                    movie.type?.takeIf { it.isNotBlank() },
+                    movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
                     movie.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" },
                     movie.score?.takeIf { it.isNotBlank() }?.let { "★ $it" },
                 )
@@ -1924,7 +1924,7 @@ private fun rememberEpisodeDownload(
                         DialogOptionRow(
                             label =
                                 sv.quality?.takeIf { it.isNotBlank() } ?: sv.name?.takeIf { it.isNotBlank() }
-                                    ?: "Default",
+                                    ?: AppStrings.get(R.string.str_default),
                             selected = false,
                         ) {
                             pick = null

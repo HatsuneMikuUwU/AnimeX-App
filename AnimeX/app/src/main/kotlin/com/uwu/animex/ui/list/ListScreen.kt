@@ -256,14 +256,15 @@ fun ListScreen(
     }
 }
 
-private val YEAR_SEASONS =
-    listOf(
-        "" to "All",
-        "spring" to "Spring",
-        "summer" to "Summer",
-        "fall" to "Fall",
-        "winter" to "Winter",
-    )
+private val YEAR_SEASONS: List<Pair<String, String>>
+    get() =
+        listOf(
+            "" to AppStrings.get(R.string.str_season_all),
+            "spring" to AppStrings.get(R.string.str_season_spring),
+            "summer" to AppStrings.get(R.string.str_season_summer),
+            "fall" to AppStrings.get(R.string.str_season_fall),
+            "winter" to AppStrings.get(R.string.str_season_winter),
+        )
 
 private fun seasonIcon(value: String): ImageVector =
     when (value) {
@@ -311,7 +312,7 @@ fun FilterListScreen(
             emptyList()
         }
 
-    val seasonLabel = YEAR_SEASONS.firstOrNull { it.first == season }?.second ?: "All"
+    val seasonLabel = YEAR_SEASONS.firstOrNull { it.first == season }?.second ?: AppStrings.get(R.string.str_season_all)
     val baseTitle = title.ifBlank { id }
     val headerTitle = if (isYear && season.isNotBlank()) "$seasonLabel $baseTitle" else baseTitle
 

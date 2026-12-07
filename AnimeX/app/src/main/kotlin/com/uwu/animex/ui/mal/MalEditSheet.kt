@@ -117,7 +117,7 @@ private sealed interface MalState {
 }
 
 private val REWATCH_LABELS: List<String>
-    get() = listOf("—", "Very Low", "Low", "Medium", "High", "Very High")
+    get() = listOf("—", AppStrings.get(R.string.str_very_low), AppStrings.get(R.string.str_low), AppStrings.get(R.string.str_medium), AppStrings.get(R.string.str_high), AppStrings.get(R.string.str_very_high))
 
 @Composable
 fun MalEditSheet(

@@ -199,7 +199,7 @@ fun AboutScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Made for Anime Community",
+                        AppStrings.get(R.string.str_made_for_anime_community),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

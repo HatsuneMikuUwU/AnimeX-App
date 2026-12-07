@@ -33,8 +33,8 @@ enum class PlayerOrientation(
     val activityInfo: Int,
 ) {
     Free({ AppStrings.get(R.string.str_auto) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
-    Portrait({ "Portrait" }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT),
-    Landscape({ "Landscape" }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
+    Portrait({ AppStrings.get(R.string.str_portrait) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT),
+    Landscape({ AppStrings.get(R.string.str_landscape) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
     ReversePortrait({ AppStrings.get(R.string.str_reverse_portrait) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
     ReverseLandscape({ AppStrings.get(R.string.str_reverse_landscape) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
 

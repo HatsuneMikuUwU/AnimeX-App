@@ -119,7 +119,7 @@ private enum class BookmarkFilter(
     DROPPED({ WatchStatus.DROPPED.label }, WatchStatus.DROPPED, WatchStatus.DROPPED.icon),
     PLAN_TO_WATCH({ WatchStatus.PLAN_TO_WATCH.label }, WatchStatus.PLAN_TO_WATCH, WatchStatus.PLAN_TO_WATCH.icon),
     REWATCHING({ AppStrings.get(R.string.str_rewatching) }, null, Icons.Outlined.Repeat),
-    FAVORITE({ "Favorite" }, null, Icons.Outlined.FavoriteBorder),
+    FAVORITE({ AppStrings.get(R.string.str_favorites) }, null, Icons.Outlined.FavoriteBorder),
     ;
 
     val label: String

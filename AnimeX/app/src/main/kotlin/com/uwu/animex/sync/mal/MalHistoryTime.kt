@@ -38,11 +38,11 @@ private val ID_MONTHS: Map<String, String>
         "may" to AppStrings.get(R.string.str_may),
         "jun" to "Jun",
         "jul" to "Jul",
-        "aug" to "Agu",
+        "aug" to AppStrings.get(R.string.str_month_aug_short),
         "sep" to "Sep",
-        "oct" to "Okt",
+        "oct" to AppStrings.get(R.string.str_month_oct_short),
         "nov" to "Nov",
-        "dec" to "Des",
+        "dec" to AppStrings.get(R.string.str_month_dec_short),
     )
 
 private val ID_AGO = Regex("""^(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago""", RegexOption.IGNORE_CASE)

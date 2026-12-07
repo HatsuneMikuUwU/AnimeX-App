@@ -69,7 +69,7 @@ internal fun AniListStatsSection(
                 RankCard("Genre", s.genres)
                 RankCard("Tag", s.tags)
                 RankCard(AppStrings.get(R.string.str_studios), s.studios)
-                RankCard("Staff", s.staff)
+                RankCard(AppStrings.get(R.string.str_staff), s.staff)
                 RankCard(AppStrings.get(R.string.str_voice_actors), s.voiceActors)
             }
         }
