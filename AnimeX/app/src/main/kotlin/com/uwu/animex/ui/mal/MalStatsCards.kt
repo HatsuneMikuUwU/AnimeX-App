@@ -24,6 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.mal.MalStats
 import com.uwu.animex.data.tracker.ListStats
 import com.uwu.animex.ui.common.AppMotion
@@ -39,8 +41,6 @@ import com.uwu.animex.ui.profile.formatLabel
 import com.uwu.animex.ui.profile.statusColors
 import com.uwu.animex.ui.profile.toSlices
 import java.util.Locale
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun MalStatsSection(
@@ -59,14 +59,41 @@ internal fun MalStatsSection(
             label = "mal-stats-library",
         ) { placeholder ->
             if (placeholder) {
-                StatsPlaceholder(loading = libraryLoading, onRetry = onRetry, message = AppStrings.get(R.string.str_failed_to_load_mal_stats))
+                StatsPlaceholder(
+                    loading = libraryLoading,
+                    onRetry = onRetry,
+                    message = AppStrings.get(R.string.str_failed_to_load_mal_stats),
+                )
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BarCard(AppStrings.get(R.string.str_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
-                    BarCard(AppStrings.get(R.string.str_episode_count), StatMode.entries, s.lengths, label = { it.key ?: "?" })
-                    DonutCard(AppStrings.get(R.string.str_format_distribution), "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
-                    BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
-                    BarCard(AppStrings.get(R.string.str_watch_year), StatMode.entries, s.startYears, label = { it.key ?: "?" })
+                    BarCard(
+                        AppStrings.get(
+                            R.string.str_score,
+                        ),
+                        listOf(StatMode.TITLES, StatMode.TIME),
+                        s.scores,
+                        label = {
+                            it.key
+                                ?: "?"
+                        },
+                    )
+                    BarCard(AppStrings.get(R.string.str_episode_count), StatMode.entries, s.lengths, label = {
+                        it.key
+                            ?: "?"
+                    })
+                    DonutCard(
+                        AppStrings.get(R.string.str_format_distribution),
+                        "Total anime",
+                        s.formats.toSlices(::formatLabel, emptyMap()),
+                    )
+                    BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = {
+                        it.key
+                            ?: "?"
+                    })
+                    BarCard(AppStrings.get(R.string.str_watch_year), StatMode.entries, s.startYears, label = {
+                        it.key
+                            ?: "?"
+                    })
                     RankCard("Genre", s.genres)
                     RankCard(AppStrings.get(R.string.str_studios), s.studios)
                 }
@@ -182,6 +209,10 @@ private fun MalStats?.toStatusSlices(): List<StatSlice> {
         StatSlice(AppStrings.get(R.string.str_completed), this?.num_items_completed ?: 0, colors.getValue("COMPLETED")),
         StatSlice(AppStrings.get(R.string.str_on_hold), this?.num_items_on_hold ?: 0, colors.getValue("PAUSED")),
         StatSlice(AppStrings.get(R.string.str_dropped), this?.num_items_dropped ?: 0, colors.getValue("DROPPED")),
-        StatSlice(AppStrings.get(R.string.episode_channel_plan_to_watch_name), this?.num_items_plan_to_watch ?: 0, colors.getValue("PLANNING")),
+        StatSlice(
+            AppStrings.get(R.string.episode_channel_plan_to_watch_name),
+            this?.num_items_plan_to_watch ?: 0,
+            colors.getValue("PLANNING"),
+        ),
     )
 }

@@ -4,12 +4,12 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.ui.cuplix.clipStartTimeMs
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private const val APP_LINK = "https://github.com/HatsuneMikuUwU/AnimeX-App"
 
@@ -23,7 +23,10 @@ internal fun shareAnime(
     if (title.isEmpty()) return
     val meta =
         listOfNotNull(
-            movie.type?.trim()?.takeIf { it.isNotEmpty() }?.let(AppStrings::animeType),
+            movie.type
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?.let(AppStrings::animeType),
             movie.year?.trim()?.takeIf { it.isNotEmpty() },
         ).joinToString(" • ")
     val genres = movie.genre?.trim()?.takeIf { it.isNotEmpty() }

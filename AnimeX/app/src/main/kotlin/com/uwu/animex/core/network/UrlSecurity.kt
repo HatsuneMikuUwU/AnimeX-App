@@ -1,9 +1,9 @@
 package com.uwu.animex.core.network
 
-import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 object UrlSecurity {
     fun secureOrNull(url: String?): String? {

@@ -1,10 +1,10 @@
 package com.uwu.animex.data.api
 
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.UrlSecurity
-import kotlinx.coroutines.CancellationException
-import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import kotlinx.coroutines.CancellationException
 
 object ApiDomainConfig {
     fun normalize(raw: String): String {

@@ -36,9 +36,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,18 +50,20 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.api.SkipStamp
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 
 internal val SLEEP_OPTIONS: List<String>
-    get() = listOf(AppStrings.get(R.string.str_off)) + SLEEP_TIMER_MINUTES.map { AppStrings.get(R.string.fmt_minutes, it) } + AppStrings.get(R.string.str_after_this_episode)
+    get() = listOf(AppStrings.get(R.string.str_off)) +
+        SLEEP_TIMER_MINUTES.map { AppStrings.get(R.string.fmt_minutes, it) } +
+        AppStrings.get(R.string.str_after_this_episode)
 
 private val SLEEP_OPTION_END_OF_EPISODE = SLEEP_OPTIONS.lastIndex
 
@@ -264,7 +266,15 @@ internal fun SeekBar(
                 )
             },
     ) {
-        val activeTrackH = (if (drag != null) 5.dp else if (edgeToEdge) 3.dp else 4.dp).toPx()
+        val activeTrackH = (
+            if (drag != null) {
+                5.dp
+            } else if (edgeToEdge) {
+                3.dp
+            } else {
+                4.dp
+            }
+        ).toPx()
         val cy = if (edgeToEdge) size.height - 8.5.dp.toPx() else size.height / 2f
         val top = cy - activeTrackH / 2f
         val radius = if (edgeToEdge) CornerRadius.Zero else CornerRadius(activeTrackH / 2f)
@@ -332,7 +342,11 @@ internal fun PlayerOptionPanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close), tint = Color.White)
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = AppStrings.get(R.string.str_close),
+                        tint = Color.White,
+                    )
                 }
             }
             LazyColumn(Modifier.fillMaxSize()) {
@@ -357,7 +371,11 @@ internal fun PlayerOptionPanel(
                             modifier = Modifier.weight(1f),
                         )
                         if (current) {
-                            Icon(Icons.Outlined.Check, contentDescription = AppStrings.get(R.string.str_selected), tint = Color(0xB3FFFFFF))
+                            Icon(
+                                Icons.Outlined.Check,
+                                contentDescription = AppStrings.get(R.string.str_selected),
+                                tint = Color(0xB3FFFFFF),
+                            )
                         }
                     }
                 }

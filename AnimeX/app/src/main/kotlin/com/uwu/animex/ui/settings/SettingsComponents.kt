@@ -213,7 +213,9 @@ internal fun SettingGroup(
             IconButton(onClick = toggle, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
+                    contentDescription = stringResource(
+                        if (expanded) R.string.action_collapse else R.string.action_expand,
+                    ),
                     modifier = Modifier.rotate(rotation),
                     tint = cs.onSurface,
                 )

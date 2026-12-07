@@ -14,6 +14,7 @@ import androidx.core.app.ServiceCompat
 import com.uwu.animex.MainActivity
 import com.uwu.animex.R
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,7 +23,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.uwu.animex.data.local.AppStrings
 
 class AnimeDownloadService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -141,8 +141,15 @@ class AnimeDownloadService : Service() {
             .Builder(this, Downloads.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_download)
             .setContentTitle(AppStrings.get(R.string.str_downloading_episode))
-            .setContentText(if (active.isEmpty()) AppStrings.get(R.string.str_almost_done) else AppStrings.get(R.string.fmt_downloads, active.size, percent))
-            .setProgress(100, percent, known.isEmpty())
+            .setContentText(
+                if (active.isEmpty()) {
+                    AppStrings.get(
+                        R.string.str_almost_done,
+                    )
+                } else {
+                    AppStrings.get(R.string.fmt_downloads, active.size, percent)
+                },
+            ).setProgress(100, percent, known.isEmpty())
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)

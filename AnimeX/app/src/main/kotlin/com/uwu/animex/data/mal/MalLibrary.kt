@@ -2,7 +2,9 @@ package com.uwu.animex.data.mal
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.tracker.LocalMutation
 import com.uwu.animex.data.tracker.TrackerLibraryCache
@@ -18,8 +20,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 object MalLibrary {
     private val cache =
@@ -156,7 +156,11 @@ fun List<LibraryItem>.countIn(status: WatchStatus): Int {
 }
 
 fun List<LibraryItem>.inRewatching(sorting: ListSorting): List<LibraryItem> =
-    LibraryList(AppStrings.get(R.string.str_rewatching), SyncWatchType.WATCHING, filter { it.isRewatched }).sorted(sorting)
+    LibraryList(
+        AppStrings.get(R.string.str_rewatching),
+        SyncWatchType.WATCHING,
+        filter { it.isRewatched },
+    ).sorted(sorting)
 
 fun List<LibraryItem>.countRewatching(): Int = count { it.isRewatched }
 

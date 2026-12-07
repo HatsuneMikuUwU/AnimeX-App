@@ -86,8 +86,7 @@ val FloatingTabBarHeight = 64.dp
 val FloatingTabBarMargin = 12.dp
 
 @Composable
-fun floatingTabBarSpace(): Dp =
-    stableNavBarBottomPadding() + FloatingTabBarMargin + FloatingTabBarHeight
+fun floatingTabBarSpace(): Dp = stableNavBarBottomPadding() + FloatingTabBarMargin + FloatingTabBarHeight
 
 @Composable
 fun FloatingTabBarFade(

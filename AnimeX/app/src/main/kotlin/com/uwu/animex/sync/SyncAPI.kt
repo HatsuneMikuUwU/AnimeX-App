@@ -1,8 +1,8 @@
 package com.uwu.animex.sync
 
-import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.WatchStatus
 
 enum class SyncWatchType(
     val internalId: Int,

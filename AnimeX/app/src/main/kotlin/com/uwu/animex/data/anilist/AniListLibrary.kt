@@ -1,7 +1,9 @@
 package com.uwu.animex.data.anilist
 
 import android.content.Context
+import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.tracker.LocalMutation
 import com.uwu.animex.data.tracker.TrackerLibraryCache
 import com.uwu.animex.data.tracker.TrackerSource
@@ -9,8 +11,6 @@ import com.uwu.animex.sync.LibraryItem
 import com.uwu.animex.sync.SyncResult
 import com.uwu.animex.sync.SyncWatchType
 import kotlinx.coroutines.flow.StateFlow
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 object AniListLibrary {
     private val cache =

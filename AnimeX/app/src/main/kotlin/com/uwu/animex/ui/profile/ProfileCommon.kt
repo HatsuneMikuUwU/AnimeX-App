@@ -74,6 +74,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedNavIcon
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -94,8 +96,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.min
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun ProfileScaffold(
@@ -236,7 +236,11 @@ internal fun ProfileActions(
         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = openLabel, tint = cs.onSurface)
     }
     DetailActionButton(enabled = true, onClick = hapticClick(block = onLogout)) {
-        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = AppStrings.get(R.string.str_log_out), tint = cs.error)
+        Icon(
+            Icons.AutoMirrored.Outlined.Logout,
+            contentDescription = AppStrings.get(R.string.str_log_out),
+            tint = cs.error,
+        )
     }
 }
 
@@ -276,10 +280,10 @@ internal class ProfileTabState(
 
 private val profileTabs: List<ProfileTab>
     get() =
-    listOf(
-        ProfileTab(AppStrings.get(R.string.str_statistics), Icons.Outlined.BarChart, Icons.Filled.BarChart),
-        ProfileTab(AppStrings.get(R.string.str_history), Icons.Outlined.History, Icons.Filled.History),
-    )
+        listOf(
+            ProfileTab(AppStrings.get(R.string.str_statistics), Icons.Outlined.BarChart, Icons.Filled.BarChart),
+            ProfileTab(AppStrings.get(R.string.str_history), Icons.Outlined.History, Icons.Filled.History),
+        )
 
 @Composable
 private fun ProfileHero(user: ProfileInfo) {
@@ -325,7 +329,13 @@ private fun ProfileHero(user: ProfileInfo) {
             user.birthday?.let { InfoPill(Icons.Outlined.Cake, it) }
             InfoPill(
                 Icons.Outlined.Schedule,
-                if (user.joined != null) AppStrings.get(R.string.fmt_joined_since, user.joined) else AppStrings.get(R.string.settings_loading_wait),
+                if (user.joined !=
+                    null
+                ) {
+                    AppStrings.get(R.string.fmt_joined_since, user.joined)
+                } else {
+                    AppStrings.get(R.string.settings_loading_wait)
+                },
             )
         }
     }

@@ -49,13 +49,16 @@ import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.data.anilist.AniListTracker
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -89,9 +92,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.outlined.History as HistoryIcon
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.CommunityPrefs
 
 internal enum class EpisodeSort(
     private val labelProvider: () -> String,
@@ -104,7 +104,6 @@ internal enum class EpisodeSort(
 
     val label: String
         get() = labelProvider()
-
 }
 
 @Composable

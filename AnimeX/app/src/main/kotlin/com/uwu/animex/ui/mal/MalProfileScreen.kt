@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.mal.hasStatsData
@@ -41,8 +43,6 @@ import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.profile.prettyDate
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun MalProfileScreen(

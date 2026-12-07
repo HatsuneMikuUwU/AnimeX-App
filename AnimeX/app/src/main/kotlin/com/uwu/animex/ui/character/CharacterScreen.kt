@@ -31,8 +31,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.data.api.AnimeCharacter
 import com.uwu.animex.data.api.CharacterRole
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.CharacterListPlaceholder
@@ -40,8 +42,6 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private enum class CharacterPhase { Loading, Empty, Content }
 
@@ -70,7 +70,10 @@ fun CharacterListTab(
         when (p) {
             CharacterPhase.Loading -> CharacterListPlaceholder()
             CharacterPhase.Empty ->
-                AnimatedEmptyState(icon = Icons.Outlined.People, title = AppStrings.get(R.string.str_character_not_found))
+                AnimatedEmptyState(
+                    icon = Icons.Outlined.People,
+                    title = AppStrings.get(R.string.str_character_not_found),
+                )
             CharacterPhase.Content ->
                 LazyColumn(
                     state = listState,

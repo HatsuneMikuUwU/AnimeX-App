@@ -8,10 +8,12 @@ import android.os.ParcelFileDescriptor
 import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import com.google.gson.Gson
+import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.UrlSecurity
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.service.AnimeDownloadService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -39,8 +41,6 @@ import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 object Downloads {
     const val CHANNEL_ID = "downloads"
@@ -329,7 +329,11 @@ object Downloads {
         try {
             val tree = _folderUri.value ?: error(AppStrings.get(R.string.str_you_haven_t_selected_a_download))
             val root = DocumentFile.fromTreeUri(ctx, Uri.parse(tree))
-            if (root == null || !root.canWrite()) error(AppStrings.get(R.string.str_download_folder_is_inaccessible_please_choose))
+            if (root == null ||
+                !root.canWrite()
+            ) {
+                error(AppStrings.get(R.string.str_download_folder_is_inaccessible_please_choose))
+            }
             val item = _items.value[id] ?: return
             when {
                 item.meta.isClip -> clip(ctx, id, root)
@@ -369,7 +373,9 @@ object Downloads {
                 ?: error(AppStrings.get(R.string.str_cannot_write_to_download_folder))
         }
         runCatching { resolver.openOutputStream(uri, "wa") }.getOrNull()?.let { return it }
-        val pfd = resolver.openFileDescriptor(uri, "rw") ?: error(AppStrings.get(R.string.str_cannot_write_to_download_folder))
+        val pfd =
+            resolver.openFileDescriptor(uri, "rw")
+                ?: error(AppStrings.get(R.string.str_cannot_write_to_download_folder))
         return try {
             ParcelFileDescriptor.AutoCloseOutputStream(pfd).also { stream ->
                 stream.channel.position(stream.channel.size())
@@ -391,7 +397,9 @@ object Downloads {
                 ?.let { DocumentFile.fromSingleUri(ctx, Uri.parse(it)) }
                 ?.takeIf { it.exists() }
         if (existing != null) return existing to false
-        val created = root.createFile(mime, baseName(item)) ?: error(AppStrings.get(R.string.str_cannot_create_file_in_download_folder))
+        val created =
+            root.createFile(mime, baseName(item))
+                ?: error(AppStrings.get(R.string.str_cannot_create_file_in_download_folder))
         update(item.id, save = true) { it.copy(fileUri = created.uri.toString(), segDone = 0, bytes = 0L) }
         return created to true
     }
@@ -573,7 +581,9 @@ object Downloads {
                 }
                 line.startsWith("#EXT-X-MAP:") ->
                     mapUri = hlsAttribute(line, "URI")?.let { resolve(playlistUrl, it) }
-                line.startsWith("#EXT-X-BYTERANGE") -> error(AppStrings.get(R.string.str_byte_range_playlists_are_not_supported))
+                line.startsWith(
+                    "#EXT-X-BYTERANGE",
+                ) -> error(AppStrings.get(R.string.str_byte_range_playlists_are_not_supported))
                 line.startsWith("#EXT-X-ENDLIST") -> ended = true
                 line.isNotEmpty() && !line.startsWith("#") ->
                     segs += Seg(resolve(playlistUrl, line), keyUri, keyIv, seq + segs.size)

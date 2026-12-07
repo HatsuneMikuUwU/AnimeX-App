@@ -62,6 +62,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -77,8 +79,6 @@ import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.releaseYearLabel
 import kotlinx.coroutines.flow.map
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun Header(
@@ -207,8 +207,15 @@ internal fun HeaderMeta(
     val epCount = eps.mapNotNull { it.index?.toIntOrNull() }.maxOrNull() ?: eps.size
     val lines =
         listOfNotNull(
-            (listOfNotNull(m.type?.trim()?.takeIf { it.isNotEmpty() }?.let(AppStrings::animeType), releaseYearLabel(m)))
-                .joinToString(" • ")
+            (
+                listOfNotNull(
+                    m.type
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let(AppStrings::animeType),
+                    releaseYearLabel(m),
+                )
+            ).joinToString(" • ")
                 .takeIf { it.isNotEmpty() }
                 ?.let { Icons.Outlined.Tv to it },
             m.status
@@ -314,7 +321,16 @@ internal fun StatStrip(
             },
             m.season
                 .cleanInfo()
-                ?.let { StripItem(AppStrings.get(R.string.str_season), AppStrings.animeSeason(it), Icons.Outlined.WbSunny, neutral, onNeutral, colored = false) },
+                ?.let {
+                    StripItem(
+                        AppStrings.get(R.string.str_season),
+                        AppStrings.animeSeason(it),
+                        Icons.Outlined.WbSunny,
+                        neutral,
+                        onNeutral,
+                        colored = false,
+                    )
+                },
             m.studio.cleanInfo()?.let {
                 StripItem(
                     AppStrings.get(R.string.str_studios),
@@ -324,8 +340,10 @@ internal fun StatStrip(
                     scheme.onTertiaryContainer,
                 )
             },
-            listOfNotNull(m.day.cleanInfo()?.let(AppStrings::dayName), m.time.cleanInfo()?.let(AppStrings::scheduleTime))
-                .takeIf { ongoing && it.isNotEmpty() }
+            listOfNotNull(
+                m.day.cleanInfo()?.let(AppStrings::dayName),
+                m.time.cleanInfo()?.let(AppStrings::scheduleTime),
+            ).takeIf { ongoing && it.isNotEmpty() }
                 ?.let {
                     StripItem(
                         AppStrings.get(R.string.nav_schedule),
@@ -516,7 +534,13 @@ internal fun ExpandableSynopsis(
                         )
                         Icon(
                             Icons.Outlined.ExpandMore,
-                            contentDescription = if (expanded) AppStrings.get(R.string.str_close_synopsis) else AppStrings.get(R.string.str_read_more),
+                            contentDescription = if (expanded) {
+                                AppStrings.get(
+                                    R.string.str_close_synopsis,
+                                )
+                            } else {
+                                AppStrings.get(R.string.str_read_more)
+                            },
                             modifier = Modifier.padding(start = 2.dp).size(18.dp).rotate(rotation),
                         )
                     }
@@ -536,7 +560,11 @@ internal fun InfoSection(
     val period =
         aired?.let {
             if (isAiredFinished(m.status)) {
-                Triple(AppStrings.get(R.string.str_airing_period), "${it.first} – ${it.second}", Icons.Outlined.CalendarMonth)
+                Triple(
+                    AppStrings.get(R.string.str_airing_period),
+                    "${it.first} – ${it.second}",
+                    Icons.Outlined.CalendarMonth,
+                )
             } else {
                 Triple(AppStrings.get(R.string.str_airing_start), it.first, Icons.Outlined.CalendarMonth)
             }
@@ -626,8 +654,14 @@ internal fun HeaderLandscape(
                             when {
                                 isContinueNext && playTarget != null ->
                                     AppStrings.get(R.string.fmt_continue_to_episode, playTarget.index.orEmpty())
-                                isResume && playTarget != null -> AppStrings.get(R.string.fmt_resume_episode, playTarget.index.orEmpty())
-                                playTarget != null -> AppStrings.get(R.string.fmt_play_episode, playTarget.index.orEmpty())
+                                isResume && playTarget != null -> AppStrings.get(
+                                    R.string.fmt_resume_episode,
+                                    playTarget.index.orEmpty(),
+                                )
+                                playTarget != null -> AppStrings.get(
+                                    R.string.fmt_play_episode,
+                                    playTarget.index.orEmpty(),
+                                )
                                 else -> AppStrings.get(R.string.str_no_episodes_yet)
                             },
                         )

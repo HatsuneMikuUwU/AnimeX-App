@@ -34,11 +34,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
 import com.uwu.animex.data.api.SimilarMovie
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun EndSuggestions(
@@ -71,7 +71,13 @@ internal fun EndSuggestions(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    if (movies.isEmpty()) AppStrings.get(R.string.str_finding_recommendations) else AppStrings.get(R.string.fmt_recommendations_similar_to, animeTitle),
+                    if (movies.isEmpty()) {
+                        AppStrings.get(
+                            R.string.str_finding_recommendations,
+                        )
+                    } else {
+                        AppStrings.get(R.string.fmt_recommendations_similar_to, animeTitle)
+                    },
                     color = Color.White.copy(alpha = 0.7f),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,

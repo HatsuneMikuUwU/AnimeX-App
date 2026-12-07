@@ -23,12 +23,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun AccountAvatar(modifier: Modifier = Modifier) {
@@ -53,7 +53,13 @@ fun AccountAvatar(modifier: Modifier = Modifier) {
     } else {
         Icon(
             Icons.Outlined.AccountCircle,
-            contentDescription = if (malLoggedIn || aniLoggedIn) AppStrings.get(R.string.nav_profile) else AppStrings.get(R.string.str_log_in),
+            contentDescription = if (malLoggedIn ||
+                aniLoggedIn
+            ) {
+                AppStrings.get(R.string.nav_profile)
+            } else {
+                AppStrings.get(R.string.str_log_in)
+            },
             modifier = modifier.size(32.dp),
         )
     }

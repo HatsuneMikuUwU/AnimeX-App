@@ -52,8 +52,15 @@ object TitleMatcher {
     private val TRAILING_NUMBER = Regex("\\s+([2-6])$")
     private val ROMANS =
         mapOf(
-            "II" to 2, "III" to 3, "IV" to 4, "V" to 5, "VI" to 6,
-            "VII" to 7, "VIII" to 8, "IX" to 9, "X" to 10,
+            "II" to 2,
+            "III" to 3,
+            "IV" to 4,
+            "V" to 5,
+            "VI" to 6,
+            "VII" to 7,
+            "VIII" to 8,
+            "IX" to 9,
+            "X" to 10,
         )
     private val WORD_NUMBERS =
         listOf("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth")

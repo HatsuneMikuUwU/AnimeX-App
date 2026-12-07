@@ -1,13 +1,13 @@
 package com.uwu.animex.data.local
 
 import android.content.Context
+import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
-import com.uwu.animex.R
 
 enum class PlayerButton(
     private val labelProvider: () -> String,
@@ -25,7 +25,6 @@ enum class PlayerButton(
 
     val label: String
         get() = labelProvider()
-
 }
 
 enum class PlayerOrientation(
@@ -33,16 +32,24 @@ enum class PlayerOrientation(
     val activityInfo: Int,
 ) {
     Free({ AppStrings.get(R.string.str_auto) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
-    Portrait({ AppStrings.get(R.string.str_portrait) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT),
-    Landscape({ AppStrings.get(R.string.str_landscape) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
-    ReversePortrait({ AppStrings.get(R.string.str_reverse_portrait) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
-    ReverseLandscape({ AppStrings.get(R.string.str_reverse_landscape) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
+    Portrait(
+        { AppStrings.get(R.string.str_portrait) },
+        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT,
+    ),
+    Landscape({
+        AppStrings.get(R.string.str_landscape)
+    }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
+    ReversePortrait({
+        AppStrings.get(R.string.str_reverse_portrait)
+    }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
+    ReverseLandscape({
+        AppStrings.get(R.string.str_reverse_landscape)
+    }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
 
     ;
 
     val label: String
         get() = labelProvider()
-
 }
 
 object PlayerPrefs {
@@ -392,7 +399,9 @@ object PlayerPrefs {
         val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE)
         val existing = sp?.getString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, null)?.takeIf { it.isNotBlank() }
         if (existing != null) return existing
-        val generated = java.util.UUID.randomUUID().toString()
+        val generated = java.util.UUID
+            .randomUUID()
+            .toString()
         sp?.edit()?.putString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, generated)?.apply()
         return generated
     }

@@ -48,11 +48,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

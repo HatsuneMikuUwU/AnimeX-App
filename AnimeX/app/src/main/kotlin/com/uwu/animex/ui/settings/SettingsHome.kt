@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CommentsDisabled
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -37,20 +38,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.ui.common.AppModalBottomSheet
+import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.SheetOptionItem
-import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.home.icon
 import com.uwu.animex.ui.util.WindowBlurEffect
-import androidx.compose.material.icons.outlined.CommentsDisabled
-import com.uwu.animex.data.local.CommunityPrefs
 
 @Composable
 internal fun HomeGroup() {
@@ -60,7 +60,11 @@ internal fun HomeGroup() {
     val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.Dashboard, title = stringResource(R.string.nav_home), initiallyExpanded = false) {
+    SettingGroup(
+        icon = Icons.Outlined.Dashboard,
+        title = stringResource(R.string.nav_home),
+        initiallyExpanded = false,
+    ) {
         PrefItem(
             icon = Icons.Outlined.ViewAgenda,
             title = stringResource(R.string.settings_home_reorder),

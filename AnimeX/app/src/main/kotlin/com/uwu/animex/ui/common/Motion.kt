@@ -42,9 +42,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import kotlinx.coroutines.delay
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import kotlinx.coroutines.delay
 
 object AppMotion {
     const val FADE_OUT_MS = 90

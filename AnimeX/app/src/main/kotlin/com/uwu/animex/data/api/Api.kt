@@ -8,6 +8,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
+import com.uwu.animex.R
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
@@ -23,6 +24,7 @@ import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.core.security.Secrets
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.CuplixListData
@@ -64,8 +66,6 @@ import java.io.IOException
 import java.lang.reflect.Type
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 object Api {
     const val API_LIMIT = 30
@@ -453,8 +453,7 @@ object Api {
         }
     }
 
-    private fun gateFresh(): Boolean =
-        resolved && SystemClock.elapsedRealtime() - resolvedAt < GATE_TTL_MS
+    private fun gateFresh(): Boolean = resolved && SystemClock.elapsedRealtime() - resolvedAt < GATE_TTL_MS
 
     suspend fun ensureReady() {
         ensureDomains()

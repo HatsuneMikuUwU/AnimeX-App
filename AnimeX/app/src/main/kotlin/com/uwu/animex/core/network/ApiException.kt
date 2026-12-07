@@ -1,6 +1,8 @@
 package com.uwu.animex.core.network
 
 import com.google.gson.JsonParseException
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.sync.HttpException
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
@@ -9,8 +11,6 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.net.UnknownServiceException
 import javax.net.ssl.SSLException
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 sealed class ApiException(
     message: String,

@@ -67,6 +67,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.data.local.PaletteStyle
@@ -96,7 +97,6 @@ import com.uwu.animex.ui.theme.coerceToUiScale
 import com.uwu.animex.ui.theme.effectiveSpec
 import com.uwu.animex.ui.theme.toHexString
 import com.uwu.animex.ui.theme.toUiScalePercent
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun UiScaleGroup() {
@@ -240,7 +240,10 @@ internal fun CustomizationGroup() {
             subtitle =
                 when {
                     dynamicActive -> AppStrings.get(R.string.str_turn_off_dynamic_color_first_to_2)
-                    settings.customSeed != 0 -> AppStrings.get(R.string.fmt_active_color, settings.seedColor.toHexString())
+                    settings.customSeed != 0 -> AppStrings.get(
+                        R.string.fmt_active_color,
+                        settings.seedColor.toHexString(),
+                    )
                     else -> AppStrings.get(R.string.str_pick_your_own_color_or_extract)
                 },
             shape = itemShape(1, itemCount),
@@ -269,7 +272,12 @@ internal fun CustomizationGroup() {
                 if (settings.paletteStyle.forcesSpec2026) {
                     AppStrings.get(R.string.str_expressive_2026_automatic_for_cmf_style)
                 } else if (runningSpec != settings.colorSpec) {
-                    AppStrings.get(R.string.fmt_running_as_in_style, settings.colorSpec.label, runningSpec.label, settings.paletteStyle.label)
+                    AppStrings.get(
+                        R.string.fmt_running_as_in_style,
+                        settings.colorSpec.label,
+                        runningSpec.label,
+                        settings.paletteStyle.label,
+                    )
                 } else {
                     settings.colorSpec.label
                 },
@@ -377,7 +385,10 @@ internal fun CustomizationGroup() {
             subtitle =
                 when {
                     !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
-                    barEffectEnabled -> AppStrings.get(R.string.fmt_for_tab_bar_toolbar_and_search, settings.barEffect.label)
+                    barEffectEnabled -> AppStrings.get(
+                        R.string.fmt_for_tab_bar_toolbar_and_search,
+                        settings.barEffect.label,
+                    )
                     else -> AppStrings.get(R.string.str_enable_blur_effect_first)
                 },
             shape = itemShape(11, itemCount),
@@ -663,7 +674,11 @@ internal fun BackgroundGroup() {
             subtitle =
                 when {
                     none -> AppStrings.get(R.string.str_choose_an_animated_background_first)
-                    event != null -> AppStrings.get(R.string.fmt_it_s_season_special_background_active, event.label, event.endLabel)
+                    event != null -> AppStrings.get(
+                        R.string.fmt_it_s_season_special_background_active,
+                        event.label,
+                        event.endLabel,
+                    )
                     else -> AppStrings.get(R.string.str_special_backgrounds_for_halloween_christmas_and)
                 },
             shape = itemShape(count - 1, count),

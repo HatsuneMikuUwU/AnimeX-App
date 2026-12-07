@@ -45,6 +45,7 @@ enum class AppLanguage(
 
 object AppLanguagePrefs {
     private val systemDefaultLocale: Locale = Locale.getDefault()
+
     @Volatile
     private var appContext: Context? = null
 
@@ -171,11 +172,20 @@ object AppStrings {
         return when {
             s.contains("ongoing") || s.contains("airing") || s.contains("sedang tayang") ->
                 resolve(R.string.str_status_ongoing).ifBlank { raw }
-            s.contains("finish") || s.contains("complete") || s.contains("ended") ||
-                s.contains("selesai") || s.contains("tamat") || s == "done" ->
+            s.contains("finish") ||
+                s.contains("complete") ||
+                s.contains("ended") ||
+                s.contains("selesai") ||
+                s.contains("tamat") ||
+                s == "done" ->
                 resolve(R.string.str_status_finished).ifBlank { raw }
-            s.contains("upcoming") || s.contains("waiting") || s.contains("not yet") ||
-                s.contains("belum") || s.contains("akan datang") || s == "tba" || s.contains("soon") ->
+            s.contains("upcoming") ||
+                s.contains("waiting") ||
+                s.contains("not yet") ||
+                s.contains("belum") ||
+                s.contains("akan datang") ||
+                s == "tba" ||
+                s.contains("soon") ->
                 resolve(R.string.str_status_upcoming).ifBlank { raw }
             else -> raw
         }

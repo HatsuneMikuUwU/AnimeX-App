@@ -1,10 +1,10 @@
 package com.uwu.animex.core.network
 
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 class HostRateLimiterInterceptor : Interceptor {
     private class HostPolicy(

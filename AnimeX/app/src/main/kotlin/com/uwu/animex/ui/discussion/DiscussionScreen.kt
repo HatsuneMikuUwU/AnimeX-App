@@ -6,9 +6,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -39,6 +39,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -80,6 +83,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -103,6 +107,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
@@ -137,12 +143,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import kotlin.math.roundToInt
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.runtime.snapshotFlow
 
 private val InputBarHeight = 56.dp
 
@@ -216,8 +216,20 @@ fun DiscussionScreen(
     val backdrop = rememberBlurBackdrop()
     val isEpisode = scope == DiscussionScope.Episode
     val headerTitle = if (isEpisode) AppStrings.get(R.string.str_comments) else AppStrings.get(R.string.str_discussions)
-    val emptyTitle = if (isEpisode) AppStrings.get(R.string.str_no_comments_yet) else AppStrings.get(R.string.str_no_discussions_yet)
-    val inputHint = if (isEpisode) AppStrings.get(R.string.str_write_a_comment) else AppStrings.get(R.string.str_write_a_discussion)
+    val emptyTitle = if (isEpisode) {
+        AppStrings.get(
+            R.string.str_no_comments_yet,
+        )
+    } else {
+        AppStrings.get(R.string.str_no_discussions_yet)
+    }
+    val inputHint = if (isEpisode) {
+        AppStrings.get(
+            R.string.str_write_a_comment,
+        )
+    } else {
+        AppStrings.get(R.string.str_write_a_discussion)
+    }
     val items =
         when (val s = state) {
             is UiState.Ready -> s.value
@@ -290,7 +302,13 @@ fun DiscussionScreen(
             val matchIndex = chronologicalItems.indexOfFirst { it.id == deepLinkAnchorId }
             if (matchIndex >= 0) {
                 val targetItem = chronologicalItems[matchIndex]
-                val headerOffset = if (loadMoreError) 1 else if (loadingMore) 3 else 0
+                val headerOffset = if (loadMoreError) {
+                    1
+                } else if (loadingMore) {
+                    3
+                } else {
+                    0
+                }
                 val scrollIndex = (matchIndex + headerOffset).coerceAtLeast(0)
                 listState.scrollToItem(scrollIndex)
                 if (!targetParentId.isNullOrBlank() && isEpisode) {
@@ -436,7 +454,13 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) AppStrings.get(R.string.str_comment_updated) else AppStrings.get(R.string.str_discussion_updated),
+                                                    if (isEpisode) {
+                                                        AppStrings.get(
+                                                            R.string.str_comment_updated,
+                                                        )
+                                                    } else {
+                                                        AppStrings.get(R.string.str_discussion_updated)
+                                                    },
                                                 )
                                             }
                                         },
@@ -445,7 +469,13 @@ fun DiscussionScreen(
                                                 onComplete()
                                                 snackbar.show(
                                                     snackScope,
-                                                    if (isEpisode) AppStrings.get(R.string.str_comment_deleted) else AppStrings.get(R.string.str_discussion_deleted),
+                                                    if (isEpisode) {
+                                                        AppStrings.get(
+                                                            R.string.str_comment_deleted,
+                                                        )
+                                                    } else {
+                                                        AppStrings.get(R.string.str_discussion_deleted)
+                                                    },
                                                 )
                                             }
                                         },
@@ -619,8 +649,14 @@ private fun DiscussionInputBar(
                     Modifier
                         .weight(1f)
                         .heightIn(min = InputBarHeight)
-                        .barGlass(glassStyle, backdrop, shape, cs.surfaceContainer, strokeCornerRadius = InputBarHeight / 2)
-                        .clip(shape)
+                        .barGlass(
+                            glassStyle,
+                            backdrop,
+                            shape,
+                            cs.surfaceContainer,
+                            strokeCornerRadius =
+                                InputBarHeight / 2,
+                        ).clip(shape)
                         .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
                         .padding(horizontal = 20.dp, vertical = 16.dp),
                     contentAlignment = Alignment.CenterStart,
@@ -666,7 +702,13 @@ private fun DiscussionInputBar(
                     }
                 }
                 FloatingGlassButton(
-                    contentDescription = if (loggedIn) AppStrings.get(R.string.str_send) else AppStrings.get(R.string.str_log_in),
+                    contentDescription = if (loggedIn) {
+                        AppStrings.get(
+                            R.string.str_send,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_log_in)
+                    },
                     onClick =
                         hapticClick {
                             if (!loggedIn) {
@@ -877,7 +919,13 @@ private fun ReplyItem(
                             modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
                         )
                     }
-                    if (!readOnly) ActionLabel(AppStrings.get(R.string.str_reply), enabled = canReply, onClick = onReply)
+                    if (!readOnly) {
+                        ActionLabel(
+                            AppStrings.get(R.string.str_reply),
+                            enabled = canReply,
+                            onClick = onReply,
+                        )
+                    }
                 }
             }
         }
@@ -928,7 +976,9 @@ internal fun DiscussionRow(
             "diedit".takeIf { !discussion.timeUpdated.isNullOrBlank() },
         ).joinToString(" · ")
     val replyToComment = {
-        onStartReply(ReplyTarget(discussion, discussion.username ?: AppStrings.get(R.string.str_user), discussion.body(), false))
+        onStartReply(
+            ReplyTarget(discussion, discussion.username ?: AppStrings.get(R.string.str_user), discussion.body(), false),
+        )
     }
 
     Column(
@@ -1058,7 +1108,13 @@ internal fun DiscussionRow(
                             )
                         }
                         if (socialActions) {
-                            if (!readOnly) ActionLabel(AppStrings.get(R.string.str_reply), enabled = canReply, onClick = replyToComment)
+                            if (!readOnly) {
+                                ActionLabel(
+                                    AppStrings.get(R.string.str_reply),
+                                    enabled = canReply,
+                                    onClick = replyToComment,
+                                )
+                            }
                             ActionLabel(
                                 text = discussion.likeCount ?: "0",
                                 icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
@@ -1086,7 +1142,11 @@ internal fun DiscussionRow(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!expanded) {
-                    ThreadToggle(AppStrings.get(R.string.fmt_view_replies, replyCount), enabled = hasId, onClick = onToggleReplies)
+                    ThreadToggle(
+                        AppStrings.get(R.string.fmt_view_replies, replyCount),
+                        enabled = hasId,
+                        onClick = onToggleReplies,
+                    )
                 } else {
                     when {
                         thread.loading ->
@@ -1133,7 +1193,13 @@ internal fun DiscussionRow(
     if (editDialog) {
         AppDialog(
             icon = Icons.Outlined.Edit,
-            title = if (isEpisode) AppStrings.get(R.string.str_edit_comment) else AppStrings.get(R.string.str_edit_discussion),
+            title = if (isEpisode) {
+                AppStrings.get(
+                    R.string.str_edit_comment,
+                )
+            } else {
+                AppStrings.get(R.string.str_edit_discussion)
+            },
             onDismiss = { if (!actionBusy) editDialog = false },
             text = {
                 val editState = rememberTextFieldState(initialText = editText)
@@ -1161,7 +1227,13 @@ internal fun DiscussionRow(
     if (deleteDialog) {
         AppDialog(
             icon = Icons.Outlined.Delete,
-            title = if (isEpisode) AppStrings.get(R.string.str_delete_comment) else AppStrings.get(R.string.str_delete_discussion),
+            title = if (isEpisode) {
+                AppStrings.get(
+                    R.string.str_delete_comment,
+                )
+            } else {
+                AppStrings.get(R.string.str_delete_discussion)
+            },
             onDismiss = { if (!actionBusy) deleteDialog = false },
             text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
             confirmButton = {
@@ -1176,7 +1248,13 @@ internal fun DiscussionRow(
     if (reportDialog) {
         AppDialog(
             icon = Icons.Outlined.Flag,
-            title = if (isEpisode) AppStrings.get(R.string.str_report_comment) else AppStrings.get(R.string.str_report_discussion),
+            title = if (isEpisode) {
+                AppStrings.get(
+                    R.string.str_report_comment,
+                )
+            } else {
+                AppStrings.get(R.string.str_report_discussion)
+            },
             onDismiss = { if (!actionBusy) reportDialog = false },
             text = { Text(AppStrings.get(R.string.str_your_report_will_be_sent_to)) },
             confirmButton = {

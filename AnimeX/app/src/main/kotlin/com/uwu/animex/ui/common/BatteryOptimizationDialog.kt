@@ -5,8 +5,8 @@ import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.R
+import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.data.local.AppStrings
 
 @Composable

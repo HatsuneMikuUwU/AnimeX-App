@@ -3,8 +3,8 @@ package com.uwu.animex.data.model
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import com.uwu.animex.data.user.UserApi.Discussion
-import com.uwu.animex.data.user.unmaskAccountSecret
 import com.uwu.animex.data.user.parseUserApiList
+import com.uwu.animex.data.user.unmaskAccountSecret
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -87,7 +87,8 @@ class ModelsAndUserParserTest {
         assertEquals("c1", items.first().id)
 
         val allNullJson = """{"data":{"list":null,"comment":null},"list":null}"""
-        val emptyItems = parseUserApiList(gson, JsonParser.parseString(allNullJson).asJsonObject, Discussion::class.java)
+        val emptyItems =
+            parseUserApiList(gson, JsonParser.parseString(allNullJson).asJsonObject, Discussion::class.java)
         assertTrue(emptyItems.isEmpty())
     }
 }

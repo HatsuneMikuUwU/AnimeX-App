@@ -80,16 +80,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.uwu.animex.R
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BatteryOptimization
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.notifications.AlarmManagerScheduler
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private data class OnboardPage(
     val icon: ImageVector,
@@ -189,7 +189,16 @@ fun OnboardingScreen(
         when {
             current != null && !current.granted -> CtaState(current.cta, current.icon)
             !isLast -> CtaState(AppStrings.get(R.string.str_continue), Icons.AutoMirrored.Outlined.ArrowForward)
-            setup.allGranted -> CtaState(if (permissionsOnly) AppStrings.get(R.string.str_ready_action) else AppStrings.get(R.string.str_let_s_watch), Icons.Outlined.Check)
+            setup.allGranted -> CtaState(
+                if (permissionsOnly) {
+                    AppStrings.get(
+                        R.string.str_ready_action,
+                    )
+                } else {
+                    AppStrings.get(R.string.str_let_s_watch)
+                },
+                Icons.Outlined.Check,
+            )
             else -> CtaState(AppStrings.get(R.string.str_grant_permissions), Icons.AutoMirrored.Outlined.ArrowBack)
         }
 

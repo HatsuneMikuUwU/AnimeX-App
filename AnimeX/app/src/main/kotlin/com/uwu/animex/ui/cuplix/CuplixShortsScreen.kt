@@ -53,9 +53,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.data.api.CuplixFeed
 import com.uwu.animex.data.api.cuplixKey
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.CuplixWatched
 import com.uwu.animex.data.model.Cuplix
@@ -69,8 +71,6 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.findActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private const val VIEW_AFTER_MS = 3_000L
 private const val LOAD_MORE_REMAINING = 1
@@ -310,7 +310,10 @@ fun CuplixShortsScreen(
                 .zIndex(3f),
         ) {
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
-                ShadowIcon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = AppStrings.get(R.string.str_back_2))
+                ShadowIcon(
+                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = AppStrings.get(R.string.str_back_2),
+                )
             }
             clips.getOrNull(pagerState.currentPage)?.let { current ->
                 ClipViewsChip(current, Modifier.align(Alignment.Center))
@@ -318,7 +321,13 @@ fun CuplixShortsScreen(
             IconButton(onClick = toggleMute, modifier = Modifier.align(Alignment.CenterEnd)) {
                 ShadowIcon(
                     if (muted) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
-                    contentDescription = if (muted) AppStrings.get(R.string.str_unmute) else AppStrings.get(R.string.str_mute),
+                    contentDescription = if (muted) {
+                        AppStrings.get(
+                            R.string.str_unmute,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_mute)
+                    },
                 )
             }
         }

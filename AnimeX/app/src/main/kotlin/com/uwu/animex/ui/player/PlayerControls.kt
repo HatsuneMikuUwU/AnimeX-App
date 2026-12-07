@@ -49,11 +49,11 @@ import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Replay10
-import androidx.compose.material.icons.outlined.PauseCircleOutline
-import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Speed
@@ -63,22 +63,21 @@ import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,8 +98,10 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
+import com.uwu.animex.R
 import com.uwu.animex.data.api.SkipStamp
 import com.uwu.animex.data.api.SkipType
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppMotion
@@ -114,8 +115,6 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @androidx.annotation.OptIn(UnstableApi::class)
 enum class PlayerResize(
@@ -129,7 +128,6 @@ enum class PlayerResize(
 
     val label: String
         get() = labelProvider()
-
 
     fun next(): PlayerResize = entries[(ordinal + 1) % entries.size]
 }
@@ -173,7 +171,13 @@ private fun YouTubeAutoplayButton(
     ) {
         Icon(
             if (checked) Icons.Outlined.PlayCircleOutline else Icons.Outlined.PauseCircleOutline,
-            contentDescription = if (checked) AppStrings.get(R.string.str_autoplay_on) else AppStrings.get(R.string.str_autoplay_off),
+            contentDescription = if (checked) {
+                AppStrings.get(
+                    R.string.str_autoplay_on,
+                )
+            } else {
+                AppStrings.get(R.string.str_autoplay_off)
+            },
             tint = Color.White,
             modifier = Modifier.size(24.dp),
         )
@@ -794,12 +798,18 @@ fun PlayerChrome(
         AnimatedVisibility(
             visible = controlsShown,
             enter = if (reduceMotion) {
-                fadeIn(animationSpec = androidx.compose.animation.core.snap())
+                fadeIn(
+                    animationSpec = androidx.compose.animation.core
+                        .snap(),
+                )
             } else {
                 AppMotion.fadeEnter()
             },
             exit = if (reduceMotion) {
-                fadeOut(animationSpec = androidx.compose.animation.core.snap())
+                fadeOut(
+                    animationSpec = androidx.compose.animation.core
+                        .snap(),
+                )
             } else {
                 AppMotion.fadeExit()
             },
@@ -853,7 +863,15 @@ fun PlayerChrome(
                             onToggle = {
                                 val next = !autoplayEnabled
                                 PlayerPrefs.setAutoplayEnabled(next)
-                                showHint(if (next) AppStrings.get(R.string.str_autoplay_on) else AppStrings.get(R.string.str_autoplay_disabled))
+                                showHint(
+                                    if (next) {
+                                        AppStrings.get(
+                                            R.string.str_autoplay_on,
+                                        )
+                                    } else {
+                                        AppStrings.get(R.string.str_autoplay_disabled)
+                                    },
+                                )
                                 poke++
                             },
                         )
@@ -887,7 +905,11 @@ fun PlayerChrome(
                         if (onComment != null) {
                             Spacer(Modifier.width(8.dp))
                             OverlayButton(onComment) {
-                                Icon(Icons.Outlined.Forum, contentDescription = AppStrings.get(R.string.str_episode_comments), tint = Color.White)
+                                Icon(
+                                    Icons.Outlined.Forum,
+                                    contentDescription = AppStrings.get(R.string.str_episode_comments),
+                                    tint = Color.White,
+                                )
                             }
                             Spacer(Modifier.width(4.dp))
                         } else {
@@ -1124,10 +1146,16 @@ fun PlayerChrome(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             if (PlayerButton.LOCK !in hiddenButtons) {
-                                PillButton(Icons.Outlined.Lock, AppStrings.get(R.string.str_lock)) { onLockedChange(true) }
+                                PillButton(
+                                    Icons.Outlined.Lock,
+                                    AppStrings.get(R.string.str_lock),
+                                ) { onLockedChange(true) }
                             }
                             if (streamUrl.isNotBlank() && PlayerButton.EXTERNAL !in hiddenButtons) {
-                                PillButton(Icons.AutoMirrored.Outlined.OpenInNew, AppStrings.get(R.string.str_external)) {
+                                PillButton(
+                                    Icons.AutoMirrored.Outlined.OpenInNew,
+                                    AppStrings.get(R.string.str_external),
+                                ) {
                                     player.pause()
                                     ExternalPlayer.open(ctx, externalLauncher, epId, streamUrl, title, onMessage)
                                     poke++
@@ -1174,7 +1202,10 @@ fun PlayerChrome(
                                 }
                             }
                             if (opVisible) {
-                                PillButton(Icons.Outlined.FastForward, AppStrings.get(R.string.str_skip_op)) { skipOp() }
+                                PillButton(
+                                    Icons.Outlined.FastForward,
+                                    AppStrings.get(R.string.str_skip_op),
+                                ) { skipOp() }
                             }
                         }
                     }
@@ -1286,14 +1317,20 @@ fun PlayerChrome(
                     tint = Color.White,
                     modifier = Modifier.size(if (compact) 28.dp else 32.dp),
                 )
-                Text(AppStrings.get(R.string.fmt_sec, abs(seekAcc)), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                Text(
+                    AppStrings.get(R.string.fmt_sec, abs(seekAcc)),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
 
         swipeSeek?.let { target ->
             val delta = (target - pos) / 1000
             Text(
-                text = formatTime(target) + "  (" + (if (delta >= 0) "+" else "") + delta + AppStrings.get(R.string.str_sec_paren_suffix),
+                text =
+                    formatTime(target) + "  (" + (if (delta >= 0) "+" else "") + delta +
+                        AppStrings.get(R.string.str_sec_paren_suffix),
                 color = Color.White,
                 style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                 modifier =

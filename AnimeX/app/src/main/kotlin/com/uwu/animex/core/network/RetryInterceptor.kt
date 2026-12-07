@@ -1,5 +1,7 @@
 package com.uwu.animex.core.network
 
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -8,8 +10,6 @@ import java.net.UnknownServiceException
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 class RetryInterceptor(
     private val maxRetries: Int = 3,

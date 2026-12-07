@@ -51,15 +51,15 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,12 +70,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.anilist.AniListLibrary
 import com.uwu.animex.data.api.TitleNoise
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.local.statusOf
@@ -90,13 +93,13 @@ import com.uwu.animex.ui.common.AnimatedNavIcon
 import com.uwu.animex.ui.common.AppBadgedBox
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
-import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.DetailPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTabBarHeight
 import com.uwu.animex.ui.common.FloatingTabBarMargin
 import com.uwu.animex.ui.common.FloatingTabBarOverlay
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.floatingTabBarSpace
@@ -112,9 +115,6 @@ import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.CommunityPrefs
 
 internal data class DetailTab(
     val label: String,
@@ -298,7 +298,12 @@ fun DetailScreen(
         remember {
             listOf(
                 DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, 0),
-                DetailTab(AppStrings.get(R.string.str_episode), Icons.Outlined.VideoLibrary, Icons.Filled.VideoLibrary, 1),
+                DetailTab(
+                    AppStrings.get(R.string.str_episode),
+                    Icons.Outlined.VideoLibrary,
+                    Icons.Filled.VideoLibrary,
+                    1,
+                ),
                 DetailTab(AppStrings.get(R.string.str_season), Icons.Outlined.Layers, Icons.Filled.Layers, 2),
                 DetailTab(AppStrings.get(R.string.str_characters), Icons.Outlined.People, Icons.Filled.People, 3),
             )
@@ -379,7 +384,10 @@ fun DetailScreen(
                                 if (movie == null) return@hapticClick
                                 if (alertOn) {
                                     EpisodeAlerts.disable(alertKey)
-                                    snackbar.show(snackScope, AppStrings.get(R.string.str_new_episode_alerts_turned_off))
+                                    snackbar.show(
+                                        snackScope,
+                                        AppStrings.get(R.string.str_new_episode_alerts_turned_off),
+                                    )
                                 } else {
                                     EpisodeAlerts.enable(movie.copy(id = movieId), episodeCount)
                                     if (needsNotificationSetup(ctx)) NotificationRouter.pendingOpenSetup.value = true
@@ -390,7 +398,13 @@ fun DetailScreen(
                             Icon(
                                 if (alertOn) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
                                 contentDescription =
-                                    if (alertOn) AppStrings.get(R.string.str_turn_off_new_episode_alerts) else AppStrings.get(R.string.str_new_episode_alerts),
+                                    if (alertOn) {
+                                        AppStrings.get(
+                                            R.string.str_turn_off_new_episode_alerts,
+                                        )
+                                    } else {
+                                        AppStrings.get(R.string.str_new_episode_alerts)
+                                    },
                                 tint =
                                     if (alertOn) {
                                         MaterialTheme.colorScheme.primary
@@ -419,7 +433,10 @@ fun DetailScreen(
                                         } catch (e: Exception) {
                                             snackbar.show(
                                                 snackScope,
-                                                AppStrings.get(R.string.fmt_failed_to_update_favorite_on_anilist, e.toUserMessage()),
+                                                AppStrings.get(
+                                                    R.string.fmt_failed_to_update_favorite_on_anilist,
+                                                    e.toUserMessage(),
+                                                ),
                                             )
                                         } finally {
                                             favOverride = null
@@ -437,7 +454,13 @@ fun DetailScreen(
                                     Icon(
                                         if (f) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                         contentDescription =
-                                            if (f) AppStrings.get(R.string.str_remove_from_favorites) else AppStrings.get(R.string.str_add_to_favorites),
+                                            if (f) {
+                                                AppStrings.get(
+                                                    R.string.str_remove_from_favorites,
+                                                )
+                                            } else {
+                                                AppStrings.get(R.string.str_add_to_favorites)
+                                            },
                                         tint =
                                             if (f) {
                                                 MaterialTheme.colorScheme.error
@@ -469,7 +492,9 @@ fun DetailScreen(
                         Column(
                             modifier =
                                 Modifier.padding(
-                                    bottom = (if (!landscape) FloatingTabBarHeight + FloatingTabBarMargin else 0.dp) + LocalMiniPlayerInset.current,
+                                    bottom =
+                                        (if (!landscape) FloatingTabBarHeight + FloatingTabBarMargin else 0.dp) +
+                                            LocalMiniPlayerInset.current,
                                 ),
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -480,7 +505,10 @@ fun DetailScreen(
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.padding(end = 4.dp),
                                 ) {
-                                    Icon(episodeSort.icon, contentDescription = AppStrings.get(R.string.str_sort_episodes))
+                                    Icon(
+                                        episodeSort.icon,
+                                        contentDescription = AppStrings.get(R.string.str_sort_episodes),
+                                    )
                                 }
                             }
                             ExtendedFloatingActionButton(
@@ -507,7 +535,14 @@ fun DetailScreen(
                                         transitionSpec = { AppMotion.crossfade(motion) },
                                         label = "fab-status-text",
                                     ) { (s, rw) ->
-                                        Text(if (rw) AppStrings.get(R.string.str_rewatching) else s?.label ?: AppStrings.get(R.string.str_set_status))
+                                        Text(
+                                            if (rw) {
+                                                AppStrings.get(R.string.str_rewatching)
+                                            } else {
+                                                s?.label
+                                                    ?: AppStrings.get(R.string.str_set_status)
+                                            },
+                                        )
                                     }
                                 },
                             )

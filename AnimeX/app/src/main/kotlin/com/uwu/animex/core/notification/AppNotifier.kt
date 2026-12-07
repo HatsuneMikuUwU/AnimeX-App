@@ -13,10 +13,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.uwu.animex.MainActivity
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.EpisodeSource
 import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.ui.viewmodel.DiscussionScope
-import com.uwu.animex.data.local.AppStrings
 
 object AppNotifier {
     const val CHANNEL_EPISODES = "episode_alerts_high"
@@ -156,8 +156,11 @@ object AppNotifier {
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(openUpdateIntent(context, REQUEST_APP_UPDATE))
-                .addAction(0, AppStrings.get(R.string.str_what_s_new), openUpdateIntent(context, REQUEST_APP_UPDATE_ACTION))
-                .setAutoCancel(true)
+                .addAction(
+                    0,
+                    AppStrings.get(R.string.str_what_s_new),
+                    openUpdateIntent(context, REQUEST_APP_UPDATE_ACTION),
+                ).setAutoCancel(true)
                 .build()
         NotificationManagerCompat.from(context).notify(AppUpdate.NOTIFICATION_ID, notif)
         return true
@@ -253,7 +256,15 @@ object AppNotifier {
         message: String,
         newCount: Int = 1,
     ): Boolean {
-        val label = title?.takeIf(String::isNotBlank) ?: if (scope == DiscussionScope.Episode) AppStrings.get(R.string.str_episode_comments) else AppStrings.get(R.string.str_anime_discussions)
+        val label =
+            title?.takeIf(String::isNotBlank)
+                ?: if (scope ==
+                    DiscussionScope.Episode
+                ) {
+                    AppStrings.get(R.string.str_episode_comments)
+                } else {
+                    AppStrings.get(R.string.str_anime_discussions)
+                }
         val sender = author?.takeIf(String::isNotBlank) ?: AppStrings.get(R.string.str_someone)
         val header =
             if (newCount > 1) {

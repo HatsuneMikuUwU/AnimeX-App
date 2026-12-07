@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -63,8 +65,6 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.rememberStatusLongClick
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun SeasonListTab(
@@ -75,7 +75,11 @@ internal fun SeasonListTab(
     onOpen: (String) -> Unit,
 ) {
     if (seasons.isEmpty()) {
-        AnimatedEmptyState(icon = Icons.Outlined.Layers, title = AppStrings.get(R.string.str_no_other_seasons), modifier = modifier)
+        AnimatedEmptyState(
+            icon = Icons.Outlined.Layers,
+            title = AppStrings.get(R.string.str_no_other_seasons),
+            modifier = modifier,
+        )
         return
     }
     LazyColumn(

@@ -96,24 +96,24 @@ import com.uwu.animex.core.network.DohSettings
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.core.notification.NotificationSettings
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.DataBackup
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
+import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.clearLoadCache
-import kotlinx.coroutines.launch
-import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
+import kotlinx.coroutines.launch
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
 
@@ -263,7 +263,11 @@ private fun NotificationsGroup() {
         }
     }
 
-    SettingGroup(icon = Icons.Outlined.Notifications, title = stringResource(R.string.nav_notifications), initiallyExpanded = false) {
+    SettingGroup(
+        icon = Icons.Outlined.Notifications,
+        title = stringResource(R.string.nav_notifications),
+        initiallyExpanded = false,
+    ) {
         SwitchItem(
             icon = Icons.Outlined.NotificationsActive,
             title = stringResource(R.string.settings_notif_background),
@@ -353,7 +357,11 @@ private fun NetworkGroup() {
     val selected by DohSettings.selected.collectAsStateWithLifecycle()
     var showDnsDialog by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.Cloud, title = stringResource(R.string.settings_network), initiallyExpanded = false) {
+    SettingGroup(
+        icon = Icons.Outlined.Cloud,
+        title = stringResource(R.string.settings_network),
+        initiallyExpanded = false,
+    ) {
         PrefItem(
             icon = Icons.Outlined.Cloud,
             title = "DNS over HTTPS",
@@ -385,7 +393,11 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
 
-    SettingGroup(icon = Icons.Outlined.Forum, title = stringResource(R.string.settings_about), initiallyExpanded = false) {
+    SettingGroup(
+        icon = Icons.Outlined.Forum,
+        title = stringResource(R.string.settings_about),
+        initiallyExpanded = false,
+    ) {
         PrefItem(
             icon = Icons.Outlined.Info,
             title = stringResource(R.string.settings_about_animex),
@@ -422,7 +434,13 @@ private fun AccountsGroup(
     SettingGroup(icon = Icons.Outlined.ManageAccounts, title = stringResource(R.string.settings_accounts)) {
         PrefItem(
             icon = Icons.Outlined.AccountCircle,
-            title = if (loggedIn) user?.name ?: stringResource(R.string.settings_loading_wait) else stringResource(R.string.settings_mal_login),
+            title = if (loggedIn) {
+                user?.name ?: stringResource(
+                    R.string.settings_loading_wait,
+                )
+            } else {
+                stringResource(R.string.settings_mal_login)
+            },
             subtitle =
                 stringResource(
                     if (loggedIn) R.string.settings_mal_profile_subtitle else R.string.settings_mal_connect_subtitle,
@@ -460,7 +478,13 @@ private fun AccountsGroup(
         )
         PrefItem(
             icon = Icons.Outlined.AccountCircle,
-            title = if (aniListLoggedIn) aniListUser?.name ?: stringResource(R.string.settings_loading_wait) else stringResource(R.string.settings_anilist_login),
+            title = if (aniListLoggedIn) {
+                aniListUser?.name ?: stringResource(
+                    R.string.settings_loading_wait,
+                )
+            } else {
+                stringResource(R.string.settings_anilist_login)
+            },
             subtitle =
                 stringResource(
                     if (aniListLoggedIn) {

@@ -42,12 +42,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.uwu.animex.R
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.history.HISTORY_TODAY
 import com.uwu.animex.data.history.HISTORY_YESTERDAY
 import com.uwu.animex.data.history.ProfileHistoryItem
 import com.uwu.animex.data.history.ProfileHistoryState
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppMotion
@@ -58,8 +60,6 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun ProfileHistorySection(
@@ -95,7 +95,10 @@ internal fun ProfileHistorySection(
                         onOpenDetail(bestId)
                     }
                     found.ranked.isNotEmpty() -> picking = item to found.ranked
-                    else -> snackbar.show(scope, AppStrings.get(R.string.fmt_was_not_found_on_animex_source, item.title))
+                    else -> snackbar.show(
+                        scope,
+                        AppStrings.get(R.string.fmt_was_not_found_on_animex_source, item.title),
+                    )
                 }
             } catch (e: Exception) {
                 snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed, e.toUserMessage()))
@@ -201,7 +204,11 @@ private fun HistoryPlaceholder() {
                 ) {
                     Text("Placeholder", Modifier.weight(1f).defaultPlaceholder(), fontSize = 16.sp, maxLines = 1)
                     Spacer(Modifier.size(8.dp))
-                    Text(AppStrings.get(R.string.str_0_items), Modifier.defaultPlaceholder(), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        AppStrings.get(R.string.str_0_items),
+                        Modifier.defaultPlaceholder(),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
                 repeat(if (group == 0) 3 else 2) {
                     Row(
@@ -262,11 +269,21 @@ private fun HistoryGroup(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(AppStrings.get(R.string.fmt_items, items.size), color = cs.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+            Text(
+                AppStrings.get(R.string.fmt_items, items.size),
+                color = cs.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
             Spacer(Modifier.size(8.dp))
             Icon(
                 Icons.Outlined.ExpandMore,
-                contentDescription = if (open) AppStrings.get(R.string.str_close) else AppStrings.get(R.string.str_open),
+                contentDescription = if (open) {
+                    AppStrings.get(
+                        R.string.str_close,
+                    )
+                } else {
+                    AppStrings.get(R.string.str_open)
+                },
                 modifier = Modifier.size(22.dp).rotate(rotation),
                 tint = cs.onSurfaceVariant,
             )

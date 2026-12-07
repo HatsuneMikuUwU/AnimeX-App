@@ -140,7 +140,9 @@ private fun HomeContent(
         layout.order.forEach { entry ->
             when (entry) {
                 HomeSection.Cuplix ->
-                    if (cuplixEnabled && (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)) {
+                    if (cuplixEnabled &&
+                        (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)
+                    ) {
                         item(key = "header:Cuplix") {
                             Box(animateItemExpressive()) {
                                 SectionHeader("Cuplix", { onMore("cuplix") }, icon = entry.icon)

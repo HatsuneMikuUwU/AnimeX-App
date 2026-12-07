@@ -101,12 +101,15 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
+import com.uwu.animex.R
 import com.uwu.animex.core.cache.ClipMediaCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.CuplixSaved
 import com.uwu.animex.data.local.PlayerPrefs
@@ -128,9 +131,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.CommunityPrefs
 
 private const val HOLD_MS = 250L
 private const val BUFFER_MIN_MS = 5_000
@@ -527,7 +527,13 @@ internal fun CuplixClipPage(
                 saved = isSaved,
                 onToggleSave = {
                     val nowSaved = CuplixSaved.toggle(clip)
-                    val message = if (nowSaved) AppStrings.get(R.string.str_cuplix_saved) else AppStrings.get(R.string.str_removed_from_saved)
+                    val message = if (nowSaved) {
+                        AppStrings.get(
+                            R.string.str_cuplix_saved,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_removed_from_saved)
+                    }
                     onMessage(message)
                 },
                 download = download,
@@ -748,7 +754,8 @@ private fun ClipRail(
                 if (rememberHideStats()) {
                     AppStrings.get(R.string.str_like)
                 } else {
-                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0)) ?: AppStrings.get(R.string.str_like)
+                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0))
+                        ?: AppStrings.get(R.string.str_like)
                 },
             onClick = onToggleLike,
         )
@@ -807,7 +814,13 @@ private fun downloadLabel(item: Downloads.Item?): String =
     when (item?.status) {
         null -> AppStrings.get(R.string.str_download)
         Downloads.Status.QUEUED -> AppStrings.get(R.string.str_queued_short)
-        Downloads.Status.DOWNLOADING -> if (item.percent >= 0f) "${item.percent.toInt()}%" else AppStrings.get(R.string.str_download)
+        Downloads.Status.DOWNLOADING -> if (item.percent >=
+            0f
+        ) {
+            "${item.percent.toInt()}%"
+        } else {
+            AppStrings.get(R.string.str_download)
+        }
         Downloads.Status.PAUSED -> AppStrings.get(R.string.action_pause)
         Downloads.Status.COMPLETED -> AppStrings.get(R.string.str_downloaded_short)
         Downloads.Status.FAILED -> AppStrings.get(R.string.str_failed)

@@ -48,14 +48,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -71,6 +71,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.user.UserApi
@@ -88,8 +90,6 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.ThreadState
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun OverlayButton(
@@ -132,7 +132,13 @@ internal fun EmbedTopBar(
                 OverlayButton(onBack) {
                     Icon(
                         if (compact) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = if (compact) AppStrings.get(R.string.str_minimize_to_mini_player) else AppStrings.get(R.string.str_back),
+                        contentDescription = if (compact) {
+                            AppStrings.get(
+                                R.string.str_minimize_to_mini_player,
+                            )
+                        } else {
+                            AppStrings.get(R.string.str_back)
+                        },
                         tint = Color.White,
                     )
                 }
@@ -145,26 +151,42 @@ internal fun EmbedTopBar(
                 )
                 if (showSources) {
                     OverlayButton(onSources) {
-                        Icon(Icons.Outlined.HighQuality, contentDescription = AppStrings.get(R.string.str_quality), tint = Color.White)
+                        Icon(
+                            Icons.Outlined.HighQuality,
+                            contentDescription = AppStrings.get(R.string.str_quality),
+                            tint = Color.White,
+                        )
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 if (onComment != null) {
                     OverlayButton(onComment) {
-                        Icon(Icons.Outlined.Forum, contentDescription = AppStrings.get(R.string.str_episode_comments), tint = Color.White)
+                        Icon(
+                            Icons.Outlined.Forum,
+                            contentDescription = AppStrings.get(R.string.str_episode_comments),
+                            tint = Color.White,
+                        )
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 if (showLock) {
                     OverlayButton({ onLock(true) }) {
-                        Icon(Icons.Outlined.LockOpen, contentDescription = AppStrings.get(R.string.str_lock_screen), tint = Color.White)
+                        Icon(
+                            Icons.Outlined.LockOpen,
+                            contentDescription = AppStrings.get(R.string.str_lock_screen),
+                            tint = Color.White,
+                        )
                     }
                 }
             }
         } else {
             Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp)) {
                 OverlayButton({ onLock(false) }) {
-                    Icon(Icons.Outlined.Lock, contentDescription = AppStrings.get(R.string.str_unlock), tint = Color.White)
+                    Icon(
+                        Icons.Outlined.Lock,
+                        contentDescription = AppStrings.get(R.string.str_unlock),
+                        tint = Color.White,
+                    )
                 }
             }
         }
@@ -247,7 +269,11 @@ internal fun EpisodePanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close), tint = Color.White)
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = AppStrings.get(R.string.str_close),
+                        tint = Color.White,
+                    )
                 }
             }
             val error = state.error
@@ -305,7 +331,12 @@ internal fun EpisodePanel(
                                     onClick = hapticClick { viewModel.loadMoreEpisodes() },
                                     modifier = Modifier.fillMaxWidth(),
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again), color = Color.White) }
+                                ) {
+                                    Text(
+                                        AppStrings.get(R.string.str_failed_to_load_more_try_again),
+                                        color = Color.White,
+                                    )
+                                }
                             }
                         } else if (state.loadingMore) {
                             item(key = "more-loading") {
@@ -395,7 +426,11 @@ internal fun CommentsPanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close), tint = cs.onSurface)
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = AppStrings.get(R.string.str_close),
+                        tint = cs.onSurface,
+                    )
                 }
             }
             UiStateContent(
@@ -472,7 +507,11 @@ internal fun PlayerLoadError(
             contentAlignment = Alignment.Center,
         ) {
             IconButton(onClick = hapticClick(block = onRetry)) {
-                Icon(Icons.Outlined.Refresh, contentDescription = AppStrings.get(R.string.str_try_again), tint = Color.White)
+                Icon(
+                    Icons.Outlined.Refresh,
+                    contentDescription = AppStrings.get(R.string.str_try_again),
+                    tint = Color.White,
+                )
             }
         }
         return

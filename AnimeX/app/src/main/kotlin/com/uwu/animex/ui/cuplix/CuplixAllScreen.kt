@@ -34,8 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.api.CuplixAllFeed
 import com.uwu.animex.data.api.cuplixKey
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.BlurContentBox
@@ -49,8 +51,6 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.detail.DetailActionButton
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private const val LOAD_MORE_THRESHOLD = 4
 
@@ -163,7 +163,13 @@ fun CuplixAllScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    if (clips.isEmpty()) AppStrings.get(R.string.str_failed_to_load_cuplix_try_again) else AppStrings.get(R.string.str_failed_to_load_more_try_again),
+                                    if (clips.isEmpty()) {
+                                        AppStrings.get(
+                                            R.string.str_failed_to_load_cuplix_try_again,
+                                        )
+                                    } else {
+                                        AppStrings.get(R.string.str_failed_to_load_more_try_again)
+                                    },
                                 )
                             }
                         }

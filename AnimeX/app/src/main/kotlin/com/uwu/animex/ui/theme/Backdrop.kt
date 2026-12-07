@@ -90,6 +90,19 @@ fun Modifier.barGlass(
 ): Modifier =
     when (style) {
         GlassStyle.Liquid -> if (backdrop != null) liquidGlass(backdrop, shape, container, strokeCornerRadius) else this
-        GlassStyle.Blur -> blurEffect(backdrop, shape = shape, blendColor = container).glassStroke(cornerRadius = strokeCornerRadius)
-        GlassStyle.Flat -> (if (drawFlatBackground) background(container, shape) else this).glassStroke(cornerRadius = strokeCornerRadius)
+        GlassStyle.Blur -> blurEffect(
+            backdrop,
+            shape = shape,
+            blendColor = container,
+        ).glassStroke(cornerRadius = strokeCornerRadius)
+        GlassStyle.Flat -> (
+            if (drawFlatBackground) {
+                background(
+                    container,
+                    shape,
+                )
+            } else {
+                this
+            }
+        ).glassStroke(cornerRadius = strokeCornerRadius)
     }

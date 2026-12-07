@@ -53,10 +53,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.ui.common.AppDropdownMenu
@@ -65,8 +67,6 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun EpisodeRow(
@@ -170,7 +170,11 @@ internal fun EpisodeRow(
                     )
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
                         if (done) {
-                            Icon(Icons.Outlined.Check, contentDescription = AppStrings.get(R.string.str_already_watched), tint = Color.White)
+                            Icon(
+                                Icons.Outlined.Check,
+                                contentDescription = AppStrings.get(R.string.str_already_watched),
+                                tint = Color.White,
+                            )
                         } else {
                             Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
                         }
@@ -274,7 +278,10 @@ internal fun DownloadButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> Icon(Icons.Outlined.Pause, contentDescription = AppStrings.get(R.string.str_paused))
+                    Downloads.Status.PAUSED -> Icon(
+                        Icons.Outlined.Pause,
+                        contentDescription = AppStrings.get(R.string.str_paused),
+                    )
                     Downloads.Status.COMPLETED ->
                         Icon(
                             Icons.Outlined.CheckCircle,

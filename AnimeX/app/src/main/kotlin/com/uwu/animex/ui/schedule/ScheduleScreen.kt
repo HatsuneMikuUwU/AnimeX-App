@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -59,8 +61,6 @@ import com.uwu.animex.ui.list.isGridScrollingUp
 import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import java.util.Calendar
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 val DAYS = listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")
 
@@ -176,7 +176,10 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
             UiStateContent(state = state, onRetry = { viewModel.refresh() }) { data ->
                 val list = data.filter { it.day.equals(DAYS[day], true) }
                 if (list.isEmpty()) {
-                    AnimatedEmptyState(icon = Icons.Outlined.EventBusy, title = AppStrings.get(R.string.str_schedule_is_empty))
+                    AnimatedEmptyState(
+                        icon = Icons.Outlined.EventBusy,
+                        title = AppStrings.get(R.string.str_schedule_is_empty),
+                    )
                 } else {
                     MovieGrid(list, onOpen, bottomPad = fabClearance(), showTime = true, gridState = gridState)
                 }

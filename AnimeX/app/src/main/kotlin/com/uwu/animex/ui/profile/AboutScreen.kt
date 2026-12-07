@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.BuildConfig
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -74,7 +75,6 @@ import com.uwu.animex.ui.common.RotatingCookieFrame
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.data.local.AppStrings
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/AnimeX-App"
 
@@ -93,12 +93,28 @@ private data class AboutLink(
 
 private val HIGHLIGHTS: List<AboutHighlight>
     get() =
-    listOf(
-        AboutHighlight(Icons.Outlined.Download, AppStrings.get(R.string.str_offline_mode), AppStrings.get(R.string.str_download_episodes_watch_offline)),
-        AboutHighlight(Icons.Outlined.Sync, AppStrings.get(R.string.str_sync_mal), AppStrings.get(R.string.str_watch_progress_syncs_to_myanimelist)),
-        AboutHighlight(Icons.Outlined.Notifications, AppStrings.get(R.string.str_release_notifications), AppStrings.get(R.string.str_know_right_when_a_new_episode)),
-        AboutHighlight(Icons.Outlined.Palette, "Material You", AppStrings.get(R.string.str_dynamic_color_follows_system_theme)),
-    )
+        listOf(
+            AboutHighlight(
+                Icons.Outlined.Download,
+                AppStrings.get(R.string.str_offline_mode),
+                AppStrings.get(R.string.str_download_episodes_watch_offline),
+            ),
+            AboutHighlight(
+                Icons.Outlined.Sync,
+                AppStrings.get(R.string.str_sync_mal),
+                AppStrings.get(R.string.str_watch_progress_syncs_to_myanimelist),
+            ),
+            AboutHighlight(
+                Icons.Outlined.Notifications,
+                AppStrings.get(R.string.str_release_notifications),
+                AppStrings.get(R.string.str_know_right_when_a_new_episode),
+            ),
+            AboutHighlight(
+                Icons.Outlined.Palette,
+                "Material You",
+                AppStrings.get(R.string.str_dynamic_color_follows_system_theme),
+            ),
+        )
 
 private val STACK =
     listOf(
@@ -128,11 +144,21 @@ fun AboutScreen(
     val uri = LocalUriHandler.current
     val links =
         listOf(
-            AboutLink(Icons.Outlined.Code, AppStrings.get(R.string.str_source_code), "HatsuneMikuUwU/AnimeX-App") { uri.openUri(REPO_URL) },
-            AboutLink(Icons.Outlined.NewReleases, AppStrings.get(R.string.str_releases), AppStrings.get(R.string.str_release_notes_and_latest_apk)) {
+            AboutLink(Icons.Outlined.Code, AppStrings.get(R.string.str_source_code), "HatsuneMikuUwU/AnimeX-App") {
+                uri.openUri(REPO_URL)
+            },
+            AboutLink(
+                Icons.Outlined.NewReleases,
+                AppStrings.get(R.string.str_releases),
+                AppStrings.get(R.string.str_release_notes_and_latest_apk),
+            ) {
                 uri.openUri("$REPO_URL/releases/latest")
             },
-            AboutLink(Icons.Outlined.BugReport, AppStrings.get(R.string.str_report_an_issue), AppStrings.get(R.string.str_found_a_bug_or_have_a)) {
+            AboutLink(
+                Icons.Outlined.BugReport,
+                AppStrings.get(R.string.str_report_an_issue),
+                AppStrings.get(R.string.str_found_a_bug_or_have_a),
+            ) {
                 uri.openUri("$REPO_URL/issues")
             },
             AboutLink(

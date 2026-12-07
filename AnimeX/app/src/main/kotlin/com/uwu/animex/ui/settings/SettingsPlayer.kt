@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -54,7 +55,6 @@ import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogCheckRow
 import com.uwu.animex.ui.common.DialogConfirmButton
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun PlayerGroup() {
@@ -93,7 +93,11 @@ internal fun PlayerGroup() {
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.PlayCircle, title = stringResource(R.string.settings_player), initiallyExpanded = false) {
+    SettingGroup(
+        icon = Icons.Outlined.PlayCircle,
+        title = stringResource(R.string.settings_player),
+        initiallyExpanded = false,
+    ) {
         PrefItem(
             icon = Icons.Outlined.Percent,
             title = AppStrings.get(R.string.str_when_an_episode_counts_as_watched),
@@ -444,7 +448,9 @@ internal fun PlayerGroup() {
             val pkg: String,
             val label: String,
         )
-        val options = listOf(ExtOpt("", AppStrings.get(R.string.str_let_the_system_choose))) + installed.map { ExtOpt(it.packageName, it.label) }
+        val options =
+            listOf(ExtOpt("", AppStrings.get(R.string.str_let_the_system_choose))) +
+                installed.map { ExtOpt(it.packageName, it.label) }
         val selected = options.firstOrNull { it.pkg == externalPkg } ?: options.first()
         OptionDialog(
             icon = Icons.Outlined.Apps,
@@ -507,7 +513,12 @@ internal fun PlayerGroup() {
                     showDialog = false
                 }
             },
-            dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = { showDialog = false }) },
+            dismissButton = {
+                DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = {
+                    showDialog =
+                        false
+                })
+            },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),

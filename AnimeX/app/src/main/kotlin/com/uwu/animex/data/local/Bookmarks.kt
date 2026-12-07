@@ -1,6 +1,7 @@
 package com.uwu.animex.data.local
 
 import android.content.Context
+import com.uwu.animex.R
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.local.db.AnimeDao
@@ -11,7 +12,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
 
 enum class WatchStatus(
     private val labelProvider: () -> String,
@@ -26,7 +26,6 @@ enum class WatchStatus(
 
     val label: String
         get() = labelProvider()
-
 }
 
 data class BookmarkEntry(

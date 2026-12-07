@@ -28,6 +28,11 @@ fun ShadowIcon(
             tint = shadowColor,
             modifier = Modifier.size(size).offset(y = 1.dp).blur(2.dp),
         )
-        Icon(imageVector = imageVector, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size))
+        Icon(
+            imageVector = imageVector,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.size(size),
+        )
     }
 }

@@ -6,11 +6,13 @@ import android.content.SharedPreferences
 import android.net.Uri
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.uwu.animex.R
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.history.ProfileHistoryState
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.WatchStatus
@@ -34,8 +36,6 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 data class MalStats(
     val num_items_watching: Int? = null,
@@ -69,6 +69,7 @@ object Mal {
 
     private val gson = Gson()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     @Volatile
     private var prefs: SharedPreferences? = null
 

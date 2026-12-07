@@ -16,7 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
@@ -29,8 +31,6 @@ import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import kotlinx.coroutines.launch
 import java.util.Locale
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun AniListProfileScreen(

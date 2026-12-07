@@ -1,9 +1,11 @@
 package com.uwu.animex.sync.mal
 
 import com.google.gson.Gson
+import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.security.Secrets
 import com.uwu.animex.data.history.ProfileHistoryItem
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.mal.MalUser
 import com.uwu.animex.sync.AuthAPI
 import com.uwu.animex.sync.AuthData
@@ -32,8 +34,6 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 class MALApi : SyncAPI() {
     override val name = "MAL"

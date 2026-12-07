@@ -57,11 +57,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.anilist.AniFavorite
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.anilist.AniListLibrary
 import com.uwu.animex.data.api.TitleMatcher
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.BookmarkEntry
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.WatchStatus
@@ -105,8 +107,6 @@ import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private enum class BookmarkFilter(
     private val labelProvider: () -> String,
@@ -215,7 +215,10 @@ fun BookmarkScreen(
                                 onOpen(found.exact.id.orEmpty())
                             }
                             found.candidates.isNotEmpty() -> picking = entry to found.candidates
-                            else -> snackbar.show(scope, AppStrings.get(R.string.fmt_was_not_found_on_animex_source, entry.name))
+                            else -> snackbar.show(
+                                scope,
+                                AppStrings.get(R.string.fmt_was_not_found_on_animex_source, entry.name),
+                            )
                         }
                     } catch (e: CancellationException) {
                         throw e

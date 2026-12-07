@@ -3,6 +3,7 @@ package com.uwu.animex.data.local
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
+import com.uwu.animex.R
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.local.db.AnimeDatabase
 import com.uwu.animex.data.local.db.BookmarkEntity
@@ -25,7 +26,6 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.uwu.animex.R
 
 object DataBackup {
     private const val APP = "AnimeX"

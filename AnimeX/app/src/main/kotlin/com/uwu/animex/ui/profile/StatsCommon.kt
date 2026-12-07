@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.materialkolor.ktx.rememberTonalPalette
 import com.materialkolor.ktx.toneColor
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.tracker.ListRank
 import com.uwu.animex.data.tracker.ListRankings
 import com.uwu.animex.data.tracker.ListStat
@@ -52,8 +54,6 @@ import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
 import java.util.Locale
 import kotlin.math.roundToLong
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun StatsPlaceholder(
@@ -92,7 +92,6 @@ internal enum class StatMode(
 
     val label: String
         get() = labelProvider()
-
 }
 
 internal fun fmt(value: Double): String =
@@ -298,7 +297,15 @@ internal fun RankCard(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(if (expanded) AppStrings.get(R.string.str_show_less) else AppStrings.get(R.string.fmt_show_all, all.size))
+                    Text(
+                        if (expanded) {
+                            AppStrings.get(
+                                R.string.str_show_less,
+                            )
+                        } else {
+                            AppStrings.get(R.string.fmt_show_all, all.size)
+                        },
+                    )
                 }
             }
         }

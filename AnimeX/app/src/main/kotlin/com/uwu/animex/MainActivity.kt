@@ -24,12 +24,13 @@ import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Bookmarks
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.CuplixSaved
 import com.uwu.animex.data.local.CuplixWatched
-import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
+import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.Onboarding
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
@@ -42,12 +43,11 @@ import com.uwu.animex.ui.navigation.App
 import com.uwu.animex.ui.navigation.DiscussionLink
 import com.uwu.animex.ui.navigation.EpisodeLink
 import com.uwu.animex.ui.navigation.NotificationRouter
-import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.ui.viewmodel.DiscussionScope
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -148,7 +148,11 @@ class MainActivity : ComponentActivity() {
         if (epId != null) {
             val idx = uri.getQueryParameter("idx")?.trim()?.takeIf { it.isNotBlank() }
             val name = uri.getQueryParameter("t")?.trim().orEmpty()
-            val startAtMs = uri.getQueryParameter("ms")?.trim()?.toLongOrNull()?.takeIf { it >= 0L }
+            val startAtMs = uri
+                .getQueryParameter("ms")
+                ?.trim()
+                ?.toLongOrNull()
+                ?.takeIf { it >= 0L }
             val title = if (idx != null && name.isNotEmpty()) "$name - Ep $idx" else name
             NotificationRouter.pendingEpisode.value = EpisodeLink(id, epId, idx, title, startAtMs)
             return
@@ -173,7 +177,10 @@ class MainActivity : ComponentActivity() {
             val scopeName = intent.getStringExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_SCOPE)
             val title = intent.getStringExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_TITLE)?.takeIf(String::isNotBlank)
             val commentId = intent.getStringExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_COMMENT_ID).orEmpty()
-            val parentId = intent.getStringExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_PARENT_ID)?.takeIf(String::isNotBlank)
+            val parentId = intent
+                .getStringExtra(
+                    AppNotifier.EXTRA_OPEN_DISCUSSION_PARENT_ID,
+                )?.takeIf(String::isNotBlank)
             intent.removeExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_SCOPE)
             intent.removeExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_TARGET_ID)
             intent.removeExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_TITLE)

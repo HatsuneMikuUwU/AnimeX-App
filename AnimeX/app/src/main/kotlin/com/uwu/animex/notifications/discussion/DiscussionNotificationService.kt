@@ -6,6 +6,7 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.db.AnimeDatabase
 import com.uwu.animex.data.local.db.WatchedCommentEntity
 import com.uwu.animex.data.local.db.WatchedDiscussionEntity
@@ -23,7 +24,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
-import com.uwu.animex.data.local.CommunityPrefs
 
 object DiscussionNotificationService {
     private const val MAX_WATCHED_DISCUSSIONS = 15

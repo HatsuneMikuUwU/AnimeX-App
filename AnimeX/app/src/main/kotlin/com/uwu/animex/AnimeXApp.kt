@@ -18,6 +18,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.Bookmarks
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
@@ -32,7 +33,6 @@ import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.sync.AccountManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.uwu.animex.data.local.CommunityPrefs
 
 class AnimeXApp :
     Application(),

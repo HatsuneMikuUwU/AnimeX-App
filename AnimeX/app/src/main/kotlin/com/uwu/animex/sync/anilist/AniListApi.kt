@@ -6,6 +6,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
+import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.security.Secrets
 import com.uwu.animex.data.anilist.AniFavorite
@@ -14,6 +15,7 @@ import com.uwu.animex.data.history.HISTORY_TODAY
 import com.uwu.animex.data.history.ProfileHistoryItem
 import com.uwu.animex.data.history.historyGroup
 import com.uwu.animex.data.history.historyTimeId
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.tracker.ListRank
 import com.uwu.animex.data.tracker.ListRankings
 import com.uwu.animex.data.tracker.ListStat
@@ -46,8 +48,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 data class AniListEditOptions(
     val scoreFormat: String = "POINT_100",
@@ -727,7 +727,9 @@ class AniListApi : SyncAPI() {
             newStatus.status?.let { status ->
                 addProperty(
                     "status",
-                    if (newStatus.isRewatching == true && (status == SyncWatchType.WATCHING || status == SyncWatchType.COMPLETED)) {
+                    if (newStatus.isRewatching == true &&
+                        (status == SyncWatchType.WATCHING || status == SyncWatchType.COMPLETED)
+                    ) {
                         "REPEATING"
                     } else {
                         listStatus(status)

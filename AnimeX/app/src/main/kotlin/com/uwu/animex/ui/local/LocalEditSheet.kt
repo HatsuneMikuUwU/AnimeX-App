@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -45,8 +47,6 @@ import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.tracker.STATUS_ORDER
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun LocalEditSheet(

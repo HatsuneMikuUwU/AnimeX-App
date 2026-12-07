@@ -40,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -53,8 +55,6 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.player.CommentInputBar
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

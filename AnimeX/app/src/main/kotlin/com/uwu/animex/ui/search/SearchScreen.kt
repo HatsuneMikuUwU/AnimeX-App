@@ -65,9 +65,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.api.TraceMoe
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.model.ExploreData
 import com.uwu.animex.data.model.Movie
@@ -87,8 +89,6 @@ import com.uwu.animex.ui.viewmodel.SearchViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private val ExploreFabClearance = 96.dp
 
@@ -198,7 +198,10 @@ fun SearchHistoryList(
                     },
                     trailingContent = {
                         IconButton(onClick = hapticClick { onFill(title) }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Icons.Outlined.NorthWest, contentDescription = AppStrings.get(R.string.str_use_this_title))
+                            Icon(
+                                Icons.Outlined.NorthWest,
+                                contentDescription = AppStrings.get(R.string.str_use_this_title),
+                            )
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -395,7 +398,17 @@ private fun BrowseCategories(
                     Icon(Icons.Outlined.ImageSearch, contentDescription = AppStrings.get(R.string.str_search_by_image))
                 }
             },
-            text = { Text(if (searching) AppStrings.get(R.string.str_searching) else AppStrings.get(R.string.str_search_by_image)) },
+            text = {
+                Text(
+                    if (searching) {
+                        AppStrings.get(
+                            R.string.str_searching,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_search_by_image)
+                    },
+                )
+            },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
         )
 
@@ -431,10 +444,16 @@ private fun BrowseCategories(
                                     results = null
                                     onOpen(id)
                                 } else {
-                                    snackbar.show(scope, AppStrings.get(R.string.fmt_is_not_in_the_catalog_yet, hit.displayTitle))
+                                    snackbar.show(
+                                        scope,
+                                        AppStrings.get(R.string.fmt_is_not_in_the_catalog_yet, hit.displayTitle),
+                                    )
                                 }
                             } catch (t: Throwable) {
-                                snackbar.show(scope, t.message?.take(100) ?: AppStrings.get(R.string.str_failed_to_open_in_catalog))
+                                snackbar.show(
+                                    scope,
+                                    t.message?.take(100) ?: AppStrings.get(R.string.str_failed_to_open_in_catalog),
+                                )
                             } finally {
                                 resolvingId = null
                             }

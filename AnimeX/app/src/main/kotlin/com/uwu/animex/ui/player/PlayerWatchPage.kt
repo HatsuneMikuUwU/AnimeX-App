@@ -61,6 +61,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
@@ -98,16 +101,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -132,6 +137,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.notification.BatteryOptimization
@@ -141,7 +147,9 @@ import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -195,14 +203,6 @@ import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.CommunityPrefs
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -329,7 +329,8 @@ internal fun PlayerWatchPage(
 
     val epNumber = currentIndex?.trim()?.takeIf { it.isNotBlank() }
     val epMeta = epNumber?.toIntOrNull()?.let { aniZip?.episodes?.get(it) }
-    val epTitle = epMeta?.title?.trim()?.takeIf { it.isNotBlank() } ?: curEpisodeObj.title?.trim()?.takeIf { it.isNotBlank() }
+    val epTitle =
+        epMeta?.title?.trim()?.takeIf { it.isNotBlank() } ?: curEpisodeObj.title?.trim()?.takeIf { it.isNotBlank() }
     val resolvedAnimeTitle = movie?.title?.takeIf { it.isNotBlank() } ?: animeTitle
     val headerTitle =
         when {
@@ -393,8 +394,11 @@ internal fun PlayerWatchPage(
                     title = headerTitle,
                     viewsText = viewsDisplay,
                     dateText = dateDisplay,
-                    ratingText = (epMeta?.rating?.takeIf { it.isNotBlank() } ?: movie?.score?.takeIf { it.isNotBlank() })
-                        ?.let { "★ ${it.replace('.', ',')}" },
+                    ratingText = (
+                        epMeta?.rating?.takeIf {
+                            it.isNotBlank()
+                        } ?: movie?.score?.takeIf { it.isNotBlank() }
+                    )?.let { "★ ${it.replace('.', ',')}" },
                     runtimeText = epMeta?.runtime?.let { AppStrings.get(R.string.fmt_min_short, it) },
                     hashtags = genreTags,
                     onClick = onOpenDescription,
@@ -407,7 +411,8 @@ internal fun PlayerWatchPage(
                     animeTitle = resolvedAnimeTitle,
                     subtitle =
                         listOfNotNull(
-                            movie?.studio?.takeIf { it.isNotBlank() } ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
+                            movie?.studio?.takeIf { it.isNotBlank() }
+                                ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
                             movie
                                 ?.favorites
                                 ?.takeIf { it.isNotBlank() && !hideStats }
@@ -607,7 +612,16 @@ private fun YouTubeWatchHeader(
 ) {
     val cs = MaterialTheme.colorScheme
     val metaLine =
-        remember(viewsText, dateText, ratingText, runtimeText, hashtags, cs.primary, cs.onSurface, cs.onSurfaceVariant) {
+        remember(
+            viewsText,
+            dateText,
+            ratingText,
+            runtimeText,
+            hashtags,
+            cs.primary,
+            cs.onSurface,
+            cs.onSurfaceVariant,
+        ) {
             buildAnnotatedString {
                 val stats = listOfNotNull(viewsText, dateText, ratingText, runtimeText)
                 withStyle(SpanStyle(color = cs.onSurfaceVariant)) {
@@ -726,12 +740,24 @@ private fun YouTubeChannelBar(
             ) {
                 Icon(
                     if (alertActive) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
-                    contentDescription = if (alertActive) AppStrings.get(R.string.str_turn_off_notifications) else AppStrings.get(R.string.str_enable_notifications),
+                    contentDescription = if (alertActive) {
+                        AppStrings.get(
+                            R.string.str_turn_off_notifications,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_enable_notifications)
+                    },
                     tint = if (alertActive) cs.onPrimaryContainer else cs.onSurface,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    if (alertActive) AppStrings.get(R.string.str_unsubscribe) else AppStrings.get(R.string.str_subscribe),
+                    if (alertActive) {
+                        AppStrings.get(
+                            R.string.str_unsubscribe,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_subscribe)
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = if (alertActive) cs.onPrimaryContainer else cs.onSurface,
@@ -779,8 +805,15 @@ private fun YouTubeActionPillsRow(
                 Row(
                     Modifier
                         .fillMaxHeight()
-                        .then(if (onPrev != null) Modifier.clickable(onClick = hapticClick(block = onPrev)) else Modifier)
-                        .padding(start = 12.dp, end = 10.dp),
+                        .then(
+                            if (onPrev !=
+                                null
+                            ) {
+                                Modifier.clickable(onClick = hapticClick(block = onPrev))
+                            } else {
+                                Modifier
+                            },
+                        ).padding(start = 12.dp, end = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -806,8 +839,15 @@ private fun YouTubeActionPillsRow(
                 Row(
                     Modifier
                         .fillMaxHeight()
-                        .then(if (onNext != null) Modifier.clickable(onClick = hapticClick(block = onNext)) else Modifier)
-                        .padding(start = 10.dp, end = 12.dp),
+                        .then(
+                            if (onNext !=
+                                null
+                            ) {
+                                Modifier.clickable(onClick = hapticClick(block = onNext))
+                            } else {
+                                Modifier
+                            },
+                        ).padding(start = 10.dp, end = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -849,7 +889,12 @@ private fun YouTubeActionPillsRow(
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                if (rewatching) AppStrings.get(R.string.str_rewatching) else status?.label ?: AppStrings.get(R.string.str_set_status_2),
+                if (rewatching) {
+                    AppStrings.get(R.string.str_rewatching)
+                } else {
+                    status?.label
+                        ?: AppStrings.get(R.string.str_set_status_2)
+                },
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 color = cs.onSurface,
@@ -1188,7 +1233,13 @@ private fun YouTubeDescriptionSheetPanel(
                             ?: movie?.favorites?.takeIf { it.isNotBlank() }?.let { fmtNum(it) }
                             ?: "—"
                     }
-                val countLabel = if (viewsText != null) AppStrings.get(R.string.str_watched_2) else AppStrings.get(R.string.str_favorites)
+                val countLabel = if (viewsText !=
+                    null
+                ) {
+                    AppStrings.get(R.string.str_watched_2)
+                } else {
+                    AppStrings.get(R.string.str_favorites)
+                }
                 val releaseVal = dateText ?: movie?.year?.takeIf { it.isNotBlank() } ?: "—"
 
                 Row(
@@ -1201,7 +1252,16 @@ private fun YouTubeDescriptionSheetPanel(
                 ) {
                     YouTubeStatColumn(value = scoreVal, label = AppStrings.get(R.string.str_rating))
                     YouTubeStatColumn(value = countVal, label = countLabel)
-                    YouTubeStatColumn(value = releaseVal, label = if (epNumber != null) AppStrings.get(R.string.fmt_released_ep, epNumber) else AppStrings.get(R.string.str_releases))
+                    YouTubeStatColumn(
+                        value = releaseVal,
+                        label = if (epNumber !=
+                            null
+                        ) {
+                            AppStrings.get(R.string.fmt_released_ep, epNumber)
+                        } else {
+                            AppStrings.get(R.string.str_releases)
+                        },
+                    )
                 }
 
                 if (overview != null) {
@@ -1239,7 +1299,13 @@ private fun YouTubeDescriptionSheetPanel(
                                 }
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    if (showTranslated) AppStrings.get(R.string.str_original_text) else AppStrings.get(R.string.str_translate),
+                                    if (showTranslated) {
+                                        AppStrings.get(
+                                            R.string.str_original_text,
+                                        )
+                                    } else {
+                                        AppStrings.get(R.string.str_translate)
+                                    },
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             }
@@ -1272,11 +1338,30 @@ private fun YouTubeDescriptionSheetPanel(
 
                 val metaBadges =
                     listOfNotNull(
-                        movie?.type?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_type_value, AppStrings.animeType(it)) },
-                        movie?.status?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_status, AppStrings.airingStatus(it)) },
+                        movie?.type?.takeIf { it.isNotBlank() }?.let {
+                            AppStrings.get(
+                                R.string.fmt_type_value,
+                                AppStrings.animeType(it),
+                            )
+                        },
+                        movie?.status?.takeIf { it.isNotBlank() }?.let {
+                            AppStrings.get(
+                                R.string.fmt_status,
+                                AppStrings.airingStatus(it),
+                            )
+                        },
                         movie?.studio?.takeIf { it.isNotBlank() }?.let { "Studio: $it" },
-                        movie?.season?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_season, AppStrings.animeSeason(it)) },
-                        movie?.duration?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_duration_value, AppStrings.animeDuration(it)) },
+                        movie?.season?.takeIf { it.isNotBlank() }?.let {
+                            AppStrings.get(
+                                R.string.fmt_season,
+                                AppStrings.animeSeason(it),
+                            )
+                        },
+                        movie
+                            ?.duration
+                            ?.takeIf {
+                                it.isNotBlank()
+                            }?.let { AppStrings.get(R.string.fmt_duration_value, AppStrings.animeDuration(it)) },
                     )
                 if (metaBadges.isNotEmpty()) {
                     FlowRow(
@@ -1387,7 +1472,13 @@ private fun WatchSortButton(
     ) {
         Icon(
             Icons.AutoMirrored.Outlined.Sort,
-            contentDescription = if (newestFirst) AppStrings.get(R.string.str_sort_newest_first) else AppStrings.get(R.string.str_sort_oldest_first),
+            contentDescription = if (newestFirst) {
+                AppStrings.get(
+                    R.string.str_sort_newest_first,
+                )
+            } else {
+                AppStrings.get(R.string.str_sort_oldest_first)
+            },
             tint = if (newestFirst) cs.onSurface else cs.onSecondaryContainer,
             modifier = Modifier.size(18.dp).graphicsLayer { scaleY = flip },
         )
@@ -1519,8 +1610,17 @@ private fun YouTubeRecommendationCard(
                 val metaParts =
                     listOfNotNull(
                         movie.studio?.takeIf { it.isNotBlank() }
-                            ?: movie.genre?.split(',')?.firstOrNull()?.trim()?.takeIf { it.isNotBlank() },
-                        movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views, fmtNum(it)) },
+                            ?: movie.genre
+                                ?.split(',')
+                                ?.firstOrNull()
+                                ?.trim()
+                                ?.takeIf { it.isNotBlank() },
+                        movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
+                            AppStrings.get(
+                                R.string.fmt_views,
+                                fmtNum(it),
+                            )
+                        },
                         movie.year?.takeIf { it.isNotBlank() },
                     )
                 if (metaParts.isNotEmpty()) {
@@ -1586,7 +1686,10 @@ private fun LazyListScope.watchEpisodeItems(
                     fallbackImage = fallbackImage,
                     download = epDownload,
                     malWatched = malWatched,
-                    meta = ep.index?.trim()?.toIntOrNull()?.let { aniZip?.episodes?.get(it) },
+                    meta = ep.index
+                        ?.trim()
+                        ?.toIntOrNull()
+                        ?.let { aniZip?.episodes?.get(it) },
                     current = ep.id == currentEpId,
                     onDownload = { onDownload(ep) },
                     onClick = { onPick(ep) },
@@ -1602,7 +1705,9 @@ private fun LazyListScope.watchEpisodeItems(
                 contentType = { "episode" },
             ) { ep -> WatchYouTubeEpisodeRow(ep) }
             if (list.moreError) {
-                item(key = "episodes-more-error") { WatchMessage(AppStrings.get(R.string.str_failed_to_load_more_episodes), onLoadMore) }
+                item(key = "episodes-more-error") {
+                    WatchMessage(AppStrings.get(R.string.str_failed_to_load_more_episodes), onLoadMore)
+                }
             } else if (list.loadingMore) {
                 items(3, key = { "episode-more-placeholder-$it" }, contentType = { "episodePlaceholder" }) {
                     EpisodeRowPlaceholder(horizontalPadding = 12.dp)
@@ -1630,7 +1735,12 @@ private fun YouTubeEpisodeListItem(
     val progress = Progress.fractionOf(watch)
     val doneInMal =
         malWatched != null &&
-            (ep.index?.trim()?.toIntOrNull()?.let { it <= malWatched } ?: false)
+            (
+                ep.index
+                    ?.trim()
+                    ?.toIntOrNull()
+                    ?.let { it <= malWatched } ?: false
+            )
     val done = Progress.isDoneWatch(watch) || doneInMal
     val rawTitle = meta?.title?.takeIf { it.isNotBlank() } ?: ep.title?.takeIf { it.isNotBlank() }
     val displayTitle =
@@ -1691,7 +1801,7 @@ private fun YouTubeEpisodeListItem(
                 }
             } else {
                 val badgeText =
-                    meta?.runtime?.let { "${it}:00" }
+                    meta?.runtime?.let { "$it:00" }
                         ?: ep.index?.takeIf { it.isNotBlank() }?.let { "EP $it" }
                 if (badgeText != null) {
                     Text(
@@ -1766,7 +1876,12 @@ private fun YouTubeEpisodeListItem(
             )
             val subInfo =
                 listOfNotNull(
-                    ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views, fmtNum(it)) },
+                    ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
+                        AppStrings.get(
+                            R.string.fmt_views,
+                            fmtNum(it),
+                        )
+                    },
                     meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" },
                     AniZip.formatDate(meta?.airDate) ?: ep.key_time?.takeIf { it.isNotBlank() },
                 )
@@ -1966,7 +2081,11 @@ private fun CommentsPreviewCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(AppStrings.get(R.string.str_comments), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                AppStrings.get(R.string.str_comments),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
             Spacer(Modifier.weight(1f))
             Icon(
                 Icons.Outlined.UnfoldMore,
@@ -2235,7 +2354,13 @@ private fun EpisodeCommentsPanel(
             loggedIn = loggedIn,
             sending = sending,
             username = session?.username,
-            placeholder = if (replyTarget != null) AppStrings.get(R.string.str_write_a_reply) else AppStrings.get(R.string.str_write_a_comment),
+            placeholder = if (replyTarget !=
+                null
+            ) {
+                AppStrings.get(R.string.str_write_a_reply)
+            } else {
+                AppStrings.get(R.string.str_write_a_comment)
+            },
             replyTo = replyTarget,
             onCancelReply = ::cancelReply,
             focusRequester = focusRequester,
@@ -2338,7 +2463,11 @@ internal fun CommentInputBar(
                     )
                 }
                 IconButton(onClick = hapticClick(block = onCancelReply)) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_cancel_reply), tint = cs.onSurfaceVariant)
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = AppStrings.get(R.string.str_cancel_reply),
+                        tint = cs.onSurfaceVariant,
+                    )
                 }
             }
         }

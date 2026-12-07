@@ -2,6 +2,7 @@ package com.uwu.animex.data.local
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
+import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.RandomInterval
@@ -16,7 +17,6 @@ import com.uwu.animex.ui.theme.coerceToUiScale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import com.uwu.animex.R
 
 enum class ThemeMode(
     private val labelProvider: () -> String,
@@ -29,7 +29,6 @@ enum class ThemeMode(
 
     val label: String
         get() = labelProvider()
-
 }
 
 enum class AccentPalette(
@@ -60,7 +59,6 @@ enum class AccentPalette(
 
     val label: String
         get() = labelProvider()
-
 }
 
 enum class PaletteStyle(
@@ -170,7 +168,6 @@ enum class ContrastPreset(
 
     val label: String
         get() = labelProvider()
-
 }
 
 const val CONTRAST_MIN = -1f

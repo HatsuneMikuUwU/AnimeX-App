@@ -58,7 +58,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.local.statusOf
@@ -99,8 +101,6 @@ import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private sealed interface MalState {
     data object Loading : MalState
@@ -117,7 +117,14 @@ private sealed interface MalState {
 }
 
 private val REWATCH_LABELS: List<String>
-    get() = listOf("—", AppStrings.get(R.string.str_very_low), AppStrings.get(R.string.str_low), AppStrings.get(R.string.str_medium), AppStrings.get(R.string.str_high), AppStrings.get(R.string.str_very_high))
+    get() = listOf(
+        "—",
+        AppStrings.get(R.string.str_very_low),
+        AppStrings.get(R.string.str_low),
+        AppStrings.get(R.string.str_medium),
+        AppStrings.get(R.string.str_high),
+        AppStrings.get(R.string.str_very_high),
+    )
 
 @Composable
 fun MalEditSheet(
@@ -251,7 +258,9 @@ fun MalEditSheet(
             try {
                 val s = state
                 if (s is MalState.Ready) {
-                    val malId = s.anime.id.toIntOrNull() ?: throw IllegalStateException(AppStrings.get(R.string.str_invalid_mal_id))
+                    val malId =
+                        s.anime.id.toIntOrNull()
+                            ?: throw IllegalStateException(AppStrings.get(R.string.str_invalid_mal_id))
                     Mal.update(
                         malId,
                         SyncStatus(
@@ -311,7 +320,11 @@ fun MalEditSheet(
                     val removed = s.anime.id
                         .toIntOrNull()
                         ?.let { Mal.delete(it) } ?: true
-                    if (!removed) throw IllegalStateException(AppStrings.get(R.string.str_failed_to_remove_from_myanimelist))
+                    if (!removed) {
+                        throw IllegalStateException(
+                            AppStrings.get(R.string.str_failed_to_remove_from_myanimelist),
+                        )
+                    }
                 }
                 if (mirrorTo != null) {
                     TrackerMirror.delete(mirrorTo, movie)
@@ -535,7 +548,10 @@ fun MalEditSheet(
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, { notes = it })
+                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, {
+                        notes =
+                            it
+                    })
                 }
             }
 

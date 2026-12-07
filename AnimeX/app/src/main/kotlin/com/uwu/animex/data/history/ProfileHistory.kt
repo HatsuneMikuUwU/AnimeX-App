@@ -1,11 +1,11 @@
 package com.uwu.animex.data.history
 
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 data class ProfileHistoryItem(
     val key: String,
@@ -69,7 +69,20 @@ private fun dayDiff(
 }
 
 private val ID_MONTH_ABBR: List<String>
-    get() = listOf("Jan", "Feb", "Mar", "Apr", AppStrings.get(R.string.str_may), "Jun", "Jul", AppStrings.get(R.string.str_month_aug_short), "Sep", AppStrings.get(R.string.str_month_oct_short), "Nov", AppStrings.get(R.string.str_month_dec_short))
+    get() = listOf(
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        AppStrings.get(R.string.str_may),
+        "Jun",
+        "Jul",
+        AppStrings.get(R.string.str_month_aug_short),
+        "Sep",
+        AppStrings.get(R.string.str_month_oct_short),
+        "Nov",
+        AppStrings.get(R.string.str_month_dec_short),
+    )
 
 fun historyTimeId(
     millis: Long,

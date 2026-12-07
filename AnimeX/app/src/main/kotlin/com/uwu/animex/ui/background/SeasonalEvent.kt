@@ -1,8 +1,8 @@
 package com.uwu.animex.ui.background
 
-import java.util.Calendar
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import java.util.Calendar
 
 private val MonthNames: List<String>
     get() = listOf(
@@ -35,7 +35,6 @@ enum class SeasonalEvent(
 
     val label: String
         get() = labelProvider()
-
 
     val endLabel: String
         get() = "$endDay ${MonthNames[endMonth - 1]}"

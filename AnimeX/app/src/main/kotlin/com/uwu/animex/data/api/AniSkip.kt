@@ -3,8 +3,10 @@ package com.uwu.animex.data.api
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
+import com.uwu.animex.R
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -15,8 +17,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 enum class SkipType(
     val apiValue: String,
@@ -31,7 +31,6 @@ enum class SkipType(
 
     val label: String
         get() = labelProvider()
-
 
     companion object {
         fun fromApi(value: String?): SkipType? = entries.firstOrNull { it.apiValue == value }
@@ -174,11 +173,18 @@ object AniSkip {
                         AniSkipActionResult.Ok(
                             message =
                                 parsed?.message?.takeIf { it.isNotBlank() }
-                                    ?: if (upvote) AppStrings.get(R.string.str_upvote_sent) else AppStrings.get(R.string.str_downvote_sent),
+                                    ?: if (upvote) {
+                                        AppStrings.get(
+                                            R.string.str_upvote_sent,
+                                        )
+                                    } else {
+                                        AppStrings.get(R.string.str_downvote_sent)
+                                    },
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.fmt_failed_to_submit_vote, r.code),
+                            parsed?.message?.takeIf { it.isNotBlank() }
+                                ?: AppStrings.get(R.string.fmt_failed_to_submit_vote, r.code),
                         )
                     }
                 }
@@ -234,12 +240,15 @@ object AniSkip {
                     if (r.isSuccessful) {
                         invalidate(malId, episode)
                         AniSkipActionResult.Ok(
-                            message = parsed?.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_skip_time_submitted),
+                            message =
+                                parsed?.message?.takeIf { it.isNotBlank() }
+                                    ?: AppStrings.get(R.string.str_skip_time_submitted),
                             skipId = parsed?.skipId,
                         )
                     } else {
                         AniSkipActionResult.Error(
-                            parsed?.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.fmt_failed_to_submit_skip_time, r.code),
+                            parsed?.message?.takeIf { it.isNotBlank() }
+                                ?: AppStrings.get(R.string.fmt_failed_to_submit_skip_time, r.code),
                         )
                     }
                 }
@@ -372,23 +381,31 @@ object AniSkip {
     ): Fetch {
         val url = "$BASE_URL/skip-times/$malId/$episode?$TYPES&episodeLength=$episodeLengthSec"
         return try {
-            http.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r ->
-                if (r.code == 404) return@use Fetch.Ok(emptyList())
-                if (r.code == 429) {
-                    val retryAfter = r.header("Retry-After")?.toLongOrNull()?.times(1000L) ?: 0L
-                    return@use Fetch.Failed(retryable = true, retryAfterMs = retryAfter)
-                }
-                if (r.code >= 500) return@use Fetch.Failed(retryable = true)
-                if (!r.isSuccessful) return@use Fetch.Failed(retryable = false)
+            http
+                .newCall(
+                    Request
+                        .Builder()
+                        .url(url)
+                        .header("Accept", "application/json")
+                        .build(),
+                ).execute()
+                .use { r ->
+                    if (r.code == 404) return@use Fetch.Ok(emptyList())
+                    if (r.code == 429) {
+                        val retryAfter = r.header("Retry-After")?.toLongOrNull()?.times(1000L) ?: 0L
+                        return@use Fetch.Failed(retryable = true, retryAfterMs = retryAfter)
+                    }
+                    if (r.code >= 500) return@use Fetch.Failed(retryable = true)
+                    if (!r.isSuccessful) return@use Fetch.Failed(retryable = false)
 
-                val body = r.body.string()
-                if (body.isBlank()) return@use Fetch.Failed(retryable = true)
-                val res =
-                    runCatching { gson.fromJson(body, Response::class.java) }.getOrNull()
-                        ?: return@use Fetch.Failed(retryable = false)
-                if (!res.found) return@use Fetch.Ok(emptyList())
-                Fetch.Ok(parse(res))
-            }
+                    val body = r.body.string()
+                    if (body.isBlank()) return@use Fetch.Failed(retryable = true)
+                    val res =
+                        runCatching { gson.fromJson(body, Response::class.java) }.getOrNull()
+                            ?: return@use Fetch.Failed(retryable = false)
+                    if (!res.found) return@use Fetch.Ok(emptyList())
+                    Fetch.Ok(parse(res))
+                }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

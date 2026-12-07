@@ -38,10 +38,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.uwu.animex.data.api.cuplixKey
-import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.R
+import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.model.Cuplix
 
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
 
@@ -89,7 +89,9 @@ fun CuplixRow(
                     Modifier.width(154.dp * scale).aspectRatio(CUPLIX_POSTER_RATIO),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextButton(onClick = onRetryLoadMore) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
+                    TextButton(
+                        onClick = onRetryLoadMore,
+                    ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                 }
             }
         }

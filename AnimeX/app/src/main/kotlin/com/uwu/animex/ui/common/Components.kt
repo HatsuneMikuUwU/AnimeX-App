@@ -60,15 +60,15 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import java.text.NumberFormat
 import java.util.Locale
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 internal val EpisodePrefix = Regex("^Episode\\s*", RegexOption.IGNORE_CASE)
 
@@ -273,7 +273,10 @@ fun SectionHeader(
         )
         if (onMore != null) {
             FilledTonalIconButton(onClick = hapticClick(block = onMore), shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = AppStrings.get(R.string.str_see_all))
+                Icon(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = AppStrings.get(R.string.str_see_all),
+                )
             }
         }
     }

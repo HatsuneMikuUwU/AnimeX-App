@@ -52,6 +52,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.ui.background.screenContainerColor
@@ -68,8 +70,6 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.detail.isScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.util.WindowBlurEffect
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private enum class CenterTab(
     private val labelProvider: () -> String,
@@ -82,7 +82,6 @@ private enum class CenterTab(
 
     val label: String
         get() = labelProvider()
-
 }
 
 @Composable

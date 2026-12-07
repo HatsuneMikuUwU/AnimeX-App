@@ -97,8 +97,7 @@ void secureZeroString(std::string &text) {
 std::string sanitizePathSegment(const std::string &raw) {
   std::size_t start = 0;
   std::size_t end = raw.size();
-  while (start < end &&
-         std::isspace(static_cast<unsigned char>(raw[start]))) {
+  while (start < end && std::isspace(static_cast<unsigned char>(raw[start]))) {
     ++start;
   }
   while (end > start &&
@@ -179,7 +178,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
   case TRAILER_GLOBAL:
     return OBFUSCATED_TEXT("data/trailer/list");
   case STREAM:
-    return invalidArg ? "" : OBFUSCATED_TEXT("3/2/episode/streamnew/") + safeArg;
+    return invalidArg ? ""
+                      : OBFUSCATED_TEXT("3/2/episode/streamnew/") + safeArg;
   case EXPLORE_DATA:
     return OBFUSCATED_TEXT("3/2/explore/data");
   case EXPLORE_GENRE:

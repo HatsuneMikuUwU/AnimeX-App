@@ -1,8 +1,8 @@
 package com.uwu.animex.sync.mal
 
 import androidx.core.text.HtmlCompat
-import com.uwu.animex.data.history.ProfileHistoryItem
 import com.uwu.animex.R
+import com.uwu.animex.data.history.ProfileHistoryItem
 import com.uwu.animex.data.local.AppStrings
 
 internal object MalHistoryParser {

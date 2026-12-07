@@ -22,6 +22,7 @@ import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +33,6 @@ import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
-import com.uwu.animex.data.local.AppStrings
 
 object AppUpdate {
     private const val TAG = "AppUpdate"
@@ -428,8 +428,7 @@ private fun JsonObject.optBoolean(key: String): Boolean =
 private fun JsonObject.optLong(key: String): Long =
     get(key)?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asLong }.getOrNull() } ?: 0L
 
-private fun JsonObject.optArray(key: String): JsonArray? =
-    get(key)?.takeIf { it.isJsonArray }?.asJsonArray
+private fun JsonObject.optArray(key: String): JsonArray? = get(key)?.takeIf { it.isJsonArray }?.asJsonArray
 
 internal fun parseGitHubReleasesJson(
     body: String,

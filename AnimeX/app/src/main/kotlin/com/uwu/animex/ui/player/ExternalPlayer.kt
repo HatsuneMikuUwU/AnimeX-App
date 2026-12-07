@@ -9,11 +9,11 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.core.os.BundleCompat
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 internal fun needsUriReadGrant(scheme: String?): Boolean = scheme.equals("content", ignoreCase = true)
 

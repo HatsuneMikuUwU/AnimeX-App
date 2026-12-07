@@ -9,14 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -32,6 +32,7 @@ import androidx.navigation.navArgument
 import com.uwu.animex.data.api.CuplixFeed
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.Onboarding
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Movie
@@ -74,7 +75,6 @@ import com.uwu.animex.ui.settings.SettingsSheet
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.update.UpdateScreen
-import com.uwu.animex.data.local.CommunityPrefs
 
 @Composable
 fun App() {
@@ -359,7 +359,10 @@ fun App() {
                 ) { e ->
                     val kind = e.arguments?.getString("kind").orEmpty()
                     val id = e.arguments?.getString("id").orEmpty()
-                    val title = e.arguments?.getString("title").orEmpty().ifBlank { id }
+                    val title = e.arguments
+                        ?.getString("title")
+                        .orEmpty()
+                        .ifBlank { id }
                     FilterListScreen(
                         kind = kind,
                         id = id,
@@ -404,8 +407,14 @@ fun App() {
                 ) { e ->
                     DiscussionScreen(
                         movieId = e.arguments?.getString("id").orEmpty(),
-                        movieTitle = e.arguments?.getString("title").orEmpty().ifBlank { null },
-                        targetCommentId = e.arguments?.getString("commentId").orEmpty().ifBlank { null },
+                        movieTitle = e.arguments
+                            ?.getString("title")
+                            .orEmpty()
+                            .ifBlank { null },
+                        targetCommentId = e.arguments
+                            ?.getString("commentId")
+                            .orEmpty()
+                            .ifBlank { null },
                         onBack = { nav.popBackStack() },
                         onNeedLogin = { nav.navigate("login") },
                     )
@@ -430,10 +439,19 @@ fun App() {
                 ) { e ->
                     DiscussionScreen(
                         movieId = e.arguments?.getString("id").orEmpty(),
-                        movieTitle = e.arguments?.getString("title").orEmpty().ifBlank { null },
+                        movieTitle = e.arguments
+                            ?.getString("title")
+                            .orEmpty()
+                            .ifBlank { null },
                         scope = com.uwu.animex.ui.viewmodel.DiscussionScope.Episode,
-                        targetCommentId = e.arguments?.getString("commentId").orEmpty().ifBlank { null },
-                        targetParentId = e.arguments?.getString("parentId").orEmpty().ifBlank { null },
+                        targetCommentId = e.arguments
+                            ?.getString("commentId")
+                            .orEmpty()
+                            .ifBlank { null },
+                        targetParentId = e.arguments
+                            ?.getString("parentId")
+                            .orEmpty()
+                            .ifBlank { null },
                         onBack = { nav.popBackStack() },
                         onNeedLogin = { nav.navigate("login") },
                     )

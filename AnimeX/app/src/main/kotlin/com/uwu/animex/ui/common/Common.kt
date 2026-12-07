@@ -26,9 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,11 +40,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
+import com.uwu.animex.data.local.AppStrings
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
@@ -140,7 +140,10 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text(AppStrings.get(R.string.str_offline_showing_cached_data), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    AppStrings.get(R.string.str_offline_showing_cached_data),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }

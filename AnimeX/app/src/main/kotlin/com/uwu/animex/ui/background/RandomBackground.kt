@@ -5,11 +5,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import java.util.TimeZone
 import kotlin.random.Random
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 enum class RandomInterval(
     private val labelProvider: () -> String,
@@ -22,7 +22,6 @@ enum class RandomInterval(
 
     val label: String
         get() = labelProvider()
-
 }
 
 object RandomBackground {

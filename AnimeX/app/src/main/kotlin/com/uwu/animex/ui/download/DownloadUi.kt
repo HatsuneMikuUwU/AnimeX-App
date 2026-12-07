@@ -33,9 +33,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -47,14 +47,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.background.screenContainerColor
@@ -71,8 +73,6 @@ import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun DownloadStatusButton(
@@ -83,6 +83,7 @@ fun DownloadStatusButton(
 ) {
     val ctx = LocalContext.current
     var menu by remember { mutableStateOf(false) }
+
     @Composable
     fun StatusIcon(
         icon: ImageVector,
@@ -234,7 +235,8 @@ private fun statusLine(
                 if (d.percent >= 0f) "${d.percent.toInt()}% · $size" else size
             Downloads.Status.PAUSED -> AppStrings.get(R.string.fmt_paused, size)
             Downloads.Status.COMPLETED -> AppStrings.get(R.string.fmt_done_with_size, size)
-            Downloads.Status.FAILED -> d.error?.let { AppStrings.get(R.string.fmt_failed, it) } ?: AppStrings.get(R.string.str_failed)
+            Downloads.Status.FAILED -> d.error?.let { AppStrings.get(R.string.fmt_failed, it) }
+                ?: AppStrings.get(R.string.str_failed)
         }
     return listOfNotNull(quality, status).joinToString(" · ")
 }
@@ -435,7 +437,13 @@ private fun DownloadGroupCard(
                 }
                 Icon(
                     if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (expanded) AppStrings.get(R.string.str_close_episode_list) else AppStrings.get(R.string.str_open_episode_list),
+                    contentDescription = if (expanded) {
+                        AppStrings.get(
+                            R.string.str_close_episode_list,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_open_episode_list)
+                    },
                     modifier = Modifier.padding(12.dp),
                 )
             }

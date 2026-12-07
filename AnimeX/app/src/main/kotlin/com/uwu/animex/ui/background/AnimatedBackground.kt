@@ -18,17 +18,26 @@ enum class BackgroundType(
 ) {
     NONE({ AppStrings.get(R.string.str_off) }, { AppStrings.get(R.string.str_plain_background_without_animation) }),
     CIRCLES({ AppStrings.get(R.string.str_circles) }, { AppStrings.get(R.string.str_soft_circles_floating_gently) }),
-    RINGS({ AppStrings.get(R.string.str_ripples) }, { AppStrings.get(R.string.str_concentric_rings_rippling_like_water) }),
+    RINGS(
+        { AppStrings.get(R.string.str_ripples) },
+        { AppStrings.get(R.string.str_concentric_rings_rippling_like_water) },
+    ),
     MESH({ "Mesh" }, { AppStrings.get(R.string.str_waving_3d_low_poly_mesh) }),
     SPACE({ AppStrings.get(R.string.str_space) }, { AppStrings.get(R.string.str_stars_flying_toward_you) }),
     SHAPES({ AppStrings.get(R.string.str_3d_shapes) }, { AppStrings.get(R.string.str_floating_rotating_3d_shapes) }),
     SNOW({ AppStrings.get(R.string.str_snow) }, { AppStrings.get(R.string.str_snowflakes_drifting_in_the_wind) }),
     GRID({ "Grid" }, { AppStrings.get(R.string.str_dots_breathing_in_a_wave) }),
-    PARTICLES({ AppStrings.get(R.string.str_bg_particles) }, { AppStrings.get(R.string.str_drifting_dots_connected_by_lines) }),
+    PARTICLES({
+        AppStrings.get(R.string.str_bg_particles)
+    }, { AppStrings.get(R.string.str_drifting_dots_connected_by_lines) }),
     LAVA({ "Lava" }, { AppStrings.get(R.string.str_lava_blobs_rising_falling_and_merging) }),
     HALLOWEEN({ "Halloween" }, { AppStrings.get(R.string.str_flying_bats_and_glowing_pumpkins_under) }),
-    FIREWORKS({ AppStrings.get(R.string.str_bg_fireworks) }, { AppStrings.get(R.string.str_rockets_launching_and_bursting_into_colorful) }),
-    RANDOM({ AppStrings.get(R.string.str_random) }, { AppStrings.get(R.string.str_background_changes_automatically_on_schedule) }),
+    FIREWORKS({
+        AppStrings.get(R.string.str_bg_fireworks)
+    }, { AppStrings.get(R.string.str_rockets_launching_and_bursting_into_colorful) }),
+    RANDOM({
+        AppStrings.get(R.string.str_random)
+    }, { AppStrings.get(R.string.str_background_changes_automatically_on_schedule) }),
     ;
 
     val label: String
@@ -36,7 +45,6 @@ enum class BackgroundType(
 
     val description: String
         get() = descriptionProvider()
-
 
     companion object {
         val SEASONAL: Set<BackgroundType> = setOf(HALLOWEEN, FIREWORKS)

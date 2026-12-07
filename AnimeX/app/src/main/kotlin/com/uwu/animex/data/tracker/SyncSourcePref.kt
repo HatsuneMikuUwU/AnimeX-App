@@ -1,12 +1,12 @@
 package com.uwu.animex.data.tracker
 
 import android.content.Context
+import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 enum class SyncSource(
     private val labelProvider: () -> String,
@@ -19,7 +19,6 @@ enum class SyncSource(
 
     val label: String
         get() = labelProvider()
-
 }
 
 object SyncSourcePref {

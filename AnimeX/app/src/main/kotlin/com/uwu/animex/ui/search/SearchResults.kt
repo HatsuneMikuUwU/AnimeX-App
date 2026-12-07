@@ -48,7 +48,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.data.api.TraceMoe
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreData
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -56,8 +58,6 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private const val PREVIEW_LIMIT = 3
 
@@ -87,7 +87,12 @@ internal fun CategoryContent(
     ) {
         if (genres.isNotEmpty()) {
             item {
-                SectionHeader(AppStrings.get(R.string.str_categories), onMore = onOpenCategory, topPadding = 4.dp, icon = Icons.Outlined.Category)
+                SectionHeader(
+                    AppStrings.get(R.string.str_categories),
+                    onMore = onOpenCategory,
+                    topPadding = 4.dp,
+                    icon = Icons.Outlined.Category,
+                )
             }
             itemsIndexed(genres) { index, item ->
                 GenreCard(
@@ -138,7 +143,13 @@ internal fun CategoryContent(
         }
 
         if (years.isNotEmpty()) {
-            item { SectionHeader(AppStrings.get(R.string.str_years), onMore = onOpenYear, icon = Icons.Outlined.CalendarMonth) }
+            item {
+                SectionHeader(
+                    AppStrings.get(R.string.str_years),
+                    onMore = onOpenYear,
+                    icon = Icons.Outlined.CalendarMonth,
+                )
+            }
             itemsIndexed(years) { index, item ->
                 YearCard(
                     item = item,

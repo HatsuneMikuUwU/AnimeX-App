@@ -2,8 +2,10 @@ package com.uwu.animex.core.network
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.uwu.animex.R
 import com.uwu.animex.core.cache.monotonicMs
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,8 +17,6 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 enum class DohProvider(
     private val labelProvider: () -> String,
@@ -24,7 +24,10 @@ enum class DohProvider(
     val endpoint: String? = null,
     val bootstrapIps: List<String> = emptyList(),
 ) {
-    SYSTEM({ AppStrings.get(R.string.theme_system) }, { AppStrings.get(R.string.str_use_android_or_network_default_dns) }),
+    SYSTEM(
+        { AppStrings.get(R.string.theme_system) },
+        { AppStrings.get(R.string.str_use_android_or_network_default_dns) },
+    ),
     CLOUDFLARE(
         { "Cloudflare" },
         { AppStrings.get(R.string.str_cloudflare_encrypted_dns_1_1_1) },
@@ -51,7 +54,6 @@ enum class DohProvider(
 
     val description: String
         get() = descriptionProvider()
-
 }
 
 object DohSettings {

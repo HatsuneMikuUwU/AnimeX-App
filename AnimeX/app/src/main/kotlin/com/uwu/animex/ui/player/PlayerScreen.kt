@@ -64,11 +64,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -77,6 +76,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,6 +100,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
+import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniSkipActionResult
@@ -107,19 +108,20 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
-import com.uwu.animex.data.local.ThemeMode
 import com.uwu.animex.data.local.Progress
+import com.uwu.animex.data.local.ThemeMode
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
-import androidx.compose.ui.graphics.lerp as lerpColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.Poster
@@ -127,6 +129,7 @@ import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.viewmodel.DiscussionScope
@@ -136,10 +139,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.CommunityPrefs
-import com.uwu.animex.ui.common.stableStatusBarTopPadding
+import androidx.compose.ui.graphics.lerp as lerpColor
 
 private const val AUTO_NEXT_SECONDS = 5
 
@@ -504,7 +504,9 @@ fun PlayerScreen(
         PipHelper.updateParams(activity)
         onDispose {
             val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
-            val sysNight = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            val sysNight =
+                (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
             val isDark = when (Appearance.settings.value.mode) {
                 ThemeMode.SYSTEM -> sysNight
                 ThemeMode.LIGHT -> false
@@ -753,7 +755,13 @@ fun PlayerScreen(
         buildList {
             add(
                 WatchChip(Icons.Outlined.HighQuality, qualityChipLabel) {
-                    if (servers.size > 1) showDialog = true else showMessage(AppStrings.get(R.string.str_no_other_qualities_available_yet))
+                    if (servers.size >
+                        1
+                    ) {
+                        showDialog = true
+                    } else {
+                        showMessage(AppStrings.get(R.string.str_no_other_qualities_available_yet))
+                    }
                 },
             )
             add(
@@ -1000,7 +1008,10 @@ fun PlayerScreen(
                 floatXAnim.snapTo((screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx))
                 floatYAnim.snapTo(maxFloatY)
             } else if (floatPosInitialized) {
-                val clampedX = floatXAnim.value.coerceIn(marginPx, (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx))
+                val clampedX = floatXAnim.value.coerceIn(
+                    marginPx,
+                    (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx),
+                )
                 val clampedY = floatYAnim.value.coerceIn(minFloatY, maxFloatY)
                 floatXAnim.snapTo(clampedX)
                 floatYAnim.snapTo(clampedY)
@@ -1167,7 +1178,11 @@ fun PlayerScreen(
                             UiState.Loading ->
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     if (isMinimizedVisual && !MiniPlayerController.currentPoster.isNullOrBlank()) {
-                                        Poster(MiniPlayerController.currentPoster, Modifier.fillMaxSize(), radius = 0.dp)
+                                        Poster(
+                                            MiniPlayerController.currentPoster,
+                                            Modifier.fillMaxSize(),
+                                            radius = 0.dp,
+                                        )
                                     }
                                     if (PlayerPrefs.showLoadingCircle.value) {
                                         AppLoadingIndicator(
@@ -1191,7 +1206,13 @@ fun PlayerScreen(
                                                         Icons.Outlined.KeyboardArrowDown
                                                     },
                                                     contentDescription =
-                                                        if (fullscreen) AppStrings.get(R.string.str_back) else AppStrings.get(R.string.str_minimize_to_mini_player),
+                                                        if (fullscreen) {
+                                                            AppStrings.get(
+                                                                R.string.str_back,
+                                                            )
+                                                        } else {
+                                                            AppStrings.get(R.string.str_minimize_to_mini_player)
+                                                        },
                                                     tint = Color.White,
                                                 )
                                             }
@@ -1275,7 +1296,10 @@ fun PlayerScreen(
                                                 }
                                             }
                                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                                Text(AppStrings.get(R.string.str_opening_external_player), color = Color.White)
+                                                Text(
+                                                    AppStrings.get(R.string.str_opening_external_player),
+                                                    color = Color.White,
+                                                )
                                             }
                                         }
                                     } else {
@@ -1318,7 +1342,14 @@ fun PlayerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    if (fullscreen) AppStrings.get(R.string.fmt_next_episode_starts_in, n) else AppStrings.get(R.string.fmt_continuing_in, n),
+                                    if (fullscreen) {
+                                        AppStrings.get(
+                                            R.string.fmt_next_episode_starts_in,
+                                            n,
+                                        )
+                                    } else {
+                                        AppStrings.get(R.string.fmt_continuing_in, n)
+                                    },
                                     color = Color.White,
                                     style = MaterialTheme.typography.labelLarge,
                                 )

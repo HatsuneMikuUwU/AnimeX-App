@@ -26,6 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.tracker.ListStats
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.profile.BarCard
@@ -39,8 +41,6 @@ import com.uwu.animex.ui.profile.formatLabel
 import com.uwu.animex.ui.profile.statusColors
 import com.uwu.animex.ui.profile.toSlices
 import java.util.Locale
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 internal fun AniListStatsSection(
@@ -59,13 +59,41 @@ internal fun AniListStatsSection(
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AniHighlightGrid(s)
-                DonutCard(AppStrings.get(R.string.str_status_distribution), "Total anime", s.statuses.toSlices(::statusLabel, statusColors()))
-                BarCard(AppStrings.get(R.string.str_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = { it.key ?: "?" })
-                BarCard(AppStrings.get(R.string.str_episode_count), StatMode.entries, s.lengths, label = { it.key ?: "?" })
-                DonutCard(AppStrings.get(R.string.str_format_distribution), "Total anime", s.formats.toSlices(::formatLabel, emptyMap()))
-                DonutCard(AppStrings.get(R.string.str_country_of_origin), "Total anime", s.countries.toSlices(::countryLabel, emptyMap()))
-                BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = { it.key ?: "?" })
-                BarCard(AppStrings.get(R.string.str_watch_year), StatMode.entries, s.startYears, label = { it.key ?: "?" })
+                DonutCard(
+                    AppStrings.get(R.string.str_status_distribution),
+                    "Total anime",
+                    s.statuses.toSlices(::statusLabel, statusColors()),
+                )
+                BarCard(AppStrings.get(R.string.str_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = {
+                    it.key
+                        ?: "?"
+                })
+                BarCard(
+                    AppStrings.get(R.string.str_episode_count),
+                    StatMode.entries,
+                    s.lengths,
+                    label = { it.key ?: "?" },
+                )
+                DonutCard(
+                    AppStrings.get(R.string.str_format_distribution),
+                    "Total anime",
+                    s.formats.toSlices(::formatLabel, emptyMap()),
+                )
+                DonutCard(
+                    AppStrings.get(R.string.str_country_of_origin),
+                    "Total anime",
+                    s.countries.toSlices(::countryLabel, emptyMap()),
+                )
+                BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = {
+                    it.key
+                        ?: "?"
+                })
+                BarCard(
+                    AppStrings.get(R.string.str_watch_year),
+                    StatMode.entries,
+                    s.startYears,
+                    label = { it.key ?: "?" },
+                )
                 RankCard("Genre", s.genres)
                 RankCard("Tag", s.tags)
                 RankCard(AppStrings.get(R.string.str_studios), s.studios)

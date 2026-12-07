@@ -33,12 +33,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.PagedListViewModel
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun MovieGrid(
@@ -184,7 +184,10 @@ fun PaginatedMovieGrid(
                 PagedPhase.Loading -> GridPlaceholder()
                 PagedPhase.Error -> ErrorState(error.orEmpty(), { viewModel.retryInitial() })
                 PagedPhase.Empty ->
-                    AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = AppStrings.get(R.string.str_no_results_found))
+                    AnimatedEmptyState(
+                        icon = Icons.Outlined.SearchOff,
+                        title = AppStrings.get(R.string.str_no_results_found),
+                    )
                 PagedPhase.Content -> {
                     LazyVerticalGrid(
                         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),

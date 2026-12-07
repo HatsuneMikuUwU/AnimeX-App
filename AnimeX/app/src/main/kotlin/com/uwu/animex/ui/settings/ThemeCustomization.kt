@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Brush
@@ -63,8 +66,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,6 +83,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kmpalette.rememberPaletteState
 import com.materialkolor.palette.themeColors
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ContrastPreset
 import com.uwu.animex.data.local.PaletteRole
@@ -106,13 +113,6 @@ import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 
 @Composable
 internal fun ContrastDialog(onDismiss: () -> Unit) {
@@ -181,7 +181,13 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
             ) {
                 (COLOR_ANIM_OPTIONS_MS + original).distinct().sorted().forEach { ms ->
                     DialogOptionRow(
-                        label = if (ms == COLOR_ANIM_DEFAULT_MS) AppStrings.get(R.string.fmt_ms_default, ms) else "$ms ms",
+                        label = if (ms ==
+                            COLOR_ANIM_DEFAULT_MS
+                        ) {
+                            AppStrings.get(R.string.fmt_ms_default, ms)
+                        } else {
+                            "$ms ms"
+                        },
                         selected = ms == selected,
                         onClick = { selected = ms },
                     )
@@ -283,7 +289,12 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                 val image = decodeImageBitmap(context, uri)
                 if (image == null) {
                     extracting = false
-                    Toast.makeText(context, AppStrings.get(R.string.str_failed_to_read_image_2), Toast.LENGTH_SHORT).show()
+                    Toast
+                        .makeText(
+                            context,
+                            AppStrings.get(R.string.str_failed_to_read_image_2),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                 } else {
                     pendingImage = image
                 }
@@ -337,7 +348,13 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
             ) {
                 ShapedIconBadge(Icons.Outlined.Image)
                 Text(
-                    if (extracting) AppStrings.get(R.string.str_reading_image) else AppStrings.get(R.string.str_pick_color_from_image),
+                    if (extracting) {
+                        AppStrings.get(
+                            R.string.str_reading_image,
+                        )
+                    } else {
+                        AppStrings.get(R.string.str_pick_color_from_image)
+                    },
                     modifier = Modifier.padding(start = 16.dp),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,

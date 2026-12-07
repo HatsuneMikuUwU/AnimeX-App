@@ -62,7 +62,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.R
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.background.screenContainerColor
@@ -93,8 +95,6 @@ import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.delay
 import java.util.Calendar
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private enum class HistoryPhase { Pending, Empty, Content }
 
@@ -128,7 +128,12 @@ fun ListScreen(
             onConfirm = {
                 confirmClear = false
                 History.clear()
-                Toast.makeText(ctx, AppStrings.get(R.string.str_removed_from_continue_watching), Toast.LENGTH_SHORT).show()
+                Toast
+                    .makeText(
+                        ctx,
+                        AppStrings.get(R.string.str_removed_from_continue_watching),
+                        Toast.LENGTH_SHORT,
+                    ).show()
             },
             onDismiss = { confirmClear = false },
         )
@@ -211,7 +216,10 @@ fun ListScreen(
                     UiStateContent(state = scheduleState, onRetry = { scheduleVm.refresh() }) { data ->
                         val list = data.filter { it.day.equals(todayLabel, true) }
                         if (list.isEmpty()) {
-                            AnimatedEmptyState(icon = Icons.Outlined.EventBusy, title = AppStrings.get(R.string.str_schedule_is_empty))
+                            AnimatedEmptyState(
+                                icon = Icons.Outlined.EventBusy,
+                                title = AppStrings.get(R.string.str_schedule_is_empty),
+                            )
                         } else {
                             MovieGrid(list, onOpen, bottomPad = 16.dp, showTime = true, asList = asList)
                         }
@@ -229,7 +237,10 @@ fun ListScreen(
                 ) {
                     UiStateContent(state = homeState, onRetry = { homeVm.refresh() }) { data ->
                         if (data.waiting.isEmpty()) {
-                            AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = AppStrings.get(R.string.str_no_results_found))
+                            AnimatedEmptyState(
+                                icon = Icons.Outlined.SearchOff,
+                                title = AppStrings.get(R.string.str_no_results_found),
+                            )
                         } else {
                             MovieGrid(data.waiting, onOpen, bottomPad = 16.dp, showReleaseDate = true, asList = asList)
                         }
@@ -334,7 +345,13 @@ fun FilterListScreen(
                 DetailActionButton(enabled = true, onClick = hapticClick { asList = !asList }) {
                     Icon(
                         if (asList) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
-                        contentDescription = if (asList) AppStrings.get(R.string.str_grid_view) else AppStrings.get(R.string.str_list_view),
+                        contentDescription = if (asList) {
+                            AppStrings.get(
+                                R.string.str_grid_view,
+                            )
+                        } else {
+                            AppStrings.get(R.string.str_list_view)
+                        },
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -363,7 +380,13 @@ fun FilterListScreen(
                 } else {
                     Icons.Outlined.ViewAgenda
                 },
-                trailingDescription = if (asList) AppStrings.get(R.string.str_grid_view) else AppStrings.get(R.string.str_list_view),
+                trailingDescription = if (asList) {
+                    AppStrings.get(
+                        R.string.str_grid_view,
+                    )
+                } else {
+                    AppStrings.get(R.string.str_list_view)
+                },
                 onTrailingClick = { asList = !asList },
                 actions = toolbarActions,
             )
@@ -374,7 +397,12 @@ fun FilterListScreen(
                     onClick = hapticClick { showSeasonSheet = true },
                     expanded = fabExpanded,
                     shape = RoundedCornerShape(16.dp),
-                    icon = { Icon(seasonIcon(season), contentDescription = AppStrings.get(R.string.str_select_season)) },
+                    icon = {
+                        Icon(
+                            seasonIcon(season),
+                            contentDescription = AppStrings.get(R.string.str_select_season),
+                        )
+                    },
                     text = { Text(seasonLabel) },
                 )
             }

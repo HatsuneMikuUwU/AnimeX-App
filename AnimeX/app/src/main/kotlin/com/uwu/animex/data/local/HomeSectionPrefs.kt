@@ -1,6 +1,7 @@
 package com.uwu.animex.data.local
 
 import android.content.Context
+import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -8,7 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.json.JSONArray
 import org.json.JSONObject
-import com.uwu.animex.R
 
 enum class HomeSection(
     val key: String,
@@ -27,7 +27,6 @@ enum class HomeSection(
 
     val title: String
         get() = titleProvider()
-
 }
 
 data class HomeSectionLayout(
@@ -80,7 +79,9 @@ object HomeSectionPrefs {
             .put("order", JSONArray(_layout.value.order.map { it.key }))
 
     fun restoreJson(o: JSONObject) {
-        val order = o.optJSONArray("order")?.let { arr -> parse((0 until arr.length()).joinToString(",") { arr.optString(it) }) }
+        val order = o.optJSONArray("order")?.let { arr ->
+            parse((0 until arr.length()).joinToString(",") { arr.optString(it) })
+        }
         _layout.value = build(order.orEmpty())
         persist()
     }

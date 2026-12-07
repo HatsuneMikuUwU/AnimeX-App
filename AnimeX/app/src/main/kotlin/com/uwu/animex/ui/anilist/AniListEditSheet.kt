@@ -62,9 +62,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.R
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.anilist.AniListLibrary
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.local.statusOf
@@ -103,8 +105,6 @@ import com.uwu.animex.ui.tracker.todayStr
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private sealed interface AniState {
     data object Loading : AniState
@@ -124,9 +124,15 @@ private enum class AniStatus(
     val icon: ImageVector,
     val watch: WatchStatus,
 ) {
-    CURRENT("CURRENT", { AppStrings.get(R.string.episode_channel_watching_name) }, Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
-    PLANNING("PLANNING", { AppStrings.get(R.string.episode_channel_plan_to_watch_name) }, Icons.Outlined.Schedule, WatchStatus.PLAN_TO_WATCH),
-    COMPLETED("COMPLETED", { AppStrings.get(R.string.str_completed) }, Icons.Outlined.CheckCircleOutline, WatchStatus.COMPLETED),
+    CURRENT("CURRENT", {
+        AppStrings.get(R.string.episode_channel_watching_name)
+    }, Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
+    PLANNING("PLANNING", {
+        AppStrings.get(R.string.episode_channel_plan_to_watch_name)
+    }, Icons.Outlined.Schedule, WatchStatus.PLAN_TO_WATCH),
+    COMPLETED("COMPLETED", {
+        AppStrings.get(R.string.str_completed)
+    }, Icons.Outlined.CheckCircleOutline, WatchStatus.COMPLETED),
     DROPPED("DROPPED", { AppStrings.get(R.string.str_dropped) }, Icons.Outlined.DeleteOutline, WatchStatus.DROPPED),
     PAUSED("PAUSED", { AppStrings.get(R.string.str_on_hold) }, Icons.Outlined.PauseCircleOutline, WatchStatus.ON_HOLD),
     REPEATING("REPEATING", { AppStrings.get(R.string.str_rewatching) }, Icons.Outlined.Repeat, WatchStatus.COMPLETED),
@@ -633,11 +639,16 @@ fun AniListEditSheet(
                         { hidden = it },
                         groupedItemShape(1, 3),
                     )
-                    SwitchRow(Icons.Outlined.Lock, AppStrings.get(R.string.str_private), isPrivate, { isPrivate = it }, groupedItemShape(2, 3))
+                    SwitchRow(Icons.Outlined.Lock, AppStrings.get(R.string.str_private), isPrivate, {
+                        isPrivate = it
+                    }, groupedItemShape(2, 3))
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, { notes = it })
+                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, {
+                        notes =
+                            it
+                    })
 
                     if (advancedVisible) {
                         Spacer(Modifier.height(SheetGroupGap))
