@@ -263,7 +263,7 @@ private fun NotificationsGroup() {
         }
     }
 
-    SettingGroup(icon = Icons.Outlined.Notifications, title = stringResource(R.string.settings_notifications), initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.Notifications, title = stringResource(R.string.nav_notifications), initiallyExpanded = false) {
         SwitchItem(
             icon = Icons.Outlined.NotificationsActive,
             title = stringResource(R.string.settings_notif_background),
@@ -280,10 +280,10 @@ private fun NotificationsGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Update,
-            title = stringResource(R.string.settings_notif_app_updates),
+            title = stringResource(R.string.update_channel_name),
             subtitle =
                 if (s.enabled) {
-                    stringResource(R.string.settings_notif_app_updates_subtitle)
+                    stringResource(R.string.update_channel_description)
                 } else {
                     stringResource(R.string.str_enable_bg_notif_first)
                 },
@@ -308,7 +308,7 @@ private fun NotificationsGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.Notifications,
-            title = stringResource(R.string.settings_notif_new_episodes),
+            title = stringResource(R.string.episode_channel_name),
             subtitle =
                 if (s.enabled) {
                     stringResource(R.string.settings_notif_new_episodes_subtitle)
@@ -322,7 +322,7 @@ private fun NotificationsGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.NotificationsActive,
-            title = stringResource(R.string.settings_notif_discussions),
+            title = stringResource(R.string.discussion_channel_name),
             subtitle =
                 when {
                     !communityEnabled -> stringResource(R.string.str_community_disabled_reason)
@@ -582,7 +582,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
     ) {
         PrefItem(
             icon = Icons.Outlined.Download,
-            title = stringResource(R.string.settings_downloads),
+            title = stringResource(R.string.download_channel_name),
             subtitle = stringResource(R.string.settings_downloads_subtitle),
             shape = itemShape(0, 4),
             container = itemContainer(),

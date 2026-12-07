@@ -256,7 +256,7 @@ fun LoginScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(AppStrings.get(R.string.settings_loading_wait))
                     } else {
-                        Text(AppStrings.get(R.string.str_log_in_2), fontWeight = FontWeight.Bold)
+                        Text(AppStrings.get(R.string.str_log_in), fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(8.dp))

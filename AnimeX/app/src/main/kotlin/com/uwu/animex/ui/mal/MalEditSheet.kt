@@ -495,7 +495,7 @@ fun MalEditSheet(
                     TextRow(Icons.AutoMirrored.Outlined.Label, "Tag", tags, { tags = it }, groupedItemShape(0, 2))
                     ValueRow(
                         icon = Icons.Outlined.PriorityHigh,
-                        label = AppStrings.get(R.string.fmt_priority_2, PRIORITY_LABELS[priority]),
+                        label = AppStrings.get(R.string.fmt_priority, PRIORITY_LABELS[priority]),
                         shape = groupedItemShape(1, 2),
                         minusEnabled = priority > 0,
                         plusEnabled = priority < 2,

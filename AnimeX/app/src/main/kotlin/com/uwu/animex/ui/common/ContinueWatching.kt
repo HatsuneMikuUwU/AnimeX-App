@@ -434,7 +434,7 @@ fun ContinueWatchingGrid(
             icon = Icons.Outlined.DeleteOutline,
             onDismiss = { pendingRemove = null },
             title = AppStrings.get(R.string.str_remove_from_continue_watching),
-            text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted_2, target.title.orEmpty())) },
+            text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted, target.title.orEmpty())) },
             confirmButton = {
                 DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
                     onRemove(target)

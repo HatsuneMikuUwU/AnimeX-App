@@ -322,7 +322,7 @@ internal fun PlayerGroup() {
         PrefItem(
             icon = Icons.Outlined.FastForward,
             title = AppStrings.get(R.string.str_intro_skip_duration),
-            subtitle = AppStrings.get(R.string.fmt_seconds_2, skipIntroMs / 1000),
+            subtitle = AppStrings.get(R.string.fmt_seconds, skipIntroMs / 1000),
             shape = itemShape(21, 26),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,

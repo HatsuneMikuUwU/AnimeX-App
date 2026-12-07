@@ -529,7 +529,7 @@ internal fun EpisodeListContent(
                         }.onFailure { snackbar.show(scope, AppStrings.get(R.string.str_no_browser_found_to_open_the)) }
                     }
                 }.onFailure {
-                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers_2, it.toUserMessage()))
+                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers, it.toUserMessage()))
                 }
         }
     }
@@ -548,7 +548,7 @@ internal fun EpisodeListContent(
                         ExternalPlayer.open(ctx, externalLauncher, epId, link, "$title - Ep ${ep.index.orEmpty()}")
                     }
                 }.onFailure {
-                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers_3, it.toUserMessage()))
+                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers, it.toUserMessage()))
                 }
         }
     }

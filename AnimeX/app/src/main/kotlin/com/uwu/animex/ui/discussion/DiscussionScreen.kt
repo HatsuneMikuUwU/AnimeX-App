@@ -342,7 +342,7 @@ fun DiscussionScreen(
                 backdrop = backdrop,
                 onBack = onBack,
                 trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
-                trailingDescription = AppStrings.get(R.string.str_log_out_2),
+                trailingDescription = AppStrings.get(R.string.str_log_out),
                 trailingTint = MaterialTheme.colorScheme.error,
                 onTrailingClick = { logoutDialog = true },
                 title = {
@@ -513,7 +513,7 @@ fun DiscussionScreen(
             onDismiss = { logoutDialog = false },
             text = { Text(AppStrings.get(R.string.str_you_need_to_log_in_again)) },
             confirmButton = {
-                DialogDestructiveButton(AppStrings.get(R.string.str_log_out_2)) {
+                DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
                     logoutDialog = false
                     UserSession.clear()
                 }

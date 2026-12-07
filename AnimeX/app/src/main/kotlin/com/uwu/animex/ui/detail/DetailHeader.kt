@@ -178,7 +178,7 @@ internal fun Header(
                             isContinueNext && playTarget != null ->
                                 AppStrings.get(R.string.fmt_continue_to_episode, playTarget.index.orEmpty())
                             isResume && playTarget != null ->
-                                AppStrings.get(R.string.fmt_resume_episode_2, playTarget.index.orEmpty())
+                                AppStrings.get(R.string.fmt_resume_episode, playTarget.index.orEmpty())
                             playTarget != null ->
                                 AppStrings.get(R.string.fmt_play_episode, playTarget.index.orEmpty())
                             else -> AppStrings.get(R.string.str_no_episodes_yet)
@@ -614,7 +614,7 @@ internal fun HeaderLandscape(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (playTarget == null && histIdx != null) {
-                                AppStrings.get(R.string.fmt_resume_episode_3, histIdx)
+                                AppStrings.get(R.string.fmt_resume_episode, histIdx)
                             } else {
                                 AppStrings.get(R.string.settings_loading_wait)
                             },
@@ -625,9 +625,9 @@ internal fun HeaderLandscape(
                         Text(
                             when {
                                 isContinueNext && playTarget != null ->
-                                    AppStrings.get(R.string.fmt_continue_to_episode_2, playTarget.index.orEmpty())
-                                isResume && playTarget != null -> AppStrings.get(R.string.fmt_resume_episode_4, playTarget.index.orEmpty())
-                                playTarget != null -> AppStrings.get(R.string.fmt_play_episode_2, playTarget.index.orEmpty())
+                                    AppStrings.get(R.string.fmt_continue_to_episode, playTarget.index.orEmpty())
+                                isResume && playTarget != null -> AppStrings.get(R.string.fmt_resume_episode, playTarget.index.orEmpty())
+                                playTarget != null -> AppStrings.get(R.string.fmt_play_episode, playTarget.index.orEmpty())
                                 else -> AppStrings.get(R.string.str_no_episodes_yet)
                             },
                         )

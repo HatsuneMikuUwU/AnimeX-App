@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AnimeX</string>
 
     <!-- Notification channels -->
     <string name="download_channel_name">Unduhan</string>
@@ -16,7 +15,6 @@
     <string name="discussion_channel_description">Kabar saat ada komentar baru di diskusi yang kamu ikuti atau balasan komentar kamu</string>
 
     <!-- Common actions -->
-    <string name="action_ok">OK</string>
     <string name="action_cancel">Gak usah deh</string>
     <string name="action_delete">Hapus</string>
     <string name="action_restore">Pulihkan</string>
@@ -38,18 +36,14 @@
     <!-- Language settings -->
     <string name="settings_language">Bahasa</string>
     <string name="language_system">Ikuti sistem</string>
-    <string name="language_english">English</string>
-    <string name="language_indonesian">Bahasa Indonesia</string>
 
     <!-- Settings group titles -->
     <string name="settings_accounts">Akun</string>
     <string name="settings_sync_source">Sumber sinkron</string>
     <string name="settings_customization">Kustomisasi</string>
-    <string name="settings_home">Beranda</string>
     <string name="settings_background">Latar animasi</string>
     <string name="settings_ui_scale">Skala UI</string>
     <string name="settings_night_mode">Mode malam</string>
-    <string name="settings_notifications">Notifikasi</string>
     <string name="settings_player">Pemutar</string>
     <string name="settings_network">Jaringan</string>
     <string name="settings_storage">Penyimpanan</string>
@@ -88,19 +82,14 @@
     <string name="settings_notif_system_disabled">Notifikasi AnimeX lagi dimatiin di setelan sistem</string>
     <string name="settings_notif_fcm_subtitle">Update app lewat Google Push, episode baru diingetin pas jam tayang</string>
     <string name="settings_notif_no_fcm_subtitle">Episode baru diingetin pas jam tayang. Kabar update app butuh Google Play Services</string>
-    <string name="settings_notif_app_updates">Pembaruan aplikasi</string>
-    <string name="settings_notif_app_updates_subtitle">Kabar saat ada versi AnimeX baru</string>
     <string name="settings_notif_prereleases">Sertakan versi beta</string>
     <string name="settings_notif_prereleases_subtitle">Dapat kabar rilis beta, bukan cuma versi stabil</string>
-    <string name="settings_notif_new_episodes">Episode baru</string>
     <string name="settings_notif_new_episodes_subtitle">Kabar saat episode anime pilihanmu tayang sesuai jadwal</string>
-    <string name="settings_notif_discussions">Diskusi &amp; balasan</string>
     <string name="settings_notif_discussions_subtitle">Kabar komentar baru di diskusi yang kamu ikuti dan balasan komentarmu</string>
     <string name="settings_notif_system_settings">Setelan notifikasi sistem</string>
     <string name="settings_notif_system_settings_subtitle">Atur suara, getar, dan saluran notifikasi</string>
 
     <!-- Storage & backup -->
-    <string name="settings_downloads">Unduhan</string>
     <string name="settings_downloads_subtitle">Episode yang diunduh buat ditonton tanpa internet</string>
     <string name="settings_backup">Cadangkan data</string>
     <string name="settings_backup_processing">Lagi memproses…</string>
@@ -137,28 +126,20 @@
     <string name="fmt_anilist_only_local_status_will_be">AniList: %1$s. Cuma status lokal yang bakal disimpan.</string>
     <string name="fmt_auto">%1$s otomatis</string>
     <string name="fmt_continue_to_episode">Lanjut ke Episode %1$s</string>
-    <string name="fmt_continue_to_episode_2">Lanjut ke Episode %1$s</string>
     <string name="fmt_continuing_in">Lanjut dalam %1$s…</string>
     <string name="fmt_download_failed_http">Unduhan gagal HTTP %1$s</string>
     <string name="fmt_downloading_episode">Lagi ngunduh Episode %1$s</string>
-    <string name="fmt_downloading_episode_2">Lagi ngunduh Episode %1$s</string>
     <string name="fmt_downloads">%1$s unduhan · %2$s%%</string>
     <string name="fmt_encryption_is_not_supported_yet">Enkripsi %1$s belum didukung</string>
     <string name="fmt_episode_just_released">Episode %1$s%2$s - Baru dirilis!</string>
     <string name="fmt_failed">Gagal: %1$s</string>
     <string name="fmt_failed_to_load">Yah gagal muat: %1$s</string>
     <string name="fmt_failed_to_load_list">Gagal muat list %1$s: %2$s</string>
-    <string name="fmt_failed_to_load_list_2">Gagal muat list %1$s: %2$s</string>
     <string name="fmt_failed_to_load_servers">Gagal muat server: %1$s</string>
-    <string name="fmt_failed_to_load_servers_2">Gagal muat server: %1$s</string>
-    <string name="fmt_failed_to_load_servers_3">Gagal muat server: %1$s</string>
-    <string name="fmt_failed_to_load_servers_4">Gagal muat server: %1$s</string>
     <string name="fmt_failed_to_submit_skip_time">Gagal mengirim waktu skip (%1$s)</string>
     <string name="fmt_failed_to_submit_vote">Gagal mengirim vote (%1$s)</string>
     <string name="fmt_failed_to_update_favorite_on_anilist">Gagal update favorite di AniList: %1$s</string>
     <string name="fmt_favorites">%1$s favorit</string>
-    <string name="fmt_favorites_2">%1$s favorit</string>
-    <string name="fmt_favorites_3">%1$s favorit</string>
     <string name="fmt_for_tab_bar_toolbar_and_search">%1$s untuk tab bar, toolbar, dan search bar</string>
     <string name="fmt_is_not_in_the_catalog_yet">\"%1$s\" belum ada di katalog</string>
     <string name="fmt_it_s_season_special_background_active">Lagi musim %1$s, latar khusus tampil sampai %2$s</string>
@@ -182,33 +163,23 @@
     <string name="fmt_no_anime_in_yet">Belum ada anime di \"%1$s\"</string>
     <string name="fmt_no_updates_available_you_are_on">Belum ada pembaruan. Kamu lagi di v%1$s.</string>
     <string name="fmt_of_default_size">%1$s%% dari ukuran bawaan</string>
-    <string name="fmt_of_default_size_2">%1$s%% dari ukuran bawaan</string>
     <string name="fmt_of_system_default_size">%1$s%% dari ukuran bawaan sistem</string>
     <string name="fmt_paused">Dijeda · %1$s</string>
     <string name="fmt_play_episode">Putar Episode %1$s</string>
-    <string name="fmt_play_episode_2">Putar Episode %1$s</string>
     <string name="fmt_priority">Prioritas: %1$s</string>
-    <string name="fmt_priority_2">Prioritas: %1$s</string>
     <string name="fmt_recommendations_similar_to">Rekomendasi mirip %1$s</string>
     <string name="fmt_released_ep">Rilis Ep %1$s</string>
     <string name="fmt_resume_episode">Lanjut Episode %1$s</string>
-    <string name="fmt_resume_episode_2">Lanjut Episode %1$s</string>
-    <string name="fmt_resume_episode_3">Lanjut Episode %1$s</string>
-    <string name="fmt_resume_episode_4">Lanjut Episode %1$s</string>
     <string name="fmt_rewatch_value">Nilai Nonton Ulang: %1$s</string>
     <string name="fmt_running">%1$s lagi jalan</string>
     <string name="fmt_running_as_in_style">%1$s, berjalan sebagai %2$s di gaya %3$s</string>
     <string name="fmt_score">Nilai: %1$s</string>
     <string name="fmt_search_failed">Gagal nyari: %1$s</string>
-    <string name="fmt_search_failed_2">Gagal nyari: %1$s</string>
-    <string name="fmt_search_failed_3">Gagal nyari: %1$s</string>
     <string name="fmt_season">Musim: %1$s</string>
     <string name="fmt_sec">%1$s dtk</string>
     <string name="fmt_seconds">%1$s detik</string>
-    <string name="fmt_seconds_2">%1$s detik</string>
     <string name="fmt_server_error_http">Servernya lagi bermasalah (HTTP %1$s).</string>
     <string name="fmt_show_all">Tampilkan semua (%1$s)</string>
-    <string name="fmt_status">Status: %1$s</string>
     <string name="fmt_stop_in_minutes">Berhenti dalam %1$s menit</string>
     <string name="fmt_synopsis_of">Sinopsis %1$s</string>
     <string name="fmt_tap_to_view_changelog_and_download">%1$s. Ketuk untuk melihat catatan perubahan dan unduh.</string>
@@ -220,16 +191,12 @@
     <string name="fmt_version_ready_to_install">Versi %1$s siap dipasang</string>
     <string name="fmt_view_replies">Lihat %1$s balasan</string>
     <string name="fmt_views">%1$s ditonton</string>
-    <string name="fmt_views_2">%1$s ditonton</string>
-    <string name="fmt_views_3">%1$s ditonton</string>
     <string name="fmt_was_not_found_on_animex_source">\"%1$s\" gak ketemu di sumber AnimeX</string>
     <string name="fmt_was_not_found_on_animex_source_2">\"%1$s\" belum ketemu di sumber AnimeX, buka dulu buat milih yang pas</string>
-    <string name="fmt_was_not_found_on_animex_source_3">\"%1$s\" gak ketemu di sumber AnimeX</string>
     <string name="fmt_watch_clip_on_animex">Nonton cuplikan \"%1$s\" di AnimeX</string>
     <string name="fmt_watch_on_animex">Nonton \"%1$s\" di AnimeX</string>
     <string name="fmt_watch_on_animex_n_nopen_this">Nonton \"%1$s\" di AnimeX\n\nBuka episode ini: %2$s\n\n%3$s</string>
     <string name="fmt_watch_progress_for_will_be_deleted">Progres nonton \"%1$s\" bakal dihapus.</string>
-    <string name="fmt_watch_progress_for_will_be_deleted_2">Progres nonton \"%1$s\" bakal dihapus.</string>
     <string name="fmt_yesterday">Kemarin, %1$s</string>
     <string name="fmt_you_are_on_v">Kamu lagi di v%1$s</string>
     <string name="str_0_items">0 item</string>
@@ -293,7 +260,6 @@
     <string name="str_app_configuration_is_incomplete">Konfigurasi aplikasi belum lengkap.</string>
     <string name="str_app_theme_will_be_based_on">Tema aplikasi akan didasarkan pada warna yang dipilih</string>
     <string name="str_apply">Terapkan</string>
-    <string name="str_april">April</string>
     <string name="str_audio_focus">Fokus audio</string>
     <string name="str_august">Agustus</string>
     <string name="str_auto">Bebas aja</string>
@@ -451,7 +417,6 @@
     <string name="str_enable_blur_effects_across_the_app">Aktifkan efek blur untuk aplikasi</string>
     <string name="str_enable_notifications">Aktifkan notifikasi</string>
     <string name="str_encrypted_dns_with_malicious_domain_protection">DNS terenkripsi dengan perlindungan domain berbahaya</string>
-    <string name="str_episode">Episode</string>
     <string name="str_episode_comments">Komentar episode</string>
     <string name="str_episode_count">Jumlah episode</string>
     <string name="str_episode_list_unavailable">Daftar episode gak tersedia</string>
@@ -569,14 +534,12 @@
     <string name="str_lock_primary_secondary_tertiary_and_other">Kunci palet primary, secondary, tertiary, dan lainnya ke warna tertentu</string>
     <string name="str_lock_screen">Kunci layar dulu</string>
     <string name="str_log_in">Masuk</string>
-    <string name="str_log_in_2">Masuk</string>
     <string name="str_log_in_first_to_comment">Masuk dulu buat komentar</string>
     <string name="str_log_in_to_account">Masuk ke akun</string>
     <string name="str_log_in_to_join_discussions">Masuk buat ikut diskusi</string>
     <string name="str_log_in_with_anilist">Masuk pakai AniList</string>
     <string name="str_log_in_with_mal">Masuk pakai MAL</string>
     <string name="str_log_out">Keluar</string>
-    <string name="str_log_out_2">Keluar</string>
     <string name="str_log_out_of_account">Keluar dari akun?</string>
     <string name="str_log_out_of_anilist">Keluar dari AniList?</string>
     <string name="str_log_out_of_mal">Keluar dari MAL?</string>
@@ -648,7 +611,6 @@
     <string name="str_not_logged_in_to_anilist">Belum masuk ke AniList</string>
     <string name="str_not_yet_aired">Belum tayang</string>
     <string name="str_nothing_searched_yet">Belum ada yang kamu cari nih</string>
-    <string name="str_november">November</string>
     <string name="str_october">Oktober</string>
     <string name="str_off">Mati</string>
     <string name="str_offline_mode">Mode offline</string>
@@ -758,7 +720,6 @@
     <string name="str_select_season">Pilih season</string>
     <string name="str_selected">Dipilih</string>
     <string name="str_send">Kirim</string>
-    <string name="str_september">September</string>
     <string name="str_server_did_not_return_a_valid">Server gak ngasih domain_api yang valid</string>
     <string name="str_server_is_receiving_too_many_requests">Server lagi kebanjiran request, coba lagi sebentar.</string>
     <string name="str_server_is_very_busy_please_try">Servernya lagi rame banget, coba lagi bentar ya.</string>
@@ -941,7 +902,6 @@
     <string name="str_episode_summary">Ringkasan Episode</string>
     <string name="str_anime_studios">Studio anime</string>
     <string name="str_smiley_okay">Biasa</string>
-    <string name="str_smiley_good">Bagus</string>
     <string name="str_server_returned_error">Server ngasih error.</string>
     <string name="fmt_server_rejected_http">Server nolak permintaannya (HTTP %1$s).</string>
     <string name="fmt_episodes_count">%1$s episode</string>
@@ -960,7 +920,6 @@
     <string name="str_country_japan">Jepang</string>
     <string name="str_country_china">Tiongkok</string>
     <string name="str_country_south_korea">Korea Selatan</string>
-    <string name="str_country_taiwan">Taiwan</string>
     <string name="str_bg_particles">Partikel</string>
     <string name="str_bg_fireworks">Kembang api</string>
     <string name="str_role_main">Utama</string>
@@ -1044,7 +1003,6 @@
     <string name="str_type_special">Spesial</string>
     <string name="str_unit_day_short">h</string>
     <string name="str_unit_hour_short">j</string>
-    <string name="str_unit_min_short">m</string>
     <string name="str_unit_sec_short">d</string>
     <string name="str_unit_hr_word">jam</string>
     <string name="str_unit_min_word">menit</string>

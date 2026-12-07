@@ -195,7 +195,7 @@ internal fun SeasonCard(
                 )
                 StatLine(
                     { StarBadge() },
-                    AppStrings.get(R.string.fmt_favorites_2, fmtNum(movie.favorites)),
+                    AppStrings.get(R.string.fmt_favorites, fmtNum(movie.favorites)),
                     MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

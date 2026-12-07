@@ -95,10 +95,10 @@ internal fun ProfileHistorySection(
                         onOpenDetail(bestId)
                     }
                     found.ranked.isNotEmpty() -> picking = item to found.ranked
-                    else -> snackbar.show(scope, AppStrings.get(R.string.fmt_was_not_found_on_animex_source_3, item.title))
+                    else -> snackbar.show(scope, AppStrings.get(R.string.fmt_was_not_found_on_animex_source, item.title))
                 }
             } catch (e: Exception) {
-                snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed_3, e.toUserMessage()))
+                snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed, e.toUserMessage()))
             } finally {
                 resolving = null
             }

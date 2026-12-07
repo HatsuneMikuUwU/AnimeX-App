@@ -60,7 +60,7 @@ internal fun HomeGroup() {
     val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.Dashboard, title = stringResource(R.string.settings_home), initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.Dashboard, title = stringResource(R.string.nav_home), initiallyExpanded = false) {
         PrefItem(
             icon = Icons.Outlined.ViewAgenda,
             title = stringResource(R.string.settings_home_reorder),

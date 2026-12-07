@@ -250,7 +250,7 @@ fun BookmarkScreen(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed_2, e.toUserMessage()))
+                        snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed, e.toUserMessage()))
                     } finally {
                         resolving = null
                     }
@@ -434,7 +434,7 @@ fun BookmarkScreen(
                             )
                         malList.isEmpty() && localOnly.isEmpty() ->
                             if (malError != null) {
-                                CenterText(AppStrings.get(R.string.fmt_failed_to_load_list_2, sourceName, malError))
+                                CenterText(AppStrings.get(R.string.fmt_failed_to_load_list, sourceName, malError))
                             } else {
                                 BookmarkEmptyState(filter.label)
                             }

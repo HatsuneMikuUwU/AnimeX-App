@@ -411,7 +411,7 @@ internal fun PlayerWatchPage(
                             movie
                                 ?.favorites
                                 ?.takeIf { it.isNotBlank() && !hideStats }
-                                ?.let { AppStrings.get(R.string.fmt_favorites_3, fmtNum(it)) },
+                                ?.let { AppStrings.get(R.string.fmt_favorites, fmtNum(it)) },
                         ).joinToString(" • "),
                     alertActive = alertActive,
                     alertEnabled = movie != null && movieId != null,
@@ -1520,7 +1520,7 @@ private fun YouTubeRecommendationCard(
                     listOfNotNull(
                         movie.studio?.takeIf { it.isNotBlank() }
                             ?: movie.genre?.split(',')?.firstOrNull()?.trim()?.takeIf { it.isNotBlank() },
-                        movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views_2, fmtNum(it)) },
+                        movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views, fmtNum(it)) },
                         movie.year?.takeIf { it.isNotBlank() },
                     )
                 if (metaParts.isNotEmpty()) {
@@ -1766,7 +1766,7 @@ private fun YouTubeEpisodeListItem(
             )
             val subInfo =
                 listOfNotNull(
-                    ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views_3, fmtNum(it)) },
+                    ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views, fmtNum(it)) },
                     meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" },
                     AniZip.formatDate(meta?.airDate) ?: ep.key_time?.takeIf { it.isNotBlank() },
                 )
@@ -1842,7 +1842,7 @@ private fun rememberEpisodeDownload(
                 favorites = movie?.favorites,
             ),
         )
-        snackbar.show(scope, AppStrings.get(R.string.fmt_downloading_episode_2, ep.index.orEmpty()))
+        snackbar.show(scope, AppStrings.get(R.string.fmt_downloading_episode, ep.index.orEmpty()))
         if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
     }
 
@@ -1862,7 +1862,7 @@ private fun rememberEpisodeDownload(
                         else -> pick = ep to direct
                     }
                 }.onFailure {
-                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers_4, it.toUserMessage()))
+                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers, it.toUserMessage()))
                 }
         }
     }

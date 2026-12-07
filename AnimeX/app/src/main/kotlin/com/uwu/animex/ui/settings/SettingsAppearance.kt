@@ -391,7 +391,7 @@ internal fun CustomizationGroup() {
         PrefItem(
             icon = Icons.Outlined.ViewCarousel,
             title = AppStrings.get(R.string.str_poster_size),
-            subtitle = AppStrings.get(R.string.fmt_of_default_size_2, settings.homeCardScale.toUiScalePercent()),
+            subtitle = AppStrings.get(R.string.fmt_of_default_size, settings.homeCardScale.toUiScalePercent()),
             shape = itemShape(12, itemCount),
             container = itemContainer(),
             content = cs.onSurface,

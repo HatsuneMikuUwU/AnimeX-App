@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AnimeX</string>
+    <string name="app_name" translatable="false">AnimeX</string>
 
     <!-- Notification channels -->
     <string name="download_channel_name">Downloads</string>
@@ -16,7 +16,7 @@
     <string name="discussion_channel_description">Alerts when there are new comments in discussions you follow or replies to your comments</string>
 
     <!-- Common actions -->
-    <string name="action_ok">OK</string>
+    <string name="action_ok" translatable="false">OK</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
     <string name="action_restore">Restore</string>
@@ -38,18 +38,16 @@
     <!-- Language settings -->
     <string name="settings_language">Language</string>
     <string name="language_system">Follow system</string>
-    <string name="language_english">English</string>
-    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
 
     <!-- Settings group titles -->
     <string name="settings_accounts">Accounts</string>
     <string name="settings_sync_source">Sync source</string>
     <string name="settings_customization">Customization</string>
-    <string name="settings_home">Home</string>
     <string name="settings_background">Animated background</string>
     <string name="settings_ui_scale">UI scale</string>
     <string name="settings_night_mode">Night mode</string>
-    <string name="settings_notifications">Notifications</string>
     <string name="settings_player">Player</string>
     <string name="settings_network">Network</string>
     <string name="settings_storage">Storage</string>
@@ -88,19 +86,14 @@
     <string name="settings_notif_system_disabled">AnimeX notifications are currently turned off in system settings</string>
     <string name="settings_notif_fcm_subtitle">App updates via Google Push, new episodes alerted at airtime</string>
     <string name="settings_notif_no_fcm_subtitle">New episodes alerted at airtime. App update alerts require Google Play Services</string>
-    <string name="settings_notif_app_updates">App updates</string>
-    <string name="settings_notif_app_updates_subtitle">Alerts when a new version of AnimeX is available</string>
     <string name="settings_notif_prereleases">Include beta versions</string>
     <string name="settings_notif_prereleases_subtitle">Get notified about beta releases, not just stable builds</string>
-    <string name="settings_notif_new_episodes">New episodes</string>
     <string name="settings_notif_new_episodes_subtitle">Alerts when your selected anime episodes air on schedule</string>
-    <string name="settings_notif_discussions">Discussions &amp; replies</string>
     <string name="settings_notif_discussions_subtitle">Alerts for new comments in followed discussions and replies to your comments</string>
     <string name="settings_notif_system_settings">System notification settings</string>
     <string name="settings_notif_system_settings_subtitle">Manage sound, vibration, and notification channels</string>
 
     <!-- Storage & backup -->
-    <string name="settings_downloads">Downloads</string>
     <string name="settings_downloads_subtitle">Episodes downloaded for offline viewing</string>
     <string name="settings_backup">Backup data</string>
     <string name="settings_backup_processing">Processing…</string>
@@ -137,28 +130,20 @@
     <string name="fmt_anilist_only_local_status_will_be">AniList: %1$s. Only local status will be saved.</string>
     <string name="fmt_auto">Auto %1$s</string>
     <string name="fmt_continue_to_episode">Continue to Episode %1$s</string>
-    <string name="fmt_continue_to_episode_2">Continue to Episode %1$s</string>
     <string name="fmt_continuing_in">Continuing in %1$s…</string>
     <string name="fmt_download_failed_http">Download failed HTTP %1$s</string>
     <string name="fmt_downloading_episode">Downloading Episode %1$s</string>
-    <string name="fmt_downloading_episode_2">Downloading Episode %1$s</string>
     <string name="fmt_downloads">%1$s downloads · %2$s%%</string>
     <string name="fmt_encryption_is_not_supported_yet">Encryption %1$s is not supported yet</string>
     <string name="fmt_episode_just_released">Episode %1$s%2$s - Just released!</string>
     <string name="fmt_failed">Failed: %1$s</string>
     <string name="fmt_failed_to_load">Failed to load: %1$s</string>
     <string name="fmt_failed_to_load_list">Failed to load %1$s list: %2$s</string>
-    <string name="fmt_failed_to_load_list_2">Failed to load %1$s list: %2$s</string>
     <string name="fmt_failed_to_load_servers">Failed to load servers: %1$s</string>
-    <string name="fmt_failed_to_load_servers_2">Failed to load servers: %1$s</string>
-    <string name="fmt_failed_to_load_servers_3">Failed to load servers: %1$s</string>
-    <string name="fmt_failed_to_load_servers_4">Failed to load servers: %1$s</string>
     <string name="fmt_failed_to_submit_skip_time">Failed to submit skip time (%1$s)</string>
     <string name="fmt_failed_to_submit_vote">Failed to submit vote (%1$s)</string>
     <string name="fmt_failed_to_update_favorite_on_anilist">Failed to update favorite on AniList: %1$s</string>
     <string name="fmt_favorites">%1$s favorites</string>
-    <string name="fmt_favorites_2">%1$s favorites</string>
-    <string name="fmt_favorites_3">%1$s favorites</string>
     <string name="fmt_for_tab_bar_toolbar_and_search">%1$s for tab bar, toolbar, and search bar</string>
     <string name="fmt_is_not_in_the_catalog_yet">\"%1$s\" is not in the catalog yet</string>
     <string name="fmt_it_s_season_special_background_active">It\'s %1$s season, special background active until %2$s</string>
@@ -182,33 +167,24 @@
     <string name="fmt_no_anime_in_yet">No anime in \"%1$s\" yet</string>
     <string name="fmt_no_updates_available_you_are_on">No updates available. You are on v%1$s.</string>
     <string name="fmt_of_default_size">%1$s%% of default size</string>
-    <string name="fmt_of_default_size_2">%1$s%% of default size</string>
     <string name="fmt_of_system_default_size">%1$s%% of system default size</string>
     <string name="fmt_paused">Paused · %1$s</string>
     <string name="fmt_play_episode">Play Episode %1$s</string>
-    <string name="fmt_play_episode_2">Play Episode %1$s</string>
     <string name="fmt_priority">Priority: %1$s</string>
-    <string name="fmt_priority_2">Priority: %1$s</string>
     <string name="fmt_recommendations_similar_to">Recommendations similar to %1$s</string>
     <string name="fmt_released_ep">Released Ep %1$s</string>
     <string name="fmt_resume_episode">Resume Episode %1$s</string>
-    <string name="fmt_resume_episode_2">Resume Episode %1$s</string>
-    <string name="fmt_resume_episode_3">Resume Episode %1$s</string>
-    <string name="fmt_resume_episode_4">Resume Episode %1$s</string>
     <string name="fmt_rewatch_value">Rewatch Value: %1$s</string>
     <string name="fmt_running">%1$s running</string>
     <string name="fmt_running_as_in_style">%1$s, running as %2$s in %3$s style</string>
     <string name="fmt_score">Score: %1$s</string>
     <string name="fmt_search_failed">Search failed: %1$s</string>
-    <string name="fmt_search_failed_2">Search failed: %1$s</string>
-    <string name="fmt_search_failed_3">Search failed: %1$s</string>
     <string name="fmt_season">Season: %1$s</string>
     <string name="fmt_sec">%1$s sec</string>
     <string name="fmt_seconds">%1$s seconds</string>
-    <string name="fmt_seconds_2">%1$s seconds</string>
     <string name="fmt_server_error_http">Server error (HTTP %1$s).</string>
     <string name="fmt_show_all">Show all (%1$s)</string>
-    <string name="fmt_status">Status: %1$s</string>
+    <string name="fmt_status" translatable="false">Status: %1$s</string>
     <string name="fmt_stop_in_minutes">Stop in %1$s minutes</string>
     <string name="fmt_synopsis_of">Synopsis of %1$s</string>
     <string name="fmt_tap_to_view_changelog_and_download">%1$s. Tap to view changelog and download.</string>
@@ -220,16 +196,12 @@
     <string name="fmt_version_ready_to_install">Version %1$s ready to install</string>
     <string name="fmt_view_replies">View %1$s replies</string>
     <string name="fmt_views">%1$s views</string>
-    <string name="fmt_views_2">%1$s views</string>
-    <string name="fmt_views_3">%1$s views</string>
     <string name="fmt_was_not_found_on_animex_source">\"%1$s\" was not found on AnimeX source</string>
     <string name="fmt_was_not_found_on_animex_source_2">\"%1$s\" was not found on AnimeX source, open to pick the best match</string>
-    <string name="fmt_was_not_found_on_animex_source_3">\"%1$s\" was not found on AnimeX source</string>
     <string name="fmt_watch_clip_on_animex">Watch clip \"%1$s\" on AnimeX</string>
     <string name="fmt_watch_on_animex">Watch \"%1$s\" on AnimeX</string>
     <string name="fmt_watch_on_animex_n_nopen_this">Watch \"%1$s\" on AnimeX\n\nOpen this episode: %2$s\n\n%3$s</string>
     <string name="fmt_watch_progress_for_will_be_deleted">Watch progress for \"%1$s\" will be deleted.</string>
-    <string name="fmt_watch_progress_for_will_be_deleted_2">Watch progress for \"%1$s\" will be deleted.</string>
     <string name="fmt_yesterday">Yesterday, %1$s</string>
     <string name="fmt_you_are_on_v">You are on v%1$s</string>
     <string name="str_0_items">0 items</string>
@@ -293,7 +265,7 @@
     <string name="str_app_configuration_is_incomplete">App configuration is incomplete.</string>
     <string name="str_app_theme_will_be_based_on">App theme will be based on the chosen color</string>
     <string name="str_apply">Apply</string>
-    <string name="str_april">April</string>
+    <string name="str_april" translatable="false">April</string>
     <string name="str_audio_focus">Audio focus</string>
     <string name="str_august">August</string>
     <string name="str_auto">Auto</string>
@@ -451,7 +423,7 @@
     <string name="str_enable_blur_effects_across_the_app">Enable blur effects across the app</string>
     <string name="str_enable_notifications">Enable notifications</string>
     <string name="str_encrypted_dns_with_malicious_domain_protection">Encrypted DNS with malicious domain protection</string>
-    <string name="str_episode">Episode</string>
+    <string name="str_episode" translatable="false">Episode</string>
     <string name="str_episode_comments">Episode comments</string>
     <string name="str_episode_count">Episode count</string>
     <string name="str_episode_list_unavailable">Episode list unavailable</string>
@@ -569,14 +541,12 @@
     <string name="str_lock_primary_secondary_tertiary_and_other">Lock primary, secondary, tertiary, and other palette roles to specific colors</string>
     <string name="str_lock_screen">Lock screen</string>
     <string name="str_log_in">Log in</string>
-    <string name="str_log_in_2">Log in</string>
     <string name="str_log_in_first_to_comment">Log in first to comment</string>
     <string name="str_log_in_to_account">Log in to account</string>
     <string name="str_log_in_to_join_discussions">Log in to join discussions</string>
     <string name="str_log_in_with_anilist">Log in with AniList</string>
     <string name="str_log_in_with_mal">Log in with MAL</string>
     <string name="str_log_out">Log out</string>
-    <string name="str_log_out_2">Log out</string>
     <string name="str_log_out_of_account">Log out of account?</string>
     <string name="str_log_out_of_anilist">Log out of AniList?</string>
     <string name="str_log_out_of_mal">Log out of MAL?</string>
@@ -648,7 +618,7 @@
     <string name="str_not_logged_in_to_anilist">Not logged in to AniList</string>
     <string name="str_not_yet_aired">Not yet aired</string>
     <string name="str_nothing_searched_yet">Nothing searched yet</string>
-    <string name="str_november">November</string>
+    <string name="str_november" translatable="false">November</string>
     <string name="str_october">October</string>
     <string name="str_off">Off</string>
     <string name="str_offline_mode">Offline mode</string>
@@ -758,7 +728,7 @@
     <string name="str_select_season">Select season</string>
     <string name="str_selected">Selected</string>
     <string name="str_send">Send</string>
-    <string name="str_september">September</string>
+    <string name="str_september" translatable="false">September</string>
     <string name="str_server_did_not_return_a_valid">Server did not return a valid domain_api</string>
     <string name="str_server_is_receiving_too_many_requests">Server is receiving too many requests, please try again shortly.</string>
     <string name="str_server_is_very_busy_please_try">Server is very busy, please try again shortly.</string>
@@ -941,7 +911,6 @@
     <string name="str_episode_summary">Episode Summary</string>
     <string name="str_anime_studios">Anime studios</string>
     <string name="str_smiley_okay">Okay</string>
-    <string name="str_smiley_good">Good</string>
     <string name="str_server_returned_error">Server returned an error.</string>
     <string name="fmt_server_rejected_http">Server rejected the request (HTTP %1$s).</string>
     <string name="fmt_episodes_count">%1$s episodes</string>
@@ -960,7 +929,7 @@
     <string name="str_country_japan">Japan</string>
     <string name="str_country_china">China</string>
     <string name="str_country_south_korea">South Korea</string>
-    <string name="str_country_taiwan">Taiwan</string>
+    <string name="str_country_taiwan" translatable="false">Taiwan</string>
     <string name="str_bg_particles">Particles</string>
     <string name="str_bg_fireworks">Fireworks</string>
     <string name="str_role_main">Main</string>
@@ -1044,7 +1013,7 @@
     <string name="str_type_special">Special</string>
     <string name="str_unit_day_short">d</string>
     <string name="str_unit_hour_short">h</string>
-    <string name="str_unit_min_short">m</string>
+    <string name="str_unit_min_short" translatable="false">m</string>
     <string name="str_unit_sec_short">s</string>
     <string name="str_unit_hr_word">hr</string>
     <string name="str_unit_min_word">min</string>
