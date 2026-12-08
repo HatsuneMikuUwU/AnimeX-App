@@ -173,7 +173,10 @@ import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
+import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
+import com.uwu.animex.ui.common.WavyLinearProgress
+import com.uwu.animex.ui.detail.EpisodeMetaChip
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
@@ -246,6 +249,7 @@ internal fun PlayerWatchPage(
     val bottomPad = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
     val episodeList by playerViewModel.episodeList.collectAsStateWithLifecycle()
     val aniZip by playerViewModel.aniZip.collectAsStateWithLifecycle()
+    val episodeFlags by playerViewModel.episodeFlags.collectAsStateWithLifecycle()
     val commentsState by commentsViewModel.state.collectAsStateWithLifecycle()
     val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
@@ -261,6 +265,7 @@ internal fun PlayerWatchPage(
         if (movieId == null) return@LaunchedEffect
         playerViewModel.openEpisodeList(movieId, currentIndex)
         playerViewModel.loadAniZip(movieId)
+        playerViewModel.loadEpisodeFlags(movieId)
         movie = runSuspendCatching { Api.detail(movieId) }.getOrNull()
     }
     LaunchedEffect(movie?.id, movieId, synced.source) {
@@ -390,6 +395,7 @@ internal fun PlayerWatchPage(
             contentPadding = PaddingValues(bottom = bottomPad),
         ) {
             item(key = "yt-header") {
+                val curEpNum = epNumber?.toIntOrNull()
                 YouTubeWatchHeader(
                     title = headerTitle,
                     viewsText = viewsDisplay,
@@ -398,8 +404,10 @@ internal fun PlayerWatchPage(
                         epMeta?.rating?.takeIf {
                             it.isNotBlank()
                         } ?: movie?.score?.takeIf { it.isNotBlank() }
-                    )?.let { "★ ${it.replace('.', ',')}" },
-                    runtimeText = epMeta?.runtime?.let { AppStrings.get(R.string.fmt_min_short, it) },
+                    )?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
+                    runtimeText = epMeta?.runtime?.let { "${it}m" },
+                    isFiller = episodeFlags.isFiller(curEpNum),
+                    isRecap = episodeFlags.isRecap(curEpNum),
                     hashtags = genreTags,
                     onClick = onOpenDescription,
                 )
@@ -505,6 +513,7 @@ internal fun PlayerWatchPage(
                         fallbackImage = fallbackImage,
                         malWatched = synced.watched,
                         aniZip = aniZip,
+                        episodeFlags = episodeFlags,
                         onRetry = { movieId?.let { playerViewModel.openEpisodeList(it, currentIndex, force = true) } },
                         onLoadMore = playerViewModel::loadMoreEpisodes,
                         onDownload = download,
@@ -607,33 +616,22 @@ private fun YouTubeWatchHeader(
     dateText: String?,
     ratingText: String?,
     runtimeText: String?,
+    isFiller: Boolean,
+    isRecap: Boolean,
     hashtags: List<String>,
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val metaLine =
-        remember(
-            viewsText,
-            dateText,
-            ratingText,
-            runtimeText,
-            hashtags,
-            cs.primary,
-            cs.onSurface,
-            cs.onSurfaceVariant,
-        ) {
+    val metaChips = listOfNotNull(ratingText, runtimeText, dateText, viewsText)
+    val footerLine =
+        remember(hashtags, cs.primary, cs.onSurface) {
             buildAnnotatedString {
-                val stats = listOfNotNull(viewsText, dateText, ratingText, runtimeText)
-                withStyle(SpanStyle(color = cs.onSurfaceVariant)) {
-                    append(stats.joinToString("  •  "))
-                }
                 if (hashtags.isNotEmpty()) {
-                    if (stats.isNotEmpty()) append("  ")
                     withStyle(SpanStyle(color = cs.primary, fontWeight = FontWeight.Medium)) {
                         append(hashtags.joinToString(" ") { "#${it.replace(" ", "")}" })
                     }
+                    append("  ")
                 }
-                append("  ")
                 withStyle(SpanStyle(color = cs.onSurface, fontWeight = FontWeight.SemiBold)) {
                     append(AppStrings.get(R.string.str_ellipsis_more))
                 }
@@ -646,7 +644,7 @@ private fun YouTubeWatchHeader(
             .clickable(onClick = hapticClick(block = onClick))
             .padding(horizontal = 14.dp)
             .padding(top = 12.dp, bottom = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             title,
@@ -656,10 +654,40 @@ private fun YouTubeWatchHeader(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        if (isFiller || isRecap || metaChips.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (isFiller) {
+                    EpisodeMetaChip(
+                        label = AppStrings.get(R.string.str_episode_filler),
+                        containerColor = cs.tertiaryContainer,
+                        contentColor = cs.onTertiaryContainer,
+                        emphasized = true,
+                    )
+                }
+                if (isRecap) {
+                    EpisodeMetaChip(
+                        label = AppStrings.get(R.string.str_episode_recap),
+                        containerColor = cs.secondaryContainer,
+                        contentColor = cs.onSecondaryContainer,
+                        emphasized = true,
+                    )
+                }
+                metaChips.forEach { info ->
+                    EpisodeMetaChip(
+                        label = info,
+                        containerColor = cs.surfaceContainerHighest,
+                        contentColor = cs.onSurfaceVariant,
+                    )
+                }
+            }
+        }
         Text(
-            metaLine,
+            footerLine,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -1656,6 +1684,7 @@ private fun LazyListScope.watchEpisodeItems(
     fallbackImage: String?,
     malWatched: Int?,
     aniZip: com.uwu.animex.data.api.AniZipInfo?,
+    episodeFlags: TenraiEpisodeFlags,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onDownload: (Episode) -> Unit,
@@ -1679,6 +1708,7 @@ private fun LazyListScope.watchEpisodeItems(
 
             @Composable
             fun WatchYouTubeEpisodeRow(ep: Episode) {
+                val epNum = ep.index?.trim()?.toIntOrNull()
                 val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
                     .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
                 YouTubeEpisodeListItem(
@@ -1686,10 +1716,9 @@ private fun LazyListScope.watchEpisodeItems(
                     fallbackImage = fallbackImage,
                     download = epDownload,
                     malWatched = malWatched,
-                    meta = ep.index
-                        ?.trim()
-                        ?.toIntOrNull()
-                        ?.let { aniZip?.episodes?.get(it) },
+                    meta = epNum?.let { aniZip?.episodes?.get(it) },
+                    isFiller = episodeFlags.isFiller(epNum),
+                    isRecap = episodeFlags.isRecap(epNum),
                     current = ep.id == currentEpId,
                     onDownload = { onDownload(ep) },
                     onClick = { onPick(ep) },
@@ -1724,6 +1753,8 @@ private fun YouTubeEpisodeListItem(
     download: Downloads.Item?,
     malWatched: Int?,
     meta: AniZipEpisode?,
+    isFiller: Boolean,
+    isRecap: Boolean,
     current: Boolean,
     onDownload: () -> Unit,
     onClick: () -> Unit,
@@ -1745,22 +1776,32 @@ private fun YouTubeEpisodeListItem(
     val rawTitle = meta?.title?.takeIf { it.isNotBlank() } ?: ep.title?.takeIf { it.isNotBlank() }
     val displayTitle =
         if (rawTitle == null) "Episode ${ep.index.orEmpty()}" else "${ep.index.orEmpty()}. $rawTitle"
+    val metaChips =
+        listOfNotNull(
+            meta?.rating?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
+            meta?.runtime?.let { "${it}m" },
+            AniZip.formatDate(meta?.airDate) ?: ep.key_time?.takeIf { it.isNotBlank() },
+            ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views, fmtNum(it)) },
+        )
+    val chipContainer = if (current) cs.onPrimaryContainer.copy(alpha = 0.12f) else cs.surfaceContainerHighest
+    val chipContent = if (current) cs.onPrimaryContainer else cs.onSurfaceVariant
 
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(if (current) cs.primaryContainer else cs.surfaceContainer)
             .clickable(onClick = hapticClick(block = onClick))
-            .padding(horizontal = 6.dp, vertical = 7.dp),
+            .padding(8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
             Modifier
-                .size(160.dp, 90.dp)
+                .size(126.dp, 72.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(cs.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
         ) {
             Poster(
                 meta?.image ?: ep.image?.takeIf { it.isNotBlank() } ?: fallbackImage,
@@ -1768,28 +1809,27 @@ private fun YouTubeEpisodeListItem(
                 radius = 10.dp,
                 keepPrevious = true,
             )
-
             if (current) {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(cs.scrim.copy(alpha = 0.5f)),
+                        .background(cs.scrim.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
                         modifier =
                             Modifier
                                 .clip(RoundedCornerShape(50))
                                 .background(cs.primary)
-                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
                     ) {
                         Icon(
                             Icons.Outlined.PlayArrow,
                             contentDescription = null,
                             tint = cs.onPrimary,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(13.dp),
                         )
                         Text(
                             AppStrings.get(R.string.str_playing_now),
@@ -1800,59 +1840,33 @@ private fun YouTubeEpisodeListItem(
                     }
                 }
             } else {
-                val badgeText =
-                    meta?.runtime?.let { "$it:00" }
-                        ?: ep.index?.takeIf { it.isNotBlank() }?.let { "EP $it" }
-                if (badgeText != null) {
-                    Text(
-                        badgeText,
-                        color = cs.onSurface,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(6.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(cs.surfaceContainerHighest.copy(alpha = 0.9f))
-                                .padding(horizontal = 5.dp, vertical = 2.dp),
-                    )
-                }
-                if (done) {
-                    Row(
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(6.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(cs.primaryContainer)
-                            .padding(horizontal = 5.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Icon(Icons.Outlined.Check, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(11.dp))
-                        Text(
-                            AppStrings.get(R.string.str_watched_2),
-                            color = cs.onPrimaryContainer,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
-                }
-            }
-
-            if ((done || progress > 0f) && !current) {
                 Box(
                     Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .height(3.dp)
-                        .background(cs.surfaceVariant.copy(alpha = 0.7f)),
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color(0x99000000)),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(if (done) 1f else progress.coerceIn(0f, 1f))
-                            .background(cs.primary),
+                    if (done) {
+                        Icon(
+                            Icons.Outlined.Check,
+                            contentDescription = AppStrings.get(R.string.str_already_watched),
+                            tint = Color.White,
+                        )
+                    } else {
+                        Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
+                    }
+                }
+                if (!done && progress > 0f) {
+                    WavyLinearProgress(
+                        progress = { progress },
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                                .fillMaxWidth(),
+                        color = cs.primary,
+                        trackColor = Color(0x66FFFFFF),
                     )
                 }
             }
@@ -1863,36 +1877,47 @@ private fun YouTubeEpisodeListItem(
         Column(
             Modifier
                 .weight(1f)
-                .heightIn(min = 90.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                .heightIn(min = 72.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 displayTitle,
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, lineHeight = 19.sp),
-                fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold,
-                color = if (current) cs.primary else cs.onSurface,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (current) cs.onPrimaryContainer else cs.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val subInfo =
-                listOfNotNull(
-                    ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
-                        AppStrings.get(
-                            R.string.fmt_views,
-                            fmtNum(it),
+            if (isFiller || isRecap || metaChips.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(top = 6.dp),
+                ) {
+                    if (isFiller) {
+                        EpisodeMetaChip(
+                            label = AppStrings.get(R.string.str_episode_filler),
+                            containerColor = cs.tertiaryContainer,
+                            contentColor = cs.onTertiaryContainer,
+                            emphasized = true,
                         )
-                    },
-                    meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" },
-                    AniZip.formatDate(meta?.airDate) ?: ep.key_time?.takeIf { it.isNotBlank() },
-                )
-            if (subInfo.isNotEmpty()) {
-                Text(
-                    subInfo.joinToString(" • "),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                    }
+                    if (isRecap) {
+                        EpisodeMetaChip(
+                            label = AppStrings.get(R.string.str_episode_recap),
+                            containerColor = cs.secondaryContainer,
+                            contentColor = cs.onSecondaryContainer,
+                            emphasized = true,
+                        )
+                    }
+                    metaChips.forEach { info ->
+                        EpisodeMetaChip(
+                            label = info,
+                            containerColor = chipContainer,
+                            contentColor = chipContent,
+                        )
+                    }
+                }
             }
         }
     }

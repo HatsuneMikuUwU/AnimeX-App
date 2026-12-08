@@ -9,6 +9,10 @@ import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.MalIdLookup
+import com.uwu.animex.data.api.TenraiApi
+import com.uwu.animex.data.api.TenraiEpisodeFlags
+import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Server
@@ -50,13 +54,18 @@ class PlayerViewModel(
     private val _aniZip = MutableStateFlow<AniZipInfo?>(null)
     val aniZip: StateFlow<AniZipInfo?> = _aniZip.asStateFlow()
 
+    private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
+    val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
+
     private var serversJob: Job? = null
     private var listJob: Job? = null
     private var moreJob: Job? = null
     private var pinJob: Job? = null
     private var aniZipJob: Job? = null
+    private var episodeFlagsJob: Job? = null
     private var listMovieId: String? = null
     private var aniZipMovieId: String? = null
+    private var flagsMovieId: String? = null
     private var nextPage = -1
     private var ascending = false
     private var currentEpId: String = initialEpId
@@ -265,6 +274,31 @@ class PlayerViewModel(
                     throw e
                 } catch (_: Exception) {
                 }
+            }
+    }
+
+    fun loadEpisodeFlags(movieId: String?) {
+        if (movieId.isNullOrBlank()) {
+            episodeFlagsJob?.cancel()
+            flagsMovieId = null
+            _episodeFlags.value = TenraiEpisodeFlags()
+            return
+        }
+        if (flagsMovieId == movieId) return
+        flagsMovieId = movieId
+        episodeFlagsJob?.cancel()
+        episodeFlagsJob =
+            viewModelScope.launch {
+                val flags =
+                    try {
+                        val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
+                        if (malId != null) TenraiApi.episodeFlags(malId) else TenraiEpisodeFlags()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        TenraiEpisodeFlags()
+                    }
+                _episodeFlags.value = flags
             }
     }
 

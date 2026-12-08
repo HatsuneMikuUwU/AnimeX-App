@@ -273,7 +273,7 @@ internal fun EpisodeRow(
 }
 
 @Composable
-private fun EpisodeMetaChip(
+internal fun EpisodeMetaChip(
     label: String,
     containerColor: Color,
     contentColor: Color,
