@@ -56,7 +56,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.detail.EpisodeMetaChip
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -115,8 +115,8 @@ fun PortraitCard(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(6.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f))
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     style = MaterialTheme.typography.labelSmall,
@@ -126,12 +126,19 @@ fun PortraitCard(
                 )
             }
             if (!starText.isNullOrBlank()) {
-                OverlayChip(
-                    Icons.Outlined.Star,
-                    fmtNum(starText),
-                    MaterialTheme.colorScheme.tertiary,
-                    Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                    compact = true,
+                Text(
+                    text = "★ ${fmtNum(starText)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(6.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xB8000000))
+                            .padding(horizontal = 7.dp, vertical = 3.dp),
                 )
             }
         }
@@ -155,27 +162,24 @@ fun PortraitCard(
             overflow = TextOverflow.Ellipsis,
             lineHeight = 16.sp,
         )
-        if (showReleaseDate || !hideStats) Spacer(Modifier.height(4.dp))
         if (showReleaseDate || !hideStats) {
-            Box {
-                when {
-                    showReleaseDate -> {
-                        val releaseLabel = releaseDateLabel(m)
-                        StatLine(
-                            { CalendarBadge() },
-                            if (releaseLabel.isNullOrBlank()) "TBA" else releaseLabel,
-                            MaterialTheme.colorScheme.secondary,
-                            lineHeight = 14.sp,
-                        )
-                    }
-                    !hideStats -> {
-                        StatLine(
-                            { ViewsBadge() },
-                            AppStrings.get(R.string.fmt_views_count, fmtNum(m.views)),
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 14.sp,
-                        )
-                    }
+            Spacer(Modifier.height(6.dp))
+            when {
+                showReleaseDate -> {
+                    val releaseLabel = releaseDateLabel(m)
+                    EpisodeMetaChip(
+                        label = if (releaseLabel.isNullOrBlank()) "TBA" else releaseLabel,
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        emphasized = true,
+                    )
+                }
+                !hideStats -> {
+                    EpisodeMetaChip(
+                        label = AppStrings.get(R.string.fmt_views_count, fmtNum(m.views)),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -266,10 +270,31 @@ fun NewTitleCard(
     releaseLabel: String? = null,
     showViews: Boolean = true,
 ) {
+    val cs = MaterialTheme.colorScheme
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
     val click: () -> Unit = { m.id?.let(onOpen) }
     val statusLongClick = rememberStatusLongClick(m)
+    val badgeLabel = labelOverride?.takeIf { it.isNotBlank() } ?: m.label()?.takeIf { it.isNotBlank() }
+    val accentChips =
+        listOfNotNull(
+            releaseLabel?.takeIf { it.isNotBlank() },
+            timeLabel?.takeIf { it.isNotBlank() },
+        )
+    val neutralChips =
+        listOfNotNull(
+            if (showViews && !hideStats) {
+                AppStrings.get(R.string.fmt_views_count, fmtNum(m.views))
+            } else {
+                null
+            },
+            if (!hideStats) {
+                AppStrings.get(R.string.fmt_favorites, fmtNum(m.favorites))
+            } else {
+                null
+            },
+        )
+
     Row(
         modifier
             .clip(RoundedCornerShape(20.dp))
@@ -278,63 +303,43 @@ fun NewTitleCard(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Poster(m.image_poster, Modifier.size(70.dp * scale, 99.dp * scale), 14.dp)
+        Poster(m.image_poster, Modifier.size(70.dp * scale, 99.dp * scale), 12.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
-                labelOverride?.takeIf { it.isNotBlank() } ?: m.label().orEmpty(),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
                 m.title.orEmpty(),
-                modifier = Modifier.padding(top = 2.dp),
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 19.sp),
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                lineHeight = 18.sp,
             )
-            val hasStats =
-                !hideStats || !releaseLabel.isNullOrBlank() || !timeLabel.isNullOrBlank()
-            if (hasStats) Spacer(Modifier.height(4.dp))
-            if (hasStats) {
+            if (badgeLabel != null || accentChips.isNotEmpty() || neutralChips.isNotEmpty()) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(top = 6.dp),
                 ) {
-                    if (showViews && !hideStats) {
-                        StatLine(
-                            { ViewsBadge() },
-                            AppStrings.get(R.string.fmt_views_count, fmtNum(m.views)),
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 14.sp,
+                    if (badgeLabel != null) {
+                        EpisodeMetaChip(
+                            label = badgeLabel,
+                            containerColor = cs.primaryContainer,
+                            contentColor = cs.onPrimaryContainer,
+                            emphasized = true,
                         )
                     }
-                    if (!hideStats) {
-                        StatLine(
-                            { StarBadge() },
-                            AppStrings.get(R.string.fmt_favorites, fmtNum(m.favorites)),
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 14.sp,
+                    accentChips.forEach { info ->
+                        EpisodeMetaChip(
+                            label = info,
+                            containerColor = cs.secondaryContainer,
+                            contentColor = cs.onSecondaryContainer,
+                            emphasized = true,
                         )
                     }
-                    releaseLabel?.takeIf { it.isNotBlank() }?.let {
-                        StatLine(
-                            { CalendarBadge() },
-                            it,
-                            MaterialTheme.colorScheme.secondary,
-                            lineHeight = 14.sp,
-                        )
-                    }
-                    timeLabel?.takeIf { it.isNotBlank() }?.let {
-                        StatLine(
-                            { ScheduleBadge() },
-                            it,
-                            MaterialTheme.colorScheme.secondary,
-                            lineHeight = 14.sp,
+                    neutralChips.forEach { info ->
+                        EpisodeMetaChip(
+                            label = info,
+                            containerColor = cs.surfaceContainerHighest,
+                            contentColor = cs.onSurfaceVariant,
                         )
                     }
                 }
