@@ -34,11 +34,9 @@ import androidx.compose.material.icons.outlined.LocalFlorist
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -71,6 +69,8 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppBadgedBox
 import com.uwu.animex.ui.common.AppDropdownMenu
+import com.uwu.animex.ui.common.FloatingGlassMenuDivider
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
@@ -467,20 +467,20 @@ private fun GenreFilterButton(
             modifier = Modifier.heightIn(max = 420.dp),
         ) {
             if (selected.isNotEmpty()) {
-                DropdownMenuItem(
+                FloatingGlassMenuItem(
                     text = { Text(AppStrings.get(R.string.str_clear_filter)) },
                     leadingIcon = { Icon(Icons.Outlined.Close, contentDescription = null) },
                     onClick = hapticClick { onClear() },
                 )
-                HorizontalDivider()
+                FloatingGlassMenuDivider()
             }
             genres.forEach { g ->
                 val gid = g.id?.takeIf { it.isNotBlank() } ?: return@forEach
                 val on = gid in selected
-                DropdownMenuItem(
+                FloatingGlassMenuItem(
                     text = { Text(g.displayName, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal) },
                     leadingIcon = {
-                        if (on) Icon(Icons.Outlined.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+                        if (on) Icon(Icons.Outlined.Check, contentDescription = null) else Spacer(Modifier.size(20.dp))
                     },
                     onClick = hapticClick { onToggle(gid) },
                 )

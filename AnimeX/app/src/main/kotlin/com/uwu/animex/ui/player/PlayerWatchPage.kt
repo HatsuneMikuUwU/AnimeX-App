@@ -88,7 +88,7 @@ import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -101,6 +101,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -178,6 +179,7 @@ import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.detail.EpisodeMetaChip
+import com.uwu.animex.ui.common.LocalBlurBackdrop
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
@@ -204,7 +206,9 @@ import com.uwu.animex.ui.navigation.NotificationRouter
 import com.uwu.animex.ui.onboarding.needsNotificationSetup
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -212,6 +216,7 @@ internal data class WatchChip(
     val icon: ImageVector,
     val label: String,
     val highlighted: Boolean = false,
+    val menu: (@Composable () -> Unit)? = null,
     val onClick: () -> Unit,
 )
 
@@ -383,7 +388,13 @@ internal fun PlayerWatchPage(
     val animatedBgActive = LocalAnimatedBackgroundActive.current
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
 
-    Box(modifier.background(cs.background)) {
+    val watchBackdrop = rememberBlurBackdrop(background = cs.background)
+    CompositionLocalProvider(LocalBlurBackdrop provides watchBackdrop) {
+    Box(
+        modifier
+            .background(cs.background)
+            .then(if (watchBackdrop != null) Modifier.layerBackdrop(watchBackdrop) else Modifier),
+    ) {
         if (animatedBgActive) {
             AnimatedBackground(
                 type = rememberActiveBackground(),
@@ -607,6 +618,7 @@ internal fun PlayerWatchPage(
                 }
             }
         }
+    }
     }
 }
 
@@ -1003,15 +1015,16 @@ private fun YouTubeActionPillsRow(
                 val id = item.id
                 when (item.status) {
                     Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(AppStrings.get(R.string.action_pause)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.pause(ctx, id)
                             },
                         )
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(AppStrings.get(R.string.str_cancel_3)) },
+                            isDestructive = true,
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -1019,15 +1032,16 @@ private fun YouTubeActionPillsRow(
                         )
                     }
                     Downloads.Status.PAUSED -> {
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(AppStrings.get(R.string.str_resume)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.resume(ctx, id)
                             },
                         )
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(AppStrings.get(R.string.action_delete)) },
+                            isDestructive = true,
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -1035,15 +1049,16 @@ private fun YouTubeActionPillsRow(
                         )
                     }
                     Downloads.Status.FAILED -> {
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(AppStrings.get(R.string.str_try_again)) },
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.retry(ctx, id)
                             },
                         )
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(AppStrings.get(R.string.action_delete)) },
+                            isDestructive = true,
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -1051,8 +1066,9 @@ private fun YouTubeActionPillsRow(
                         )
                     }
                     Downloads.Status.COMPLETED ->
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(AppStrings.get(R.string.str_delete_download)) },
+                            isDestructive = true,
                             onClick = hapticClick {
                                 dlMenu = false
                                 Downloads.remove(ctx, id)
@@ -1063,12 +1079,15 @@ private fun YouTubeActionPillsRow(
         }
 
         chips.forEach { chip ->
-            YouTubePillActionChip(
-                icon = chip.icon,
-                label = chip.label,
-                highlighted = chip.highlighted,
-                onClick = chip.onClick,
-            )
+            Box {
+                YouTubePillActionChip(
+                    icon = chip.icon,
+                    label = chip.label,
+                    highlighted = chip.highlighted,
+                    onClick = chip.onClick,
+                )
+                chip.menu?.invoke()
+            }
         }
     }
 }

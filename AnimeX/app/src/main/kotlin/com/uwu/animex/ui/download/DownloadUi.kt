@@ -29,7 +29,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -145,15 +145,16 @@ fun DownloadStatusButton(
             val id = item.id
             when (item.status) {
                 Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
-                    DropdownMenuItem(
+                    FloatingGlassMenuItem(
                         text = { Text(AppStrings.get(R.string.action_pause)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.pause(ctx, id)
                         },
                     )
-                    DropdownMenuItem(
+                    FloatingGlassMenuItem(
                         text = { Text(AppStrings.get(R.string.str_cancel)) },
+                        isDestructive = true,
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -161,15 +162,16 @@ fun DownloadStatusButton(
                     )
                 }
                 Downloads.Status.PAUSED -> {
-                    DropdownMenuItem(
+                    FloatingGlassMenuItem(
                         text = { Text(AppStrings.get(R.string.str_continue)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.resume(ctx, id)
                         },
                     )
-                    DropdownMenuItem(
+                    FloatingGlassMenuItem(
                         text = { Text(AppStrings.get(R.string.action_delete)) },
+                        isDestructive = true,
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -177,15 +179,16 @@ fun DownloadStatusButton(
                     )
                 }
                 Downloads.Status.FAILED -> {
-                    DropdownMenuItem(
+                    FloatingGlassMenuItem(
                         text = { Text(AppStrings.get(R.string.str_try_again_2)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.retry(ctx, id)
                         },
                     )
-                    DropdownMenuItem(
+                    FloatingGlassMenuItem(
                         text = { Text(AppStrings.get(R.string.action_delete)) },
+                        isDestructive = true,
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)
@@ -193,8 +196,9 @@ fun DownloadStatusButton(
                     )
                 }
                 Downloads.Status.COMPLETED ->
-                    DropdownMenuItem(
+                    FloatingGlassMenuItem(
                         text = { Text(AppStrings.get(R.string.str_delete_downloaded_file)) },
+                        isDestructive = true,
                         onClick = hapticClick {
                             menu = false
                             Downloads.remove(ctx, id)

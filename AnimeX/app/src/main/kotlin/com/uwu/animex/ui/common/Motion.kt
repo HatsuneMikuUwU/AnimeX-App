@@ -55,7 +55,11 @@ object AppMotion {
 
     const val SHARED_AXIS_SLIDE_DP = 30
     const val FADE_THROUGH_START_SCALE = 0.92f
+    const val AOIGRAM_TOOLBAR_MS = 380
+    const val AOIGRAM_CLEAR_MS = 250
+    const val AOIGRAM_TAB_SCALE_MS = 380
 
+    val EaseOutQuint = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
     private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 

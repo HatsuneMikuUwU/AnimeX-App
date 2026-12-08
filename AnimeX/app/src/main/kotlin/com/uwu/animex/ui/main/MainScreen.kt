@@ -96,6 +96,7 @@ import com.uwu.animex.ui.common.AppBadgedBox
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTabBarOverlay
+import com.uwu.animex.ui.common.LocalBlurBackdrop
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -401,6 +402,7 @@ fun MainScreen(
                 CompositionLocalProvider(
                     LocalTopInset provides topInset,
                     LocalBottomInset provides bottomInset,
+                    LocalBlurBackdrop provides (if (!landscape) backdrop else null),
                 ) {
                     Box(
                         Modifier

@@ -155,6 +155,8 @@ val LocalBottomInset = compositionLocalOf { 0.dp }
 
 val LocalMiniPlayerInset = compositionLocalOf { 0.dp }
 
+val LocalBlurBackdrop = compositionLocalOf<LayerBackdrop?> { null }
+
 @Composable
 fun fabClearance(stacked: Dp = 0.dp): Dp = 56.dp + stacked + 16.dp + if (isLandscape()) 16.dp else 8.dp
 
@@ -179,6 +181,7 @@ fun BlurContentBox(
         CompositionLocalProvider(
             LocalTopInset provides pad.calculateTopPadding(),
             LocalBottomInset provides pad.calculateBottomPadding() + miniInset,
+            LocalBlurBackdrop provides backdrop,
         ) { content() }
     }
 }

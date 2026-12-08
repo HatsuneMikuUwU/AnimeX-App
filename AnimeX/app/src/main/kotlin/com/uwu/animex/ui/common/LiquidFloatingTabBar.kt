@@ -3,7 +3,9 @@ package com.uwu.animex.ui.common
 import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -196,12 +198,18 @@ fun <T> LiquidFloatingTabBar(
         val scale = LocalTabScale.current
         val color = LocalTabContentColor.current
         items.forEachIndexed { index, item ->
+            val isSelected = index == currentIndex
+            val selectedBounce by animateFloatAsState(
+                targetValue = if (isSelected) 1.04f else 1f,
+                animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
+                label = "liquidTabItemBounce",
+            )
             Column(
                 modifier =
                     Modifier
                         .defaultMinSize(minWidth = tabMinWidth)
                         .semantics(mergeDescendants = true) {
-                            selected = index == currentIndex
+                            selected = isSelected
                             role = Role.Tab
                             onClick {
                                 activateTab(index)
@@ -210,7 +218,7 @@ fun <T> LiquidFloatingTabBar(
                         }.fillMaxHeight()
                         .weight(1f)
                         .graphicsLayer {
-                            val itemScale = scale()
+                            val itemScale = scale() * selectedBounce
                             scaleX = itemScale
                             scaleY = itemScale
                         },

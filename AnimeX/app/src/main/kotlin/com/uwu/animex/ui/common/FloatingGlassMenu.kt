@@ -1,0 +1,222 @@
+package com.uwu.animex.ui.common
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.resolveGlassStyle
+import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+
+private val FloatingGlassMenuRadius = 23.dp
+
+/**
+ * MeowBox-style floating glass menu with a 23dp rounded surface, low-bouncy spring scale pop-in,
+ * smooth dismiss animation, and AnimeX's barGlass rendering.
+ */
+@Composable
+fun FloatingGlassMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    backdrop: LayerBackdrop? = LocalBlurBackdrop.current,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scaleAnim = remember { Animatable(0.35f) }
+    val alphaAnim = remember { Animatable(0f) }
+    var visibleInPopup by remember { mutableStateOf(expanded) }
+
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            visibleInPopup = true
+            launch {
+                alphaAnim.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(180, easing = AppMotion.EaseOutQuint),
+                )
+            }
+            scaleAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = 0.78f,
+                    stiffness = 480f,
+                ),
+            )
+        } else if (visibleInPopup) {
+            launch {
+                scaleAnim.animateTo(
+                    targetValue = 0.82f,
+                    animationSpec = tween(160, easing = AppMotion.EaseOutQuint),
+                )
+            }
+            alphaAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(150, easing = AppMotion.EaseOutQuint),
+            )
+            scaleAnim.snapTo(0.35f)
+            visibleInPopup = false
+        }
+    }
+
+    if (!visibleInPopup) return
+
+    val cs = MaterialTheme.colorScheme
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
+    val isDark = cs.background.luminance() < 0.5f
+    val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val density = LocalDensity.current
+    val menuShape = remember { RoundedCornerShape(FloatingGlassMenuRadius) }
+    val popupOffsetY = remember(density) { with(density) { 6.dp.roundToPx() } }
+
+    Popup(
+        alignment = Alignment.TopEnd,
+        offset = IntOffset(0, popupOffsetY),
+        onDismissRequest = onDismissRequest,
+        properties = PopupProperties(focusable = true),
+    ) {
+        val scale = scaleAnim.value
+        val alpha = alphaAnim.value
+        Column(
+            modifier = modifier
+                .graphicsLayer {
+                    transformOrigin = TransformOrigin(if (isLtr) 1f else 0f, 0f)
+                    scaleX = scale
+                    scaleY = scale
+                    this.alpha = alpha
+                }.dropShadow(
+                    shape = menuShape,
+                    shadow = Shadow(
+                        radius = 18.dp,
+                        color = Color.Black,
+                        alpha = if (isDark) 0.30f else 0.14f,
+                    ),
+                ).width(IntrinsicSize.Max)
+                .widthIn(min = 148.dp, max = 280.dp)
+                .barGlass(
+                    style = glassStyle,
+                    backdrop = backdrop,
+                    shape = menuShape,
+                    container = cs.surfaceContainerHigh,
+                    strokeCornerRadius = FloatingGlassMenuRadius,
+                ).clip(menuShape)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 6.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+fun FloatingGlassMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+    isDestructive: Boolean = false,
+) {
+    val cs = MaterialTheme.colorScheme
+    val contentColor =
+        when {
+            !enabled -> cs.onSurface.copy(alpha = 0.38f)
+            isDestructive -> cs.error
+            else -> cs.onSurface
+        }
+    val iconColor =
+        when {
+            !enabled -> cs.onSurface.copy(alpha = 0.38f)
+            isDestructive -> cs.error
+            else -> cs.onSurfaceVariant
+        }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .defaultMinSize(minHeight = 44.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (leadingIcon != null) {
+            CompositionLocalProvider(LocalContentColor provides iconColor) {
+                Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                    leadingIcon()
+                }
+            }
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)) {
+                    text()
+                }
+            }
+        }
+        if (trailingIcon != null) {
+            CompositionLocalProvider(LocalContentColor provides iconColor) {
+                Box(modifier = Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                    trailingIcon()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun FloatingGlassMenuDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(
+        modifier = modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+    )
+}

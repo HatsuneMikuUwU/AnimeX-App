@@ -2,7 +2,10 @@ package com.uwu.animex.ui.common
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -33,6 +36,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -190,6 +194,13 @@ fun <T> FloatingTabBar(
 
     var tabWidthPx by remember { mutableFloatStateOf(0f) }
     var totalWidthPx by remember { mutableFloatStateOf(0f) }
+    var isPressed by remember { mutableStateOf(false) }
+
+    val pillPressScale by animateFloatAsState(
+        targetValue = if (isPressed) 1.019f else 1f,
+        animationSpec = tween(AppMotion.AOIGRAM_TAB_SCALE_MS, easing = AppMotion.EaseOutQuint),
+        label = "floatingTabBarPressScale",
+    )
 
     val offsetAnimation = remember { Animatable(0f) }
     val rubberBandPx = with(density) { 4.dp.toPx() }
@@ -210,8 +221,14 @@ fun <T> FloatingTabBar(
     val performHaptic = rememberHapticAction()
 
     val valueAnimation = remember { Animatable(currentIndex.toFloat()) }
-    val valueSpec = remember { spring<Float>(1f, 1000f, 0.001f) }
-    val settleSpec = remember { spring<Float>(1f, 300f, 0.5f) }
+    val valueSpec = remember {
+        spring<Float>(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = 550f,
+            visibilityThreshold = 0.001f,
+        )
+    }
+    val settleSpec = remember { spring<Float>(Spring.DampingRatioLowBouncy, 360f, 0.5f) }
 
     fun indexAt(positionX: Float): Int {
         if (tabWidthPx == 0f) return currentIndex
@@ -247,9 +264,11 @@ fun <T> FloatingTabBar(
         Modifier.pointerInput(tabsCount, isLtr) {
             inspectDragGestures(
                 onDragStart = { down ->
+                    isPressed = true
                     scope.launch { valueAnimation.animateTo(indexAt(down.position.x).toFloat(), valueSpec) }
                 },
                 onDragEnd = {
+                    isPressed = false
                     val target = valueAnimation.targetValue.roundToInt().coerceIn(0, tabsCount - 1)
                     if (currentIndex != target) {
                         performHaptic()
@@ -260,6 +279,7 @@ fun <T> FloatingTabBar(
                     settleOffset()
                 },
                 onDragCancel = {
+                    isPressed = false
                     scope.launch { valueAnimation.animateTo(currentIndex.toFloat(), valueSpec) }
                     settleOffset()
                 },
@@ -278,19 +298,29 @@ fun <T> FloatingTabBar(
     val tabsContent: @Composable RowScope.(Color) -> Unit = { color ->
         CompositionLocalProvider(LocalContentColor provides color) {
             items.forEachIndexed { index, item ->
+                val isSelected = index == currentIndex
+                val tabScale by animateFloatAsState(
+                    targetValue = if (isSelected) 1.04f else 1f,
+                    animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
+                    label = "floatingTabItemScale",
+                )
                 Column(
                     modifier =
                         Modifier
                             .defaultMinSize(minWidth = tabMinWidth)
                             .semantics(mergeDescendants = true) {
-                                selected = index == currentIndex
+                                selected = isSelected
                                 role = Role.Tab
                                 onClick {
                                     activateTab(index)
                                     true
                                 }
                             }.fillMaxHeight()
-                            .weight(1f),
+                            .weight(1f)
+                            .graphicsLayer {
+                                scaleX = tabScale
+                                scaleY = tabScale
+                            },
                     verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -302,7 +332,13 @@ fun <T> FloatingTabBar(
     }
 
     Box(
-        modifier = modifier.width(IntrinsicSize.Min),
+        modifier =
+            modifier
+                .width(IntrinsicSize.Min)
+                .graphicsLayer {
+                    scaleX = pillPressScale
+                    scaleY = pillPressScale
+                },
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(

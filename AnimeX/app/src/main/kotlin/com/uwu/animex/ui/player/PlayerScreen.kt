@@ -793,10 +793,20 @@ fun PlayerScreen(
     val chips =
         buildList {
             add(
-                WatchChip(Icons.Outlined.HighQuality, qualityChipLabel) {
-                    if (servers.size >
-                        1
-                    ) {
+                WatchChip(
+                    icon = Icons.Outlined.HighQuality,
+                    label = qualityChipLabel,
+                    menu = {
+                        QualityGlassMenu(
+                            expanded = showDialog && servers.isNotEmpty() && !fullscreen && expanded,
+                            servers = servers,
+                            selected = resolveSel(servers),
+                            onDismiss = { showDialog = false },
+                            onSelect = pickServer,
+                        )
+                    },
+                ) {
+                    if (servers.size > 1) {
                         showDialog = true
                     } else {
                         showMessage(AppStrings.get(R.string.str_no_other_qualities_available_yet))
@@ -808,6 +818,16 @@ fun PlayerScreen(
                     icon = Icons.Outlined.Speed,
                     label = speedLabel(speed),
                     highlighted = speed != 1f,
+                    menu = {
+                        SpeedGlassMenu(
+                            expanded = showSpeed && !fullscreen && expanded,
+                            speed = speed,
+                            onDismiss = { showSpeed = false },
+                        ) { s ->
+                            showSpeed = false
+                            speed = s
+                        }
+                    },
                 ) { showSpeed = true },
             )
             add(
@@ -815,6 +835,20 @@ fun PlayerScreen(
                     icon = Icons.Outlined.Bedtime,
                     label = sleepChipLabel,
                     highlighted = sleepActive,
+                    menu = {
+                        SleepTimerGlassMenu(
+                            expanded = showSleep && !fullscreen && expanded,
+                            deadlineMs = sleepDeadlineMs,
+                            nowMs = sleepNow,
+                            afterEpisode = sleepAfterEpisode,
+                            onDismiss = { showSleep = false },
+                        ) { choice ->
+                            showSleep = false
+                            sleepDeadlineMs = choice.deadlineMs
+                            sleepAfterEpisode = choice.afterEpisode
+                            showMessage(choice.message)
+                        }
+                    },
                 ) { showSleep = true },
             )
             add(
@@ -1856,38 +1890,7 @@ fun PlayerScreen(
             }
         }
 
-        if (!fullscreen && expanded) {
-            if (showSpeed) {
-                SpeedSheet(
-                    speed = speed,
-                    onDismiss = { showSpeed = false },
-                ) { s ->
-                    showSpeed = false
-                    speed = s
-                }
-            }
-            if (showSleep) {
-                SleepTimerSheet(
-                    deadlineMs = sleepDeadlineMs,
-                    nowMs = sleepNow,
-                    afterEpisode = sleepAfterEpisode,
-                    onDismiss = { showSleep = false },
-                ) { choice ->
-                    showSleep = false
-                    sleepDeadlineMs = choice.deadlineMs
-                    sleepAfterEpisode = choice.afterEpisode
-                    showMessage(choice.message)
-                }
-            }
-            if (showDialog && servers.isNotEmpty()) {
-                QualitySheet(
-                    servers = servers,
-                    selected = resolveSel(servers),
-                    onDismiss = { showDialog = false },
-                    onSelect = pickServer,
-                )
-            }
-        }
+
 
         if (expanded) {
             SnackbarHost(

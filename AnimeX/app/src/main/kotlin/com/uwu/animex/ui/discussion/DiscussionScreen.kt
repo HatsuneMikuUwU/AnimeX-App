@@ -57,8 +57,8 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.uwu.animex.ui.common.AppDropdownMenu
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -1065,9 +1065,9 @@ internal fun DiscussionRow(
                                 }
                             }
                         }
-                        DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
+                        AppDropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
                             if (isMine) {
-                                DropdownMenuItem(
+                                FloatingGlassMenuItem(
                                     text = { Text(AppStrings.get(R.string.str_edit)) },
                                     enabled = !actionBusy,
                                     onClick = {
@@ -1076,18 +1076,20 @@ internal fun DiscussionRow(
                                         editDialog = true
                                     },
                                 )
-                                DropdownMenuItem(
+                                FloatingGlassMenuItem(
                                     text = { Text(AppStrings.get(R.string.action_delete)) },
                                     enabled = !actionBusy,
+                                    isDestructive = true,
                                     onClick = {
                                         actionsExpanded = false
                                         deleteDialog = true
                                     },
                                 )
                             } else {
-                                DropdownMenuItem(
+                                FloatingGlassMenuItem(
                                     text = { Text(AppStrings.get(R.string.str_report)) },
                                     enabled = !actionBusy,
+                                    isDestructive = true,
                                     onClick = {
                                         actionsExpanded = false
                                         reportDialog = true

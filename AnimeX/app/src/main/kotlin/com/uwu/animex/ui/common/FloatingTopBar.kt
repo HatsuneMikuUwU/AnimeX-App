@@ -1,5 +1,7 @@
 package com.uwu.animex.ui.common
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -188,11 +190,19 @@ fun FloatingTopBar(
                 Row(
                     Modifier
                         .height(BarHeight)
-                        .barGlass(glassStyle, backdrop, CircleShape, container)
+                        .animateContentSize(
+                            animationSpec = tween(
+                                durationMillis = AppMotion.AOIGRAM_TOOLBAR_MS,
+                                easing = AppMotion.EaseOutQuint,
+                            ),
+                        ).barGlass(glassStyle, backdrop, CircleShape, container)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CompositionLocalProvider(LocalContentColor provides cs.onSurface) { actions() }
+                    CompositionLocalProvider(
+                        LocalContentColor provides cs.onSurface,
+                        LocalBlurBackdrop provides backdrop,
+                    ) { actions() }
                 }
             }
         }
