@@ -1041,4 +1041,9 @@
     <string name="str_enable_app_updates_first">Enable app updates first</string>
     <string name="str_enable_gestures_first">Enable player gestures first</string>
     <string name="str_enable_aniskip_first">Enable AniSkip first</string>
+    <string name="str_episode_filler" translatable="false">Filler</string>
+    <string name="str_episode_recap" translatable="false">Recap</string>
+    <string name="str_auto_skip_filler">Auto-skip filler episodes</string>
+    <string name="str_automatically_skip_filler_episodes_when_playing_next">Jump past filler episodes when going to the next episode</string>
+    <string name="fmt_skip_filler_to_ep">Skip filler → Ep %1$s</string>
 </resources>

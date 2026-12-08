@@ -8,6 +8,8 @@ import com.uwu.animex.core.network.NetworkModule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.util.concurrent.ConcurrentHashMap
@@ -19,9 +21,21 @@ data class TenraiRecommendation(
     val votes: Int,
 )
 
+data class TenraiEpisodeFlags(
+    val filler: Set<Int> = emptySet(),
+    val recap: Set<Int> = emptySet(),
+) {
+    val hasAny: Boolean get() = filler.isNotEmpty() || recap.isNotEmpty()
+
+    fun isFiller(episodeNumber: Int?): Boolean = episodeNumber != null && episodeNumber in filler
+
+    fun isRecap(episodeNumber: Int?): Boolean = episodeNumber != null && episodeNumber in recap
+}
+
 object TenraiApi {
     private const val BASE_URL = "https://api.tenrai.org/v1"
     private const val MAX_ETAG_ENTRIES = 128
+    private const val MAX_EPISODE_FLAG_PAGES = 6
 
     private data class EtagEntry(
         val etag: String,
@@ -41,11 +55,19 @@ object TenraiApi {
             ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
         )
 
+    private val flagsCache =
+        TtlCache<Int, TenraiEpisodeFlags>(
+            maxEntries = 64,
+            ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
+        )
+
     private val etagCache = ConcurrentHashMap<Int, EtagEntry>()
     private val inFlight = ConcurrentHashMap<Int, CompletableDeferred<List<TenraiRecommendation>>>()
+    private val flagsInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodeFlags>>()
 
     fun clearCache() {
         recCache.clear()
+        flagsCache.clear()
         etagCache.clear()
     }
 
@@ -66,11 +88,37 @@ object TenraiApi {
         } catch (e: CancellationException) {
             fresh.cancel(e)
             throw e
-        } catch (t: Throwable) {
+        } catch (_: Throwable) {
             fresh.complete(emptyList())
             emptyList()
         } finally {
             inFlight.remove(malId, fresh)
+        }
+    }
+
+    suspend fun episodeFlags(malId: Int): TenraiEpisodeFlags {
+        if (malId <= 0) return TenraiEpisodeFlags()
+        flagsCache.get(malId)?.let { return it }
+
+        val fresh = CompletableDeferred<TenraiEpisodeFlags>()
+        val existing = flagsInFlight.putIfAbsent(malId, fresh)
+        if (existing != null) {
+            return existing.await()
+        }
+
+        return try {
+            val result = fetchEpisodeFlags(malId)
+            fresh.complete(result)
+            result
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            val empty = TenraiEpisodeFlags()
+            fresh.complete(empty)
+            empty
+        } finally {
+            flagsInFlight.remove(malId, fresh)
         }
     }
 
@@ -111,6 +159,52 @@ object TenraiApi {
                     else -> emptyList()
                 }
             }
+        }
+
+    private suspend fun fetchEpisodeFlags(malId: Int): TenraiEpisodeFlags =
+        coroutineScope {
+            val fillerJob = async { fetchFlaggedEpisodeNumbers(malId, "filler") }
+            val recapJob = async { fetchFlaggedEpisodeNumbers(malId, "recap") }
+            val filler = fillerJob.await()
+            val recap = recapJob.await()
+            if (filler == null && recap == null) {
+                return@coroutineScope TenraiEpisodeFlags()
+            }
+            val flags = TenraiEpisodeFlags(filler = filler.orEmpty(), recap = recap.orEmpty())
+            if (filler != null && recap != null) {
+                flagsCache.put(malId, flags)
+            }
+            flags
+        }
+
+    private suspend fun fetchFlaggedEpisodeNumbers(
+        malId: Int,
+        flagParam: String,
+    ): Set<Int>? =
+        withContext(Dispatchers.IO) {
+            val numbers = HashSet<Int>()
+            var page = 1
+            while (page <= MAX_EPISODE_FLAG_PAGES) {
+                val req =
+                    Request
+                        .Builder()
+                        .url("$BASE_URL/anime/$malId/episodes?$flagParam=true&page=$page")
+                        .header("Accept", "application/json")
+                        .build()
+
+                val pageResult =
+                    http.newCall(req).execute().use { resp ->
+                        when (resp.code) {
+                            404 -> emptySet<Int>() to false
+                            in 200..299 -> parseEpisodeNumbersPage(resp.body.string())
+                            else -> return@withContext null
+                        }
+                    }
+                numbers.addAll(pageResult.first)
+                if (!pageResult.second || pageResult.first.isEmpty()) break
+                page++
+            }
+            numbers
         }
 
     internal fun parseRecommendations(json: String): List<TenraiRecommendation> {
@@ -154,5 +248,37 @@ object TenraiApi {
             }
         }
         return byId.values.sortedByDescending { it.votes }
+    }
+
+    internal fun parseEpisodeNumbersPage(json: String): Pair<Set<Int>, Boolean> {
+        val root = runCatching { JsonParser.parseString(json) }.getOrNull() ?: return emptySet<Int>() to false
+        if (!root.isJsonObject) return emptySet<Int>() to false
+        val obj = root.asJsonObject
+        val hasNext =
+            obj
+                .get("pagination")
+                ?.takeIf { it.isJsonObject }
+                ?.asJsonObject
+                ?.get("has_next_page")
+                ?.takeIf { it.isJsonPrimitive }
+                ?.asJsonPrimitive
+                ?.let { runCatching { it.asBoolean }.getOrNull() }
+                ?: false
+        val data = obj.get("data")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptySet<Int>() to false
+
+        val numbers = LinkedHashSet<Int>()
+        for (el in data) {
+            if (!el.isJsonObject) continue
+            val epNum =
+                el.asJsonObject
+                    .get("mal_id")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asJsonPrimitive
+                    ?.let { runCatching { it.asInt }.getOrNull() }
+                    ?.takeIf { it > 0 }
+                    ?: continue
+            numbers.add(epNum)
+        }
+        return numbers to hasNext
     }
 }

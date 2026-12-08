@@ -202,6 +202,7 @@ object PrefKeys {
         const val AUTO_SKIP_OP = "auto_skip_op"
         const val AUTO_SKIP_ED = "auto_skip_ed"
         const val AUTO_SKIP_RECAP = "auto_skip_recap"
+        const val SKIP_FILLER = "skip_filler"
         const val ANISKIP_SUBMITTER_ID = "aniskip_submitter_id"
         const val MINI_PLAYER_FLOATING = "mini_player_floating"
     }

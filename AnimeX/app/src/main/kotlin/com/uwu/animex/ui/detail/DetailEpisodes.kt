@@ -194,7 +194,11 @@ internal fun EpisodeListContent(
     val episodeUi by viewModel.episodeList.collectAsStateWithLifecycle()
     val sideUi by viewModel.side.collectAsStateWithLifecycle()
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
-    LaunchedEffect(movie?.id) { viewModel.loadAniZip(movie?.id) }
+    val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
+    LaunchedEffect(movie?.id) {
+        viewModel.loadAniZip(movie?.id)
+        viewModel.loadEpisodeFlags(movie?.id)
+    }
     val episodes = episodeUi.episodes.ifEmpty { initialEpisodes }
     val loadingMore = episodeUi.loadingMore
     val hasMore = episodeUi.hasMore
@@ -842,6 +846,7 @@ internal fun EpisodeListContent(
                             key = { it.id ?: "${it.index}-${it.title}" },
                             contentType = { "episode" },
                         ) { ep ->
+                            val epNum = ep.index?.trim()?.toIntOrNull()
                             val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
                                 .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
                             EpisodeRow(
@@ -851,10 +856,9 @@ internal fun EpisodeListContent(
                                 malWatched = malWatched,
                                 onDownload = { download(ep) },
                                 onLongClick = { actionEp = ep },
-                                meta = ep.index
-                                    ?.trim()
-                                    ?.toIntOrNull()
-                                    ?.let { aniZip?.episodes?.get(it) },
+                                meta = epNum?.let { aniZip?.episodes?.get(it) },
+                                isFiller = episodeFlags.isFiller(epNum),
+                                isRecap = episodeFlags.isRecap(epNum),
                                 modifier = Modifier,
                             ) { play(ep) }
                         }

@@ -1,6 +1,7 @@
 package com.uwu.animex.data.api
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +47,41 @@ class TenraiApiTest {
         assertTrue(TenraiApi.parseRecommendations("").isEmpty())
         assertTrue(TenraiApi.parseRecommendations("not-json").isEmpty())
         assertTrue(TenraiApi.parseRecommendations("""{"data":[]}""").isEmpty())
+    }
+
+    @Test
+    fun parseEpisodeNumbersPage_extractsEpisodeIdsAndPagination() {
+        val json =
+            """
+            {
+              "pagination": { "last_visible_page": 2, "has_next_page": true },
+              "data": [
+                { "mal_id": 26, "title": "Filler Ep 1", "filler": true },
+                { "mal_id": 97, "title": "Filler Ep 2", "filler": true },
+                { "mal_id": 0, "title": "Invalid", "filler": true }
+              ]
+            }
+            """.trimIndent()
+
+        val (ids, hasNext) = TenraiApi.parseEpisodeNumbersPage(json)
+        assertEquals(setOf(26, 97), ids)
+        assertTrue(hasNext)
+
+        val (emptyIds, emptyNext) = TenraiApi.parseEpisodeNumbersPage("""{"pagination":{"has_next_page":false},"data":[]}""")
+        assertTrue(emptyIds.isEmpty())
+        assertFalse(emptyNext)
+    }
+
+    @Test
+    fun episodeFlags_checksFillerAndRecapCorrectly() {
+        val flags = TenraiEpisodeFlags(filler = setOf(26, 97), recap = setOf(10))
+        assertTrue(flags.hasAny)
+        assertTrue(flags.isFiller(26))
+        assertFalse(flags.isFiller(25))
+        assertFalse(flags.isFiller(null))
+        assertTrue(flags.isRecap(10))
+        assertFalse(flags.isRecap(26))
+        assertFalse(TenraiEpisodeFlags().hasAny)
     }
 
     @Test

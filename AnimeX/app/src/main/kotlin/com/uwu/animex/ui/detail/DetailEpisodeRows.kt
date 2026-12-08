@@ -76,6 +76,8 @@ internal fun EpisodeRow(
     malWatched: Int?,
     modifier: Modifier = Modifier,
     meta: AniZipEpisode? = null,
+    isFiller: Boolean = false,
+    isRecap: Boolean = false,
     onDownload: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     current: Boolean = false,
@@ -201,6 +203,27 @@ internal fun EpisodeRow(
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (isFiller || isRecap) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(top = 4.dp),
+                        ) {
+                            if (isFiller) {
+                                EpisodeFlagBadge(
+                                    label = AppStrings.get(R.string.str_episode_filler),
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                )
+                            }
+                            if (isRecap) {
+                                EpisodeFlagBadge(
+                                    label = AppStrings.get(R.string.str_episode_recap),
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
                     if (extraInfo.isNotEmpty()) {
                         Text(
                             extraInfo.joinToString("  •  "),
@@ -240,6 +263,25 @@ internal fun EpisodeRow(
             }
         }
     }
+}
+
+@Composable
+private fun EpisodeFlagBadge(
+    label: String,
+    containerColor: Color,
+    contentColor: Color,
+) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = contentColor,
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(containerColor)
+                .padding(horizontal = 7.dp, vertical = 2.dp),
+    )
 }
 
 @Composable

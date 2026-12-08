@@ -108,6 +108,8 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
+import com.uwu.animex.data.api.TenraiApi
+import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.CommunityPrefs
@@ -275,9 +277,21 @@ fun PlayerScreen(
     var showNext by remember { mutableStateOf(false) }
     var showPrev by remember { mutableStateOf(false) }
 
+    val skipFiller by PlayerPrefs.skipFiller.collectAsStateWithLifecycle()
+    var episodeFlags by remember(curMovieId) { mutableStateOf(TenraiEpisodeFlags()) }
+    var nextCanonEp by remember(curEpId) { mutableStateOf<Episode?>(null) }
+    var skipFillerDismissed by remember(curEpId) { mutableStateOf(false) }
+    LaunchedEffect(curMovieId) {
+        episodeFlags = TenraiEpisodeFlags()
+        val mId = curMovieId ?: return@LaunchedEffect
+        val malId = Mal.malIdFor(mId) ?: runSuspendCatching { MalIdLookup.find(mId) }.getOrNull() ?: return@LaunchedEffect
+        episodeFlags = runSuspendCatching { TenraiApi.episodeFlags(malId) }.getOrDefault(TenraiEpisodeFlags())
+    }
+
     var nextLookup by remember { mutableStateOf<Api.NextEpisodeLookup>(Api.NextEpisodeLookup.Unknown) }
-    LaunchedEffect(curEpId, curMovieId, curIndex) {
+    LaunchedEffect(curEpId, curMovieId, curIndex, skipFiller, episodeFlags) {
         nextEp = null
+        nextCanonEp = null
         nextLookup = Api.NextEpisodeLookup.Unknown
         val mId = curMovieId
         if (mId != null && curIndex != null) {
@@ -286,8 +300,33 @@ fun PlayerScreen(
                     Api.lookupNextEpisode(mId, curIndex, requireServers = false)
                 }.getOrDefault(Api.NextEpisodeLookup.Unknown)
 
-            nextEp = runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
-                ?: (nextLookup as? Api.NextEpisodeLookup.Exists)?.episode
+            var candidate =
+                runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
+                    ?: (nextLookup as? Api.NextEpisodeLookup.Exists)?.episode
+
+            val curIsFiller = episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull())
+            if ((skipFiller || curIsFiller) && candidate != null && episodeFlags.filler.isNotEmpty()) {
+                var canon = candidate
+                var hops = 0
+                while (canon != null && episodeFlags.isFiller(canon.index?.trim()?.toIntOrNull()) && hops < 100) {
+                    val nextAfter = runSuspendCatching { Api.nextEpisode(mId, canon.index) }.getOrNull()
+                    if (nextAfter == null || nextAfter.id == canon.id) {
+                        canon = null
+                        break
+                    }
+                    canon = nextAfter
+                    hops++
+                }
+                if (curIsFiller) {
+                    nextCanonEp = canon
+                }
+                if (skipFiller) {
+                    candidate = canon
+                    nextLookup =
+                        if (canon != null) Api.NextEpisodeLookup.Exists(canon) else Api.NextEpisodeLookup.NoNext
+                }
+            }
+            nextEp = candidate
         }
         showNext = nextEp != null
 
@@ -1331,6 +1370,40 @@ fun PlayerScreen(
                     }
 
                     if (!isMinimizedVisual) {
+                        val fillerTarget = nextCanonEp
+                        if (autoNext == null &&
+                            !skipFillerDismissed &&
+                            fillerTarget != null &&
+                            episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull())
+                        ) {
+                            Row(
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
+                                    .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp)
+                                    .background(Color(0xCC000000), RoundedCornerShape(24.dp))
+                                    .padding(start = 16.dp, end = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    AppStrings.get(R.string.fmt_skip_filler_to_ep, fillerTarget.index.orEmpty()),
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                                TextButton(
+                                    onClick =
+                                        hapticClick {
+                                            nextEp = fillerTarget
+                                            goNext()
+                                        },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text(AppStrings.get(R.string.str_play)) }
+                                TextButton(
+                                    onClick = hapticClick { skipFillerDismissed = true },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text(AppStrings.get(R.string.str_cancel_2)) }
+                            }
+                        }
                         autoNext?.let { n ->
                             Row(
                                 Modifier

@@ -1030,4 +1030,7 @@
     <string name="str_enable_app_updates_first">Aktifkan pembaruan aplikasi dulu</string>
     <string name="str_enable_gestures_first">Aktifkan gestur player dulu</string>
     <string name="str_enable_aniskip_first">Aktifkan AniSkip dulu</string>
+    <string name="str_auto_skip_filler">Lewati episode filler otomatis</string>
+    <string name="str_automatically_skip_filler_episodes_when_playing_next">Loncati episode filler saat lanjut ke episode berikutnya</string>
+    <string name="fmt_skip_filler_to_ep">Lewati filler → Ep %1$s</string>
 </resources>

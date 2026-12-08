@@ -10,6 +10,10 @@ import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.AnimeCharacter
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
+import com.uwu.animex.data.api.MalIdLookup
+import com.uwu.animex.data.api.TenraiApi
+import com.uwu.animex.data.api.TenraiEpisodeFlags
+import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Trailer
@@ -78,7 +82,11 @@ class DetailViewModel(
     private val _aniZip = MutableStateFlow<AniZipInfo?>(null)
     val aniZip: StateFlow<AniZipInfo?> = _aniZip.asStateFlow()
 
+    private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
+    val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
+
     private var aniZipJob: Job? = null
+    private var episodeFlagsJob: Job? = null
     private var episodeGeneration = 0
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
@@ -291,6 +299,27 @@ class DetailViewModel(
             }
     }
 
+    fun loadEpisodeFlags(movieId: String?) {
+        episodeFlagsJob?.cancel()
+        if (movieId.isNullOrBlank()) {
+            _episodeFlags.value = TenraiEpisodeFlags()
+            return
+        }
+        episodeFlagsJob =
+            viewModelScope.launch {
+                val flags =
+                    try {
+                        val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
+                        if (malId != null) TenraiApi.episodeFlags(malId) else TenraiEpisodeFlags()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        TenraiEpisodeFlags()
+                    }
+                _episodeFlags.value = flags
+            }
+    }
+
     fun loadCharacters(movie: Movie) {
         charactersJob?.cancel()
         charactersJob =
@@ -313,6 +342,7 @@ class DetailViewModel(
         val movieId = (state.value as? UiState.Ready)?.value?.movie?.id ?: animeId
         loadTrailers(movieId, force = true)
         loadAniZip(movieId, force = true)
+        loadEpisodeFlags(movieId)
     }
 
     fun loadTrailers(
