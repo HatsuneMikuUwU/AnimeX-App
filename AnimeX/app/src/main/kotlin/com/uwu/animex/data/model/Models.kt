@@ -27,7 +27,11 @@ class FlexibleGenreAdapter : TypeAdapter<String?>() {
                 while (input.hasNext()) {
                     when (input.peek()) {
                         JsonToken.STRING -> {
-                            input.nextString().trim().takeIf { it.isNotEmpty() }?.let(names::add)
+                            input
+                                .nextString()
+                                .trim()
+                                .takeIf { it.isNotEmpty() }
+                                ?.let(names::add)
                         }
                         JsonToken.BEGIN_OBJECT -> {
                             readGenreObjectName(input)?.let(names::add)

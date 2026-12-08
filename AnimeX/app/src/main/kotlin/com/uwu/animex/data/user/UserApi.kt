@@ -44,7 +44,11 @@ internal fun parseAuthTokens(
     val tokens = data.get("tokens")?.takeIf { it.isJsonObject }?.asJsonObject ?: data
 
     fun JsonObject.str(key: String): String? =
-        get(key)?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+        get(key)
+            ?.takeIf { it.isJsonPrimitive }
+            ?.asString
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
 
     fun JsonObject.longVal(key: String): Long? =
         get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->
@@ -92,7 +96,11 @@ object UserApi {
     }
 
     private fun JsonObject.str(name: String): String? =
-        get(name)?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+        get(name)
+            ?.takeIf { it.isJsonPrimitive }
+            ?.asString
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
 
     private fun dataOf(obj: JsonObject?): JsonObject? = obj?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
 
@@ -173,7 +181,11 @@ object UserApi {
     suspend fun refreshAccessToken(expectedToken: String? = null): String? =
         refreshMutex.withLock {
             val latest = UserSession.accessToken()
-            if (expectedToken != null && !latest.isNullOrBlank() && latest != expectedToken && !UserSession.needsTokenRefresh()) {
+            if (expectedToken != null &&
+                !latest.isNullOrBlank() &&
+                latest != expectedToken &&
+                !UserSession.needsTokenRefresh()
+            ) {
                 return@withLock latest
             }
             val refresh = UserSession.refreshToken() ?: return@withLock null
