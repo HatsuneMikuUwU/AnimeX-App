@@ -248,7 +248,7 @@ object EpisodeFiller {
     private suspend fun fetchForMovie(movieId: String): FillerInfo? {
         val malId =
             runSuspendCatching { AniZip.load(movieId)?.mappings?.malId }.getOrNull()
-                ?: runSuspendCatching { MalIdLookup.resolve(movieId) }.getOrNull()
+                ?: runSuspendCatching { MalIdLookup.find(movieId) }.getOrNull()
                 ?: return null
         if (malId <= 0) return null
 
