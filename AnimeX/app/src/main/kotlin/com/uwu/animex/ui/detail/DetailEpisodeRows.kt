@@ -56,7 +56,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipEpisode
-import com.uwu.animex.data.api.EpisodeCanonType
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
@@ -77,7 +76,6 @@ internal fun EpisodeRow(
     malWatched: Int?,
     modifier: Modifier = Modifier,
     meta: AniZipEpisode? = null,
-    canonType: EpisodeCanonType? = null,
     onDownload: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     current: Boolean = false,
@@ -203,10 +201,6 @@ internal fun EpisodeRow(
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (canonType != null) {
-                        Spacer(Modifier.height(4.dp))
-                        EpisodeCanonBadge(canonType)
-                    }
                     if (extraInfo.isNotEmpty()) {
                         Text(
                             extraInfo.joinToString("  •  "),
@@ -246,32 +240,6 @@ internal fun EpisodeRow(
             }
         }
     }
-}
-
-@Composable
-internal fun EpisodeCanonBadge(
-    type: EpisodeCanonType,
-    modifier: Modifier = Modifier,
-) {
-    val cs = MaterialTheme.colorScheme
-    val (bg, fg, labelRes) =
-        when (type) {
-            EpisodeCanonType.FILLER ->
-                Triple(cs.errorContainer, cs.onErrorContainer, R.string.episode_badge_filler)
-            EpisodeCanonType.RECAP ->
-                Triple(cs.tertiaryContainer, cs.onTertiaryContainer, R.string.episode_badge_recap)
-        }
-    Text(
-        text = AppStrings.get(labelRes),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = fg,
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(6.dp))
-                .background(bg)
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
 }
 
 @Composable

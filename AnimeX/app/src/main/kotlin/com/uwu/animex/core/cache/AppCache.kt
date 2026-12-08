@@ -5,7 +5,6 @@ import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
-import com.uwu.animex.data.api.EpisodeFiller
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -28,7 +27,6 @@ object AppCache {
             val app = context.applicationContext
             runCatching { Api.trimCache() }
             runCatching { AniZip.trim() }
-            runCatching { EpisodeFiller.trim() }
             runCatching { DbMaintenance.run(app) }
         }
 
@@ -43,7 +41,6 @@ object AppCache {
 
             Api.clearCache()
             AniZip.clearCache()
-            EpisodeFiller.clearCache()
             Translator.clearCache()
             SimilarRepo.clearCache()
             CharacterRepo.clearCache()

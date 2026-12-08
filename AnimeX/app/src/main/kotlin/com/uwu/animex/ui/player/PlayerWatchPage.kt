@@ -144,8 +144,6 @@ import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipEpisode
-import com.uwu.animex.data.api.EpisodeCanonType
-import com.uwu.animex.data.api.FillerInfo
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
@@ -193,7 +191,6 @@ import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.detail.EpisodeCanonBadge
 import com.uwu.animex.ui.detail.shareAnime
 import com.uwu.animex.ui.detail.shareEpisode
 import com.uwu.animex.ui.discussion.DiscussionRow
@@ -249,7 +246,6 @@ internal fun PlayerWatchPage(
     val bottomPad = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
     val episodeList by playerViewModel.episodeList.collectAsStateWithLifecycle()
     val aniZip by playerViewModel.aniZip.collectAsStateWithLifecycle()
-    val fillerInfo by playerViewModel.fillerInfo.collectAsStateWithLifecycle()
     val commentsState by commentsViewModel.state.collectAsStateWithLifecycle()
     val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
@@ -509,7 +505,6 @@ internal fun PlayerWatchPage(
                         fallbackImage = fallbackImage,
                         malWatched = synced.watched,
                         aniZip = aniZip,
-                        fillerInfo = fillerInfo,
                         onRetry = { movieId?.let { playerViewModel.openEpisodeList(it, currentIndex, force = true) } },
                         onLoadMore = playerViewModel::loadMoreEpisodes,
                         onDownload = download,
@@ -1661,7 +1656,6 @@ private fun LazyListScope.watchEpisodeItems(
     fallbackImage: String?,
     malWatched: Int?,
     aniZip: com.uwu.animex.data.api.AniZipInfo?,
-    fillerInfo: FillerInfo? = null,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onDownload: (Episode) -> Unit,
@@ -1687,14 +1681,15 @@ private fun LazyListScope.watchEpisodeItems(
             fun WatchYouTubeEpisodeRow(ep: Episode) {
                 val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
                     .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
-                val epNum = ep.index?.trim()?.toIntOrNull()
                 YouTubeEpisodeListItem(
                     ep = ep,
                     fallbackImage = fallbackImage,
                     download = epDownload,
                     malWatched = malWatched,
-                    meta = epNum?.let { aniZip?.episodes?.get(it) },
-                    canonType = fillerInfo?.typeOf(epNum),
+                    meta = ep.index
+                        ?.trim()
+                        ?.toIntOrNull()
+                        ?.let { aniZip?.episodes?.get(it) },
                     current = ep.id == currentEpId,
                     onDownload = { onDownload(ep) },
                     onClick = { onPick(ep) },
@@ -1729,7 +1724,6 @@ private fun YouTubeEpisodeListItem(
     download: Downloads.Item?,
     malWatched: Int?,
     meta: AniZipEpisode?,
-    canonType: EpisodeCanonType? = null,
     current: Boolean,
     onDownload: () -> Unit,
     onClick: () -> Unit,
@@ -1880,9 +1874,6 @@ private fun YouTubeEpisodeListItem(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (canonType != null) {
-                EpisodeCanonBadge(canonType)
-            }
             val subInfo =
                 listOfNotNull(
                     ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let {

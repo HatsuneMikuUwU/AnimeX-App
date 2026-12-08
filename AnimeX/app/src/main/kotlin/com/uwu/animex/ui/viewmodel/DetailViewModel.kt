@@ -7,8 +7,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
-import com.uwu.animex.data.api.EpisodeFiller
-import com.uwu.animex.data.api.FillerInfo
 import com.uwu.animex.data.api.AnimeCharacter
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
@@ -80,11 +78,7 @@ class DetailViewModel(
     private val _aniZip = MutableStateFlow<AniZipInfo?>(null)
     val aniZip: StateFlow<AniZipInfo?> = _aniZip.asStateFlow()
 
-    private val _fillerInfo = MutableStateFlow<FillerInfo?>(null)
-    val fillerInfo: StateFlow<FillerInfo?> = _fillerInfo.asStateFlow()
-
     private var aniZipJob: Job? = null
-    private var fillerJob: Job? = null
     private var episodeGeneration = 0
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
@@ -274,10 +268,8 @@ class DetailViewModel(
         force: Boolean = false,
     ) {
         aniZipJob?.cancel()
-        fillerJob?.cancel()
         if (movieId.isNullOrBlank()) {
             _aniZip.value = null
-            _fillerInfo.value = null
             return
         }
         aniZipJob =
@@ -296,17 +288,6 @@ class DetailViewModel(
                     throw e
                 } catch (_: Exception) {
                 }
-            }
-        fillerJob =
-            viewModelScope.launch {
-                _fillerInfo.value =
-                    try {
-                        EpisodeFiller.load(movieId, force = force)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        null
-                    }
             }
     }
 
