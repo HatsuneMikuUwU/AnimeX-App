@@ -24,6 +24,7 @@ class HostRateLimiterInterceptor : Interceptor {
             "graphql.anilist.co" to HostState(HostPolicy(minIntervalMs = 750L, maxCooldownMs = 60_000L)),
             "api.myanimelist.net" to HostState(HostPolicy(minIntervalMs = 350L, maxCooldownMs = 30_000L)),
             "api.aniskip.com" to HostState(HostPolicy(minIntervalMs = 150L, maxCooldownMs = 15_000L)),
+            "api.tenrai.org" to HostState(HostPolicy(minIntervalMs = 300L, maxCooldownMs = 30_000L)),
         )
 
     override fun intercept(chain: Interceptor.Chain): Response {
