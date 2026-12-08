@@ -108,7 +108,7 @@ fun CuplixShortsScreen(
     DisposableEffect(Unit) { onDispose { ClipStreamPrefetch.clear() } }
 
     LaunchedEffect(Unit) {
-        runCatching { PlaybackSessions.current?.player?.pause() }
+        val _ = runCatching { PlaybackSessions.current?.player?.pause() }
         CuplixFeed.ensureLoaded()
         loading = false
     }
@@ -142,7 +142,7 @@ fun CuplixShortsScreen(
         clips.firstOrNull { clipKey(it) == currentKey }?.let(CuplixWatched::mark)
         val viewedId = clips.firstOrNull { clipKey(it) == currentKey }?.id
         if (!viewedId.isNullOrBlank() && viewed.add(viewedId)) {
-            AppScope.io.launch { runCatching { UserApi.cuplixView(viewedId) } }
+            AppScope.io.launch { val _ = runCatching { UserApi.cuplixView(viewedId) } }
         }
     }
 

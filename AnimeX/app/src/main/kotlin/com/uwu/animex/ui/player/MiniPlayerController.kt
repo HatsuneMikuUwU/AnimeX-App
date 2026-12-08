@@ -63,7 +63,7 @@ object MiniPlayerController {
 
         if (sameEpisodeRunning) {
             expanded = true
-            runCatching { PlaybackSessions.current?.player?.play() }
+            val _ = runCatching { PlaybackSessions.current?.player?.play() }
             return
         }
 

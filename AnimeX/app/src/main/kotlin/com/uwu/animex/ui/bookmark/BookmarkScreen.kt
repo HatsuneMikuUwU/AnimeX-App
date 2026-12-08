@@ -313,7 +313,7 @@ fun BookmarkScreen(
                     onRefresh = {
                         scope.launch {
                             favRefreshing = true
-                            runCatching { AniList.refreshFavorites() }
+                            val _ = runCatching { AniList.refreshFavorites() }
                             favRefreshing = false
                         }
                     },

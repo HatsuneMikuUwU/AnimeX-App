@@ -32,14 +32,14 @@ object BatteryOptimization {
         try {
             context.startActivity(direct)
         } catch (_: ActivityNotFoundException) {
-            runCatching {
+            val _ = runCatching {
                 context.startActivity(
                     Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
             }
         } catch (_: SecurityException) {
-            runCatching {
+            val _ = runCatching {
                 context.startActivity(
                     Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

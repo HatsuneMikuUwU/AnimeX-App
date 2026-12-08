@@ -51,7 +51,7 @@ fun AniListProfileScreen(
     var pullRefreshing by remember { mutableStateOf(false) }
 
     LaunchedEffect(loggedIn) {
-        if (loggedIn) runCatching { AniList.refreshUser() }
+        if (loggedIn) { val _ = runCatching { AniList.refreshUser() } }
     }
     LaunchedEffect(message) {
         message?.let {
@@ -104,8 +104,8 @@ fun AniListProfileScreen(
                     scope.launch {
                         pullRefreshing = true
                         try {
-                            runCatching { AniList.refreshUser() }
-                            runCatching { AniList.refreshHistory() }
+                            val _ = runCatching { AniList.refreshUser() }
+                            val _ = runCatching { AniList.refreshHistory() }
                         } finally {
                             pullRefreshing = false
                         }
@@ -151,7 +151,7 @@ fun AniListProfileScreen(
                 AniListStatsSection(
                     stats = u?.stats,
                     loading = statsLoading,
-                    onRetry = { scope.launch { runCatching { AniList.refreshUser() } } },
+                    onRetry = { scope.launch { val _ = runCatching { AniList.refreshUser() } } },
                 )
             }
         }

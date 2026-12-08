@@ -26,8 +26,8 @@ object AppCache {
     suspend fun maintain(context: Context) =
         withContext(Dispatchers.IO) {
             val app = context.applicationContext
-            runCatching { Api.trimCache() }
-            runCatching { AniZip.trim() }
+            val _ = runCatching { Api.trimCache() }
+            val _ = runCatching { AniZip.trim() }
             runCatching { DbMaintenance.run(app) }
         }
 
@@ -48,7 +48,7 @@ object AppCache {
             CharacterRepo.clearCache()
             MalIdLookup.clearCache()
             AniSkip.clearCache()
-            runCatching { ClipMediaCache.clear(app) }
+            val _ = runCatching { ClipMediaCache.clear(app) }
             DohDns.clearAnswers()
             File(app.cacheDir, "updates").deleteRecursively()
             AppUpdate.onCacheCleared()

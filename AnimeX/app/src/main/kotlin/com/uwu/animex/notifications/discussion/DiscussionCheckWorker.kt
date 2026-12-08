@@ -29,7 +29,7 @@ class DiscussionCheckWorker(
             context: Context,
             enabled: Boolean,
         ) {
-            runCatching {
+            val _ = runCatching {
                 val manager = WorkManager.getInstance(context.applicationContext)
                 if (!enabled) {
                     manager.cancelUniqueWork(UNIQUE_NAME)

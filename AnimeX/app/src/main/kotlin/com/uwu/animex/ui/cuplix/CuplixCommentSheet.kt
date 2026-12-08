@@ -190,7 +190,7 @@ fun CuplixCommentSheet(
                 onSend = { text ->
                     viewModel.send(text) {
                         draft = ""
-                        runCatching { listState.requestScrollToItem(0) }
+                        val _ = runCatching { listState.requestScrollToItem(0) }
                     }
                 },
             )

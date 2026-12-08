@@ -82,7 +82,7 @@ object EpisodeNotificationService {
         started = true
         val app = context.applicationContext
         AppScope.io.launch {
-            runCatching { restore(app, force = false) }
+            val _ = runCatching { restore(app, force = false) }
             combine(Bookmarks.entries, EpisodeAlerts.alerts, NotificationPrefs.state) { _, _, _ -> Unit }
                 .debounce(DEBOUNCE_MS)
                 .collect { schedule(app) }

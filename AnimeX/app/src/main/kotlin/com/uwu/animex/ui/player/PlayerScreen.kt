@@ -737,7 +737,7 @@ fun PlayerScreen(
     val cs = MaterialTheme.colorScheme
 
     val closeCompletely: () -> Unit = {
-        runCatching { playerRef?.pause() }
+        val _ = runCatching { playerRef?.pause() }
         onBack()
     }
     val minimizeOrClose: () -> Unit = {

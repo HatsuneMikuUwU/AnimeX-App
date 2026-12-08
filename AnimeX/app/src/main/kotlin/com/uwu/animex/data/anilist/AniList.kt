@@ -133,10 +133,10 @@ object AniList {
         AniListLibrary.init(app)
         if (_loggedIn.value) {
             scope.launch {
-                runCatching { refreshUser() }
+                val _ = runCatching { refreshUser() }
                 AniListLibrary.refresh()
             }
-            scope.launch { runCatching { refreshFavorites() } }
+            scope.launch { val _ = runCatching { refreshFavorites() } }
         }
     }
 
@@ -275,7 +275,7 @@ object AniList {
                 current.filterNot { it.id == aniId }
             },
         )
-        scope.launch { runCatching { refreshFavorites() } }
+        scope.launch { val _ = runCatching { refreshFavorites() } }
     }
 
     suspend fun toggleFavorite(movie: Movie): Boolean {
@@ -502,7 +502,7 @@ object AniListTracker {
         if (!AniList.loggedIn.value || !AniList.autoSync.value) return
 
         AniList.scope.launch {
-            runCatching {
+            val _ = runCatching {
                 val status = sync(movie, ep)
                 if (status == SyncWatchType.COMPLETED) {
                     Bookmarks.setStatus(movie, WatchStatus.COMPLETED)
@@ -517,7 +517,7 @@ object AniListTracker {
     ) {
         if (!AniList.loggedIn.value || !AniList.autoSync.value) return
         AniList.scope.launch {
-            runCatching {
+            val _ = runCatching {
                 val status = sync(movie, episode)
                 if (status == SyncWatchType.COMPLETED) {
                     Bookmarks.setStatus(movie, WatchStatus.COMPLETED)

@@ -117,7 +117,7 @@ object Mal {
         MalLibrary.init(app)
         if (_loggedIn.value) {
             scope.launch {
-                runCatching { refreshUser() }
+                val _ = runCatching { refreshUser() }
                 MalLibrary.refresh()
             }
         }
@@ -345,7 +345,7 @@ object MalTracker {
         if (!Mal.loggedIn.value || !Mal.autoSync.value) return
 
         Mal.scope.launch {
-            runCatching {
+            val _ = runCatching {
                 val status = sync(movie, ep)
                 if (status == SyncWatchType.COMPLETED) {
                     Bookmarks.setStatus(movie, WatchStatus.COMPLETED)
@@ -360,7 +360,7 @@ object MalTracker {
     ) {
         if (!Mal.loggedIn.value || !Mal.autoSync.value) return
         Mal.scope.launch {
-            runCatching {
+            val _ = runCatching {
                 val status = sync(movie, episode)
                 if (status == SyncWatchType.COMPLETED) {
                     Bookmarks.setStatus(movie, WatchStatus.COMPLETED)

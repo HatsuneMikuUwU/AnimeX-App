@@ -58,10 +58,10 @@ fun MalProfileScreen(
     val message by Mal.message.collectAsStateWithLifecycle()
 
     LaunchedEffect(loggedIn) {
-        if (loggedIn) runCatching { Mal.refreshUser() }
+        if (loggedIn) { val _ = runCatching { Mal.refreshUser() } }
     }
     LaunchedEffect(loggedIn) {
-        if (loggedIn) runCatching { MalLibrary.refresh(force = MalLibrary.lacksStatsData()) }
+        if (loggedIn) { val _ = runCatching { MalLibrary.refresh(force = MalLibrary.lacksStatsData()) } }
     }
     LaunchedEffect(message) {
         message?.let {
@@ -131,9 +131,9 @@ fun MalProfileScreen(
                     scope.launch {
                         pullRefreshing = true
                         try {
-                            runCatching { Mal.refreshUser() }
-                            runCatching { MalLibrary.refresh(force = true) }
-                            runCatching { Mal.refreshHistory() }
+                            val _ = runCatching { Mal.refreshUser() }
+                            val _ = runCatching { MalLibrary.refresh(force = true) }
+                            val _ = runCatching { Mal.refreshHistory() }
                         } finally {
                             pullRefreshing = false
                         }
@@ -183,8 +183,8 @@ fun MalProfileScreen(
                     libraryFailed = libraryFailed,
                     onRetry = {
                         scope.launch {
-                            runCatching { Mal.refreshUser() }
-                            runCatching { MalLibrary.refresh(force = true) }
+                            val _ = runCatching { Mal.refreshUser() }
+                            val _ = runCatching { MalLibrary.refresh(force = true) }
                         }
                     },
                 )

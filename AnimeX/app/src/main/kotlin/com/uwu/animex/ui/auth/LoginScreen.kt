@@ -277,7 +277,7 @@ fun LoginScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
-                    onClick = hapticClick { runCatching { uriHandler.openUri(REGISTER_URL) } },
+                    onClick = hapticClick { val _ = runCatching { uriHandler.openUri(REGISTER_URL) } },
                     shapes = ButtonDefaults.shapes(),
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),

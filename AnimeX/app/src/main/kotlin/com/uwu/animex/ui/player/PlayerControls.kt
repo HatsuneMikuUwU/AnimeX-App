@@ -371,7 +371,7 @@ fun PlayerChrome(
             val gain = (extra * 1000f).toInt()
             val existing = loudness
             if (existing != null) {
-                runCatching { existing.setTargetGain(gain) }
+                val _ = runCatching { existing.setTargetGain(gain) }
             } else {
                 val sessionId = (player as? ExoPlayer)?.audioSessionId
                 if (sessionId != null && sessionId != AudioManager.ERROR && sessionId != 0) {
@@ -679,7 +679,7 @@ fun PlayerChrome(
                         },
                         onDragEnd = { finish() },
                         onDragCancel = {
-                            if (mode == 4) latestPullEnd?.invoke(false)
+                            if (mode == 4) { val _ = latestPullEnd?.invoke(false) }
                             mode = 0
                             swipeSeek = null
                             dragging = false

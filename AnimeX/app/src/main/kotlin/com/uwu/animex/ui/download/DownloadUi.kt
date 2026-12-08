@@ -219,7 +219,7 @@ private fun playClipFile(
         Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "video/mp4")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    runCatching { ctx.startActivity(intent) }
+    val _ = runCatching { ctx.startActivity(intent) }
 }
 
 private fun statusLine(

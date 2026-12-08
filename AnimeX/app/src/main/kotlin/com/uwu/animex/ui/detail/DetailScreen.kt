@@ -153,7 +153,7 @@ fun DetailScreen(
     var favOverride by remember(id) { mutableStateOf<Boolean?>(null) }
     var favBusy by remember(id) { mutableStateOf(false) }
     LaunchedEffect(source, id) {
-        if (source == SyncSource.ANILIST) runCatching { AniList.refreshFavorites() }
+        if (source == SyncSource.ANILIST) { val _ = runCatching { AniList.refreshFavorites() } }
     }
     val malItems = if (source == SyncSource.ANILIST) aniLibItems else malLibItems
     val malLinks = if (source == SyncSource.ANILIST) aniLinkMap else malLinkMap

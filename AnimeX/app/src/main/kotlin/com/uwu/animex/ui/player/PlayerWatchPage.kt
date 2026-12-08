@@ -2241,7 +2241,7 @@ private fun EpisodeCommentsPanel(
         viewModel.sendError.collect { snackbar.show(snackScope, it) }
     }
     LaunchedEffect(replyTarget) {
-        if (replyTarget != null) runCatching { focusRequester.requestFocus() }
+        if (replyTarget != null) { val _ = runCatching { focusRequester.requestFocus() } }
     }
 
     val nearEnd by remember {
@@ -2370,7 +2370,7 @@ private fun EpisodeCommentsPanel(
                 if (target == null) {
                     viewModel.send(text) {
                         draft = ""
-                        runCatching { listState.requestScrollToItem(0) }
+                        val _ = runCatching { listState.requestScrollToItem(0) }
                     }
                 } else {
                     viewModel.reply(target.parent, text) {

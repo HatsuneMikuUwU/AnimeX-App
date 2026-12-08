@@ -199,7 +199,7 @@ object Api {
         val file = oldestFile(id) ?: return
         val json = gson.toJson(state)
         AppScope.io.launch {
-            runCatching {
+            val _ = runCatching {
                 val tmp = File(file.parentFile, file.name + ".tmp")
                 tmp.writeText(json)
                 if (!tmp.renameTo(file)) {

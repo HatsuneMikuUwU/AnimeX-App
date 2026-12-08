@@ -277,7 +277,7 @@ fun DiscussionScreen(
     }
 
     LaunchedEffect(replyTarget) {
-        if (replyTarget != null) runCatching { focusRequester.requestFocus() }
+        if (replyTarget != null) { val _ = runCatching { focusRequester.requestFocus() } }
     }
 
     LaunchedEffect(items) {

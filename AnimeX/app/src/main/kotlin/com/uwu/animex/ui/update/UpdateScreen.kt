@@ -350,7 +350,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                                 Uri.parse("package:${ctx.packageName}"),
                                             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        runCatching { ctx.startActivity(intent) }
+                                        val _ = runCatching { ctx.startActivity(intent) }
                                     } else {
                                         AppUpdate.install(ctx, s.file)
                                     }
@@ -403,7 +403,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 release.htmlUrl.ifBlank {
                                     "https://github.com/HatsuneMikuUwU/AnimeX-App/releases"
                                 }
-                            runCatching {
+                            val _ = runCatching {
                                 ctx.startActivity(
                                     Intent(Intent.ACTION_VIEW, Uri.parse(url))
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

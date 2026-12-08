@@ -69,7 +69,7 @@ private fun View.setWindowBlur(radius: Int) {
     val lp = root.layoutParams as? WindowManager.LayoutParams ?: return
     if (!root.isAttachedToWindow) return
     lp.applyBlur(radius)
-    runCatching { context.getSystemService(WindowManager::class.java).updateViewLayout(root, lp) }
+    val _ = runCatching { context.getSystemService(WindowManager::class.java).updateViewLayout(root, lp) }
 }
 
 @RequiresApi(Build.VERSION_CODES.S)

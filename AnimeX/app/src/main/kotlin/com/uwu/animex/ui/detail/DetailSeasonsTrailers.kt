@@ -251,7 +251,7 @@ internal fun TrailerRow(
                         },
                     onClick = {
                         val url = t.youtubeUrl ?: return@TrailerCard
-                        runCatching {
+                        val _ = runCatching {
                             ctx.startActivity(
                                 Intent(Intent.ACTION_VIEW, Uri.parse(url))
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

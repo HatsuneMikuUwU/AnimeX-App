@@ -99,7 +99,7 @@ object PlaybackSessions {
         episodeId: String?,
     ) {
         val id = episodeId ?: return
-        runCatching {
+        val _ = runCatching {
             val player = session.player
             val duration = player.duration
             if (duration > 0L && duration != androidx.media3.common.C.TIME_UNSET) {
@@ -111,9 +111,9 @@ object PlaybackSessions {
     private fun releaseSession(session: MediaSession) {
         val player = session.player
 
-        runCatching { player.stop() }
-        runCatching { session.release() }
-        (player as? ExoPlayer)?.let { runCatching { it.release() } }
+        val _ = runCatching { player.stop() }
+        val _ = runCatching { session.release() }
+        (player as? ExoPlayer)?.let { val _ = runCatching { it.release() } }
     }
 }
 

@@ -58,7 +58,7 @@ class BookmarkViewModel : ViewModel() {
                 SyncSource.MAL -> MalLibrary.refresh(force = true)
                 SyncSource.ANILIST -> {
                     AniListLibrary.refresh(force = true)
-                    runCatching { AniList.refreshFavorites() }
+                    val _ = runCatching { AniList.refreshFavorites() }
                 }
                 SyncSource.LOCAL -> Unit
             }
@@ -71,7 +71,7 @@ class BookmarkViewModel : ViewModel() {
                 SyncSource.MAL -> MalLibrary.refresh()
                 SyncSource.ANILIST -> {
                     AniListLibrary.refresh()
-                    runCatching { AniList.refreshFavorites() }
+                    val _ = runCatching { AniList.refreshFavorites() }
                 }
                 SyncSource.LOCAL -> Unit
             }

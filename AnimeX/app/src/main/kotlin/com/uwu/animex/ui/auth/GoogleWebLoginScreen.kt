@@ -135,7 +135,7 @@ fun GoogleWebLoginScreen(
         val popup = popupWebView ?: return
         popupWebView = null
         hostContainer?.removeView(popup)
-        runCatching {
+        val _ = runCatching {
             popup.stopLoading()
             popup.destroy()
         }
@@ -156,7 +156,7 @@ fun GoogleWebLoginScreen(
         onDispose {
             closePopup()
             mainWebView?.let { wv ->
-                runCatching {
+                val _ = runCatching {
                     wv.stopLoading()
                     wv.removeJavascriptInterface("AnimeXAuth")
                     wv.destroy()
@@ -210,7 +210,6 @@ fun GoogleWebLoginScreen(
                         wv.settings.apply {
                             javaScriptEnabled = true
                             domStorageEnabled = true
-                            databaseEnabled = true
                             javaScriptCanOpenWindowsAutomatically = true
                             setSupportMultipleWindows(true)
                             userAgentString = CHROME_MOBILE_UA

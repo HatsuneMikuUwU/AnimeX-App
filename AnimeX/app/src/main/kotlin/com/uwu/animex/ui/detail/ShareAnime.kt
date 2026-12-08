@@ -47,7 +47,7 @@ internal fun shareAnime(
         }
     val chooser = Intent.createChooser(send, AppStrings.get(R.string.str_share_anime))
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(chooser) }
+    val _ = runCatching { context.startActivity(chooser) }
 }
 
 internal fun shareEpisode(
@@ -77,7 +77,7 @@ internal fun shareEpisode(
         }
     val chooser = Intent.createChooser(send, AppStrings.get(R.string.str_share_episode))
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(chooser) }
+    val _ = runCatching { context.startActivity(chooser) }
 }
 
 internal fun shareCuplix(
@@ -121,5 +121,5 @@ internal fun shareCuplix(
         }
     val chooser = Intent.createChooser(send, AppStrings.get(R.string.str_share_cuplix))
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(chooser) }
+    val _ = runCatching { context.startActivity(chooser) }
 }

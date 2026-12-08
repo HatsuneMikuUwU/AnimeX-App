@@ -147,7 +147,7 @@ object Downloads {
         context: Context,
         uri: Uri,
     ) {
-        runCatching {
+        val _ = runCatching {
             context.contentResolver.takePersistableUriPermission(
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
@@ -254,7 +254,7 @@ object Downloads {
         job?.cancel()
         scope.launch {
             job?.join()
-            item?.fileUri?.let { runCatching { DocumentFile.fromSingleUri(appCtx, Uri.parse(it))?.delete() } }
+            item?.fileUri?.let { val _ = runCatching { DocumentFile.fromSingleUri(appCtx, Uri.parse(it))?.delete() } }
             pump()
         }
     }
@@ -381,7 +381,7 @@ object Downloads {
                 stream.channel.position(stream.channel.size())
             }
         } catch (e: Exception) {
-            runCatching { pfd.close() }
+            val _ = runCatching { pfd.close() }
             throw e
         }
     }

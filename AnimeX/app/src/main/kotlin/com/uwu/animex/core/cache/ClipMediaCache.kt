@@ -21,7 +21,7 @@ object ClipMediaCache {
 
     fun clear(context: Context) {
         val c = get(context)
-        c.keys.toList().forEach { key -> runCatching { c.removeResource(key) } }
+        c.keys.toList().forEach { key -> val _ = runCatching { c.removeResource(key) } }
     }
 
     private fun create(app: Context): SimpleCache =

@@ -26,12 +26,12 @@ object DbMaintenance {
             cuplixDao.trimClips(CUPLIX_KEEP_CLIPS)
         }
 
-        runCatching {
+        val _ = runCatching {
             db.openHelper.writableDatabase
                 .query(SimpleSQLiteQuery("PRAGMA optimize"))
                 .close()
         }
-        runCatching {
+        val _ = runCatching {
             db.openHelper.writableDatabase
                 .query(
                     SimpleSQLiteQuery("PRAGMA wal_checkpoint(PASSIVE)"),

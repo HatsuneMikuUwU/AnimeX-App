@@ -154,7 +154,7 @@ internal fun ExoView(
     val player =
         remember(epId, url) {
             (reusedSession?.player as? ExoPlayer) ?: run {
-                runCatching { PlaybackSessions.current?.player?.pause() }
+                val _ = runCatching { PlaybackSessions.current?.player?.pause() }
                 val client = NetworkModule.streamClient
                 val browserUa =
                     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
@@ -261,7 +261,7 @@ internal fun ExoView(
                     if (isPlaying) {
                         History.commit(epId)
                     } else if (player.playbackState == Player.STATE_READY && !player.playWhenReady) {
-                        runCatching {
+                        val _ = runCatching {
                             if (!latestIsFinished()) {
                                 val crossed = Progress.save(epId, player.currentPosition, player.duration)
                                 latestOnProgressSaved(crossed)
@@ -292,7 +292,7 @@ internal fun ExoView(
                         val attempt = retries
                         scope.launch {
                             delay(RETRY_DELAY_MS * attempt)
-                            runCatching { if (player.playerError != null) player.prepare() }
+                            val _ = runCatching { if (player.playerError != null) player.prepare() }
                         }
                     } else {
                         latestOnStreamError(error)

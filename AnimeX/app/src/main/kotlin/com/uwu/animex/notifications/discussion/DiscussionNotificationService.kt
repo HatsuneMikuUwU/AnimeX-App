@@ -85,7 +85,7 @@ object DiscussionNotificationService {
         val app = appContext ?: return
         if (targetId.isBlank() || scope == DiscussionScope.Cuplix) return
         AppScope.io.launch {
-            runCatching {
+            val _ = runCatching {
                 val dao = AnimeDatabase.get(app).discussionDao()
                 val key = discussionKey(scope, targetId)
                 val existing = dao.getDiscussion(key)
@@ -115,7 +115,7 @@ object DiscussionNotificationService {
         val app = appContext ?: return
         if (episodeId.isBlank() || commentId.isBlank()) return
         AppScope.io.launch {
-            runCatching {
+            val _ = runCatching {
                 val dao = AnimeDatabase.get(app).discussionDao()
                 val existing = dao.getComment(commentId)
                 dao.upsertComment(
@@ -142,7 +142,7 @@ object DiscussionNotificationService {
         val id = latestCommentId?.takeIf(String::isNotBlank) ?: return
         if (targetId.isBlank() || scope == DiscussionScope.Cuplix) return
         AppScope.io.launch {
-            runCatching {
+            val _ = runCatching {
                 val dao = AnimeDatabase.get(app).discussionDao()
                 val key = discussionKey(scope, targetId)
                 if (dao.getDiscussion(key) != null) {
@@ -160,7 +160,7 @@ object DiscussionNotificationService {
         val id = latestReplyId?.takeIf(String::isNotBlank) ?: return
         if (commentId.isBlank()) return
         AppScope.io.launch {
-            runCatching {
+            val _ = runCatching {
                 val dao = AnimeDatabase.get(app).discussionDao()
                 if (dao.getComment(commentId) != null) {
                     dao.updateCommentLastSeen(commentId, id, System.currentTimeMillis())
