@@ -200,20 +200,20 @@ internal fun OverlayChip(
 ) {
     Row(
         modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
             .padding(
-                start = if (compact) 5.dp else 6.dp,
-                end = if (compact) 6.dp else 7.dp,
-                top = 2.dp,
-                bottom = 2.dp,
+                start = if (compact) 6.dp else 7.dp,
+                end = if (compact) 8.dp else 9.dp,
+                top = 4.dp,
+                bottom = 4.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(12.dp), tint = iconTint)
         Text(
             text,
-            modifier = Modifier.padding(start = 3.dp),
+            modifier = Modifier.padding(start = 4.dp),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,

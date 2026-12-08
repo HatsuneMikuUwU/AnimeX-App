@@ -150,9 +150,9 @@ fun CuplixCard(
                     Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.tertiaryContainer)
-                        .padding(start = 6.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
+                        .padding(start = 7.dp, end = 9.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -167,7 +167,7 @@ fun CuplixCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        modifier = Modifier.padding(start = 3.dp),
+                        modifier = Modifier.padding(start = 4.dp),
                     )
                 }
             }

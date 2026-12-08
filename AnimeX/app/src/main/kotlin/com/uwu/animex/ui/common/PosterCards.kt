@@ -115,9 +115,9 @@ fun PortraitCard(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(6.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
@@ -468,9 +468,9 @@ fun ProgressPosterCard(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(6.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(start = 6.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
+                            .padding(start = 7.dp, end = 9.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
