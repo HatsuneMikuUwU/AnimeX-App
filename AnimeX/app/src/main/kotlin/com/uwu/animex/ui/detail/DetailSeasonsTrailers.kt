@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Movie
@@ -55,9 +57,6 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
-import com.uwu.animex.ui.common.StarBadge
-import com.uwu.animex.ui.common.StatLine
-import com.uwu.animex.ui.common.ViewsBadge
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fabClearance
@@ -120,15 +119,37 @@ internal fun SeasonCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val cs = MaterialTheme.colorScheme
     val cover = movie.coverOrPoster()
     val hideStats = com.uwu.animex.ui.common
         .rememberHideStats()
     val statusLongClick = rememberStatusLongClick(movie)
+    val seasonLabel =
+        movie.season?.takeIf { it.isNotBlank() }?.let(AppStrings::animeSeason)
+            ?: movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType)
+    val titleText = movie.title?.takeIf { it.isNotBlank() } ?: seasonLabel ?: "—"
+    val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" }
+    val metaChips =
+        listOfNotNull(
+            movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType)?.takeIf { it != seasonLabel },
+            movie.status?.takeIf { it.isNotBlank() }?.let(AppStrings::airingStatus),
+            movie.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" },
+            movie.year?.takeIf { it.isNotBlank() },
+            movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
+                AppStrings.get(R.string.fmt_views_count, fmtNum(it))
+            },
+            movie.favorites?.takeIf { it.isNotBlank() && !hideStats }?.let {
+                AppStrings.get(R.string.fmt_favorites, fmtNum(it))
+            },
+        )
+    val chipContainer = if (isCurrent) cs.onPrimaryContainer.copy(alpha = 0.12f) else cs.surfaceContainerHighest
+    val chipContent = if (isCurrent) cs.onPrimaryContainer else cs.onSurfaceVariant
+
     Column(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(if (isCurrent) cs.primaryContainer else cs.surfaceContainer)
             .hapticClick(
                 onLongClick = statusLongClick,
                 onClick = onClick,
@@ -138,70 +159,100 @@ internal fun SeasonCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(12.dp)),
+                .clip(RoundedCornerShape(14.dp))
+                .background(cs.surfaceContainerHigh),
         ) {
-            Poster(cover, Modifier.fillMaxSize(), radius = 12.dp)
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(72.dp)
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
-                        ),
-                    ),
-            )
-            val seasonLabel =
-                movie.season?.takeIf { it.isNotBlank() }?.let(AppStrings::animeSeason)
-                    ?: movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType)
-                    ?: "—"
-            Text(
-                text = seasonLabel,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
-            )
+            Poster(cover, Modifier.fillMaxSize(), radius = 14.dp, keepPrevious = true)
+            if (seasonLabel != null) {
+                Text(
+                    text = seasonLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSecondaryContainer,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(cs.secondaryContainer.copy(alpha = 0.94f))
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                )
+            }
             if (isCurrent) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .background(
-                            MaterialTheme.colorScheme.primary,
-                            RoundedCornerShape(8.dp),
-                        ).padding(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        AppStrings.get(R.string.str_currently_open),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                Text(
+                    text = AppStrings.get(R.string.str_currently_open),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = cs.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(cs.primary)
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                )
+            }
+            if (scoreLabel != null) {
+                Text(
+                    text = scoreLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xB8000000))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                )
             }
         }
-        if (!hideStats) {
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Box(
+                Modifier
+                    .size(42.dp, 58.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(cs.surfaceContainerHigh),
             ) {
-                StatLine(
-                    { ViewsBadge() },
-                    AppStrings.get(R.string.fmt_views_count, fmtNum(movie.views)),
-                    MaterialTheme.colorScheme.onSurfaceVariant,
+                Poster(
+                    movie.image_poster ?: movie.image_cover,
+                    Modifier.fillMaxSize(),
+                    radius = 10.dp,
+                    keepPrevious = true,
                 )
-                StatLine(
-                    { StarBadge() },
-                    AppStrings.get(R.string.fmt_favorites, fmtNum(movie.favorites)),
-                    MaterialTheme.colorScheme.onSurfaceVariant,
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = titleText,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = if (isCurrent) cs.onPrimaryContainer else cs.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (metaChips.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(top = 6.dp),
+                    ) {
+                        metaChips.forEach { info ->
+                            EpisodeMetaChip(
+                                label = info,
+                                containerColor = chipContainer,
+                                contentColor = chipContent,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

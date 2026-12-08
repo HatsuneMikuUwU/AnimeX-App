@@ -488,8 +488,8 @@
     <string name="str_hide_password">Sembunyikan password</string>
     <string name="str_hide_replies">Sembunyikan balasan</string>
     <string name="str_hide_status_navigation_bars_while_watching">Sembunyiin status bar &amp; navigasi pas nonton</string>
-    <string name="str_hide_view_and_favorite_counts_on">Sembunyikan jumlah dilihat dan favorit di kartu dan halaman detail</string>
-    <string name="str_hide_views_favorites">Sembunyikan dilihat &amp; favorit</string>
+    <string name="str_hide_view_and_favorite_counts_on">Sembunyikan jumlah ditonton dan favorit di kartu dan halaman detail</string>
+    <string name="str_hide_views_favorites">Sembunyikan ditonton &amp; favorit</string>
     <string name="str_high">Tinggi</string>
     <string name="str_highest_score">Skor tertinggi</string>
     <string name="str_history">Riwayat</string>
@@ -734,7 +734,7 @@
     <string name="str_share_cuplix">Bagikan Cuplix</string>
     <string name="str_share_episode">Bagikan episode</string>
     <string name="str_shared_account_is_not_available_yet">Akun bersama belum tersedia</string>
-    <string name="str_shorten_view_and_favorite_counts_e">Jumlah dilihat dan favorit tampil singkat, misalnya 15.571 jadi 15,5k</string>
+    <string name="str_shorten_view_and_favorite_counts_e">Jumlah ditonton dan favorit tampil singkat, misalnya 15.571 jadi 15,5k</string>
     <string name="str_show_center_loading_spinner">Tunjukin loading di tengah</string>
     <string name="str_show_less">Tampilkan lebih sedikit</string>
     <string name="str_show_loading_spinner_while_buffering">Lingkaran loading pas video lagi nunggu</string>
@@ -893,7 +893,7 @@
     <string name="str_password">Kata sandi</string>
     <string name="settings_disable_community">Nonaktifkan komentar &amp; diskusi</string>
     <string name="settings_disable_community_subtitle">Sembunyikan komentar dan diskusi di anime, episode, dan Cuplix, serta matikan notifikasinya</string>
-    <string name="str_views">Dilihat</string>
+    <string name="str_views">Ditonton</string>
     <string name="str_duration">Durasi</string>
     <string name="str_alternative_titles">Judul lain</string>
     <string name="str_rated_anime">Anime dinilai</string>
@@ -907,7 +907,7 @@
     <string name="str_server_returned_error">Server ngasih error.</string>
     <string name="fmt_server_rejected_http">Server nolak permintaannya (HTTP %1$s).</string>
     <string name="fmt_episodes_count">%1$s episode</string>
-    <string name="fmt_views_count">%1$s dilihat</string>
+    <string name="fmt_views_count">%1$s ditonton</string>
     <string name="fmt_type_value">Tipe: %1$s</string>
     <string name="fmt_duration_value">Durasi: %1$s</string>
     <string name="str_connection_timeout_slow">Koneksinya lemot banget, servernya kelamaan jawab.</string>
