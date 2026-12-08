@@ -116,6 +116,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
@@ -1545,9 +1546,8 @@ private fun LazyListScope.watchSimilarFeedItems(
                 contentType = { "ytRec" },
             ) { sm ->
                 YouTubeRecommendationCard(
-                    movie = sm.movie,
+                    similar = sm,
                     onOpen = onOpenAnime,
-                    modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
     }
@@ -1555,57 +1555,91 @@ private fun LazyListScope.watchSimilarFeedItems(
 
 @Composable
 private fun YouTubeRecommendationCard(
-    movie: Movie,
+    similar: com.uwu.animex.data.api.SimilarMovie,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val movie = similar.movie
     val cs = MaterialTheme.colorScheme
     val statusLongClick = rememberStatusLongClick(movie)
     val openStatus = LocalOpenStatusSheet.current
     val hideStats = rememberHideStats()
+    val matchLabel =
+        when {
+            similar.percent >= 100 -> AppStrings.get(R.string.str_suggestions)
+            similar.percent > 0 -> "${similar.percent}%"
+            else -> null
+        }
+    val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" }
+    val metaChips =
+        listOfNotNull(
+            movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
+            movie.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" },
+            movie.year?.takeIf { it.isNotBlank() },
+            movie.studio?.takeIf { it.isNotBlank() }
+                ?: movie.genre
+                    ?.split(',')
+                    ?.firstOrNull()
+                    ?.trim()
+                    ?.takeIf { it.isNotBlank() },
+            movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
+                AppStrings.get(R.string.fmt_views, fmtNum(it))
+            },
+        )
+    val synopsis = movie.synopsis?.trim()?.takeIf { it.isNotEmpty() }
 
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .clip(RoundedCornerShape(20.dp))
             .background(cs.surfaceContainer)
             .hapticClick(
                 onLongClick = statusLongClick,
                 onClick = { movie.id?.let(onOpen) },
-            ).padding(6.dp),
+            ).padding(8.dp),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(cs.surfaceContainerHigh),
         ) {
             Poster(
                 movie.coverOrPoster(),
                 Modifier.fillMaxSize(),
-                radius = 12.dp,
+                radius = 14.dp,
+                keepPrevious = true,
             )
-            val badgeParts =
-                listOfNotNull(
-                    movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
-                    movie.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" },
-                    movie.score?.takeIf { it.isNotBlank() }?.let { "★ $it" },
-                )
-            if (badgeParts.isNotEmpty()) {
+            if (matchLabel != null) {
                 Text(
-                    badgeParts.joinToString(" • "),
-                    color = cs.onSurface,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    text = matchLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSecondaryContainer,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(cs.secondaryContainer.copy(alpha = 0.94f))
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                )
+            }
+            if (scoreLabel != null) {
+                Text(
+                    text = scoreLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                     modifier =
                         Modifier
                             .align(Alignment.BottomEnd)
                             .padding(8.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(cs.surfaceContainerHighest.copy(alpha = 0.9f))
-                            .padding(horizontal = 7.dp, vertical = 3.dp),
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xB8000000))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
         }
@@ -1613,53 +1647,46 @@ private fun YouTubeRecommendationCard(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 6.dp, top = 10.dp, bottom = 4.dp),
+                .padding(start = 4.dp, end = 0.dp, top = 10.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Box(
                 Modifier
-                    .padding(top = 2.dp)
-                    .size(36.dp)
-                    .clip(CircleShape)
+                    .size(42.dp, 58.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(cs.surfaceContainerHigh),
             ) {
-                Poster(movie.image_poster ?: movie.image_cover, Modifier.fillMaxSize(), radius = 0.dp)
+                Poster(
+                    movie.image_poster ?: movie.image_cover,
+                    Modifier.fillMaxSize(),
+                    radius = 10.dp,
+                    keepPrevious = true,
+                )
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     movie.title.orEmpty(),
                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = cs.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val metaParts =
-                    listOfNotNull(
-                        movie.studio?.takeIf { it.isNotBlank() }
-                            ?: movie.genre
-                                ?.split(',')
-                                ?.firstOrNull()
-                                ?.trim()
-                                ?.takeIf { it.isNotBlank() },
-                        movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
-                            AppStrings.get(
-                                R.string.fmt_views,
-                                fmtNum(it),
+                if (metaChips.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(top = 6.dp),
+                    ) {
+                        metaChips.forEach { info ->
+                            EpisodeMetaChip(
+                                label = info,
+                                containerColor = cs.surfaceContainerHighest,
+                                contentColor = cs.onSurfaceVariant,
                             )
-                        },
-                        movie.year?.takeIf { it.isNotBlank() },
-                    )
-                if (metaParts.isNotEmpty()) {
-                    Text(
-                        metaParts.joinToString(" • "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
+                        }
+                    }
                 }
             }
             IconButton(
@@ -1673,6 +1700,17 @@ private fun YouTubeRecommendationCard(
                     modifier = Modifier.size(20.dp),
                 )
             }
+        }
+
+        if (synopsis != null) {
+            Text(
+                text = synopsis,
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 4.dp, end = 6.dp, top = 8.dp, bottom = 2.dp),
+            )
         }
     }
 }
