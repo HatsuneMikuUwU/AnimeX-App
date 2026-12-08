@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -203,42 +204,48 @@ internal fun EpisodeRow(
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (isFiller || isRecap) {
-                        Row(
+                    val metaChips = extraInfo.ifEmpty { listOfNotNull(ep.key_time?.takeIf { it.isNotBlank() }) }
+                    if (isFiller || isRecap || metaChips.isNotEmpty()) {
+                        val chipContainer =
+                            if (current) {
+                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            }
+                        val chipContent =
+                            if (current) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(top = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(top = 6.dp),
                         ) {
                             if (isFiller) {
-                                EpisodeFlagBadge(
+                                EpisodeMetaChip(
                                     label = AppStrings.get(R.string.str_episode_filler),
                                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    emphasized = true,
                                 )
                             }
                             if (isRecap) {
-                                EpisodeFlagBadge(
+                                EpisodeMetaChip(
                                     label = AppStrings.get(R.string.str_episode_recap),
                                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    emphasized = true,
                                 )
                             }
-                        }
-                    }
-                    if (extraInfo.isNotEmpty()) {
-                        Text(
-                            extraInfo.joinToString("  •  "),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    } else {
-                        ep.key_time?.takeIf { it.isNotBlank() }?.let {
-                            Text(
-                                it,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
+                            metaChips.forEach { info ->
+                                EpisodeMetaChip(
+                                    label = info,
+                                    containerColor = chipContainer,
+                                    contentColor = chipContent,
+                                )
+                            }
                         }
                     }
                 }
@@ -266,16 +273,19 @@ internal fun EpisodeRow(
 }
 
 @Composable
-private fun EpisodeFlagBadge(
+private fun EpisodeMetaChip(
     label: String,
     containerColor: Color,
     contentColor: Color,
+    emphasized: Boolean = false,
 ) {
     Text(
         text = label,
         style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Medium,
         color = contentColor,
+        maxLines = 1,
+        softWrap = false,
         modifier =
             Modifier
                 .clip(RoundedCornerShape(8.dp))
