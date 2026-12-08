@@ -546,6 +546,7 @@
     <string name="str_log_in_to_account">Log in to account</string>
     <string name="str_log_in_to_join_discussions">Log in to join discussions</string>
     <string name="str_log_in_with_anilist">Log in with AniList</string>
+    <string name="str_log_in_with_google">Log in with Google</string>
     <string name="str_log_in_with_mal">Log in with MAL</string>
     <string name="str_log_out">Log out</string>
     <string name="str_log_out_of_account">Log out of account?</string>

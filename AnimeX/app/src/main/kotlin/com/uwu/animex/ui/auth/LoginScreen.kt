@@ -87,6 +87,7 @@ private const val REGISTER_URL = "https://animeinweb.com"
 fun LoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
+    onGoogleLogin: () -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     val identityState = rememberTextFieldState()
@@ -264,6 +265,15 @@ fun LoginScreen(
                     } else {
                         Text(AppStrings.get(R.string.str_log_in), fontWeight = FontWeight.Bold)
                     }
+                }
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(
+                    onClick = hapticClick(block = onGoogleLogin),
+                    shapes = ButtonDefaults.shapes(),
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
+                ) {
+                    Text(AppStrings.get(R.string.str_log_in_with_google), fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(8.dp))
                 FilledTonalButton(

@@ -474,6 +474,20 @@ object UserApi {
             ?: baseProfile
     }
 
+    suspend fun sessionFromJson(rawJson: String): UserProfile {
+        val parsed =
+            runCatching { JsonParser.parseString(rawJson).takeIf { it.isJsonObject }?.asJsonObject }
+                .getOrNull()
+                ?: throw ApiException.Parse()
+        val wrapped =
+            if (parsed.has("data")) {
+                parsed
+            } else {
+                JsonObject().apply { add("data", parsed) }
+            }
+        return sessionFrom(wrapped, AppStrings.get(R.string.str_invalid_login_credentials))
+    }
+
     suspend fun login(
         usernameOrEmail: String,
         password: String,

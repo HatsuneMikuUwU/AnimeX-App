@@ -39,6 +39,7 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.anilist.AniListProfileScreen
+import com.uwu.animex.ui.auth.GoogleWebLoginScreen
 import com.uwu.animex.ui.auth.LoginScreen
 import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.BackgroundType
@@ -460,6 +461,15 @@ fun App() {
                     LoginScreen(
                         onBack = { nav.popBackStack() },
                         onLoggedIn = { nav.popBackStack() },
+                        onGoogleLogin = { nav.navigate("google-login") },
+                    )
+                }
+                composable("google-login") {
+                    GoogleWebLoginScreen(
+                        onBack = { nav.popBackStack() },
+                        onLoggedIn = {
+                            nav.popBackStack("login", inclusive = true)
+                        },
                     )
                 }
                 composable("clips") {

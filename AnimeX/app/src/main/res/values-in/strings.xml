@@ -539,6 +539,7 @@
     <string name="str_log_in_to_account">Masuk ke akun</string>
     <string name="str_log_in_to_join_discussions">Masuk buat ikut diskusi</string>
     <string name="str_log_in_with_anilist">Masuk pakai AniList</string>
+    <string name="str_log_in_with_google">Masuk pakai Google</string>
     <string name="str_log_in_with_mal">Masuk pakai MAL</string>
     <string name="str_log_out">Keluar</string>
     <string name="str_log_out_of_account">Keluar dari akun?</string>
