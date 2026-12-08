@@ -25,8 +25,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
@@ -194,6 +198,8 @@ internal fun EpisodeListContent(
     val episodeUi by viewModel.episodeList.collectAsStateWithLifecycle()
     val sideUi by viewModel.side.collectAsStateWithLifecycle()
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
+    val fillerInfo by viewModel.fillerInfo.collectAsStateWithLifecycle()
+    var hideFiller by rememberSaveable(id) { mutableStateOf(false) }
     LaunchedEffect(movie?.id) { viewModel.loadAniZip(movie?.id) }
     val episodes = episodeUi.episodes.ifEmpty { initialEpisodes }
     val loadingMore = episodeUi.loadingMore
@@ -828,6 +834,16 @@ internal fun EpisodeListContent(
                 if (isWaitingStatus) {
                     EpisodesNotAiredTab(Modifier.fillMaxSize())
                 } else {
+                    val rawEpisodes = if (oldest) oldestEps else episodes
+                    val displayedEpisodes =
+                        remember(rawEpisodes, fillerInfo, hideFiller) {
+                            val fi = fillerInfo
+                            if (hideFiller && fi != null && fi.fillerCount > 0) {
+                                rawEpisodes.filterNot { ep -> fi.isFiller(ep.index?.trim()?.toIntOrNull()) }
+                            } else {
+                                rawEpisodes
+                            }
+                        }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         state = episodeState,
@@ -837,13 +853,34 @@ internal fun EpisodeListContent(
                                 bottom = fabClearance(stacked = 52.dp) - 4.dp + LocalBottomInset.current,
                             ),
                     ) {
+                        val fillerCount = fillerInfo?.fillerCount ?: 0
+                        if (fillerCount > 0) {
+                            item(key = "filler-filter", contentType = "filter") {
+                                FilterChip(
+                                    selected = hideFiller,
+                                    onClick = { hideFiller = !hideFiller },
+                                    label = {
+                                        Text(AppStrings.get(R.string.fmt_hide_filler_episodes, fillerCount))
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Outlined.FilterList,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    },
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
                         items(
-                            if (oldest) oldestEps else episodes,
+                            displayedEpisodes,
                             key = { it.id ?: "${it.index}-${it.title}" },
                             contentType = { "episode" },
                         ) { ep ->
                             val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
                                 .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
+                            val epNum = ep.index?.trim()?.toIntOrNull()
                             EpisodeRow(
                                 ep,
                                 fallbackImage = episodeFallbackImage,
@@ -851,10 +888,8 @@ internal fun EpisodeListContent(
                                 malWatched = malWatched,
                                 onDownload = { download(ep) },
                                 onLongClick = { actionEp = ep },
-                                meta = ep.index
-                                    ?.trim()
-                                    ?.toIntOrNull()
-                                    ?.let { aniZip?.episodes?.get(it) },
+                                meta = epNum?.let { aniZip?.episodes?.get(it) },
+                                canonType = fillerInfo?.typeOf(epNum),
                                 modifier = Modifier,
                             ) { play(ep) }
                         }

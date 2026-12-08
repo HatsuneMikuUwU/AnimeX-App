@@ -105,6 +105,7 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniSkipActionResult
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.EpisodeFiller
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
@@ -286,8 +287,32 @@ fun PlayerScreen(
                     Api.lookupNextEpisode(mId, curIndex, requireServers = false)
                 }.getOrDefault(Api.NextEpisodeLookup.Unknown)
 
-            nextEp = runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
-                ?: (nextLookup as? Api.NextEpisodeLookup.Exists)?.episode
+            val immediateNext =
+                runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
+                    ?: (nextLookup as? Api.NextEpisodeLookup.Exists)?.episode
+            var resolvedNext = immediateNext
+            if (resolvedNext != null && PlayerPrefs.autoSkipFiller.value) {
+                val fillerInfo = runSuspendCatching { EpisodeFiller.load(mId) }.getOrNull()
+                if (fillerInfo != null && fillerInfo.fillerCount > 0) {
+                    var candidate: Episode? = resolvedNext
+                    var hops = 0
+                    while (
+                        candidate != null &&
+                        hops < 25 &&
+                        fillerInfo.isFiller(candidate.index?.trim()?.toIntOrNull())
+                    ) {
+                        val nextAfter =
+                            runSuspendCatching { Api.nextEpisode(mId, candidate.index) }.getOrNull()
+                        if (nextAfter == null || nextAfter.id == candidate.id) break
+                        candidate = nextAfter
+                        hops++
+                    }
+                    if (candidate != null && !fillerInfo.isFiller(candidate.index?.trim()?.toIntOrNull())) {
+                        resolvedNext = candidate
+                    }
+                }
+            }
+            nextEp = resolvedNext
         }
         showNext = nextEp != null
 

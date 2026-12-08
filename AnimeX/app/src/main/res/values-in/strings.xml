@@ -268,6 +268,10 @@
     <string name="str_auto_skip_ending">Lewati ending otomatis</string>
     <string name="str_auto_skip_opening">Lewati opening otomatis</string>
     <string name="str_auto_skip_recap">Lewati recap otomatis</string>
+    <string name="str_auto_skip_filler">Lewati episode filler otomatis</string>
+    <string name="str_automatically_skip_filler_episodes_subtitle">Langsung loncat ke episode canon berikutnya saat putar otomatis</string>
+    <string name="str_enable_autoplay_first">Aktifkan putar otomatis dulu</string>
+    <string name="fmt_hide_filler_episodes">Sembunyikan filler (%1$d)</string>
     <string name="str_auto_sync">Sinkron otomatis</string>
     <string name="str_automatic_from_base_color">Otomatis dari warna dasar</string>
     <string name="str_automatically_pause_video_when_another_app">Video otomatis jeda kalau app lain (musik, telepon) lagi bunyi</string>

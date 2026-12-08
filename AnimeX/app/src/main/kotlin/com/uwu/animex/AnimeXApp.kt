@@ -14,6 +14,7 @@ import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.api.EpisodeFiller
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppLanguagePrefs
@@ -56,6 +57,7 @@ class AnimeXApp :
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
         AniZip.init(this)
+        EpisodeFiller.init(this)
         Translator.init(this)
 
         NotificationPrefs.init(this)

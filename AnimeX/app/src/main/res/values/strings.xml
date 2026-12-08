@@ -274,6 +274,12 @@
     <string name="str_auto_skip_ending">Auto-skip ending</string>
     <string name="str_auto_skip_opening">Auto-skip opening</string>
     <string name="str_auto_skip_recap">Auto-skip recap</string>
+    <string name="str_auto_skip_filler">Auto-skip filler episodes</string>
+    <string name="str_automatically_skip_filler_episodes_subtitle">Jump straight to the next canon episode during autoplay</string>
+    <string name="str_enable_autoplay_first">Enable autoplay first</string>
+    <string name="episode_badge_filler" translatable="false">Filler</string>
+    <string name="episode_badge_recap" translatable="false">Recap</string>
+    <string name="fmt_hide_filler_episodes">Hide filler (%1$d)</string>
     <string name="str_auto_sync">Auto sync</string>
     <string name="str_automatic_from_base_color">Automatic from base color</string>
     <string name="str_automatically_pause_video_when_another_app">Automatically pause video when another app (music, call) plays audio</string>
