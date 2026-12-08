@@ -107,23 +107,24 @@ fun HotBlock(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(8.dp)
-                            .clip(RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(MaterialTheme.colorScheme.tertiaryContainer)
-                            .padding(start = 7.dp, end = 9.dp, top = 3.dp, bottom = 3.dp),
+                            .padding(start = 6.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             Icons.Outlined.LocalFireDepartment,
                             null,
-                            Modifier.size(14.dp),
+                            Modifier.size(12.dp),
                             tint = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                         Text(
                             "#${index + 1}",
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 4.dp),
+                            maxLines = 1,
+                            modifier = Modifier.padding(start = 3.dp),
                         )
                     }
                     if (!hideStats) {
@@ -240,24 +241,31 @@ fun RandomPreviewPager(
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        val meta =
+                        val metaChips =
                             listOfNotNull(
                                 m.type?.let(AppStrings::animeType),
                                 releaseDateLabel(m),
-                            ).filter { it.isNotBlank() }.joinToString(" \u2022 ")
-                        if (meta.isNotEmpty()) {
-                            Text(
-                                meta,
-                                modifier =
-                                    Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                            )
+                            ).filter { it.isNotBlank() }
+                        if (metaChips.isNotEmpty()) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                metaChips.forEach { label ->
+                                    Text(
+                                        label,
+                                        modifier =
+                                            Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                                                .padding(horizontal = 7.dp, vertical = 2.dp),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
                             Spacer(Modifier.height(8.dp))
                         }
                         Text(

@@ -150,24 +150,24 @@ fun CuplixCard(
                     Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
-                        .clip(RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.tertiaryContainer)
-                        .padding(start = 7.dp, end = 9.dp, top = 3.dp, bottom = 3.dp),
+                        .padding(start = 6.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         Icons.Outlined.Visibility,
                         null,
-                        Modifier.size(14.dp),
+                        Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                     Text(
                         views,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        modifier = Modifier.padding(start = 4.dp),
+                        modifier = Modifier.padding(start = 3.dp),
                     )
                 }
             }
