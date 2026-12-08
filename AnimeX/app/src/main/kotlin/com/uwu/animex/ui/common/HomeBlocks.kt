@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.uwu.animex.ui.common
 
@@ -8,8 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -59,7 +58,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.ui.detail.EpisodeMetaChip
+import com.uwu.animex.ui.common.hapticClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
@@ -75,102 +74,96 @@ fun HotBlock(
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(list.distinctById(), key = { _, m -> m.listKey() }, contentType = { _, _ -> "hot" }) { index, m ->
             val statusLongClick = rememberStatusLongClick(m)
-            val cs = MaterialTheme.colorScheme
-            val hotChips =
-                listOfNotNull(
-                    m.label()?.takeIf { it.isNotBlank() },
-                    m.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
-                        AppStrings.get(R.string.fmt_views_count, fmtNum(it))
-                    },
-                )
             Column(
                 Modifier
                     .width(280.dp * scale)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .cardBackground()
                     .hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
                     ).padding(8.dp),
             ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(150.dp * scale)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(cs.surfaceContainerHigh),
-                ) {
+                Box(Modifier.clip(RoundedCornerShape(16.dp))) {
                     Poster(
                         m.coverOrPoster(),
-                        Modifier.fillMaxSize(),
-                        radius = 14.dp,
+                        Modifier.fillMaxWidth().height(150.dp * scale),
+                        radius = 16.dp,
                     )
+                    if (!hideStats) {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)),
+                                    ),
+                                ),
+                        )
+                    }
                     Row(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(8.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(cs.tertiaryContainer.copy(alpha = 0.94f))
-                            .padding(start = 7.dp, end = 9.dp, top = 4.dp, bottom = 4.dp),
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.tertiaryContainer)
+                            .padding(start = 7.dp, end = 9.dp, top = 3.dp, bottom = 3.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             Icons.Outlined.LocalFireDepartment,
                             null,
                             Modifier.size(14.dp),
-                            tint = cs.onTertiaryContainer,
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                         Text(
                             "#${index + 1}",
-                            color = cs.onTertiaryContainer,
-                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 3.dp),
+                            modifier = Modifier.padding(start = 4.dp),
                         )
                     }
                     if (!hideStats) {
-                        Text(
-                            text = "★ ${fmtNum(m.favorites)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            modifier =
-                                Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(8.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xB8000000))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                        OverlayChip(
+                            Icons.Outlined.Star,
+                            fmtNum(m.favorites),
+                            MaterialTheme.colorScheme.tertiary,
+                            Modifier.align(Alignment.BottomEnd).padding(8.dp),
                         )
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.Top) {
-                    Poster(m.image_poster, Modifier.size(50.dp * scale, 70.dp * scale), 10.dp)
-                    Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Poster(m.image_poster, Modifier.size(70.dp * scale, 99.dp * scale), 16.dp)
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                         Text(
-                            m.title.orEmpty(),
-                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.5.sp, lineHeight = 19.sp),
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            minLines = 2,
+                            m.label().orEmpty(),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (hotChips.isNotEmpty()) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier.padding(top = 6.dp),
-                            ) {
-                                hotChips.forEach { info ->
-                                    EpisodeMetaChip(
-                                        label = info,
-                                        containerColor = cs.surfaceContainerHighest,
-                                        contentColor = cs.onSurfaceVariant,
-                                    )
-                                }
-                            }
+                        Text(
+                            m.title.orEmpty(),
+                            modifier = Modifier.padding(top = 2.dp),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            lineHeight = 18.sp,
+                        )
+                        if (!hideStats) {
+                            Spacer(Modifier.height(4.dp))
+                            StatLine(
+                                { ViewsBadge() },
+                                AppStrings.get(R.string.fmt_views_count, fmtNum(m.views)),
+                                MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 14.sp,
+                            )
                         }
                     }
                 }
@@ -247,26 +240,24 @@ fun RandomPreviewPager(
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        val metaChips =
+                        val meta =
                             listOfNotNull(
                                 m.type?.let(AppStrings::animeType),
                                 releaseDateLabel(m),
-                                m.score?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" },
-                            ).filter { it.isNotBlank() }
-                        if (metaChips.isNotEmpty()) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                metaChips.forEach { info ->
-                                    EpisodeMetaChip(
-                                        label = info,
-                                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f),
-                                        contentColor = MaterialTheme.colorScheme.onSurface,
-                                        emphasized = true,
-                                    )
-                                }
-                            }
+                            ).filter { it.isNotBlank() }.joinToString(" \u2022 ")
+                        if (meta.isNotEmpty()) {
+                            Text(
+                                meta,
+                                modifier =
+                                    Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
                             Spacer(Modifier.height(8.dp))
                         }
                         Text(
