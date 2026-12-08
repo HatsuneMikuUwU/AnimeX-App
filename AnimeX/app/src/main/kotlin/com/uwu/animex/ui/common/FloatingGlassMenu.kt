@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,14 +42,19 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
@@ -59,7 +67,8 @@ private val FloatingGlassMenuRadius = 23.dp
 
 /**
  * MeowBox-style floating glass menu with a 23dp rounded surface, low-bouncy spring scale pop-in,
- * smooth dismiss animation, and AnimeX's barGlass rendering.
+ * smooth dismiss animation, and window-aligned coordinates so LayerBackdrop blur/liquid glass
+ * samples the exact content behind the menu on every screen.
  */
 @Composable
 fun FloatingGlassMenu(
@@ -114,43 +123,131 @@ fun FloatingGlassMenu(
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val density = LocalDensity.current
     val menuShape = remember { RoundedCornerShape(FloatingGlassMenuRadius) }
-    val popupOffsetY = remember(density) { with(density) { 6.dp.roundToPx() } }
+    val marginPx = remember(density) { with(density) { 12.dp.roundToPx() } }
+    val gapPx = remember(density) { with(density) { 6.dp.roundToPx() } }
+
+    var anchorBounds by remember { mutableStateOf(IntRect.Zero) }
+    var windowSize by remember { mutableStateOf(IntSize.Zero) }
+    var menuSize by remember { mutableStateOf(IntSize.Zero) }
+
+    val positionProvider =
+        remember {
+            object : PopupPositionProvider {
+                override fun calculatePosition(
+                    anchorBounds: IntRect,
+                    windowSize: IntSize,
+                    layoutDirection: LayoutDirection,
+                    popupContentSize: IntSize,
+                ): IntOffset {
+                    anchorBounds.let { b ->
+                        if (b != IntRect.Zero) {
+                            // Store latest anchor and window bounds for exact window-space placement.
+                            anchorBoundsState(b, windowSize)
+                        }
+                    }
+                    return IntOffset.Zero
+                }
+
+                var anchorBoundsState: (IntRect, IntSize) -> Unit = { _, _ -> }
+            }
+        }
+    positionProvider.anchorBoundsState = { b, ws ->
+        if (anchorBounds != b) anchorBounds = b
+        if (windowSize != ws) windowSize = ws
+    }
 
     Popup(
-        alignment = Alignment.TopEnd,
-        offset = IntOffset(0, popupOffsetY),
+        popupPositionProvider = positionProvider,
         onDismissRequest = onDismissRequest,
-        properties = PopupProperties(focusable = true),
+        properties =
+            PopupProperties(
+                focusable = true,
+                dismissOnBackPress = true,
+                dismissOnClickOutside = false,
+                clippingEnabled = false,
+            ),
     ) {
-        val scale = scaleAnim.value
-        val alpha = alphaAnim.value
-        Column(
-            modifier = modifier
-                .graphicsLayer {
-                    transformOrigin = TransformOrigin(if (isLtr) 1f else 0f, 0f)
-                    scaleX = scale
-                    scaleY = scale
-                    this.alpha = alpha
-                }.dropShadow(
-                    shape = menuShape,
-                    shadow = Shadow(
-                        radius = 18.dp,
-                        color = Color.Black,
-                        alpha = if (isDark) 0.30f else 0.14f,
-                    ),
-                ).width(IntrinsicSize.Max)
-                .widthIn(min = 148.dp, max = 280.dp)
-                .barGlass(
-                    style = glassStyle,
-                    backdrop = backdrop,
-                    shape = menuShape,
-                    container = cs.surfaceContainerHigh,
-                    strokeCornerRadius = FloatingGlassMenuRadius,
-                ).clip(menuShape)
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 6.dp),
-            content = content,
-        )
+        val availW = windowSize.width
+        val availH = windowSize.height
+        val mw = menuSize.width
+        val mh = menuSize.height
+
+        val rawX =
+            if (isLtr) {
+                val endAligned = anchorBounds.right - mw
+                if (endAligned >= marginPx) endAligned else anchorBounds.left
+            } else {
+                val startAligned = anchorBounds.left
+                if (startAligned + mw <= availW - marginPx) startAligned else anchorBounds.right - mw
+            }
+        val menuX =
+            if (availW > 0 && mw > 0) {
+                rawX.coerceIn(marginPx, (availW - mw - marginPx).coerceAtLeast(marginPx))
+            } else {
+                anchorBounds.left
+            }
+
+        val belowY = anchorBounds.bottom + gapPx
+        val aboveY = anchorBounds.top - mh - gapPx
+        val showAbove = availH > 0 && mh > 0 && belowY + mh > availH - marginPx && aboveY >= marginPx
+        val menuY =
+            if (availH > 0 && mh > 0) {
+                (if (showAbove) aboveY else belowY).coerceIn(marginPx, (availH - mh - marginPx).coerceAtLeast(marginPx))
+            } else {
+                belowY
+            }
+
+        val pivotX =
+            if (mw > 0) {
+                ((anchorBounds.center.x - menuX).toFloat() / mw).coerceIn(0.15f, 0.85f)
+            } else if (isLtr) {
+                1f
+            } else {
+                0f
+            }
+        val pivotY = if (showAbove) 1f else 0f
+
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(onDismissRequest) {
+                        detectTapGestures { onDismissRequest() }
+                    },
+        ) {
+            val scale = scaleAnim.value
+            val alpha = if (mw > 0) alphaAnim.value else 0f
+            Column(
+                modifier = modifier
+                    .offset { IntOffset(menuX, menuY) }
+                    .onSizeChanged { menuSize = it }
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .graphicsLayer {
+                        transformOrigin = TransformOrigin(pivotX, pivotY)
+                        scaleX = scale
+                        scaleY = scale
+                        this.alpha = alpha
+                    }.dropShadow(
+                        shape = menuShape,
+                        shadow = Shadow(
+                            radius = 18.dp,
+                            color = Color.Black,
+                            alpha = if (isDark) 0.30f else 0.14f,
+                        ),
+                    ).width(IntrinsicSize.Max)
+                    .widthIn(min = 148.dp, max = 280.dp)
+                    .barGlass(
+                        style = glassStyle,
+                        backdrop = backdrop,
+                        shape = menuShape,
+                        container = cs.surfaceContainerHigh,
+                        strokeCornerRadius = FloatingGlassMenuRadius,
+                    ).clip(menuShape)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 6.dp),
+                content = content,
+            )
+        }
     }
 }
 
