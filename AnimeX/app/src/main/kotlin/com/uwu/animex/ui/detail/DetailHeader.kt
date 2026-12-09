@@ -222,6 +222,7 @@ internal fun HeaderMeta(
                 ?.let { AppStrings.airingStatus(it.toTitleCase()) }
                 ?.let { Icons.Outlined.RssFeed to it },
             epCount.takeIf { it > 0 }?.let { Icons.Outlined.Timer to AppStrings.get(R.string.fmt_episodes_count, it) },
+            m.score.cleanInfo()?.let { Icons.Outlined.Star to it },
         )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         lines.forEach { (icon, text) ->

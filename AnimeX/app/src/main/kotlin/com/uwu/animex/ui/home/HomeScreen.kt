@@ -36,6 +36,7 @@ import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.HomePlaceholder
 import com.uwu.animex.ui.common.HotBlock
+import com.uwu.animex.ui.common.PopularBlock
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.NewTitleRow
@@ -205,7 +206,7 @@ private fun HomeContent(
                     section(entry.title, entry.icon, h.waiting, { onMore("waiting") }) { WaitingRow(h.waiting, onOpen) }
 
                 HomeSection.Popular ->
-                    section(entry.title, entry.icon, h.popular, { onMore("popular") }) { HotBlock(h.popular, onOpen) }
+                    section(entry.title, entry.icon, h.popular, { onMore("popular") }) { PopularBlock(h.popular, onOpen) }
             }
         }
     }

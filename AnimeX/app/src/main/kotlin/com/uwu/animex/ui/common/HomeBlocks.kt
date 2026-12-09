@@ -175,6 +175,133 @@ fun HotBlock(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
+fun PopularBlock(
+    list: List<Movie>,
+    onOpen: (String) -> Unit,
+) {
+    val scale = rememberHomeCardScale()
+    val hideStats = rememberHideStats()
+    val chunks = list.distinctById().chunked(3)
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        itemsIndexed(
+            chunks,
+            key = { _, page -> page.first().listKey() },
+            contentType = { _, _ -> "popularChart" },
+        ) { pageIndex, page ->
+            Column(
+                Modifier
+                    .width(308.dp * scale)
+                    .clip(RoundedCornerShape(24.dp))
+                    .cardBackground()
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                page.forEachIndexed { itemIndex, m ->
+                    val rank = pageIndex * 3 + itemIndex + 1
+                    val isPodium = rank <= 3
+                    val statusLongClick = rememberStatusLongClick(m)
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                if (rank == 1) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHighest
+                                },
+                            ).hapticClick(
+                                onLongClick = statusLongClick,
+                                onClick = { m.id?.let(onOpen) },
+                            ).padding(horizontal = 6.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            Modifier.width(34.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                "$rank",
+                                color =
+                                    if (isPodium) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                style =
+                                    if (isPodium) {
+                                        MaterialTheme.typography.titleLarge
+                                    } else {
+                                        MaterialTheme.typography.titleMedium
+                                    },
+                                fontWeight = FontWeight.Black,
+                                maxLines = 1,
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Poster(
+                            m.image_poster ?: m.coverOrPoster(),
+                            Modifier.size(54.dp * scale, 76.dp * scale),
+                            radius = 12.dp,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                            formatGenres(m.genre, maxCount = 3)?.let { genres ->
+                                Text(
+                                    genres,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Text(
+                                m.title.orEmpty(),
+                                modifier = Modifier.padding(top = 2.dp),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                lineHeight = 18.sp,
+                            )
+                            if (!hideStats) {
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (!m.views.isNullOrBlank()) {
+                                        StatLine(
+                                            { ViewsBadge() },
+                                            fmtNum(m.views),
+                                            MaterialTheme.colorScheme.onSurfaceVariant,
+                                            lineHeight = 14.sp,
+                                        )
+                                    }
+                                    if (!m.favorites.isNullOrBlank()) {
+                                        StatLine(
+                                            { StarBadge() },
+                                            fmtNum(m.favorites),
+                                            MaterialTheme.colorScheme.onSurfaceVariant,
+                                            lineHeight = 14.sp,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
 fun RandomPreviewPager(
     list: List<Movie>,
     onOpen: (String) -> Unit,
