@@ -135,19 +135,9 @@ fun PortraitCard(
                 )
             }
         }
-        if (chipFromGenre == null) {
-            Text(
-                genre ?: " ",
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
         Text(
             m.title.orEmpty(),
-            modifier = Modifier.padding(top = if (chipFromGenre == null) 2.dp else 8.dp),
+            modifier = Modifier.padding(top = 8.dp),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
@@ -182,7 +172,25 @@ fun PortraitCard(
     }
 }
 
-internal fun releaseDateLabel(m: Movie): String? = formatDateWithUnknown(m.aired_start) ?: formatDateWithUnknown(m.year)
+private val SHORT_MONTHS =
+    arrayOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+internal fun formatReadableDate(rawDate: String?): String? {
+    val raw = rawDate.usableDate() ?: return null
+    val parts = raw.take(10).split('-')
+    val y =
+        parts.getOrNull(0)?.takeIf { it.length == 4 && it.all(Char::isDigit) && it != "0000" }
+            ?: return formatDateWithUnknown(rawDate)
+    val month = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 }
+    val day = parts.getOrNull(2)?.toIntOrNull()?.takeIf { it in 1..31 }
+    return when {
+        month != null && day != null -> "$day ${SHORT_MONTHS[month - 1]} $y"
+        month != null -> "${SHORT_MONTHS[month - 1]} $y"
+        else -> y
+    }
+}
+
+internal fun releaseDateLabel(m: Movie): String? = formatReadableDate(m.aired_start) ?: formatReadableDate(m.year)
 
 internal fun formatDateWithUnknown(rawDate: String?): String? {
     val raw = rawDate.usableDate() ?: return null
@@ -405,7 +413,7 @@ fun WaitingRow(
                     }
                 }
                 Text(
-                    m.genre?.takeIf { it.isNotBlank() } ?: " ",
+                    formatGenres(m.genre) ?: " ",
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,

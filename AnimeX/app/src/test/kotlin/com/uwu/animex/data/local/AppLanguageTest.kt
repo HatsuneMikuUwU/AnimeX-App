@@ -13,7 +13,7 @@ class AppLanguageTest {
             R.string.str_monday to "MONDAY",
             R.string.str_saturday to "SATURDAY",
             R.string.str_random to "Random",
-            R.string.str_schedule_new_badge to "new !!",
+            R.string.str_schedule_new_badge to "New",
             R.string.str_unit_day_short to "d",
             R.string.str_unit_hour_short to "h",
             R.string.str_unit_min_short to "m",
@@ -35,7 +35,7 @@ class AppLanguageTest {
             R.string.str_monday to "SENIN",
             R.string.str_saturday to "SABTU",
             R.string.str_random to "Acak",
-            R.string.str_schedule_new_badge to "baru !!",
+            R.string.str_schedule_new_badge to "Baru",
             R.string.str_unit_day_short to "h",
             R.string.str_unit_hour_short to "j",
             R.string.str_unit_min_short to "m",
@@ -98,8 +98,8 @@ class AppLanguageTest {
         assertEquals("16h 4m", AppStrings.scheduleTime("16j 4m", ::resolveEn))
         assertEquals("16j 4m", AppStrings.scheduleTime("16j 4m", ::resolveId))
         assertEquals("2d 5h", AppStrings.scheduleTime("2h 5j", ::resolveEn))
-        assertEquals("new !!", AppStrings.scheduleTime("new !!", ::resolveEn))
-        assertEquals("baru !!", AppStrings.scheduleTime("new !!", ::resolveId))
+        assertEquals("New", AppStrings.scheduleTime("new !!", ::resolveEn))
+        assertEquals("Baru", AppStrings.scheduleTime("new !!", ::resolveId))
     }
 
     @Test

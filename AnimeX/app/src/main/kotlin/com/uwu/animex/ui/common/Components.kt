@@ -106,8 +106,16 @@ private fun compactNum(
 
 fun Movie.coverOrPoster(): String? = image_cover?.takeIf { it.isNotBlank() } ?: image_poster?.takeIf { it.isNotBlank() }
 
+internal fun formatGenres(raw: String?): String? =
+    raw
+        ?.split(',')
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.takeIf { it.isNotEmpty() }
+        ?.joinToString(" · ")
+
 fun Movie.label(): String? =
-    episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" } ?: genre?.takeIf { it.isNotBlank() }
+    episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" } ?: formatGenres(genre)
 
 @Composable
 fun Poster(

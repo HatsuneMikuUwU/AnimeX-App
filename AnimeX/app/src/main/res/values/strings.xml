@@ -1009,7 +1009,7 @@
     <string name="str_status_ongoing">Ongoing</string>
     <string name="str_status_finished">Finished</string>
     <string name="str_status_upcoming">Upcoming</string>
-    <string name="str_schedule_new_badge">new !!</string>
+    <string name="str_schedule_new_badge">New</string>
     <string name="str_type_movie">Movie</string>
     <string name="str_type_series">Series</string>
     <string name="str_type_special">Special</string>

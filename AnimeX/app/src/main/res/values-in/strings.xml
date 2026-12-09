@@ -999,7 +999,7 @@
     <string name="str_status_ongoing">Sedang tayang</string>
     <string name="str_status_finished">Tamat</string>
     <string name="str_status_upcoming">Belum tayang</string>
-    <string name="str_schedule_new_badge">baru !!</string>
+    <string name="str_schedule_new_badge">Baru</string>
     <string name="str_type_movie">Film</string>
     <string name="str_type_series">Serial</string>
     <string name="str_type_special">Spesial</string>
