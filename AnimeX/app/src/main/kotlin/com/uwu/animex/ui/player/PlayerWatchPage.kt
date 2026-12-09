@@ -1604,6 +1604,9 @@ private fun YouTubeRecommendationCard(
             movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
                 AppStrings.get(R.string.fmt_views, fmtNum(it))
             },
+            movie.favorites?.takeIf { it.isNotBlank() && !hideStats }?.let {
+                AppStrings.get(R.string.fmt_favorites, fmtNum(it))
+            },
         )
     val synopsis = movie.synopsis?.trim()?.takeIf { it.isNotEmpty() }
 

@@ -12,50 +12,56 @@ val AppTypography =
                 fontSize = 57.sp,
                 lineHeight = 62.sp,
                 fontWeight = FontWeight.Black,
-                letterSpacing = (-0.25).sp,
+                letterSpacing = (-0.5).sp,
             ),
         displayMedium =
             TextStyle(
                 fontSize = 45.sp,
                 lineHeight = 50.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.4).sp,
             ),
         displaySmall =
             TextStyle(
                 fontSize = 36.sp,
-                lineHeight = 42.sp,
-                fontWeight = FontWeight.ExtraBold,
+                lineHeight = 40.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.3).sp,
             ),
         headlineLarge =
             TextStyle(
                 fontSize = 32.sp,
-                lineHeight = 38.sp,
+                lineHeight = 36.sp,
                 fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.3).sp,
             ),
         headlineMedium =
             TextStyle(
                 fontSize = 28.sp,
-                lineHeight = 34.sp,
-                fontWeight = FontWeight.Bold,
+                lineHeight = 32.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.25).sp,
             ),
         headlineSmall =
             TextStyle(
                 fontSize = 24.sp,
-                lineHeight = 30.sp,
-                fontWeight = FontWeight.Bold,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.2).sp,
             ),
         titleLarge =
             TextStyle(
                 fontSize = 22.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.Bold,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.15).sp,
             ),
         titleMedium =
             TextStyle(
                 fontSize = 17.sp,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 0.1.sp,
+                letterSpacing = (-0.05).sp,
             ),
         titleSmall =
             TextStyle(

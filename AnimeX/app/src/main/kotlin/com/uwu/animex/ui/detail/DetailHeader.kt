@@ -115,8 +115,7 @@ internal fun Header(
             Column(Modifier.weight(1f)) {
                 Text(
                     m.title.orEmpty(),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -604,8 +603,7 @@ internal fun HeaderLandscape(
         Column(Modifier.weight(1f)) {
             Text(
                 m.title.orEmpty(),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
