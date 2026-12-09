@@ -135,9 +135,19 @@ fun PortraitCard(
                 )
             }
         }
+        if (chipFromGenre == null) {
+            Text(
+                formatGenres(genre, maxCount = 2) ?: " ",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
         Text(
             m.title.orEmpty(),
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = if (chipFromGenre == null) 2.dp else 8.dp),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
@@ -401,7 +411,7 @@ fun WaitingRow(
                     }
                 }
                 Text(
-                    formatGenres(m.genre) ?: " ",
+                    formatGenres(m.genre, maxCount = 3) ?: " ",
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
