@@ -74,10 +74,10 @@ fun MovieGrid(
                     m,
                     onOpen,
                     Modifier.fillMaxWidth(),
-                    labelOverride = if (showTime || showReleaseDate) m.genre else null,
+                    labelOverride = if (showTime || showReleaseDate) formatGenres(m.genre) else null,
                     timeLabel = if (showTime) m.time else null,
                     releaseLabel = if (showReleaseDate) {
-                        releaseDateLabel(
+                        formatReadableDate(
                             m,
                         ).takeUnless { it.isNullOrBlank() } ?: "TBA"
                     } else {

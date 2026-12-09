@@ -244,7 +244,7 @@ fun RandomPreviewPager(
                         val metaChips =
                             listOfNotNull(
                                 m.type?.let(AppStrings::animeType),
-                                releaseDateLabel(m),
+                                formatReadableDate(m),
                             ).filter { it.isNotBlank() }
                         if (metaChips.isNotEmpty()) {
                             Row(

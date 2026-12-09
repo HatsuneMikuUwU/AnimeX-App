@@ -150,7 +150,7 @@ fun PortraitCard(
             Box {
                 when {
                     showReleaseDate -> {
-                        val releaseLabel = releaseDateLabel(m)
+                        val releaseLabel = formatReadableDate(m)
                         StatLine(
                             { CalendarBadge() },
                             if (releaseLabel.isNullOrBlank()) "TBA" else releaseLabel,
@@ -180,7 +180,7 @@ internal fun formatReadableDate(rawDate: String?): String? {
     val parts = raw.take(10).split('-')
     val y =
         parts.getOrNull(0)?.takeIf { it.length == 4 && it.all(Char::isDigit) && it != "0000" }
-            ?: return formatDateWithUnknown(rawDate)
+            ?: return raw.take(10)
     val month = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 }
     val day = parts.getOrNull(2)?.toIntOrNull()?.takeIf { it in 1..31 }
     return when {
@@ -190,19 +190,7 @@ internal fun formatReadableDate(rawDate: String?): String? {
     }
 }
 
-internal fun releaseDateLabel(m: Movie): String? = formatReadableDate(m.aired_start) ?: formatReadableDate(m.year)
-
-internal fun formatDateWithUnknown(rawDate: String?): String? {
-    val raw = rawDate.usableDate() ?: return null
-    val parts = raw.take(10).split('-')
-    val y =
-        parts.getOrNull(0)?.takeIf { it.length == 4 && it.all(Char::isDigit) && it != "0000" }
-            ?: return raw.take(10)
-
-    fun part(i: Int): String =
-        parts.getOrNull(i)?.takeIf { it.length == 2 && it.all(Char::isDigit) && it.any { c -> c != '0' } } ?: "??"
-    return "$y-${part(1)}-${part(2)}"
-}
+internal fun formatReadableDate(m: Movie): String? = formatReadableDate(m.aired_start) ?: formatReadableDate(m.year)
 
 internal fun releaseYearLabel(m: Movie): String =
     (m.year.usableDate() ?: m.aired_start.usableDate())
@@ -377,7 +365,7 @@ fun WaitingRow(
                         Modifier.fillMaxWidth().height(118.dp * scale),
                         radius = 16.dp,
                     )
-                    val releaseLabel = releaseDateLabel(m)
+                    val releaseLabel = formatReadableDate(m)
                     val starText = m.score?.takeIf { it.isNotBlank() } ?: m.favorites.takeUnless { hideStats }
                     val hasChips = !releaseLabel.isNullOrBlank() || !starText.isNullOrBlank()
                     if (hasChips) {

@@ -72,7 +72,7 @@ import com.uwu.animex.ui.common.ExpressiveChip
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.fmtNum
-import com.uwu.animex.ui.common.formatDateWithUnknown
+import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isLandscape
@@ -681,13 +681,13 @@ internal fun HeaderLandscape(
 }
 
 internal fun airedDates(m: Movie): Pair<String, String>? {
-    val start = formatDateWithUnknown(m.aired_start) ?: return null
+    val start = formatReadableDate(m.aired_start) ?: return null
     val finished = isAiredFinished(m.status)
     val end =
         if (finished) {
-            formatDateWithUnknown(m.aired_end) ?: "????-??-??"
+            formatReadableDate(m.aired_end) ?: "?"
         } else {
-            "????-??-??"
+            "?"
         }
     return start to end
 }
