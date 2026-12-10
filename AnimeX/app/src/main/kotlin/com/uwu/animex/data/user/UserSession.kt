@@ -2,6 +2,8 @@ package com.uwu.animex.data.user
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.webkit.CookieManager
+import android.webkit.WebStorage
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import com.uwu.animex.core.security.SecureStore
@@ -122,5 +124,16 @@ object UserSession {
         _user.value = null
         _loggedIn.value = false
         prefs?.edit()?.remove(PrefKeys.UserSession.USER)?.apply()
+        clearWebViewSession()
+    }
+
+    fun clearWebViewSession() {
+        val _ = runCatching {
+            CookieManager.getInstance().apply {
+                removeAllCookies(null)
+                flush()
+            }
+        }
+        val _ = runCatching { WebStorage.getInstance().deleteAllData() }
     }
 }

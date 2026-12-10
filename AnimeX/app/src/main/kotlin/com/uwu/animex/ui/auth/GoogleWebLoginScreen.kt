@@ -46,6 +46,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -124,6 +125,9 @@ fun GoogleWebLoginScreen(
                 val profile = UserApi.sessionFromJson(rawJson)
                 UserSession.save(profile)
                 onLoggedIn()
+            } catch (e: CancellationException) {
+                completed.set(false)
+                throw e
             } catch (e: Exception) {
                 completed.set(false)
                 Toast.makeText(ctx, e.toUserMessage(), Toast.LENGTH_SHORT).show()
@@ -203,6 +207,9 @@ fun GoogleWebLoginScreen(
                                     ViewGroup.LayoutParams.MATCH_PARENT,
                                 )
                         }
+                    if (!UserSession.isLoggedIn()) {
+                        UserSession.clearWebViewSession()
+                    }
                     val cookies = CookieManager.getInstance()
                     cookies.setAcceptCookie(true)
 
@@ -266,6 +273,7 @@ fun GoogleWebLoginScreen(
                                         isUserGesture: Boolean,
                                         resultMsg: Message?,
                                     ): Boolean {
+                                        val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
                                         closePopup()
                                         val popup =
                                             WebView(context).apply {
@@ -293,7 +301,6 @@ fun GoogleWebLoginScreen(
                                             }
                                         popupWebView = popup
                                         container.addView(popup)
-                                        val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
                                         transport.webView = popup
                                         resultMsg.sendToTarget()
                                         return true

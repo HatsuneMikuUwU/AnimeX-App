@@ -76,6 +76,7 @@ class DiscussionViewModel private constructor(
     private val pager: DiscussionPager,
 ) : LoadViewModel<List<UserApi.Discussion>>(
         loader = { force -> pager.loadFirst(force) },
+        autoLoad = false,
     ) {
     constructor(
         targetId: String,
@@ -83,24 +84,25 @@ class DiscussionViewModel private constructor(
         title: String? = null,
     ) : this(targetId, scope, title, DiscussionPager(targetId, scope))
 
+    private val _loadingMore = MutableStateFlow(false)
+    val loadingMore: StateFlow<Boolean> = _loadingMore.asStateFlow()
+
+    private val _hasMore = MutableStateFlow(scope != DiscussionScope.Cuplix)
+    val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
+
+    private val _loadMoreError = MutableStateFlow(false)
+    val loadMoreError: StateFlow<Boolean> = _loadMoreError.asStateFlow()
+
     init {
         pager.onReset = {
-            _hasMore.value = true
+            _hasMore.value = scope != DiscussionScope.Cuplix
             _loadMoreError.value = false
         }
         pager.onFirstPage = { size ->
             _hasMore.value = scope != DiscussionScope.Cuplix && size >= DISCUSSION_PAGE_SIZE
         }
+        refresh(force = false)
     }
-
-    private val _loadingMore = MutableStateFlow(false)
-    val loadingMore: StateFlow<Boolean> = _loadingMore.asStateFlow()
-
-    private val _hasMore = MutableStateFlow(true)
-    val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
-
-    private val _loadMoreError = MutableStateFlow(false)
-    val loadMoreError: StateFlow<Boolean> = _loadMoreError.asStateFlow()
 
     private val _sending = MutableStateFlow(false)
     val sending: StateFlow<Boolean> = _sending.asStateFlow()

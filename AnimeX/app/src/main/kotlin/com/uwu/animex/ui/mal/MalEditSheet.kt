@@ -100,6 +100,7 @@ import com.uwu.animex.ui.tracker.millisOf
 import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
 import com.uwu.animex.ui.util.WindowBlurEffect
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 private sealed interface MalState {
@@ -226,6 +227,8 @@ fun MalEditSheet(
                         detailsLoaded = true
                         MalState.Ready(anime)
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     MalState.Failed(e.toUserMessage())
                 }
@@ -331,6 +334,8 @@ fun MalEditSheet(
                 }
                 Bookmarks.setStatus(movie, null)
                 onDismiss()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.toUserMessage()
             } finally {

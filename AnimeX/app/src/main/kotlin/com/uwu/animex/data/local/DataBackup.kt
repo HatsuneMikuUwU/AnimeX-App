@@ -161,7 +161,9 @@ object DataBackup {
                 } catch (_: Exception) {
                     throw InvalidBackupException(AppStrings.get(R.string.str_file_is_not_a_valid_animex))
                 }
-            if (root.optString("app") != APP) throw InvalidBackupException("Berkas bukan backup AnimeX yang valid")
+            if (root.optString("app") != APP) {
+                throw InvalidBackupException(AppStrings.get(R.string.str_file_is_not_a_valid_animex))
+            }
             if (root.optInt("format", 0) > FORMAT) {
                 throw InvalidBackupException(
                     AppStrings.get(R.string.str_this_backup_was_created_by_a),

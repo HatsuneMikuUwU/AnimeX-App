@@ -90,6 +90,7 @@ object Downloads {
     private val lock = Any()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = HashMap<String, Job>()
+    @Volatile
     private var app: Context? = null
     private var prefs: SharedPreferences? = null
 
@@ -113,6 +114,7 @@ object Downloads {
 
     fun itemFlow(id: String?): Flow<Item?> = _items.map { m -> id?.let { m[it] } }.distinctUntilChanged()
 
+    @Synchronized
     fun init(context: Context) {
         if (app != null) return
         val c = context.applicationContext
@@ -438,38 +440,49 @@ object Downloads {
         val job = currentCoroutineContext().job
         val item = _items.value[id] ?: return
         val (doc, fresh) = docFor(ctx, root, item, "video/mp4")
-        val have = if (fresh) 0L else doc.length()
-        val call = http.newCall(request(item.url, if (have > 0) "bytes=$have-" else null, item.headers))
-        job.guarded(call) {
-            call.execute().use { resp ->
-                if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                val partial = resp.code == 206
-                val start = if (partial) have else 0L
-                val len = resp.body.contentLength()
-                val total = if (len > 0) start + len else -1L
-                val out = openStreamForWrite(ctx, doc.uri, append = partial)
-                out.use { o ->
-                    val input = resp.body.byteStream()
-                    val buf = ByteArray(64 * 1024)
-                    var written = start
-                    var lastUi = 0L
-                    while (true) {
-                        job.ensureActive()
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        o.write(buf, 0, n)
-                        written += n
-                        val now = System.currentTimeMillis()
-                        if (now - lastUi > 500) {
-                            lastUi = now
-                            progress(id, written, if (total > 0) written * 100f / total else -1f)
-                        }
+        var have = if (fresh) 0L else doc.length()
+        var allowRangeRetry = have > 0L
+        while (true) {
+            var retryFull = false
+            val call = http.newCall(request(item.url, if (have > 0) "bytes=$have-" else null, item.headers))
+            job.guarded(call) {
+                call.execute().use { resp ->
+                    if (resp.code == 416 && allowRangeRetry) {
+                        allowRangeRetry = false
+                        have = 0L
+                        retryFull = true
+                        return@use
                     }
-                    o.flush()
-                    progress(id, written, if (total > 0) written * 100f / total else -1f)
-                    if (total > 0 && written < total) error(AppStrings.get(R.string.str_download_interrupted))
+                    if (!resp.isSuccessful) error("HTTP ${resp.code}")
+                    val partial = resp.code == 206 && have > 0L
+                    val start = if (partial) have else 0L
+                    val len = resp.body.contentLength()
+                    val total = if (len > 0) start + len else -1L
+                    val out = openStreamForWrite(ctx, doc.uri, append = partial)
+                    out.use { o ->
+                        val input = resp.body.byteStream()
+                        val buf = ByteArray(64 * 1024)
+                        var written = start
+                        var lastUi = 0L
+                        while (true) {
+                            job.ensureActive()
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            o.write(buf, 0, n)
+                            written += n
+                            val now = System.currentTimeMillis()
+                            if (now - lastUi > 500) {
+                                lastUi = now
+                                progress(id, written, if (total > 0) written * 100f / total else -1f)
+                            }
+                        }
+                        o.flush()
+                        progress(id, written, if (total > 0) written * 100f / total else -1f)
+                        if (total > 0 && written < total) error(AppStrings.get(R.string.str_download_interrupted))
+                    }
                 }
             }
+            if (!retryFull) break
         }
     }
 
@@ -480,7 +493,8 @@ object Downloads {
     ) {
         val item = _items.value[id] ?: return
         val start = item.meta.clipStartMs ?: 0L
-        val end = item.meta.clipEndMs ?: return
+        val end = item.meta.clipEndMs?.takeIf { it > start }
+            ?: error(AppStrings.get(R.string.str_download_interrupted))
         val temp = File(ctx.cacheDir, "cuplix_${id.replace(Regex("[^A-Za-z0-9]"), "_")}.mp4")
         try {
             CuplixClipExport.export(ctx, item.url, start, end, temp) { percent ->

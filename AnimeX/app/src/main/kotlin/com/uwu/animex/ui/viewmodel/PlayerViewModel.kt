@@ -143,14 +143,18 @@ class PlayerViewModel(
         anchorIndex: String?,
         force: Boolean = false,
     ) {
-        if (!force && listMovieId == movieId && _episodeList.value.error == null) return
+        val sameMovie = listMovieId == movieId
+        if (!force && sameMovie && _episodeList.value.error == null) return
         listMovieId = movieId
         moreJob?.cancel()
         listJob?.cancel()
         listJob =
             viewModelScope.launch {
                 _episodeList.value =
-                    PlayerEpisodeList(pinned = _episodeList.value.pinned, newestFirst = !ascending)
+                    PlayerEpisodeList(
+                        pinned = if (sameMovie) _episodeList.value.pinned else null,
+                        newestFirst = !ascending,
+                    )
                 try {
                     val newest = Api.episodes(movieId, force = force)
                     val last = if (ascending) Api.lastEpisodePage(movieId) else 0
@@ -257,6 +261,7 @@ class PlayerViewModel(
         }
         if (aniZipMovieId == movieId) return
         aniZipMovieId = movieId
+        _aniZip.value = null
         aniZipJob?.cancel()
         aniZipJob =
             viewModelScope.launch {
@@ -286,6 +291,7 @@ class PlayerViewModel(
         }
         if (flagsMovieId == movieId) return
         flagsMovieId = movieId
+        _episodeFlags.value = TenraiEpisodeFlags()
         episodeFlagsJob?.cancel()
         episodeFlagsJob =
             viewModelScope.launch {

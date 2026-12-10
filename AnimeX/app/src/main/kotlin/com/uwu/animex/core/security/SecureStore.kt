@@ -37,6 +37,7 @@ object SecureStore {
         if (!stored.startsWith(PREFIX)) return stored
         return try {
             val raw = Base64.decode(stored.removePrefix(PREFIX), Base64.NO_WRAP)
+            if (raw.size <= IV_BYTES) return null
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(
                 Cipher.DECRYPT_MODE,
@@ -49,6 +50,7 @@ object SecureStore {
         }
     }
 
+    @Synchronized
     private fun secretKey(): SecretKey {
         val store = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         (store.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }

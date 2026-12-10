@@ -59,6 +59,7 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -100,6 +101,8 @@ internal fun ProfileHistorySection(
                         AppStrings.get(R.string.fmt_was_not_found_on_animex_source, item.title),
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 snackbar.show(scope, AppStrings.get(R.string.fmt_search_failed, e.toUserMessage()))
             } finally {

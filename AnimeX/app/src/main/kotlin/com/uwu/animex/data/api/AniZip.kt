@@ -23,6 +23,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 data class AniZipEpisode(
     val title: String?,
@@ -102,13 +103,11 @@ object AniZip {
     private val MAX_DISK_AGE_MS = TimeUnit.DAYS.toMillis(30)
     private const val MAX_DISK_FILES = 300
 
+    private val tmpSeq = AtomicLong()
+
     private val inputDateFmt =
         ThreadLocal.withInitial {
             SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
-        }
-    private val outputDateFmt =
-        ThreadLocal.withInitial {
-            SimpleDateFormat("d MMM yyyy", Locale.forLanguageTag("id-ID"))
         }
 
     @Volatile
@@ -232,12 +231,12 @@ object AniZip {
         info: AniZipInfo,
     ) = withContext(Dispatchers.IO) {
         val f = fileFor(movieId) ?: return@withContext
-        runCatching {
-            val tmp = File(f.parentFile, f.name + ".tmp")
+        val _ = runCatching {
+            val tmp = File(f.parentFile, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
             tmp.writeText(encode(info))
             if (!tmp.renameTo(f)) {
                 f.delete()
-                tmp.renameTo(f)
+                if (!tmp.renameTo(f)) tmp.delete()
             }
         }
     }
@@ -579,7 +578,7 @@ object AniZip {
         val d = raw?.take(10) ?: return null
         return runCatching {
             val parsed = inputDateFmt.get()?.parse(d) ?: return null
-            outputDateFmt.get()?.format(parsed)
+            SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(parsed)
         }.getOrNull()
     }
 }

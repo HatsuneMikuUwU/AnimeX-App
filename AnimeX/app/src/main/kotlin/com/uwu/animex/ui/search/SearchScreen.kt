@@ -86,6 +86,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.SearchViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -334,8 +335,10 @@ private fun BrowseCategories(
                 } else {
                     results = hits
                 }
-            } catch (t: Throwable) {
-                snackbar.show(scope, t.message?.take(120) ?: AppStrings.get(R.string.str_image_search_failed))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                snackbar.show(scope, e.message?.take(120) ?: AppStrings.get(R.string.str_image_search_failed))
             } finally {
                 searching = false
             }
@@ -449,10 +452,12 @@ private fun BrowseCategories(
                                         AppStrings.get(R.string.fmt_is_not_in_the_catalog_yet, hit.displayTitle),
                                     )
                                 }
-                            } catch (t: Throwable) {
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
                                 snackbar.show(
                                     scope,
-                                    t.message?.take(100) ?: AppStrings.get(R.string.str_failed_to_open_in_catalog),
+                                    e.message?.take(100) ?: AppStrings.get(R.string.str_failed_to_open_in_catalog),
                                 )
                             } finally {
                                 resolvingId = null

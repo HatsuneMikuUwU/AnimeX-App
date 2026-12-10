@@ -98,7 +98,7 @@ class CuplixPager(
     fun clear() {
         generation++
         resetPaging()
-        _state.value = CuplixFeedState()
+        _state.value = CuplixFeedState(hasMore = false)
     }
 
     fun seed(

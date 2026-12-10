@@ -25,9 +25,12 @@ import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.File
@@ -195,6 +198,7 @@ object AppUpdate {
         release: Release,
         older: List<Release> = emptyList(),
     ) {
+        if (_state.value is State.Downloading) return
         _state.value = State.Downloading(release, 0f, older)
         try {
             val file =
@@ -208,27 +212,40 @@ object AppUpdate {
                             .ifBlank { "AnimeX-update.apk" }
                     val out = File(dir, safeName)
                     val digest = MessageDigest.getInstance("SHA-256")
-                    val req = Request.Builder().url(release.apkUrl).build()
-                    http.newCall(req).execute().use { resp ->
-                        if (!resp.isSuccessful) error(AppStrings.get(R.string.fmt_download_failed_http, resp.code))
-                        val body = resp.body
-                        val total = body.contentLength().takeIf { it > 0 } ?: release.sizeBytes
-                        body.byteStream().use { input ->
-                            out.outputStream().use { output ->
-                                val buf = ByteArray(32 * 1024)
-                                var read: Int
-                                var done = 0L
-                                while (input.read(buf).also { read = it } != -1) {
-                                    output.write(buf, 0, read)
-                                    digest.update(buf, 0, read)
-                                    done += read
-                                    if (total > 0) {
-                                        val p = (done.toFloat() / total).coerceIn(0f, 1f)
-                                        _state.value = State.Downloading(release, p, older)
+                    val call = http.newCall(Request.Builder().url(release.apkUrl).build())
+                    val job = currentCoroutineContext().job
+                    val cancelHandle = job.invokeOnCompletion { call.cancel() }
+                    try {
+                        call.execute().use { resp ->
+                            if (!resp.isSuccessful) error(AppStrings.get(R.string.fmt_download_failed_http, resp.code))
+                            val body = resp.body
+                            val total = body.contentLength().takeIf { it > 0 } ?: release.sizeBytes
+                            body.byteStream().use { input ->
+                                out.outputStream().use { output ->
+                                    val buf = ByteArray(32 * 1024)
+                                    var read: Int
+                                    var done = 0L
+                                    var lastUiMs = 0L
+                                    while (input.read(buf).also { read = it } != -1) {
+                                        job.ensureActive()
+                                        output.write(buf, 0, read)
+                                        digest.update(buf, 0, read)
+                                        done += read
+                                        val now = System.currentTimeMillis()
+                                        if (total > 0 && (now - lastUiMs >= 100L || done >= total)) {
+                                            lastUiMs = now
+                                            val p = (done.toFloat() / total).coerceIn(0f, 1f)
+                                            _state.value = State.Downloading(release, p, older)
+                                        }
                                     }
                                 }
                             }
                         }
+                    } catch (e: CancellationException) {
+                        out.delete()
+                        throw e
+                    } finally {
+                        cancelHandle.dispose()
                     }
                     if (release.sizeBytes > 0 && out.length() != release.sizeBytes) {
                         out.delete()

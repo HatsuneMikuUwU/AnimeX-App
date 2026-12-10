@@ -78,6 +78,7 @@ import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 private const val REGISTER_URL = "https://animeinweb.com"
@@ -113,6 +114,8 @@ fun LoginScreen(
                 val profile = UserApi.login(identity.trim(), password)
                 UserSession.save(profile)
                 onLoggedIn()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.toUserMessage()
             } finally {
@@ -128,6 +131,8 @@ fun LoginScreen(
             try {
                 UserSession.save(DefaultAccount.signIn())
                 onLoggedIn()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.toUserMessage()
             } finally {
