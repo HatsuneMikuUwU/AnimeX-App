@@ -6,11 +6,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
@@ -22,10 +20,7 @@ import com.uwu.animex.data.local.ColorSpec
 import com.uwu.animex.data.local.PaletteStyle
 import com.uwu.animex.data.local.RoleOverrides
 import com.uwu.animex.data.local.ThemeMode
-import com.uwu.animex.data.local.UiStyle
 import com.uwu.animex.data.local.seedColor
-import top.yukonga.miuix.kmp.squircle.LocalSquircleEnabled
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.materialkolor.PaletteStyle as KolorPaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec as KolorColorSpec
 import com.materialkolor.material3.dynamicColorScheme as kolorScheme
@@ -144,42 +139,13 @@ fun AppTheme(
             tween<Color>(durationMillis = settings.colorAnimationMs)
         }
 
-    val useMiuix = settings.uiStyle == UiStyle.MIUIX
-    CompositionLocalProvider(
-        LocalUiStyle provides settings.uiStyle,
-        LocalSquircleEnabled provides useMiuix,
-    ) {
-        DynamicMaterialExpressiveTheme(
-            state = state,
-            motionScheme = MotionScheme.expressive(),
-            shapes = if (useMiuix) MiuixMaterialShapes else AppShapes,
-            typography = AppTypography,
-            animate = settings.animateColorChange,
-            animationSpec = colorSpec,
-        ) {
-            if (useMiuix) {
-                val miuixController = rememberMiuixThemeController(settings, darkTheme)
-                MiuixTheme(controller = miuixController) {
-                    val miuixColors = MiuixTheme.colorScheme
-                    val baseMaterial = MaterialTheme.colorScheme
-                    val mappedMaterial =
-                        remember(miuixColors, darkTheme, settings.amoled, baseMaterial) {
-                            miuixColors.toMaterialColorScheme(
-                                darkTheme = darkTheme,
-                                amoled = settings.amoled,
-                                fallback = baseMaterial,
-                            )
-                        }
-                    MaterialTheme(
-                        colorScheme = mappedMaterial,
-                        shapes = MiuixMaterialShapes,
-                        typography = AppTypography,
-                        content = content,
-                    )
-                }
-            } else {
-                content()
-            }
-        }
-    }
+    DynamicMaterialExpressiveTheme(
+        state = state,
+        motionScheme = MotionScheme.expressive(),
+        shapes = AppShapes,
+        typography = AppTypography,
+        animate = settings.animateColorChange,
+        animationSpec = colorSpec,
+        content = content,
+    )
 }

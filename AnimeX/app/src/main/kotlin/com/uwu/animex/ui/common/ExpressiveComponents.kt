@@ -12,12 +12,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -29,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Badge
@@ -74,12 +70,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.ui.theme.isMiuixUi
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator as MiuixInfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
-import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults as MiuixProgressIndicatorDefaults
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun AppLoadingIndicator(
@@ -87,16 +77,6 @@ fun AppLoadingIndicator(
     color: Color = Color.Unspecified,
 ) {
     val accessibleModifier = modifier.clearAndSetSemantics { contentDescription = AppStrings.get(R.string.str_loading) }
-    if (isMiuixUi()) {
-        val resolvedColor = if (color == Color.Unspecified) MiuixTheme.colorScheme.primary else color
-        MiuixInfiniteProgressIndicator(
-            modifier = accessibleModifier,
-            color = resolvedColor,
-            size = 28.dp,
-            strokeWidth = 3.dp,
-        )
-        return
-    }
     if (color == Color.Unspecified) {
         LoadingIndicator(modifier = accessibleModifier)
     } else {
@@ -109,14 +89,6 @@ fun SmallWavyProgress(
     progress: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    if (isMiuixUi()) {
-        MiuixCircularProgressIndicator(
-            progress = progress,
-            modifier = modifier,
-            strokeWidth = 2.5.dp,
-        )
-        return
-    }
     val density = LocalDensity.current
     val stroke =
         remember(density) {
@@ -137,18 +109,6 @@ fun WavyLinearProgress(
     color: Color = WavyProgressIndicatorDefaults.indicatorColor,
     trackColor: Color = WavyProgressIndicatorDefaults.trackColor,
 ) {
-    if (isMiuixUi()) {
-        MiuixLinearProgressIndicator(
-            progress = progress,
-            modifier = modifier,
-            colors =
-                MiuixProgressIndicatorDefaults.progressIndicatorColors(
-                    foregroundColor = color,
-                    backgroundColor = trackColor,
-                ),
-        )
-        return
-    }
     LinearWavyProgressIndicator(
         progress = progress,
         modifier = modifier,
@@ -204,42 +164,6 @@ fun ExpressiveToggleChip(
     count: Int? = null,
 ) {
     val hapticOnClick = hapticToggle(checked = selected, block = onClick)
-    if (isMiuixUi()) {
-        val miuixColors = MiuixTheme.colorScheme
-        val container = if (selected) miuixColors.primary else miuixColors.secondaryContainer
-        val contentColor = if (selected) miuixColors.onPrimary else miuixColors.onSecondaryVariant
-        Row(
-            modifier =
-                modifier
-                    .heightIn(min = 38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(container)
-                    .clickable(onClick = hapticOnClick)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (selected) {
-                Icon(
-                    Icons.Outlined.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = contentColor,
-                )
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(label, fontWeight = FontWeight.SemiBold, color = contentColor)
-            if (count != null) {
-                Spacer(Modifier.width(8.dp))
-                CountBadge(
-                    count = count,
-                    containerColor = if (selected) miuixColors.onPrimary else miuixColors.primary,
-                    contentColor = if (selected) miuixColors.primary else miuixColors.onPrimary,
-                )
-            }
-        }
-        return
-    }
     ToggleButton(
         checked = selected,
         onCheckedChange = { hapticOnClick() },
@@ -357,27 +281,6 @@ fun ExpressiveChip(
     leading: (@Composable () -> Unit)? = null,
     hapticEnabled: Boolean = true,
 ) {
-    if (isMiuixUi()) {
-        val effectiveClick = if (hapticEnabled) hapticClick(block = onClick) else onClick
-        Row(
-            modifier =
-                modifier
-                    .heightIn(min = 34.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(containerColor)
-                    .clickable(onClick = effectiveClick)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (leading != null) {
-                leading()
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(label, fontWeight = FontWeight.SemiBold, color = contentColor)
-        }
-        return
-    }
     Button(
         onClick = if (hapticEnabled) hapticClick(block = onClick) else onClick,
         modifier = modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight),
@@ -405,25 +308,6 @@ fun RotatingCookieFrame(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    if (isMiuixUi()) {
-        Box(modifier.size(frameSize), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(36.dp))
-                    .background(cs.primaryContainer),
-            )
-            Box(
-                Modifier
-                    .size(innerSize)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(cs.primary),
-                contentAlignment = Alignment.Center,
-                content = content,
-            )
-        }
-        return
-    }
     val spin = rememberInfiniteTransition(label = "cookie-spin")
     val angle by spin.animateFloat(
         initialValue = 0f,
@@ -458,43 +342,6 @@ fun AnimatedEmptyState(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    if (isMiuixUi()) {
-        Box(
-            modifier.fillMaxSize().padding(top = LocalTopInset.current, bottom = LocalBottomInset.current).padding(24.dp),
-            Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .size(104.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(cs.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(44.dp), tint = cs.primary)
-                }
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    color = cs.onSurface,
-                )
-                if (message != null) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        message,
-                        modifier = Modifier.widthIn(max = 280.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
-        return
-    }
     val t = rememberInfiniteTransition(label = "empty-state")
     val spin by t.animateFloat(
         initialValue = 0f,

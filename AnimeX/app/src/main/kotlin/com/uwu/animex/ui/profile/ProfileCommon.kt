@@ -90,7 +90,6 @@ import com.uwu.animex.ui.common.RotatingCookieFrame
 import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.detail.DetailActionButton
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -166,7 +165,7 @@ internal fun LoginPrompt(
     onLogin: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val shape = if (isMiuixUi()) RoundedCornerShape(24.dp) else MaterialShapes.Cookie12Sided.toShape()
+    val shape = MaterialShapes.Cookie12Sided.toShape()
     Column(
         Modifier.fillMaxSize().padding(top = LocalTopInset.current, bottom = LocalBottomInset.current).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -388,7 +387,7 @@ internal fun HighlightTile(
             .padding(20.dp),
     ) {
         Box(
-            Modifier.size(48.dp).clip(if (isMiuixUi()) RoundedCornerShape(14.dp) else MaterialShapes.Cookie9Sided.toShape()).background(content),
+            Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(content),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = container)

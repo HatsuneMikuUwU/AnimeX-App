@@ -53,7 +53,6 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.theme.isMiuixUi
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -66,13 +65,12 @@ fun TypeCard(
 ) {
     val cs = MaterialTheme.colorScheme
     val palette = remember(label, cs) { TypeCardPalette.pick(label, cs) }
-    val miuix = isMiuixUi()
-    val badgeShape = if (miuix) RoundedCornerShape(14.dp) else remember(label) { TypeCardPalette.badgePolygon(label) }.toShape()
+    val badgeShape = remember(label) { TypeCardPalette.badgePolygon(label) }.toShape()
 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val corner by animateDpAsState(
-        targetValue = if (pressed) 12.dp else if (miuix) 16.dp else 28.dp,
+        targetValue = if (pressed) 14.dp else 28.dp,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "type-card-corner",
     )
@@ -207,7 +205,7 @@ fun GenreCard(
     Box(
         modifier
             .height(92.dp)
-            .clip(RoundedCornerShape(if (isMiuixUi()) 16.dp else 26.dp))
+            .clip(RoundedCornerShape(26.dp))
             .background(bg)
             .clickable(onClick = hapticClick(block = onClick), role = Role.Button),
     ) {

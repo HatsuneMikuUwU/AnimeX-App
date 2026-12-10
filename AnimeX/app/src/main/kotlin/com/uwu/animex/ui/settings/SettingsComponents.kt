@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,12 +67,6 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.toggleHaptic
-import com.uwu.animex.ui.theme.isMiuixUi
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
-import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixHorizontalDivider
-import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ItemOuter = 19.dp
 
@@ -150,7 +143,6 @@ internal fun SwitchItem(
     onChange: (Boolean) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val miuix = isMiuixUi()
     PrefItem(
         icon = icon,
         title = title,
@@ -164,37 +156,24 @@ internal fun SwitchItem(
         badge = cs.primary,
         badgeTint = cs.onPrimary,
         end = {
-            if (miuix) {
-                MiuixSwitch(
-                    checked = checked,
-                    onCheckedChange = null,
-                    enabled = enabled,
-                )
-            } else {
-                Switch(
-                    checked = checked,
-                    onCheckedChange = null,
-                    enabled = enabled,
-                    thumbContent = {
-                        Icon(
-                            imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize),
-                        )
-                    },
-                )
-            }
+            Switch(
+                checked = checked,
+                onCheckedChange = null,
+                enabled = enabled,
+                thumbContent = {
+                    Icon(
+                        imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                },
+            )
         },
     )
 }
 
 @Composable
-internal fun itemContainer(): Color =
-    if (isMiuixUi()) {
-        MiuixTheme.colorScheme.surfaceContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    }
+internal fun itemContainer(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
 
 @Composable
 internal fun SettingGroup(
@@ -207,65 +186,8 @@ internal fun SettingGroup(
     var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "group-chevron")
     val toggle = hapticClick { expanded = !expanded }
-
-    if (isMiuixUi()) {
-        val miuixColors = MiuixTheme.colorScheme
-        MiuixCard(
-            modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
-            insideMargin = PaddingValues(0.dp),
-            colors = MiuixCardDefaults.defaultColors(
-                color = miuixColors.surfaceContainer,
-                contentColor = miuixColors.onSurfaceContainer,
-            ),
-        ) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = toggle)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconBadge(icon = icon, container = miuixColors.tertiaryContainer, tint = miuixColors.primary)
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    title,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = miuixColors.onSurfaceContainer,
-                )
-                Icon(
-                    Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = stringResource(
-                        if (expanded) R.string.action_collapse else R.string.action_expand,
-                    ),
-                    modifier = Modifier.size(22.dp).rotate(rotation),
-                    tint = miuixColors.onSurfaceVariantActions,
-                )
-            }
-            AnimatedVisibility(
-                visible = expanded,
-                enter = AppMotion.expandEnter(),
-                exit = AppMotion.expandExit(),
-            ) {
-                Column(Modifier.fillMaxWidth()) {
-                    MiuixHorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = miuixColors.dividerLine,
-                    )
-                    Column(
-                        Modifier.padding(vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                        content = content,
-                    )
-                }
-            }
-        }
-        return
-    }
-
     val groupColor = cs.surfaceContainer
+
     Column(
         Modifier
             .fillMaxWidth()
@@ -319,15 +241,6 @@ private fun IconBadge(
     container: Color,
     tint: Color,
 ) {
-    if (isMiuixUi()) {
-        Box(
-            Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(container),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = tint)
-        }
-        return
-    }
     Box(
         Modifier.size(40.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(container),
         contentAlignment = Alignment.Center,
@@ -359,20 +272,14 @@ internal fun PrefItem(
             enabled -> onClick
             else -> onDisabledClick
         }
-    val miuix = isMiuixUi()
-    val effectiveShape = if (miuix) RoundedCornerShape(12.dp) else shape
-    val effectiveBadge = if (miuix) MiuixTheme.colorScheme.tertiaryContainer else badge
-    val effectiveBadgeTint = if (miuix) MiuixTheme.colorScheme.primary else badgeTint
-    val subtitleColor = if (miuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else content.copy(alpha = 0.8f)
-
     val body: @Composable () -> Unit = {
         Column {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (miuix) 13.dp else 16.dp),
+                Modifier.fillMaxWidth().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconBadge(icon = icon, container = effectiveBadge, tint = effectiveBadgeTint)
-                Spacer(Modifier.width(if (miuix) 14.dp else 16.dp))
+                IconBadge(icon = icon, container = badge, tint = badgeTint)
+                Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f).padding(end = 16.dp)) {
                     Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     if (subtitle != null) {
@@ -380,7 +287,7 @@ internal fun PrefItem(
                         Text(
                             subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = subtitleColor,
+                            color = content.copy(alpha = 0.8f),
                         )
                     }
                 }
@@ -393,14 +300,14 @@ internal fun PrefItem(
         val onHapticClick = hapticClick(type = hapticType, block = effectiveClick)
         Surface(
             onClick = onHapticClick,
-            shape = effectiveShape,
+            shape = shape,
             color = container,
             contentColor = content,
             modifier = Modifier.fillMaxWidth().alpha(alpha),
         ) { body() }
     } else {
         Surface(
-            shape = effectiveShape,
+            shape = shape,
             color = container,
             contentColor = content,
             modifier = Modifier.fillMaxWidth().alpha(alpha),

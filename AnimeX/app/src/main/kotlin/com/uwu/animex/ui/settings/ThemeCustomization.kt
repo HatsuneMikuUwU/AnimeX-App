@@ -107,9 +107,7 @@ import com.uwu.animex.ui.theme.decodeImageBitmap
 import com.uwu.animex.ui.theme.paletteColorScheme
 import com.uwu.animex.ui.theme.parseHexColor
 import com.uwu.animex.ui.theme.toHexString
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.theme.tonalRamp
-import top.yukonga.miuix.kmp.basic.Slider as MiuixSlider
 import com.uwu.animex.ui.tracker.SheetGroupGap
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
@@ -677,68 +675,34 @@ private fun HsvSliders(
 
     fun emit() = onColor(Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))))
 
-    val miuix = isMiuixUi()
-    Column(verticalArrangement = Arrangement.spacedBy(if (miuix) 8.dp else 2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text("Hue", style = MaterialTheme.typography.labelMedium)
-        if (miuix) {
-            MiuixSlider(
-                value = hue / 360f,
-                onValueChange = {
-                    hue = it * 360f
-                    hueState.value = it
-                    emit()
-                },
-            )
-        } else {
-            Slider(
-                state = hueState,
-                onValueChange = {
-                    hue = it * 360f
-                    hueState.value = it
-                    emit()
-                },
-            )
-        }
+        Slider(
+            state = hueState,
+            onValueChange = {
+                hue = it * 360f
+                hueState.value = it
+                emit()
+            },
+        )
         Text(AppStrings.get(R.string.str_saturation), style = MaterialTheme.typography.labelMedium)
-        if (miuix) {
-            MiuixSlider(
-                value = sat,
-                onValueChange = {
-                    sat = it
-                    satState.value = it
-                    emit()
-                },
-            )
-        } else {
-            Slider(
-                state = satState,
-                onValueChange = {
-                    sat = it
-                    satState.value = it
-                    emit()
-                },
-            )
-        }
+        Slider(
+            state = satState,
+            onValueChange = {
+                sat = it
+                satState.value = it
+                emit()
+            },
+        )
         Text(AppStrings.get(R.string.str_brightness), style = MaterialTheme.typography.labelMedium)
-        if (miuix) {
-            MiuixSlider(
-                value = value,
-                onValueChange = {
-                    value = it
-                    valueState.value = it
-                    emit()
-                },
-            )
-        } else {
-            Slider(
-                state = valueState,
-                onValueChange = {
-                    value = it
-                    valueState.value = it
-                    emit()
-                },
-            )
-        }
+        Slider(
+            state = valueState,
+            onValueChange = {
+                value = it
+                valueState.value = it
+                emit()
+            },
+        )
     }
 }
 

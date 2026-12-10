@@ -57,7 +57,6 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.theme.isMiuixUi
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -80,24 +79,20 @@ fun PortraitCard(
     val time = if (showTime) m.time?.takeIf { it.isNotBlank() }?.let(AppStrings::scheduleTime) else null
     val genre = m.genre?.takeIf { it.isNotBlank() }
     val chipFromGenre = if (genreAsChip) genre?.replace(EpisodePrefix, "Ep ") else null
-    val miuix = isMiuixUi()
-    val cardRadius = if (miuix) 14.dp else 20.dp
-    val innerRadius = if (miuix) 10.dp else 12.dp
-    val cardPad = if (miuix) 6.dp else 8.dp
     Column(
         modifier
-            .clip(RoundedCornerShape(cardRadius))
+            .clip(RoundedCornerShape(20.dp))
             .cardBackground()
             .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
-            .padding(cardPad),
+            .padding(8.dp),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(innerRadius)),
+                .clip(RoundedCornerShape(12.dp)),
         ) {
-            Poster(m.image_poster, Modifier.fillMaxSize(), radius = innerRadius)
+            Poster(m.image_poster, Modifier.fillMaxSize(), radius = 12.dp)
             val starText = m.score?.takeIf { it.isNotBlank() } ?: m.favorites.takeUnless { hideStats }
             if (!starText.isNullOrBlank()) {
                 Box(

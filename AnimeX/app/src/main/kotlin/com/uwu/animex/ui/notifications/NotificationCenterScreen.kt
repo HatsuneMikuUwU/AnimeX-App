@@ -68,10 +68,7 @@ import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.detail.isScrollingUp
-import androidx.compose.foundation.layout.Box
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import top.yukonga.miuix.kmp.basic.TabRowWithContour as MiuixTabRowWithContour
 import com.uwu.animex.ui.util.WindowBlurEffect
 
 private enum class CenterTab(
@@ -103,7 +100,6 @@ fun NotificationCenterScreen(
     val fabExpanded = isScrollingUp(if (current == CenterTab.History) historyState else watchingState)
     val counts = mapOf(CenterTab.History to history.size, CenterTab.Watching to watching.size)
 
-    val miuix = isMiuixUi()
     val backdrop = rememberBlurBackdrop()
     Scaffold(
         topBar = {
@@ -130,15 +126,13 @@ fun NotificationCenterScreen(
             )
         },
         floatingActionButton = {
-            if (!miuix) {
-                ExtendedFloatingActionButton(
-                    onClick = hapticClick { showSheet = true },
-                    expanded = fabExpanded,
-                    shape = RoundedCornerShape(16.dp),
-                    icon = { Icon(current.icon, contentDescription = AppStrings.get(R.string.str_select_list)) },
-                    text = { Text("${current.label} (${counts.getValue(current)})") },
-                )
-            }
+            ExtendedFloatingActionButton(
+                onClick = hapticClick { showSheet = true },
+                expanded = fabExpanded,
+                shape = RoundedCornerShape(16.dp),
+                icon = { Icon(current.icon, contentDescription = AppStrings.get(R.string.str_select_list)) },
+                text = { Text("${current.label} (${counts.getValue(current)})") },
+            )
         },
         containerColor = screenContainerColor(),
     ) { pad ->
@@ -148,34 +142,12 @@ fun NotificationCenterScreen(
                     .widthIn(max = 640.dp)
                     .fillMaxSize(),
             ) {
-                if (miuix) {
-                    val tabLabels =
-                        remember(history.size, watching.size) {
-                            CenterTab.entries.map { "${it.label} (${counts.getValue(it)})" }
-                        }
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                top = LocalTopInset.current + 12.dp,
-                                start = 16.dp,
-                                end = 16.dp,
-                                bottom = 4.dp,
-                            ),
-                    ) {
-                        MiuixTabRowWithContour(
-                            tabs = tabLabels,
-                            selectedTabIndex = CenterTab.entries.indexOf(current),
-                            onTabSelected = { tab = CenterTab.entries[it].name },
-                        )
-                    }
-                }
                 val contentPadding =
                     PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
-                        top = if (miuix) 12.dp else 16.dp + LocalTopInset.current,
-                        bottom = (if (miuix) 24.dp else 88.dp) + LocalBottomInset.current,
+                        top = 16.dp + LocalTopInset.current,
+                        bottom = 88.dp + LocalBottomInset.current,
                     )
                 when (current) {
                     CenterTab.History ->
@@ -307,17 +279,16 @@ private fun NotificationCard(
     onClick: () -> Unit,
     onAction: () -> Unit,
 ) {
-    val miuix = isMiuixUi()
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(if (miuix) 16.dp else 24.dp))
+            .clip(RoundedCornerShape(24.dp))
             .cardBackground()
             .hapticClick(onClick = onClick)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Poster(imageUrl, Modifier.size(70.dp, 99.dp), if (miuix) 12.dp else 16.dp)
+        Poster(imageUrl, Modifier.size(70.dp, 99.dp), 16.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(

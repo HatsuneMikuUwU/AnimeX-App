@@ -75,7 +75,6 @@ object DataBackup {
                         "appearance",
                         JSONObject()
                             .put("mode", a.mode.name)
-                            .put("uiStyle", a.uiStyle.name)
                             .put("dynamicColor", a.dynamicColor)
                             .put("accent", a.accent.name)
                             .put("amoled", a.amoled)
@@ -367,7 +366,6 @@ object DataBackup {
         val d = AppearanceSettings()
         return AppearanceSettings(
             mode = runCatching { ThemeMode.valueOf(optString("mode")) }.getOrDefault(d.mode),
-            uiStyle = runCatching { UiStyle.valueOf(optString("uiStyle")) }.getOrDefault(d.uiStyle),
             dynamicColor = optBoolean("dynamicColor", d.dynamicColor),
             accent = runCatching { AccentPalette.valueOf(optString("accent")) }.getOrDefault(d.accent),
             amoled = optBoolean("amoled", d.amoled),

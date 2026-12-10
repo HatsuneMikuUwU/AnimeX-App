@@ -75,9 +75,6 @@ import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MAX
 import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MIN
 import com.uwu.animex.data.local.PaletteStyle
 import com.uwu.animex.data.local.ThemeMode
-import com.uwu.animex.data.local.UiStyle
-import com.uwu.animex.ui.theme.isMiuixUi
-import top.yukonga.miuix.kmp.basic.Slider as MiuixSlider
 import com.uwu.animex.data.local.contrastLabel
 import com.uwu.animex.data.local.seedColor
 import com.uwu.animex.ui.background.BackgroundType
@@ -214,9 +211,8 @@ internal fun CustomizationGroup() {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
-    var showUiStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showProgressiveRadiusDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 19
+    val itemCount = 18
     val barEffectEnabled = settings.blur && BlurSupported
     val progressiveRadiusEnabled = barEffectEnabled && settings.progressiveBlur
 
@@ -226,17 +222,6 @@ internal fun CustomizationGroup() {
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.DesignServices,
-            title = AppStrings.get(R.string.str_ui_style),
-            subtitle = "${settings.uiStyle.label} · ${AppStrings.get(R.string.str_ui_style_desc)}",
-            shape = itemShape(0, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showUiStyleDialog = true },
-        )
-        PrefItem(
             icon = Icons.Outlined.Palette,
             title = AppStrings.get(R.string.str_color_scheme),
             subtitle =
@@ -245,7 +230,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.str_app_theme_will_be_based_on)
                 },
-            shape = itemShape(1, itemCount),
+            shape = itemShape(0, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !dynamicActive,
@@ -266,7 +251,7 @@ internal fun CustomizationGroup() {
                     )
                     else -> AppStrings.get(R.string.str_pick_your_own_color_or_extract)
                 },
-            shape = itemShape(2, itemCount),
+            shape = itemShape(1, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !dynamicActive,
@@ -278,7 +263,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Style,
             title = AppStrings.get(R.string.str_palette_style),
             subtitle = settings.paletteStyle.label,
-            shape = itemShape(3, itemCount),
+            shape = itemShape(2, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -301,7 +286,7 @@ internal fun CustomizationGroup() {
                 } else {
                     settings.colorSpec.label
                 },
-            shape = itemShape(4, itemCount),
+            shape = itemShape(3, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !settings.paletteStyle.forcesSpec2026,
@@ -313,7 +298,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Contrast,
             title = AppStrings.get(R.string.str_contrast),
             subtitle = settings.contrast.contrastLabel(),
-            shape = itemShape(5, itemCount),
+            shape = itemShape(4, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -329,7 +314,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.fmt_roles_locked, settings.roleOverrides.count)
                 },
-            shape = itemShape(6, itemCount),
+            shape = itemShape(5, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -340,7 +325,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Animation,
             title = AppStrings.get(R.string.str_animate_color_changes),
             subtitle = AppStrings.get(R.string.str_smoothly_animate_app_colors_when_changing),
-            shape = itemShape(7, itemCount),
+            shape = itemShape(6, itemCount),
             checked = settings.animateColorChange,
             enabled = true,
             onChange = Appearance::setAnimateColorChange,
@@ -354,7 +339,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_animate_color_first)
                 },
-            shape = itemShape(8, itemCount),
+            shape = itemShape(7, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = settings.animateColorChange,
@@ -371,7 +356,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.str_requires_android_12_or_higher)
                 },
-            shape = itemShape(9, itemCount),
+            shape = itemShape(8, itemCount),
             checked = dynamicActive,
             enabled = DynamicColorSupported,
             onChange = Appearance::setDynamicColor,
@@ -380,7 +365,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Contrast,
             title = AppStrings.get(R.string.str_amoled_mode),
             subtitle = AppStrings.get(R.string.str_pure_black_background_in_dark_mode),
-            shape = itemShape(10, itemCount),
+            shape = itemShape(9, itemCount),
             checked = settings.amoled,
             enabled = true,
             onChange = Appearance::setAmoled,
@@ -394,7 +379,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.str_requires_android_13_or_higher)
                 },
-            shape = itemShape(11, itemCount),
+            shape = itemShape(10, itemCount),
             checked = settings.blur && BlurSupported,
             enabled = BlurSupported,
             onChange = Appearance::setBlur,
@@ -411,7 +396,7 @@ internal fun CustomizationGroup() {
                     )
                     else -> AppStrings.get(R.string.str_enable_blur_effect_first)
                 },
-            shape = itemShape(12, itemCount),
+            shape = itemShape(11, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = barEffectEnabled,
@@ -428,7 +413,7 @@ internal fun CustomizationGroup() {
                     barEffectEnabled -> AppStrings.get(R.string.str_progressive_blur_desc)
                     else -> AppStrings.get(R.string.str_enable_blur_effect_first)
                 },
-            shape = itemShape(13, itemCount),
+            shape = itemShape(12, itemCount),
             checked = settings.progressiveBlur && barEffectEnabled,
             enabled = barEffectEnabled,
             onChange = Appearance::setProgressiveBlur,
@@ -443,7 +428,7 @@ internal fun CustomizationGroup() {
                     !settings.progressiveBlur -> AppStrings.get(R.string.str_enable_progressive_blur_first)
                     else -> "${settings.progressiveBlurRadius} dp"
                 },
-            shape = itemShape(14, itemCount),
+            shape = itemShape(13, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = progressiveRadiusEnabled,
@@ -455,7 +440,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.ViewCarousel,
             title = AppStrings.get(R.string.str_poster_size),
             subtitle = AppStrings.get(R.string.fmt_of_default_size, settings.homeCardScale.toUiScalePercent()),
-            shape = itemShape(15, itemCount),
+            shape = itemShape(14, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -466,7 +451,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Tag,
             title = AppStrings.get(R.string.str_compact_numbers),
             subtitle = AppStrings.get(R.string.str_shorten_view_and_favorite_counts_e),
-            shape = itemShape(16, itemCount),
+            shape = itemShape(15, itemCount),
             checked = settings.compactNumbers,
             enabled = true,
             onChange = Appearance::setCompactNumbers,
@@ -475,7 +460,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.VisibilityOff,
             title = AppStrings.get(R.string.str_hide_views_favorites),
             subtitle = AppStrings.get(R.string.str_hide_view_and_favorite_counts_on),
-            shape = itemShape(17, itemCount),
+            shape = itemShape(16, itemCount),
             checked = settings.hideStats,
             enabled = true,
             onChange = Appearance::setHideStats,
@@ -484,7 +469,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.TouchApp,
             title = AppStrings.get(R.string.str_haptics),
             subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
-            shape = itemShape(18, itemCount),
+            shape = itemShape(17, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -532,18 +517,6 @@ internal fun CustomizationGroup() {
                 Appearance.setAccent(it)
             },
             onDismiss = { showAccentSheet = false },
-        )
-    }
-
-    if (showUiStyleDialog) {
-        OptionDialog(
-            icon = Icons.Outlined.DesignServices,
-            title = AppStrings.get(R.string.str_ui_style),
-            options = UiStyle.entries,
-            selected = settings.uiStyle,
-            label = { it.label },
-            onSelect = Appearance::setUiStyle,
-            onDismiss = { showUiStyleDialog = false },
         )
     }
 
@@ -647,29 +620,16 @@ private fun LiveScaleDialog(
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                if (isMiuixUi()) {
-                    MiuixSlider(
-                        value = (selected - min) / span,
-                        onValueChange = {
-                            val snapped = coerce(min + it * span)
-                            if (snapped != selected) sliderTick()
-                            if (live && snapped != selected) onApply(snapped)
-                            selected = snapped
-                        },
-                        steps = Math.round(span / step) - 1,
-                    )
-                } else {
-                    Slider(
-                        state = sliderState,
-                        onValueChange = {
-                            val snapped = coerce(min + it * span)
-                            if (snapped != selected) sliderTick()
-                            if (live && snapped != selected) onApply(snapped)
-                            selected = snapped
-                            sliderState.value = (snapped - min) / span
-                        },
-                    )
-                }
+                Slider(
+                    state = sliderState,
+                    onValueChange = {
+                        val snapped = coerce(min + it * span)
+                        if (snapped != selected) sliderTick()
+                        if (live && snapped != selected) onApply(snapped)
+                        selected = snapped
+                        sliderState.value = (snapped - min) / span
+                    },
+                )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         "${min.toUiScalePercent()}%",
@@ -897,36 +857,20 @@ private fun ProgressiveBlurRadiusDialog(
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                if (isMiuixUi()) {
-                    MiuixSlider(
-                        value = (selected - PROGRESSIVE_BLUR_RADIUS_MIN) / span,
-                        onValueChange = {
-                            val snapped =
-                                (PROGRESSIVE_BLUR_RADIUS_MIN + Math.round(it * span))
-                                    .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)
-                            if (snapped != selected) {
-                                sliderTick()
-                                Appearance.setProgressiveBlurRadius(snapped)
-                            }
-                            selected = snapped
-                        },
-                    )
-                } else {
-                    Slider(
-                        state = sliderState,
-                        onValueChange = {
-                            val snapped =
-                                (PROGRESSIVE_BLUR_RADIUS_MIN + Math.round(it * span))
-                                    .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)
-                            if (snapped != selected) {
-                                sliderTick()
-                                Appearance.setProgressiveBlurRadius(snapped)
-                            }
-                            selected = snapped
-                            sliderState.value = (snapped - PROGRESSIVE_BLUR_RADIUS_MIN) / span
-                        },
-                    )
-                }
+                Slider(
+                    state = sliderState,
+                    onValueChange = {
+                        val snapped =
+                            (PROGRESSIVE_BLUR_RADIUS_MIN + Math.round(it * span))
+                                .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)
+                        if (snapped != selected) {
+                            sliderTick()
+                            Appearance.setProgressiveBlurRadius(snapped)
+                        }
+                        selected = snapped
+                        sliderState.value = (snapped - PROGRESSIVE_BLUR_RADIUS_MIN) / span
+                    },
+                )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         "$PROGRESSIVE_BLUR_RADIUS_MIN dp",

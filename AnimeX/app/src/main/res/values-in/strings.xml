@@ -1037,6 +1037,4 @@
     <string name="str_progressive_blur_radius">Radius progressive blur</string>
     <string name="str_progressive_blur_radius_desc">Atur intensitas blur pada kekuatan penuh (0–60 dp). Perubahan langsung terlihat saat digeser.</string>
     <string name="str_enable_progressive_blur_first">Aktifkan progressive blur dulu</string>
-    <string name="str_ui_style">Gaya UI</string>
-    <string name="str_ui_style_desc">Pilih antara tampilan Material 3 Expressive atau Miuix HyperOS</string>
 </resources>

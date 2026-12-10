@@ -1051,6 +1051,4 @@
     <string name="str_progressive_blur_radius">Progressive blur radius</string>
     <string name="str_progressive_blur_radius_desc">Adjust blur intensity at full strength (0–60 dp). Changes preview live as you drag.</string>
     <string name="str_enable_progressive_blur_first">Enable progressive blur first</string>
-    <string name="str_ui_style">UI style</string>
-    <string name="str_ui_style_desc">Switch between Material 3 Expressive and Miuix HyperOS design</string>
 </resources>

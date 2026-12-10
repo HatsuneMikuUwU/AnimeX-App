@@ -59,11 +59,7 @@ import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.list.isGridScrollingUp
 import com.uwu.animex.ui.util.WindowBlurEffect
-import androidx.compose.runtime.CompositionLocalProvider
-import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
-import top.yukonga.miuix.kmp.basic.TabRowWithContour as MiuixTabRowWithContour
 import java.util.Calendar
 
 val DAYS = listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")
@@ -170,72 +166,34 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
     val gridState = androidx.compose.runtime.key(day) { rememberLazyGridState() }
     val fabExpanded = isGridScrollingUp(gridState)
 
-    val miuix = isMiuixUi()
-    val dayTabs = remember { DAYS.indices.map { dayLabel(it) } }
     Box(Modifier.fillMaxSize()) {
-        if (miuix) {
-            Column(Modifier.fillMaxSize()) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = LocalTopInset.current + 6.dp, start = 16.dp, end = 16.dp, bottom = 6.dp),
-                ) {
-                    MiuixTabRowWithContour(
-                        tabs = dayTabs,
-                        selectedTabIndex = day,
-                        onTabSelected = { day = it },
+        ExpressivePullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { viewModel.refresh() },
+            errors = viewModel.refreshError,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            UiStateContent(state = state, onRetry = { viewModel.refresh() }) { data ->
+                val list = data.filter { it.day.equals(DAYS[day], true) }
+                if (list.isEmpty()) {
+                    AnimatedEmptyState(
+                        icon = Icons.Outlined.EventBusy,
+                        title = AppStrings.get(R.string.str_schedule_is_empty),
                     )
-                }
-                CompositionLocalProvider(LocalTopInset provides 0.dp) {
-                    ExpressivePullToRefreshBox(
-                        isRefreshing = isRefreshing,
-                        onRefresh = { viewModel.refresh() },
-                        errors = viewModel.refreshError,
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                    ) {
-                        UiStateContent(state = state, onRetry = { viewModel.refresh() }) { data ->
-                            val list = data.filter { it.day.equals(DAYS[day], true) }
-                            if (list.isEmpty()) {
-                                AnimatedEmptyState(
-                                    icon = Icons.Outlined.EventBusy,
-                                    title = AppStrings.get(R.string.str_schedule_is_empty),
-                                )
-                            } else {
-                                MovieGrid(list, onOpen, bottomPad = 16.dp, showTime = true, gridState = gridState)
-                            }
-                        }
-                    }
+                } else {
+                    MovieGrid(list, onOpen, bottomPad = fabClearance(), showTime = true, gridState = gridState)
                 }
             }
-        } else {
-            ExpressivePullToRefreshBox(
-                isRefreshing = isRefreshing,
-                onRefresh = { viewModel.refresh() },
-                errors = viewModel.refreshError,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                UiStateContent(state = state, onRetry = { viewModel.refresh() }) { data ->
-                    val list = data.filter { it.day.equals(DAYS[day], true) }
-                    if (list.isEmpty()) {
-                        AnimatedEmptyState(
-                            icon = Icons.Outlined.EventBusy,
-                            title = AppStrings.get(R.string.str_schedule_is_empty),
-                        )
-                    } else {
-                        MovieGrid(list, onOpen, bottomPad = fabClearance(), showTime = true, gridState = gridState)
-                    }
-                }
-            }
-
-            ExtendedFloatingActionButton(
-                onClick = hapticClick { showDay = true },
-                expanded = fabExpanded,
-                shape = RoundedCornerShape(16.dp),
-                icon = { Icon(DAY_ICONS[day], contentDescription = AppStrings.get(R.string.str_select_day)) },
-                text = { Text(dayLabel(day)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
-            )
         }
+
+        ExtendedFloatingActionButton(
+            onClick = hapticClick { showDay = true },
+            expanded = fabExpanded,
+            shape = RoundedCornerShape(16.dp),
+            icon = { Icon(DAY_ICONS[day], contentDescription = AppStrings.get(R.string.str_select_day)) },
+            text = { Text(dayLabel(day)) },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
+        )
     }
 
     if (showDay) {

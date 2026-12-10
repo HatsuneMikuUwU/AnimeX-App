@@ -28,7 +28,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.uwu.animex.ui.theme.isMiuixUi
 
 private val ItemOuter = 19.dp
 
@@ -68,7 +67,7 @@ fun ShapedIconBadge(
             BadgeStyle.Error -> cs.error to cs.onError
         }
     Box(
-        modifier.size(size).clip(if (isMiuixUi()) RoundedCornerShape(12.dp) else MaterialShapes.Cookie9Sided.toShape()).background(container),
+        modifier.size(size).clip(MaterialShapes.Cookie9Sided.toShape()).background(container),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize), tint = tint)
@@ -122,7 +121,7 @@ fun SheetOptionItem(
             else -> cs.onSurface
         }
     SheetItemSurface(
-        shape = if (isMiuixUi()) RoundedCornerShape(14.dp) else groupedItemShape(index, count),
+        shape = groupedItemShape(index, count),
         modifier = modifier,
         onClick = onClick,
         container = container,

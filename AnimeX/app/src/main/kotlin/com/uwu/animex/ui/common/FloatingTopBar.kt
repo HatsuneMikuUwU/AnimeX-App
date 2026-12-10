@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -47,7 +46,6 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.ui.theme.barGlass
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.resolveGlassStyle
@@ -136,7 +134,6 @@ fun FloatingTopBar(
     val container = cs.surfaceContainer
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
-    val barShape = if (isMiuixUi()) RoundedCornerShape(16.dp) else CircleShape
 
     val statusBarTop = stableStatusBarTopPadding()
     val useProgressiveBlur = isProgressiveBlurActive(backdrop)
@@ -172,7 +169,7 @@ fun FloatingTopBar(
                     Modifier
                         .weight(1f)
                         .height(BarHeight)
-                        .barGlass(glassStyle, backdrop, barShape, container)
+                        .barGlass(glassStyle, backdrop, CircleShape, container)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -208,7 +205,7 @@ fun FloatingTopBar(
                                 durationMillis = AppMotion.AOIGRAM_TOOLBAR_MS,
                                 easing = AppMotion.EaseOutQuint,
                             ),
-                        ).barGlass(glassStyle, backdrop, barShape, container)
+                        ).barGlass(glassStyle, backdrop, CircleShape, container)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

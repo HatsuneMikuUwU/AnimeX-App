@@ -36,7 +36,6 @@ object PrefKeys {
     object Appearance {
         const val FILE = "appearance"
         const val MODE = "mode"
-        const val UI_STYLE = "ui_style"
         const val DYNAMIC = "dynamic"
         const val ACCENT = "accent"
         const val AMOLED = "amoled"

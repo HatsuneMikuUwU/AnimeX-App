@@ -87,8 +87,6 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.notifications.AlarmManagerScheduler
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.common.icon
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
@@ -132,38 +130,38 @@ fun OnboardingScreen(
                     icon = Icons.Outlined.PlayArrow,
                     title = AppStrings.get(R.string.str_hello_welcome_to_animex),
                     body = AppStrings.get(R.string.str_watching_anime_made_easy_fast_clean),
-                    heroShape = if (isMiuixUi()) RoundedCornerShape(32.dp) else MaterialShapes.Cookie9Sided.toShape(),
-                    accentShape = if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Sunny.toShape(),
+                    heroShape = MaterialShapes.Cookie9Sided.toShape(),
+                    accentShape = MaterialShapes.Sunny.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Explore,
                     title = AppStrings.get(R.string.str_search_anything_and_find_it),
                     body = AppStrings.get(R.string.str_type_your_favorite_title_or_browse),
-                    heroShape = if (isMiuixUi()) RoundedCornerShape(32.dp) else MaterialShapes.Clover4Leaf.toShape(),
-                    accentShape = if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Cookie6Sided.toShape(),
+                    heroShape = MaterialShapes.Clover4Leaf.toShape(),
+                    accentShape = MaterialShapes.Cookie6Sided.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Download,
                     title = AppStrings.get(R.string.str_save_now_watch_later),
                     body = AppStrings.get(R.string.str_episodes_download_in_the_background_so),
-                    heroShape = if (isMiuixUi()) RoundedCornerShape(32.dp) else MaterialShapes.SoftBurst.toShape(),
-                    accentShape = if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Pill.toShape(),
+                    heroShape = MaterialShapes.SoftBurst.toShape(),
+                    accentShape = MaterialShapes.Pill.toShape(),
                 ),
                 OnboardPage(
                     icon = Icons.Outlined.Notifications,
                     title = AppStrings.get(R.string.str_never_miss_an_episode),
                     body = AppStrings.get(R.string.str_connect_to_myanimelist_and_get_notified),
-                    heroShape = if (isMiuixUi()) RoundedCornerShape(32.dp) else MaterialShapes.Flower.toShape(),
-                    accentShape = if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Sunny.toShape(),
+                    heroShape = MaterialShapes.Flower.toShape(),
+                    accentShape = MaterialShapes.Sunny.toShape(),
                 ),
             )
         }
 
     val permissionShapes =
         listOf(
-            (if (isMiuixUi()) RoundedCornerShape(32.dp) else MaterialShapes.Flower.toShape()) to (if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Sunny.toShape()),
-            (if (isMiuixUi()) RoundedCornerShape(32.dp) else MaterialShapes.Clover4Leaf.toShape()) to (if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Pill.toShape()),
-            (if (isMiuixUi()) RoundedCornerShape(32.dp) else MaterialShapes.Cookie9Sided.toShape()) to (if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Cookie6Sided.toShape()),
+            MaterialShapes.Flower.toShape() to MaterialShapes.Sunny.toShape(),
+            MaterialShapes.Clover4Leaf.toShape() to MaterialShapes.Pill.toShape(),
+            MaterialShapes.Cookie9Sided.toShape() to MaterialShapes.Cookie6Sided.toShape(),
         )
     val permissionPages =
         setup.items.mapIndexed { index, item ->

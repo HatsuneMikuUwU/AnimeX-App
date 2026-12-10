@@ -134,21 +134,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-import com.uwu.animex.ui.common.stableNavBarBottomPadding
-import com.uwu.animex.ui.theme.isMiuixUi
-import top.yukonga.miuix.kmp.basic.NavigationBar as MiuixNavigationBar
-import top.yukonga.miuix.kmp.basic.NavigationBarItem as MiuixNavigationBarItem
-import top.yukonga.miuix.kmp.basic.NavigationRail as MiuixNavigationRail
-import top.yukonga.miuix.kmp.basic.NavigationRailItem as MiuixNavigationRailItem
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private data class NavItem(
     val label: String,
@@ -328,7 +314,6 @@ fun MainScreen(
         )
     }
 
-    val miuix = isMiuixUi()
     val landscape = isLandscape()
     val baseNav = rememberNavItems()
     val navItems =
@@ -356,90 +341,47 @@ fun MainScreen(
     val backdrop = rememberBlurBackdrop()
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Scaffold(containerColor = screenContainerColor()) { _ ->
-        val miuixNavBarSpace = stableNavBarBottomPadding() + 68.dp
-        val bottomInset = (if (landscape) 0.dp else if (miuix) miuixNavBarSpace else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
+        val bottomInset = (if (landscape) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
         Row(Modifier.fillMaxSize()) {
             if (landscape) {
-                if (miuix) {
-                    MiuixNavigationRail(
-                        header = {
-                            Box(
-                                Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(MiuixTheme.colorScheme.tertiaryContainer)
-                                    .clickable(onClick = hapticClick { scope.launch { searchBarState.animateToExpanded() } }),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Search,
-                                    contentDescription = stringResource(R.string.search_action),
-                                    tint = MiuixTheme.colorScheme.primary,
-                                )
-                            }
-                        },
+                NavigationRail(
+                    containerColor = Color.Transparent,
+                    header = {
+                        FloatingActionButton(
+                            onClick = { scope.launch { searchBarState.animateToExpanded() } },
+                        ) {
+                            Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search_action))
+                        }
+                    },
+                ) {
+                    Column(
+                        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         navItems.forEachIndexed { i, item ->
-                            MiuixNavigationRailItem(
+                            NavigationRailItem(
                                 selected = tab == i,
                                 onClick = hapticClick { selectTab(i) },
-                                icon = if (tab == i) item.selectedIcon else item.icon,
-                                label = item.label,
+                                icon = { NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
+                                label = { Text(item.label) },
                             )
                         }
-                        MiuixNavigationRailItem(
+                        NavigationRailItem(
                             selected = false,
                             onClick = hapticClick(block = onOpenNotifications),
-                            icon = Icons.Outlined.Notifications,
-                            label = stringResource(R.string.nav_notifications),
+                            icon = {
+                                AppBadgedBox(count = historyCount) {
+                                    Icon(Icons.Outlined.Notifications, contentDescription = null)
+                                }
+                            },
+                            label = { Text(stringResource(R.string.nav_notifications)) },
                         )
-                        MiuixNavigationRailItem(
+                        NavigationRailItem(
                             selected = false,
                             onClick = hapticClick(block = onOpenProfile),
-                            icon = Icons.Outlined.AccountCircle,
-                            label = stringResource(R.string.nav_profile),
+                            icon = { AccountAvatar() },
+                            label = { Text(stringResource(R.string.nav_profile)) },
                         )
-                    }
-                } else {
-                    NavigationRail(
-                        containerColor = Color.Transparent,
-                        header = {
-                            FloatingActionButton(
-                                onClick = { scope.launch { searchBarState.animateToExpanded() } },
-                            ) {
-                                Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search_action))
-                            }
-                        },
-                    ) {
-                        Column(
-                            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            navItems.forEachIndexed { i, item ->
-                                NavigationRailItem(
-                                    selected = tab == i,
-                                    onClick = hapticClick { selectTab(i) },
-                                    icon = { NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
-                                    label = { Text(item.label) },
-                                )
-                            }
-                            NavigationRailItem(
-                                selected = false,
-                                onClick = hapticClick(block = onOpenNotifications),
-                                icon = {
-                                    AppBadgedBox(count = historyCount) {
-                                        Icon(Icons.Outlined.Notifications, contentDescription = null)
-                                    }
-                                },
-                                label = { Text(stringResource(R.string.nav_notifications)) },
-                            )
-                            NavigationRailItem(
-                                selected = false,
-                                onClick = hapticClick(block = onOpenProfile),
-                                icon = { AccountAvatar() },
-                                label = { Text(stringResource(R.string.nav_profile)) },
-                            )
-                        }
                     }
                 }
             }
@@ -574,191 +516,66 @@ fun MainScreen(
                 }
 
                 if (!landscape) {
-                    if (miuix) {
-                        val miuixColors = MiuixTheme.colorScheme
-                        Column(
-                            Modifier
-                                .onSizeChanged { barHeightPx = it.height.toFloat() }
-                                .fillMaxWidth()
-                                .padding(top = statusBarTop + 8.dp)
-                                .padding(horizontal = 16.dp, vertical = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = navItems[tab.coerceIn(0, navItems.lastIndex)].label,
-                                    modifier = Modifier.weight(1f),
-                                    fontSize = 26.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = miuixColors.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                IconButton(onClick = hapticClick(block = onOpenNotifications)) {
-                                    AppBadgedBox(count = historyCount) {
-                                        Icon(
-                                            Icons.Outlined.Notifications,
-                                            contentDescription = stringResource(R.string.notifications_center_cd),
-                                            tint = miuixColors.onSurface,
-                                        )
-                                    }
-                                }
-                                IconButton(onClick = hapticClick(block = onOpenProfile)) {
-                                    AccountAvatar()
-                                }
-                            }
-                            Row(
+                    val searchGlassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
+                    Row(
+                        Modifier
+                            .onSizeChanged { barHeightPx = it.height.toFloat() }
+                            .fillMaxWidth()
+                            .padding(top = statusBarTop + 8.dp)
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SearchBar(
+                            state = searchBarState,
+                            inputField = inputField,
+                            modifier =
                                 Modifier
-                                    .fillMaxWidth()
-                                    .height(42.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(miuixColors.surfaceContainerHigh)
-                                    .clickable(onClick = hapticClick { scope.launch { searchBarState.animateToExpanded() } })
-                                    .padding(horizontal = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Search,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = miuixColors.onSurfaceVariantActions,
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text =
-                                        if (query.isNotBlank()) {
-                                            query
-                                        } else {
-                                            stringResource(R.string.search_placeholder)
-                                        },
-                                    modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color =
-                                        if (query.isNotBlank()) {
-                                            miuixColors.onSurface
-                                        } else {
-                                            miuixColors.onSurfaceVariantSummary
-                                        },
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (hasSearchText) {
-                                    Icon(
-                                        Icons.Outlined.Close,
-                                        contentDescription = stringResource(R.string.search_clear),
-                                        modifier =
-                                            Modifier
-                                                .size(18.dp)
-                                                .clickable(onClick = hapticClick { clearSearch() }),
-                                        tint = miuixColors.onSurfaceVariantActions,
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        val searchGlassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
-                        Row(
-                            Modifier
-                                .onSizeChanged { barHeightPx = it.height.toFloat() }
-                                .fillMaxWidth()
-                                .padding(top = statusBarTop + 8.dp)
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            SearchBar(
-                                state = searchBarState,
-                                inputField = inputField,
-                                modifier =
-                                    Modifier
-                                        .weight(1f)
-                                        .barGlass(
-                                            style = searchGlassStyle,
-                                            backdrop = backdrop,
-                                            shape = SearchBarDefaults.inputFieldShape,
-                                            container = MaterialTheme.colorScheme.surfaceContainer,
-                                            drawFlatBackground = false,
-                                        ),
-                                colors =
-                                    SearchBarDefaults.colors(
-                                        containerColor =
-                                            if (searchGlassStyle == GlassStyle.Flat) {
-                                                MaterialTheme.colorScheme.surfaceContainer
-                                            } else {
-                                                Color.Transparent
-                                            },
+                                    .weight(1f)
+                                    .barGlass(
+                                        style = searchGlassStyle,
+                                        backdrop = backdrop,
+                                        shape = SearchBarDefaults.inputFieldShape,
+                                        container = MaterialTheme.colorScheme.surfaceContainer,
+                                        drawFlatBackground = false,
                                     ),
-                            )
-                            FloatingGlassButton(
-                                contentDescription = stringResource(R.string.notifications_center_cd),
-                                onClick = hapticClick(block = onOpenNotifications),
-                                backdrop = backdrop,
-                                size = 56.dp,
-                            ) {
-                                AppBadgedBox(count = historyCount) {
-                                    Icon(
-                                        Icons.Outlined.Notifications,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
+                            colors =
+                                SearchBarDefaults.colors(
+                                    containerColor =
+                                        if (searchGlassStyle == GlassStyle.Flat) {
+                                            MaterialTheme.colorScheme.surfaceContainer
+                                        } else {
+                                            Color.Transparent
+                                        },
+                                ),
+                        )
+                        FloatingGlassButton(
+                            contentDescription = stringResource(R.string.notifications_center_cd),
+                            onClick = hapticClick(block = onOpenNotifications),
+                            backdrop = backdrop,
+                            size = 56.dp,
+                        ) {
+                            AppBadgedBox(count = historyCount) {
+                                Icon(
+                                    Icons.Outlined.Notifications,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
                             }
                         }
                     }
                 }
 
                 if (!landscape) {
-                    if (miuix) {
-                        val miuixColors = MiuixTheme.colorScheme
-                        val barBg =
-                            if (appearance.amoled && miuixColors.surface == Color.Black) {
-                                Color.Black.copy(alpha = 0.94f)
-                            } else {
-                                miuixColors.surface.copy(alpha = 0.94f)
-                            }
-                        MiuixNavigationBar(
-                            modifier = Modifier.align(Alignment.BottomCenter),
-                            color = barBg,
-                            showDivider = true,
-                        ) {
-                            navItems.forEachIndexed { i, item ->
-                                val selected = tab == i
-                                val badgeCount = if (i == SCHEDULE_TAB) newReleases else 0
-                                MiuixNavigationBarItem(
-                                    selected = selected,
-                                    onClick = hapticClick { selectTab(i) },
-                                    icon = if (selected) item.selectedIcon else item.icon,
-                                    label = item.label,
-                                    badge =
-                                        if (badgeCount > 0) {
-                                            {
-                                                Box(
-                                                    Modifier
-                                                        .size(8.dp)
-                                                        .clip(RoundedCornerShape(4.dp))
-                                                        .background(miuixColors.primary),
-                                                )
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                )
-                            }
-                        }
-                    } else {
-                        FloatingTabBarOverlay(
-                            items = navItems,
-                            selectedIndex = { tab.coerceIn(0, navItems.lastIndex) },
-                            onSelected = selectTab,
-                            backdrop = backdrop,
-                            fadeExtra = MAIN_FADE_EXTRA,
-                            label = { it.label },
-                            icon = { item, i -> NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
-                        )
-                    }
+                    FloatingTabBarOverlay(
+                        items = navItems,
+                        selectedIndex = { tab.coerceIn(0, navItems.lastIndex) },
+                        onSelected = selectTab,
+                        backdrop = backdrop,
+                        fadeExtra = MAIN_FADE_EXTRA,
+                        label = { it.label },
+                        icon = { item, i -> NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
+                    )
                 }
             }
         }

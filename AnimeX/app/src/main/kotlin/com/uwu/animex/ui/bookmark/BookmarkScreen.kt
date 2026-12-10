@@ -104,13 +104,7 @@ import com.uwu.animex.ui.list.isGridScrollingUp
 import com.uwu.animex.ui.local.LocalBookmarkList
 import com.uwu.animex.ui.local.LocalProgressCard
 import com.uwu.animex.ui.util.WindowBlurEffect
-import androidx.compose.foundation.background
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.draw.clip
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
-import top.yukonga.miuix.kmp.basic.TabRowWithContour as MiuixTabRowWithContour
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -170,68 +164,13 @@ fun BookmarkScreen(
     var showFilter by remember { mutableStateOf(false) }
     val gridState = key(filter, sorting) { rememberLazyGridState() }
     val fabExpanded = isGridScrollingUp(gridState)
-    val miuix = isMiuixUi()
-    val fabClear = if (miuix) 16.dp else fabClearance(if (loggedIn && filter != BookmarkFilter.FAVORITE) 52.dp else 0.dp)
+    val fabClear = fabClearance(if (loggedIn && filter != BookmarkFilter.FAVORITE) 52.dp else 0.dp)
     val snackbar = remember { SnackbarHostState() }
     var localTick by remember { mutableStateOf(0) }
     var favRefreshing by remember { mutableStateOf(false) }
-    val availableFilters =
-        remember(source, loggedIn) {
-            BookmarkFilter.entries.filter {
-                when (it) {
-                    BookmarkFilter.FAVORITE -> source == SyncSource.ANILIST
-                    BookmarkFilter.REWATCHING -> loggedIn
-                    else -> true
-                }
-            }
-        }
-    val showSortFab = loggedIn && filter != BookmarkFilter.FAVORITE
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            if (miuix) {
-                val miuixColors = MiuixTheme.colorScheme
-                val tabLabels =
-                    availableFilters.map { f ->
-                        val c = countOf(f, source, entries, malItems, aniFavorites)
-                        if (c > 0) "${f.label} ($c)" else f.label
-                    }
-                val selectedIdx = availableFilters.indexOf(filter).coerceAtLeast(0)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = LocalTopInset.current + 6.dp, start = 16.dp, end = 16.dp, bottom = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.weight(1f)) {
-                        MiuixTabRowWithContour(
-                            tabs = tabLabels,
-                            selectedTabIndex = selectedIdx,
-                            onTabSelected = { idx ->
-                                availableFilters.getOrNull(idx)?.let { filterState = it }
-                            },
-                        )
-                    }
-                    if (showSortFab) {
-                        Box(
-                            Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(miuixColors.surfaceContainerHigh)
-                                .clickable(onClick = hapticClick { showSort = true }),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                sorting.icon,
-                                contentDescription = AppStrings.get(R.string.str_sort),
-                                modifier = Modifier.size(20.dp),
-                                tint = miuixColors.onSurface,
-                            )
-                        }
-                    }
-                }
-            }
             val scope = rememberCoroutineScope()
             var picking by remember { mutableStateOf<Pair<LibraryItem, List<Movie>>?>(null) }
             var resolving by remember { mutableStateOf<Int?>(null) }
@@ -391,7 +330,7 @@ fun BookmarkScreen(
                                 PaddingValues(
                                     start = 16.dp,
                                     end = 16.dp,
-                                    top = if (miuix) 8.dp else 16.dp + LocalTopInset.current,
+                                    top = 16.dp + LocalTopInset.current,
                                     bottom = fabClear + LocalBottomInset.current,
                                 ),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -423,7 +362,7 @@ fun BookmarkScreen(
                     when {
                         refreshing && rewatchList.isEmpty() ->
                             GridPlaceholder(
-                                topPadding = if (miuix) 8.dp else 16.dp + LocalTopInset.current,
+                                topPadding = 16.dp + LocalTopInset.current,
                                 bottomPadding = fabClear,
                             )
                         rewatchList.isEmpty() ->
@@ -441,7 +380,7 @@ fun BookmarkScreen(
                                     PaddingValues(
                                         start = 16.dp,
                                         end = 16.dp,
-                                        top = if (miuix) 8.dp else 16.dp + LocalTopInset.current,
+                                        top = 16.dp + LocalTopInset.current,
                                         bottom = fabClear + LocalBottomInset.current,
                                     ),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -455,7 +394,6 @@ fun BookmarkScreen(
                 }
             } else if (!loggedIn) {
                 val status = filter.status ?: WatchStatus.WATCHING
-                CompositionLocalProvider(LocalTopInset provides if (miuix) 0.dp else LocalTopInset.current) {
                 LocalBookmarkList(
                     list = entries.byStatus(status),
                     status = status,
@@ -466,7 +404,6 @@ fun BookmarkScreen(
                     onRefresh = { localTick++ },
                     onOpen = onOpen,
                 )
-                }
             } else {
                 val status = filter.status ?: WatchStatus.WATCHING
                 val malList = remember(malItems, status, sorting) { malItems.inStatus(status, sorting) }
@@ -495,7 +432,7 @@ fun BookmarkScreen(
                     when {
                         refreshing && malList.isEmpty() && localOnly.isEmpty() ->
                             GridPlaceholder(
-                                topPadding = if (miuix) 8.dp else 16.dp + LocalTopInset.current,
+                                topPadding = 16.dp + LocalTopInset.current,
                                 bottomPadding = fabClear,
                             )
                         malList.isEmpty() && localOnly.isEmpty() ->
@@ -513,7 +450,7 @@ fun BookmarkScreen(
                                     PaddingValues(
                                         start = 16.dp,
                                         end = 16.dp,
-                                        top = if (miuix) 8.dp else 16.dp + LocalTopInset.current,
+                                        top = 16.dp + LocalTopInset.current,
                                         bottom =
                                             fabClear + LocalBottomInset.current,
                                     ),
@@ -537,29 +474,28 @@ fun BookmarkScreen(
             }
         }
 
-        if (!miuix) {
-            Column(
-                Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (showSortFab) {
-                    SmallFloatingActionButton(
-                        onClick = hapticClick { showSort = true },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.padding(end = 4.dp),
-                    ) {
-                        Icon(sorting.icon, contentDescription = AppStrings.get(R.string.str_sort))
-                    }
+        val showSortFab = loggedIn && filter != BookmarkFilter.FAVORITE
+        Column(
+            Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (showSortFab) {
+                SmallFloatingActionButton(
+                    onClick = hapticClick { showSort = true },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(end = 4.dp),
+                ) {
+                    Icon(sorting.icon, contentDescription = AppStrings.get(R.string.str_sort))
                 }
-                ExtendedFloatingActionButton(
-                    onClick = hapticClick { showFilter = true },
-                    expanded = fabExpanded,
-                    shape = RoundedCornerShape(16.dp),
-                    icon = { Icon(filter.icon, contentDescription = AppStrings.get(R.string.str_status_filter)) },
-                    text = { Text(filter.label) },
-                )
             }
+            ExtendedFloatingActionButton(
+                onClick = hapticClick { showFilter = true },
+                expanded = fabExpanded,
+                shape = RoundedCornerShape(16.dp),
+                icon = { Icon(filter.icon, contentDescription = AppStrings.get(R.string.str_status_filter)) },
+                text = { Text(filter.label) },
+            )
         }
         SnackbarHost(
             snackbar,

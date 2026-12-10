@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import com.uwu.animex.ui.theme.isMiuixUi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -100,7 +98,7 @@ fun <T> LiquidFloatingTabBar(
     labelContent: @Composable (item: T, index: Int) -> Unit,
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val pillShape = if (isMiuixUi()) RoundedCornerShape(22.dp) else CircleShape
+    val pillShape = CircleShape
     val glassTint = remember(containerColor) { containerColor.copy(alpha = 0.4f) }
 
     val tabsBackdrop = rememberLayerBackdrop()

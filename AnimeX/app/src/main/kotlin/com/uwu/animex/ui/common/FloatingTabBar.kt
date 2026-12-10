@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,7 +76,6 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
-import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.bottomScrim
@@ -198,9 +196,7 @@ fun <T> FloatingTabBar(
     iconContent: @Composable (item: T, index: Int) -> Unit,
     labelContent: @Composable (item: T, index: Int) -> Unit,
 ) {
-    val miuix = isMiuixUi()
-    val pillShape = if (miuix) RoundedCornerShape(22.dp) else CircleShape
-    val indicatorShape = if (miuix) RoundedCornerShape(18.dp) else CircleShape
+    val pillShape = CircleShape
     val glassStyle = resolveGlassStyle(backdrop, BarEffect.BLUR)
     val density = LocalDensity.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -381,8 +377,8 @@ fun <T> FloatingTabBar(
                         .graphicsLayer {
                             val progressOffset = valueAnimation.value * tabWidthPx
                             translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
-                        }.clip(indicatorShape)
-                        .background(indicatorColor.copy(alpha = 0.15f), indicatorShape)
+                        }.clip(pillShape)
+                        .background(indicatorColor.copy(alpha = 0.15f), pillShape)
                         .height(FloatingTabBarHeight - 8.dp)
                         .width(tabWidthDp),
                 contentAlignment = Alignment.CenterStart,

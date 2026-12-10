@@ -113,7 +113,6 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.clearLoadCache
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
-import com.uwu.animex.ui.theme.isMiuixUi
 import kotlinx.coroutines.launch
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
@@ -155,7 +154,7 @@ fun SettingsSheet(
                         .fillMaxHeight()
                         .fillMaxWidth(0.85f)
                         .widthIn(max = 480.dp),
-                shape = RoundedCornerShape(topStart = if (isMiuixUi()) 20.dp else GroupCorner, bottomStart = if (isMiuixUi()) 20.dp else GroupCorner),
+                shape = RoundedCornerShape(topStart = GroupCorner, bottomStart = GroupCorner),
                 color = cs.background,
             ) {
                 Column(Modifier.fillMaxSize()) {
@@ -455,7 +454,7 @@ private fun AccountsGroup(
                     Modifier
                         .padding(end = 4.dp)
                         .size(72.dp)
-                        .clip(if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Cookie9Sided.toShape())
+                        .clip(MaterialShapes.Cookie9Sided.toShape())
                         .background(cs.primary),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -503,7 +502,7 @@ private fun AccountsGroup(
                     Modifier
                         .padding(end = 4.dp)
                         .size(72.dp)
-                        .clip(if (isMiuixUi()) RoundedCornerShape(16.dp) else MaterialShapes.Cookie9Sided.toShape())
+                        .clip(MaterialShapes.Cookie9Sided.toShape())
                         .background(cs.primary),
                     contentAlignment = Alignment.Center,
                 ) {
