@@ -66,6 +66,13 @@ object PrefKeys {
         const val RANDOM_INTERVAL = "random_interval"
         const val SEASONAL_THEMES = "seasonal_themes"
         const val LAST_RANDOM = "last_random_background"
+        const val CUSTOM_BG_PATH = "custom_bg_path"
+        const val CUSTOM_BG_SOURCE_PATH = "custom_bg_source_path"
+        const val CUSTOM_BG_BLUR_STYLE = "custom_bg_blur_style"
+        const val CUSTOM_BG_BLUR_RADIUS = "custom_bg_blur_radius"
+        const val CUSTOM_BG_BRIGHTNESS = "custom_bg_brightness"
+        const val CUSTOM_BG_CONTRAST = "custom_bg_contrast"
+        const val CUSTOM_BG_RETAIN_COLOR = "custom_bg_retain_color"
     }
 
     object BatteryOptimization {

@@ -1033,4 +1033,17 @@
     <string name="str_auto_skip_filler">Lewati episode filler otomatis</string>
     <string name="str_automatically_skip_filler_episodes_when_playing_next">Loncati episode filler saat lanjut ke episode berikutnya</string>
     <string name="fmt_skip_filler_to_ep">Lewati filler → Ep %1$s</string>
+    <string name="str_bg_ambient_glow_desc">Cahaya gradasi lembut mengikuti warna tema di belakang layar</string>
+    <string name="str_bg_custom_blur">Gambar buram</string>
+    <string name="str_bg_custom_blur_desc">Wallpaper kustom dengan blur Gaussian atau Fluid Mesh</string>
+    <string name="str_custom_blur_bg_title">Atur latar gambar buram</string>
+    <string name="str_select_custom_blur_bg_first">Pilih latar Gambar buram dulu</string>
+    <string name="str_custom_blur_tap_pick">Ketuk untuk memilih gambar</string>
+    <string name="str_custom_blur_pick_image">Pilih gambar latar</string>
+    <string name="str_custom_blur_change_image">Ganti gambar latar</string>
+    <string name="str_custom_blur_pick_image_desc">Diproses sekali dan disimpan lokal agar scroll tetap mulus</string>
+    <string name="str_custom_blur_radius">Radius blur</string>
+    <string name="str_custom_blur_retain_color">Pertahankan warna asli</string>
+    <string name="str_custom_blur_retain_color_desc">Matikan untuk menyelaraskan warna gambar dengan tema aplikasi</string>
+    <string name="str_custom_blur_applying">Menerapkan…</string>
 </resources>
