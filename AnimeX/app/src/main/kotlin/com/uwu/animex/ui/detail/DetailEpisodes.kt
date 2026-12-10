@@ -59,6 +59,7 @@ import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.TenraiPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -195,6 +196,8 @@ internal fun EpisodeListContent(
     val sideUi by viewModel.side.collectAsStateWithLifecycle()
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
     val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
+    val tenraiDetail by viewModel.tenraiDetail.collectAsStateWithLifecycle()
+    val tenraiEnabled by TenraiPrefs.enabled.collectAsStateWithLifecycle()
     LaunchedEffect(movie?.id) {
         viewModel.loadAniZip(movie?.id)
         viewModel.loadEpisodeFlags(movie?.id)
@@ -790,6 +793,10 @@ internal fun EpisodeListContent(
         viewModel.loadTrailers(movie?.id)
     }
 
+    LaunchedEffect(movie?.id, tenraiEnabled) {
+        viewModel.loadTenraiDetail(movie?.id)
+    }
+
     val episodeFallbackImage =
         movie?.image_cover?.takeIf { it.isNotBlank() } ?: movie?.image_poster?.takeIf { it.isNotBlank() }
     AnimatedContent(
@@ -826,6 +833,11 @@ internal fun EpisodeListContent(
                     item(key = "trailers", contentType = "trailers") {
                         TrailerRow(trailers = trailers, loading = trailersLoading)
                     }
+                    if (tenraiEnabled) {
+                        item(key = "tenrai-info", contentType = "tenraiInfo") {
+                            TenraiInfoSections(detail = tenraiDetail, snackbar = snackbar)
+                        }
+                    }
                     item(key = "header-spacer") { Spacer(Modifier.height(fabClearance())) }
                 }
             1 ->
@@ -859,6 +871,7 @@ internal fun EpisodeListContent(
                                 meta = epNum?.let { aniZip?.episodes?.get(it) },
                                 isFiller = episodeFlags.isFiller(epNum),
                                 isRecap = episodeFlags.isRecap(epNum),
+                                malScore = if (tenraiEnabled) epNum?.let { tenraiDetail.episodeInfo[it]?.score } else null,
                                 modifier = Modifier,
                             ) { play(ep) }
                         }
@@ -877,6 +890,8 @@ internal fun EpisodeListContent(
                     currentId = movie?.id ?: id,
                     listState = seasonState,
                     modifier = Modifier.fillMaxSize(),
+                    tenraiRelations = if (tenraiEnabled) tenraiDetail.full?.relations.orEmpty() else emptyList(),
+                    snackbar = snackbar,
                     onOpen = onOpen,
                 )
             else ->
@@ -885,6 +900,7 @@ internal fun EpisodeListContent(
                     loading = charactersLoading,
                     listState = characterState,
                     modifier = Modifier.fillMaxSize(),
+                    staff = if (tenraiEnabled) tenraiDetail.staff else emptyList(),
                 )
         }
     }

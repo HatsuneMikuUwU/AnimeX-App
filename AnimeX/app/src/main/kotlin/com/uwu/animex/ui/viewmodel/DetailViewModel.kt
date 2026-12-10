@@ -12,7 +12,15 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
+import com.uwu.animex.data.api.TenraiAnimeFull
 import com.uwu.animex.data.api.TenraiEpisodeFlags
+import com.uwu.animex.data.api.TenraiEpisodeInfo
+import com.uwu.animex.data.api.TenraiNews
+import com.uwu.animex.data.api.TenraiReview
+import com.uwu.animex.data.api.TenraiStaff
+import com.uwu.animex.data.api.TenraiStatistics
+import com.uwu.animex.data.local.TenraiPrefs
+import kotlinx.coroutines.flow.drop
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
@@ -46,6 +54,17 @@ data class EpisodeListUi(
     val oldestHasMore: Boolean = true,
     val oldestLoading: Boolean = false,
     val latestNow: Int = 0,
+)
+
+data class TenraiDetailUi(
+    val full: TenraiAnimeFull? = null,
+    val statistics: TenraiStatistics? = null,
+    val reviews: List<TenraiReview> = emptyList(),
+    val staff: List<TenraiStaff> = emptyList(),
+    val news: List<TenraiNews> = emptyList(),
+    val pictures: List<String> = emptyList(),
+    val episodeInfo: Map<Int, TenraiEpisodeInfo> = emptyMap(),
+    val loading: Boolean = false,
 )
 
 data class SideContentUi(
@@ -85,8 +104,12 @@ class DetailViewModel(
     private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
     val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
 
+    private val _tenraiDetail = MutableStateFlow(TenraiDetailUi())
+    val tenraiDetail: StateFlow<TenraiDetailUi> = _tenraiDetail.asStateFlow()
+
     private var aniZipJob: Job? = null
     private var episodeFlagsJob: Job? = null
+    private var tenraiDetailJob: Job? = null
     private var episodeGeneration = 0
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
@@ -94,6 +117,20 @@ class DetailViewModel(
     private var trailersJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            TenraiPrefs.enabled.drop(1).collect { enabled ->
+                val movie = (state.value as? UiState.Ready)?.value?.movie
+                val mid = movie?.id ?: animeId
+                if (enabled) {
+                    loadTenraiDetail(mid, force = false)
+                } else {
+                    tenraiDetailJob?.cancel()
+                    _tenraiDetail.value = TenraiDetailUi()
+                }
+                loadTrailers(mid, force = false)
+                if (movie != null) loadCharacters(movie)
+            }
+        }
         viewModelScope.launch {
             var lastReady: DetailPayload? = null
             state.collect { s ->
@@ -327,7 +364,13 @@ class DetailViewModel(
                 _side.update { it.copy(charactersLoading = true) }
                 val list =
                     try {
-                        CharacterRepo.load(movie)
+                        if (TenraiPrefs.enabled.value) {
+                            val malId = Mal.malIdFor(movie.id) ?: MalIdLookup.find(movie.id)
+                            val fromTenrai = if (malId != null) TenraiApi.characters(malId) else emptyList()
+                            fromTenrai.ifEmpty { CharacterRepo.load(movie) }
+                        } else {
+                            CharacterRepo.load(movie)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -343,6 +386,7 @@ class DetailViewModel(
         loadTrailers(movieId, force = true)
         loadAniZip(movieId, force = true)
         loadEpisodeFlags(movieId)
+        loadTenraiDetail(movieId, force = true)
     }
 
     fun loadTrailers(
@@ -359,13 +403,79 @@ class DetailViewModel(
                 _side.update { it.copy(trailers = emptyList(), trailersLoading = true) }
                 val list =
                     try {
-                        Api.trailers(movieId, force)
+                        if (TenraiPrefs.enabled.value) {
+                            val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
+                            val tenraiVideos =
+                                if (malId != null) {
+                                    TenraiApi.videos(malId, force = force).map { v ->
+                                        Trailer(
+                                            id = v.youtubeId,
+                                            title = v.title,
+                                            url_youtube = v.youtubeId,
+                                            image = v.thumbnail,
+                                        )
+                                    }
+                                } else {
+                                    emptyList()
+                                }
+                            tenraiVideos.ifEmpty { Api.trailers(movieId, force) }
+                        } else {
+                            Api.trailers(movieId, force)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
                         emptyList()
                     }
                 _side.update { it.copy(trailers = list, trailersLoading = false) }
+            }
+    }
+
+
+    fun loadTenraiDetail(
+        movieId: String?,
+        force: Boolean = false,
+    ) {
+        tenraiDetailJob?.cancel()
+        if (!TenraiPrefs.enabled.value || movieId.isNullOrBlank()) {
+            _tenraiDetail.value = TenraiDetailUi()
+            return
+        }
+        tenraiDetailJob =
+            viewModelScope.launch {
+                _tenraiDetail.update { it.copy(loading = true) }
+                val malId =
+                    runSuspendCatching { Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId) }
+                        .getOrNull()
+                if (malId == null || malId <= 0) {
+                    _tenraiDetail.value = TenraiDetailUi()
+                    return@launch
+                }
+                coroutineScope {
+                    val fullJob = async { runSuspendCatching { TenraiApi.animeFull(malId, force) }.getOrNull() }
+                    val statsJob = async { runSuspendCatching { TenraiApi.statistics(malId, force) }.getOrNull() }
+                    val reviewsJob = async {
+                        runSuspendCatching {
+                            TenraiApi.reviews(malId, sort = "most_helpful", hideSpoiler = false, force = force)
+                        }.getOrDefault(emptyList())
+                    }
+                    val staffJob = async { runSuspendCatching { TenraiApi.staff(malId, force) }.getOrDefault(emptyList()) }
+                    val newsJob = async { runSuspendCatching { TenraiApi.news(malId, force) }.getOrDefault(emptyList()) }
+                    val picsJob = async { runSuspendCatching { TenraiApi.pictures(malId, force) }.getOrDefault(emptyList()) }
+                    val epInfoJob = async { runSuspendCatching { TenraiApi.episodeDetails(malId, force) }.getOrDefault(emptyMap()) }
+
+                    _tenraiDetail.value =
+                        TenraiDetailUi(
+                            full = fullJob.await(),
+                            statistics = statsJob.await(),
+                            reviews = reviewsJob.await(),
+                            staff = staffJob.await(),
+                            news = newsJob.await(),
+                            pictures = picsJob.await(),
+                            episodeInfo = epInfoJob.await(),
+                            loading = false,
+                        )
+                }
             }
     }
 

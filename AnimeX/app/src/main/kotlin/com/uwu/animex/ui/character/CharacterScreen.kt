@@ -32,7 +32,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.uwu.animex.data.api.AnimeCharacter
+import com.uwu.animex.data.api.TenraiStaff
 import com.uwu.animex.data.api.CharacterRole
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -51,11 +57,14 @@ fun CharacterListTab(
     loading: Boolean,
     listState: LazyListState,
     modifier: Modifier = Modifier,
+    staff: List<TenraiStaff> = emptyList(),
 ) {
+    var showStaff by rememberSaveable { mutableStateOf(false) }
+    if (staff.isEmpty() && showStaff) showStaff = false
     val targetPhase =
         when {
-            loading && characters.isEmpty() -> CharacterPhase.Loading
-            characters.isEmpty() -> CharacterPhase.Empty
+            loading && characters.isEmpty() && staff.isEmpty() -> CharacterPhase.Loading
+            characters.isEmpty() && staff.isEmpty() -> CharacterPhase.Empty
             else -> CharacterPhase.Content
         }
     val phase = rememberHeldPhase(targetPhase, CharacterPhase.Loading)
@@ -87,6 +96,64 @@ fun CharacterListTab(
                         ),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    if (staff.isNotEmpty()) {
+                        item(key = "char-staff-toggle") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                FilterChip(
+                                    selected = !showStaff,
+                                    onClick = { showStaff = false },
+                                    label = { Text(AppStrings.get(R.string.str_characters)) },
+                                )
+                                FilterChip(
+                                    selected = showStaff,
+                                    onClick = { showStaff = true },
+                                    label = { Text(AppStrings.get(R.string.str_tenrai_staff)) },
+                                )
+                            }
+                        }
+                    }
+                    if (showStaff) {
+                        items(staff, key = { "staff-${it.malId}" }) { member ->
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                                        .padding(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                AsyncImage(
+                                    model = member.image,
+                                    contentDescription = member.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(44.dp).clip(CircleShape),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = member.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (member.positions.isNotEmpty()) {
+                                        Text(
+                                            text = member.positions.joinToString(" · "),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
                     items(
                         characters,
                         key = { it.id ?: it.character.name },
@@ -95,6 +162,8 @@ fun CharacterListTab(
                         CharacterListRow(item, Modifier)
                     }
                     item(key = "character-spacer") { Spacer(Modifier.height(fabClearance() - 14.dp)) }
+                
+                    }
                 }
         }
     }

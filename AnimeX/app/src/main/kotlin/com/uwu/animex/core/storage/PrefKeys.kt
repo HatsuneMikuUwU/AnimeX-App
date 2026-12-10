@@ -214,6 +214,11 @@ object PrefKeys {
         const val MIRROR = "mirror"
     }
 
+    object Tenrai {
+        const val FILE = "tenrai"
+        const val ENABLED = "enabled"
+    }
+
     object UserSession {
         const val FILE = "user_session"
         const val USER = "user"

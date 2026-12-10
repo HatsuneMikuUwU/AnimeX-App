@@ -10,6 +10,7 @@ import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
+import com.uwu.animex.data.api.TenraiCatalogBridge
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
 import com.uwu.animex.data.update.AppUpdate
@@ -45,6 +46,7 @@ object AppCache {
             Translator.clearCache()
             SimilarRepo.clearCache()
             TenraiApi.clearCache()
+            TenraiCatalogBridge.clearCache()
             CharacterRepo.clearCache()
             MalIdLookup.clearCache()
             AniSkip.clearCache()

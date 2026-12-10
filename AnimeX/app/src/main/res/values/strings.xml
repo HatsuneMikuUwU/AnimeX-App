@@ -1046,4 +1046,28 @@
     <string name="str_auto_skip_filler">Auto-skip filler episodes</string>
     <string name="str_automatically_skip_filler_episodes_when_playing_next">Jump past filler episodes when going to the next episode</string>
     <string name="fmt_skip_filler_to_ep">Skip filler → Ep %1$s</string>
+    <string name="settings_tenrai_mode">Use Tenrai API</string>
+    <string name="settings_tenrai_mode_subtitle">Use Tenrai for anime details, home catalog, and schedule. Turn off to use AnimeX built-in API.</string>
+    <string name="str_tenrai_statistics">Statistics &amp; Score Distribution</string>
+    <string name="str_tenrai_score_dist">Score 1–10</string>
+    <string name="str_tenrai_status_dist">Status</string>
+    <string name="str_tenrai_themes">Theme Songs (OP &amp; ED)</string>
+    <string name="str_tenrai_opening" translatable="false">OP</string>
+    <string name="str_tenrai_ending" translatable="false">ED</string>
+    <string name="str_tenrai_copied">Copied to clipboard</string>
+    <string name="str_tenrai_reviews">Community Reviews</string>
+    <string name="str_tenrai_hide_spoilers">Hide spoilers</string>
+    <string name="str_tenrai_all">All</string>
+    <string name="str_tenrai_recommended" translatable="false">Recommended</string>
+    <string name="str_tenrai_mixed">Mixed</string>
+    <string name="str_tenrai_not_recommended">Not Rec.</string>
+    <string name="str_tenrai_no_reviews">No reviews match this filter</string>
+    <string name="str_tenrai_translate">Translate</string>
+    <string name="str_tenrai_show_original">Original</string>
+    <string name="str_tenrai_news">Latest News</string>
+    <string name="str_tenrai_gallery">Poster Gallery</string>
+    <string name="str_tenrai_external_links">Official Links</string>
+    <string name="str_tenrai_relations">Related Entries</string>
+    <string name="str_tenrai_not_in_catalog">Not yet available in AnimeX catalog</string>
+    <string name="str_tenrai_staff">Staff</string>
 </resources>

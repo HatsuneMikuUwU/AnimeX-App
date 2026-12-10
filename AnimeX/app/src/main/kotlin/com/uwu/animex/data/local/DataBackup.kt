@@ -122,6 +122,10 @@ object DataBackup {
                         JSONObject()
                             .put("enabled", CommunityPrefs.enabled.value),
                     ).put(
+                        "tenrai",
+                        JSONObject()
+                            .put("enabled", TenraiPrefs.enabled.value),
+                    ).put(
                         "cuplix",
                         JSONObject()
                             .put("enabled", CuplixPrefs.enabled.value)
@@ -180,6 +184,10 @@ object DataBackup {
             val player = root.optJSONObject("player")
             val homeSections = root.optJSONObject("homeSections")
             val notifications = root.optJSONObject("notifications")
+            val tenrai = root.optJSONObject("tenrai")
+            if (tenrai != null && tenrai.has("enabled")) {
+                TenraiPrefs.setEnabled(tenrai.optBoolean("enabled"))
+            }
             val community = root.optJSONObject("community")
             val cuplix = root.optJSONObject("cuplix")
             val sync = root.optJSONObject("sync")

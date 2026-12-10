@@ -1033,4 +1033,25 @@
     <string name="str_auto_skip_filler">Lewati episode filler otomatis</string>
     <string name="str_automatically_skip_filler_episodes_when_playing_next">Loncati episode filler saat lanjut ke episode berikutnya</string>
     <string name="fmt_skip_filler_to_ep">Lewati filler → Ep %1$s</string>
+    <string name="settings_tenrai_mode">Gunakan Tenrai API</string>
+    <string name="settings_tenrai_mode_subtitle">Pakai Tenrai untuk detail anime, beranda, dan jadwal. Matikan untuk kembali ke API bawaan AnimeX.</string>
+    <string name="str_tenrai_statistics">Statistik &amp; Distribusi Skor</string>
+    <string name="str_tenrai_score_dist">Skor 1–10</string>
+    <string name="str_tenrai_status_dist">Status</string>
+    <string name="str_tenrai_themes">Lagu Tema (OP &amp; ED)</string>
+    <string name="str_tenrai_copied">Disalin ke papan klip</string>
+    <string name="str_tenrai_reviews">Ulasan Komunitas MAL</string>
+    <string name="str_tenrai_hide_spoilers">Sembunyikan spoiler</string>
+    <string name="str_tenrai_all">Semua</string>
+    <string name="str_tenrai_mixed">Campuran</string>
+    <string name="str_tenrai_not_recommended">Kurang Rek.</string>
+    <string name="str_tenrai_no_reviews">Tidak ada ulasan yang cocok</string>
+    <string name="str_tenrai_translate">Terjemahkan</string>
+    <string name="str_tenrai_show_original">Teks asli</string>
+    <string name="str_tenrai_news">Berita Terbaru</string>
+    <string name="str_tenrai_gallery">Galeri Poster</string>
+    <string name="str_tenrai_external_links">Tautan Resmi</string>
+    <string name="str_tenrai_relations">Relasi &amp; Urutan Nonton</string>
+    <string name="str_tenrai_not_in_catalog">Belum tersedia di katalog AnimeX</string>
+    <string name="str_tenrai_staff">Staf</string>
 </resources>

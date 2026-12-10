@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import androidx.compose.material3.SnackbarHostState
+import com.uwu.animex.data.api.TenraiRelationGroup
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -71,9 +73,11 @@ internal fun SeasonListTab(
     currentId: String,
     listState: LazyListState,
     modifier: Modifier = Modifier,
+    tenraiRelations: List<TenraiRelationGroup> = emptyList(),
+    snackbar: SnackbarHostState? = null,
     onOpen: (String) -> Unit,
 ) {
-    if (seasons.isEmpty()) {
+    if (seasons.isEmpty() && tenraiRelations.isEmpty()) {
         AnimatedEmptyState(
             icon = Icons.Outlined.Layers,
             title = AppStrings.get(R.string.str_no_other_seasons),
@@ -107,6 +111,15 @@ internal fun SeasonListTab(
                     if (target != currentId) onOpen(target)
                 },
             )
+        }
+        if (tenraiRelations.isNotEmpty() && snackbar != null) {
+            item(key = "tenrai-relations", contentType = "tenraiRelations") {
+                TenraiRelationsSection(
+                    relations = tenraiRelations,
+                    snackbar = snackbar,
+                    onOpen = onOpen,
+                )
+            }
         }
     }
 }
