@@ -1033,4 +1033,8 @@
     <string name="str_auto_skip_filler">Lewati episode filler otomatis</string>
     <string name="str_automatically_skip_filler_episodes_when_playing_next">Loncati episode filler saat lanjut ke episode berikutnya</string>
     <string name="fmt_skip_filler_to_ep">Lewati filler → Ep %1$s</string>
+    <string name="str_progressive_blur_desc">Buramkan tepi bar atas dan bawah secara bertahap saat konten digulir di bawahnya</string>
+    <string name="str_progressive_blur_radius">Radius progressive blur</string>
+    <string name="str_progressive_blur_radius_desc">Atur intensitas blur pada kekuatan penuh (0–60 dp). Perubahan langsung terlihat saat digeser.</string>
+    <string name="str_enable_progressive_blur_first">Aktifkan progressive blur dulu</string>
 </resources>

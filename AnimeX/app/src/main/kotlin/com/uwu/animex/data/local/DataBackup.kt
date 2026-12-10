@@ -80,6 +80,8 @@ object DataBackup {
                             .put("amoled", a.amoled)
                             .put("blur", a.blur)
                             .put("barEffect", a.barEffect.name)
+                            .put("progressiveBlur", a.progressiveBlur)
+                            .put("progressiveBlurRadius", a.progressiveBlurRadius)
                             .put("paletteStyle", a.paletteStyle.name)
                             .put("colorSpec", a.colorSpec.name)
                             .put("contrast", a.contrast.toDouble())
@@ -369,6 +371,10 @@ object DataBackup {
             amoled = optBoolean("amoled", d.amoled),
             blur = optBoolean("blur", d.blur),
             barEffect = runCatching { BarEffect.valueOf(optString("barEffect")) }.getOrDefault(d.barEffect),
+            progressiveBlur = optBoolean("progressiveBlur", d.progressiveBlur),
+            progressiveBlurRadius =
+                optInt("progressiveBlurRadius", d.progressiveBlurRadius)
+                    .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX),
             paletteStyle = runCatching { PaletteStyle.valueOf(optString("paletteStyle")) }.getOrDefault(d.paletteStyle),
             colorSpec = runCatching { ColorSpec.valueOf(optString("colorSpec")) }.getOrDefault(d.colorSpec),
             contrast = optDouble("contrast", d.contrast.toDouble()).toFloat().coerceToContrast(),

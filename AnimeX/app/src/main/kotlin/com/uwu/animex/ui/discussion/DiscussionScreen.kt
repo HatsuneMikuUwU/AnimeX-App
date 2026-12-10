@@ -134,6 +134,8 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.isProgressiveBlurActive
+import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
@@ -142,6 +144,7 @@ import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import kotlin.math.roundToInt
 
 private val InputBarHeight = 56.dp
@@ -572,6 +575,7 @@ private fun DiscussionInputBar(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val brush = remember(cs.background) { bottomScrim(cs.background) }
+    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
     val shape = RoundedCornerShape(InputBarHeight / 2)
     val previewShape = CircleShape
     val canSend = loggedIn && !sending && draft.isNotBlank()
@@ -579,10 +583,16 @@ private fun DiscussionInputBar(
     Box(
         modifier
             .fillMaxWidth()
-            .drawBehind {
-                val extra = InputBarFade.toPx()
-                drawRect(brush, topLeft = Offset(0f, -extra), size = Size(size.width, size.height + extra))
-            }.navigationBarsPadding()
+            .then(
+                if (useProgressiveBlur) {
+                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
+                } else {
+                    Modifier.drawBehind {
+                        val extra = InputBarFade.toPx()
+                        drawRect(brush, topLeft = Offset(0f, -extra), size = Size(size.width, size.height + extra))
+                    }
+                },
+            ).navigationBarsPadding()
             .padding(horizontal = 16.dp)
             .padding(top = 8.dp, bottom = 8.dp),
         contentAlignment = Alignment.BottomCenter,

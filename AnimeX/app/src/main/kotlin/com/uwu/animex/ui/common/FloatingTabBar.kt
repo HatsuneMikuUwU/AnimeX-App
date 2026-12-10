@@ -76,11 +76,14 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.isProgressiveBlurActive
+import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -96,15 +99,23 @@ fun floatingTabBarSpace(): Dp = stableNavBarBottomPadding() + FloatingTabBarMarg
 fun FloatingTabBarFade(
     modifier: Modifier = Modifier,
     extra: Dp = 24.dp,
+    backdrop: LayerBackdrop? = null,
 ) {
     val bg = MaterialTheme.colorScheme.background
     val total = floatingTabBarSpace() + extra
     val brush = remember(bg) { bottomScrim(bg) }
+    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
     Box(
         modifier
             .fillMaxWidth()
             .height(total)
-            .background(brush),
+            .then(
+                if (useProgressiveBlur) {
+                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
+                } else {
+                    Modifier.background(brush)
+                },
+            ),
     )
 }
 
@@ -119,7 +130,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     fadeExtra: Dp = 24.dp,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra)
+    FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val barModifier = Modifier

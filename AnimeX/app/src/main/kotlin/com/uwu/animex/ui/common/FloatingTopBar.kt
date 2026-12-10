@@ -46,9 +46,12 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.isProgressiveBlurActive
+import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.theme.topScrim
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 
 private val BarHeight = 56.dp
 
@@ -133,12 +136,19 @@ fun FloatingTopBar(
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
 
     val statusBarTop = stableStatusBarTopPadding()
+    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
     Box(
         modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(brush, size = Size(size.width, size.height + FadeExtra.toPx()))
-            }.padding(top = statusBarTop + BarTopPadding)
+            .then(
+                if (useProgressiveBlur) {
+                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
+                } else {
+                    Modifier.drawBehind {
+                        drawRect(brush, size = Size(size.width, size.height + FadeExtra.toPx()))
+                    }
+                },
+            ).padding(top = statusBarTop + BarTopPadding)
             .padding(horizontal = BarHorizontalPadding),
     ) {
         Row(

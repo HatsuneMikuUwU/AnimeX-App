@@ -54,6 +54,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -70,6 +71,8 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
+import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MAX
+import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MIN
 import com.uwu.animex.data.local.PaletteStyle
 import com.uwu.animex.data.local.ThemeMode
 import com.uwu.animex.data.local.contrastLabel
@@ -208,8 +211,10 @@ internal fun CustomizationGroup() {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 16
+    var showProgressiveRadiusDialog by rememberSaveable { mutableStateOf(false) }
+    val itemCount = 18
     val barEffectEnabled = settings.blur && BlurSupported
+    val progressiveRadiusEnabled = barEffectEnabled && settings.progressiveBlur
 
     SettingGroup(
         icon = Icons.Outlined.DesignServices,
@@ -399,11 +404,43 @@ internal fun CustomizationGroup() {
             badge = cs.primary,
             badgeTint = cs.onPrimary,
         )
+        SwitchItem(
+            icon = Icons.Outlined.BlurOn,
+            title = AppStrings.get(R.string.str_progressive_blur),
+            subtitle =
+                when {
+                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
+                    barEffectEnabled -> AppStrings.get(R.string.str_progressive_blur_desc)
+                    else -> AppStrings.get(R.string.str_enable_blur_effect_first)
+                },
+            shape = itemShape(12, itemCount),
+            checked = settings.progressiveBlur && barEffectEnabled,
+            enabled = barEffectEnabled,
+            onChange = Appearance::setProgressiveBlur,
+        )
+        PrefItem(
+            icon = Icons.Outlined.Tune,
+            title = AppStrings.get(R.string.str_progressive_blur_radius),
+            subtitle =
+                when {
+                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
+                    !settings.blur -> AppStrings.get(R.string.str_enable_blur_effect_first)
+                    !settings.progressiveBlur -> AppStrings.get(R.string.str_enable_progressive_blur_first)
+                    else -> "${settings.progressiveBlurRadius} dp"
+                },
+            shape = itemShape(13, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = progressiveRadiusEnabled,
+            onClick = { showProgressiveRadiusDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
         PrefItem(
             icon = Icons.Outlined.ViewCarousel,
             title = AppStrings.get(R.string.str_poster_size),
             subtitle = AppStrings.get(R.string.fmt_of_default_size, settings.homeCardScale.toUiScalePercent()),
-            shape = itemShape(12, itemCount),
+            shape = itemShape(14, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -414,7 +451,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Tag,
             title = AppStrings.get(R.string.str_compact_numbers),
             subtitle = AppStrings.get(R.string.str_shorten_view_and_favorite_counts_e),
-            shape = itemShape(13, itemCount),
+            shape = itemShape(15, itemCount),
             checked = settings.compactNumbers,
             enabled = true,
             onChange = Appearance::setCompactNumbers,
@@ -423,7 +460,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.VisibilityOff,
             title = AppStrings.get(R.string.str_hide_views_favorites),
             subtitle = AppStrings.get(R.string.str_hide_view_and_favorite_counts_on),
-            shape = itemShape(14, itemCount),
+            shape = itemShape(16, itemCount),
             checked = settings.hideStats,
             enabled = true,
             onChange = Appearance::setHideStats,
@@ -432,7 +469,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.TouchApp,
             title = AppStrings.get(R.string.str_haptics),
             subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
-            shape = itemShape(15, itemCount),
+            shape = itemShape(17, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -504,6 +541,13 @@ internal fun CustomizationGroup() {
             label = { it.label },
             onSelect = Appearance::setBarEffect,
             onDismiss = { showBarEffectDialog = false },
+        )
+    }
+
+    if (showProgressiveRadiusDialog && progressiveRadiusEnabled) {
+        ProgressiveBlurRadiusDialog(
+            currentRadius = settings.progressiveBlurRadius,
+            onDismiss = { showProgressiveRadiusDialog = false },
         )
     }
 
@@ -763,6 +807,88 @@ internal fun NightModeItem(
                 contentDescription = null,
                 modifier = Modifier.padding(end = 8.dp),
             )
+        },
+    )
+}
+
+@Composable
+private fun ProgressiveBlurRadiusDialog(
+    currentRadius: Int,
+    onDismiss: () -> Unit,
+) {
+    val original =
+        rememberSaveable {
+            currentRadius.coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)
+        }
+    var selected by rememberSaveable { mutableIntStateOf(original) }
+    var confirmed by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { if (confirmed) onDismiss() }
+    val cancel = {
+        if (!confirmed) Appearance.setProgressiveBlurRadius(original)
+        onDismiss()
+    }
+    val span = (PROGRESSIVE_BLUR_RADIUS_MAX - PROGRESSIVE_BLUR_RADIUS_MIN).toFloat()
+    val sliderTick = rememberStableHapticAction(HapticFeedbackType.SegmentTick)
+    val sliderState =
+        rememberSliderState(
+            value = (selected - PROGRESSIVE_BLUR_RADIUS_MIN) / span,
+        )
+
+    AppDialog(
+        icon = Icons.Outlined.BlurOn,
+        title = AppStrings.get(R.string.str_progressive_blur_radius),
+        onDismiss = cancel,
+        confirmButton = {
+            DialogConfirmButton(AppStrings.get(R.string.str_save)) {
+                confirmed = true
+                onDismiss()
+            }
+        },
+        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = cancel) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "$selected dp",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Slider(
+                    state = sliderState,
+                    onValueChange = {
+                        val snapped =
+                            (PROGRESSIVE_BLUR_RADIUS_MIN + Math.round(it * span))
+                                .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)
+                        if (snapped != selected) {
+                            sliderTick()
+                            Appearance.setProgressiveBlurRadius(snapped)
+                        }
+                        selected = snapped
+                        sliderState.value = (snapped - PROGRESSIVE_BLUR_RADIUS_MIN) / span
+                    },
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        "$PROGRESSIVE_BLUR_RADIUS_MIN dp",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "$PROGRESSIVE_BLUR_RADIUS_MAX dp",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    AppStrings.get(R.string.str_progressive_blur_radius_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         },
     )
 }

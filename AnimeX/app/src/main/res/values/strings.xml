@@ -1046,4 +1046,9 @@
     <string name="str_auto_skip_filler">Auto-skip filler episodes</string>
     <string name="str_automatically_skip_filler_episodes_when_playing_next">Jump past filler episodes when going to the next episode</string>
     <string name="fmt_skip_filler_to_ep">Skip filler → Ep %1$s</string>
+    <string name="str_progressive_blur" translatable="false">Progressive blur</string>
+    <string name="str_progressive_blur_desc">Gradually blur top and bottom bar edges as content scrolls underneath</string>
+    <string name="str_progressive_blur_radius">Progressive blur radius</string>
+    <string name="str_progressive_blur_radius_desc">Adjust blur intensity at full strength (0–60 dp). Changes preview live as you drag.</string>
+    <string name="str_enable_progressive_blur_first">Enable progressive blur first</string>
 </resources>

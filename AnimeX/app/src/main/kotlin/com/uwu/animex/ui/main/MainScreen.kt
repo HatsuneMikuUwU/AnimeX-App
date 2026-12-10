@@ -119,6 +119,8 @@ import com.uwu.animex.ui.search.SearchHistoryList
 import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.isProgressiveBlurActive
+import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.theme.topScrim
@@ -131,6 +133,7 @@ import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 private data class NavItem(
@@ -489,11 +492,18 @@ fun MainScreen(
                     val bg = MaterialTheme.colorScheme.background
                     val fadeHeight = maxOf(floatingTabBarSpace() + MAIN_FADE_EXTRA, topInset + 16.dp)
                     val fadeBrush = remember(bg) { topScrim(bg) }
+                    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
                     Box(
                         Modifier
                             .fillMaxWidth()
                             .height(fadeHeight)
-                            .background(fadeBrush),
+                            .then(
+                                if (useProgressiveBlur) {
+                                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
+                                } else {
+                                    Modifier.background(fadeBrush)
+                                },
+                            ),
                     )
                 }
 

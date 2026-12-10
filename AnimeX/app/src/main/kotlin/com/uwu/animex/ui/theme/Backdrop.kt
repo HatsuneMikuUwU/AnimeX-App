@@ -17,7 +17,10 @@ import com.uwu.animex.ui.liquid.liquidGlass
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.blur.progressiveBlur
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
@@ -106,3 +109,49 @@ fun Modifier.barGlass(
             }
         ).glassStroke(cornerRadius = strokeCornerRadius)
     }
+
+@Composable
+fun isProgressiveBlurActive(backdrop: LayerBackdrop?): Boolean {
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    return backdrop != null &&
+        settings.blur &&
+        settings.progressiveBlur &&
+        settings.progressiveBlurRadius > 0 &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        isRenderEffectSupported()
+}
+
+@Composable
+fun Modifier.progressiveBlurEffect(
+    backdrop: LayerBackdrop?,
+    gradient: ProgressiveBlur,
+    enabled: Boolean = true,
+    blurRadiusDp: Float? = null,
+): Modifier {
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    val radius = blurRadiusDp ?: settings.progressiveBlurRadius.toFloat()
+    if (
+        !enabled ||
+        !settings.blur ||
+        !settings.progressiveBlur ||
+        backdrop == null ||
+        radius <= 0f ||
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        !isRenderEffectSupported()
+    ) {
+        return this
+    }
+    return this.then(
+        Modifier.drawBackdrop(
+            backdrop = backdrop,
+            shape = { RectangleShape },
+            progressiveGradient = gradient,
+            effects = {
+                progressiveBlur(
+                    radiusX = radius * density,
+                    gradient = gradient,
+                )
+            },
+        ),
+    )
+}

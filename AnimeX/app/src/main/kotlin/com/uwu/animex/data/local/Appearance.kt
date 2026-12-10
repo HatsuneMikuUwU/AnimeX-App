@@ -170,6 +170,10 @@ enum class ContrastPreset(
         get() = labelProvider()
 }
 
+const val PROGRESSIVE_BLUR_RADIUS_MIN = 0
+const val PROGRESSIVE_BLUR_RADIUS_MAX = 60
+const val PROGRESSIVE_BLUR_RADIUS_DEFAULT = 25
+
 const val CONTRAST_MIN = -1f
 const val CONTRAST_MAX = 1f
 const val CONTRAST_STEP = 0.1f
@@ -191,6 +195,8 @@ data class AppearanceSettings(
     val amoled: Boolean = false,
     val blur: Boolean = false,
     val barEffect: BarEffect = BarEffect.BLUR,
+    val progressiveBlur: Boolean = false,
+    val progressiveBlurRadius: Int = PROGRESSIVE_BLUR_RADIUS_DEFAULT,
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
     val colorSpec: ColorSpec = ColorSpec.SPEC_2021,
     val contrast: Float = 0f,
@@ -240,6 +246,11 @@ object Appearance {
                 barEffect =
                     runCatching { BarEffect.valueOf(p.getString(PrefKeys.Appearance.BAR_EFFECT, null).orEmpty()) }
                         .getOrDefault(d.barEffect),
+                progressiveBlur = p.getBoolean(PrefKeys.Appearance.PROGRESSIVE_BLUR, d.progressiveBlur),
+                progressiveBlurRadius =
+                    p
+                        .getInt(PrefKeys.Appearance.PROGRESSIVE_BLUR_RADIUS, d.progressiveBlurRadius)
+                        .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX),
                 paletteStyle =
                     runCatching { PaletteStyle.valueOf(p.getString(PrefKeys.Appearance.PALETTE_STYLE, null).orEmpty()) }
                         .getOrDefault(d.paletteStyle),
@@ -293,6 +304,11 @@ object Appearance {
     fun setBlur(enabled: Boolean) = update { it.copy(blur = enabled) }
 
     fun setBarEffect(effect: BarEffect) = update { it.copy(barEffect = effect) }
+
+    fun setProgressiveBlur(enabled: Boolean) = update { it.copy(progressiveBlur = enabled) }
+
+    fun setProgressiveBlurRadius(radius: Int) =
+        update { it.copy(progressiveBlurRadius = radius.coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)) }
 
     fun setPaletteStyle(style: PaletteStyle) = update { it.copy(paletteStyle = style) }
 
@@ -373,6 +389,8 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.AMOLED, next.amoled)
             .putBoolean(PrefKeys.Appearance.BLUR, next.blur)
             .putString(PrefKeys.Appearance.BAR_EFFECT, next.barEffect.name)
+            .putBoolean(PrefKeys.Appearance.PROGRESSIVE_BLUR, next.progressiveBlur)
+            .putInt(PrefKeys.Appearance.PROGRESSIVE_BLUR_RADIUS, next.progressiveBlurRadius)
             .putString(PrefKeys.Appearance.PALETTE_STYLE, next.paletteStyle.name)
             .putString(PrefKeys.Appearance.COLOR_SPEC, next.colorSpec.name)
             .putFloat(PrefKeys.Appearance.CONTRAST, next.contrast)
