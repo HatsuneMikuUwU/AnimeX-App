@@ -43,6 +43,7 @@ import com.uwu.animex.ui.navigation.App
 import com.uwu.animex.ui.navigation.DiscussionLink
 import com.uwu.animex.ui.navigation.EpisodeLink
 import com.uwu.animex.ui.navigation.NotificationRouter
+import com.uwu.animex.ui.navigation.PredictiveBackTracker
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
@@ -57,6 +58,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            onBackPressedDispatcher.setOnBackInvokedDispatcher(
+                PredictiveBackTracker.wrap(onBackInvokedDispatcher),
+            )
+        }
         AppLanguagePrefs.init(this)
         AppNotifier.createChannels(this)
         Appearance.init(this)

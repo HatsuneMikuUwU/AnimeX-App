@@ -113,28 +113,29 @@ object AppMotion {
 
     private val ScaleProgrammaticEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-    fun navScalePopEnter(exitRight: Boolean): EnterTransition =
-        slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { width ->
-            if (exitRight) -width / 4 else width / 4
-        }
+    fun navScalePopEnter(): EnterTransition = EnterTransition.None
 
     fun navScalePopExit(
         exitRight: Boolean,
         isGesture: Boolean,
     ): ExitTransition {
-        val easing = if (isGesture) FastOutSlowInEasing else ScaleProgrammaticEasing
-        val slide =
-            slideOutHorizontally(tween(200, easing = easing)) { width ->
-                if (exitRight) width else -width
-            }
+        val pivotX = if (exitRight) 0.8f else 0.2f
         return if (isGesture) {
-            slide
+            fadeOut(
+                animationSpec = tween(com.uwu.animex.ui.navigation.GESTURE_POP_KEEPALIVE_MS),
+                targetAlpha = 0.999f,
+            )
         } else {
             scaleOut(
-                animationSpec = tween(200, easing = easing),
+                animationSpec = tween(220, easing = ScaleProgrammaticEasing),
                 targetScale = 0.85f,
-                transformOrigin = TransformOrigin(if (exitRight) 0.8f else 0.2f, 0.5f),
-            ) + slide
+                transformOrigin = TransformOrigin(pivotX, 0.5f),
+            ) +
+                slideOutHorizontally(
+                    animationSpec = tween(220, easing = ScaleProgrammaticEasing),
+                ) { width ->
+                    if (exitRight) width else -width
+                }
         }
     }
 
