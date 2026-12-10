@@ -19,11 +19,11 @@ import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.progressiveBlur
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 @Composable
 fun rememberBlurBackdrop(
@@ -118,7 +118,7 @@ fun isProgressiveBlurActive(backdrop: LayerBackdrop?): Boolean {
         settings.progressiveBlur &&
         settings.progressiveBlurRadius > 0 &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        isRenderEffectSupported()
+        isRuntimeShaderSupported()
 }
 
 @Composable
@@ -137,7 +137,7 @@ fun Modifier.progressiveBlurEffect(
         backdrop == null ||
         radius <= 0f ||
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        !isRenderEffectSupported()
+        !isRuntimeShaderSupported()
     ) {
         return this
     }

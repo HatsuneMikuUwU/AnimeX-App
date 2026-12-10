@@ -16,38 +16,37 @@ import com.uwu.animex.ui.theme.glassStroke
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
-import top.yukonga.miuix.kmp.blur.highlight.Highlight
-import top.yukonga.miuix.kmp.blur.highlight.LightPosition
-import top.yukonga.miuix.kmp.blur.highlight.LightSource
-import top.yukonga.miuix.kmp.blur.sensor.rememberDeviceTilt
+import top.yukonga.miuix.kmp.material.EdgeLightSource
+import top.yukonga.miuix.kmp.material.EdgePeak
+import top.yukonga.miuix.kmp.material.EdgeStroke
+import top.yukonga.miuix.kmp.material.sensor.rememberDeviceTilt
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-internal val IosIndicatorSpecular: Highlight =
-    Highlight(
+internal val IosIndicatorSpecular: EdgeStroke =
+    EdgeStroke(
         width = 1.dp,
-        alpha = 1f,
-        style =
-            BloomStroke(
-                color = Color.White.copy(alpha = 0.12f),
-                innerBlurRadius = 2.0.dp,
-                primaryLight =
-                    LightSource(
-                        position = LightPosition(0.5f, -0.3f, -0.05f),
-                        color = Color.White,
-                        intensity = 1f,
-                    ),
-                secondaryLight =
-                    LightSource(
-                        position = LightPosition(0.5f, 0.8f, -0.5f),
-                        color = Color.White,
-                        intensity = 0.4f,
-                    ),
-                dualPeak = true,
+        bevel = 2.0.dp,
+        color = Color.White.copy(alpha = 0.12f),
+        primary =
+            EdgeLightSource(
+                x = 0.5f,
+                y = -0.3f,
+                z = -0.05f,
+                color = Color.White,
+                intensity = 1f,
             ),
+        secondary =
+            EdgeLightSource(
+                x = 0.5f,
+                y = 0.8f,
+                z = -0.5f,
+                color = Color.White,
+                intensity = 0.4f,
+            ),
+        peak = EdgePeak.Dual,
     )
 
 private const val LIGHT_REF_X = 0.5f
@@ -58,14 +57,13 @@ private const val GRAVITY_DIR_THRESHOLD_SQ = 0.01f
 
 @Composable
 internal fun rememberGravityRotatedHighlight(
-    base: Highlight,
+    base: EdgeStroke,
     extraDegrees: Float = 0f,
-): Highlight {
-    val baseStyle = base.style as BloomStroke
+): EdgeStroke {
     val tilt by rememberDeviceTilt()
     val rotatedPrimary =
-        remember(tilt, baseStyle.primaryLight, extraDegrees) {
-            val basePrimary = baseStyle.primaryLight
+        remember(tilt, base.primary, extraDegrees) {
+            val basePrimary = base.primary
             val gx = tilt.gravityX
             val gy = tilt.gravityY
             val gMagSq = gx * gx + gy * gy
@@ -80,16 +78,12 @@ internal fun rememberGravityRotatedHighlight(
             val c = cos(rad).toFloat()
             val s = sin(rad).toFloat()
             basePrimary.copy(
-                position =
-                    LightPosition(
-                        x = LIGHT_REF_X + (c * lx0 - s * ly0),
-                        y = LIGHT_REF_Y + (s * lx0 + c * ly0),
-                        z = basePrimary.position.z,
-                    ),
+                x = LIGHT_REF_X + (c * lx0 - s * ly0),
+                y = LIGHT_REF_Y + (s * lx0 + c * ly0),
             )
         }
     return remember(base, rotatedPrimary) {
-        base.copy(style = baseStyle.copy(primaryLight = rotatedPrimary))
+        base.copy(primary = rotatedPrimary)
     }
 }
 

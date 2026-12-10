@@ -74,6 +74,7 @@ import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.material.edgeStroke
 import kotlin.math.abs
 import kotlin.math.sign
 
@@ -368,7 +369,6 @@ fun <T> LiquidFloatingTabBar(
                                 chromaticAberration = 0.5f,
                             )
                         },
-                        highlight = { pillHighlight.copy(alpha = dampedDragAnimation.pressProgress) },
                         layerBlock = {
                             scaleX = dampedDragAnimation.scaleX
                             scaleY = dampedDragAnimation.scaleY
@@ -384,6 +384,10 @@ fun <T> LiquidFloatingTabBar(
                             )
                             drawRect(Color.Black.copy(alpha = 0.03f * progress))
                         },
+                    ).edgeStroke(
+                        shape = pillShape,
+                        stroke = { pillHighlight },
+                        alpha = { dampedDragAnimation.pressProgress },
                     ).innerShadow(shape = pillShape) {
                         InnerShadow(
                             radius = 8.dp * dampedDragAnimation.pressProgress,
