@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
+import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.liquid.liquidGlass
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
@@ -31,6 +33,7 @@ fun rememberBlurBackdrop(
     background: Color = MaterialTheme.colorScheme.background,
 ): LayerBackdrop? {
     val blurSetting by Appearance.settings.collectAsStateWithLifecycle()
+    val animatedBgActive = LocalAnimatedBackgroundActive.current
     if (
         !enabled ||
         !blurSetting.blur ||
@@ -39,8 +42,14 @@ fun rememberBlurBackdrop(
     ) {
         return null
     }
+    val currentBackground by rememberUpdatedState(
+        if (animatedBgActive) Color.Transparent else background,
+    )
     return rememberLayerBackdrop {
-        drawRect(background)
+        val bg = currentBackground
+        if (bg != Color.Transparent) {
+            drawRect(bg)
+        }
         drawContent()
     }
 }
