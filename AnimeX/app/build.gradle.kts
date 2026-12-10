@@ -181,7 +181,6 @@ dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc01")
-    implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-squircle:0.9.5-rc01")
 
     val room = "2.8.5"
