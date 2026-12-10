@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DesignServices
 import androidx.compose.material.icons.outlined.FormatColorFill
 import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Palette
@@ -617,11 +616,9 @@ internal fun BackgroundGroup() {
     val event = remember { SeasonalEvent.on() }
     var showPicker by rememberSaveable { mutableStateOf(false) }
     var showIntervalDialog by rememberSaveable { mutableStateOf(false) }
-    var showCustomBgSheet by rememberSaveable { mutableStateOf(false) }
     val none = settings.backgroundType == BackgroundType.NONE
     val random = settings.backgroundType == BackgroundType.RANDOM
-    val customBlur = settings.backgroundType == BackgroundType.CUSTOM_BLUR
-    val count = 5
+    val count = 4
     val types = remember { BackgroundType.entries.filter { it !in BackgroundType.SEASONAL } }
 
     SettingGroup(
@@ -641,24 +638,6 @@ internal fun BackgroundGroup() {
             onClick = { showPicker = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Image,
-            title = AppStrings.get(R.string.str_custom_blur_bg_title),
-            subtitle =
-                when {
-                    !customBlur -> AppStrings.get(R.string.str_select_custom_blur_bg_first)
-                    settings.customBgPath.isNotBlank() ->
-                        "${settings.customBgBlurStyle.label} • ${settings.customBgBlurRadius.toInt()} px"
-                    else -> AppStrings.get(R.string.str_custom_blur_pick_image_desc)
-                },
-            shape = itemShape(1, count),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = customBlur,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showCustomBgSheet = true },
-        )
-        PrefItem(
             icon = Icons.Outlined.Shuffle,
             title = AppStrings.get(R.string.str_change_random_background),
             subtitle =
@@ -667,7 +646,7 @@ internal fun BackgroundGroup() {
                 } else {
                     AppStrings.get(R.string.str_select_random_bg_first)
                 },
-            shape = itemShape(2, count),
+            shape = itemShape(1, count),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = random,
@@ -717,18 +696,8 @@ internal fun BackgroundGroup() {
             selected = settings.backgroundType,
             label = { it.label },
             onSelect = Appearance::setBackgroundType,
-            onDismiss = {
-                showPicker = false
-                if (Appearance.settings.value.backgroundType == BackgroundType.CUSTOM_BLUR &&
-                    Appearance.settings.value.customBgPath.isBlank()
-                ) {
-                    showCustomBgSheet = true
-                }
-            },
+            onDismiss = { showPicker = false },
         )
-    }
-    if (showCustomBgSheet) {
-        CustomBackgroundSheet(onDismiss = { showCustomBgSheet = false })
     }
     if (showIntervalDialog) {
         OptionDialog(

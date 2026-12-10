@@ -1046,19 +1046,4 @@
     <string name="str_auto_skip_filler">Auto-skip filler episodes</string>
     <string name="str_automatically_skip_filler_episodes_when_playing_next">Jump past filler episodes when going to the next episode</string>
     <string name="fmt_skip_filler_to_ep">Skip filler → Ep %1$s</string>
-    <string name="str_reset" translatable="false">Reset</string>
-    <string name="str_bg_ambient_glow" translatable="false">Ambient Glow</string>
-    <string name="str_bg_ambient_glow_desc">Soft theme-colored gradient glow behind screens</string>
-    <string name="str_bg_custom_blur">Blurred image</string>
-    <string name="str_bg_custom_blur_desc">Custom wallpaper with Gaussian or Fluid Mesh blur</string>
-    <string name="str_custom_blur_bg_title">Customize blur background</string>
-    <string name="str_select_custom_blur_bg_first">Select Blurred image background first</string>
-    <string name="str_custom_blur_tap_pick">Tap to pick an image</string>
-    <string name="str_custom_blur_pick_image">Pick background image</string>
-    <string name="str_custom_blur_change_image">Change background image</string>
-    <string name="str_custom_blur_pick_image_desc">Pre-baked locally for smooth scrolling on all devices</string>
-    <string name="str_custom_blur_radius">Blur radius</string>
-    <string name="str_custom_blur_retain_color">Keep original colors</string>
-    <string name="str_custom_blur_retain_color_desc">Turn off to tint the background with your theme color</string>
-    <string name="str_custom_blur_applying">Applying…</string>
 </resources>

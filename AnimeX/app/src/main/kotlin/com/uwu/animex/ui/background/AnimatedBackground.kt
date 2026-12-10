@@ -17,14 +17,6 @@ enum class BackgroundType(
     private val descriptionProvider: () -> String,
 ) {
     NONE({ AppStrings.get(R.string.str_off) }, { AppStrings.get(R.string.str_plain_background_without_animation) }),
-    AMBIENT_GLOW(
-        { AppStrings.get(R.string.str_bg_ambient_glow) },
-        { AppStrings.get(R.string.str_bg_ambient_glow_desc) },
-    ),
-    CUSTOM_BLUR(
-        { AppStrings.get(R.string.str_bg_custom_blur) },
-        { AppStrings.get(R.string.str_bg_custom_blur_desc) },
-    ),
     CIRCLES({ AppStrings.get(R.string.str_circles) }, { AppStrings.get(R.string.str_soft_circles_floating_gently) }),
     RINGS(
         { AppStrings.get(R.string.str_ripples) },
@@ -57,8 +49,7 @@ enum class BackgroundType(
     companion object {
         val SEASONAL: Set<BackgroundType> = setOf(HALLOWEEN, FIREWORKS)
 
-        val RANDOMIZABLE: List<BackgroundType> =
-            entries.filter { it != NONE && it != RANDOM && it != CUSTOM_BLUR && it !in SEASONAL }
+        val RANDOMIZABLE: List<BackgroundType> = entries.filter { it != NONE && it != RANDOM && it !in SEASONAL }
     }
 }
 
@@ -78,8 +69,6 @@ fun AnimatedBackground(
 
     Box(modifier.fillMaxSize().clipToBounds()) {
         when (type) {
-            BackgroundType.AMBIENT_GLOW -> AmbientGlowBackground(enableParallax = enableParallax)
-            BackgroundType.CUSTOM_BLUR -> CustomBlurBackground(enableParallax = enableParallax)
             BackgroundType.CIRCLES -> CirclesBackground(enableParallax = enableParallax)
             BackgroundType.RINGS -> RingsBackground(enableParallax = enableParallax)
             BackgroundType.PARTICLES -> ParticlesBackground(enableParallax = enableParallax)

@@ -14,13 +14,6 @@ import com.uwu.animex.data.local.db.SearchHistoryEntity
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.ui.background.BackgroundType
-import com.uwu.animex.ui.background.CUSTOM_BG_BLUR_MAX
-import com.uwu.animex.ui.background.CUSTOM_BG_BLUR_MIN
-import com.uwu.animex.ui.background.CUSTOM_BG_BRIGHTNESS_MAX
-import com.uwu.animex.ui.background.CUSTOM_BG_BRIGHTNESS_MIN
-import com.uwu.animex.ui.background.CUSTOM_BG_CONTRAST_MAX
-import com.uwu.animex.ui.background.CUSTOM_BG_CONTRAST_MIN
-import com.uwu.animex.ui.background.CustomBlurStyle
 import com.uwu.animex.ui.background.RandomInterval
 import com.uwu.animex.ui.theme.coerceToColorAnimMs
 import com.uwu.animex.ui.theme.coerceToFontScale
@@ -113,12 +106,7 @@ object DataBackup {
                             .put("backgroundType", a.backgroundType.name)
                             .put("backgroundParallax", a.backgroundParallax)
                             .put("randomInterval", a.randomInterval.name)
-                            .put("seasonalThemes", a.seasonalThemes)
-                            .put("customBgBlurStyle", a.customBgBlurStyle.name)
-                            .put("customBgBlurRadius", a.customBgBlurRadius.toDouble())
-                            .put("customBgBrightness", a.customBgBrightness.toDouble())
-                            .put("customBgContrast", a.customBgContrast.toDouble())
-                            .put("customBgRetainColor", a.customBgRetainColor),
+                            .put("seasonalThemes", a.seasonalThemes),
                     ).put("player", PlayerPrefs.exportJson())
                     .put("homeSections", HomeSectionPrefs.exportJson())
                     .put(
@@ -412,22 +400,6 @@ object DataBackup {
             randomInterval =
                 runCatching { RandomInterval.valueOf(optString("randomInterval")) }.getOrDefault(d.randomInterval),
             seasonalThemes = optBoolean("seasonalThemes", d.seasonalThemes),
-            customBgBlurStyle =
-                runCatching { CustomBlurStyle.valueOf(optString("customBgBlurStyle")) }
-                    .getOrDefault(d.customBgBlurStyle),
-            customBgBlurRadius =
-                optDouble("customBgBlurRadius", d.customBgBlurRadius.toDouble())
-                    .toFloat()
-                    .coerceIn(CUSTOM_BG_BLUR_MIN, CUSTOM_BG_BLUR_MAX),
-            customBgBrightness =
-                optDouble("customBgBrightness", d.customBgBrightness.toDouble())
-                    .toFloat()
-                    .coerceIn(CUSTOM_BG_BRIGHTNESS_MIN, CUSTOM_BG_BRIGHTNESS_MAX),
-            customBgContrast =
-                optDouble("customBgContrast", d.customBgContrast.toDouble())
-                    .toFloat()
-                    .coerceIn(CUSTOM_BG_CONTRAST_MIN, CUSTOM_BG_CONTRAST_MAX),
-            customBgRetainColor = optBoolean("customBgRetainColor", d.customBgRetainColor),
         )
     }
 }

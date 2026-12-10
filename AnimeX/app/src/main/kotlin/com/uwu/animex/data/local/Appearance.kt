@@ -5,16 +5,6 @@ import androidx.compose.ui.graphics.Color
 import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.ui.background.BackgroundType
-import com.uwu.animex.ui.background.CUSTOM_BG_BLUR_DEFAULT
-import com.uwu.animex.ui.background.CUSTOM_BG_BLUR_MAX
-import com.uwu.animex.ui.background.CUSTOM_BG_BLUR_MIN
-import com.uwu.animex.ui.background.CUSTOM_BG_BRIGHTNESS_DEFAULT
-import com.uwu.animex.ui.background.CUSTOM_BG_BRIGHTNESS_MAX
-import com.uwu.animex.ui.background.CUSTOM_BG_BRIGHTNESS_MIN
-import com.uwu.animex.ui.background.CUSTOM_BG_CONTRAST_DEFAULT
-import com.uwu.animex.ui.background.CUSTOM_BG_CONTRAST_MAX
-import com.uwu.animex.ui.background.CUSTOM_BG_CONTRAST_MIN
-import com.uwu.animex.ui.background.CustomBlurStyle
 import com.uwu.animex.ui.background.RandomInterval
 import com.uwu.animex.ui.theme.COLOR_ANIM_DEFAULT_MS
 import com.uwu.animex.ui.theme.FONT_SCALE_DEFAULT
@@ -220,13 +210,6 @@ data class AppearanceSettings(
     val backgroundParallax: Boolean = true,
     val randomInterval: RandomInterval = RandomInterval.ON_LAUNCH,
     val seasonalThemes: Boolean = true,
-    val customBgPath: String = "",
-    val customBgSourcePath: String = "",
-    val customBgBlurStyle: CustomBlurStyle = CustomBlurStyle.GAUSSIAN,
-    val customBgBlurRadius: Float = CUSTOM_BG_BLUR_DEFAULT,
-    val customBgBrightness: Float = CUSTOM_BG_BRIGHTNESS_DEFAULT,
-    val customBgContrast: Float = CUSTOM_BG_CONTRAST_DEFAULT,
-    val customBgRetainColor: Boolean = false,
 )
 
 val AppearanceSettings.seedColor: Color
@@ -296,22 +279,6 @@ object Appearance {
                         RandomInterval.valueOf(p.getString(PrefKeys.Appearance.RANDOM_INTERVAL, null).orEmpty())
                     }.getOrDefault(d.randomInterval),
                 seasonalThemes = p.getBoolean(PrefKeys.Appearance.SEASONAL_THEMES, d.seasonalThemes),
-                customBgPath = p.getString(PrefKeys.Appearance.CUSTOM_BG_PATH, null).orEmpty(),
-                customBgSourcePath = p.getString(PrefKeys.Appearance.CUSTOM_BG_SOURCE_PATH, null).orEmpty(),
-                customBgBlurStyle =
-                    runCatching {
-                        CustomBlurStyle.valueOf(p.getString(PrefKeys.Appearance.CUSTOM_BG_BLUR_STYLE, null).orEmpty())
-                    }.getOrDefault(d.customBgBlurStyle),
-                customBgBlurRadius =
-                    p.getFloat(PrefKeys.Appearance.CUSTOM_BG_BLUR_RADIUS, d.customBgBlurRadius)
-                        .coerceIn(CUSTOM_BG_BLUR_MIN, CUSTOM_BG_BLUR_MAX),
-                customBgBrightness =
-                    p.getFloat(PrefKeys.Appearance.CUSTOM_BG_BRIGHTNESS, d.customBgBrightness)
-                        .coerceIn(CUSTOM_BG_BRIGHTNESS_MIN, CUSTOM_BG_BRIGHTNESS_MAX),
-                customBgContrast =
-                    p.getFloat(PrefKeys.Appearance.CUSTOM_BG_CONTRAST, d.customBgContrast)
-                        .coerceIn(CUSTOM_BG_CONTRAST_MIN, CUSTOM_BG_CONTRAST_MAX),
-                customBgRetainColor = p.getBoolean(PrefKeys.Appearance.CUSTOM_BG_RETAIN_COLOR, d.customBgRetainColor),
             )
     }
 
@@ -370,26 +337,6 @@ object Appearance {
 
     fun setSeasonalThemes(enabled: Boolean) = update { it.copy(seasonalThemes = enabled) }
 
-    fun setCustomBackground(
-        bakedPath: String,
-        sourcePath: String,
-        blurStyle: CustomBlurStyle,
-        blurRadius: Float,
-        brightness: Float,
-        contrast: Float,
-        retainColor: Boolean,
-    ) = update {
-        it.copy(
-            customBgPath = bakedPath,
-            customBgSourcePath = sourcePath,
-            customBgBlurStyle = blurStyle,
-            customBgBlurRadius = blurRadius.coerceIn(CUSTOM_BG_BLUR_MIN, CUSTOM_BG_BLUR_MAX),
-            customBgBrightness = brightness.coerceIn(CUSTOM_BG_BRIGHTNESS_MIN, CUSTOM_BG_BRIGHTNESS_MAX),
-            customBgContrast = contrast.coerceIn(CUSTOM_BG_CONTRAST_MIN, CUSTOM_BG_CONTRAST_MAX),
-            customBgRetainColor = retainColor,
-        )
-    }
-
     fun lastRandomBackground(): String? =
         if (::appContext.isInitialized) {
             appContext
@@ -410,13 +357,7 @@ object Appearance {
 
     fun restore(settings: AppearanceSettings) =
         update {
-            settings.copy(
-                uiScale = it.uiScale,
-                fontScale = it.fontScale,
-                autoScaleUi = it.autoScaleUi,
-                customBgPath = it.customBgPath,
-                customBgSourcePath = it.customBgSourcePath,
-            )
+            settings.copy(uiScale = it.uiScale, fontScale = it.fontScale, autoScaleUi = it.autoScaleUi)
         }
 
     private fun update(block: (AppearanceSettings) -> AppearanceSettings) {
@@ -456,13 +397,6 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.BACKGROUND_PARALLAX, next.backgroundParallax)
             .putString(PrefKeys.Appearance.RANDOM_INTERVAL, next.randomInterval.name)
             .putBoolean(PrefKeys.Appearance.SEASONAL_THEMES, next.seasonalThemes)
-            .putString(PrefKeys.Appearance.CUSTOM_BG_PATH, next.customBgPath)
-            .putString(PrefKeys.Appearance.CUSTOM_BG_SOURCE_PATH, next.customBgSourcePath)
-            .putString(PrefKeys.Appearance.CUSTOM_BG_BLUR_STYLE, next.customBgBlurStyle.name)
-            .putFloat(PrefKeys.Appearance.CUSTOM_BG_BLUR_RADIUS, next.customBgBlurRadius)
-            .putFloat(PrefKeys.Appearance.CUSTOM_BG_BRIGHTNESS, next.customBgBrightness)
-            .putFloat(PrefKeys.Appearance.CUSTOM_BG_CONTRAST, next.customBgContrast)
-            .putBoolean(PrefKeys.Appearance.CUSTOM_BG_RETAIN_COLOR, next.customBgRetainColor)
             .apply()
     }
 }
