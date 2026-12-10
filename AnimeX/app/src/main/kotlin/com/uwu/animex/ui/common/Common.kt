@@ -2,6 +2,7 @@ package com.uwu.animex.ui.common
 
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -43,6 +44,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.ui.background.AnimatedBackground
+import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
+import com.uwu.animex.ui.background.rememberActiveBackground
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -172,12 +177,22 @@ fun BlurContentBox(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val miniInset = LocalMiniPlayerInset.current
+    val animatedBgActive = LocalAnimatedBackgroundActive.current
+    val renderBackdropBg = backdrop != null && animatedBgActive
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Box(
         modifier
             .fillMaxSize()
+            .then(if (renderBackdropBg) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
             .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
         contentAlignment = contentAlignment,
     ) {
+        if (renderBackdropBg) {
+            AnimatedBackground(
+                type = rememberActiveBackground(),
+                enableParallax = appearance.backgroundParallax,
+            )
+        }
         CompositionLocalProvider(
             LocalTopInset provides pad.calculateTopPadding(),
             LocalBottomInset provides pad.calculateBottomPadding() + miniInset,

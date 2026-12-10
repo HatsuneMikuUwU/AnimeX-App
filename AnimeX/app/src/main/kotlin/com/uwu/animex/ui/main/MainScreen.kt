@@ -89,6 +89,9 @@ import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.notifications.subscription.NotificationHistory
+import com.uwu.animex.ui.background.AnimatedBackground
+import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
+import com.uwu.animex.ui.background.rememberActiveBackground
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.bookmark.BookmarkScreen
 import com.uwu.animex.ui.common.AnimatedNavIcon
@@ -407,11 +410,19 @@ fun MainScreen(
                     LocalBottomInset provides bottomInset,
                     LocalBlurBackdrop provides (if (!landscape) backdrop else null),
                 ) {
+                    val renderBackdropBg = !landscape && backdrop != null && LocalAnimatedBackgroundActive.current
                     Box(
                         Modifier
                             .fillMaxSize()
+                            .then(if (renderBackdropBg) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
                             .then(if (!landscape && backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
                     ) {
+                        if (renderBackdropBg) {
+                            AnimatedBackground(
+                                type = rememberActiveBackground(),
+                                enableParallax = appearance.backgroundParallax,
+                            )
+                        }
                         AnimatedContent(
                             targetState = tab,
                             transitionSpec = {
