@@ -647,7 +647,7 @@ fun PlayerChrome(
                     var accX = 0f
                     var accY = 0f
                     var startPos = 0L
-                    val finish = {
+                    fun finish() {
                         if (mode == 1) {
                             dragEndHaptic()
                             swipeSeek?.let { player.seekTo(it) }
