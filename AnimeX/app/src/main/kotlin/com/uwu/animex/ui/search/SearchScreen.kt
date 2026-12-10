@@ -85,7 +85,14 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.viewmodel.SearchViewModel
+import top.yukonga.miuix.kmp.basic.Button as MiuixButton
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator as MiuixInfiniteProgressIndicator
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -383,37 +390,73 @@ private fun BrowseCategories(
             }
         }
 
-        ExtendedFloatingActionButton(
-            onClick = hapticClick {
-                if (!searching) {
-                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
-            },
-            expanded = fabExpanded && !searching,
-            shape = RoundedCornerShape(16.dp),
-            icon = {
+        if (isMiuixUi()) {
+            MiuixButton(
+                onClick = hapticClick {
+                    if (!searching) {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
+                cornerRadius = 16.dp,
+                colors = MiuixButtonDefaults.buttonColorsPrimary(),
+            ) {
                 if (searching) {
-                    LoadingIndicator(
-                        Modifier.size(22.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    MiuixInfiniteProgressIndicator(
+                        color = MiuixTheme.colorScheme.onPrimary,
+                        size = 18.dp,
+                        strokeWidth = 2.dp,
                     )
                 } else {
-                    Icon(Icons.Outlined.ImageSearch, contentDescription = AppStrings.get(R.string.str_search_by_image))
+                    Icon(
+                        Icons.Outlined.ImageSearch,
+                        contentDescription = AppStrings.get(R.string.str_search_by_image),
+                        modifier = Modifier.size(18.dp),
+                        tint = MiuixTheme.colorScheme.onPrimary,
+                    )
                 }
-            },
-            text = {
-                Text(
+                if (fabExpanded && !searching) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        AppStrings.get(R.string.str_search_by_image),
+                        color = MiuixTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+        } else {
+            ExtendedFloatingActionButton(
+                onClick = hapticClick {
+                    if (!searching) {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                },
+                expanded = fabExpanded && !searching,
+                shape = RoundedCornerShape(16.dp),
+                icon = {
                     if (searching) {
-                        AppStrings.get(
-                            R.string.str_searching,
+                        LoadingIndicator(
+                            Modifier.size(22.dp),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     } else {
-                        AppStrings.get(R.string.str_search_by_image)
-                    },
-                )
-            },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
-        )
+                        Icon(Icons.Outlined.ImageSearch, contentDescription = AppStrings.get(R.string.str_search_by_image))
+                    }
+                },
+                text = {
+                    Text(
+                        if (searching) {
+                            AppStrings.get(
+                                R.string.str_searching,
+                            )
+                        } else {
+                            AppStrings.get(R.string.str_search_by_image)
+                        },
+                    )
+                },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
+            )
+        }
 
         val shown = results
         BackHandler(enabled = cropUri != null) { cropUri = null }

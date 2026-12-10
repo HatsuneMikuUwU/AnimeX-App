@@ -68,6 +68,7 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.theme.isMiuixUi
 
 @Composable
 internal fun EpisodeRow(
@@ -148,8 +149,9 @@ internal fun EpisodeRow(
             meta?.runtime?.let { "${it}m" },
             AniZip.formatDate(meta?.airDate),
         )
+    val epRadius = if (isMiuixUi()) 14.dp else 20.dp
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(epRadius),
         colors =
             CardDefaults.cardColors(
                 containerColor =
@@ -159,7 +161,7 @@ internal fun EpisodeRow(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(epRadius))
                 .hapticClick(onLongClick = onLongClick, onClick = onClick),
     ) {
         Column {

@@ -64,6 +64,8 @@ import com.uwu.animex.ui.common.SingleItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.toggleHaptic
+import com.uwu.animex.ui.theme.isMiuixUi
+import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -329,17 +331,24 @@ internal fun SwitchRow(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                thumbContent = {
-                    Icon(
-                        imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                },
-            )
+            if (isMiuixUi()) {
+                MiuixSwitch(
+                    checked = checked,
+                    onCheckedChange = null,
+                )
+            } else {
+                Switch(
+                    checked = checked,
+                    onCheckedChange = null,
+                    thumbContent = {
+                        Icon(
+                            imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
+                            contentDescription = null,
+                            modifier = Modifier.size(SwitchDefaults.IconSize),
+                        )
+                    },
+                )
+            }
         }
     }
 }

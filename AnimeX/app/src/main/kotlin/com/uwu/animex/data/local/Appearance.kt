@@ -91,6 +91,13 @@ enum class PaletteStyle(
             }
 }
 
+enum class UiStyle(
+    val label: String,
+) {
+    MATERIAL("Material 3"),
+    MIUIX("Miuix"),
+}
+
 enum class BarEffect(
     val label: String,
 ) {
@@ -190,6 +197,7 @@ fun Float.contrastLabel(): String {
 
 data class AppearanceSettings(
     val mode: ThemeMode = ThemeMode.SYSTEM,
+    val uiStyle: UiStyle = UiStyle.MATERIAL,
     val dynamicColor: Boolean = true,
     val accent: AccentPalette = AccentPalette.DEFAULT,
     val amoled: Boolean = false,
@@ -237,6 +245,9 @@ object Appearance {
                 mode =
                     runCatching { ThemeMode.valueOf(p.getString(PrefKeys.Appearance.MODE, null).orEmpty()) }
                         .getOrDefault(d.mode),
+                uiStyle =
+                    runCatching { UiStyle.valueOf(p.getString(PrefKeys.Appearance.UI_STYLE, null).orEmpty()) }
+                        .getOrDefault(d.uiStyle),
                 dynamicColor = p.getBoolean(PrefKeys.Appearance.DYNAMIC, d.dynamicColor),
                 accent =
                     runCatching { AccentPalette.valueOf(p.getString(PrefKeys.Appearance.ACCENT, null).orEmpty()) }
@@ -294,6 +305,8 @@ object Appearance {
     }
 
     fun setMode(mode: ThemeMode) = update { it.copy(mode = mode) }
+
+    fun setUiStyle(uiStyle: UiStyle) = update { it.copy(uiStyle = uiStyle) }
 
     fun setDynamicColor(enabled: Boolean) = update { it.copy(dynamicColor = enabled) }
 
@@ -384,6 +397,7 @@ object Appearance {
             .getSharedPreferences(PrefKeys.Appearance.FILE, Context.MODE_PRIVATE)
             .edit()
             .putString(PrefKeys.Appearance.MODE, next.mode.name)
+            .putString(PrefKeys.Appearance.UI_STYLE, next.uiStyle.name)
             .putBoolean(PrefKeys.Appearance.DYNAMIC, next.dynamicColor)
             .putString(PrefKeys.Appearance.ACCENT, next.accent.name)
             .putBoolean(PrefKeys.Appearance.AMOLED, next.amoled)

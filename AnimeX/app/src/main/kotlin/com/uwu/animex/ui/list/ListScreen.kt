@@ -87,7 +87,12 @@ import com.uwu.animex.ui.common.rememberContinueWatching
 import com.uwu.animex.ui.cuplix.CuplixClearDialog
 import com.uwu.animex.ui.detail.DetailActionButton
 import com.uwu.animex.ui.schedule.DAYS
+import androidx.compose.foundation.layout.width
+import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import top.yukonga.miuix.kmp.basic.Button as MiuixButton
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.GenresViewModel
@@ -393,18 +398,41 @@ fun FilterListScreen(
         },
         floatingActionButton = {
             if (isYear) {
-                ExtendedFloatingActionButton(
-                    onClick = hapticClick { showSeasonSheet = true },
-                    expanded = fabExpanded,
-                    shape = RoundedCornerShape(16.dp),
-                    icon = {
+                if (isMiuixUi()) {
+                    MiuixButton(
+                        onClick = hapticClick { showSeasonSheet = true },
+                        cornerRadius = 16.dp,
+                        colors = MiuixButtonDefaults.buttonColorsPrimary(),
+                    ) {
                         Icon(
                             seasonIcon(season),
                             contentDescription = AppStrings.get(R.string.str_select_season),
+                            modifier = Modifier.size(18.dp),
+                            tint = MiuixTheme.colorScheme.onPrimary,
                         )
-                    },
-                    text = { Text(seasonLabel) },
-                )
+                        if (fabExpanded) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                seasonLabel,
+                                color = MiuixTheme.colorScheme.onPrimary,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
+                } else {
+                    ExtendedFloatingActionButton(
+                        onClick = hapticClick { showSeasonSheet = true },
+                        expanded = fabExpanded,
+                        shape = RoundedCornerShape(16.dp),
+                        icon = {
+                            Icon(
+                                seasonIcon(season),
+                                contentDescription = AppStrings.get(R.string.str_select_season),
+                            )
+                        },
+                        text = { Text(seasonLabel) },
+                    )
+                }
             }
         },
     ) { pad ->

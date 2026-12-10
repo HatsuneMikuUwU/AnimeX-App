@@ -42,6 +42,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
+import com.uwu.animex.ui.theme.isMiuixUi
 
 private enum class CharacterPhase { Loading, Empty, Content }
 
@@ -105,11 +106,13 @@ private fun CharacterListRow(
     item: AnimeCharacter,
     modifier: Modifier = Modifier,
 ) {
+    val miuix = isMiuixUi()
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .clip(RoundedCornerShape(if (miuix) 14.dp else 12.dp))
+            .then(if (miuix) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier)
+            .padding(horizontal = if (miuix) 12.dp else 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val placeholder = MaterialTheme.colorScheme.surfaceContainer

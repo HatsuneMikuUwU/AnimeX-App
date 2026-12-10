@@ -78,6 +78,10 @@ import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.releaseYearLabel
+import com.uwu.animex.ui.theme.isMiuixUi
+import top.yukonga.miuix.kmp.basic.Button as MiuixButton
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.flow.map
 
 @Composable
@@ -106,11 +110,11 @@ internal fun Header(
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp)
                 .aspectRatio(16f / 9f),
-            28.dp,
+            if (isMiuixUi()) 18.dp else 28.dp,
             keepPrevious = true,
         )
         Row(Modifier.padding(16.dp)) {
-            Poster(m.image_poster, Modifier.size(120.dp, 180.dp), 18.dp)
+            Poster(m.image_poster, Modifier.size(120.dp, 180.dp), if (isMiuixUi()) 14.dp else 18.dp)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -150,39 +154,61 @@ internal fun Header(
             enter = AppMotion.expandEnter(),
             exit = AppMotion.expandExit(),
         ) {
-            Button(
-                onClick = hapticClick { playTarget?.let(onPlay) },
-                shapes = ButtonDefaults.shapes(),
-                enabled = playTarget != null && !resolving,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
-            ) {
-                if (resolving) {
-                    AppLoadingIndicator(
-                        Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
+            val playLabel =
+                when {
+                    resolving && playTarget == null && histIdx != null ->
+                        AppStrings.get(R.string.fmt_resume_episode, histIdx)
+                    resolving -> AppStrings.get(R.string.settings_loading_wait)
+                    isContinueNext && playTarget != null ->
+                        AppStrings.get(R.string.fmt_continue_to_episode, playTarget.index.orEmpty())
+                    isResume && playTarget != null ->
+                        AppStrings.get(R.string.fmt_resume_episode, playTarget.index.orEmpty())
+                    playTarget != null ->
+                        AppStrings.get(R.string.fmt_play_episode, playTarget.index.orEmpty())
+                    else -> AppStrings.get(R.string.str_no_episodes_yet)
+                }
+            if (isMiuixUi()) {
+                MiuixButton(
+                    onClick = hapticClick { playTarget?.let(onPlay) },
+                    enabled = playTarget != null && !resolving,
+                    cornerRadius = 16.dp,
+                    colors = MiuixButtonDefaults.buttonColorsPrimary(),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 52.dp),
+                ) {
+                    if (resolving) {
+                        AppLoadingIndicator(
+                            Modifier.size(20.dp),
+                            color = MiuixTheme.colorScheme.onPrimary,
+                        )
+                    } else {
+                        Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = MiuixTheme.colorScheme.onPrimary)
+                    }
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (playTarget == null && histIdx != null) {
-                            AppStrings.get(R.string.fmt_resume_episode, histIdx)
-                        } else {
-                            AppStrings.get(R.string.settings_loading_wait)
-                        },
+                        playLabel,
+                        color = MiuixTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.SemiBold,
                     )
-                } else {
-                    Icon(Icons.Outlined.PlayArrow, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        when {
-                            isContinueNext && playTarget != null ->
-                                AppStrings.get(R.string.fmt_continue_to_episode, playTarget.index.orEmpty())
-                            isResume && playTarget != null ->
-                                AppStrings.get(R.string.fmt_resume_episode, playTarget.index.orEmpty())
-                            playTarget != null ->
-                                AppStrings.get(R.string.fmt_play_episode, playTarget.index.orEmpty())
-                            else -> AppStrings.get(R.string.str_no_episodes_yet)
-                        },
-                    )
+                }
+            } else {
+                Button(
+                    onClick = hapticClick { playTarget?.let(onPlay) },
+                    shapes = ButtonDefaults.shapes(),
+                    enabled = playTarget != null && !resolving,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
+                ) {
+                    if (resolving) {
+                        AppLoadingIndicator(
+                            Modifier.size(24.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(playLabel)
+                    } else {
+                        Icon(Icons.Outlined.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(playLabel)
+                    }
                 }
             }
         }

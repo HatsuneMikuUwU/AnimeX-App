@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -102,7 +103,10 @@ import com.uwu.animex.ui.tracker.dateOf
 import com.uwu.animex.ui.tracker.millisOf
 import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
+import androidx.compose.ui.state.ToggleableState
+import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.util.WindowBlurEffect
+import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -457,6 +461,7 @@ fun AniListEditSheet(
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         options.customLists.forEach { name ->
                             val checked = name in draft
+                            val miuix = isMiuixUi()
                             Row(
                                 Modifier
                                     .fillMaxWidth()
@@ -465,13 +470,22 @@ fun AniListEditSheet(
                                             draft =
                                                 if (checked) draft - name else draft + name
                                         },
-                                    ),
+                                    )
+                                    .padding(vertical = if (miuix) 10.dp else 0.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Checkbox(
-                                    checked = checked,
-                                    onCheckedChange = null,
-                                )
+                                if (miuix) {
+                                    MiuixCheckbox(
+                                        state = ToggleableState(checked),
+                                        onClick = null,
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                } else {
+                                    Checkbox(
+                                        checked = checked,
+                                        onCheckedChange = null,
+                                    )
+                                }
                                 Text(name)
                             }
                         }

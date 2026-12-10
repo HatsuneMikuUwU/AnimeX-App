@@ -61,6 +61,8 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.uwu.animex.R
+import com.uwu.animex.ui.theme.isMiuixUi
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
@@ -245,6 +247,52 @@ fun SectionHeader(
     topPadding: Dp = 18.dp,
     icon: ImageVector? = null,
 ) {
+    if (isMiuixUi()) {
+        val miuixColors = MiuixTheme.colorScheme
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .then(if (onMore != null) Modifier.clickable(onClick = hapticClick(block = onMore)) else Modifier)
+                .padding(start = 16.dp, end = 14.dp, top = topPadding, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(miuixColors.tertiaryContainer),
+                    Alignment.Center,
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = miuixColors.primary,
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(
+                title,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = miuixColors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (onMore != null) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = AppStrings.get(R.string.str_see_all),
+                    modifier = Modifier.size(22.dp),
+                    tint = miuixColors.onSurfaceVariantActions,
+                )
+            }
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = topPadding, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

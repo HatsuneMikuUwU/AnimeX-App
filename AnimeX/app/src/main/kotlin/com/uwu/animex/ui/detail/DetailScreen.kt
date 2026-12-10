@@ -110,7 +110,18 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.navigation.NotificationRouter
 import com.uwu.animex.ui.onboarding.needsNotificationSetup
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.font.FontWeight
+import com.uwu.animex.ui.common.stableNavBarBottomPadding
+import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import top.yukonga.miuix.kmp.basic.Button as MiuixButton
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.basic.NavigationBar as MiuixNavigationBar
+import top.yukonga.miuix.kmp.basic.NavigationBarItem as MiuixNavigationBarItem
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import kotlinx.coroutines.CancellationException
@@ -293,6 +304,7 @@ fun DetailScreen(
     val episodeBadge =
         if (badgeStatus == WatchStatus.WATCHING || badgeStatus == WatchStatus.PLAN_TO_WATCH) unwatchedCount else 0
 
+    val miuix = isMiuixUi()
     val landscape = isLandscape()
     val detailTabs =
         remember {
@@ -499,53 +511,94 @@ fun DetailScreen(
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            if (!isWaitingStatus && tab == 1) {
-                                SmallFloatingActionButton(
-                                    onClick = hapticClick { showSortSheet = true },
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.padding(end = 4.dp),
+                            if (miuix) {
+                                if (!isWaitingStatus && tab == 1) {
+                                    MiuixButton(
+                                        onClick = hapticClick { showSortSheet = true },
+                                        cornerRadius = 14.dp,
+                                        colors = MiuixButtonDefaults.buttonColors(),
+                                    ) {
+                                        Icon(
+                                            episodeSort.icon,
+                                            contentDescription = AppStrings.get(R.string.str_sort_episodes),
+                                            modifier = Modifier.size(18.dp),
+                                            tint = MiuixTheme.colorScheme.onSecondaryVariant,
+                                        )
+                                    }
+                                }
+                                MiuixButton(
+                                    onClick = hapticClick { showStatusSheet = true },
+                                    cornerRadius = 16.dp,
+                                    colors = MiuixButtonDefaults.buttonColorsPrimary(),
                                 ) {
                                     Icon(
-                                        episodeSort.icon,
-                                        contentDescription = AppStrings.get(R.string.str_sort_episodes),
+                                        if (rewatching) Icons.Outlined.Repeat else status?.icon ?: Icons.Outlined.BookmarkBorder,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MiuixTheme.colorScheme.onPrimary,
                                     )
-                                }
-                            }
-                            ExtendedFloatingActionButton(
-                                onClick = hapticClick { showStatusSheet = true },
-                                expanded = fabExpanded,
-                                shape = RoundedCornerShape(16.dp),
-                                icon = {
-                                    val motion = MaterialTheme.motionScheme
-                                    AnimatedContent(
-                                        targetState = status to rewatching,
-                                        transitionSpec = { AppMotion.crossfade(motion) },
-                                        label = "fab-status-icon",
-                                    ) { (s, rw) ->
-                                        Icon(
-                                            if (rw) Icons.Outlined.Repeat else s?.icon ?: Icons.Outlined.BookmarkBorder,
-                                            contentDescription = null,
-                                        )
-                                    }
-                                },
-                                text = {
-                                    val motion = MaterialTheme.motionScheme
-                                    AnimatedContent(
-                                        targetState = status to rewatching,
-                                        transitionSpec = { AppMotion.crossfade(motion) },
-                                        label = "fab-status-text",
-                                    ) { (s, rw) ->
+                                    if (fabExpanded) {
+                                        Spacer(Modifier.width(8.dp))
                                         Text(
-                                            if (rw) {
+                                            if (rewatching) {
                                                 AppStrings.get(R.string.str_rewatching)
                                             } else {
-                                                s?.label
-                                                    ?: AppStrings.get(R.string.str_set_status)
+                                                status?.label ?: AppStrings.get(R.string.str_set_status)
                                             },
+                                            color = MiuixTheme.colorScheme.onPrimary,
+                                            fontWeight = FontWeight.Medium,
                                         )
                                     }
-                                },
-                            )
+                                }
+                            } else {
+                                if (!isWaitingStatus && tab == 1) {
+                                    SmallFloatingActionButton(
+                                        onClick = hapticClick { showSortSheet = true },
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.padding(end = 4.dp),
+                                    ) {
+                                        Icon(
+                                            episodeSort.icon,
+                                            contentDescription = AppStrings.get(R.string.str_sort_episodes),
+                                        )
+                                    }
+                                }
+                                ExtendedFloatingActionButton(
+                                    onClick = hapticClick { showStatusSheet = true },
+                                    expanded = fabExpanded,
+                                    shape = RoundedCornerShape(16.dp),
+                                    icon = {
+                                        val motion = MaterialTheme.motionScheme
+                                        AnimatedContent(
+                                            targetState = status to rewatching,
+                                            transitionSpec = { AppMotion.crossfade(motion) },
+                                            label = "fab-status-icon",
+                                        ) { (s, rw) ->
+                                            Icon(
+                                                if (rw) Icons.Outlined.Repeat else s?.icon ?: Icons.Outlined.BookmarkBorder,
+                                                contentDescription = null,
+                                            )
+                                        }
+                                    },
+                                    text = {
+                                        val motion = MaterialTheme.motionScheme
+                                        AnimatedContent(
+                                            targetState = status to rewatching,
+                                            transitionSpec = { AppMotion.crossfade(motion) },
+                                            label = "fab-status-text",
+                                        ) { (s, rw) ->
+                                            Text(
+                                                if (rw) {
+                                                    AppStrings.get(R.string.str_rewatching)
+                                                } else {
+                                                    s?.label
+                                                        ?: AppStrings.get(R.string.str_set_status)
+                                                },
+                                            )
+                                        }
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -600,18 +653,51 @@ fun DetailScreen(
                     }
                 }
                 if (showBar) {
-                    FloatingTabBarOverlay(
-                        items = detailTabs,
-                        selectedIndex = { tab },
-                        onSelected = { if (state is UiState.Ready) tab = it },
-                        backdrop = backdrop,
-                        label = { it.label },
-                        icon = { item, i ->
-                            TabBadge(if (i == 1) episodeBadge else 0) {
-                                AnimatedNavIcon(tab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                    if (miuix) {
+                        val miuixColors = MiuixTheme.colorScheme
+                        MiuixNavigationBar(
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            color = miuixColors.surface.copy(alpha = 0.94f),
+                            showDivider = true,
+                        ) {
+                            detailTabs.forEachIndexed { i, item ->
+                                val selected = tab == i
+                                val badgeCount = if (i == 1) episodeBadge else 0
+                                MiuixNavigationBarItem(
+                                    selected = selected,
+                                    onClick = hapticClick { if (state is UiState.Ready) tab = i },
+                                    icon = if (selected) item.selectedIcon else item.icon,
+                                    label = item.label,
+                                    badge =
+                                        if (badgeCount > 0) {
+                                            {
+                                                Box(
+                                                    Modifier
+                                                        .size(8.dp)
+                                                        .clip(RoundedCornerShape(4.dp))
+                                                        .background(miuixColors.primary),
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                )
                             }
-                        },
-                    )
+                        }
+                    } else {
+                        FloatingTabBarOverlay(
+                            items = detailTabs,
+                            selectedIndex = { tab },
+                            onSelected = { if (state is UiState.Ready) tab = it },
+                            backdrop = backdrop,
+                            label = { it.label },
+                            icon = { item, i ->
+                                TabBadge(if (i == 1) episodeBadge else 0) {
+                                    AnimatedNavIcon(tab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

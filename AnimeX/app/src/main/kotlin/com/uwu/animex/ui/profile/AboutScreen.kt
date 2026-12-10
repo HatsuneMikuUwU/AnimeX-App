@@ -72,6 +72,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.RotatingCookieFrame
+import com.uwu.animex.ui.theme.isMiuixUi
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -328,7 +329,7 @@ private fun HighlightTile(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(content),
+            Modifier.size(48.dp).clip(if (isMiuixUi()) RoundedCornerShape(14.dp) else MaterialShapes.Cookie9Sided.toShape()).background(content),
             contentAlignment = Alignment.Center,
         ) {
             Icon(item.icon, contentDescription = null, tint = container)
@@ -385,7 +386,7 @@ private fun LinkGroup(links: List<AboutLink>) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(cs.primary),
+                        Modifier.size(48.dp).clip(if (isMiuixUi()) RoundedCornerShape(14.dp) else MaterialShapes.Cookie9Sided.toShape()).background(cs.primary),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(link.icon, contentDescription = null, tint = cs.onPrimary)
