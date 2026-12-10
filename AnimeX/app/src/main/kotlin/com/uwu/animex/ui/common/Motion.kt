@@ -100,6 +100,16 @@ object AppMotion {
                 if (forward) -slidePx else slidePx
             }
 
+    fun navSlideEnter(forward: Boolean): EnterTransition =
+        slideInHorizontally(tween(SHARED_AXIS_MS, easing = EaseOutQuint)) { width ->
+            if (forward) width else -width / 4
+        }
+
+    fun navSlideExit(forward: Boolean): ExitTransition =
+        slideOutHorizontally(tween(SHARED_AXIS_MS, easing = EaseOutQuint)) { width ->
+            if (forward) -width / 4 else width
+        }
+
     @Composable
     fun fadeEnter(): EnterTransition = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())
 

@@ -2,12 +2,11 @@ package com.uwu.animex.ui.navigation
 
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -22,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -51,13 +49,7 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.OfflineBanner
-import com.uwu.animex.ui.common.floatingTabBarSpace
-import com.uwu.animex.ui.common.floatingTopBarSpace
-import com.uwu.animex.ui.theme.isProgressiveBlurActive
-import com.uwu.animex.ui.theme.progressiveBlurEffect
-import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import com.uwu.animex.ui.cuplix.CuplixAllScreen
 import com.uwu.animex.ui.cuplix.CuplixHistoryScreen
 import com.uwu.animex.ui.cuplix.CuplixSavedScreen
@@ -225,14 +217,11 @@ fun App() {
         appearance.backgroundType != BackgroundType.NONE &&
             !route.startsWith("onboarding") &&
             !playerFullscreen
-    val showPersistentTopBlur =
+    val screenHandlesBlurBg =
         !isLandscape &&
-            !route.startsWith("onboarding") &&
-            !route.startsWith("notification-setup") &&
-            !route.startsWith("cuplix") &&
-            !playerFullscreen
-    val rootBgBackdrop = rememberBlurBackdrop(enabled = backgroundActive && showPersistentTopBlur)
-    val usePersistentProgressiveBlur = isProgressiveBlurActive(rootBgBackdrop)
+            appearance.blur &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            isRenderEffectSupported()
 
     CompositionLocalProvider(
         LocalOpenStatusSheet provides openStatusSheet,
@@ -241,49 +230,23 @@ fun App() {
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
     ) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .then(if (rootBgBackdrop != null) Modifier.layerBackdrop(rootBgBackdrop) else Modifier),
+            AnimatedVisibility(
+                visible = backgroundActive && !screenHandlesBlurBg,
+                enter = AppMotion.fadeEnter(),
+                exit = AppMotion.fadeExit(),
             ) {
-                AnimatedVisibility(
-                    visible = backgroundActive,
-                    enter = AppMotion.fadeEnter(),
-                    exit = AppMotion.fadeExit(),
-                ) {
-                    AnimatedBackground(
-                        type = rememberActiveBackground(),
-                        enableParallax = appearance.backgroundParallax,
-                    )
-                }
-            }
-            if (usePersistentProgressiveBlur) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .height(floatingTopBarSpace() + 16.dp)
-                        .progressiveBlurEffect(rootBgBackdrop, ProgressiveBlur.Top),
+                AnimatedBackground(
+                    type = rememberActiveBackground(),
+                    enableParallax = appearance.backgroundParallax,
                 )
-                if (hasFloatingBottomBar) {
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .height(floatingTabBarSpace() + 24.dp)
-                            .progressiveBlurEffect(rootBgBackdrop, ProgressiveBlur.Bottom),
-                    )
-                }
             }
-            val density = LocalDensity.current
-            val slidePx = remember(density) { with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() } }
             NavHost(
                 nav,
                 startDestination = startDestination,
-                enterTransition = { AppMotion.sharedAxisXEnter(forward = true, slidePx = slidePx) },
-                exitTransition = { AppMotion.sharedAxisXExit(forward = true, slidePx = slidePx) },
-                popEnterTransition = { AppMotion.sharedAxisXEnter(forward = false, slidePx = slidePx) },
-                popExitTransition = { AppMotion.sharedAxisXExit(forward = false, slidePx = slidePx) },
+                enterTransition = { AppMotion.navSlideEnter(forward = true) },
+                exitTransition = { AppMotion.navSlideExit(forward = true) },
+                popEnterTransition = { AppMotion.navSlideEnter(forward = false) },
+                popExitTransition = { AppMotion.navSlideExit(forward = false) },
             ) {
                 composable("onboarding") {
                     OnboardingScreen(
