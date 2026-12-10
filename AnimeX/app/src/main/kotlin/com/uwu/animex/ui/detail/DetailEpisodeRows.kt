@@ -242,9 +242,10 @@ internal fun EpisodeRow(
                             }
                             if (malScore != null && malScore > 0.0) {
                                 EpisodeMetaChip(
-                                    text = "★ ${String.format(java.util.Locale.US, "%.2f", malScore)}",
-                                    container = cs.primaryContainer,
-                                    content = cs.onPrimaryContainer,
+                                    label = "★ ${String.format(java.util.Locale.US, "%.2f", malScore)}",
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    emphasized = true,
                                 )
                             }
                             metaChips.forEach { info ->

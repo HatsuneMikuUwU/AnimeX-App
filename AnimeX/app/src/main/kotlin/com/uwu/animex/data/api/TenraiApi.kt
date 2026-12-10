@@ -104,7 +104,7 @@ object TenraiApi {
     private val listCache =
         TtlCache<String, List<TenraiAnimeSummary>>(
             maxEntries = 32,
-            ttlMs = { CachePolicy.ttlMs(CacheKind.SHORT) },
+            ttlMs = { CachePolicy.ttlMs(CacheKind.HOME) },
         )
 
     private val etagCache = ConcurrentHashMap<Int, EtagEntry>()
