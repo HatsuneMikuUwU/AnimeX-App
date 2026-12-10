@@ -2,6 +2,7 @@ package com.uwu.animex.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -9,6 +10,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
@@ -24,6 +26,7 @@ import com.uwu.animex.data.local.seedColor
 import com.materialkolor.PaletteStyle as KolorPaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec as KolorColorSpec
 import com.materialkolor.material3.dynamicColorScheme as kolorScheme
+import top.yukonga.miuix.kmp.utils.MiuixOverscrollFactory
 
 val AppShapes =
     Shapes(
@@ -146,6 +149,10 @@ fun AppTheme(
         typography = AppTypography,
         animate = settings.animateColorChange,
         animationSpec = colorSpec,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalOverscrollFactory provides MiuixOverscrollFactory,
+            content = content,
+        )
+    }
 }

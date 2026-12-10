@@ -6,6 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -27,6 +29,8 @@ import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
+val LocalAnimatedBackgroundBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
+
 @Composable
 fun rememberBlurBackdrop(
     enabled: Boolean = true,
@@ -34,6 +38,8 @@ fun rememberBlurBackdrop(
 ): LayerBackdrop? {
     val blurSetting by Appearance.settings.collectAsStateWithLifecycle()
     val animatedBgActive = LocalAnimatedBackgroundActive.current
+    val animatedBgBackdrop = LocalAnimatedBackgroundBackdrop.current
+    val density = LocalDensity.current
     if (
         !enabled ||
         !blurSetting.blur ||
@@ -42,13 +48,14 @@ fun rememberBlurBackdrop(
     ) {
         return null
     }
-    val currentBackground by rememberUpdatedState(
-        if (animatedBgActive) Color.Transparent else background,
+    val currentBackground by rememberUpdatedState(background)
+    val currentAnimatedBackdrop by rememberUpdatedState(
+        if (animatedBgActive) animatedBgBackdrop else null,
     )
     return rememberLayerBackdrop {
-        val bg = currentBackground
-        if (bg != Color.Transparent) {
-            drawRect(bg)
+        drawRect(currentBackground)
+        currentAnimatedBackdrop?.let { bg ->
+            with(bg) { drawBackdrop(density = density, coordinates = null) }
         }
         drawContent()
     }

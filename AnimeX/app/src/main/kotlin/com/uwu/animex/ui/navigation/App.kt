@@ -44,6 +44,9 @@ import com.uwu.animex.ui.auth.LoginScreen
 import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
+import com.uwu.animex.ui.theme.LocalAnimatedBackgroundBackdrop
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 import com.uwu.animex.ui.background.rememberActiveBackground
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
@@ -217,22 +220,30 @@ fun App() {
             !route.startsWith("onboarding") &&
             !playerFullscreen
 
+    val animatedBgBackdrop = rememberBlurBackdrop(enabled = backgroundActive)
     CompositionLocalProvider(
         LocalOpenStatusSheet provides openStatusSheet,
         LocalMiniPlayerInset provides miniPlayerInset,
         LocalAnimatedBackgroundActive provides backgroundActive,
+        LocalAnimatedBackgroundBackdrop provides animatedBgBackdrop,
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
     ) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            AnimatedVisibility(
-                visible = backgroundActive,
-                enter = AppMotion.fadeEnter(),
-                exit = AppMotion.fadeExit(),
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (animatedBgBackdrop != null) Modifier.layerBackdrop(animatedBgBackdrop) else Modifier),
             ) {
-                AnimatedBackground(
-                    type = rememberActiveBackground(),
-                    enableParallax = appearance.backgroundParallax,
-                )
+                AnimatedVisibility(
+                    visible = backgroundActive,
+                    enter = AppMotion.fadeEnter(),
+                    exit = AppMotion.fadeExit(),
+                ) {
+                    AnimatedBackground(
+                        type = rememberActiveBackground(),
+                        enableParallax = appearance.backgroundParallax,
+                    )
+                }
             }
             val density = LocalDensity.current
             val slidePx = remember(density) { with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() } }
