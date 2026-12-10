@@ -79,7 +79,6 @@ internal fun EpisodeRow(
     meta: AniZipEpisode? = null,
     isFiller: Boolean = false,
     isRecap: Boolean = false,
-    malScore: Double? = null,
     onDownload: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     current: Boolean = false,
@@ -237,14 +236,6 @@ internal fun EpisodeRow(
                                     label = AppStrings.get(R.string.str_episode_recap),
                                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    emphasized = true,
-                                )
-                            }
-                            if (malScore != null && malScore > 0.0) {
-                                EpisodeMetaChip(
-                                    label = "★ ${String.format(java.util.Locale.US, "%.2f", malScore)}",
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     emphasized = true,
                                 )
                             }

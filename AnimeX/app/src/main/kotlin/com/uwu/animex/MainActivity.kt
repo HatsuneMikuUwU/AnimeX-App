@@ -25,7 +25,6 @@ import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CommunityPrefs
-import com.uwu.animex.data.local.TenraiPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.CuplixSaved
 import com.uwu.animex.data.local.CuplixWatched
@@ -79,7 +78,6 @@ class MainActivity : ComponentActivity() {
         SyncSourcePref.init(this)
         Onboarding.init(this)
         CommunityPrefs.init(this)
-        TenraiPrefs.init(this)
         CuplixPrefs.init(this)
         HomeSectionPrefs.init(this)
         CuplixSaved.init(this)

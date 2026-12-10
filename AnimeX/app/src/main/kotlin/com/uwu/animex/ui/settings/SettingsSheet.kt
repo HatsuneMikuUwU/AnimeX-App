@@ -41,7 +41,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
@@ -102,7 +101,6 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.CommunityPrefs
-import com.uwu.animex.data.local.TenraiPrefs
 import com.uwu.animex.data.local.DataBackup
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
@@ -357,7 +355,6 @@ private fun NotificationsGroup() {
 private fun NetworkGroup() {
     val cs = MaterialTheme.colorScheme
     val selected by DohSettings.selected.collectAsStateWithLifecycle()
-    val tenraiEnabled by TenraiPrefs.enabled.collectAsStateWithLifecycle()
     var showDnsDialog by rememberSaveable { mutableStateOf(false) }
 
     SettingGroup(
@@ -365,20 +362,11 @@ private fun NetworkGroup() {
         title = stringResource(R.string.settings_network),
         initiallyExpanded = false,
     ) {
-        SwitchItem(
-            icon = Icons.Outlined.AutoAwesome,
-            title = stringResource(R.string.settings_tenrai_mode),
-            subtitle = stringResource(R.string.settings_tenrai_mode_subtitle),
-            shape = itemShape(0, 2),
-            checked = tenraiEnabled,
-            enabled = true,
-            onChange = TenraiPrefs::setEnabled,
-        )
         PrefItem(
             icon = Icons.Outlined.Cloud,
             title = "DNS over HTTPS",
             subtitle = "${selected.label} · ${selected.description}",
-            shape = itemShape(1, 2),
+            shape = itemShape(0, 1),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,

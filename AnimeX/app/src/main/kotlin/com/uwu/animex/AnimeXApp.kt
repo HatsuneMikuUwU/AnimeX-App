@@ -19,7 +19,6 @@ import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CommunityPrefs
-import com.uwu.animex.data.local.TenraiPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
@@ -54,7 +53,6 @@ class AnimeXApp :
         UserSession.init(this)
         SyncSourcePref.init(this)
         CommunityPrefs.init(this)
-        TenraiPrefs.init(this)
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
         AniZip.init(this)

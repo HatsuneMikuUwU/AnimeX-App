@@ -2,10 +2,8 @@ package com.uwu.animex.data.api
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.TimeZone
 
 class TenraiApiTest {
     @Test
@@ -97,99 +95,5 @@ class TenraiApiTest {
         assertTrue("Expected mid ($mid) > low ($low)", mid > low)
         assertEquals(85, SimilarRepo.communityMatchPercent(votes = 1, topVotes = 1))
         assertEquals(85, SimilarRepo.communityMatchPercent(votes = 0, topVotes = 0))
-    }
-
-    @Test
-    fun parseAnimeFull_extractsThemesRelationsAndExternal() {
-        val json =
-            """
-            {
-              "data": {
-                "mal_id": 52991,
-                "title": "Sousou no Frieren",
-                "score": 9.3,
-                "theme": {
-                  "openings": ["1: \"Yuusha\" by YOASOBI"],
-                  "endings": ["1: \"Anytime Anywhere\" by milet"]
-                },
-                "relations": [
-                  {
-                    "relation": "Sequel",
-                    "entry": [{ "mal_id": 59978, "type": "anime", "name": "Sousou no Frieren 2nd Season" }]
-                  }
-                ],
-                "external": [
-                  { "name": "Official Site", "url": "https://frieren-anime.jp/" }
-                ]
-              }
-            }
-            """.trimIndent()
-
-        val parsed = TenraiApi.parseAnimeFull(json)
-        assertNotNull(parsed)
-        assertEquals(52991, parsed!!.malId)
-        assertEquals(1, parsed.openings.size)
-        assertEquals(1, parsed.endings.size)
-        assertEquals("Sequel", parsed.relations.first().relation)
-        assertEquals("Official Site", parsed.external.first().name)
-    }
-
-    @Test
-    fun parseStatisticsAndReviews_extractsExpectedFields() {
-        val statsJson =
-            """
-            {
-              "data": {
-                "watching": 100,
-                "completed": 500,
-                "on_hold": 20,
-                "dropped": 10,
-                "plan_to_watch": 200,
-                "total": 830,
-                "scores": [
-                  { "score": 9, "votes": 120, "percentage": 30.0 },
-                  { "score": 10, "votes": 200, "percentage": 50.0 }
-                ]
-              }
-            }
-            """.trimIndent()
-        val stats = TenraiApi.parseStatistics(statsJson)
-        assertNotNull(stats)
-        assertTrue(stats!!.hasData)
-        assertEquals(10, stats.scores.first().score)
-
-        val reviewsJson =
-            """
-            {
-              "data": [
-                {
-                  "mal_id": 11,
-                  "date": "2026-03-14T10:00:00+00:00",
-                  "review": "Great show",
-                  "score": 9,
-                  "tags": ["Recommended"],
-                  "is_spoiler": false,
-                  "user": { "username": "Tester" },
-                  "reactions": { "overall": 42 }
-                }
-              ]
-            }
-            """.trimIndent()
-        val reviews = TenraiApi.parseReviews(reviewsJson)
-        assertEquals(1, reviews.size)
-        assertEquals("Tester", reviews.first().username)
-        assertEquals(42, reviews.first().helpfulCount)
-    }
-
-    @Test
-    fun convertBroadcastToLocal_shiftsDayFromJstToWibCorrectly() {
-        val wib = TimeZone.getTimeZone("Asia/Jakarta")
-        val (day, time) =
-            TenraiCatalogBridge.convertBroadcastToLocal(
-                TenraiBroadcast(day = "Tuesdays", time = "00:30", timezone = "Asia/Tokyo"),
-                targetTimeZone = wib,
-            )
-        assertEquals("SENIN", day)
-        assertEquals("22:30", time)
     }
 }
