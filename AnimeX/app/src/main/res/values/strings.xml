@@ -14,6 +14,10 @@
     <string name="update_channel_description">Alerts when a new version of AnimeX is available</string>
     <string name="discussion_channel_name">Discussions &amp; replies</string>
     <string name="discussion_channel_description">Alerts when there are new comments in discussions you follow or replies to your comments</string>
+    <string name="announcement_channel_name">Developer announcements</string>
+    <string name="announcement_channel_description">Important announcements and notices from the AnimeX developer</string>
+    <string name="str_dev_announcement_default_title">AnimeX Announcement</string>
+    <string name="str_open_link">Open link</string>
 
     <!-- Common actions -->
     <string name="action_ok" translatable="false">OK</string>

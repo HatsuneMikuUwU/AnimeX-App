@@ -25,10 +25,12 @@ object AppNotifier {
     const val CHANNEL_EPISODES_WATCHING = "episode_watching"
     const val CHANNEL_EPISODES_PLAN_TO_WATCH = "episode_plan_to_watch"
     const val CHANNEL_DISCUSSIONS = "discussion_alerts"
+    const val CHANNEL_ANNOUNCEMENTS = "dev_announcements"
     private const val LEGACY_CHANNEL_EPISODE_CHECK = "episode_check"
 
     private const val TAG_EPISODES = "episode_alerts_tag"
     private const val TAG_DISCUSSIONS = "discussion_alerts_tag"
+    private const val TAG_ANNOUNCEMENTS = "dev_announcements_tag"
     private const val GROUP_EPISODES = "com.uwu.animex.EPISODES"
     private const val GROUP_DISCUSSIONS = "com.uwu.animex.DISCUSSIONS"
     private const val ID_EPISODES_SUMMARY = 7100
@@ -107,6 +109,14 @@ object AppNotifier {
                     description = context.getString(R.string.discussion_channel_description)
                     enableVibration(true)
                 },
+                NotificationChannel(
+                    CHANNEL_ANNOUNCEMENTS,
+                    context.getString(R.string.announcement_channel_name),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = context.getString(R.string.announcement_channel_description)
+                    enableVibration(true)
+                },
             ),
         )
     }
@@ -163,6 +173,64 @@ object AppNotifier {
                 ).setAutoCancel(true)
                 .build()
         NotificationManagerCompat.from(context).notify(AppUpdate.NOTIFICATION_ID, notif)
+        return true
+    }
+
+    fun showDevAnnouncement(
+        context: Context,
+        title: String?,
+        body: String,
+        url: String? = null,
+    ): Boolean {
+        val cleanBody = body.trim()
+        if (cleanBody.isEmpty() || !canPost(context)) return false
+        createChannels(context)
+
+        val cleanTitle =
+            title
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: AppStrings.get(R.string.str_dev_announcement_default_title)
+        val cleanUrl =
+            url
+                ?.trim()
+                ?.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
+        val notifId = "$cleanTitle:$cleanBody".hashCode()
+        val tapIntent =
+            if (cleanUrl != null) {
+                Intent(Intent.ACTION_VIEW, Uri.parse(cleanUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            } else {
+                Intent(context, MainActivity::class.java).addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                )
+            }
+        val pendingIntent =
+            PendingIntent.getActivity(
+                context,
+                notifId,
+                tapIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+
+        val builder =
+            NotificationCompat
+                .Builder(context, CHANNEL_ANNOUNCEMENTS)
+                .setSmallIcon(R.drawable.ic_stat_episode)
+                .setContentTitle(cleanTitle)
+                .setContentText(cleanBody)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(cleanBody))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setWhen(System.currentTimeMillis())
+                .setShowWhen(true)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+        if (cleanUrl != null) {
+            builder.addAction(0, AppStrings.get(R.string.str_open_link), pendingIntent)
+        }
+        NotificationManagerCompat.from(context).notify(TAG_ANNOUNCEMENTS, notifId, builder.build())
         return true
     }
 

@@ -38,6 +38,18 @@ if msg_type == "app_update":
         data["version"] = version
     is_prerelease = "-" in version
     topic = env("FCM_TOPIC") or ("animex_updates_dev" if is_prerelease else "animex_updates")
+elif msg_type == "dev_announcement":
+    title = env("FCM_TITLE")
+    body = env("FCM_BODY")
+    url = env("FCM_URL")
+    if not body:
+        fail("FCM_BODY is required for dev_announcement")
+    if title:
+        data["title"] = title
+    data["body"] = body
+    if url:
+        data["url"] = url
+    topic = env("FCM_TOPIC") or "animex_announcements"
 else:
     fail(f"unknown FCM_TYPE '{msg_type}'")
 

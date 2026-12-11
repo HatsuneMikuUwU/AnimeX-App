@@ -8,6 +8,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 object FcmTopics {
     const val APP_STABLE = "animex_updates"
     const val APP_DEV = "animex_updates_dev"
+    const val DEV_ANNOUNCEMENT = "animex_announcements"
 }
 
 object FcmTopicManager {
@@ -27,6 +28,7 @@ object FcmTopicManager {
 
         fm.setTopic(FcmTopics.APP_STABLE, updates)
         fm.setTopic(FcmTopics.APP_DEV, updates && s.prereleases)
+        fm.setTopic(FcmTopics.DEV_ANNOUNCEMENT, true)
     }
 
     private fun FirebaseMessaging.setTopic(

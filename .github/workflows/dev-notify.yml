@@ -1,0 +1,44 @@
+name: Send Dev Notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Judul notifikasi (opsional)'
+        required: false
+        default: 'Hatsune Miku'
+        type: string
+      body:
+        description: 'Isi pesan pemberitahuan'
+        required: true
+        type: string
+      url:
+        description: 'Link opsional saat notifikasi diketuk (https://...)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  notify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Send dev announcement via FCM
+        env:
+          FCM_PROJECT_ID: ${{ secrets.FCM_PROJECT_ID }}
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+          FCM_TYPE: dev_announcement
+          FCM_TITLE: ${{ inputs.title }}
+          FCM_BODY: ${{ inputs.body }}
+          FCM_URL: ${{ inputs.url }}
+        run: |
+          pip install cryptography
+          python3 .github/scripts/send_fcm.py

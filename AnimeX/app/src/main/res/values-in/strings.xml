@@ -13,6 +13,10 @@
     <string name="update_channel_description">Kabar saat ada versi AnimeX baru</string>
     <string name="discussion_channel_name">Diskusi &amp; balasan</string>
     <string name="discussion_channel_description">Kabar saat ada komentar baru di diskusi yang kamu ikuti atau balasan komentar kamu</string>
+    <string name="announcement_channel_name">Pemberitahuan developer</string>
+    <string name="announcement_channel_description">Pengumuman dan info penting dari developer AnimeX</string>
+    <string name="str_dev_announcement_default_title">Pengumuman AnimeX</string>
+    <string name="str_open_link">Buka tautan</string>
 
     <!-- Common actions -->
     <string name="action_cancel">Gak usah deh</string>

@@ -19,6 +19,7 @@ class AnimeXFcmService : FirebaseMessagingService() {
 
         when (data[KEY_TYPE]) {
             TYPE_APP_UPDATE -> handleAppUpdate(data[KEY_VERSION])
+            TYPE_DEV_ANNOUNCEMENT -> handleDevAnnouncement(data[KEY_TITLE], data[KEY_BODY], data[KEY_URL])
             else -> Log.d(TAG, "unknown type '${data[KEY_TYPE]}', ignoring")
         }
     }
@@ -28,10 +29,23 @@ class AnimeXFcmService : FirebaseMessagingService() {
         AppNotifier.showAppUpdate(applicationContext, version)
     }
 
+    private fun handleDevAnnouncement(
+        title: String?,
+        body: String?,
+        url: String?,
+    ) {
+        if (body.isNullOrBlank()) return
+        AppNotifier.showDevAnnouncement(applicationContext, title, body, url)
+    }
+
     companion object {
         private const val TAG = "AnimeXFcm"
         private const val KEY_TYPE = "type"
         private const val KEY_VERSION = "version"
+        private const val KEY_TITLE = "title"
+        private const val KEY_BODY = "body"
+        private const val KEY_URL = "url"
         private const val TYPE_APP_UPDATE = "app_update"
+        private const val TYPE_DEV_ANNOUNCEMENT = "dev_announcement"
     }
 }
