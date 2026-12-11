@@ -236,7 +236,7 @@ fun App() {
                         enableCornerClip = true,
                         cornerClipRadius = 32.dp,
                         cornerClipMode = NavCornerClipMode.All,
-                        dimAmount = 0.32f,
+                        dimAmount = 0.5f,
                         backdropColor = backdropColor,
                         blockInputDuringTransition = true,
                     )
