@@ -5,10 +5,8 @@ package com.uwu.animex.ui.main
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +27,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.DateRange
@@ -268,8 +267,6 @@ fun MainScreen(
     val searchExpanded =
         searchBarState.targetValue == SearchBarValue.Expanded ||
             searchBarState.currentValue == SearchBarValue.Expanded
-    val searchTransitionState = remember { MutableTransitionState(false) }
-    searchTransitionState.targetState = searchExpanded
     fun closeSearch() {
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
@@ -369,7 +366,6 @@ fun MainScreen(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Scaffold(containerColor = screenContainerColor()) { _ ->
         val bottomInset = (if (landscape) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
-        Box(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize()) {
             if (landscape) {
                 NavigationRail(
@@ -448,78 +444,116 @@ fun MainScreen(
                                 enableParallax = appearance.backgroundParallax,
                             )
                         }
-                        AnimatedContent(
-                            targetState = tab,
-                            transitionSpec = {
-                                AppMotion.fadeThrough()
-                            },
-                            label = "main-tab",
-                            modifier = Modifier.fillMaxSize(),
-                        ) { currentTab ->
-                            tabStateHolder.SaveableStateProvider(key = currentTab) {
-                                when (currentTab) {
-                                    0 -> HomeScreen(onOpen, onMore, onPlay, onPlayCuplix)
-                                    1 -> ScheduleScreen(onOpen)
-                                    2 ->
-                                        ExploreScreen(
-                                            onFilter = onFilter,
-                                            onOpen = onOpen,
-                                            onOpenCategory = onOpenCategory,
-                                            onOpenStudio = onOpenStudio,
-                                            onOpenYear = onOpenYear,
-                                            onOpenType = onOpenType,
-                                        )
-                                    else -> BookmarkScreen(onOpen)
-                                }
-                            }
-                        }
-                        var shownQuery by remember { mutableStateOf(query) }
-                        if (query.isNotBlank()) shownQuery = query
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = query.isNotBlank(),
+                        AnimatedVisibility(
+                            visible = !searchExpanded,
                             enter = AppMotion.fadeEnter(),
                             exit = AppMotion.fadeExit(),
+                            modifier = Modifier.fillMaxSize(),
                         ) {
-                            val activeQuery = shownQuery
-                            Column(
-                                Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.background),
-                            ) {
-                                if (landscape) {
-                                    Row(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .clickable(
-                                                onClick = { scope.launch { searchBarState.animateToExpanded() } },
-                                            ).padding(start = 16.dp, top = 8.dp, end = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Icon(Icons.Outlined.Search, contentDescription = null)
-                                        Text(
-                                            activeQuery,
-                                            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        IconButton(
-                                            onClick = hapticClick { clearSearch() },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.Close,
-                                                contentDescription = stringResource(R.string.search_clear),
-                                            )
+                            Box(Modifier.fillMaxSize()) {
+                                AnimatedContent(
+                                    targetState = tab,
+                                    transitionSpec = {
+                                        AppMotion.fadeThrough()
+                                    },
+                                    label = "main-tab",
+                                    modifier = Modifier.fillMaxSize(),
+                                ) { currentTab ->
+                                    tabStateHolder.SaveableStateProvider(key = currentTab) {
+                                        when (currentTab) {
+                                            0 -> HomeScreen(onOpen, onMore, onPlay, onPlayCuplix)
+                                            1 -> ScheduleScreen(onOpen)
+                                            2 ->
+                                                ExploreScreen(
+                                                    onFilter = onFilter,
+                                                    onOpen = onOpen,
+                                                    onOpenCategory = onOpenCategory,
+                                                    onOpenStudio = onOpenStudio,
+                                                    onOpenYear = onOpenYear,
+                                                    onOpenType = onOpenType,
+                                                )
+                                            else -> BookmarkScreen(onOpen)
                                         }
                                     }
                                 }
-                                PaginatedMovieGrid(
-                                    loadKey = "search" to activeQuery,
-                                    loader = { page, force -> Api.search(activeQuery, page = page, force = force) },
-                                    onOpen = onOpen,
-                                )
+                                var shownQuery by remember { mutableStateOf(query) }
+                                if (query.isNotBlank()) shownQuery = query
+                                AnimatedVisibility(
+                                    visible = query.isNotBlank(),
+                                    enter = AppMotion.fadeEnter(),
+                                    exit = AppMotion.fadeExit(),
+                                ) {
+                                    val activeQuery = shownQuery
+                                    Column(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .background(screenContainerColor()),
+                                    ) {
+                                        if (landscape) {
+                                            Row(
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .clickable(
+                                                        onClick = { scope.launch { searchBarState.animateToExpanded() } },
+                                                    ).padding(start = 16.dp, top = 8.dp, end = 4.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Icon(Icons.Outlined.Search, contentDescription = null)
+                                                Text(
+                                                    activeQuery,
+                                                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                IconButton(
+                                                    onClick = hapticClick { clearSearch() },
+                                                    shapes = IconButtonDefaults.shapes(),
+                                                ) {
+                                                    Icon(
+                                                        Icons.Outlined.Close,
+                                                        contentDescription = stringResource(R.string.search_clear),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        PaginatedMovieGrid(
+                                            loadKey = "search" to activeQuery,
+                                            loader = { page, force -> Api.search(activeQuery, page = page, force = force) },
+                                            onOpen = onOpen,
+                                        )
+                                    }
+                                }
                             }
+                        }
+                        AnimatedVisibility(
+                            visible = searchExpanded,
+                            enter = AppMotion.fadeEnter(),
+                            exit = AppMotion.fadeExit(),
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            SearchHistoryList(
+                                typed = textFieldState.text.toString(),
+                                onPick = {
+                                    textFieldState.setTextAndPlaceCursorAtEnd(it)
+                                    submit(it)
+                                },
+                                onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
+                                onOpenSuggestion = { movie ->
+                                    val id = movie.id
+                                    if (id.isNullOrBlank()) {
+                                        val t = movie.title.orEmpty()
+                                        textFieldState.setTextAndPlaceCursorAtEnd(t)
+                                        submit(t)
+                                    } else {
+                                        movie.title?.let { SearchHistory.record(it) }
+                                        clearSearch()
+                                        closeSearch()
+                                        onOpen(id)
+                                    }
+                                },
+                                topContentPadding = if (landscape) 72.dp else topInset + 8.dp,
+                            )
                         }
                     }
                 }
@@ -543,12 +577,14 @@ fun MainScreen(
                     )
                 }
 
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = topInset + 16.dp),
-                ) {
-                    UpdateBanner(onOpenDetails = onOpenUpdate)
+                if (!searchExpanded) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = topInset + 16.dp),
+                    ) {
+                        UpdateBanner(onOpenDetails = onOpenUpdate)
+                    }
                 }
 
                 if (!landscape) {
@@ -562,6 +598,24 @@ fun MainScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        AnimatedVisibility(
+                            visible = searchExpanded,
+                            enter = AppMotion.fadeEnter(),
+                            exit = AppMotion.fadeExit(),
+                        ) {
+                            FloatingGlassButton(
+                                contentDescription = stringResource(R.string.str_back),
+                                onClick = hapticClick { closeSearch() },
+                                backdrop = backdrop,
+                                size = 56.dp,
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
                         SearchBar(
                             state = searchBarState,
                             inputField = inputField,
@@ -585,154 +639,92 @@ fun MainScreen(
                                         },
                                 ),
                         )
-                        FloatingGlassButton(
-                            contentDescription = stringResource(R.string.notifications_center_cd),
-                            onClick = hapticClick(block = onOpenNotifications),
-                            backdrop = backdrop,
-                            size = 56.dp,
+                        AnimatedVisibility(
+                            visible = !searchExpanded,
+                            enter = AppMotion.fadeEnter(),
+                            exit = AppMotion.fadeExit(),
                         ) {
-                            AppBadgedBox(count = historyCount) {
-                                Icon(
-                                    Icons.Outlined.Notifications,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
+                            FloatingGlassButton(
+                                contentDescription = stringResource(R.string.notifications_center_cd),
+                                onClick = hapticClick(block = onOpenNotifications),
+                                backdrop = backdrop,
+                                size = 56.dp,
+                            ) {
+                                AppBadgedBox(count = historyCount) {
+                                    Icon(
+                                        Icons.Outlined.Notifications,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
                             }
                         }
+                    }
+                } else if (searchExpanded) {
+                    val landscapeFocusRequester = remember { FocusRequester() }
+                    LaunchedEffect(Unit) {
+                        landscapeFocusRequester.requestFocus()
+                        keyboardController?.show()
+                    }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp, start = 16.dp, end = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FloatingGlassButton(
+                            contentDescription = stringResource(R.string.str_back),
+                            onClick = hapticClick { closeSearch() },
+                            backdrop = null,
+                            size = 56.dp,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        SearchBar(
+                            state = searchBarState,
+                            inputField = { renderInputField(Modifier.focusRequester(landscapeFocusRequester)) },
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .barGlass(
+                                        style = GlassStyle.Flat,
+                                        backdrop = null,
+                                        shape = SearchBarDefaults.inputFieldShape,
+                                        container = MaterialTheme.colorScheme.surfaceContainer,
+                                        drawFlatBackground = false,
+                                    ),
+                            colors =
+                                SearchBarDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                ),
+                        )
                     }
                 }
 
                 if (!landscape) {
-                    FloatingTabBarOverlay(
-                        items = navItems,
-                        selectedIndex = { tab.coerceIn(0, navItems.lastIndex) },
-                        onSelected = selectTab,
-                        backdrop = backdrop,
-                        fadeExtra = MAIN_FADE_EXTRA,
-                        label = { it.label },
-                        icon = { item, i -> NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
-                    )
-                }
-            }
-        }
-        AnimatedVisibility(
-            visibleState = searchTransitionState,
-            enter = AppMotion.fadeEnter(),
-            exit = AppMotion.fadeExit(),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            val searchFocusRequester = remember { FocusRequester() }
-            LaunchedEffect(Unit) {
-                searchFocusRequester.requestFocus()
-                keyboardController?.show()
-            }
-            val searchContentBackdrop = rememberBlurBackdrop()
-            var overlayBarHeightPx by remember { mutableStateOf(0f) }
-            val overlayTopInset =
-                if (overlayBarHeightPx > 0f) {
-                    maxOf(with(density) { overlayBarHeightPx.toDp() }, topInset)
-                } else {
-                    maxOf(topInset, statusBarTop + 64.dp)
-                }
-            val overlayGlassStyle = resolveGlassStyle(searchContentBackdrop, appearance.barEffect)
-            val overlayBg = MaterialTheme.colorScheme.background
-            val overlayFadeBrush = remember(overlayBg) { topScrim(overlayBg) }
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                    ),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(overlayBg)
-                        .then(
-                            if (searchContentBackdrop != null) {
-                                Modifier.layerBackdrop(searchContentBackdrop)
-                            } else {
-                                Modifier
-                            },
-                        ),
-                ) {
-                    if (LocalAnimatedBackgroundActive.current) {
-                        AnimatedBackground(
-                            type = rememberActiveBackground(),
-                            enableParallax = appearance.backgroundParallax,
-                        )
-                    }
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    AnimatedVisibility(
+                        visible = !searchExpanded,
+                        enter = AppMotion.fadeEnter(),
+                        exit = AppMotion.fadeExit(),
+                        modifier = Modifier.fillMaxSize(),
                     ) {
-                        SearchHistoryList(
-                            typed = textFieldState.text.toString(),
-                            onPick = {
-                                textFieldState.setTextAndPlaceCursorAtEnd(it)
-                                submit(it)
-                            },
-                            onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
-                            onOpenSuggestion = { movie ->
-                                val id = movie.id
-                                if (id.isNullOrBlank()) {
-                                    val t = movie.title.orEmpty()
-                                    textFieldState.setTextAndPlaceCursorAtEnd(t)
-                                    submit(t)
-                                } else {
-                                    movie.title?.let { SearchHistory.record(it) }
-                                    clearSearch()
-                                    closeSearch()
-                                    onOpen(id)
-                                }
-                            },
-                            topContentPadding = overlayTopInset + 8.dp,
+                        FloatingTabBarOverlay(
+                            items = navItems,
+                            selectedIndex = { tab.coerceIn(0, navItems.lastIndex) },
+                            onSelected = selectTab,
+                            backdrop = backdrop,
+                            fadeExtra = MAIN_FADE_EXTRA,
+                            label = { it.label },
+                            icon = { item, i -> NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
                         )
                     }
                 }
-
-                val overlayFadeHeight = maxOf(floatingTabBarSpace() + MAIN_FADE_EXTRA, overlayTopInset + 16.dp)
-                val useOverlayProgressiveBlur = isProgressiveBlurActive(searchContentBackdrop)
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(overlayFadeHeight)
-                        .then(
-                            if (useOverlayProgressiveBlur) {
-                                Modifier.progressiveBlurEffect(searchContentBackdrop, ProgressiveBlur.Top)
-                            } else {
-                                Modifier.background(overlayFadeBrush)
-                            },
-                        ),
-                )
-
-                Box(
-                    Modifier
-                        .onSizeChanged { overlayBarHeightPx = it.height.toFloat() }
-                        .fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                        .padding(top = statusBarTop + 8.dp)
-                        .padding(horizontal = 16.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .barGlass(
-                                style = overlayGlassStyle,
-                                backdrop = searchContentBackdrop,
-                                shape = SearchBarDefaults.inputFieldShape,
-                                container = MaterialTheme.colorScheme.surfaceContainer,
-                                drawFlatBackground = true,
-                            ),
-                    ) {
-                        renderInputField(Modifier.focusRequester(searchFocusRequester))
-                    }
-                }
             }
-        }
         }
     }
 }
