@@ -7,6 +7,18 @@ class Navigator(private val stack: NavBackStack) {
         stack.add(route)
     }
 
+    fun openDetail(id: String) {
+        val originUid = (stack.lastOrNull() as? Route)?.uid.orEmpty()
+        val resolved =
+            if (originUid.isNotBlank()) {
+                DetailTransitionRegistry.resolve(originUid, id)
+            } else {
+                Route.Detail(id)
+            }
+        val target = if (stack.any { (it as? Route)?.uid == resolved.uid }) Route.Detail(id) else resolved
+        push(target)
+    }
+
     fun pop() {
         if (stack.size > 1) stack.removeAt(stack.lastIndex)
     }

@@ -59,6 +59,7 @@ fun LocalProgressCard(
         total = total,
         modifier = modifier,
         loading = totalOrNull == null,
+        movieId = m.id,
         onLongClick = onLongClick ?: statusLongClick,
         onClick = onClick,
     )

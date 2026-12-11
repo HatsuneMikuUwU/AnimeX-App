@@ -39,6 +39,7 @@ class PageStores : ViewModel() {
         dead.forEach {
             stores.remove(it)?.clear()
             saved.removeState(it)
+            DetailTransitionRegistry.pruneOrigin(it)
         }
     }
 
@@ -71,7 +72,10 @@ class PageScope(
         }
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             LocalPageBackground.current()
-            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+            CompositionLocalProvider(
+                LocalViewModelStoreOwner provides owner,
+                LocalRouteUid provides uid,
+            ) {
                 saved.SaveableStateProvider(uid) { content() }
             }
         }

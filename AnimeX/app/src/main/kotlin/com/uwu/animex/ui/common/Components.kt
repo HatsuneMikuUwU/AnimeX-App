@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -145,7 +146,7 @@ fun Poster(
         }
     Box(
         modifier
-            .clip(RoundedCornerShape(radius))
+            .squircleClip(radius)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         if (data != null) {

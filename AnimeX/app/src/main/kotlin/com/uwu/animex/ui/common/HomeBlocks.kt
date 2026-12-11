@@ -59,6 +59,8 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.navigation.detailTransitionSource
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
@@ -77,14 +79,15 @@ fun HotBlock(
             Column(
                 Modifier
                     .width(280.dp * scale)
-                    .clip(RoundedCornerShape(24.dp))
+                    .detailTransitionSource(m.id, cornerRadius = 24.dp)
+                    .squircleClip(24.dp)
                     .cardBackground()
                     .hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
                     ).padding(8.dp),
             ) {
-                Box(Modifier.clip(RoundedCornerShape(16.dp))) {
+                Box(Modifier.squircleClip(16.dp)) {
                     Poster(
                         m.coverOrPoster(),
                         Modifier.fillMaxWidth().height(150.dp * scale),
@@ -206,7 +209,8 @@ fun PopularBlock(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
+                            .detailTransitionSource(m.id, cornerRadius = 16.dp)
+                            .squircleClip(16.dp)
                             .background(
                                 if (rank == 1) {
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
@@ -339,7 +343,8 @@ fun RandomPreviewPager(
                         scaleX = scale
                         scaleY = scale
                         alpha = 1f - 0.4f * away
-                    }.clip(RoundedCornerShape(32.dp))
+                    }.detailTransitionSource(m.id, cornerRadius = 32.dp)
+                    .squircleClip(32.dp)
                     .hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },

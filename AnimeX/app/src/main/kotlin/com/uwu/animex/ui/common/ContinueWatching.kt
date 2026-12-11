@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -253,7 +254,7 @@ private fun ContinueWatchingCard(
 
     Row(
         modifier
-            .clip(RoundedCornerShape(20.dp))
+            .squircleClip(20.dp)
             .cardBackground()
             .hapticClick(onLongClick = onLongClick, onClick = click)
             .padding(8.dp),

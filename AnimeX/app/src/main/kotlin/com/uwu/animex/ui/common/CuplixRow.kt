@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -106,7 +107,7 @@ fun CuplixCard(
 ) {
     Column(
         modifier
-            .clip(RoundedCornerShape(22.dp))
+            .squircleClip(22.dp)
             .cardBackground()
             .hapticClick {
                 if (!clip.id_episode.isNullOrBlank()) onPlay(clip)
@@ -116,7 +117,7 @@ fun CuplixCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(CUPLIX_POSTER_RATIO)
-                .clip(RoundedCornerShape(16.dp)),
+                .squircleClip(16.dp),
         ) {
             Poster(clip.url_thumbnail, Modifier.fillMaxSize(), radius = 16.dp)
             Box(

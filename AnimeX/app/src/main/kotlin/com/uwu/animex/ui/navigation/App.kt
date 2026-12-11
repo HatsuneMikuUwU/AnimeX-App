@@ -118,7 +118,7 @@ fun App() {
         NotificationRouter.pendingDetail.value = null
         showSettings = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
-        nav.push(Route.Detail(id))
+        nav.openDetail(id)
     }
 
     val pendingEpisode by NotificationRouter.pendingEpisode.collectAsStateWithLifecycle()
@@ -262,7 +262,7 @@ fun App() {
                         pages.Page(key) {
                             NotificationCenterScreen(
                                 onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
+                                onOpen = { nav.openDetail(it) },
                             )
                         }
                     }
@@ -280,7 +280,7 @@ fun App() {
                         pages.Page(key) {
                             MainScreen(
                                 onOpenUpdate = { nav.push(Route.Update()) },
-                                onOpen = { nav.push(Route.Detail(it)) },
+                                onOpen = { nav.openDetail(it) },
                                 onMore = { nav.push(if (it == "cuplix") Route.Clips() else Route.Listing(it)) },
                                 onFilter = { kind, id, title -> openFilter(kind, id, title) },
                                 onOpenCategory = { nav.push(Route.Category()) },
@@ -303,7 +303,7 @@ fun App() {
                         pages.Page(key) {
                             MalProfileScreen(
                                 onBack = { nav.pop() },
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                                onOpenDetail = { nav.openDetail(it) },
                             )
                         }
                     }
@@ -311,7 +311,7 @@ fun App() {
                         pages.Page(key) {
                             AniListProfileScreen(
                                 onBack = { nav.pop() },
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                                onOpenDetail = { nav.openDetail(it) },
                             )
                         }
                     }
@@ -327,7 +327,7 @@ fun App() {
                         pages.Page(key) {
                             DownloadsPage(
                                 onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
+                                onOpen = { nav.openDetail(it) },
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
@@ -371,7 +371,7 @@ fun App() {
                             ListScreen(
                                 key = key.key,
                                 onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
+                                onOpen = { nav.openDetail(it) },
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
@@ -389,16 +389,16 @@ fun App() {
                                 id = id,
                                 title = title,
                                 onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
+                                onOpen = { nav.openDetail(it) },
                             )
                         }
                     }
-                    entry<Route.Detail>(swipeDismiss = NavSwipeDirection.None) { key ->
+                    entry<Route.Detail>(transition = DetailNavTransition, swipeDismiss = NavSwipeDirection.None) { key ->
                         pages.Page(key) {
                             DetailScreen(
                                 id = key.id,
                                 onBack = { nav.pop() },
-                                onOpen = { seasonId -> nav.push(Route.Detail(seasonId)) },
+                                onOpen = { seasonId -> nav.openDetail(seasonId) },
                                 onOpenDiscussion = { movieId, title ->
                                     nav.push(Route.Discussion(movieId, title.orEmpty()))
                                 },
@@ -499,7 +499,7 @@ fun App() {
                             CuplixShortsScreen(
                                 startClipId = key.clipId,
                                 onBack = { nav.pop() },
-                                onOpenAnime = { animeId -> nav.push(Route.Detail(animeId)) },
+                                onOpenAnime = { animeId -> nav.openDetail(animeId) },
                                 onPlayEpisode = { clip ->
                                     nav.pop()
                                     openPlayer(
@@ -531,7 +531,7 @@ fun App() {
                 hidden = hidePlayerOverlay,
                 onOpenAnime = { animeId ->
                     MiniPlayerController.minimize()
-                    nav.push(Route.Detail(animeId))
+                    nav.openDetail(animeId)
                 },
                 onNeedLogin = {
                     MiniPlayerController.minimize()
