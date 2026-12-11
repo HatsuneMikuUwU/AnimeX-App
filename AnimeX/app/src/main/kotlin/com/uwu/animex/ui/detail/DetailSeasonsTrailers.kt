@@ -62,8 +62,6 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.navigation.detailTransitionSource
-import top.yukonga.miuix.kmp.squircle.squircleClip
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.rememberStatusLongClick
 
@@ -150,8 +148,7 @@ internal fun SeasonCard(
     Column(
         modifier
             .fillMaxWidth()
-            .detailTransitionSource(movie.id, cornerRadius = 20.dp)
-            .squircleClip(20.dp)
+            .clip(RoundedCornerShape(20.dp))
             .background(if (isCurrent) cs.primaryContainer else cs.surfaceContainer)
             .hapticClick(
                 onLongClick = statusLongClick,
@@ -162,7 +159,7 @@ internal fun SeasonCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .squircleClip(14.dp)
+                .clip(RoundedCornerShape(14.dp))
                 .background(cs.surfaceContainerHigh),
         ) {
             Poster(cover, Modifier.fillMaxSize(), radius = 14.dp, keepPrevious = true)

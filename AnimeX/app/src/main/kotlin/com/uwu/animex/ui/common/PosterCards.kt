@@ -57,8 +57,6 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.navigation.detailTransitionSource
-import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -83,8 +81,7 @@ fun PortraitCard(
     val chipFromGenre = if (genreAsChip) genre?.replace(EpisodePrefix, "Ep ") else null
     Column(
         modifier
-            .detailTransitionSource(m.id, cornerRadius = 20.dp)
-            .squircleClip(20.dp)
+            .clip(RoundedCornerShape(20.dp))
             .cardBackground()
             .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
             .padding(8.dp),
@@ -93,7 +90,7 @@ fun PortraitCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .squircleClip(12.dp),
+                .clip(RoundedCornerShape(12.dp)),
         ) {
             Poster(m.image_poster, Modifier.fillMaxSize(), radius = 12.dp)
             val starText = m.score?.takeIf { it.isNotBlank() } ?: m.favorites.takeUnless { hideStats }
@@ -281,8 +278,7 @@ fun NewTitleCard(
     val statusLongClick = rememberStatusLongClick(m)
     Row(
         modifier
-            .detailTransitionSource(m.id, cornerRadius = 20.dp)
-            .squircleClip(20.dp)
+            .clip(RoundedCornerShape(20.dp))
             .cardBackground()
             .hapticClick(onLongClick = statusLongClick, onClick = click)
             .padding(8.dp),
@@ -368,13 +364,12 @@ fun WaitingRow(
             Column(
                 Modifier
                     .width(280.dp * scale)
-                    .detailTransitionSource(m.id, cornerRadius = 24.dp)
-                    .squircleClip(24.dp)
+                    .clip(RoundedCornerShape(24.dp))
                     .cardBackground()
                     .hapticClick(onLongClick = statusLongClick, onClick = click)
                     .padding(8.dp),
             ) {
-                Box(Modifier.squircleClip(16.dp)) {
+                Box(Modifier.clip(RoundedCornerShape(16.dp))) {
                     Poster(
                         m.coverOrPoster(),
                         Modifier.fillMaxWidth().height(118.dp * scale),
@@ -460,20 +455,18 @@ fun ProgressPosterCard(
     loading: Boolean = false,
     label: String? = null,
     progress: Float = 0f,
-    movieId: String? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val click = onClick
     Column(
         modifier
-            .detailTransitionSource(movieId, cornerRadius = 20.dp)
-            .squircleClip(20.dp)
+            .clip(RoundedCornerShape(20.dp))
             .cardBackground()
             .hapticClick(onLongClick = onLongClick, onClick = click)
             .padding(8.dp),
     ) {
-        Box(Modifier.squircleClip(12.dp)) {
+        Box(Modifier.clip(RoundedCornerShape(12.dp))) {
             Poster(posterUrl, Modifier.fillMaxWidth().height(150.dp), radius = 12.dp)
             if (rewatchCount > 0) {
                 Row(

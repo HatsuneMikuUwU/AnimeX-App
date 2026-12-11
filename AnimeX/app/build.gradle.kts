@@ -183,7 +183,6 @@ dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc01")
-    implementation("top.yukonga.miuix.kmp:miuix-squircle:0.9.5-rc01")
 
     val room = "2.8.5"
     implementation("androidx.room:room-runtime:$room")

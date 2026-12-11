@@ -198,7 +198,8 @@ fun PaginatedMovieGrid(
                                 start = 16.dp,
                                 end = 16.dp,
                                 top = contentTopPadding(),
-                                bottom = bottomPad + LocalBottomInset.current,
+                                bottom =
+                                    bottomPad + LocalBottomInset.current,
                             ),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),

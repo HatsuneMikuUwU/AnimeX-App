@@ -452,7 +452,8 @@ fun BookmarkScreen(
                                         start = 16.dp,
                                         end = 16.dp,
                                         top = 16.dp + LocalTopInset.current,
-                                        bottom = fabClear + LocalBottomInset.current,
+                                        bottom =
+                                            fabClear + LocalBottomInset.current,
                                     ),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
