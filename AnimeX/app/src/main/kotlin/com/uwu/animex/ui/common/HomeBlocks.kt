@@ -77,12 +77,12 @@ fun HotBlock(
             Column(
                 Modifier
                     .width(280.dp * scale)
-                    .clip(RoundedCornerShape(24.dp))
-                    .cardBackground()
                     .hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
-                    ).padding(8.dp),
+                    ).clip(RoundedCornerShape(24.dp))
+                    .cardBackground()
+                    .padding(8.dp),
             ) {
                 Box(Modifier.clip(RoundedCornerShape(16.dp))) {
                     Poster(
@@ -206,16 +206,16 @@ fun PopularBlock(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
+                            .hapticClick(
+                                onLongClick = statusLongClick,
+                                onClick = { m.id?.let(onOpen) },
+                            ).clip(RoundedCornerShape(16.dp))
                             .background(
                                 if (rank == 1) {
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
                                 } else {
                                     MaterialTheme.colorScheme.surfaceContainerHighest
                                 },
-                            ).hapticClick(
-                                onLongClick = statusLongClick,
-                                onClick = { m.id?.let(onOpen) },
                             ).padding(horizontal = 6.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -339,11 +339,10 @@ fun RandomPreviewPager(
                         scaleX = scale
                         scaleY = scale
                         alpha = 1f - 0.4f * away
-                    }.clip(RoundedCornerShape(32.dp))
-                    .hapticClick(
+                    }.hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
-                    ),
+                    ).clip(RoundedCornerShape(32.dp)),
             ) {
                 Poster(
                     m.coverOrPoster(),

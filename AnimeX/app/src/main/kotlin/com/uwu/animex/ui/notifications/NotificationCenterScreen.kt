@@ -282,9 +282,9 @@ private fun NotificationCard(
     Row(
         Modifier
             .fillMaxWidth()
+            .hapticClick(onClick = onClick)
             .clip(RoundedCornerShape(24.dp))
             .cardBackground()
-            .hapticClick(onClick = onClick)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

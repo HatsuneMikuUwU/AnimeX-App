@@ -148,12 +148,12 @@ internal fun SeasonCard(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (isCurrent) cs.primaryContainer else cs.surfaceContainer)
             .hapticClick(
                 onLongClick = statusLongClick,
                 onClick = onClick,
-            ).padding(8.dp),
+            ).clip(RoundedCornerShape(20.dp))
+            .background(if (isCurrent) cs.primaryContainer else cs.surfaceContainer)
+            .padding(8.dp),
     ) {
         Box(
             Modifier

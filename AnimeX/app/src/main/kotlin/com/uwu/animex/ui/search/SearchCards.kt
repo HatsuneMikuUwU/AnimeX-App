@@ -203,9 +203,9 @@ fun GenreCard(
     Box(
         modifier
             .height(92.dp)
+            .hapticClick(onClick = onClick)
             .clip(RoundedCornerShape(26.dp))
-            .background(bg)
-            .hapticClick(onClick = onClick),
+            .background(bg),
     ) {
         if (!item.imageUrl.isNullOrBlank()) {
             AsyncImage(
@@ -266,9 +266,9 @@ fun YearCard(
     BoxWithConstraints(
         modifier
             .height(92.dp)
+            .hapticClick(onClick = onClick)
             .clip(RoundedCornerShape(26.dp))
-            .background(bg)
-            .hapticClick(onClick = onClick),
+            .background(bg),
     ) {
         val widthPx = remember(maxWidth, density) { with(density) { maxWidth.toPx() } }
         if (!item.imageUrl.isNullOrBlank()) {

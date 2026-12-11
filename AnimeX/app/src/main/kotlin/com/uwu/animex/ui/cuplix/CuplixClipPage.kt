@@ -669,9 +669,9 @@ private fun ClipInfo(
                 if (episode != null) {
                     Box(
                         Modifier
+                            .hapticClick(onClick = onPlayEpisode)
                             .clip(RoundedCornerShape(50))
                             .background(Color.White)
-                            .hapticClick(onClick = onPlayEpisode)
                             .height(32.dp)
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
@@ -707,9 +707,9 @@ private fun ClipInfo(
         if (pill != null) {
             Row(
                 Modifier
+                    .hapticClick(onClick = onOpenAnime)
                     .clip(RoundedCornerShape(50))
                     .background(OverlayChipColor)
-                    .hapticClick(onClick = onOpenAnime)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -801,9 +801,9 @@ private fun ClipRail(
             Modifier
                 .padding(top = 10.dp)
                 .size(width = 42.dp, height = 58.dp)
+                .hapticClick(onClick = onOpenAnime)
                 .clip(RoundedCornerShape(10.dp))
-                .border(2.dp, Color.White, RoundedCornerShape(10.dp))
-                .hapticClick(onClick = onOpenAnime),
+                .border(2.dp, Color.White, RoundedCornerShape(10.dp)),
         ) {
             Poster(posterUrl?.takeIf { it.isNotBlank() } ?: clip.url_thumbnail, Modifier.fillMaxSize(), radius = 10.dp)
         }
@@ -874,8 +874,8 @@ private fun RailSlot(
         Box(
             Modifier
                 .size(48.dp)
-                .clip(CircleShape)
-                .then(if (onClick != null) Modifier.hapticClick(onClick = onClick) else Modifier),
+                .then(if (onClick != null) Modifier.hapticClick(onClick = onClick) else Modifier)
+                .clip(CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             content()

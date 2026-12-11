@@ -253,9 +253,9 @@ private fun ContinueWatchingCard(
 
     Row(
         modifier
+            .hapticClick(onLongClick = onLongClick, onClick = click)
             .clip(RoundedCornerShape(20.dp))
             .cardBackground()
-            .hapticClick(onLongClick = onLongClick, onClick = click)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

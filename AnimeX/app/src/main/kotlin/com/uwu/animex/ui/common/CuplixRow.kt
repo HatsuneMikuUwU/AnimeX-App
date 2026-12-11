@@ -106,11 +106,11 @@ fun CuplixCard(
 ) {
     Column(
         modifier
-            .clip(RoundedCornerShape(22.dp))
-            .cardBackground()
             .hapticClick {
                 if (!clip.id_episode.isNullOrBlank()) onPlay(clip)
-            }.padding(8.dp),
+            }.clip(RoundedCornerShape(22.dp))
+            .cardBackground()
+            .padding(8.dp),
     ) {
         Box(
             Modifier

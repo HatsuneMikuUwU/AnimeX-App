@@ -81,9 +81,9 @@ fun PortraitCard(
     val chipFromGenre = if (genreAsChip) genre?.replace(EpisodePrefix, "Ep ") else null
     Column(
         modifier
+            .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
             .clip(RoundedCornerShape(20.dp))
             .cardBackground()
-            .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
             .padding(8.dp),
     ) {
         Box(
@@ -278,9 +278,9 @@ fun NewTitleCard(
     val statusLongClick = rememberStatusLongClick(m)
     Row(
         modifier
+            .hapticClick(onLongClick = statusLongClick, onClick = click)
             .clip(RoundedCornerShape(20.dp))
             .cardBackground()
-            .hapticClick(onLongClick = statusLongClick, onClick = click)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -364,9 +364,9 @@ fun WaitingRow(
             Column(
                 Modifier
                     .width(280.dp * scale)
+                    .hapticClick(onLongClick = statusLongClick, onClick = click)
                     .clip(RoundedCornerShape(24.dp))
                     .cardBackground()
-                    .hapticClick(onLongClick = statusLongClick, onClick = click)
                     .padding(8.dp),
             ) {
                 Box(Modifier.clip(RoundedCornerShape(16.dp))) {
@@ -461,9 +461,9 @@ fun ProgressPosterCard(
     val click = onClick
     Column(
         modifier
+            .hapticClick(onLongClick = onLongClick, onClick = click)
             .clip(RoundedCornerShape(20.dp))
             .cardBackground()
-            .hapticClick(onLongClick = onLongClick, onClick = click)
             .padding(8.dp),
     ) {
         Box(Modifier.clip(RoundedCornerShape(12.dp))) {

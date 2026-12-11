@@ -159,8 +159,8 @@ internal fun EpisodeRow(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .hapticClick(onLongClick = onLongClick, onClick = onClick),
+                .hapticClick(onLongClick = onLongClick, onClick = onClick)
+                .clip(RoundedCornerShape(20.dp)),
     ) {
         Column {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Top) {

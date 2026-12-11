@@ -660,6 +660,7 @@ private fun DiscussionInputBar(
                     Modifier
                         .weight(1f)
                         .heightIn(min = InputBarHeight)
+                        .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
                         .barGlass(
                             glassStyle,
                             backdrop,
@@ -668,7 +669,6 @@ private fun DiscussionInputBar(
                             strokeCornerRadius =
                                 InputBarHeight / 2,
                         ).clip(shape)
-                        .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
                         .padding(horizontal = 20.dp, vertical = 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -839,8 +839,8 @@ private fun ActionLabel(
     val color = if (active) cs.primary else cs.onSurfaceVariant
     Row(
         modifier
-            .clip(RoundedCornerShape(12.dp))
             .then(if (enabled && !readOnly) Modifier.hapticClick(onClick = onClick) else Modifier)
+            .clip(RoundedCornerShape(12.dp))
             .alpha(if (enabled || readOnly) 1f else 0.38f)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -867,8 +867,8 @@ private fun ThreadToggle(
     val cs = MaterialTheme.colorScheme
     Row(
         Modifier
-            .clip(RoundedCornerShape(12.dp))
             .then(if (enabled) Modifier.hapticClick(onClick = onClick) else Modifier)
+            .clip(RoundedCornerShape(12.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1034,11 +1034,10 @@ internal fun DiscussionRow(
                             shape = BubbleShape,
                             modifier =
                                 Modifier
-                                    .clip(BubbleShape)
                                     .hapticClick(
                                         onLongClick = { if (canOpenActions) actionsExpanded = true },
                                         onClick = {},
-                                    ),
+                                    ).clip(BubbleShape),
                         ) {
                             Column(
                                 Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

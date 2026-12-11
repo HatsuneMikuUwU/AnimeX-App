@@ -1614,12 +1614,12 @@ private fun YouTubeRecommendationCard(
         modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 5.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(cs.surfaceContainer)
             .hapticClick(
                 onLongClick = statusLongClick,
                 onClick = { movie.id?.let(onOpen) },
-            ).padding(8.dp),
+            ).clip(RoundedCornerShape(20.dp))
+            .background(cs.surfaceContainer)
+            .padding(8.dp),
     ) {
         Box(
             Modifier
@@ -2572,9 +2572,9 @@ internal fun CommentInputBar(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 44.dp)
+                    .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
                     .clip(RoundedCornerShape(22.dp))
                     .background(cs.surfaceContainerHighest)
-                    .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
