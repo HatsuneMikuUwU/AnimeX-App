@@ -12,6 +12,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -121,10 +122,20 @@ object AppMotion {
     ): ExitTransition {
         val pivotX = if (exitRight) 0.8f else 0.2f
         return if (isGesture) {
-            fadeOut(
-                animationSpec = tween(com.uwu.animex.ui.navigation.GESTURE_POP_KEEPALIVE_MS),
-                targetAlpha = 0.999f,
-            )
+            scaleOut(
+                animationSpec = tween(320, easing = FastOutSlowInEasing),
+                targetScale = 0.85f,
+                transformOrigin = TransformOrigin(pivotX, 0.5f),
+            ) +
+                slideOutHorizontally(
+                    animationSpec =
+                        keyframes {
+                            durationMillis = 320
+                            androidx.compose.ui.unit.IntOffset.Zero at 200
+                        },
+                ) { width ->
+                    if (exitRight) width else -width
+                }
         } else {
             scaleOut(
                 animationSpec = tween(220, easing = ScaleProgrammaticEasing),
