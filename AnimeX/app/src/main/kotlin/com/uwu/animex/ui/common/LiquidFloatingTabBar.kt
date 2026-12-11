@@ -64,7 +64,7 @@ import com.uwu.animex.ui.liquid.IosIndicatorSpecular
 import com.uwu.animex.ui.liquid.innerShadow
 import com.uwu.animex.ui.liquid.lens
 import com.uwu.animex.ui.liquid.rememberCombinedBackdrop
-import com.uwu.animex.ui.liquid.rememberGravityRotatedHighlight
+import com.uwu.animex.ui.liquid.rememberGravityRotatedHighlightState
 import com.uwu.animex.ui.liquid.vibrancy
 import com.uwu.animex.ui.theme.drawGlassStroke
 import kotlinx.coroutines.flow.collectLatest
@@ -255,7 +255,7 @@ fun <T> LiquidFloatingTabBar(
             null
         }
 
-    val pillHighlight = rememberGravityRotatedHighlight(IosIndicatorSpecular, extraDegrees = 90f)
+    val pillHighlightState = rememberGravityRotatedHighlightState(IosIndicatorSpecular, extraDegrees = 90f)
     val combinedBackdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop)
 
     Box(
@@ -386,7 +386,7 @@ fun <T> LiquidFloatingTabBar(
                         },
                     ).edgeStroke(
                         shape = pillShape,
-                        stroke = { pillHighlight },
+                        stroke = { pillHighlightState.value },
                         alpha = { dampedDragAnimation.pressProgress },
                     ).innerShadow(shape = pillShape) {
                         InnerShadow(

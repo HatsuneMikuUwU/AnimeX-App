@@ -86,6 +86,8 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.CenterText
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.appVerticalScrollBar
 import com.uwu.animex.ui.common.GridPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
@@ -322,17 +324,22 @@ fun BookmarkScreen(
                     if (favItems.isEmpty()) {
                         BookmarkEmptyState(filter.label)
                     } else {
+                        val gridPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp + LocalTopInset.current,
+                                bottom = fabClear + LocalBottomInset.current,
+                            )
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(100.dp),
                             state = gridState,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding =
-                                PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = 16.dp + LocalTopInset.current,
-                                    bottom = fabClear + LocalBottomInset.current,
-                                ),
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .appScrollEndHaptic()
+                                    .appVerticalScrollBar(state = gridState, trackPadding = gridPadding),
+                            contentPadding = gridPadding,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -372,17 +379,22 @@ fun BookmarkScreen(
                                 BookmarkEmptyState(filter.label)
                             }
                         else ->
+                            val gridPadding =
+                                PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 16.dp + LocalTopInset.current,
+                                    bottom = fabClear + LocalBottomInset.current,
+                                )
                             LazyVerticalGrid(
                                 columns = GridCells.Adaptive(100.dp),
                                 state = gridState,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding =
-                                    PaddingValues(
-                                        start = 16.dp,
-                                        end = 16.dp,
-                                        top = 16.dp + LocalTopInset.current,
-                                        bottom = fabClear + LocalBottomInset.current,
-                                    ),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .appScrollEndHaptic()
+                                        .appVerticalScrollBar(state = gridState, trackPadding = gridPadding),
+                                contentPadding = gridPadding,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
@@ -442,18 +454,22 @@ fun BookmarkScreen(
                                 BookmarkEmptyState(filter.label)
                             }
                         else ->
+                            val gridPadding =
+                                PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 16.dp + LocalTopInset.current,
+                                    bottom = fabClear + LocalBottomInset.current,
+                                )
                             LazyVerticalGrid(
                                 columns = GridCells.Adaptive(100.dp),
                                 state = gridState,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding =
-                                    PaddingValues(
-                                        start = 16.dp,
-                                        end = 16.dp,
-                                        top = 16.dp + LocalTopInset.current,
-                                        bottom =
-                                            fabClear + LocalBottomInset.current,
-                                    ),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .appScrollEndHaptic()
+                                        .appVerticalScrollBar(state = gridState, trackPadding = gridPadding),
+                                contentPadding = gridPadding,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {

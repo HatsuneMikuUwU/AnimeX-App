@@ -34,6 +34,7 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.ContinueWatchingRow
 import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.HomePlaceholder
 import com.uwu.animex.ui.common.HotBlock
 import com.uwu.animex.ui.common.PopularBlock
@@ -125,7 +126,7 @@ private fun HomeContent(
             .orEmpty()
 
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().appScrollEndHaptic(),
         state = listState,
         contentPadding = PaddingValues(top = 16.dp + LocalTopInset.current, bottom = 8.dp + LocalBottomInset.current),
     ) {

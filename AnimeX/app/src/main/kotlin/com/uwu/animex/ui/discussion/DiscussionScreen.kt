@@ -123,6 +123,8 @@ import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.appVerticalScrollBar
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalTopInset
@@ -409,17 +411,22 @@ fun DiscussionScreen(
                                 message = AppStrings.get(R.string.str_be_the_first),
                             )
                         } else {
+                            val listPadding =
+                                PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 16.dp + LocalTopInset.current,
+                                    bottom = barHeight + 8.dp,
+                                )
                             LazyColumn(
                                 state = listState,
-                                contentPadding =
-                                    PaddingValues(
-                                        start = 16.dp,
-                                        end = 16.dp,
-                                        top = 16.dp + LocalTopInset.current,
-                                        bottom = barHeight + 8.dp,
-                                    ),
+                                contentPadding = listPadding,
                                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier = Modifier.fillMaxSize(),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .appScrollEndHaptic()
+                                        .appVerticalScrollBar(state = listState, trackPadding = listPadding),
                             ) {
                                 if (loadMoreError) {
                                     item(key = "load-more-retry") {

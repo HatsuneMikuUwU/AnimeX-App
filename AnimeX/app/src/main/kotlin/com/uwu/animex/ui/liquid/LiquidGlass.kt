@@ -2,7 +2,8 @@ package com.uwu.animex.ui.liquid
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -56,14 +57,17 @@ private const val LIGHT_REF_Y = 0.7f
 private const val GRAVITY_DIR_THRESHOLD_SQ = 0.01f
 
 @Composable
-internal fun rememberGravityRotatedHighlight(
+internal fun rememberGravityRotatedHighlightState(
     base: EdgeStroke,
     extraDegrees: Float = 0f,
-): EdgeStroke {
-    val tilt by rememberDeviceTilt()
-    val rotatedPrimary =
-        remember(tilt, base.primary, extraDegrees) {
-            val basePrimary = base.primary
+): State<EdgeStroke> {
+    val tiltState = rememberDeviceTilt()
+    return remember(tiltState, base, extraDegrees) {
+        val rad = extraDegrees * PI / 180.0
+        val c = cos(rad).toFloat()
+        val s = sin(rad).toFloat()
+        derivedStateOf {
+            val tilt = tiltState.value
             val gx = tilt.gravityX
             val gy = tilt.gravityY
             val gMagSq = gx * gx + gy * gy
@@ -74,16 +78,13 @@ internal fun rememberGravityRotatedHighlight(
                 } else {
                     0f to -1f
                 }
-            val rad = extraDegrees * PI / 180.0
-            val c = cos(rad).toFloat()
-            val s = sin(rad).toFloat()
-            basePrimary.copy(
-                x = LIGHT_REF_X + (c * lx0 - s * ly0),
-                y = LIGHT_REF_Y + (s * lx0 + c * ly0),
-            )
+            val rotatedPrimary =
+                base.primary.copy(
+                    x = LIGHT_REF_X + (c * lx0 - s * ly0),
+                    y = LIGHT_REF_Y + (s * lx0 + c * ly0),
+                )
+            base.copy(primary = rotatedPrimary)
         }
-    return remember(base, rotatedPrimary) {
-        base.copy(primary = rotatedPrimary)
     }
 }
 

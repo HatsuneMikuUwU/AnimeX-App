@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.appVerticalScrollBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.invalidateTotalEpisodes
@@ -56,17 +58,22 @@ internal fun LocalBookmarkList(
         if (list.isEmpty()) {
             emptyContent()
         } else {
+            val gridPadding =
+                PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 16.dp + LocalTopInset.current,
+                    bottom = fabClear + LocalBottomInset.current,
+                )
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(100.dp),
                 state = gridState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding =
-                    PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 16.dp + LocalTopInset.current,
-                        bottom = fabClear + LocalBottomInset.current,
-                    ),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .appScrollEndHaptic()
+                        .appVerticalScrollBar(state = gridState, trackPadding = gridPadding),
+                contentPadding = gridPadding,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

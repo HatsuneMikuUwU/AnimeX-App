@@ -83,7 +83,7 @@ fun PortraitCard(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .cardBackground()
-            .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
+            .hapticClick(onLongClick = onLongClick ?: statusLongClick, pressFeedback = true, onClick = click)
             .padding(8.dp),
     ) {
         Box(
@@ -280,7 +280,7 @@ fun NewTitleCard(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .cardBackground()
-            .hapticClick(onLongClick = statusLongClick, onClick = click)
+            .hapticClick(onLongClick = statusLongClick, pressFeedback = true, onClick = click)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -366,7 +366,7 @@ fun WaitingRow(
                     .width(280.dp * scale)
                     .clip(RoundedCornerShape(24.dp))
                     .cardBackground()
-                    .hapticClick(onLongClick = statusLongClick, onClick = click)
+                    .hapticClick(onLongClick = statusLongClick, pressFeedback = true, onClick = click)
                     .padding(8.dp),
             ) {
                 Box(Modifier.clip(RoundedCornerShape(16.dp))) {
@@ -463,7 +463,7 @@ fun ProgressPosterCard(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .cardBackground()
-            .hapticClick(onLongClick = onLongClick, onClick = click)
+            .hapticClick(onLongClick = onLongClick, pressFeedback = true, onClick = click)
             .padding(8.dp),
     ) {
         Box(Modifier.clip(RoundedCornerShape(12.dp))) {
