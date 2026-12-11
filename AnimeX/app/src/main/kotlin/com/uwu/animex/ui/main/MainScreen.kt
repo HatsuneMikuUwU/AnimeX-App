@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,6 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -154,7 +154,6 @@ import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
@@ -278,6 +277,7 @@ fun MainScreen(
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+
     fun closeSearch() {
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
@@ -328,16 +328,14 @@ fun MainScreen(
                             shape = CircleShape,
                             container = MaterialTheme.colorScheme.surfaceContainer,
                             drawFlatBackground = true,
-                        )
-                        .clickable(
+                        ).clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                         ) {
                             if (!searchExpanded) searchExpanded = true
                             pillFocusRequester.requestFocus()
                             keyboardController?.show()
-                        }
-                        .padding(start = 16.dp, end = 4.dp),
+                        }.padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -492,8 +490,15 @@ fun MainScreen(
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .then(if (renderBackdropBg) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
-                            .then(if (!landscape && backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+                            .then(
+                                if (renderBackdropBg) {
+                                    Modifier.background(
+                                        MaterialTheme.colorScheme.background,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            ).then(if (!landscape && backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
                     ) {
                         if (renderBackdropBg) {
                             AnimatedBackground(
@@ -758,7 +763,19 @@ fun MainScreen(
                                 backdrop = backdrop,
                                 fadeExtra = MAIN_FADE_EXTRA,
                                 label = { it.label },
-                                icon = { item, i -> NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
+                                icon = { item, i ->
+                                    NavIcon(
+                                        item,
+                                        tab == i,
+                                        if (i ==
+                                            SCHEDULE_TAB
+                                        ) {
+                                            newReleases
+                                        } else {
+                                            0
+                                        },
+                                    )
+                                },
                             )
                         }
                     }

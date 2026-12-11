@@ -12,8 +12,8 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
-import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.UiState

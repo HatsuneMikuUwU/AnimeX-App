@@ -21,9 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
-import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.invalidateTotalEpisodes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

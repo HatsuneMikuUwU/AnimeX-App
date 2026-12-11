@@ -86,7 +86,6 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.CenterText
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
-import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.GridPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
@@ -94,6 +93,7 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.ProgressPosterCard
 import com.uwu.animex.ui.common.SheetOptionItem
+import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick

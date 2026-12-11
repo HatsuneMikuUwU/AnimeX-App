@@ -38,11 +38,9 @@ import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.background.rememberActiveBackground
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.OfflineBanner
-import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import com.uwu.animex.ui.cuplix.CuplixAllScreen
 import com.uwu.animex.ui.cuplix.CuplixHistoryScreen
 import com.uwu.animex.ui.cuplix.CuplixSavedScreen
@@ -70,6 +68,7 @@ import com.uwu.animex.ui.settings.SettingsSheet
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.update.UpdateScreen
+import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects

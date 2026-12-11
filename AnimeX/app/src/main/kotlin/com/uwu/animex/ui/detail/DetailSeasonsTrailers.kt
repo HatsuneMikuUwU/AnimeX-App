@@ -131,7 +131,10 @@ internal fun SeasonCard(
     val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" }
     val metaChips =
         listOfNotNull(
-            movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType)?.takeIf { it != seasonLabel },
+            movie.type
+                ?.takeIf { it.isNotBlank() }
+                ?.let(AppStrings::animeType)
+                ?.takeIf { it != seasonLabel },
             movie.status?.takeIf { it.isNotBlank() }?.let(AppStrings::airingStatus),
             movie.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" },
             movie.year?.takeIf { it.isNotBlank() },

@@ -2,7 +2,9 @@ package com.uwu.animex.ui.navigation
 
 import top.yukonga.miuix.kmp.nav.core.NavBackStack
 
-class Navigator(private val stack: NavBackStack) {
+class Navigator(
+    private val stack: NavBackStack,
+) {
     fun push(route: Route) {
         stack.add(route)
     }

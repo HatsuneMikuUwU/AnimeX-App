@@ -210,7 +210,10 @@ object TenraiApi {
     internal fun parseRecommendations(json: String): List<TenraiRecommendation> {
         val root = runCatching { JsonParser.parseString(json) }.getOrNull() ?: return emptyList()
         if (!root.isJsonObject) return emptyList()
-        val data = root.asJsonObject.get("data")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
+        val data = root.asJsonObject
+            .get("data")
+            ?.takeIf { it.isJsonArray }
+            ?.asJsonArray ?: return emptyList()
 
         val byId = LinkedHashMap<Int, TenraiRecommendation>()
         for (el in data) {

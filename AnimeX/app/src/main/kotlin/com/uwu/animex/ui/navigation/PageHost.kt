@@ -8,10 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.ViewModel
@@ -34,7 +34,10 @@ class PageStores : ViewModel() {
     fun store(uid: String): ViewModelStore = stores.getOrPut(uid) { ViewModelStore() }
 
     /** Drops pages that left the back stack and are no longer on screen. */
-    fun prune(live: Set<String>, saved: SaveableStateHolder) {
+    fun prune(
+        live: Set<String>,
+        saved: SaveableStateHolder,
+    ) {
         val dead = stores.keys.filter { it !in live && it !in composed }
         dead.forEach {
             stores.remove(it)?.clear()
@@ -59,7 +62,10 @@ class PageScope(
     fun prune() = stores.prune(live(), saved)
 
     @Composable
-    fun Page(route: Route, content: @Composable () -> Unit) {
+    fun Page(
+        route: Route,
+        content: @Composable () -> Unit,
+    ) {
         val uid = route.uid
         val owner = remember(uid) { PageViewModelOwner(stores.store(uid), parent) }
         DisposableEffect(uid) {

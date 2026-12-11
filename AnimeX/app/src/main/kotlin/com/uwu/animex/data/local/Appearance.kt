@@ -308,7 +308,11 @@ object Appearance {
     fun setProgressiveBlur(enabled: Boolean) = update { it.copy(progressiveBlur = enabled) }
 
     fun setProgressiveBlurRadius(radius: Int) =
-        update { it.copy(progressiveBlurRadius = radius.coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)) }
+        update {
+            it.copy(
+                progressiveBlurRadius = radius.coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX),
+            )
+        }
 
     fun setPaletteStyle(style: PaletteStyle) = update { it.copy(paletteStyle = style) }
 

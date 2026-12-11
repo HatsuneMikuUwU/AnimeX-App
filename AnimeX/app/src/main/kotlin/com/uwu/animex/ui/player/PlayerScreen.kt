@@ -284,7 +284,8 @@ fun PlayerScreen(
     LaunchedEffect(curMovieId) {
         episodeFlags = TenraiEpisodeFlags()
         val mId = curMovieId ?: return@LaunchedEffect
-        val malId = Mal.malIdFor(mId) ?: runSuspendCatching { MalIdLookup.find(mId) }.getOrNull() ?: return@LaunchedEffect
+        val malId =
+            Mal.malIdFor(mId) ?: runSuspendCatching { MalIdLookup.find(mId) }.getOrNull() ?: return@LaunchedEffect
         episodeFlags = runSuspendCatching { TenraiApi.episodeFlags(malId) }.getOrDefault(TenraiEpisodeFlags())
     }
 
@@ -1889,8 +1890,6 @@ fun PlayerScreen(
                 )
             }
         }
-
-
 
         if (expanded) {
             SnackbarHost(

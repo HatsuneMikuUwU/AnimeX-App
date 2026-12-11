@@ -51,7 +51,9 @@ fun AniListProfileScreen(
     var pullRefreshing by remember { mutableStateOf(false) }
 
     LaunchedEffect(loggedIn) {
-        if (loggedIn) { val _ = runCatching { AniList.refreshUser() } }
+        if (loggedIn) {
+            val _ = runCatching { AniList.refreshUser() }
+        }
     }
     LaunchedEffect(message) {
         message?.let {

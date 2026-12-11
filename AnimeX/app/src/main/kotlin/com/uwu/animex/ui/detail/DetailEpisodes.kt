@@ -77,8 +77,8 @@ import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.SheetOptionItem
+import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isLandscape

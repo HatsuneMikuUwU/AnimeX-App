@@ -57,8 +57,6 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ButtonDefaults
-import com.uwu.animex.ui.common.AppDropdownMenu
-import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -115,6 +113,7 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -123,29 +122,30 @@ import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
-import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.animateItemExpressive
+import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
-import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import kotlin.math.roundToInt
 
 private val InputBarHeight = 56.dp
@@ -281,7 +281,9 @@ fun DiscussionScreen(
     }
 
     LaunchedEffect(replyTarget) {
-        if (replyTarget != null) { val _ = runCatching { focusRequester.requestFocus() } }
+        if (replyTarget != null) {
+            val _ = runCatching { focusRequester.requestFocus() }
+        }
     }
 
     LaunchedEffect(items) {

@@ -76,14 +76,14 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
-import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign

@@ -90,6 +90,7 @@ object Downloads {
     private val lock = Any()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = HashMap<String, Job>()
+
     @Volatile
     private var app: Context? = null
     private var prefs: SharedPreferences? = null

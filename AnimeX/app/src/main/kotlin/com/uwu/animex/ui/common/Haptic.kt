@@ -85,9 +85,7 @@ fun Modifier.hapticClick(
     }
 
 @Composable
-fun Modifier.appScrollEndHaptic(
-    type: HapticFeedbackType = HapticFeedbackType.TextHandleMove,
-): Modifier {
+fun Modifier.appScrollEndHaptic(type: HapticFeedbackType = HapticFeedbackType.TextHandleMove): Modifier {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     return if (settings.hapticsEnabled) scrollEndHaptic(type) else this
 }

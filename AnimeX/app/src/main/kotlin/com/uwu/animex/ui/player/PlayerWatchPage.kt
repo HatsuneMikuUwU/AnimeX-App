@@ -88,7 +88,6 @@ import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.ButtonDefaults
-import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -117,9 +116,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -147,6 +146,7 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
@@ -175,10 +175,8 @@ import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
-import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
-import com.uwu.animex.ui.common.WavyLinearProgress
-import com.uwu.animex.ui.detail.EpisodeMetaChip
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.LocalBlurBackdrop
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.Poster
@@ -187,6 +185,7 @@ import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.WaitingCardPlaceholder
+import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -197,6 +196,7 @@ import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.detail.EpisodeMetaChip
 import com.uwu.animex.ui.detail.shareAnime
 import com.uwu.animex.ui.detail.shareEpisode
 import com.uwu.animex.ui.discussion.DiscussionRow
@@ -204,12 +204,12 @@ import com.uwu.animex.ui.discussion.ReplyTarget
 import com.uwu.animex.ui.discussion.ThreadState
 import com.uwu.animex.ui.navigation.NotificationRouter
 import com.uwu.animex.ui.onboarding.needsNotificationSetup
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
-import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 import kotlin.math.roundToInt
 
 internal data class WatchChip(
@@ -390,235 +390,249 @@ internal fun PlayerWatchPage(
 
     val watchBackdrop = rememberBlurBackdrop(background = cs.background)
     CompositionLocalProvider(LocalBlurBackdrop provides watchBackdrop) {
-    Box(
-        modifier
-            .background(cs.background)
-            .then(if (watchBackdrop != null) Modifier.layerBackdrop(watchBackdrop) else Modifier),
-    ) {
-        if (animatedBgActive) {
-            AnimatedBackground(
-                type = rememberActiveBackground(),
-                enableParallax = appearance.backgroundParallax,
-            )
-        }
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = bottomPad),
+        Box(
+            modifier
+                .background(cs.background)
+                .then(if (watchBackdrop != null) Modifier.layerBackdrop(watchBackdrop) else Modifier),
         ) {
-            item(key = "yt-header") {
-                val curEpNum = epNumber?.toIntOrNull()
-                YouTubeWatchHeader(
-                    title = headerTitle,
-                    viewsText = viewsDisplay,
-                    dateText = dateDisplay,
-                    ratingText = (
-                        epMeta?.rating?.takeIf {
-                            it.isNotBlank()
-                        } ?: movie?.score?.takeIf { it.isNotBlank() }
-                    )?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
-                    runtimeText = epMeta?.runtime?.let { "${it}m" },
-                    isFiller = episodeFlags.isFiller(curEpNum),
-                    isRecap = episodeFlags.isRecap(curEpNum),
-                    hashtags = genreTags,
-                    onClick = onOpenDescription,
+            if (animatedBgActive) {
+                AnimatedBackground(
+                    type = rememberActiveBackground(),
+                    enableParallax = appearance.backgroundParallax,
                 )
             }
-
-            item(key = "yt-channel") {
-                YouTubeChannelBar(
-                    poster = posterUrl,
-                    animeTitle = resolvedAnimeTitle,
-                    subtitle =
-                        listOfNotNull(
-                            movie?.studio?.takeIf { it.isNotBlank() }
-                                ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
-                            movie
-                                ?.favorites
-                                ?.takeIf { it.isNotBlank() && !hideStats }
-                                ?.let { AppStrings.get(R.string.fmt_favorites, fmtNum(it)) },
-                        ).joinToString(" • "),
-                    alertActive = alertActive,
-                    alertEnabled = movie != null && movieId != null,
-                    onToggleAlert = {
-                        val m = movie ?: return@YouTubeChannelBar
-                        val id = movieId ?: return@YouTubeChannelBar
-                        if (alertActive) {
-                            EpisodeAlerts.disable(id)
-                            snackbar.show(snackScope, AppStrings.get(R.string.str_new_episode_notifications_disabled))
-                        } else {
-                            EpisodeAlerts.enable(m.copy(id = id), episodeList.episodes.size)
-                            if (needsNotificationSetup(ctx)) NotificationRouter.pendingOpenSetup.value = true
-                            snackbar.show(snackScope, AppStrings.get(R.string.str_new_episode_notifications_enabled))
-                        }
-                    },
-                    onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
-                )
-            }
-
-            item(key = "yt-actions") {
-                YouTubeActionPillsRow(
-                    onPrev = onPrev,
-                    onNext = onNext,
-                    status = synced.status,
-                    rewatching = synced.rewatching,
-                    statusEnabled = movie != null && movieId != null,
-                    onStatusClick = { movie?.let { openStatus(it.copy(id = movieId)) } },
-                    onShare = {
-                        if (movieId != null) {
-                            shareEpisode(
-                                ctx,
-                                resolvedAnimeTitle,
-                                movieId,
-                                currentEpId,
-                                currentIndex,
-                            )
-                        } else {
-                            shareAnime(ctx, Movie(id = movieId, title = animeTitle))
-                        }
-                    },
-                    currentDownload = currentDownload,
-                    onStartDownload = { download(curEpisodeObj) },
-                    chips = chips,
-                )
-            }
-
-            if (communityEnabled) {
-                item(key = "yt-comments-teaser") {
-                    CommentsPreviewCard(
-                        state = commentsState,
-                        onClick = onOpenComments,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = bottomPad),
+            ) {
+                item(key = "yt-header") {
+                    val curEpNum = epNumber?.toIntOrNull()
+                    YouTubeWatchHeader(
+                        title = headerTitle,
+                        viewsText = viewsDisplay,
+                        dateText = dateDisplay,
+                        ratingText = (
+                            epMeta?.rating?.takeIf {
+                                it.isNotBlank()
+                            } ?: movie?.score?.takeIf { it.isNotBlank() }
+                        )?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
+                        runtimeText = epMeta?.runtime?.let { "${it}m" },
+                        isFiller = episodeFlags.isFiller(curEpNum),
+                        isRecap = episodeFlags.isRecap(curEpNum),
+                        hashtags = genreTags,
+                        onClick = onOpenDescription,
                     )
                 }
-            }
 
-            item(key = "yt-filter-chips") {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    YouTubeFilterChipsRow(
-                        labels = WATCH_SECTIONS,
-                        selected = section,
-                        onSelect = { section = it },
-                        modifier = Modifier.weight(1f),
+                item(key = "yt-channel") {
+                    YouTubeChannelBar(
+                        poster = posterUrl,
+                        animeTitle = resolvedAnimeTitle,
+                        subtitle =
+                            listOfNotNull(
+                                movie?.studio?.takeIf { it.isNotBlank() }
+                                    ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
+                                movie
+                                    ?.favorites
+                                    ?.takeIf { it.isNotBlank() && !hideStats }
+                                    ?.let { AppStrings.get(R.string.fmt_favorites, fmtNum(it)) },
+                            ).joinToString(" • "),
+                        alertActive = alertActive,
+                        alertEnabled = movie != null && movieId != null,
+                        onToggleAlert = {
+                            val m = movie ?: return@YouTubeChannelBar
+                            val id = movieId ?: return@YouTubeChannelBar
+                            if (alertActive) {
+                                EpisodeAlerts.disable(id)
+                                snackbar.show(
+                                    snackScope,
+                                    AppStrings.get(R.string.str_new_episode_notifications_disabled),
+                                )
+                            } else {
+                                EpisodeAlerts.enable(m.copy(id = id), episodeList.episodes.size)
+                                if (needsNotificationSetup(ctx)) NotificationRouter.pendingOpenSetup.value = true
+                                snackbar.show(
+                                    snackScope,
+                                    AppStrings.get(R.string.str_new_episode_notifications_enabled),
+                                )
+                            }
+                        },
+                        onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
                     )
-                    if (section == 0 && movieId != null) {
-                        Spacer(Modifier.width(8.dp))
-                        WatchSortButton(
-                            newestFirst = episodeList.newestFirst,
-                            onClick = { playerViewModel.setEpisodeOrder(movieId, !episodeList.newestFirst) },
+                }
+
+                item(key = "yt-actions") {
+                    YouTubeActionPillsRow(
+                        onPrev = onPrev,
+                        onNext = onNext,
+                        status = synced.status,
+                        rewatching = synced.rewatching,
+                        statusEnabled = movie != null && movieId != null,
+                        onStatusClick = { movie?.let { openStatus(it.copy(id = movieId)) } },
+                        onShare = {
+                            if (movieId != null) {
+                                shareEpisode(
+                                    ctx,
+                                    resolvedAnimeTitle,
+                                    movieId,
+                                    currentEpId,
+                                    currentIndex,
+                                )
+                            } else {
+                                shareAnime(ctx, Movie(id = movieId, title = animeTitle))
+                            }
+                        },
+                        currentDownload = currentDownload,
+                        onStartDownload = { download(curEpisodeObj) },
+                        chips = chips,
+                    )
+                }
+
+                if (communityEnabled) {
+                    item(key = "yt-comments-teaser") {
+                        CommentsPreviewCard(
+                            state = commentsState,
+                            onClick = onOpenComments,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         )
                     }
                 }
-            }
 
-            when (section) {
-                0 -> {
-                    watchEpisodeItems(
-                        movieId = movieId,
-                        list = episodeList,
-                        currentEpId = currentEpId,
-                        fallbackImage = fallbackImage,
-                        malWatched = synced.watched,
-                        aniZip = aniZip,
-                        episodeFlags = episodeFlags,
-                        onRetry = { movieId?.let { playerViewModel.openEpisodeList(it, currentIndex, force = true) } },
-                        onLoadMore = playerViewModel::loadMoreEpisodes,
-                        onDownload = download,
-                        onPick = onPickEpisode,
-                    )
-                }
-                else -> {
-                    watchSimilarFeedItems(
-                        similar = similar,
-                        loading = similarLoading,
-                        onOpenAnime = onOpenAnime,
-                    )
-                }
-            }
-        }
-
-        SnackbarHost(
-            hostState = snackbar,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomPad),
-        )
-
-        AnimatedVisibility(
-            visible = descriptionOpen,
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
-            enter = slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it },
-            exit = slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it },
-        ) {
-            YouTubeDescriptionSheetPanel(
-                headerTitle = headerTitle,
-                animeTitle = resolvedAnimeTitle,
-                epNumber = epNumber,
-                epMeta = epMeta,
-                movie = movie,
-                viewsText = viewsDisplay,
-                dateText = dateDisplay,
-                hideStats = hideStats,
-                onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
-                onClose = onCloseDescription,
-            )
-        }
-
-        AnimatedVisibility(
-            visible = commentsOpen && communityEnabled,
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
-            enter = slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it },
-            exit = slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it },
-        ) {
-            var dragY by remember { mutableFloatStateOf(0f) }
-            val dismissPx = with(LocalDensity.current) { 96.dp.toPx() }
-            Surface(
-                color = cs.background,
-                shape = RectangleShape,
-                shadowElevation = 8.dp,
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .offset { IntOffset(0, dragY.roundToInt().coerceAtLeast(0)) },
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    Box(
+                item(key = "yt-filter-chips") {
+                    Row(
                         Modifier
                             .fillMaxWidth()
-                            .height(28.dp)
-                            .pointerInput(Unit) {
-                                detectVerticalDragGestures(
-                                    onDragEnd = {
-                                        val close = dragY > dismissPx
-                                        dragY = 0f
-                                        if (close) onCloseComments()
-                                    },
-                                    onDragCancel = { dragY = 0f },
-                                ) { _, delta -> dragY += delta }
-                            },
-                        contentAlignment = Alignment.Center,
+                            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            Modifier
-                                .width(36.dp)
-                                .height(4.dp)
-                                .clip(CircleShape)
-                                .background(cs.onSurfaceVariant.copy(alpha = 0.4f)),
+                        YouTubeFilterChipsRow(
+                            labels = WATCH_SECTIONS,
+                            selected = section,
+                            onSelect = { section = it },
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (section == 0 && movieId != null) {
+                            Spacer(Modifier.width(8.dp))
+                            WatchSortButton(
+                                newestFirst = episodeList.newestFirst,
+                                onClick = { playerViewModel.setEpisodeOrder(movieId, !episodeList.newestFirst) },
+                            )
+                        }
+                    }
+                }
+
+                when (section) {
+                    0 -> {
+                        watchEpisodeItems(
+                            movieId = movieId,
+                            list = episodeList,
+                            currentEpId = currentEpId,
+                            fallbackImage = fallbackImage,
+                            malWatched = synced.watched,
+                            aniZip = aniZip,
+                            episodeFlags = episodeFlags,
+                            onRetry = {
+                                movieId?.let {
+                                    playerViewModel.openEpisodeList(
+                                        it,
+                                        currentIndex,
+                                        force = true,
+                                    )
+                                }
+                            },
+                            onLoadMore = playerViewModel::loadMoreEpisodes,
+                            onDownload = download,
+                            onPick = onPickEpisode,
                         )
                     }
-                    EpisodeCommentsPanel(
-                        viewModel = commentsViewModel,
-                        onClose = onCloseComments,
-                        onNeedLogin = onNeedLogin,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    )
+                    else -> {
+                        watchSimilarFeedItems(
+                            similar = similar,
+                            loading = similarLoading,
+                            onOpenAnime = onOpenAnime,
+                        )
+                    }
+                }
+            }
+
+            SnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomPad),
+            )
+
+            AnimatedVisibility(
+                visible = descriptionOpen,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
+                enter = slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it },
+                exit = slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it },
+            ) {
+                YouTubeDescriptionSheetPanel(
+                    headerTitle = headerTitle,
+                    animeTitle = resolvedAnimeTitle,
+                    epNumber = epNumber,
+                    epMeta = epMeta,
+                    movie = movie,
+                    viewsText = viewsDisplay,
+                    dateText = dateDisplay,
+                    hideStats = hideStats,
+                    onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
+                    onClose = onCloseDescription,
+                )
+            }
+
+            AnimatedVisibility(
+                visible = commentsOpen && communityEnabled,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
+                enter = slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it },
+                exit = slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it },
+            ) {
+                var dragY by remember { mutableFloatStateOf(0f) }
+                val dismissPx = with(LocalDensity.current) { 96.dp.toPx() }
+                Surface(
+                    color = cs.background,
+                    shape = RectangleShape,
+                    shadowElevation = 8.dp,
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .offset { IntOffset(0, dragY.roundToInt().coerceAtLeast(0)) },
+                ) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(28.dp)
+                                .pointerInput(Unit) {
+                                    detectVerticalDragGestures(
+                                        onDragEnd = {
+                                            val close = dragY > dismissPx
+                                            dragY = 0f
+                                            if (close) onCloseComments()
+                                        },
+                                        onDragCancel = { dragY = 0f },
+                                    ) { _, delta -> dragY += delta }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier
+                                    .width(36.dp)
+                                    .height(4.dp)
+                                    .clip(CircleShape)
+                                    .background(cs.onSurfaceVariant.copy(alpha = 0.4f)),
+                            )
+                        }
+                        EpisodeCommentsPanel(
+                            viewModel = commentsViewModel,
+                            onClose = onCloseComments,
+                            onNeedLogin = onNeedLogin,
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                        )
+                    }
                 }
             }
         }
-    }
     }
 }
 
@@ -2326,7 +2340,9 @@ private fun EpisodeCommentsPanel(
         viewModel.sendError.collect { snackbar.show(snackScope, it) }
     }
     LaunchedEffect(replyTarget) {
-        if (replyTarget != null) { val _ = runCatching { focusRequester.requestFocus() } }
+        if (replyTarget != null) {
+            val _ = runCatching { focusRequester.requestFocus() }
+        }
     }
 
     val nearEnd by remember {

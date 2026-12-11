@@ -647,6 +647,7 @@ fun PlayerChrome(
                     var accX = 0f
                     var accY = 0f
                     var startPos = 0L
+
                     fun finish() {
                         if (mode == 1) {
                             dragEndHaptic()
@@ -679,7 +680,9 @@ fun PlayerChrome(
                         },
                         onDragEnd = { finish() },
                         onDragCancel = {
-                            if (mode == 4) { val _ = latestPullEnd?.invoke(false) }
+                            if (mode == 4) {
+                                val _ = latestPullEnd?.invoke(false)
+                            }
                             mode = 0
                             swipeSeek = null
                             dragging = false

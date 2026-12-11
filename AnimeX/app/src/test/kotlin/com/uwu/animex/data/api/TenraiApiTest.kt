@@ -67,7 +67,9 @@ class TenraiApiTest {
         assertEquals(setOf(26, 97), ids)
         assertTrue(hasNext)
 
-        val (emptyIds, emptyNext) = TenraiApi.parseEpisodeNumbersPage("""{"pagination":{"has_next_page":false},"data":[]}""")
+        val (emptyIds, emptyNext) = TenraiApi.parseEpisodeNumbersPage(
+            """{"pagination":{"has_next_page":false},"data":[]}""",
+        )
         assertTrue(emptyIds.isEmpty())
         assertFalse(emptyNext)
     }

@@ -58,10 +58,14 @@ fun MalProfileScreen(
     val message by Mal.message.collectAsStateWithLifecycle()
 
     LaunchedEffect(loggedIn) {
-        if (loggedIn) { val _ = runCatching { Mal.refreshUser() } }
+        if (loggedIn) {
+            val _ = runCatching { Mal.refreshUser() }
+        }
     }
     LaunchedEffect(loggedIn) {
-        if (loggedIn) { val _ = runCatching { MalLibrary.refresh(force = MalLibrary.lacksStatsData()) } }
+        if (loggedIn) {
+            val _ = runCatching { MalLibrary.refresh(force = MalLibrary.lacksStatsData()) }
+        }
     }
     LaunchedEffect(message) {
         message?.let {
