@@ -81,5 +81,12 @@ internal val AppNavTransition: NavTransition =
         predictivePop = popTransition,
     )
 
-internal val DetailNavTransition: NavTransition =
+private val detailExpansion: NavTransition =
     NavTransitions.expansion(cornerRadius = 20.dp)
+
+internal val DetailNavTransition: NavTransition =
+    navDirectionalTransition(
+        push = detailExpansion,
+        pop = detailExpansion,
+        predictivePop = popTransition,
+    )
