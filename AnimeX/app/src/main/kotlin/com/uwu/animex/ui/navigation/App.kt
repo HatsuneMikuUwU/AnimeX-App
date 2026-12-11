@@ -1,7 +1,6 @@
 package com.uwu.animex.ui.navigation
 
 import android.content.res.Configuration
-import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,23 +10,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.uwu.animex.data.api.CuplixFeed
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.Appearance
@@ -76,18 +70,24 @@ import com.uwu.animex.ui.settings.SettingsSheet
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.update.UpdateScreen
+import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
+import top.yukonga.miuix.kmp.nav.core.NavDisplay
+import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
+import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
+import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
 
 @Composable
 fun App() {
-    val nav = rememberNavController()
-    val backEntry by nav.currentBackStackEntryAsState()
+    val startRoute = remember { if (Onboarding.done.value) Route.Main() else Route.Onboarding() }
+    val backStack = rememberNavBackStack<Route>(startRoute)
+    val nav = remember(backStack) { Navigator(backStack) }
+    val top = backStack.lastOrNull() as? Route
 
-    LaunchedEffect(nav) {
-        nav.currentBackStack.collect { stack ->
+    LaunchedEffect(backStack) {
+        snapshotFlow { backStack.toList() }.collect { stack ->
             val inCuplix =
                 stack.any {
-                    val route = it.destination.route
-                    route?.startsWith("cuplix") == true
+                    it is Route.Cuplix || it is Route.Clips || it is Route.ClipsSaved || it is Route.ClipsHistory
                 }
             if (!inCuplix && !MiniPlayerController.isActive && PlaybackSessions.current != null) {
                 PlaybackSessions.stop()
@@ -97,7 +97,6 @@ fun App() {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var statusTarget by remember { mutableStateOf<Movie?>(null) }
     val openStatusSheet = remember { { m: Movie -> statusTarget = m } }
-    val startDestination = remember { if (Onboarding.done.value) "main" else "onboarding" }
 
     val openPlayer: (String, String, String?, String?, Long?) -> Unit =
         remember {
@@ -119,7 +118,7 @@ fun App() {
         NotificationRouter.pendingDetail.value = null
         showSettings = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
-        nav.navigate("detail/${Uri.encode(id)}")
+        nav.push(Route.Detail(id))
     }
 
     val pendingEpisode by NotificationRouter.pendingEpisode.collectAsStateWithLifecycle()
@@ -135,7 +134,7 @@ fun App() {
         NotificationRouter.pendingOpenUpdate.value = false
         showSettings = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
-        nav.navigate("update")
+        nav.push(Route.Update())
     }
 
     val pendingCenter by NotificationRouter.pendingOpenCenter.collectAsStateWithLifecycle()
@@ -144,7 +143,7 @@ fun App() {
         NotificationRouter.pendingOpenCenter.value = false
         showSettings = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
-        nav.navigate("notifications")
+        nav.push(Route.Notifications())
     }
 
     val pendingSetup by NotificationRouter.pendingOpenSetup.collectAsStateWithLifecycle()
@@ -152,7 +151,7 @@ fun App() {
         if (!pendingSetup) return@LaunchedEffect
         NotificationRouter.pendingOpenSetup.value = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
-        nav.navigate("notification-setup")
+        nav.push(Route.NotificationSetup())
     }
 
     val pendingDiscussion by NotificationRouter.pendingDiscussion.collectAsStateWithLifecycle()
@@ -162,21 +161,12 @@ fun App() {
         if (!CommunityPrefs.enabled.value) return@LaunchedEffect
         showSettings = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
-        val encodedId = Uri.encode(link.targetId)
-        val encodedTitle = Uri.encode(link.title.orEmpty())
-        val encodedComment = Uri.encode(link.targetCommentId)
+        val title = link.title.orEmpty()
+        val comment = link.targetCommentId.orEmpty()
         when (link.scope) {
-            com.uwu.animex.ui.viewmodel.DiscussionScope.Episode -> {
-                val encodedParent = Uri.encode(link.parentCommentId.orEmpty())
-                nav.navigate(
-                    "episode-comment/$encodedId?title=$encodedTitle&commentId=$encodedComment&parentId=$encodedParent",
-                )
-            }
-            else -> {
-                nav.navigate(
-                    "discussion/$encodedId?title=$encodedTitle&commentId=$encodedComment",
-                )
-            }
+            com.uwu.animex.ui.viewmodel.DiscussionScope.Episode ->
+                nav.push(Route.EpisodeComment(link.targetId, title, comment, link.parentCommentId.orEmpty()))
+            else -> nav.push(Route.Discussion(link.targetId, title, comment))
         }
     }
 
@@ -187,12 +177,11 @@ fun App() {
         id: String,
         title: String,
     ) {
-        nav.navigate("filter/$kind/${Uri.encode(id)}?title=${Uri.encode(title)}")
+        nav.push(Route.Filter(kind, id, title))
     }
 
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val miniFloating by PlayerPrefs.miniPlayerFloating.collectAsStateWithLifecycle()
-    val route = backEntry?.destination?.route ?: startDestination
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val playerInPip by PipHelper.inPip.collectAsStateWithLifecycle()
@@ -200,10 +189,12 @@ fun App() {
     val playerExpanded = MiniPlayerController.expanded
     val playerFullscreen = playerActive && playerExpanded && (isLandscape || playerInPip)
 
-    val hidePlayerOverlay = route.startsWith("onboarding") || route.startsWith("cuplix")
+    val onboarding = top is Route.Onboarding
+    val hidePlayerOverlay =
+        onboarding || top is Route.Cuplix || top is Route.Clips || top is Route.ClipsSaved || top is Route.ClipsHistory
     val hasFloatingBottomBar =
         !isLandscape &&
-            (route == "main" || route.startsWith("detail") || route == "mal" || route == "anilist")
+            (top is Route.Main || top is Route.Detail || top is Route.Mal || top is Route.AniList)
 
     val miniPlayerInset =
         if (playerActive && !playerExpanded && !miniFloating && !hidePlayerOverlay) {
@@ -214,7 +205,7 @@ fun App() {
 
     val backgroundActive =
         appearance.backgroundType != BackgroundType.NONE &&
-            !route.startsWith("onboarding") &&
+            !onboarding &&
             !playerFullscreen
     val screenHandlesBlurBg =
         !isLandscape &&
@@ -229,8 +220,7 @@ fun App() {
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
     ) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            val backScaleState = rememberPredictiveBackScaleState()
-            SideEffect { backScaleState.topEntryId = backEntry?.id }
+            val pages = rememberPageScope(backStack)
             val pageBackground: @Composable () -> Unit = {
                 if (backgroundActive && !screenHandlesBlurBg) {
                     AnimatedBackground(
@@ -239,350 +229,301 @@ fun App() {
                     )
                 }
             }
+            val backdropColor = MaterialTheme.colorScheme.background
+            val effects =
+                remember(backdropColor) {
+                    NavDisplayEffects(
+                        enableCornerClip = true,
+                        cornerClipRadius = 32.dp,
+                        cornerClipMode = NavCornerClipMode.All,
+                        dimAmount = 0.32f,
+                        backdropColor = backdropColor,
+                        blockInputDuringTransition = true,
+                    )
+                }
             CompositionLocalProvider(LocalPageBackground provides pageBackground) {
-                NavHost(
-                    nav,
-                    startDestination = startDestination,
-                    enterTransition = {
-                        backScaleState.clear()
-                        AppMotion.navSlideEnter(forward = true)
-                    },
-                    exitTransition = { AppMotion.navSlideExit(forward = true) },
-                    popEnterTransition = {
-                        backScaleState.clear()
-                        AppMotion.navScalePopEnter()
-                    },
-                    popExitTransition = { AppMotion.navScalePopExit() },
-                    predictivePopEnterTransition = { edge ->
-                        backScaleState.onPredictivePop(initialState.id, targetState.id, edge)
-                        backScaleState.predictiveEnter()
-                    },
-                    predictivePopExitTransition = { edge ->
-                        backScaleState.onPredictivePop(initialState.id, targetState.id, edge)
-                        backScaleState.predictiveExit()
-                    },
+                NavDisplay(
+                    backStack = backStack,
+                    onBack = { nav.pop() },
+                    transition = AppNavTransition,
+                    effects = effects,
                 ) {
-                    scaleComposable("onboarding", state = backScaleState) {
-                        OnboardingScreen(
-                            onFinish = {
-                                Onboarding.complete()
-                                nav.navigate("main") {
-                                    popUpTo("onboarding") { inclusive = true }
-                                }
-                            },
-                        )
-                    }
-                    scaleComposable("notifications", state = backScaleState) {
-                        NotificationCenterScreen(
-                            onBack = { nav.popBackStack() },
-                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                        )
-                    }
-                    scaleComposable("notification-setup", state = backScaleState) {
-                        OnboardingScreen(onFinish = { nav.popBackStack() }, permissionsOnly = true)
-                    }
-                    scaleComposable("update", state = backScaleState) {
-                        UpdateScreen(onBack = { nav.popBackStack() })
-                    }
-                    scaleComposable("main", state = backScaleState) {
-                        MainScreen(
-                            onOpenUpdate = { nav.navigate("update") },
-                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                            onMore = { nav.navigate(if (it == "cuplix") "clips" else "list/${Uri.encode(it)}") },
-                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                            onOpenCategory = { nav.navigate("category") },
-                            onOpenStudio = { nav.navigate("studio") },
-                            onOpenYear = { nav.navigate("year") },
-                            onOpenType = { nav.navigate("type") },
-                            onPlay = { epId, title, movieId, epIndex ->
-                                openPlayer(epId, title, movieId, epIndex, null)
-                            },
-                            onPlayCuplix = { clip ->
-                                CuplixFeed.start(clip)
-                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                            },
-                            onOpenProfile = { showSettings = true },
-                            onOpenNotifications = { nav.navigate("notifications") },
-                        )
-                    }
-                    scaleComposable("mal", state = backScaleState) {
-                        MalProfileScreen(
-                            onBack = { nav.popBackStack() },
-                            onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
-                        )
-                    }
-                    scaleComposable("anilist", state = backScaleState) {
-                        AniListProfileScreen(
-                            onBack = { nav.popBackStack() },
-                            onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
-                        )
-                    }
-                    scaleComposable("about", state = backScaleState) {
-                        AboutScreen(
-                            onBack = { nav.popBackStack() },
-                            onOpenUpdate = { nav.navigate("update") },
-                        )
-                    }
-                    scaleComposable("downloads", state = backScaleState) {
-                        DownloadsPage(
-                            onBack = { nav.popBackStack() },
-                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                            onPlay = { epId, title, movieId, epIndex ->
-                                openPlayer(epId, title, movieId, epIndex, null)
-                            },
-                        )
-                    }
-                    scaleComposable("category", state = backScaleState) {
-                        CategoryScreen(
-                            onBack = { nav.popBackStack() },
-                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                        )
-                    }
-                    scaleComposable("studio", state = backScaleState) {
-                        StudioScreen(
-                            onBack = { nav.popBackStack() },
-                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                        )
-                    }
-                    scaleComposable("year", state = backScaleState) {
-                        YearScreen(
-                            onBack = { nav.popBackStack() },
-                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                        )
-                    }
-                    scaleComposable("type", state = backScaleState) {
-                        TypeScreen(
-                            onBack = { nav.popBackStack() },
-                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                        )
-                    }
-                    scaleComposable("list/{key}", state = backScaleState) { e ->
-                        ListScreen(
-                            key = e.arguments?.getString("key").orEmpty(),
-                            onBack = { nav.popBackStack() },
-                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                            onPlay = { epId, title, movieId, epIndex ->
-                                openPlayer(epId, title, movieId, epIndex, null)
-                            },
-                        )
-                    }
-                    scaleComposable(
-                        "filter/{kind}/{id}?title={title}",
-                        arguments =
-                            listOf(
-                                navArgument("title") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                    entry<Route.Onboarding>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            OnboardingScreen(
+                                onFinish = {
+                                    Onboarding.complete()
+                                    nav.replaceTop(Route.Main())
                                 },
-                            ),
-                        state = backScaleState,
-                    ) { e ->
-                        val kind = e.arguments?.getString("kind").orEmpty()
-                        val id = e.arguments?.getString("id").orEmpty()
-                        val title = e.arguments
-                            ?.getString("title")
-                            .orEmpty()
-                            .ifBlank { id }
-                        FilterListScreen(
-                            kind = kind,
-                            id = id,
-                            title = title,
-                            onBack = { nav.popBackStack() },
-                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                        )
+                            )
+                        }
                     }
-                    scaleComposable("detail/{id}", state = backScaleState) { e ->
-                        DetailScreen(
-                            id = e.arguments?.getString("id").orEmpty(),
-                            onBack = { nav.popBackStack() },
-                            onOpen = { seasonId -> nav.navigate("detail/${Uri.encode(seasonId)}") },
-                            onOpenDiscussion = { movieId, title ->
-                                nav.navigate(
-                                    "discussion/${Uri.encode(movieId)}?title=${Uri.encode(title.orEmpty())}",
-                                )
-                            },
-                            onOpenEpisodeComment = { episodeId, title ->
-                                nav.navigate(
-                                    "episode-comment/${Uri.encode(episodeId)}?title=${Uri.encode(title.orEmpty())}",
-                                )
-                            },
-                            onPlay = { epId, title, movieId, epIndex ->
-                                openPlayer(epId, title, movieId, epIndex, null)
-                            },
-                        )
+                    entry<Route.Notifications>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            NotificationCenterScreen(
+                                onBack = { nav.pop() },
+                                onOpen = { nav.push(Route.Detail(it)) },
+                            )
+                        }
                     }
-                    scaleComposable(
-                        "discussion/{id}?title={title}&commentId={commentId}",
-                        arguments =
-                            listOf(
-                                navArgument("title") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                    entry<Route.NotificationSetup>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            OnboardingScreen(onFinish = { nav.pop() }, permissionsOnly = true)
+                        }
+                    }
+                    entry<Route.Update>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            UpdateScreen(onBack = { nav.pop() })
+                        }
+                    }
+                    entry<Route.Main>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            MainScreen(
+                                onOpenUpdate = { nav.push(Route.Update()) },
+                                onOpen = { nav.push(Route.Detail(it)) },
+                                onMore = { nav.push(if (it == "cuplix") Route.Clips() else Route.Listing(it)) },
+                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                                onOpenCategory = { nav.push(Route.Category()) },
+                                onOpenStudio = { nav.push(Route.Studio()) },
+                                onOpenYear = { nav.push(Route.Year()) },
+                                onOpenType = { nav.push(Route.Type()) },
+                                onPlay = { epId, title, movieId, epIndex ->
+                                    openPlayer(epId, title, movieId, epIndex, null)
                                 },
-                                navArgument("commentId") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                                onPlayCuplix = { clip ->
+                                    CuplixFeed.start(clip)
+                                    nav.push(Route.Cuplix(cuplixKey(clip)))
                                 },
-                            ),
-                        state = backScaleState,
-                    ) { e ->
-                        DiscussionScreen(
-                            movieId = e.arguments?.getString("id").orEmpty(),
-                            movieTitle = e.arguments
-                                ?.getString("title")
-                                .orEmpty()
-                                .ifBlank { null },
-                            targetCommentId = e.arguments
-                                ?.getString("commentId")
-                                .orEmpty()
-                                .ifBlank { null },
-                            onBack = { nav.popBackStack() },
-                            onNeedLogin = { nav.navigate("login") },
-                        )
+                                onOpenProfile = { showSettings = true },
+                                onOpenNotifications = { nav.push(Route.Notifications()) },
+                            )
+                        }
                     }
-                    scaleComposable(
-                        "episode-comment/{id}?title={title}&commentId={commentId}&parentId={parentId}",
-                        arguments =
-                            listOf(
-                                navArgument("title") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                    entry<Route.Mal>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            MalProfileScreen(
+                                onBack = { nav.pop() },
+                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                            )
+                        }
+                    }
+                    entry<Route.AniList>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            AniListProfileScreen(
+                                onBack = { nav.pop() },
+                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                            )
+                        }
+                    }
+                    entry<Route.About>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            AboutScreen(
+                                onBack = { nav.pop() },
+                                onOpenUpdate = { nav.push(Route.Update()) },
+                            )
+                        }
+                    }
+                    entry<Route.Downloads>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            DownloadsPage(
+                                onBack = { nav.pop() },
+                                onOpen = { nav.push(Route.Detail(it)) },
+                                onPlay = { epId, title, movieId, epIndex ->
+                                    openPlayer(epId, title, movieId, epIndex, null)
                                 },
-                                navArgument("commentId") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                            )
+                        }
+                    }
+                    entry<Route.Category>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            CategoryScreen(
+                                onBack = { nav.pop() },
+                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                            )
+                        }
+                    }
+                    entry<Route.Studio>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            StudioScreen(
+                                onBack = { nav.pop() },
+                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                            )
+                        }
+                    }
+                    entry<Route.Year>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            YearScreen(
+                                onBack = { nav.pop() },
+                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                            )
+                        }
+                    }
+                    entry<Route.Type>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            TypeScreen(
+                                onBack = { nav.pop() },
+                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                            )
+                        }
+                    }
+                    entry<Route.Listing>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            ListScreen(
+                                key = key.key,
+                                onBack = { nav.pop() },
+                                onOpen = { nav.push(Route.Detail(it)) },
+                                onPlay = { epId, title, movieId, epIndex ->
+                                    openPlayer(epId, title, movieId, epIndex, null)
                                 },
-                                navArgument("parentId") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                            )
+                        }
+                    }
+                    entry<Route.Filter>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            val kind = key.kind
+                            val id = key.id
+                            val title = key.title
+                                .ifBlank { id }
+                            FilterListScreen(
+                                kind = kind,
+                                id = id,
+                                title = title,
+                                onBack = { nav.pop() },
+                                onOpen = { nav.push(Route.Detail(it)) },
+                            )
+                        }
+                    }
+                    entry<Route.Detail>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            DetailScreen(
+                                id = key.id,
+                                onBack = { nav.pop() },
+                                onOpen = { seasonId -> nav.push(Route.Detail(seasonId)) },
+                                onOpenDiscussion = { movieId, title ->
+                                    nav.push(Route.Discussion(movieId, title.orEmpty()))
                                 },
-                            ),
-                        state = backScaleState,
-                    ) { e ->
-                        DiscussionScreen(
-                            movieId = e.arguments?.getString("id").orEmpty(),
-                            movieTitle = e.arguments
-                                ?.getString("title")
-                                .orEmpty()
-                                .ifBlank { null },
-                            scope = com.uwu.animex.ui.viewmodel.DiscussionScope.Episode,
-                            targetCommentId = e.arguments
-                                ?.getString("commentId")
-                                .orEmpty()
-                                .ifBlank { null },
-                            targetParentId = e.arguments
-                                ?.getString("parentId")
-                                .orEmpty()
-                                .ifBlank { null },
-                            onBack = { nav.popBackStack() },
-                            onNeedLogin = { nav.navigate("login") },
-                        )
-                    }
-                    scaleComposable("login", state = backScaleState) {
-                        LoginScreen(
-                            onBack = { nav.popBackStack() },
-                            onLoggedIn = { nav.popBackStack() },
-                            onGoogleLogin = { nav.navigate("google-login") },
-                        )
-                    }
-                    scaleComposable("google-login", state = backScaleState) {
-                        GoogleWebLoginScreen(
-                            onBack = { nav.popBackStack() },
-                            onLoggedIn = {
-                                nav.popBackStack("login", inclusive = true)
-                            },
-                        )
-                    }
-                    scaleComposable("clips", state = backScaleState) {
-                        CuplixAllScreen(
-                            onBack = { nav.popBackStack() },
-                            onPlay = { clip ->
-                                CuplixFeed.start(clip)
-                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                            },
-                            onOpenSaved = { nav.navigate("clips-saved") },
-                            onOpenHistory = { nav.navigate("clips-history") },
-                        )
-                    }
-                    scaleComposable("clips-saved", state = backScaleState) {
-                        CuplixSavedScreen(
-                            onBack = { nav.popBackStack() },
-                            onPlay = { clip ->
-                                CuplixFeed.start(clip)
-                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                            },
-                        )
-                    }
-                    scaleComposable("clips-history", state = backScaleState) {
-                        CuplixHistoryScreen(
-                            onBack = { nav.popBackStack() },
-                            onPlay = { clip ->
-                                CuplixFeed.start(clip)
-                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                            },
-                        )
-                    }
-                    scaleComposable("cuplix/{clipId}", state = backScaleState) { e ->
-                        CuplixShortsScreen(
-                            startClipId = e.arguments?.getString("clipId").orEmpty(),
-                            onBack = { nav.popBackStack() },
-                            onOpenAnime = { animeId -> nav.navigate("detail/${Uri.encode(animeId)}") },
-                            onPlayEpisode = { clip ->
-                                nav.popBackStack()
-                                openPlayer(
-                                    clip.id_episode.orEmpty(),
-                                    clip.anime.orEmpty(),
-                                    clip.id_movie?.takeIf { it.isNotBlank() },
-                                    clip.episode.toEpisodeIndex(),
-                                    clip.clipStartTimeMs(),
-                                )
-                            },
-                            onNeedLogin = { nav.navigate("login") },
-                        )
-                    }
-                    scaleComposable(
-                        "player/{epId}?title={title}&movieId={movieId}&epIndex={epIndex}&startAtMs={startAtMs}",
-                        arguments =
-                            listOf(
-                                navArgument("title") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                                onOpenEpisodeComment = { episodeId, title ->
+                                    nav.push(Route.EpisodeComment(episodeId, title.orEmpty()))
                                 },
-                                navArgument("movieId") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                                onPlay = { epId, title, movieId, epIndex ->
+                                    openPlayer(epId, title, movieId, epIndex, null)
                                 },
-                                navArgument("epIndex") {
-                                    type = NavType.StringType
-                                    defaultValue = ""
+                            )
+                        }
+                    }
+                    entry<Route.Discussion>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            DiscussionScreen(
+                                movieId = key.id,
+                                movieTitle = key.title
+                                    .ifBlank { null },
+                                targetCommentId = key.commentId
+                                    .ifBlank { null },
+                                onBack = { nav.pop() },
+                                onNeedLogin = { nav.push(Route.Login()) },
+                            )
+                        }
+                    }
+                    entry<Route.EpisodeComment>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            DiscussionScreen(
+                                movieId = key.id,
+                                movieTitle = key.title
+                                    .ifBlank { null },
+                                scope = com.uwu.animex.ui.viewmodel.DiscussionScope.Episode,
+                                targetCommentId = key.commentId
+                                    .ifBlank { null },
+                                targetParentId = key.parentId
+                                    .ifBlank { null },
+                                onBack = { nav.pop() },
+                                onNeedLogin = { nav.push(Route.Login()) },
+                            )
+                        }
+                    }
+                    entry<Route.Login>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            LoginScreen(
+                                onBack = { nav.pop() },
+                                onLoggedIn = { nav.pop() },
+                                onGoogleLogin = { nav.push(Route.GoogleLogin()) },
+                            )
+                        }
+                    }
+                    entry<Route.GoogleLogin>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            GoogleWebLoginScreen(
+                                onBack = { nav.pop() },
+                                onLoggedIn = {
+                                    nav.closeLogin()
                                 },
-                                navArgument("startAtMs") {
-                                    type = NavType.LongType
-                                    defaultValue = -1L
+                            )
+                        }
+                    }
+                    entry<Route.Clips>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            CuplixAllScreen(
+                                onBack = { nav.pop() },
+                                onPlay = { clip ->
+                                    CuplixFeed.start(clip)
+                                    nav.push(Route.Cuplix(cuplixKey(clip)))
                                 },
-                            ),
-                        state = backScaleState,
-                    ) { e ->
-                        LaunchedEffect(e.id) {
-                            val epIdArg = e.arguments?.getString("epId").orEmpty()
-                            val titleArg = e.arguments?.getString("title").orEmpty()
-                            val movieIdArg = e.arguments?.getString("movieId")?.takeIf { it.isNotBlank() }
-                            val epIndexArg = e.arguments?.getString("epIndex")?.takeIf { it.isNotBlank() }
-                            val startAtMsArg = e.arguments?.getLong("startAtMs")?.takeIf { it >= 0L }
-                            nav.popBackStack()
-                            openPlayer(epIdArg, titleArg, movieIdArg, epIndexArg, startAtMsArg)
+                                onOpenSaved = { nav.push(Route.ClipsSaved()) },
+                                onOpenHistory = { nav.push(Route.ClipsHistory()) },
+                            )
+                        }
+                    }
+                    entry<Route.ClipsSaved>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            CuplixSavedScreen(
+                                onBack = { nav.pop() },
+                                onPlay = { clip ->
+                                    CuplixFeed.start(clip)
+                                    nav.push(Route.Cuplix(cuplixKey(clip)))
+                                },
+                            )
+                        }
+                    }
+                    entry<Route.ClipsHistory>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            CuplixHistoryScreen(
+                                onBack = { nav.pop() },
+                                onPlay = { clip ->
+                                    CuplixFeed.start(clip)
+                                    nav.push(Route.Cuplix(cuplixKey(clip)))
+                                },
+                            )
+                        }
+                    }
+                    entry<Route.Cuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            CuplixShortsScreen(
+                                startClipId = key.clipId,
+                                onBack = { nav.pop() },
+                                onOpenAnime = { animeId -> nav.push(Route.Detail(animeId)) },
+                                onPlayEpisode = { clip ->
+                                    nav.pop()
+                                    openPlayer(
+                                        clip.id_episode.orEmpty(),
+                                        clip.anime.orEmpty(),
+                                        clip.id_movie?.takeIf { it.isNotBlank() },
+                                        clip.episode.toEpisodeIndex(),
+                                        clip.clipStartTimeMs(),
+                                    )
+                                },
+                                onNeedLogin = { nav.push(Route.Login()) },
+                            )
                         }
                     }
                 }
             }
 
             SettingsSheet(
-                visible = showSettings && backEntry?.destination?.route == "main",
+                visible = showSettings && top is Route.Main,
                 onDismiss = { showSettings = false },
-                onOpenMal = { nav.navigate("mal") },
-                onOpenAniList = { nav.navigate("anilist") },
-                onOpenAbout = { nav.navigate("about") },
-                onOpenDownloads = { nav.navigate("downloads") },
+                onOpenMal = { nav.push(Route.Mal()) },
+                onOpenAniList = { nav.push(Route.AniList()) },
+                onOpenAbout = { nav.push(Route.About()) },
+                onOpenDownloads = { nav.push(Route.Downloads()) },
             )
 
             PlayerHost(
@@ -590,11 +531,11 @@ fun App() {
                 hidden = hidePlayerOverlay,
                 onOpenAnime = { animeId ->
                     MiniPlayerController.minimize()
-                    nav.navigate("detail/${Uri.encode(animeId)}")
+                    nav.push(Route.Detail(animeId))
                 },
                 onNeedLogin = {
                     MiniPlayerController.minimize()
-                    nav.navigate("login")
+                    nav.push(Route.Login())
                 },
             )
 

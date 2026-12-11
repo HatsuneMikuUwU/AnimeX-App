@@ -4,6 +4,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 if (file("google-services.json").exists()) {
@@ -155,7 +156,7 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.6.0-alpha02")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.navigation:navigation-compose:2.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
@@ -181,6 +182,7 @@ dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc01")
+    implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc01")
 
     val room = "2.8.5"
     implementation("androidx.room:room-runtime:$room")

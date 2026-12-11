@@ -19,7 +19,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
@@ -100,28 +99,6 @@ object AppMotion {
             slideOutHorizontally(tween(SHARED_AXIS_MS, easing = FastOutSlowInEasing)) {
                 if (forward) -slidePx else slidePx
             }
-
-    fun navSlideEnter(forward: Boolean): EnterTransition =
-        slideInHorizontally(tween(SHARED_AXIS_MS, easing = EaseOutQuint)) { width ->
-            if (forward) width else -width / 4
-        }
-
-    fun navSlideExit(forward: Boolean): ExitTransition =
-        slideOutHorizontally(tween(SHARED_AXIS_MS, easing = EaseOutQuint)) { width ->
-            if (forward) -width / 4 else width
-        }
-
-    private val ScaleProgrammaticEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-
-    fun navScalePopEnter(): EnterTransition =
-        slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { width -> -width / 4 }
-
-    fun navScalePopExit(): ExitTransition =
-        scaleOut(
-            animationSpec = tween(200, easing = ScaleProgrammaticEasing),
-            targetScale = 0.85f,
-            transformOrigin = TransformOrigin(0.8f, 0.5f),
-        ) + slideOutHorizontally(tween(200, easing = ScaleProgrammaticEasing)) { width -> width }
 
     @Composable
     fun fadeEnter(): EnterTransition = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())

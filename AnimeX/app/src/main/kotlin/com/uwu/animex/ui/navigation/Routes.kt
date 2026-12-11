@@ -1,0 +1,80 @@
+package com.uwu.animex.ui.navigation
+
+import java.util.UUID
+import kotlinx.serialization.Serializable
+import top.yukonga.miuix.kmp.nav.core.NavKey
+
+private fun newUid(): String = UUID.randomUUID().toString()
+
+/** [uid] keeps two visits to the same page apart (state and ViewModels are stored per uid). */
+@Serializable
+sealed interface Route : NavKey {
+    val uid: String
+
+    @Serializable data class Main(override val uid: String = newUid()) : Route
+
+    @Serializable data class Onboarding(override val uid: String = newUid()) : Route
+
+    @Serializable data class Notifications(override val uid: String = newUid()) : Route
+
+    @Serializable data class NotificationSetup(override val uid: String = newUid()) : Route
+
+    @Serializable data class Update(override val uid: String = newUid()) : Route
+
+    @Serializable data class Mal(override val uid: String = newUid()) : Route
+
+    @Serializable data class AniList(override val uid: String = newUid()) : Route
+
+    @Serializable data class About(override val uid: String = newUid()) : Route
+
+    @Serializable data class Downloads(override val uid: String = newUid()) : Route
+
+    @Serializable data class Category(override val uid: String = newUid()) : Route
+
+    @Serializable data class Studio(override val uid: String = newUid()) : Route
+
+    @Serializable data class Year(override val uid: String = newUid()) : Route
+
+    @Serializable data class Type(override val uid: String = newUid()) : Route
+
+    @Serializable data class Login(override val uid: String = newUid()) : Route
+
+    @Serializable data class GoogleLogin(override val uid: String = newUid()) : Route
+
+    @Serializable data class Clips(override val uid: String = newUid()) : Route
+
+    @Serializable data class ClipsSaved(override val uid: String = newUid()) : Route
+
+    @Serializable data class ClipsHistory(override val uid: String = newUid()) : Route
+
+    @Serializable data class Cuplix(val clipId: String, override val uid: String = newUid()) : Route
+
+    @Serializable data class Listing(val key: String, override val uid: String = newUid()) : Route
+
+    @Serializable data class Detail(val id: String, override val uid: String = newUid()) : Route
+
+    @Serializable
+    data class Filter(
+        val kind: String,
+        val id: String,
+        val title: String,
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable
+    data class Discussion(
+        val id: String,
+        val title: String = "",
+        val commentId: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable
+    data class EpisodeComment(
+        val id: String,
+        val title: String = "",
+        val commentId: String = "",
+        val parentId: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+}
