@@ -17,6 +17,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -63,11 +68,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -75,7 +76,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -84,13 +84,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -152,6 +155,7 @@ import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -250,20 +254,13 @@ fun MainScreen(
     }
 
     val textFieldState = rememberTextFieldState()
-    val searchBarState = rememberSearchBarState()
+    var searchExpanded by rememberSaveable { mutableStateOf(false) }
     val searchExpandHaptic = rememberHapticAction()
-    LaunchedEffect(searchBarState) {
-        var wasExpanded = searchBarState.currentValue == SearchBarValue.Expanded
-        snapshotFlow { searchBarState.currentValue }
-            .collect { value ->
-                val expanded = value == SearchBarValue.Expanded
-                if (expanded && !wasExpanded) {
-                    searchExpandHaptic()
-                }
-                wasExpanded = expanded
-            }
+    LaunchedEffect(searchExpanded) {
+        if (searchExpanded) {
+            searchExpandHaptic()
+        }
     }
-    val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     var barHeightPx by rememberSaveable { mutableStateOf(0f) }
     val statusBarTop = stableStatusBarTopPadding()
@@ -276,13 +273,10 @@ fun MainScreen(
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val searchExpanded =
-        searchBarState.targetValue == SearchBarValue.Expanded ||
-            searchBarState.currentValue == SearchBarValue.Expanded
     fun closeSearch() {
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
-        scope.launch { searchBarState.animateToCollapsed() }
+        searchExpanded = false
     }
 
     fun submit(text: String) {
@@ -313,41 +307,84 @@ fun MainScreen(
             textFieldState.text.isNotEmpty() ||
             query.isNotBlank()
 
-    val renderInputField: @Composable (Modifier) -> Unit = { fieldModifier ->
-        val searchSubmitHaptic = rememberHapticAction()
-        SearchBarDefaults.InputField(
-            textFieldState = textFieldState,
-            searchBarState = searchBarState,
-            onSearch = { q ->
-                searchSubmitHaptic()
-                submit(q)
-            },
-            modifier = fieldModifier,
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            trailingIcon = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (hasSearchText) {
-                        IconButton(onClick = hapticClick { clearSearch() }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
+    val renderSearchPill: @Composable (Modifier, GlassStyle, LayerBackdrop?, FocusRequester) -> Unit =
+        { pillModifier, glassStyle, pillBackdrop, pillFocusRequester ->
+            val searchSubmitHaptic = rememberHapticAction()
+            Row(
+                modifier =
+                    pillModifier
+                        .height(56.dp)
+                        .barGlass(
+                            style = glassStyle,
+                            backdrop = pillBackdrop,
+                            shape = CircleShape,
+                            container = MaterialTheme.colorScheme.surfaceContainer,
+                            drawFlatBackground = true,
+                        )
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) {
+                            if (!searchExpanded) searchExpanded = true
+                            pillFocusRequester.requestFocus()
+                            keyboardController?.show()
                         }
-                    }
-                    if (!hideProfile) {
-                        IconButton(
-                            onClick = hapticClick(block = onOpenProfile),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) { AccountAvatar() }
+                        .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Outlined.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(12.dp))
+                BasicTextField(
+                    state = textFieldState,
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .focusRequester(pillFocusRequester)
+                            .onFocusChanged { focusState ->
+                                if (focusState.isFocused && !searchExpanded) {
+                                    searchExpanded = true
+                                }
+                            },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    onKeyboardAction = {
+                        searchSubmitHaptic()
+                        submit(textFieldState.text.toString())
+                    },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    decorator = { innerTextField ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (textFieldState.text.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.search_placeholder),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            innerTextField()
+                        }
+                    },
+                )
+                if (hasSearchText) {
+                    IconButton(onClick = hapticClick { clearSearch() }, shapes = IconButtonDefaults.shapes()) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
                     }
                 }
-            },
-            placeholder = {
-                Text(
-                    stringResource(R.string.search_placeholder),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-        )
-    }
+                if (!hideProfile) {
+                    IconButton(
+                        onClick = hapticClick(block = onOpenProfile),
+                        shapes = IconButtonDefaults.shapes(),
+                    ) { AccountAvatar() }
+                }
+            }
+        }
 
     val landscape = isLandscape()
     val baseNav = rememberNavItems()
@@ -383,7 +420,7 @@ fun MainScreen(
                     containerColor = Color.Transparent,
                     header = {
                         FloatingActionButton(
-                            onClick = { scope.launch { searchBarState.animateToExpanded() } },
+                            onClick = { searchExpanded = true },
                         ) {
                             Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search_action))
                         }
@@ -509,7 +546,7 @@ fun MainScreen(
                                                 Modifier
                                                     .fillMaxWidth()
                                                     .clickable(
-                                                        onClick = { scope.launch { searchBarState.animateToExpanded() } },
+                                                        onClick = { searchExpanded = true },
                                                     ).padding(start = 16.dp, top = 8.dp, end = 4.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
@@ -609,7 +646,7 @@ fun MainScreen(
                 if (!landscape) {
                     val searchGlassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
                     val portraitFocusRequester = remember { FocusRequester() }
-                    LaunchedEffect(searchExpanded, searchBarState.currentValue) {
+                    LaunchedEffect(searchExpanded) {
                         if (searchExpanded) {
                             portraitFocusRequester.requestFocus()
                             keyboardController?.show()
@@ -652,28 +689,11 @@ fun MainScreen(
                                 Spacer(Modifier.width(8.dp))
                             }
                         }
-                        SearchBar(
-                            state = searchBarState,
-                            inputField = { renderInputField(Modifier.focusRequester(portraitFocusRequester)) },
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .barGlass(
-                                        style = searchGlassStyle,
-                                        backdrop = backdrop,
-                                        shape = SearchBarDefaults.inputFieldShape,
-                                        container = MaterialTheme.colorScheme.surfaceContainer,
-                                        drawFlatBackground = false,
-                                    ),
-                            colors =
-                                SearchBarDefaults.colors(
-                                    containerColor =
-                                        if (searchGlassStyle == GlassStyle.Flat) {
-                                            MaterialTheme.colorScheme.surfaceContainer
-                                        } else {
-                                            Color.Transparent
-                                        },
-                                ),
+                        renderSearchPill(
+                            Modifier.weight(1f),
+                            searchGlassStyle,
+                            backdrop,
+                            portraitFocusRequester,
                         )
                         androidx.compose.animation.AnimatedVisibility(
                             visible = !searchExpanded,
@@ -732,23 +752,11 @@ fun MainScreen(
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
-                        SearchBar(
-                            state = searchBarState,
-                            inputField = { renderInputField(Modifier.focusRequester(landscapeFocusRequester)) },
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .barGlass(
-                                        style = GlassStyle.Flat,
-                                        backdrop = null,
-                                        shape = SearchBarDefaults.inputFieldShape,
-                                        container = MaterialTheme.colorScheme.surfaceContainer,
-                                        drawFlatBackground = false,
-                                    ),
-                            colors =
-                                SearchBarDefaults.colors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                ),
+                        renderSearchPill(
+                            Modifier.weight(1f),
+                            GlassStyle.Flat,
+                            null,
+                            landscapeFocusRequester,
                         )
                     }
                 }
