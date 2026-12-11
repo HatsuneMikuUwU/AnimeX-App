@@ -1,0 +1,50 @@
+name: Miku Daily Greetings
+
+on:
+  schedule:
+    # Jadwal WIB (UTC+7): 07:00 Pagi, 12:00 Siang, 16:00 Sore, 20:00 Malam
+    - cron: '0 0 * * *'
+    - cron: '0 5 * * *'
+    - cron: '0 9 * * *'
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Waktu sapaan untuk tes manual'
+        required: true
+        default: 'pagi'
+        type: choice
+        options:
+          - pagi
+          - siang
+          - sore
+          - malam
+
+jobs:
+  greet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Pick Hatsune Miku greeting
+        env:
+          GREETING_SLOT: ${{ inputs.slot || '' }}
+          GITHUB_SCHEDULE: ${{ github.event.schedule || '' }}
+        run: python3 .github/scripts/miku_greeting.py
+
+      - name: Send Miku greeting via FCM
+        env:
+          FCM_PROJECT_ID: ${{ secrets.FCM_PROJECT_ID }}
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+          FCM_TYPE: dev_announcement
+          FCM_TITLE: Hatsune Miku
+        run: |
+          pip install cryptography
+          python3 .github/scripts/send_fcm.py
