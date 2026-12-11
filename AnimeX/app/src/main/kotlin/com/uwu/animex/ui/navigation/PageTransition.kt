@@ -13,8 +13,9 @@ import top.yukonga.miuix.kmp.nav.transition.NavTransitions
 import top.yukonga.miuix.kmp.nav.transition.navDirectionalTransition
 import top.yukonga.miuix.kmp.nav.transition.navGraphicsTransition
 
-private const val COMMIT_MS = 350
-private val Decelerate: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private const val COMMIT_MS = 450
+private const val PROGRAMMATIC_MS = 380
+private val CommitEase: Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 private val Gesture: Easing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
 
 private val popTransition: NavTransition =
@@ -22,15 +23,17 @@ private val popTransition: NavTransition =
         opaqueDepth = 1f,
         motion =
             NavMotion(
-                commit = NavSettleSpec.Tween(durationMillis = COMMIT_MS, easing = Decelerate),
-                cancel = NavSettleSpec.Spring(stiffness = 700f),
-                programmatic = NavSettleSpec.Tween(durationMillis = 300, easing = Decelerate),
+                commit = NavSettleSpec.Tween(durationMillis = COMMIT_MS, easing = CommitEase),
+                cancel = NavSettleSpec.Spring(stiffness = 500f),
+                programmatic = NavSettleSpec.Tween(durationMillis = PROGRAMMATIC_MS, easing = CommitEase),
             ),
         scrim = { scope ->
             val settle = scope.settle
             when {
-                settle?.phase == NavSettlePhase.Commit ->
-                    (1f - settle.elapsedMillis / COMMIT_MS).coerceIn(0f, 1f)
+                settle?.phase == NavSettlePhase.Commit -> {
+                    val t = (settle.elapsedMillis / COMMIT_MS).coerceIn(0f, 1f)
+                    (1f - CommitEase.transform(t)).coerceIn(0f, 1f)
+                }
                 scope.gesture != null -> 1f
                 else -> scope.relativeDepth.coerceIn(0f, 1f)
             }
@@ -46,7 +49,7 @@ private val popTransition: NavTransition =
             val gone = (-depth).coerceIn(0f, 1f)
             if (gesture == null) {
                 // Back button or toolbar arrow.
-                scaleX = 1f - 0.15f * gone
+                scaleX = 1f - 0.12f * gone
                 scaleY = scaleX
                 translationX = width * gone
             } else {
@@ -56,11 +59,11 @@ private val popTransition: NavTransition =
                 val leave = if (committing) ((gone - held) / (1f - held)).coerceIn(0f, 1f) else 0f
                 val eased = Gesture.transform(held)
                 val pivotY = if (height > 0f) (gesture.touchY / height).coerceIn(0.1f, 0.9f) else 0.5f
-                scaleX = 1f - 0.15f * (eased + (1f - eased) * leave)
+                scaleX = 1f - 0.12f * (eased + (1f - eased) * leave)
                 scaleY = scaleX
                 transformOrigin = TransformOrigin(if (fromLeft) 0.8f else 0.2f, pivotY)
-                translationX = side * 96.dp.toPx() * leave
-                alpha = 1f - (leave / 0.6f).coerceIn(0f, 1f)
+                translationX = side * 120.dp.toPx() * leave
+                alpha = 1f - (leave / 0.92f).coerceIn(0f, 1f)
             }
         } else {
             // The page underneath: depth goes from 1 to 0 as it is revealed.
@@ -68,7 +71,7 @@ private val popTransition: NavTransition =
             if (gesture == null) {
                 translationX = -width / 4f * covered
             } else {
-                scaleX = 1f - 0.05f * covered
+                scaleX = 1f - 0.04f * covered
                 scaleY = scaleX
             }
         }

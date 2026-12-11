@@ -712,15 +712,17 @@ fun MainScreen(
                         exit = AppMotion.fadeExit(),
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        FloatingTabBarOverlay(
-                            items = navItems,
-                            selectedIndex = { tab.coerceIn(0, navItems.lastIndex) },
-                            onSelected = selectTab,
-                            backdrop = backdrop,
-                            fadeExtra = MAIN_FADE_EXTRA,
-                            label = { it.label },
-                            icon = { item, i -> NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
-                        )
+                        Box(Modifier.fillMaxSize()) {
+                            FloatingTabBarOverlay(
+                                items = navItems,
+                                selectedIndex = { tab.coerceIn(0, navItems.lastIndex) },
+                                onSelected = selectTab,
+                                backdrop = backdrop,
+                                fadeExtra = MAIN_FADE_EXTRA,
+                                label = { it.label },
+                                icon = { item, i -> NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
+                            )
+                        }
                     }
                 }
             }
