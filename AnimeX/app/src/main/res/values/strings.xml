@@ -1054,4 +1054,8 @@
     <string name="str_refresh_rate" translatable="false">Refresh rate</string>
     <string name="str_refresh_rate_auto">Automatic (system default)</string>
     <string name="fmt_refresh_rate_single">Device only supports %1$d Hz</string>
+    <string name="settings_theme_colors">Theme &amp; colors</string>
+    <string name="settings_visual_effects">Visual effects</string>
+    <string name="settings_display_interaction">Display &amp; interaction</string>
+    <string name="settings_home_content">Home &amp; content</string>
 </resources>

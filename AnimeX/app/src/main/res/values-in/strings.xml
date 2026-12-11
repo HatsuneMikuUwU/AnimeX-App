@@ -1039,4 +1039,8 @@
     <string name="str_enable_progressive_blur_first">Aktifkan progressive blur dulu</string>
     <string name="str_refresh_rate_auto">Otomatis (bawaan sistem)</string>
     <string name="fmt_refresh_rate_single">Perangkat hanya mendukung %1$d Hz</string>
+    <string name="settings_theme_colors">Tema &amp; warna</string>
+    <string name="settings_visual_effects">Efek visual</string>
+    <string name="settings_display_interaction">Layar &amp; interaksi</string>
+    <string name="settings_home_content">Beranda &amp; konten</string>
 </resources>

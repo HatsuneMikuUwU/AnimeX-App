@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,7 +23,6 @@ import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Colorize
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DesignServices
 import androidx.compose.material.icons.outlined.FormatColorFill
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Layers
@@ -35,12 +33,9 @@ import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Tab
-import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.ViewCarousel
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
@@ -90,14 +85,10 @@ import com.uwu.animex.ui.theme.DynamicColorSupported
 import com.uwu.animex.ui.theme.FONT_SCALE_MAX
 import com.uwu.animex.ui.theme.FONT_SCALE_MIN
 import com.uwu.animex.ui.theme.FONT_SCALE_STEP
-import com.uwu.animex.ui.theme.HOME_CARD_SCALE_MAX
-import com.uwu.animex.ui.theme.HOME_CARD_SCALE_MIN
-import com.uwu.animex.ui.theme.HOME_CARD_SCALE_STEP
 import com.uwu.animex.ui.theme.UI_SCALE_MAX
 import com.uwu.animex.ui.theme.UI_SCALE_MIN
 import com.uwu.animex.ui.theme.UI_SCALE_STEP
 import com.uwu.animex.ui.theme.coerceToFontScale
-import com.uwu.animex.ui.theme.coerceToHomeCardScale
 import com.uwu.animex.ui.theme.coerceToUiScale
 import com.uwu.animex.ui.theme.effectiveSpec
 import com.uwu.animex.ui.theme.toHexString
@@ -105,127 +96,24 @@ import com.uwu.animex.ui.theme.toUiScalePercent
 import com.uwu.animex.ui.util.DisplayRefreshRate
 
 @Composable
-internal fun UiScaleGroup() {
+internal fun ThemeColorGroup() {
     val cs = MaterialTheme.colorScheme
-    val settings by Appearance.settings.collectAsStateWithLifecycle()
-    var showDensityDialog by rememberSaveable { mutableStateOf(false) }
-    var showFontDialog by rememberSaveable { mutableStateOf(false) }
-
-    SettingGroup(
-        icon = Icons.Outlined.ZoomIn,
-        title = stringResource(R.string.settings_ui_scale),
-        initiallyExpanded = false,
-    ) {
-        SwitchItem(
-            icon = Icons.Outlined.AspectRatio,
-            title = AppStrings.get(R.string.str_auto_scale),
-            subtitle = AppStrings.get(R.string.str_adjust_ui_size_to_match_your),
-            shape = itemShape(0, 3),
-            checked = settings.autoScaleUi,
-            enabled = true,
-            onChange = Appearance::setAutoScaleUi,
-        )
-        PrefItem(
-            icon = Icons.Outlined.ZoomIn,
-            title = AppStrings.get(R.string.str_display_scale),
-            subtitle =
-                if (settings.autoScaleUi) {
-                    AppStrings.get(R.string.str_disabled_when_auto_scale_is_active)
-                } else {
-                    AppStrings.get(R.string.fmt_of_system_default_size, settings.uiScale.toUiScalePercent())
-                },
-            shape = itemShape(1, 3),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = !settings.autoScaleUi,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showDensityDialog = true },
-        )
-        PrefItem(
-            icon = Icons.Outlined.FormatSize,
-            title = AppStrings.get(R.string.str_font_size),
-            subtitle =
-                if (settings.autoScaleUi) {
-                    AppStrings.get(R.string.str_disabled_when_auto_scale_is_active)
-                } else {
-                    AppStrings.get(R.string.fmt_of_default_size, settings.fontScale.toUiScalePercent())
-                },
-            shape = itemShape(2, 3),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = !settings.autoScaleUi,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showFontDialog = true },
-        )
-    }
-
-    if (showDensityDialog) {
-        LiveScaleDialog(
-            icon = Icons.Outlined.ZoomIn,
-            title = AppStrings.get(R.string.str_display_scale),
-            description =
-                AppStrings.get(R.string.str_scales_the_entire_app_ui_elements) +
-                    AppStrings.get(R.string.str_applied_after_apply),
-            currentScale = settings.uiScale,
-            min = UI_SCALE_MIN,
-            max = UI_SCALE_MAX,
-            step = UI_SCALE_STEP,
-            coerce = { it.coerceToUiScale() },
-            onApply = Appearance::setUiScale,
-            live = false,
-            onDismiss = { showDensityDialog = false },
-        )
-    }
-
-    if (showFontDialog) {
-        LiveScaleDialog(
-            icon = Icons.Outlined.FormatSize,
-            title = AppStrings.get(R.string.str_font_size),
-            description =
-                AppStrings.get(R.string.str_adjusts_text_size_only_on_top) +
-                    AppStrings.get(R.string.str_applied_after_apply),
-            currentScale = settings.fontScale,
-            min = FONT_SCALE_MIN,
-            max = FONT_SCALE_MAX,
-            step = FONT_SCALE_STEP,
-            coerce = { it.coerceToFontScale() },
-            onApply = Appearance::setFontScale,
-            live = false,
-            onDismiss = { showFontDialog = false },
-        )
-    }
-}
-
-@Composable
-internal fun CustomizationGroup() {
-    val cs = MaterialTheme.colorScheme
-    val context = LocalContext.current
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val dynamicActive = settings.dynamicColor && DynamicColorSupported
-    val supportedRefreshRates = remember(context) { DisplayRefreshRate.supportedRates(context) }
-    val refreshRateSupported = supportedRefreshRates.size > 1
     val runningSpec = effectiveSpec(settings.paletteStyle, settings.colorSpec)
     val offeredSpecs = settings.paletteStyle.offeredSpecs
     var showAccentSheet by rememberSaveable { mutableStateOf(false) }
+    var showCustomColorSheet by rememberSaveable { mutableStateOf(false) }
     var showStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showSpecDialog by rememberSaveable { mutableStateOf(false) }
-    var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
-    var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
-    var showCustomColorSheet by rememberSaveable { mutableStateOf(false) }
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
-    var showProgressiveRadiusDialog by rememberSaveable { mutableStateOf(false) }
-    var showRefreshRateDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 19
-    val barEffectEnabled = settings.blur && BlurSupported
-    val progressiveRadiusEnabled = barEffectEnabled && settings.progressiveBlur
+    val itemCount = 10
 
     SettingGroup(
-        icon = Icons.Outlined.DesignServices,
-        title = stringResource(R.string.settings_customization),
+        icon = Icons.Outlined.Palette,
+        title = stringResource(R.string.settings_theme_colors),
         initiallyExpanded = false,
     ) {
         PrefItem(
@@ -266,11 +154,34 @@ internal fun CustomizationGroup() {
             badge = cs.primary,
             badgeTint = cs.onPrimary,
         )
+        SwitchItem(
+            icon = Icons.Outlined.FormatColorFill,
+            title = AppStrings.get(R.string.str_dynamic_colors),
+            subtitle =
+                if (DynamicColorSupported) {
+                    AppStrings.get(R.string.str_when_enabled_app_colors_follow_your)
+                } else {
+                    AppStrings.get(R.string.str_requires_android_12_or_higher)
+                },
+            shape = itemShape(2, itemCount),
+            checked = dynamicActive,
+            enabled = DynamicColorSupported,
+            onChange = Appearance::setDynamicColor,
+        )
+        SwitchItem(
+            icon = Icons.Outlined.Contrast,
+            title = AppStrings.get(R.string.str_amoled_mode),
+            subtitle = AppStrings.get(R.string.str_pure_black_background_in_dark_mode),
+            shape = itemShape(3, itemCount),
+            checked = settings.amoled,
+            enabled = true,
+            onChange = Appearance::setAmoled,
+        )
         PrefItem(
             icon = Icons.Outlined.Style,
             title = AppStrings.get(R.string.str_palette_style),
             subtitle = settings.paletteStyle.label,
-            shape = itemShape(2, itemCount),
+            shape = itemShape(4, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -293,7 +204,7 @@ internal fun CustomizationGroup() {
                 } else {
                     settings.colorSpec.label
                 },
-            shape = itemShape(3, itemCount),
+            shape = itemShape(5, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !settings.paletteStyle.forcesSpec2026,
@@ -305,7 +216,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Contrast,
             title = AppStrings.get(R.string.str_contrast),
             subtitle = settings.contrast.contrastLabel(),
-            shape = itemShape(4, itemCount),
+            shape = itemShape(6, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -321,7 +232,7 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.fmt_roles_locked, settings.roleOverrides.count)
                 },
-            shape = itemShape(5, itemCount),
+            shape = itemShape(7, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -332,7 +243,7 @@ internal fun CustomizationGroup() {
             icon = Icons.Outlined.Animation,
             title = AppStrings.get(R.string.str_animate_color_changes),
             subtitle = AppStrings.get(R.string.str_smoothly_animate_app_colors_when_changing),
-            shape = itemShape(6, itemCount),
+            shape = itemShape(8, itemCount),
             checked = settings.animateColorChange,
             enabled = true,
             onChange = Appearance::setAnimateColorChange,
@@ -346,178 +257,13 @@ internal fun CustomizationGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_animate_color_first)
                 },
-            shape = itemShape(7, itemCount),
+            shape = itemShape(9, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = settings.animateColorChange,
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = { showColorAnimDialog = true },
-        )
-        SwitchItem(
-            icon = Icons.Outlined.FormatColorFill,
-            title = AppStrings.get(R.string.str_dynamic_colors),
-            subtitle =
-                if (DynamicColorSupported) {
-                    AppStrings.get(R.string.str_when_enabled_app_colors_follow_your)
-                } else {
-                    AppStrings.get(R.string.str_requires_android_12_or_higher)
-                },
-            shape = itemShape(8, itemCount),
-            checked = dynamicActive,
-            enabled = DynamicColorSupported,
-            onChange = Appearance::setDynamicColor,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.Contrast,
-            title = AppStrings.get(R.string.str_amoled_mode),
-            subtitle = AppStrings.get(R.string.str_pure_black_background_in_dark_mode),
-            shape = itemShape(9, itemCount),
-            checked = settings.amoled,
-            enabled = true,
-            onChange = Appearance::setAmoled,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.BlurOn,
-            title = AppStrings.get(R.string.str_blur_effect),
-            subtitle =
-                if (BlurSupported) {
-                    AppStrings.get(R.string.str_enable_blur_effects_across_the_app)
-                } else {
-                    AppStrings.get(R.string.str_requires_android_13_or_higher)
-                },
-            shape = itemShape(10, itemCount),
-            checked = settings.blur && BlurSupported,
-            enabled = BlurSupported,
-            onChange = Appearance::setBlur,
-        )
-        PrefItem(
-            icon = Icons.Outlined.Tab,
-            title = AppStrings.get(R.string.str_bar_effect),
-            subtitle =
-                when {
-                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
-                    barEffectEnabled -> AppStrings.get(
-                        R.string.fmt_for_tab_bar_toolbar_and_search,
-                        settings.barEffect.label,
-                    )
-                    else -> AppStrings.get(R.string.str_enable_blur_effect_first)
-                },
-            shape = itemShape(11, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = barEffectEnabled,
-            onClick = { showBarEffectDialog = true },
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.BlurOn,
-            title = AppStrings.get(R.string.str_progressive_blur),
-            subtitle =
-                when {
-                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
-                    barEffectEnabled -> AppStrings.get(R.string.str_progressive_blur_desc)
-                    else -> AppStrings.get(R.string.str_enable_blur_effect_first)
-                },
-            shape = itemShape(12, itemCount),
-            checked = settings.progressiveBlur && barEffectEnabled,
-            enabled = barEffectEnabled,
-            onChange = Appearance::setProgressiveBlur,
-        )
-        PrefItem(
-            icon = Icons.Outlined.Tune,
-            title = AppStrings.get(R.string.str_progressive_blur_radius),
-            subtitle =
-                when {
-                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
-                    !settings.blur -> AppStrings.get(R.string.str_enable_blur_effect_first)
-                    !settings.progressiveBlur -> AppStrings.get(R.string.str_enable_progressive_blur_first)
-                    else -> "${settings.progressiveBlurRadius} dp"
-                },
-            shape = itemShape(13, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = progressiveRadiusEnabled,
-            onClick = { showProgressiveRadiusDialog = true },
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-        )
-        PrefItem(
-            icon = Icons.Outlined.ViewCarousel,
-            title = AppStrings.get(R.string.str_poster_size),
-            subtitle = AppStrings.get(R.string.fmt_of_default_size, settings.homeCardScale.toUiScalePercent()),
-            shape = itemShape(14, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showCardScaleDialog = true },
-        )
-        SwitchItem(
-            icon = Icons.Outlined.Tag,
-            title = AppStrings.get(R.string.str_compact_numbers),
-            subtitle = AppStrings.get(R.string.str_shorten_view_and_favorite_counts_e),
-            shape = itemShape(15, itemCount),
-            checked = settings.compactNumbers,
-            enabled = true,
-            onChange = Appearance::setCompactNumbers,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.VisibilityOff,
-            title = AppStrings.get(R.string.str_hide_views_favorites),
-            subtitle = AppStrings.get(R.string.str_hide_view_and_favorite_counts_on),
-            shape = itemShape(16, itemCount),
-            checked = settings.hideStats,
-            enabled = true,
-            onChange = Appearance::setHideStats,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.TouchApp,
-            title = AppStrings.get(R.string.str_haptics),
-            subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
-            shape = itemShape(17, itemCount),
-            checked = settings.hapticsEnabled,
-            enabled = true,
-            onChange = Appearance::setHapticsEnabled,
-        )
-        PrefItem(
-            icon = Icons.Outlined.Speed,
-            title = AppStrings.get(R.string.str_refresh_rate),
-            subtitle =
-                when {
-                    !refreshRateSupported ->
-                        AppStrings.get(
-                            R.string.fmt_refresh_rate_single,
-                            supportedRefreshRates.firstOrNull() ?: 60,
-                        )
-                    settings.refreshRateHz <= 0 -> AppStrings.get(R.string.str_refresh_rate_auto)
-                    else -> "${settings.refreshRateHz} Hz"
-                },
-            shape = itemShape(18, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = refreshRateSupported,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showRefreshRateDialog = true },
-        )
-    }
-
-    if (showCardScaleDialog) {
-        LiveScaleDialog(
-            icon = Icons.Outlined.ViewCarousel,
-            title = AppStrings.get(R.string.str_poster_size),
-            description =
-                AppStrings.get(R.string.str_adjust_card_width_in_home_rows) +
-                    AppStrings.get(R.string.str_changes_preview_live_as_you_drag),
-            currentScale = settings.homeCardScale,
-            min = HOME_CARD_SCALE_MIN,
-            max = HOME_CARD_SCALE_MAX,
-            step = HOME_CARD_SCALE_STEP,
-            coerce = { it.coerceToHomeCardScale() },
-            onApply = Appearance::setHomeCardScale,
-            onDismiss = { showCardScaleDialog = false },
         )
     }
 
@@ -560,6 +306,102 @@ internal fun CustomizationGroup() {
         )
     }
 
+    if (showSpecDialog) {
+        OptionDialog(
+            icon = Icons.Outlined.Tune,
+            title = AppStrings.get(R.string.str_color_spec),
+            options = offeredSpecs,
+            selected = if (settings.colorSpec in offeredSpecs) settings.colorSpec else runningSpec,
+            label = { it.label },
+            onSelect = Appearance::setColorSpec,
+            onDismiss = { showSpecDialog = false },
+        )
+    }
+}
+
+@Composable
+internal fun VisualEffectsGroup() {
+    val cs = MaterialTheme.colorScheme
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
+    var showProgressiveRadiusDialog by rememberSaveable { mutableStateOf(false) }
+    val itemCount = 4
+    val barEffectEnabled = settings.blur && BlurSupported
+    val progressiveRadiusEnabled = barEffectEnabled && settings.progressiveBlur
+
+    SettingGroup(
+        icon = Icons.Outlined.BlurOn,
+        title = stringResource(R.string.settings_visual_effects),
+        initiallyExpanded = false,
+    ) {
+        SwitchItem(
+            icon = Icons.Outlined.BlurOn,
+            title = AppStrings.get(R.string.str_blur_effect),
+            subtitle =
+                if (BlurSupported) {
+                    AppStrings.get(R.string.str_enable_blur_effects_across_the_app)
+                } else {
+                    AppStrings.get(R.string.str_requires_android_13_or_higher)
+                },
+            shape = itemShape(0, itemCount),
+            checked = settings.blur && BlurSupported,
+            enabled = BlurSupported,
+            onChange = Appearance::setBlur,
+        )
+        PrefItem(
+            icon = Icons.Outlined.Tab,
+            title = AppStrings.get(R.string.str_bar_effect),
+            subtitle =
+                when {
+                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
+                    barEffectEnabled -> AppStrings.get(
+                        R.string.fmt_for_tab_bar_toolbar_and_search,
+                        settings.barEffect.label,
+                    )
+                    else -> AppStrings.get(R.string.str_enable_blur_effect_first)
+                },
+            shape = itemShape(1, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = barEffectEnabled,
+            onClick = { showBarEffectDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+        SwitchItem(
+            icon = Icons.Outlined.BlurOn,
+            title = AppStrings.get(R.string.str_progressive_blur),
+            subtitle =
+                when {
+                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
+                    barEffectEnabled -> AppStrings.get(R.string.str_progressive_blur_desc)
+                    else -> AppStrings.get(R.string.str_enable_blur_effect_first)
+                },
+            shape = itemShape(2, itemCount),
+            checked = settings.progressiveBlur && barEffectEnabled,
+            enabled = barEffectEnabled,
+            onChange = Appearance::setProgressiveBlur,
+        )
+        PrefItem(
+            icon = Icons.Outlined.Tune,
+            title = AppStrings.get(R.string.str_progressive_blur_radius),
+            subtitle =
+                when {
+                    !BlurSupported -> AppStrings.get(R.string.str_requires_android_13_or_higher)
+                    !settings.blur -> AppStrings.get(R.string.str_enable_blur_effect_first)
+                    !settings.progressiveBlur -> AppStrings.get(R.string.str_enable_progressive_blur_first)
+                    else -> "${settings.progressiveBlurRadius} dp"
+                },
+            shape = itemShape(3, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = progressiveRadiusEnabled,
+            onClick = { showProgressiveRadiusDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+    }
+
     if (showBarEffectDialog) {
         OptionDialog(
             icon = Icons.Outlined.Tab,
@@ -578,16 +420,97 @@ internal fun CustomizationGroup() {
             onDismiss = { showProgressiveRadiusDialog = false },
         )
     }
+}
 
-    if (showSpecDialog) {
-        OptionDialog(
-            icon = Icons.Outlined.Tune,
-            title = AppStrings.get(R.string.str_color_spec),
-            options = offeredSpecs,
-            selected = if (settings.colorSpec in offeredSpecs) settings.colorSpec else runningSpec,
-            label = { it.label },
-            onSelect = Appearance::setColorSpec,
-            onDismiss = { showSpecDialog = false },
+@Composable
+internal fun DisplayGroup() {
+    val cs = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    val supportedRefreshRates = remember(context) { DisplayRefreshRate.supportedRates(context) }
+    val refreshRateSupported = supportedRefreshRates.size > 1
+    var showRefreshRateDialog by rememberSaveable { mutableStateOf(false) }
+    var showDensityDialog by rememberSaveable { mutableStateOf(false) }
+    var showFontDialog by rememberSaveable { mutableStateOf(false) }
+    val itemCount = 5
+
+    SettingGroup(
+        icon = Icons.Outlined.AspectRatio,
+        title = stringResource(R.string.settings_display_interaction),
+        initiallyExpanded = false,
+    ) {
+        PrefItem(
+            icon = Icons.Outlined.Speed,
+            title = AppStrings.get(R.string.str_refresh_rate),
+            subtitle =
+                when {
+                    !refreshRateSupported ->
+                        AppStrings.get(
+                            R.string.fmt_refresh_rate_single,
+                            supportedRefreshRates.firstOrNull() ?: 60,
+                        )
+                    settings.refreshRateHz <= 0 -> AppStrings.get(R.string.str_refresh_rate_auto)
+                    else -> "${settings.refreshRateHz} Hz"
+                },
+            shape = itemShape(0, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = refreshRateSupported,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showRefreshRateDialog = true },
+        )
+        SwitchItem(
+            icon = Icons.Outlined.AspectRatio,
+            title = AppStrings.get(R.string.str_auto_scale),
+            subtitle = AppStrings.get(R.string.str_adjust_ui_size_to_match_your),
+            shape = itemShape(1, itemCount),
+            checked = settings.autoScaleUi,
+            enabled = true,
+            onChange = Appearance::setAutoScaleUi,
+        )
+        PrefItem(
+            icon = Icons.Outlined.ZoomIn,
+            title = AppStrings.get(R.string.str_display_scale),
+            subtitle =
+                if (settings.autoScaleUi) {
+                    AppStrings.get(R.string.str_disabled_when_auto_scale_is_active)
+                } else {
+                    AppStrings.get(R.string.fmt_of_system_default_size, settings.uiScale.toUiScalePercent())
+                },
+            shape = itemShape(2, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !settings.autoScaleUi,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showDensityDialog = true },
+        )
+        PrefItem(
+            icon = Icons.Outlined.FormatSize,
+            title = AppStrings.get(R.string.str_font_size),
+            subtitle =
+                if (settings.autoScaleUi) {
+                    AppStrings.get(R.string.str_disabled_when_auto_scale_is_active)
+                } else {
+                    AppStrings.get(R.string.fmt_of_default_size, settings.fontScale.toUiScalePercent())
+                },
+            shape = itemShape(3, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !settings.autoScaleUi,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showFontDialog = true },
+        )
+        SwitchItem(
+            icon = Icons.Outlined.TouchApp,
+            title = AppStrings.get(R.string.str_haptics),
+            subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
+            shape = itemShape(4, itemCount),
+            checked = settings.hapticsEnabled,
+            enabled = true,
+            onChange = Appearance::setHapticsEnabled,
         )
     }
 
@@ -605,10 +528,46 @@ internal fun CustomizationGroup() {
             onDismiss = { showRefreshRateDialog = false },
         )
     }
+
+    if (showDensityDialog) {
+        LiveScaleDialog(
+            icon = Icons.Outlined.ZoomIn,
+            title = AppStrings.get(R.string.str_display_scale),
+            description =
+                AppStrings.get(R.string.str_scales_the_entire_app_ui_elements) +
+                    AppStrings.get(R.string.str_applied_after_apply),
+            currentScale = settings.uiScale,
+            min = UI_SCALE_MIN,
+            max = UI_SCALE_MAX,
+            step = UI_SCALE_STEP,
+            coerce = { it.coerceToUiScale() },
+            onApply = Appearance::setUiScale,
+            live = false,
+            onDismiss = { showDensityDialog = false },
+        )
+    }
+
+    if (showFontDialog) {
+        LiveScaleDialog(
+            icon = Icons.Outlined.FormatSize,
+            title = AppStrings.get(R.string.str_font_size),
+            description =
+                AppStrings.get(R.string.str_adjusts_text_size_only_on_top) +
+                    AppStrings.get(R.string.str_applied_after_apply),
+            currentScale = settings.fontScale,
+            min = FONT_SCALE_MIN,
+            max = FONT_SCALE_MAX,
+            step = FONT_SCALE_STEP,
+            coerce = { it.coerceToFontScale() },
+            onApply = Appearance::setFontScale,
+            live = false,
+            onDismiss = { showFontDialog = false },
+        )
+    }
 }
 
 @Composable
-private fun LiveScaleDialog(
+internal fun LiveScaleDialog(
     icon: ImageVector,
     title: String,
     description: String,

@@ -18,7 +18,10 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.ViewCarousel
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
@@ -50,19 +55,27 @@ import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.home.icon
+import com.uwu.animex.ui.theme.HOME_CARD_SCALE_MAX
+import com.uwu.animex.ui.theme.HOME_CARD_SCALE_MIN
+import com.uwu.animex.ui.theme.HOME_CARD_SCALE_STEP
+import com.uwu.animex.ui.theme.coerceToHomeCardScale
+import com.uwu.animex.ui.theme.toUiScalePercent
 import com.uwu.animex.ui.util.WindowBlurEffect
 
 @Composable
 internal fun HomeGroup() {
     val cs = MaterialTheme.colorScheme
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
+    var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
+    val itemCount = 6
 
     SettingGroup(
         icon = Icons.Outlined.Dashboard,
-        title = stringResource(R.string.nav_home),
+        title = stringResource(R.string.settings_home_content),
         initiallyExpanded = false,
     ) {
         PrefItem(
@@ -76,18 +89,47 @@ internal fun HomeGroup() {
                         R.string.settings_home_reorder_custom
                     },
                 ),
-            shape = itemShape(0, 3),
+            shape = itemShape(0, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showSheet = true },
             badge = cs.primary,
             badgeTint = cs.onPrimary,
         )
+        PrefItem(
+            icon = Icons.Outlined.ViewCarousel,
+            title = AppStrings.get(R.string.str_poster_size),
+            subtitle = AppStrings.get(R.string.fmt_of_default_size, settings.homeCardScale.toUiScalePercent()),
+            shape = itemShape(1, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showCardScaleDialog = true },
+        )
+        SwitchItem(
+            icon = Icons.Outlined.Tag,
+            title = AppStrings.get(R.string.str_compact_numbers),
+            subtitle = AppStrings.get(R.string.str_shorten_view_and_favorite_counts_e),
+            shape = itemShape(2, itemCount),
+            checked = settings.compactNumbers,
+            enabled = true,
+            onChange = Appearance::setCompactNumbers,
+        )
+        SwitchItem(
+            icon = Icons.Outlined.VisibilityOff,
+            title = AppStrings.get(R.string.str_hide_views_favorites),
+            subtitle = AppStrings.get(R.string.str_hide_view_and_favorite_counts_on),
+            shape = itemShape(3, itemCount),
+            checked = settings.hideStats,
+            enabled = true,
+            onChange = Appearance::setHideStats,
+        )
         SwitchItem(
             icon = Icons.Outlined.PlayCircleOutline,
             title = stringResource(R.string.settings_home_disable_cuplix),
             subtitle = stringResource(R.string.settings_home_disable_cuplix_subtitle),
-            shape = itemShape(1, 3),
+            shape = itemShape(4, itemCount),
             checked = !cuplixEnabled,
             enabled = true,
             onChange = { CuplixPrefs.setEnabled(!it) },
@@ -96,7 +138,7 @@ internal fun HomeGroup() {
             icon = Icons.Outlined.CommentsDisabled,
             title = stringResource(R.string.settings_disable_community),
             subtitle = stringResource(R.string.settings_disable_community_subtitle),
-            shape = itemShape(2, 3),
+            shape = itemShape(5, itemCount),
             checked = !communityEnabled,
             enabled = true,
             onChange = { CommunityPrefs.setEnabled(!it) },
@@ -105,6 +147,23 @@ internal fun HomeGroup() {
 
     if (showSheet) {
         HomeSectionSheet(onDismiss = { showSheet = false })
+    }
+
+    if (showCardScaleDialog) {
+        LiveScaleDialog(
+            icon = Icons.Outlined.ViewCarousel,
+            title = AppStrings.get(R.string.str_poster_size),
+            description =
+                AppStrings.get(R.string.str_adjust_card_width_in_home_rows) +
+                    AppStrings.get(R.string.str_changes_preview_live_as_you_drag),
+            currentScale = settings.homeCardScale,
+            min = HOME_CARD_SCALE_MIN,
+            max = HOME_CARD_SCALE_MAX,
+            step = HOME_CARD_SCALE_STEP,
+            coerce = { it.coerceToHomeCardScale() },
+            onApply = Appearance::setHomeCardScale,
+            onDismiss = { showCardScaleDialog = false },
+        )
     }
 }
 
