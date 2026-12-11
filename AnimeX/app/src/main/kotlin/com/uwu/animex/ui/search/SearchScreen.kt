@@ -10,20 +10,26 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.History
@@ -39,7 +45,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -57,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +87,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.fabBottomInset
+import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.ExploreViewModel
@@ -164,61 +171,86 @@ fun SearchHistoryList(
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    val cs = MaterialTheme.colorScheme
+    val cardColor = cs.surfaceContainerHigh.copy(alpha = 0.90f)
+    LazyColumn(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+                .navigationBarsPadding()
+                .appScrollEndHaptic(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         if (suggestions.isNotEmpty()) {
             item(key = "suggest-header") {
                 Text(
                     AppStrings.get(R.string.str_suggestions),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
                 )
             }
             itemsIndexed(
                 suggestions,
                 key = { index, movie -> searchSuggestionItemKey(index, movie.id) },
                 contentType = { _, _ -> "suggestion" },
-            ) { _, movie ->
+            ) { index, movie ->
                 val title = movie.title.orEmpty()
                 val meta =
                     listOfNotNull(
                         movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
                         movie.year?.takeIf { it.isNotBlank() },
                     ).joinToString(" • ")
-                ListItem(
-                    leadingContent = {
-                        AsyncImage(
-                            model = Api.absUrl(movie.image_poster),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier =
-                                Modifier
-                                    .size(width = 40.dp, height = 56.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                        )
-                    },
-                    trailingContent = {
-                        IconButton(onClick = hapticClick { onFill(title) }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(
-                                Icons.Outlined.NorthWest,
-                                contentDescription = AppStrings.get(R.string.str_use_this_title),
-                            )
-                        }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable(onClick = hapticClick { onOpenSuggestion(movie) }),
+                val shape = pixelSearchGroupShape(index, suggestions.size)
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .hapticClick { onOpenSuggestion(movie) }
+                            .clip(shape)
+                            .background(cardColor)
+                            .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
-                        Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    AsyncImage(
+                        model = Api.absUrl(movie.image_poster),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier =
+                            Modifier
+                                .size(width = 42.dp, height = 58.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(cs.surfaceContainerHighest),
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = cs.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                         if (meta.isNotEmpty()) {
                             Text(
                                 meta,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = cs.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
+                    }
+                    IconButton(onClick = hapticClick { onFill(title) }, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            Icons.Outlined.NorthWest,
+                            contentDescription = AppStrings.get(R.string.str_use_this_title),
+                            tint = cs.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -227,12 +259,16 @@ fun SearchHistoryList(
             if (typed.isBlank()) {
                 item(key = "history-header") {
                     Row(
-                        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp, end = 2.dp, top = 6.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             AppStrings.get(R.string.str_history),
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
                         TextButton(
@@ -245,31 +281,74 @@ fun SearchHistoryList(
                 item(key = "history-header-typed") {
                     Text(
                         AppStrings.get(R.string.str_history),
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 6.dp),
                     )
                 }
             }
-            items(shown, key = { "h:$it" }, contentType = { "history" }) { item ->
-                ListItem(
-                    leadingContent = { Icon(Icons.Outlined.History, contentDescription = null) },
-                    trailingContent = {
-                        IconButton(
-                            onClick = hapticClick { SearchHistory.remove(item) },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.action_delete))
-                        }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable(onClick = hapticClick { onPick(item) }),
+            itemsIndexed(shown, key = { _, item -> "h:$item" }, contentType = { _, _ -> "history" }) { index, item ->
+                val shape = pixelSearchGroupShape(index, shown.size)
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .hapticClick { onPick(item) }
+                            .clip(shape)
+                            .background(cardColor)
+                            .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(item, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Box(
+                        Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(cs.secondaryContainer.copy(alpha = 0.7f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Outlined.History,
+                            contentDescription = null,
+                            tint = cs.onSecondaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        item,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(
+                        onClick = hapticClick { SearchHistory.remove(item) },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Close,
+                            contentDescription = AppStrings.get(R.string.action_delete),
+                            tint = cs.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+private fun pixelSearchGroupShape(
+    index: Int,
+    count: Int,
+): Shape =
+    RoundedCornerShape(
+        topStart = if (index == 0) 24.dp else 6.dp,
+        topEnd = if (index == 0) 24.dp else 6.dp,
+        bottomStart = if (index == count - 1) 24.dp else 6.dp,
+        bottomEnd = if (index == count - 1) 24.dp else 6.dp,
+    )
 
 @Composable
 private fun BrowseCategories(

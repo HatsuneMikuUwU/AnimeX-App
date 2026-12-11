@@ -4,8 +4,12 @@ package com.uwu.animex.ui.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +43,6 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -69,10 +72,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -120,8 +128,8 @@ import com.uwu.animex.ui.schedule.rememberNewReleaseCount
 import com.uwu.animex.ui.search.ExploreScreen
 import com.uwu.animex.ui.search.SearchHistoryList
 import com.uwu.animex.ui.theme.GlassStyle
-import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.blurEffect
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -135,7 +143,6 @@ import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
 import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -259,12 +266,28 @@ fun MainScreen(
         snapshotFlow { textFieldState.text.toString() }.collect { if (it.isBlank()) query = "" }
     }
 
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val searchExpanded =
+        searchBarState.targetValue == SearchBarValue.Expanded ||
+            searchBarState.currentValue == SearchBarValue.Expanded
+    val searchTransitionState = remember { MutableTransitionState(false) }
+    searchTransitionState.targetState = searchExpanded
+    val searchOverlayActive =
+        searchExpanded || searchTransitionState.currentState || searchTransitionState.targetState
+
+    fun closeSearch() {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        scope.launch { searchBarState.animateToCollapsed() }
+    }
+
     fun submit(text: String) {
         val q = text.trim()
         if (q.isEmpty()) return
         query = q
         SearchHistory.record(q)
-        scope.launch { searchBarState.animateToCollapsed() }
+        closeSearch()
     }
 
     fun clearSearch() {
@@ -275,16 +298,19 @@ fun MainScreen(
     val hasSearchText = textFieldState.text.isNotEmpty() || query.isNotBlank()
 
     BackHandler(
-        enabled = hasSearchText && searchBarState.currentValue != SearchBarValue.Expanded,
+        enabled = hasSearchText && !searchExpanded,
     ) { clearSearch() }
 
+    BackHandler(
+        enabled = searchExpanded,
+    ) { closeSearch() }
+
     val hideProfile =
-        searchBarState.targetValue == SearchBarValue.Expanded ||
-            searchBarState.currentValue == SearchBarValue.Expanded ||
+        searchExpanded ||
             textFieldState.text.isNotEmpty() ||
             query.isNotBlank()
 
-    val inputField: @Composable () -> Unit = {
+    val renderInputField: @Composable (Modifier) -> Unit = { fieldModifier ->
         val searchSubmitHaptic = rememberHapticAction()
         SearchBarDefaults.InputField(
             textFieldState = textFieldState,
@@ -293,6 +319,7 @@ fun MainScreen(
                 searchSubmitHaptic()
                 submit(q)
             },
+            modifier = fieldModifier,
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             trailingIcon = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -318,6 +345,7 @@ fun MainScreen(
             },
         )
     }
+    val inputField: @Composable () -> Unit = { renderInputField(Modifier) }
 
     val landscape = isLandscape()
     val baseNav = rememberNavItems()
@@ -344,10 +372,22 @@ fun MainScreen(
     }
 
     val backdrop = rememberBlurBackdrop()
+    val searchOverlayBackdrop = rememberBlurBackdrop()
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Scaffold(containerColor = screenContainerColor()) { _ ->
         val bottomInset = (if (landscape) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
-        Row(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
+        Row(
+            Modifier
+                .fillMaxSize()
+                .then(
+                    if (searchOverlayBackdrop != null && searchOverlayActive) {
+                        Modifier.layerBackdrop(searchOverlayBackdrop)
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
             if (landscape) {
                 NavigationRail(
                     containerColor = Color.Transparent,
@@ -592,34 +632,84 @@ fun MainScreen(
                 }
             }
         }
-        ExpandedFullScreenSearchBar(
-            state = searchBarState,
-            inputField = { UiScaled { inputField() } },
+        AnimatedVisibility(
+            visibleState = searchTransitionState,
+            enter = AppMotion.fadeEnter(),
+            exit = AppMotion.fadeExit(),
+            modifier = Modifier.fillMaxSize(),
         ) {
-            WindowNavigationEventBridge()
-            UiScaled {
-                SearchHistoryList(
-                    typed = textFieldState.text.toString(),
-                    onPick = {
-                        textFieldState.setTextAndPlaceCursorAtEnd(it)
-                        submit(it)
-                    },
-                    onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
-                    onOpenSuggestion = { movie ->
-                        val id = movie.id
-                        if (id.isNullOrBlank()) {
-                            val t = movie.title.orEmpty()
-                            textFieldState.setTextAndPlaceCursorAtEnd(t)
-                            submit(t)
-                        } else {
-                            movie.title?.let { SearchHistory.record(it) }
-                            clearSearch()
-                            scope.launch { searchBarState.animateToCollapsed() }
-                            onOpen(id)
-                        }
-                    },
-                )
+            val searchFocusRequester = remember { FocusRequester() }
+            LaunchedEffect(Unit) {
+                searchFocusRequester.requestFocus()
+                keyboardController?.show()
             }
+            val miuixBlurred = searchOverlayBackdrop != null
+            val searchPillColor =
+                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (miuixBlurred) 0.92f else 1f)
+            val searchPillBorder = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (miuixBlurred) {
+                            Modifier.blurEffect(
+                                backdrop = searchOverlayBackdrop,
+                                blurRadius = 42f,
+                                blendColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                blendAlpha = 0.78f,
+                            )
+                        } else {
+                            Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        },
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    ),
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(top = statusBarTop),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clip(SearchBarDefaults.inputFieldShape)
+                            .background(searchPillColor)
+                            .border(1.dp, searchPillBorder, SearchBarDefaults.inputFieldShape),
+                    ) {
+                        renderInputField(Modifier.focusRequester(searchFocusRequester))
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        SearchHistoryList(
+                            typed = textFieldState.text.toString(),
+                            onPick = {
+                                textFieldState.setTextAndPlaceCursorAtEnd(it)
+                                submit(it)
+                            },
+                            onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
+                            onOpenSuggestion = { movie ->
+                                val id = movie.id
+                                if (id.isNullOrBlank()) {
+                                    val t = movie.title.orEmpty()
+                                    textFieldState.setTextAndPlaceCursorAtEnd(t)
+                                    submit(t)
+                                } else {
+                                    movie.title?.let { SearchHistory.record(it) }
+                                    clearSearch()
+                                    closeSearch()
+                                    onOpen(id)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
         }
     }
 }
