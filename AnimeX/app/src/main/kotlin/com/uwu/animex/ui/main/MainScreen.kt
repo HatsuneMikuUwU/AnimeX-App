@@ -26,7 +26,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.DateRange
@@ -74,7 +73,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -280,18 +278,14 @@ fun MainScreen(
         enabled = hasSearchText && searchBarState.currentValue != SearchBarValue.Expanded,
     ) { clearSearch() }
 
-    val isSearchExpanded =
-        searchBarState.targetValue == SearchBarValue.Expanded ||
-            searchBarState.currentValue == SearchBarValue.Expanded
-
     val hideProfile =
-        isSearchExpanded ||
+        searchBarState.targetValue == SearchBarValue.Expanded ||
+            searchBarState.currentValue == SearchBarValue.Expanded ||
             textFieldState.text.isNotEmpty() ||
             query.isNotBlank()
 
     val inputField: @Composable () -> Unit = {
         val searchSubmitHaptic = rememberHapticAction()
-        val focusManager = LocalFocusManager.current
         SearchBarDefaults.InputField(
             textFieldState = textFieldState,
             searchBarState = searchBarState,
@@ -299,25 +293,7 @@ fun MainScreen(
                 searchSubmitHaptic()
                 submit(q)
             },
-            leadingIcon = {
-                if (isSearchExpanded) {
-                    IconButton(
-                        onClick =
-                            hapticClick {
-                                focusManager.clearFocus()
-                                scope.launch { searchBarState.animateToCollapsed() }
-                            },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.str_back),
-                        )
-                    }
-                } else {
-                    Icon(Icons.Outlined.Search, contentDescription = null)
-                }
-            },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             trailingIcon = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (hasSearchText) {
