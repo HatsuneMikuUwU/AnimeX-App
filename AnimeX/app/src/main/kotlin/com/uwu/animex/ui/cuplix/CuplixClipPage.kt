@@ -2,6 +2,8 @@ package com.uwu.animex.ui.cuplix
 
 import android.content.Context
 import android.os.Build
+import android.view.LayoutInflater
+import android.view.View
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -126,6 +128,9 @@ import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.detail.shareCuplix
 import com.uwu.animex.ui.download.DownloadStatusButton
 import com.uwu.animex.ui.player.PlayerResize
+import com.uwu.animex.ui.player.VideoEffectApplier
+import com.uwu.animex.ui.player.VideoEffectPreset
+import com.uwu.animex.ui.player.VideoEffectsSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -429,22 +434,59 @@ internal fun CuplixClipPage(
             }
         }
 
+        val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+        val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
+        val effectApplier = remember { VideoEffectApplier() }
+        var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
+
+        DisposableEffect(playerViewRef, videoEffect) {
+            val pv = playerViewRef ?: return@DisposableEffect onDispose { }
+            val target = pv.videoSurfaceView ?: pv
+            effectApplier.apply(target, videoEffect, 0f)
+            val listener =
+                View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                    effectApplier.apply(v, videoEffect, 0f)
+                }
+            target.addOnLayoutChangeListener(listener)
+            onDispose {
+                target.removeOnLayoutChangeListener(listener)
+            }
+        }
+
+        LaunchedEffect(playerViewRef, videoEffect, shouldPlay) {
+            if (!VideoEffectsSupported || !videoEffect.animated || !shouldPlay) return@LaunchedEffect
+            val pv = playerViewRef ?: return@LaunchedEffect
+            val target = pv.videoSurfaceView ?: pv
+            var startNanos = -1L
+            while (true) {
+                withFrameNanos { frameNanos ->
+                    if (startNanos < 0L) startNanos = frameNanos
+                    val elapsedSec = (frameNanos - startNanos) / 1_000_000_000f
+                    effectApplier.apply(target, videoEffect, elapsedSec)
+                }
+            }
+        }
+
         val activePlayer = player
         if (activePlayer != null) {
             val resizeMode =
                 if (aspect?.let { it < 1f } == true) PlayerResize.Zoom.exoMode else PlayerResize.Fit.exoMode
             AndroidView(
-                factory = {
-                    PlayerView(it).apply {
-                        useController = false
-                        setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        this.player = activePlayer
-                    }
+                factory = { viewCtx ->
+                    (LayoutInflater.from(viewCtx).inflate(R.layout.player_texture_view, null, false) as PlayerView)
+                        .apply {
+                            useController = false
+                            setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+                            this.player = activePlayer
+                            playerViewRef = this
+                        }
                 },
                 update = {
                     it.player = activePlayer
                     it.resizeMode = resizeMode
                     it.keepScreenOn = shouldPlay
+                    if (playerViewRef !== it) playerViewRef = it
+                    effectApplier.apply(it.videoSurfaceView ?: it, videoEffect, 0f)
                 },
                 modifier = Modifier.fillMaxSize(),
             )
