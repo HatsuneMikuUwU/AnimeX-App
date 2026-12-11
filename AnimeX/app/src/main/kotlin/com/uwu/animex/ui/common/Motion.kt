@@ -12,7 +12,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.rememberTransition
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -114,39 +113,28 @@ object AppMotion {
 
     private val ScaleProgrammaticEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-    fun navScalePopEnter(): EnterTransition = EnterTransition.None
+    fun navScalePopEnter(exitRight: Boolean): EnterTransition =
+        slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { width ->
+            if (exitRight) -width / 4 else width / 4
+        }
 
     fun navScalePopExit(
         exitRight: Boolean,
         isGesture: Boolean,
     ): ExitTransition {
-        val pivotX = if (exitRight) 0.8f else 0.2f
+        val easing = if (isGesture) FastOutSlowInEasing else ScaleProgrammaticEasing
+        val slide =
+            slideOutHorizontally(tween(200, easing = easing)) { width ->
+                if (exitRight) width else -width
+            }
         return if (isGesture) {
-            scaleOut(
-                animationSpec = tween(320, easing = FastOutSlowInEasing),
-                targetScale = 0.85f,
-                transformOrigin = TransformOrigin(pivotX, 0.5f),
-            ) +
-                slideOutHorizontally(
-                    animationSpec =
-                        keyframes {
-                            durationMillis = 320
-                            androidx.compose.ui.unit.IntOffset.Zero at 200
-                        },
-                ) { width ->
-                    if (exitRight) width else -width
-                }
+            slide
         } else {
             scaleOut(
-                animationSpec = tween(220, easing = ScaleProgrammaticEasing),
+                animationSpec = tween(200, easing = easing),
                 targetScale = 0.85f,
-                transformOrigin = TransformOrigin(pivotX, 0.5f),
-            ) +
-                slideOutHorizontally(
-                    animationSpec = tween(220, easing = ScaleProgrammaticEasing),
-                ) { width ->
-                    if (exitRight) width else -width
-                }
+                transformOrigin = TransformOrigin(if (exitRight) 0.8f else 0.2f, 0.5f),
+            ) + slide
         }
     }
 

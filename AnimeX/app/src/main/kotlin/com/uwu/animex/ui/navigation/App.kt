@@ -239,24 +239,26 @@ fun App() {
                     enableParallax = appearance.backgroundParallax,
                 )
             }
+            val backScaleState = rememberPredictiveBackScaleState()
+            val canPopNav = nav.previousBackStackEntry != null
             LaunchedEffect(backEntry?.id) {
-                PredictiveBackTracker.resetAfterTransition()
+                backScaleState.resetAfterTransition()
             }
-            val currentEntryId: () -> String? = { backEntry?.id }
+            val onScalePop: () -> Unit = { nav.popBackStack() }
             NavHost(
                 nav,
                 startDestination = startDestination,
                 enterTransition = { AppMotion.navSlideEnter(forward = true) },
                 exitTransition = { AppMotion.navSlideExit(forward = true) },
-                popEnterTransition = { AppMotion.navScalePopEnter() },
+                popEnterTransition = { AppMotion.navScalePopEnter(exitRight = backScaleState.exitRight) },
                 popExitTransition = {
                     AppMotion.navScalePopExit(
-                        exitRight = PredictiveBackTracker.exitRight,
-                        isGesture = PredictiveBackTracker.wasGesturePop,
+                        exitRight = backScaleState.exitRight,
+                        isGesture = backScaleState.wasGesturePop,
                     )
                 },
             ) {
-                scaleComposable("onboarding", currentEntryId = currentEntryId) {
+                scaleComposable("onboarding", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     OnboardingScreen(
                         onFinish = {
                             Onboarding.complete()
@@ -266,19 +268,19 @@ fun App() {
                         },
                     )
                 }
-                scaleComposable("notifications", currentEntryId = currentEntryId) {
+                scaleComposable("notifications", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     NotificationCenterScreen(
                         onBack = { nav.popBackStack() },
                         onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
                     )
                 }
-                scaleComposable("notification-setup", currentEntryId = currentEntryId) {
+                scaleComposable("notification-setup", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     OnboardingScreen(onFinish = { nav.popBackStack() }, permissionsOnly = true)
                 }
-                scaleComposable("update", currentEntryId = currentEntryId) {
+                scaleComposable("update", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     UpdateScreen(onBack = { nav.popBackStack() })
                 }
-                scaleComposable("main", currentEntryId = currentEntryId) {
+                scaleComposable("main", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     MainScreen(
                         onOpenUpdate = { nav.navigate("update") },
                         onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
@@ -299,25 +301,25 @@ fun App() {
                         onOpenNotifications = { nav.navigate("notifications") },
                     )
                 }
-                scaleComposable("mal", currentEntryId = currentEntryId) {
+                scaleComposable("mal", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     MalProfileScreen(
                         onBack = { nav.popBackStack() },
                         onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
                     )
                 }
-                scaleComposable("anilist", currentEntryId = currentEntryId) {
+                scaleComposable("anilist", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     AniListProfileScreen(
                         onBack = { nav.popBackStack() },
                         onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
                     )
                 }
-                scaleComposable("about", currentEntryId = currentEntryId) {
+                scaleComposable("about", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     AboutScreen(
                         onBack = { nav.popBackStack() },
                         onOpenUpdate = { nav.navigate("update") },
                     )
                 }
-                scaleComposable("downloads", currentEntryId = currentEntryId) {
+                scaleComposable("downloads", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     DownloadsPage(
                         onBack = { nav.popBackStack() },
                         onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
@@ -326,31 +328,31 @@ fun App() {
                         },
                     )
                 }
-                scaleComposable("category", currentEntryId = currentEntryId) {
+                scaleComposable("category", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     CategoryScreen(
                         onBack = { nav.popBackStack() },
                         onFilter = { kind, id, title -> openFilter(kind, id, title) },
                     )
                 }
-                scaleComposable("studio", currentEntryId = currentEntryId) {
+                scaleComposable("studio", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     StudioScreen(
                         onBack = { nav.popBackStack() },
                         onFilter = { kind, id, title -> openFilter(kind, id, title) },
                     )
                 }
-                scaleComposable("year", currentEntryId = currentEntryId) {
+                scaleComposable("year", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     YearScreen(
                         onBack = { nav.popBackStack() },
                         onFilter = { kind, id, title -> openFilter(kind, id, title) },
                     )
                 }
-                scaleComposable("type", currentEntryId = currentEntryId) {
+                scaleComposable("type", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     TypeScreen(
                         onBack = { nav.popBackStack() },
                         onFilter = { kind, id, title -> openFilter(kind, id, title) },
                     )
                 }
-                scaleComposable("list/{key}", currentEntryId = currentEntryId) { e ->
+                scaleComposable("list/{key}", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) { e ->
                     ListScreen(
                         key = e.arguments?.getString("key").orEmpty(),
                         onBack = { nav.popBackStack() },
@@ -368,7 +370,9 @@ fun App() {
                                 defaultValue = ""
                             },
                         ),
-                    currentEntryId = currentEntryId,
+                    state = backScaleState,
+                    canPop = { canPopNav },
+                    onPop = onScalePop,
                 ) { e ->
                     val kind = e.arguments?.getString("kind").orEmpty()
                     val id = e.arguments?.getString("id").orEmpty()
@@ -384,7 +388,7 @@ fun App() {
                         onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
                     )
                 }
-                scaleComposable("detail/{id}", currentEntryId = currentEntryId) { e ->
+                scaleComposable("detail/{id}", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) { e ->
                     DetailScreen(
                         id = e.arguments?.getString("id").orEmpty(),
                         onBack = { nav.popBackStack() },
@@ -416,7 +420,9 @@ fun App() {
                                 defaultValue = ""
                             },
                         ),
-                    currentEntryId = currentEntryId,
+                    state = backScaleState,
+                    canPop = { canPopNav },
+                    onPop = onScalePop,
                 ) { e ->
                     DiscussionScreen(
                         movieId = e.arguments?.getString("id").orEmpty(),
@@ -448,7 +454,9 @@ fun App() {
                                 defaultValue = ""
                             },
                         ),
-                    currentEntryId = currentEntryId,
+                    state = backScaleState,
+                    canPop = { canPopNav },
+                    onPop = onScalePop,
                 ) { e ->
                     DiscussionScreen(
                         movieId = e.arguments?.getString("id").orEmpty(),
@@ -469,14 +477,14 @@ fun App() {
                         onNeedLogin = { nav.navigate("login") },
                     )
                 }
-                scaleComposable("login", currentEntryId = currentEntryId) {
+                scaleComposable("login", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     LoginScreen(
                         onBack = { nav.popBackStack() },
                         onLoggedIn = { nav.popBackStack() },
                         onGoogleLogin = { nav.navigate("google-login") },
                     )
                 }
-                scaleComposable("google-login", currentEntryId = currentEntryId) {
+                scaleComposable("google-login", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     GoogleWebLoginScreen(
                         onBack = { nav.popBackStack() },
                         onLoggedIn = {
@@ -484,7 +492,7 @@ fun App() {
                         },
                     )
                 }
-                scaleComposable("clips", currentEntryId = currentEntryId) {
+                scaleComposable("clips", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     CuplixAllScreen(
                         onBack = { nav.popBackStack() },
                         onPlay = { clip ->
@@ -495,7 +503,7 @@ fun App() {
                         onOpenHistory = { nav.navigate("clips-history") },
                     )
                 }
-                scaleComposable("clips-saved", currentEntryId = currentEntryId) {
+                scaleComposable("clips-saved", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     CuplixSavedScreen(
                         onBack = { nav.popBackStack() },
                         onPlay = { clip ->
@@ -504,7 +512,7 @@ fun App() {
                         },
                     )
                 }
-                scaleComposable("clips-history", currentEntryId = currentEntryId) {
+                scaleComposable("clips-history", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
                     CuplixHistoryScreen(
                         onBack = { nav.popBackStack() },
                         onPlay = { clip ->
@@ -513,7 +521,7 @@ fun App() {
                         },
                     )
                 }
-                scaleComposable("cuplix/{clipId}", currentEntryId = currentEntryId) { e ->
+                scaleComposable("cuplix/{clipId}", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) { e ->
                     CuplixShortsScreen(
                         startClipId = e.arguments?.getString("clipId").orEmpty(),
                         onBack = { nav.popBackStack() },
@@ -551,7 +559,9 @@ fun App() {
                                 defaultValue = -1L
                             },
                         ),
-                    currentEntryId = currentEntryId,
+                    state = backScaleState,
+                    canPop = { canPopNav },
+                    onPop = onScalePop,
                 ) { e ->
                     LaunchedEffect(e.id) {
                         val epIdArg = e.arguments?.getString("epId").orEmpty()
