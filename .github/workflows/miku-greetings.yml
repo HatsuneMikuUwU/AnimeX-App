@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v7
 
@@ -48,3 +49,14 @@ jobs:
         run: |
           pip install cryptography
           python3 .github/scripts/send_fcm.py
+
+      - name: Clean up previous workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api \
+            "repos/${{ github.repository }}/actions/workflows/miku-greetings.yml/runs?status=completed&per_page=100" \
+            --jq '.workflow_runs[] | select(.id != ${{ github.run_id }}) | .id' | \
+          while read -r run_id; do
+            [ -n "$run_id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$run_id" || true
+          done
