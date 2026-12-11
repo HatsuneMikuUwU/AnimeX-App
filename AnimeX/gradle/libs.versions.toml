@@ -21,7 +21,7 @@ kotlinxSerialization = "1.11.0"
 kotlinxCoroutines = "1.11.0"
 
 # Networking, Image & JSON
-coil = "3.6.3"
+coil = "3.7.0"
 okhttp = "5.5.1"
 gson = "2.15.0"
 
