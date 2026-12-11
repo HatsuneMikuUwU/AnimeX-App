@@ -989,8 +989,8 @@
     <string name="str_score_great">Keren</string>
     <string name="str_score_masterpiece">Mahakarya</string>
     <string name="str_season">Musim</string>
-    <string name="str_subscribe">Pantau</string>
-    <string name="str_unsubscribe">Berhenti pantau</string>
+    <string name="str_subscribe">Subscribe</string>
+    <string name="str_unsubscribe">Unsubscribe</string>
     <string name="str_made_for_anime_community">Dibuat untuk Komunitas Anime</string>
     <string name="str_staff">Staf</string>
     <string name="str_user">Pengguna</string>
