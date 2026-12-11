@@ -53,10 +53,10 @@ GREETINGS: dict[str, list[str]] = {
 }
 
 CRON_TO_SLOT: dict[str, str] = {
-    "0 0 * * *": "pagi",
-    "0 5 * * *": "siang",
-    "0 9 * * *": "sore",
-    "0 13 * * *": "malam",
+    "0 23 * * *": "pagi",
+    "0 4 * * *": "siang",
+    "0 8 * * *": "sore",
+    "0 12 * * *": "malam",
 }
 
 
