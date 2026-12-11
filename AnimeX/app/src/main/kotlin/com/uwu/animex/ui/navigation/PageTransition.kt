@@ -46,7 +46,7 @@ private val popTransition: NavTransition =
             val gone = (-depth).coerceIn(0f, 1f)
             if (gesture == null) {
                 // Back button or toolbar arrow.
-                scaleX = 1f - 0.1f * gone
+                scaleX = 1f - 0.15f * gone
                 scaleY = scaleX
                 translationX = width * gone
             } else {
@@ -55,12 +55,11 @@ private val popTransition: NavTransition =
                 val held = if (committing) gesture.progress.coerceIn(0f, 0.99f) else gone
                 val leave = if (committing) ((gone - held) / (1f - held)).coerceIn(0f, 1f) else 0f
                 val eased = Gesture.transform(held)
-                val margin = (width * 0.05f - 8.dp.toPx()).coerceAtLeast(0f)
                 val pivotY = if (height > 0f) (gesture.touchY / height).coerceIn(0.1f, 0.9f) else 0.5f
-                scaleX = 1f - 0.1f * eased - 0.05f * leave
+                scaleX = 1f - 0.15f * (eased + (1f - eased) * leave)
                 scaleY = scaleX
-                transformOrigin = TransformOrigin(0.5f, pivotY)
-                translationX = side * (margin * eased + 96.dp.toPx() * leave)
+                transformOrigin = TransformOrigin(if (fromLeft) 0.8f else 0.2f, pivotY)
+                translationX = side * 96.dp.toPx() * leave
                 alpha = 1f - (leave / 0.6f).coerceIn(0f, 1f)
             }
         } else {
