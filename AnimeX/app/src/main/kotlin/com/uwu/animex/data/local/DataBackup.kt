@@ -105,6 +105,7 @@ object DataBackup {
                             .put("compactNumbers", a.compactNumbers)
                             .put("hideStats", a.hideStats)
                             .put("hapticsEnabled", a.hapticsEnabled)
+                            .put("refreshRateHz", a.refreshRateHz)
                             .put("backgroundType", a.backgroundType.name)
                             .put("backgroundParallax", a.backgroundParallax)
                             .put("randomInterval", a.randomInterval.name)
@@ -400,6 +401,7 @@ object DataBackup {
             compactNumbers = optBoolean("compactNumbers", d.compactNumbers),
             hideStats = optBoolean("hideStats", d.hideStats),
             hapticsEnabled = optBoolean("hapticsEnabled", d.hapticsEnabled),
+            refreshRateHz = optInt("refreshRateHz", d.refreshRateHz).coerceAtLeast(0),
             backgroundType =
                 runCatching { BackgroundType.valueOf(optString("backgroundType")) }.getOrDefault(d.backgroundType),
             backgroundParallax = optBoolean("backgroundParallax", d.backgroundParallax),

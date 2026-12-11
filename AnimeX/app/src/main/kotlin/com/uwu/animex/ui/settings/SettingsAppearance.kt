@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Tab
 import androidx.compose.material.icons.outlined.Tag
@@ -63,6 +64,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -100,6 +102,7 @@ import com.uwu.animex.ui.theme.coerceToUiScale
 import com.uwu.animex.ui.theme.effectiveSpec
 import com.uwu.animex.ui.theme.toHexString
 import com.uwu.animex.ui.theme.toUiScalePercent
+import com.uwu.animex.ui.util.DisplayRefreshRate
 
 @Composable
 internal fun UiScaleGroup() {
@@ -198,8 +201,11 @@ internal fun UiScaleGroup() {
 @Composable
 internal fun CustomizationGroup() {
     val cs = MaterialTheme.colorScheme
+    val context = LocalContext.current
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val dynamicActive = settings.dynamicColor && DynamicColorSupported
+    val supportedRefreshRates = remember(context) { DisplayRefreshRate.supportedRates(context) }
+    val refreshRateSupported = supportedRefreshRates.size > 1
     val runningSpec = effectiveSpec(settings.paletteStyle, settings.colorSpec)
     val offeredSpecs = settings.paletteStyle.offeredSpecs
     var showAccentSheet by rememberSaveable { mutableStateOf(false) }
@@ -212,7 +218,8 @@ internal fun CustomizationGroup() {
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
     var showProgressiveRadiusDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 18
+    var showRefreshRateDialog by rememberSaveable { mutableStateOf(false) }
+    val itemCount = 19
     val barEffectEnabled = settings.blur && BlurSupported
     val progressiveRadiusEnabled = barEffectEnabled && settings.progressiveBlur
 
@@ -474,6 +481,27 @@ internal fun CustomizationGroup() {
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
         )
+        PrefItem(
+            icon = Icons.Outlined.Speed,
+            title = AppStrings.get(R.string.str_refresh_rate),
+            subtitle =
+                when {
+                    !refreshRateSupported ->
+                        AppStrings.get(
+                            R.string.fmt_refresh_rate_single,
+                            supportedRefreshRates.firstOrNull() ?: 60,
+                        )
+                    settings.refreshRateHz <= 0 -> AppStrings.get(R.string.str_refresh_rate_auto)
+                    else -> "${settings.refreshRateHz} Hz"
+                },
+            shape = itemShape(18, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = refreshRateSupported,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showRefreshRateDialog = true },
+        )
     }
 
     if (showCardScaleDialog) {
@@ -560,6 +588,21 @@ internal fun CustomizationGroup() {
             label = { it.label },
             onSelect = Appearance::setColorSpec,
             onDismiss = { showSpecDialog = false },
+        )
+    }
+
+    if (showRefreshRateDialog && refreshRateSupported) {
+        val refreshOptions = remember(supportedRefreshRates) { listOf(0) + supportedRefreshRates }
+        val selectedRate =
+            if (settings.refreshRateHz in supportedRefreshRates) settings.refreshRateHz else 0
+        OptionDialog(
+            icon = Icons.Outlined.Speed,
+            title = AppStrings.get(R.string.str_refresh_rate),
+            options = refreshOptions,
+            selected = selectedRate,
+            label = { if (it <= 0) AppStrings.get(R.string.str_refresh_rate_auto) else "$it Hz" },
+            onSelect = Appearance::setRefreshRateHz,
+            onDismiss = { showRefreshRateDialog = false },
         )
     }
 }

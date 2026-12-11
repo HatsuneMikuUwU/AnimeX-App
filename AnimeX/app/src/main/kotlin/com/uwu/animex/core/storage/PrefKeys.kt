@@ -63,6 +63,7 @@ object PrefKeys {
         const val COMPACT_NUMBERS = "compact_numbers"
         const val HIDE_STATS = "hide_stats"
         const val HAPTICS = "haptics_enabled"
+        const val REFRESH_RATE = "refresh_rate_hz"
         const val BACKGROUND_TYPE = "background_type"
         const val BACKGROUND_PARALLAX = "background_parallax"
         const val RANDOM_INTERVAL = "random_interval"

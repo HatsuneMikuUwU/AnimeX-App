@@ -1051,4 +1051,7 @@
     <string name="str_progressive_blur_radius">Progressive blur radius</string>
     <string name="str_progressive_blur_radius_desc">Adjust blur intensity at full strength (0–60 dp). Changes preview live as you drag.</string>
     <string name="str_enable_progressive_blur_first">Enable progressive blur first</string>
+    <string name="str_refresh_rate" translatable="false">Refresh rate</string>
+    <string name="str_refresh_rate_auto">Automatic (system default)</string>
+    <string name="fmt_refresh_rate_single">Device only supports %1$d Hz</string>
 </resources>

@@ -212,6 +212,7 @@ data class AppearanceSettings(
     val compactNumbers: Boolean = false,
     val hideStats: Boolean = false,
     val hapticsEnabled: Boolean = true,
+    val refreshRateHz: Int = 0,
     val backgroundType: BackgroundType = BackgroundType.NONE,
     val backgroundParallax: Boolean = true,
     val randomInterval: RandomInterval = RandomInterval.ON_LAUNCH,
@@ -280,6 +281,7 @@ object Appearance {
                 compactNumbers = p.getBoolean(PrefKeys.Appearance.COMPACT_NUMBERS, d.compactNumbers),
                 hideStats = p.getBoolean(PrefKeys.Appearance.HIDE_STATS, d.hideStats),
                 hapticsEnabled = p.getBoolean(PrefKeys.Appearance.HAPTICS, d.hapticsEnabled),
+                refreshRateHz = p.getInt(PrefKeys.Appearance.REFRESH_RATE, d.refreshRateHz).coerceAtLeast(0),
                 backgroundType =
                     runCatching {
                         BackgroundType.valueOf(p.getString(PrefKeys.Appearance.BACKGROUND_TYPE, null).orEmpty())
@@ -349,6 +351,8 @@ object Appearance {
 
     fun setHapticsEnabled(enabled: Boolean) = update { it.copy(hapticsEnabled = enabled) }
 
+    fun setRefreshRateHz(hz: Int) = update { it.copy(refreshRateHz = hz.coerceAtLeast(0)) }
+
     fun setBackgroundType(type: BackgroundType) = update { it.copy(backgroundType = type) }
 
     fun setBackgroundParallax(enabled: Boolean) = update { it.copy(backgroundParallax = enabled) }
@@ -415,6 +419,7 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.COMPACT_NUMBERS, next.compactNumbers)
             .putBoolean(PrefKeys.Appearance.HIDE_STATS, next.hideStats)
             .putBoolean(PrefKeys.Appearance.HAPTICS, next.hapticsEnabled)
+            .putInt(PrefKeys.Appearance.REFRESH_RATE, next.refreshRateHz)
             .putString(PrefKeys.Appearance.BACKGROUND_TYPE, next.backgroundType.name)
             .putBoolean(PrefKeys.Appearance.BACKGROUND_PARALLAX, next.backgroundParallax)
             .putString(PrefKeys.Appearance.RANDOM_INTERVAL, next.randomInterval.name)

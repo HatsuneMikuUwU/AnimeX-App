@@ -47,6 +47,7 @@ import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
+import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 
 class MainActivity : ComponentActivity() {
@@ -60,6 +61,7 @@ class MainActivity : ComponentActivity() {
         AppLanguagePrefs.init(this)
         AppNotifier.createChannels(this)
         Appearance.init(this)
+        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz)
         val systemNight =
             (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val startDark =
@@ -98,6 +100,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by Appearance.settings.collectAsStateWithLifecycle()
             val dark = rememberAppDarkTheme(settings.mode)
+            DisposableEffect(settings.refreshRateHz) {
+                DisplayRefreshRate.apply(this@MainActivity, settings.refreshRateHz)
+                onDispose {}
+            }
             DisposableEffect(dark) {
                 enableEdgeToEdge(
                     statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
@@ -121,6 +127,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AppLanguagePrefs.syncFromSystem(this)
+        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz)
     }
 
     override fun onNewIntent(intent: Intent) {

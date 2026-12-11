@@ -1037,4 +1037,6 @@
     <string name="str_progressive_blur_radius">Radius progressive blur</string>
     <string name="str_progressive_blur_radius_desc">Atur intensitas blur pada kekuatan penuh (0–60 dp). Perubahan langsung terlihat saat digeser.</string>
     <string name="str_enable_progressive_blur_first">Aktifkan progressive blur dulu</string>
+    <string name="str_refresh_rate_auto">Otomatis (bawaan sistem)</string>
+    <string name="fmt_refresh_rate_single">Perangkat hanya mendukung %1$d Hz</string>
 </resources>
