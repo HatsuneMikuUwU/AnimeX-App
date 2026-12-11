@@ -179,6 +179,30 @@ internal fun SleepTimerPanel(
 }
 
 @Composable
+internal fun VideoEffectPanel(
+    visible: Boolean,
+    selected: VideoEffectPreset,
+    onDismiss: () -> Unit,
+    onSelect: (VideoEffectPreset) -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = AppMotion.slideInEnd(),
+        exit = AppMotion.slideOutEnd(),
+    ) {
+        val presets = VideoEffectPreset.entries
+        PlayerOptionPanel(
+            title = AppStrings.get(R.string.str_video_effects),
+            options = presets.map { it.label },
+            selected = presets.indexOf(selected).coerceAtLeast(0),
+            onDismiss = onDismiss,
+        ) { index ->
+            onSelect(presets[index])
+        }
+    }
+}
+
+@Composable
 internal fun overlayButtonColors() =
     IconButtonDefaults.filledIconButtonColors(
         containerColor = Color(0x66000000),

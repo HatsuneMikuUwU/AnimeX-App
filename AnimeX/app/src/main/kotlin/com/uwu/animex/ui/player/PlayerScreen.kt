@@ -41,6 +41,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.HighQuality
@@ -576,6 +577,9 @@ fun PlayerScreen(
     var showEpisodes by rememberSaveable { mutableStateOf(false) }
     var showSpeed by rememberSaveable { mutableStateOf(false) }
     var showSleep by rememberSaveable { mutableStateOf(false) }
+    var showVideoEffect by rememberSaveable { mutableStateOf(false) }
+    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var showComments by rememberSaveable { mutableStateOf(false) }
     var showDescription by rememberSaveable { mutableStateOf(false) }
     var locked by rememberSaveable { mutableStateOf(false) }
@@ -616,6 +620,7 @@ fun PlayerScreen(
             showDialog = false
             showSpeed = false
             showSleep = false
+            showVideoEffect = false
             locked = false
         }
     }
@@ -756,6 +761,7 @@ fun PlayerScreen(
         when {
             showSpeed -> showSpeed = false
             showSleep -> showSleep = false
+            showVideoEffect -> showVideoEffect = false
             showDialog -> showDialog = false
             showEpisodes -> showEpisodes = false
             showComments -> showComments = false
@@ -852,6 +858,36 @@ fun PlayerScreen(
                     },
                 ) { showSleep = true },
             )
+            if (VideoEffectsSupported) {
+                val effectChipLabel =
+                    if (videoEffect == VideoEffectPreset.OFF) {
+                        AppStrings.get(R.string.str_video_effects)
+                    } else {
+                        videoEffect.label
+                    }
+                add(
+                    WatchChip(
+                        icon =
+                            if (videoEffect == VideoEffectPreset.OFF) {
+                                Icons.Outlined.AutoFixHigh
+                            } else {
+                                videoEffect.icon()
+                            },
+                        label = effectChipLabel,
+                        highlighted = videoEffect != VideoEffectPreset.OFF,
+                        menu = {
+                            VideoEffectGlassMenu(
+                                expanded = showVideoEffect && !fullscreen && expanded,
+                                selected = videoEffect,
+                                onDismiss = { showVideoEffect = false },
+                            ) { preset ->
+                                PlayerPrefs.setVideoEffect(preset.id)
+                                showVideoEffect = false
+                            }
+                        },
+                    ) { showVideoEffect = true },
+                )
+            }
             add(
                 WatchChip(Icons.AutoMirrored.Outlined.OpenInNew, AppStrings.get(R.string.str_external)) {
                     openExternalCurrent()
@@ -970,6 +1006,7 @@ fun PlayerScreen(
                 onComment = if (communityEnabled) openComment else null,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
+                onOpenVideoEffect = { showVideoEffect = true },
                 compact = !fullscreen,
                 minimized = isMinimizedVisual,
                 onToggleFullscreen = { toggleFullscreen() },
@@ -1873,6 +1910,15 @@ fun PlayerScreen(
             sleepDeadlineMs = deadlineMs
             sleepAfterEpisode = afterEpisode
             showMessage(message)
+        }
+
+        VideoEffectPanel(
+            visible = showVideoEffect && fullscreen,
+            selected = videoEffect,
+            onDismiss = { showVideoEffect = false },
+        ) { preset ->
+            PlayerPrefs.setVideoEffect(preset.id)
+            showVideoEffect = false
         }
 
         AnimatedVisibility(

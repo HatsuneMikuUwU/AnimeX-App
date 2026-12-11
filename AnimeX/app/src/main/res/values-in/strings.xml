@@ -768,6 +768,8 @@
     <string name="str_space">Luar angkasa</string>
     <string name="str_special_backgrounds_for_halloween_christmas_and">Latar khusus saat Halloween, Natal, dan Tahun Baru</string>
     <string name="str_speed">Kecepatan</string>
+    <string name="str_video_effect_off">Nonaktif</string>
+    <string name="str_video_effects">Efek video</string>
     <string name="str_standard">Standar</string>
     <string name="str_standard_deviation">Standar deviasi</string>
     <string name="str_stars_flying_toward_you">Bintang-bintang melaju ke arahmu</string>

@@ -777,6 +777,8 @@
     <string name="str_space">Space</string>
     <string name="str_special_backgrounds_for_halloween_christmas_and">Special backgrounds for Halloween, Christmas, and New Year</string>
     <string name="str_speed">Speed</string>
+    <string name="str_video_effect_off">Off</string>
+    <string name="str_video_effects">Video effects</string>
     <string name="str_standard">Standard</string>
     <string name="str_standard_deviation">Standard deviation</string>
     <string name="str_stars_flying_toward_you">Stars flying toward you</string>

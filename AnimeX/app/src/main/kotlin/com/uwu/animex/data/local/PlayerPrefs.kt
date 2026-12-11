@@ -18,6 +18,7 @@ enum class PlayerButton(
     RESIZE({ AppStrings.get(R.string.str_size) }),
     SPEED({ AppStrings.get(R.string.str_speed) }),
     SLEEP({ AppStrings.get(R.string.str_sleep_timer) }),
+    VIDEO_EFFECT({ AppStrings.get(R.string.str_video_effects) }),
     QUALITY({ AppStrings.get(R.string.str_quality) }),
     EPISODES({ AppStrings.get(R.string.str_episode) }),
 
@@ -167,6 +168,9 @@ object PlayerPrefs {
     private val _skipFiller = MutableStateFlow(false)
     val skipFiller: StateFlow<Boolean> = _skipFiller.asStateFlow()
 
+    private val _videoEffect = MutableStateFlow("")
+    val videoEffect: StateFlow<String> = _videoEffect.asStateFlow()
+
     @Synchronized
     fun init(context: Context) {
         if (appContext != null) return
@@ -227,6 +231,7 @@ object PlayerPrefs {
         _autoSkipEd.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_ED, false)
         _autoSkipRecap.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, false)
         _skipFiller.value = sp.getBoolean(PrefKeys.Player.SKIP_FILLER, false)
+        _videoEffect.value = sp.getString(PrefKeys.Player.VIDEO_EFFECT, "") ?: ""
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -404,6 +409,11 @@ object PlayerPrefs {
         edit { putBoolean(PrefKeys.Player.SKIP_FILLER, value) }
     }
 
+    fun setVideoEffect(value: String) {
+        _videoEffect.value = value
+        edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
+    }
+
     fun aniSkipSubmitterId(): String {
         val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE)
         val existing = sp?.getString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, null)?.takeIf { it.isNotBlank() }
@@ -448,6 +458,7 @@ object PlayerPrefs {
             .put("autoSkipEd", _autoSkipEd.value)
             .put("autoSkipRecap", _autoSkipRecap.value)
             .put("skipFiller", _skipFiller.value)
+            .put("videoEffect", _videoEffect.value)
 
     fun restoreJson(o: JSONObject) {
         if (o.has("quality")) setQuality(o.optInt("quality", quality).coerceAtLeast(0))
@@ -492,5 +503,6 @@ object PlayerPrefs {
         if (o.has("autoSkipEd")) setAutoSkipEd(o.optBoolean("autoSkipEd"))
         if (o.has("autoSkipRecap")) setAutoSkipRecap(o.optBoolean("autoSkipRecap"))
         if (o.has("skipFiller")) setSkipFiller(o.optBoolean("skipFiller"))
+        if (o.has("videoEffect")) setVideoEffect(o.optString("videoEffect"))
     }
 }

@@ -209,6 +209,7 @@ object PrefKeys {
         const val SKIP_FILLER = "skip_filler"
         const val ANISKIP_SUBMITTER_ID = "aniskip_submitter_id"
         const val MINI_PLAYER_FLOATING = "mini_player_floating"
+        const val VIDEO_EFFECT = "video_effect"
     }
 
     object SyncSource {

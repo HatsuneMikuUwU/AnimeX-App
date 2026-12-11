@@ -38,6 +38,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.BrightnessMedium
 import androidx.compose.material.icons.outlined.FastForward
@@ -211,6 +212,7 @@ fun PlayerChrome(
     epId: String,
     onOpenSpeed: () -> Unit = {},
     onOpenSleep: () -> Unit = {},
+    onOpenVideoEffect: () -> Unit = {},
     compact: Boolean = false,
     minimized: Boolean = false,
     onToggleFullscreen: () -> Unit = {},
@@ -252,6 +254,8 @@ fun PlayerChrome(
     val autoSkipOp by PlayerPrefs.autoSkipOp.collectAsStateWithLifecycle()
     val autoSkipEd by PlayerPrefs.autoSkipEd.collectAsStateWithLifecycle()
     val autoSkipRecap by PlayerPrefs.autoSkipRecap.collectAsStateWithLifecycle()
+    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var visible by remember { mutableStateOf(true) }
     var poke by remember { mutableIntStateOf(0) }
     val pillScroll = rememberScrollState()
@@ -1190,6 +1194,24 @@ fun PlayerChrome(
                                 ) {
                                     visible = false
                                     onOpenSleep()
+                                }
+                            }
+                            if (VideoEffectsSupported && PlayerButton.VIDEO_EFFECT !in hiddenButtons) {
+                                val effectLabel =
+                                    if (videoEffect == VideoEffectPreset.OFF) {
+                                        AppStrings.get(R.string.str_video_effects)
+                                    } else {
+                                        videoEffect.label
+                                    }
+                                val effectIcon =
+                                    if (videoEffect == VideoEffectPreset.OFF) {
+                                        Icons.Outlined.AutoFixHigh
+                                    } else {
+                                        videoEffect.icon()
+                                    }
+                                PillButton(effectIcon, effectLabel) {
+                                    visible = false
+                                    onOpenVideoEffect()
                                 }
                             }
                             if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {

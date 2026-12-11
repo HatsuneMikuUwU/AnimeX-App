@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.LayoutInflater
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -363,6 +365,39 @@ internal fun ExoView(
         PlaybackSessions.attachController(session, controller)
         onDispose { }
     }
+    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
+    val effectApplier = remember { VideoEffectApplier() }
+    var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
+
+    DisposableEffect(playerViewRef, videoEffect) {
+        val pv = playerViewRef ?: return@DisposableEffect onDispose { }
+        val target = pv.videoSurfaceView ?: pv
+        effectApplier.apply(target, videoEffect, 0f)
+        val listener =
+            View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                effectApplier.apply(v, videoEffect, 0f)
+            }
+        target.addOnLayoutChangeListener(listener)
+        onDispose {
+            target.removeOnLayoutChangeListener(listener)
+        }
+    }
+
+    LaunchedEffect(playerViewRef, videoEffect, keepOn) {
+        if (!VideoEffectsSupported || !videoEffect.animated || !keepOn) return@LaunchedEffect
+        val pv = playerViewRef ?: return@LaunchedEffect
+        val target = pv.videoSurfaceView ?: pv
+        var startNanos = -1L
+        while (true) {
+            withFrameNanos { frameNanos ->
+                if (startNanos < 0L) startNanos = frameNanos
+                val elapsedSec = (frameNanos - startNanos) / 1_000_000_000f
+                effectApplier.apply(target, videoEffect, elapsedSec)
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
         AndroidView(
             factory = { viewCtx ->
@@ -370,12 +405,15 @@ internal fun ExoView(
                     this.player = player
                     useController = false
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
+                    playerViewRef = this
                 }
             },
             update = {
                 it.player = player
                 it.resizeMode = resize.exoMode
                 it.keepScreenOn = keepOn
+                if (playerViewRef !== it) playerViewRef = it
+                effectApplier.apply(it.videoSurfaceView ?: it, videoEffect, 0f)
             },
             modifier = Modifier.fillMaxSize(),
         )
