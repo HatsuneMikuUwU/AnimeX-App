@@ -180,7 +180,7 @@ dependencies {
     implementation("com.eygraber:compose-placeholder-material3:1.0.12")
     implementation("com.materialkolor:material-kolor-palette:6.1.0")
     implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc01")
-    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc01")
+    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc05")
     implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc01")
 
