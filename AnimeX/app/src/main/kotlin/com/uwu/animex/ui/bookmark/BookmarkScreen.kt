@@ -37,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -86,6 +85,7 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.CenterText
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.GridPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
@@ -498,7 +498,7 @@ fun BookmarkScreen(
                 text = { Text(filter.label) },
             )
         }
-        SnackbarHost(
+        FloatingBulletinHost(
             snackbar,
             modifier =
                 Modifier

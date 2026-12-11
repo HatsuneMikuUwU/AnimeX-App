@@ -94,7 +94,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -176,6 +175,7 @@ import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
+import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.LocalBlurBackdrop
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
@@ -208,9 +208,9 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import kotlin.math.roundToInt
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -556,7 +556,7 @@ internal fun PlayerWatchPage(
                 }
             }
 
-            SnackbarHost(
+            FloatingBulletinHost(
                 hostState = snackbar,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomPad),
             )
@@ -2447,7 +2447,7 @@ private fun EpisodeCommentsPanel(
                     }
                 }
             }
-            SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+            FloatingBulletinHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
         }
         CommentInputBar(
             draft = draft,

@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -46,6 +45,7 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
+import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.animateItemExpressive
@@ -174,7 +174,7 @@ fun CuplixCommentSheet(
                         }
                     }
                 }
-                SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+                FloatingBulletinHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
             }
             CommentInputBar(
                 draft = draft,

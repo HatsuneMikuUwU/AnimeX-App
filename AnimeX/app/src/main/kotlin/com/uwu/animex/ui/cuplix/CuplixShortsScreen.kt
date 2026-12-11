@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,6 +63,7 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
@@ -251,7 +251,7 @@ fun CuplixShortsScreen(
             }
         }
 
-        SnackbarHost(
+        FloatingBulletinHost(
             hostState = snackbar,
             modifier =
                 Modifier
