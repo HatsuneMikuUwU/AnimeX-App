@@ -2,6 +2,7 @@ package com.uwu.animex.ui.player
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.AutoFixNormal
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.InvertColors
 import androidx.compose.material.icons.outlined.Looks
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.MovieFilter
 import androidx.compose.material.icons.outlined.Nightlight
 import androidx.compose.material.icons.outlined.Palette
@@ -196,7 +196,7 @@ internal fun VideoEffectPreset.icon(): ImageVector =
         VideoEffectPreset.BLACK_AND_WHITE -> Icons.Outlined.FilterBAndW
         VideoEffectPreset.ALIEN_COLORS -> Icons.Outlined.Science
         VideoEffectPreset.ASCII_ART -> Icons.Outlined.Terminal
-        VideoEffectPreset.COMIC_BOOK -> Icons.Outlined.MenuBook
+        VideoEffectPreset.COMIC_BOOK -> Icons.AutoMirrored.Outlined.MenuBook
         VideoEffectPreset.CRT_TV -> Icons.Outlined.Tv
         VideoEffectPreset.FISHEYE -> Icons.Outlined.Camera
         VideoEffectPreset.INVERTED_COLORS -> Icons.Outlined.InvertColors
