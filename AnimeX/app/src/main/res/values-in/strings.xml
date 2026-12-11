@@ -1043,4 +1043,5 @@
     <string name="settings_visual_effects">Efek visual</string>
     <string name="settings_display_interaction">Layar &amp; interaksi</string>
     <string name="settings_home_content">Beranda &amp; konten</string>
+    <string name="str_nav_bar_style">Gaya bilah navigasi</string>
 </resources>

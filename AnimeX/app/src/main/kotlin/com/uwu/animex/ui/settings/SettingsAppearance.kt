@@ -68,6 +68,7 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
+import com.uwu.animex.data.local.NavigationBarStyle
 import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MAX
 import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MIN
 import com.uwu.animex.data.local.PaletteStyle
@@ -429,16 +430,28 @@ internal fun DisplayGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val supportedRefreshRates = remember(context) { DisplayRefreshRate.supportedRates(context) }
     val refreshRateSupported = supportedRefreshRates.size > 1
+    var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showRefreshRateDialog by rememberSaveable { mutableStateOf(false) }
     var showDensityDialog by rememberSaveable { mutableStateOf(false) }
     var showFontDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 5
+    val itemCount = 6
 
     SettingGroup(
         icon = Icons.Outlined.AspectRatio,
         title = stringResource(R.string.settings_display_interaction),
         initiallyExpanded = false,
     ) {
+        PrefItem(
+            icon = Icons.Outlined.Tab,
+            title = AppStrings.get(R.string.str_nav_bar_style),
+            subtitle = settings.navigationBarStyle.label,
+            shape = itemShape(0, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showNavBarStyleDialog = true },
+        )
         PrefItem(
             icon = Icons.Outlined.Speed,
             title = AppStrings.get(R.string.str_refresh_rate),
@@ -452,7 +465,7 @@ internal fun DisplayGroup() {
                     settings.refreshRateHz <= 0 -> AppStrings.get(R.string.str_refresh_rate_auto)
                     else -> "${settings.refreshRateHz} Hz"
                 },
-            shape = itemShape(0, itemCount),
+            shape = itemShape(1, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = refreshRateSupported,
@@ -464,7 +477,7 @@ internal fun DisplayGroup() {
             icon = Icons.Outlined.AspectRatio,
             title = AppStrings.get(R.string.str_auto_scale),
             subtitle = AppStrings.get(R.string.str_adjust_ui_size_to_match_your),
-            shape = itemShape(1, itemCount),
+            shape = itemShape(2, itemCount),
             checked = settings.autoScaleUi,
             enabled = true,
             onChange = Appearance::setAutoScaleUi,
@@ -478,7 +491,7 @@ internal fun DisplayGroup() {
                 } else {
                     AppStrings.get(R.string.fmt_of_system_default_size, settings.uiScale.toUiScalePercent())
                 },
-            shape = itemShape(2, itemCount),
+            shape = itemShape(3, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !settings.autoScaleUi,
@@ -495,7 +508,7 @@ internal fun DisplayGroup() {
                 } else {
                     AppStrings.get(R.string.fmt_of_default_size, settings.fontScale.toUiScalePercent())
                 },
-            shape = itemShape(3, itemCount),
+            shape = itemShape(4, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !settings.autoScaleUi,
@@ -507,10 +520,22 @@ internal fun DisplayGroup() {
             icon = Icons.Outlined.TouchApp,
             title = AppStrings.get(R.string.str_haptics),
             subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
-            shape = itemShape(4, itemCount),
+            shape = itemShape(5, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
+        )
+    }
+
+    if (showNavBarStyleDialog) {
+        OptionDialog(
+            icon = Icons.Outlined.Tab,
+            title = AppStrings.get(R.string.str_nav_bar_style),
+            options = NavigationBarStyle.entries,
+            selected = settings.navigationBarStyle,
+            label = { it.label },
+            onSelect = Appearance::setNavigationBarStyle,
+            onDismiss = { showNavBarStyleDialog = false },
         )
     }
 

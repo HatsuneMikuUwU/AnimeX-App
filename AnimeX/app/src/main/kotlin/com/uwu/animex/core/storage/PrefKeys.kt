@@ -41,6 +41,7 @@ object PrefKeys {
         const val AMOLED = "amoled"
         const val BLUR = "blur"
         const val BAR_EFFECT = "bar_effect"
+        const val NAV_BAR_STYLE = "navigation_bar_style"
         const val PROGRESSIVE_BLUR = "progressive_blur"
         const val PROGRESSIVE_BLUR_RADIUS = "progressive_blur_radius"
         const val PALETTE_STYLE = "palette_style"

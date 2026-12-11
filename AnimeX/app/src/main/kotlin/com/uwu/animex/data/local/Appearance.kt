@@ -98,6 +98,18 @@ enum class BarEffect(
     LIQUID_GLASS("Liquid glass"),
 }
 
+enum class NavigationBarStyle(
+    private val labelProvider: () -> String,
+) {
+    FLOATING({ AppStrings.get(R.string.str_nav_bar_floating) }),
+    MATERIAL({ AppStrings.get(R.string.str_nav_bar_material) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+}
+
 enum class ColorSpec(
     val label: String,
 ) {
@@ -195,6 +207,7 @@ data class AppearanceSettings(
     val amoled: Boolean = false,
     val blur: Boolean = false,
     val barEffect: BarEffect = BarEffect.BLUR,
+    val navigationBarStyle: NavigationBarStyle = NavigationBarStyle.FLOATING,
     val progressiveBlur: Boolean = false,
     val progressiveBlurRadius: Int = PROGRESSIVE_BLUR_RADIUS_DEFAULT,
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
@@ -247,6 +260,10 @@ object Appearance {
                 barEffect =
                     runCatching { BarEffect.valueOf(p.getString(PrefKeys.Appearance.BAR_EFFECT, null).orEmpty()) }
                         .getOrDefault(d.barEffect),
+                navigationBarStyle =
+                    runCatching {
+                        NavigationBarStyle.valueOf(p.getString(PrefKeys.Appearance.NAV_BAR_STYLE, null).orEmpty())
+                    }.getOrDefault(d.navigationBarStyle),
                 progressiveBlur = p.getBoolean(PrefKeys.Appearance.PROGRESSIVE_BLUR, d.progressiveBlur),
                 progressiveBlurRadius =
                     p
@@ -306,6 +323,8 @@ object Appearance {
     fun setBlur(enabled: Boolean) = update { it.copy(blur = enabled) }
 
     fun setBarEffect(effect: BarEffect) = update { it.copy(barEffect = effect) }
+
+    fun setNavigationBarStyle(style: NavigationBarStyle) = update { it.copy(navigationBarStyle = style) }
 
     fun setProgressiveBlur(enabled: Boolean) = update { it.copy(progressiveBlur = enabled) }
 
@@ -397,6 +416,7 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.AMOLED, next.amoled)
             .putBoolean(PrefKeys.Appearance.BLUR, next.blur)
             .putString(PrefKeys.Appearance.BAR_EFFECT, next.barEffect.name)
+            .putString(PrefKeys.Appearance.NAV_BAR_STYLE, next.navigationBarStyle.name)
             .putBoolean(PrefKeys.Appearance.PROGRESSIVE_BLUR, next.progressiveBlur)
             .putInt(PrefKeys.Appearance.PROGRESSIVE_BLUR_RADIUS, next.progressiveBlurRadius)
             .putString(PrefKeys.Appearance.PALETTE_STYLE, next.paletteStyle.name)

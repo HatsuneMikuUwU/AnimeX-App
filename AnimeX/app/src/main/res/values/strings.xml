@@ -1058,4 +1058,7 @@
     <string name="settings_visual_effects">Visual effects</string>
     <string name="settings_display_interaction">Display &amp; interaction</string>
     <string name="settings_home_content">Home &amp; content</string>
+    <string name="str_nav_bar_style">Navigation bar style</string>
+    <string name="str_nav_bar_floating" translatable="false">Floating</string>
+    <string name="str_nav_bar_material" translatable="false">Material 3</string>
 </resources>

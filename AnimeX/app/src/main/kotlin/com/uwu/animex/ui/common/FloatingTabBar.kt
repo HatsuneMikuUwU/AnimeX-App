@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -74,26 +76,39 @@ import androidx.compose.ui.util.fastFirstOrNull
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
+import com.uwu.animex.data.local.NavigationBarStyle
 import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.blurEffect
 import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.resolveGlassStyle
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import kotlin.math.sign
 
 val FloatingTabBarHeight = 64.dp
 
 val FloatingTabBarMargin = 12.dp
 
+val MaterialNavBarHeight = 80.dp
+
 @Composable
-fun floatingTabBarSpace(): Dp = stableNavBarBottomPadding() + FloatingTabBarMargin + FloatingTabBarHeight
+fun floatingTabBarSpace(): Dp {
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val barHeight =
+        if (appearance.navigationBarStyle == NavigationBarStyle.MATERIAL) {
+            MaterialNavBarHeight
+        } else {
+            FloatingTabBarMargin + FloatingTabBarHeight
+        }
+    return stableNavBarBottomPadding() + barHeight
+}
 
 @Composable
 fun FloatingTabBarFade(
@@ -130,8 +145,44 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     fadeExtra: Dp = 24.dp,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    if (appearance.navigationBarStyle == NavigationBarStyle.MATERIAL) {
+        val current = selectedIndex()
+        NavigationBar(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .blurEffect(
+                        backdrop = backdrop,
+                        blendColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
+            containerColor =
+                if (backdrop != null) {
+                    Color.Transparent
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                },
+        ) {
+            items.forEachIndexed { index, item ->
+                NavigationBarItem(
+                    selected = current == index,
+                    onClick = hapticClick { onSelected(index) },
+                    icon = { icon(item, index) },
+                    label = {
+                        Text(
+                            text = label(item),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
+        }
+        return
+    }
+    FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val barModifier = Modifier
     val tabMinWidth = if (trailing != null) 60.dp else 76.dp
