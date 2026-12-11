@@ -378,7 +378,7 @@ fun BookmarkScreen(
                             } else {
                                 BookmarkEmptyState(filter.label)
                             }
-                        else ->
+                        else -> {
                             val gridPadding =
                                 PaddingValues(
                                     start = 16.dp,
@@ -402,6 +402,7 @@ fun BookmarkScreen(
                                     MalCard(e, Modifier, onLongClick = { statusMal(e) }) { openMal(e) }
                                 }
                             }
+                        }
                     }
                 }
             } else if (!loggedIn) {
@@ -453,7 +454,7 @@ fun BookmarkScreen(
                             } else {
                                 BookmarkEmptyState(filter.label)
                             }
-                        else ->
+                        else -> {
                             val gridPadding =
                                 PaddingValues(
                                     start = 16.dp,
@@ -485,6 +486,7 @@ fun BookmarkScreen(
                                     ) { m.id?.let(onOpen) }
                                 }
                             }
+                        }
                     }
                 }
             }
