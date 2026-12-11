@@ -1,6 +1,5 @@
 package com.uwu.animex.ui.cuplix
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -185,7 +184,6 @@ fun CuplixShortsScreen(
         }
     }
 
-    BackHandler(onBack = onBack)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
             loading || (clips.isEmpty() && feed.loadingMore) ->

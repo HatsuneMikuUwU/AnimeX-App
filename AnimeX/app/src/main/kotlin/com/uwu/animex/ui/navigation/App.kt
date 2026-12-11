@@ -3,7 +3,6 @@ package com.uwu.animex.ui.navigation
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -229,348 +229,349 @@ fun App() {
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
     ) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            AnimatedVisibility(
-                visible = backgroundActive && !screenHandlesBlurBg,
-                enter = AppMotion.fadeEnter(),
-                exit = AppMotion.fadeExit(),
-            ) {
-                AnimatedBackground(
-                    type = rememberActiveBackground(),
-                    enableParallax = appearance.backgroundParallax,
-                )
-            }
             val backScaleState = rememberPredictiveBackScaleState()
-            val canPopNav = nav.previousBackStackEntry != null
-            LaunchedEffect(backEntry?.id) {
-                backScaleState.resetAfterTransition()
+            SideEffect { backScaleState.topEntryId = backEntry?.id }
+            val pageBackground: @Composable () -> Unit = {
+                if (backgroundActive && !screenHandlesBlurBg) {
+                    AnimatedBackground(
+                        type = rememberActiveBackground(),
+                        enableParallax = appearance.backgroundParallax,
+                    )
+                }
             }
-            val onScalePop: () -> Unit = { nav.popBackStack() }
-            NavHost(
-                nav,
-                startDestination = startDestination,
-                enterTransition = { AppMotion.navSlideEnter(forward = true) },
-                exitTransition = { AppMotion.navSlideExit(forward = true) },
-                popEnterTransition = { AppMotion.navScalePopEnter(exitRight = backScaleState.exitRight) },
-                popExitTransition = {
-                    AppMotion.navScalePopExit(
-                        exitRight = backScaleState.exitRight,
-                        isGesture = backScaleState.wasGesturePop,
-                    )
-                },
-            ) {
-                scaleComposable("onboarding", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    OnboardingScreen(
-                        onFinish = {
-                            Onboarding.complete()
-                            nav.navigate("main") {
-                                popUpTo("onboarding") { inclusive = true }
-                            }
-                        },
-                    )
-                }
-                scaleComposable("notifications", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    NotificationCenterScreen(
-                        onBack = { nav.popBackStack() },
-                        onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                    )
-                }
-                scaleComposable("notification-setup", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    OnboardingScreen(onFinish = { nav.popBackStack() }, permissionsOnly = true)
-                }
-                scaleComposable("update", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    UpdateScreen(onBack = { nav.popBackStack() })
-                }
-                scaleComposable("main", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    MainScreen(
-                        onOpenUpdate = { nav.navigate("update") },
-                        onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                        onMore = { nav.navigate(if (it == "cuplix") "clips" else "list/${Uri.encode(it)}") },
-                        onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                        onOpenCategory = { nav.navigate("category") },
-                        onOpenStudio = { nav.navigate("studio") },
-                        onOpenYear = { nav.navigate("year") },
-                        onOpenType = { nav.navigate("type") },
-                        onPlay = { epId, title, movieId, epIndex ->
-                            openPlayer(epId, title, movieId, epIndex, null)
-                        },
-                        onPlayCuplix = { clip ->
-                            CuplixFeed.start(clip)
-                            nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                        },
-                        onOpenProfile = { showSettings = true },
-                        onOpenNotifications = { nav.navigate("notifications") },
-                    )
-                }
-                scaleComposable("mal", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    MalProfileScreen(
-                        onBack = { nav.popBackStack() },
-                        onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
-                    )
-                }
-                scaleComposable("anilist", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    AniListProfileScreen(
-                        onBack = { nav.popBackStack() },
-                        onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
-                    )
-                }
-                scaleComposable("about", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    AboutScreen(
-                        onBack = { nav.popBackStack() },
-                        onOpenUpdate = { nav.navigate("update") },
-                    )
-                }
-                scaleComposable("downloads", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    DownloadsPage(
-                        onBack = { nav.popBackStack() },
-                        onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                        onPlay = { epId, title, movieId, epIndex ->
-                            openPlayer(epId, title, movieId, epIndex, null)
-                        },
-                    )
-                }
-                scaleComposable("category", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    CategoryScreen(
-                        onBack = { nav.popBackStack() },
-                        onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                    )
-                }
-                scaleComposable("studio", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    StudioScreen(
-                        onBack = { nav.popBackStack() },
-                        onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                    )
-                }
-                scaleComposable("year", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    YearScreen(
-                        onBack = { nav.popBackStack() },
-                        onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                    )
-                }
-                scaleComposable("type", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    TypeScreen(
-                        onBack = { nav.popBackStack() },
-                        onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                    )
-                }
-                scaleComposable("list/{key}", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) { e ->
-                    ListScreen(
-                        key = e.arguments?.getString("key").orEmpty(),
-                        onBack = { nav.popBackStack() },
-                        onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                        onPlay = { epId, title, movieId, epIndex ->
-                            openPlayer(epId, title, movieId, epIndex, null)
-                        },
-                    )
-                }
-                scaleComposable(                    "filter/{kind}/{id}?title={title}",
-                    arguments =
-                        listOf(
-                            navArgument("title") {
-                                type = NavType.StringType
-                                defaultValue = ""
+            CompositionLocalProvider(LocalPageBackground provides pageBackground) {
+                NavHost(
+                    nav,
+                    startDestination = startDestination,
+                    enterTransition = {
+                        backScaleState.clear()
+                        AppMotion.navSlideEnter(forward = true)
+                    },
+                    exitTransition = { AppMotion.navSlideExit(forward = true) },
+                    popEnterTransition = {
+                        backScaleState.clear()
+                        AppMotion.navScalePopEnter()
+                    },
+                    popExitTransition = { AppMotion.navScalePopExit() },
+                    predictivePopEnterTransition = { edge ->
+                        backScaleState.onPredictivePop(initialState.id, targetState.id, edge)
+                        backScaleState.predictiveEnter()
+                    },
+                    predictivePopExitTransition = { edge ->
+                        backScaleState.onPredictivePop(initialState.id, targetState.id, edge)
+                        backScaleState.predictiveExit()
+                    },
+                ) {
+                    scaleComposable("onboarding", state = backScaleState) {
+                        OnboardingScreen(
+                            onFinish = {
+                                Onboarding.complete()
+                                nav.navigate("main") {
+                                    popUpTo("onboarding") { inclusive = true }
+                                }
                             },
-                        ),
-                    state = backScaleState,
-                    canPop = { canPopNav },
-                    onPop = onScalePop,
-                ) { e ->
-                    val kind = e.arguments?.getString("kind").orEmpty()
-                    val id = e.arguments?.getString("id").orEmpty()
-                    val title = e.arguments
-                        ?.getString("title")
-                        .orEmpty()
-                        .ifBlank { id }
-                    FilterListScreen(
-                        kind = kind,
-                        id = id,
-                        title = title,
-                        onBack = { nav.popBackStack() },
-                        onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
-                    )
-                }
-                scaleComposable("detail/{id}", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) { e ->
-                    DetailScreen(
-                        id = e.arguments?.getString("id").orEmpty(),
-                        onBack = { nav.popBackStack() },
-                        onOpen = { seasonId -> nav.navigate("detail/${Uri.encode(seasonId)}") },
-                        onOpenDiscussion = { movieId, title ->
-                            nav.navigate(
-                                "discussion/${Uri.encode(movieId)}?title=${Uri.encode(title.orEmpty())}",
-                            )
-                        },
-                        onOpenEpisodeComment = { episodeId, title ->
-                            nav.navigate(
-                                "episode-comment/${Uri.encode(episodeId)}?title=${Uri.encode(title.orEmpty())}",
-                            )
-                        },
-                        onPlay = { epId, title, movieId, epIndex ->
-                            openPlayer(epId, title, movieId, epIndex, null)
-                        },
-                    )
-                }
-                scaleComposable(                    "discussion/{id}?title={title}&commentId={commentId}",
-                    arguments =
-                        listOf(
-                            navArgument("title") {
-                                type = NavType.StringType
-                                defaultValue = ""
+                        )
+                    }
+                    scaleComposable("notifications", state = backScaleState) {
+                        NotificationCenterScreen(
+                            onBack = { nav.popBackStack() },
+                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
+                        )
+                    }
+                    scaleComposable("notification-setup", state = backScaleState) {
+                        OnboardingScreen(onFinish = { nav.popBackStack() }, permissionsOnly = true)
+                    }
+                    scaleComposable("update", state = backScaleState) {
+                        UpdateScreen(onBack = { nav.popBackStack() })
+                    }
+                    scaleComposable("main", state = backScaleState) {
+                        MainScreen(
+                            onOpenUpdate = { nav.navigate("update") },
+                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
+                            onMore = { nav.navigate(if (it == "cuplix") "clips" else "list/${Uri.encode(it)}") },
+                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                            onOpenCategory = { nav.navigate("category") },
+                            onOpenStudio = { nav.navigate("studio") },
+                            onOpenYear = { nav.navigate("year") },
+                            onOpenType = { nav.navigate("type") },
+                            onPlay = { epId, title, movieId, epIndex ->
+                                openPlayer(epId, title, movieId, epIndex, null)
                             },
-                            navArgument("commentId") {
-                                type = NavType.StringType
-                                defaultValue = ""
+                            onPlayCuplix = { clip ->
+                                CuplixFeed.start(clip)
+                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
                             },
-                        ),
-                    state = backScaleState,
-                    canPop = { canPopNav },
-                    onPop = onScalePop,
-                ) { e ->
-                    DiscussionScreen(
-                        movieId = e.arguments?.getString("id").orEmpty(),
-                        movieTitle = e.arguments
+                            onOpenProfile = { showSettings = true },
+                            onOpenNotifications = { nav.navigate("notifications") },
+                        )
+                    }
+                    scaleComposable("mal", state = backScaleState) {
+                        MalProfileScreen(
+                            onBack = { nav.popBackStack() },
+                            onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
+                        )
+                    }
+                    scaleComposable("anilist", state = backScaleState) {
+                        AniListProfileScreen(
+                            onBack = { nav.popBackStack() },
+                            onOpenDetail = { nav.navigate("detail/${Uri.encode(it)}") },
+                        )
+                    }
+                    scaleComposable("about", state = backScaleState) {
+                        AboutScreen(
+                            onBack = { nav.popBackStack() },
+                            onOpenUpdate = { nav.navigate("update") },
+                        )
+                    }
+                    scaleComposable("downloads", state = backScaleState) {
+                        DownloadsPage(
+                            onBack = { nav.popBackStack() },
+                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
+                            onPlay = { epId, title, movieId, epIndex ->
+                                openPlayer(epId, title, movieId, epIndex, null)
+                            },
+                        )
+                    }
+                    scaleComposable("category", state = backScaleState) {
+                        CategoryScreen(
+                            onBack = { nav.popBackStack() },
+                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                        )
+                    }
+                    scaleComposable("studio", state = backScaleState) {
+                        StudioScreen(
+                            onBack = { nav.popBackStack() },
+                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                        )
+                    }
+                    scaleComposable("year", state = backScaleState) {
+                        YearScreen(
+                            onBack = { nav.popBackStack() },
+                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                        )
+                    }
+                    scaleComposable("type", state = backScaleState) {
+                        TypeScreen(
+                            onBack = { nav.popBackStack() },
+                            onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                        )
+                    }
+                    scaleComposable("list/{key}", state = backScaleState) { e ->
+                        ListScreen(
+                            key = e.arguments?.getString("key").orEmpty(),
+                            onBack = { nav.popBackStack() },
+                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
+                            onPlay = { epId, title, movieId, epIndex ->
+                                openPlayer(epId, title, movieId, epIndex, null)
+                            },
+                        )
+                    }
+                    scaleComposable(
+                        "filter/{kind}/{id}?title={title}",
+                        arguments =
+                            listOf(
+                                navArgument("title") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                            ),
+                        state = backScaleState,
+                    ) { e ->
+                        val kind = e.arguments?.getString("kind").orEmpty()
+                        val id = e.arguments?.getString("id").orEmpty()
+                        val title = e.arguments
                             ?.getString("title")
                             .orEmpty()
-                            .ifBlank { null },
-                        targetCommentId = e.arguments
-                            ?.getString("commentId")
-                            .orEmpty()
-                            .ifBlank { null },
-                        onBack = { nav.popBackStack() },
-                        onNeedLogin = { nav.navigate("login") },
-                    )
-                }
-                scaleComposable(                    "episode-comment/{id}?title={title}&commentId={commentId}&parentId={parentId}",
-                    arguments =
-                        listOf(
-                            navArgument("title") {
-                                type = NavType.StringType
-                                defaultValue = ""
+                            .ifBlank { id }
+                        FilterListScreen(
+                            kind = kind,
+                            id = id,
+                            title = title,
+                            onBack = { nav.popBackStack() },
+                            onOpen = { nav.navigate("detail/${Uri.encode(it)}") },
+                        )
+                    }
+                    scaleComposable("detail/{id}", state = backScaleState) { e ->
+                        DetailScreen(
+                            id = e.arguments?.getString("id").orEmpty(),
+                            onBack = { nav.popBackStack() },
+                            onOpen = { seasonId -> nav.navigate("detail/${Uri.encode(seasonId)}") },
+                            onOpenDiscussion = { movieId, title ->
+                                nav.navigate(
+                                    "discussion/${Uri.encode(movieId)}?title=${Uri.encode(title.orEmpty())}",
+                                )
                             },
-                            navArgument("commentId") {
-                                type = NavType.StringType
-                                defaultValue = ""
+                            onOpenEpisodeComment = { episodeId, title ->
+                                nav.navigate(
+                                    "episode-comment/${Uri.encode(episodeId)}?title=${Uri.encode(title.orEmpty())}",
+                                )
                             },
-                            navArgument("parentId") {
-                                type = NavType.StringType
-                                defaultValue = ""
+                            onPlay = { epId, title, movieId, epIndex ->
+                                openPlayer(epId, title, movieId, epIndex, null)
                             },
-                        ),
-                    state = backScaleState,
-                    canPop = { canPopNav },
-                    onPop = onScalePop,
-                ) { e ->
-                    DiscussionScreen(
-                        movieId = e.arguments?.getString("id").orEmpty(),
-                        movieTitle = e.arguments
-                            ?.getString("title")
-                            .orEmpty()
-                            .ifBlank { null },
-                        scope = com.uwu.animex.ui.viewmodel.DiscussionScope.Episode,
-                        targetCommentId = e.arguments
-                            ?.getString("commentId")
-                            .orEmpty()
-                            .ifBlank { null },
-                        targetParentId = e.arguments
-                            ?.getString("parentId")
-                            .orEmpty()
-                            .ifBlank { null },
-                        onBack = { nav.popBackStack() },
-                        onNeedLogin = { nav.navigate("login") },
-                    )
-                }
-                scaleComposable("login", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    LoginScreen(
-                        onBack = { nav.popBackStack() },
-                        onLoggedIn = { nav.popBackStack() },
-                        onGoogleLogin = { nav.navigate("google-login") },
-                    )
-                }
-                scaleComposable("google-login", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    GoogleWebLoginScreen(
-                        onBack = { nav.popBackStack() },
-                        onLoggedIn = {
-                            nav.popBackStack("login", inclusive = true)
-                        },
-                    )
-                }
-                scaleComposable("clips", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    CuplixAllScreen(
-                        onBack = { nav.popBackStack() },
-                        onPlay = { clip ->
-                            CuplixFeed.start(clip)
-                            nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                        },
-                        onOpenSaved = { nav.navigate("clips-saved") },
-                        onOpenHistory = { nav.navigate("clips-history") },
-                    )
-                }
-                scaleComposable("clips-saved", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    CuplixSavedScreen(
-                        onBack = { nav.popBackStack() },
-                        onPlay = { clip ->
-                            CuplixFeed.start(clip)
-                            nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                        },
-                    )
-                }
-                scaleComposable("clips-history", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) {
-                    CuplixHistoryScreen(
-                        onBack = { nav.popBackStack() },
-                        onPlay = { clip ->
-                            CuplixFeed.start(clip)
-                            nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
-                        },
-                    )
-                }
-                scaleComposable("cuplix/{clipId}", state = backScaleState, canPop = { canPopNav }, onPop = onScalePop) { e ->
-                    CuplixShortsScreen(
-                        startClipId = e.arguments?.getString("clipId").orEmpty(),
-                        onBack = { nav.popBackStack() },
-                        onOpenAnime = { animeId -> nav.navigate("detail/${Uri.encode(animeId)}") },
-                        onPlayEpisode = { clip ->
+                        )
+                    }
+                    scaleComposable(
+                        "discussion/{id}?title={title}&commentId={commentId}",
+                        arguments =
+                            listOf(
+                                navArgument("title") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                                navArgument("commentId") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                            ),
+                        state = backScaleState,
+                    ) { e ->
+                        DiscussionScreen(
+                            movieId = e.arguments?.getString("id").orEmpty(),
+                            movieTitle = e.arguments
+                                ?.getString("title")
+                                .orEmpty()
+                                .ifBlank { null },
+                            targetCommentId = e.arguments
+                                ?.getString("commentId")
+                                .orEmpty()
+                                .ifBlank { null },
+                            onBack = { nav.popBackStack() },
+                            onNeedLogin = { nav.navigate("login") },
+                        )
+                    }
+                    scaleComposable(
+                        "episode-comment/{id}?title={title}&commentId={commentId}&parentId={parentId}",
+                        arguments =
+                            listOf(
+                                navArgument("title") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                                navArgument("commentId") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                                navArgument("parentId") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                            ),
+                        state = backScaleState,
+                    ) { e ->
+                        DiscussionScreen(
+                            movieId = e.arguments?.getString("id").orEmpty(),
+                            movieTitle = e.arguments
+                                ?.getString("title")
+                                .orEmpty()
+                                .ifBlank { null },
+                            scope = com.uwu.animex.ui.viewmodel.DiscussionScope.Episode,
+                            targetCommentId = e.arguments
+                                ?.getString("commentId")
+                                .orEmpty()
+                                .ifBlank { null },
+                            targetParentId = e.arguments
+                                ?.getString("parentId")
+                                .orEmpty()
+                                .ifBlank { null },
+                            onBack = { nav.popBackStack() },
+                            onNeedLogin = { nav.navigate("login") },
+                        )
+                    }
+                    scaleComposable("login", state = backScaleState) {
+                        LoginScreen(
+                            onBack = { nav.popBackStack() },
+                            onLoggedIn = { nav.popBackStack() },
+                            onGoogleLogin = { nav.navigate("google-login") },
+                        )
+                    }
+                    scaleComposable("google-login", state = backScaleState) {
+                        GoogleWebLoginScreen(
+                            onBack = { nav.popBackStack() },
+                            onLoggedIn = {
+                                nav.popBackStack("login", inclusive = true)
+                            },
+                        )
+                    }
+                    scaleComposable("clips", state = backScaleState) {
+                        CuplixAllScreen(
+                            onBack = { nav.popBackStack() },
+                            onPlay = { clip ->
+                                CuplixFeed.start(clip)
+                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
+                            },
+                            onOpenSaved = { nav.navigate("clips-saved") },
+                            onOpenHistory = { nav.navigate("clips-history") },
+                        )
+                    }
+                    scaleComposable("clips-saved", state = backScaleState) {
+                        CuplixSavedScreen(
+                            onBack = { nav.popBackStack() },
+                            onPlay = { clip ->
+                                CuplixFeed.start(clip)
+                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
+                            },
+                        )
+                    }
+                    scaleComposable("clips-history", state = backScaleState) {
+                        CuplixHistoryScreen(
+                            onBack = { nav.popBackStack() },
+                            onPlay = { clip ->
+                                CuplixFeed.start(clip)
+                                nav.navigate("cuplix/${Uri.encode(cuplixKey(clip))}")
+                            },
+                        )
+                    }
+                    scaleComposable("cuplix/{clipId}", state = backScaleState) { e ->
+                        CuplixShortsScreen(
+                            startClipId = e.arguments?.getString("clipId").orEmpty(),
+                            onBack = { nav.popBackStack() },
+                            onOpenAnime = { animeId -> nav.navigate("detail/${Uri.encode(animeId)}") },
+                            onPlayEpisode = { clip ->
+                                nav.popBackStack()
+                                openPlayer(
+                                    clip.id_episode.orEmpty(),
+                                    clip.anime.orEmpty(),
+                                    clip.id_movie?.takeIf { it.isNotBlank() },
+                                    clip.episode.toEpisodeIndex(),
+                                    clip.clipStartTimeMs(),
+                                )
+                            },
+                            onNeedLogin = { nav.navigate("login") },
+                        )
+                    }
+                    scaleComposable(
+                        "player/{epId}?title={title}&movieId={movieId}&epIndex={epIndex}&startAtMs={startAtMs}",
+                        arguments =
+                            listOf(
+                                navArgument("title") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                                navArgument("movieId") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                                navArgument("epIndex") {
+                                    type = NavType.StringType
+                                    defaultValue = ""
+                                },
+                                navArgument("startAtMs") {
+                                    type = NavType.LongType
+                                    defaultValue = -1L
+                                },
+                            ),
+                        state = backScaleState,
+                    ) { e ->
+                        LaunchedEffect(e.id) {
+                            val epIdArg = e.arguments?.getString("epId").orEmpty()
+                            val titleArg = e.arguments?.getString("title").orEmpty()
+                            val movieIdArg = e.arguments?.getString("movieId")?.takeIf { it.isNotBlank() }
+                            val epIndexArg = e.arguments?.getString("epIndex")?.takeIf { it.isNotBlank() }
+                            val startAtMsArg = e.arguments?.getLong("startAtMs")?.takeIf { it >= 0L }
                             nav.popBackStack()
-                            openPlayer(
-                                clip.id_episode.orEmpty(),
-                                clip.anime.orEmpty(),
-                                clip.id_movie?.takeIf { it.isNotBlank() },
-                                clip.episode.toEpisodeIndex(),
-                                clip.clipStartTimeMs(),
-                            )
-                        },
-                        onNeedLogin = { nav.navigate("login") },
-                    )
-                }
-                scaleComposable(                    "player/{epId}?title={title}&movieId={movieId}&epIndex={epIndex}&startAtMs={startAtMs}",
-                    arguments =
-                        listOf(
-                            navArgument("title") {
-                                type = NavType.StringType
-                                defaultValue = ""
-                            },
-                            navArgument("movieId") {
-                                type = NavType.StringType
-                                defaultValue = ""
-                            },
-                            navArgument("epIndex") {
-                                type = NavType.StringType
-                                defaultValue = ""
-                            },
-                            navArgument("startAtMs") {
-                                type = NavType.LongType
-                                defaultValue = -1L
-                            },
-                        ),
-                    state = backScaleState,
-                    canPop = { canPopNav },
-                    onPop = onScalePop,
-                ) { e ->
-                    LaunchedEffect(e.id) {
-                        val epIdArg = e.arguments?.getString("epId").orEmpty()
-                        val titleArg = e.arguments?.getString("title").orEmpty()
-                        val movieIdArg = e.arguments?.getString("movieId")?.takeIf { it.isNotBlank() }
-                        val epIndexArg = e.arguments?.getString("epIndex")?.takeIf { it.isNotBlank() }
-                        val startAtMsArg = e.arguments?.getLong("startAtMs")?.takeIf { it >= 0L }
-                        nav.popBackStack()
-                        openPlayer(epIdArg, titleArg, movieIdArg, epIndexArg, startAtMsArg)
+                            openPlayer(epIdArg, titleArg, movieIdArg, epIndexArg, startAtMsArg)
+                        }
                     }
                 }
             }

@@ -113,30 +113,15 @@ object AppMotion {
 
     private val ScaleProgrammaticEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-    fun navScalePopEnter(exitRight: Boolean): EnterTransition =
-        slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { width ->
-            if (exitRight) -width / 4 else width / 4
-        }
+    fun navScalePopEnter(): EnterTransition =
+        slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { width -> -width / 4 }
 
-    fun navScalePopExit(
-        exitRight: Boolean,
-        isGesture: Boolean,
-    ): ExitTransition {
-        val easing = if (isGesture) FastOutSlowInEasing else ScaleProgrammaticEasing
-        val slide =
-            slideOutHorizontally(tween(200, easing = easing)) { width ->
-                if (exitRight) width else -width
-            }
-        return if (isGesture) {
-            slide
-        } else {
-            scaleOut(
-                animationSpec = tween(200, easing = easing),
-                targetScale = 0.85f,
-                transformOrigin = TransformOrigin(if (exitRight) 0.8f else 0.2f, 0.5f),
-            ) + slide
-        }
-    }
+    fun navScalePopExit(): ExitTransition =
+        scaleOut(
+            animationSpec = tween(200, easing = ScaleProgrammaticEasing),
+            targetScale = 0.85f,
+            transformOrigin = TransformOrigin(0.8f, 0.5f),
+        ) + slideOutHorizontally(tween(200, easing = ScaleProgrammaticEasing)) { width -> width }
 
     @Composable
     fun fadeEnter(): EnterTransition = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())
