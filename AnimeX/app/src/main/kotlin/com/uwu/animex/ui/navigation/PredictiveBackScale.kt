@@ -36,8 +36,9 @@ import androidx.navigation.NavDeepLink
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 
-private const val BACK_DURATION_MS = 200
+private const val BACK_DURATION_MS = 450
 private val BackGestureEasing: Easing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
+private val ReleaseEasing: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 /** Background painted by every page, so a page never shows the one underneath through itself. */
 val LocalPageBackground = staticCompositionLocalOf<@Composable () -> Unit> { {} }
@@ -119,17 +120,32 @@ private fun AnimatedContentScope.BackPreviewPage(
                         0f
                     }
                 val eased = BackGestureEasing.transform(release.progress.coerceIn(0f, 1f))
-                scaleX = 1f - 0.15f * eased
+                val out = ReleaseEasing.transform(leave)
+                val side = if (fromLeft) 1f else -1f
+                // Material style: shrink towards 90%, drift away from the swiped edge,
+                // then keep moving while fading out after release.
+                scaleX = 1f - 0.1f * eased - 0.05f * out
                 scaleY = scaleX
-                transformOrigin = TransformOrigin(if (fromLeft) 0.8f else 0.2f, 0.5f)
-                translationX = (if (fromLeft) 1f else -1f) * leave * size.width
-                shape = RoundedCornerShape((28f * eased).dp)
+                transformOrigin = TransformOrigin.Center
+                val margin = (size.width * 0.05f - 8.dp.toPx()).coerceAtLeast(0f)
+                translationX = side * (margin * eased + 96.dp.toPx() * out)
+                alpha = 1f - (leave / 0.6f).coerceIn(0f, 1f)
+                shape = RoundedCornerShape((32f * eased).dp)
                 clip = true
+            }
+            .graphicsLayer {
+                // The page underneath grows into place as the top one leaves.
+                if (cover > 0f && state.enteringId == entryId) {
+                    scaleX = 1f - 0.05f * cover
+                    scaleY = scaleX
+                    shape = RoundedCornerShape((32f * cover).dp)
+                    clip = true
+                }
             }
             .drawWithContent {
                 drawContent()
                 if (cover > 0f && state.enteringId == entryId) {
-                    drawRect(Color.Black, alpha = 0.4f * cover)
+                    drawRect(Color.Black, alpha = 0.32f * cover)
                 }
             }
             .background(MaterialTheme.colorScheme.background),
