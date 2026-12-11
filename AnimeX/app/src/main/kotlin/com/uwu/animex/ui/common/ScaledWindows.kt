@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import com.uwu.animex.ui.theme.UiScaled
+import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,6 +28,7 @@ fun AppModalBottomSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.background,
     ) {
+        WindowNavigationEventBridge()
         val scope = this
         UiScaled { scope.content() }
     }

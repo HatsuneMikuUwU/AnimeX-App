@@ -74,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -136,6 +137,7 @@ import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
 import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -289,6 +291,7 @@ fun MainScreen(
 
     val inputField: @Composable () -> Unit = {
         val searchSubmitHaptic = rememberHapticAction()
+        val focusManager = LocalFocusManager.current
         SearchBarDefaults.InputField(
             textFieldState = textFieldState,
             searchBarState = searchBarState,
@@ -299,7 +302,11 @@ fun MainScreen(
             leadingIcon = {
                 if (isSearchExpanded) {
                     IconButton(
-                        onClick = hapticClick { scope.launch { searchBarState.animateToCollapsed() } },
+                        onClick =
+                            hapticClick {
+                                focusManager.clearFocus()
+                                scope.launch { searchBarState.animateToCollapsed() }
+                            },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
@@ -613,9 +620,7 @@ fun MainScreen(
             state = searchBarState,
             inputField = { UiScaled { inputField() } },
         ) {
-            BackHandler(enabled = isSearchExpanded) {
-                scope.launch { searchBarState.animateToCollapsed() }
-            }
+            WindowNavigationEventBridge()
             UiScaled {
                 SearchHistoryList(
                     typed = textFieldState.text.toString(),
