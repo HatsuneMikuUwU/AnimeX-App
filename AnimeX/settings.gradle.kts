@@ -9,6 +9,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -18,6 +19,7 @@ dependencyResolutionManagement {
             url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
         }
         mavenCentral()
+
         val gprUser =
             providers
                 .gradleProperty("gpr.user")
@@ -38,5 +40,6 @@ dependencyResolutionManagement {
         }
     }
 }
+
 rootProject.name = "AnimeX"
 include(":app")

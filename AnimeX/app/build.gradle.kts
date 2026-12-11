@@ -11,18 +11,25 @@ if (file("google-services.json").exists()) {
     apply(plugin = libs.plugins.google.services.get().pluginId)
 }
 
+val appName = "AnimeX"
+val appVersion = "1.2.3"
+val appVersionCode = 43
+val supportedAbis = listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+
 val localProps =
     Properties().apply {
-        val f = rootProject.file("local.properties")
-        if (f.exists()) f.inputStream().use { load(it) }
+        val file = rootProject.file("local.properties")
+        if (file.exists()) {
+            file.inputStream().use { load(it) }
+        }
     }
+
+val secretSalt = "com.uwu.animex:v1"
 
 fun secret(
     env: String,
     prop: String,
 ): String = (System.getenv(env) ?: localProps.getProperty(prop) ?: "").trim()
-
-val secretSalt = "com.uwu.animex:v1"
 
 fun mask(value: String): String {
     val key = secretSalt.toByteArray(Charsets.UTF_8)
@@ -43,20 +50,13 @@ if (isReleaseBuild && !hasReleaseKeystore && System.getenv("REQUIRE_RELEASE_KEYS
     )
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
-val appName = "AnimeX"
-val appVersion = "1.2.3"
-val appVersionCode = 43
-
 android {
     namespace = "com.uwu.animex"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 2
-        }
+        version =
+            release(37) {
+                minorApiLevel = 2
+            }
     }
 
     defaultConfig {
@@ -89,7 +89,7 @@ android {
         }
 
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+            abiFilters += supportedAbis
         }
     }
 
@@ -113,7 +113,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 
@@ -121,7 +124,7 @@ android {
         abi {
             isEnable = isReleaseBuild
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
+            include(*supportedAbis.toTypedArray())
             isUniversalApk = true
         }
     }
@@ -130,10 +133,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+
     buildFeatures {
         compose = true
         buildConfig = true
     }
+
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
         jniLibs {
@@ -142,51 +147,72 @@ android {
     }
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 base {
     archivesName.set("$appName-$appVersion")
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
+    // AndroidX Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.documentfile)
+
+    // Compose
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.kotlinx.serialization.core)
+
+    // Lifecycle & Work
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.work.runtime.ktx)
+
+    // Room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // Kotlinx
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.core)
+
+    // Networking, Image & JSON
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
     implementation(libs.okhttp.dnsoverhttps)
     implementation(libs.gson)
-    implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.kotlinx.coroutines.android)
+
+    // Media3
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
+
+    // Firebase & Google Play Services
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
     implementation(libs.play.services.base)
+
+    // UI & Third-Party
     implementation(libs.material.kolor.material3)
-    implementation(libs.compose.placeholder.material3)
     implementation(libs.material.kolor.palette)
+    implementation(libs.compose.placeholder.material3)
     implementation(libs.miuix.material)
     implementation(libs.miuix.blur.android)
     implementation(libs.miuix.ui)
     implementation(libs.miuix.nav)
 
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
-
+    // Testing
     testImplementation(libs.junit)
 }
