@@ -78,7 +78,6 @@ import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.appScrollEndHaptic
-import com.uwu.animex.ui.common.appVerticalScrollBar
 import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.icon
@@ -834,19 +833,14 @@ internal fun EpisodeListContent(
                 if (isWaitingStatus) {
                     EpisodesNotAiredTab(Modifier.fillMaxSize())
                 } else {
-                    val episodePadding =
-                        androidx.compose.foundation.layout.PaddingValues(
-                            top = 12.dp + LocalTopInset.current,
-                            bottom = fabClearance(stacked = 52.dp) - 4.dp + LocalBottomInset.current,
-                        )
                     LazyColumn(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .appScrollEndHaptic()
-                                .appVerticalScrollBar(state = episodeState, trackPadding = episodePadding),
+                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
                         state = episodeState,
-                        contentPadding = episodePadding,
+                        contentPadding =
+                            androidx.compose.foundation.layout.PaddingValues(
+                                top = 12.dp + LocalTopInset.current,
+                                bottom = fabClearance(stacked = 52.dp) - 4.dp + LocalBottomInset.current,
+                            ),
                     ) {
                         items(
                             if (oldest) oldestEps else episodes,

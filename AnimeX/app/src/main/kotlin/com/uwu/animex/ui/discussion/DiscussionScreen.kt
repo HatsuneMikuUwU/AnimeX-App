@@ -124,7 +124,6 @@ import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.appScrollEndHaptic
-import com.uwu.animex.ui.common.appVerticalScrollBar
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalTopInset
@@ -411,22 +410,17 @@ fun DiscussionScreen(
                                 message = AppStrings.get(R.string.str_be_the_first),
                             )
                         } else {
-                            val listPadding =
-                                PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = 16.dp + LocalTopInset.current,
-                                    bottom = barHeight + 8.dp,
-                                )
                             LazyColumn(
                                 state = listState,
-                                contentPadding = listPadding,
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = 16.dp + LocalTopInset.current,
+                                        bottom = barHeight + 8.dp,
+                                    ),
                                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier =
-                                    Modifier
-                                        .fillMaxSize()
-                                        .appScrollEndHaptic()
-                                        .appVerticalScrollBar(state = listState, trackPadding = listPadding),
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
                             ) {
                                 if (loadMoreError) {
                                     item(key = "load-more-retry") {

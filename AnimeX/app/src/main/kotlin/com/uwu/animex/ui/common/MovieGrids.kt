@@ -50,22 +50,17 @@ fun MovieGrid(
     asList: Boolean = false,
     gridState: androidx.compose.foundation.lazy.grid.LazyGridState = rememberLazyGridState(),
 ) {
-    val gridPadding =
-        PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = contentTopPadding(),
-            bottom = bottomPad + LocalBottomInset.current,
-        )
     LazyVerticalGrid(
         state = gridState,
         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .appScrollEndHaptic()
-                .appVerticalScrollBar(state = gridState, trackPadding = gridPadding),
-        contentPadding = gridPadding,
+        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+        contentPadding =
+            PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = contentTopPadding(),
+                bottom = bottomPad + LocalBottomInset.current,
+            ),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -194,22 +189,17 @@ fun PaginatedMovieGrid(
                         title = AppStrings.get(R.string.str_no_results_found),
                     )
                 PagedPhase.Content -> {
-                    val gridPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = contentTopPadding(),
-                            bottom = bottomPad + LocalBottomInset.current,
-                        )
                     LazyVerticalGrid(
                         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
                         state = gridState,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .appScrollEndHaptic()
-                                .appVerticalScrollBar(state = gridState, trackPadding = gridPadding),
-                        contentPadding = gridPadding,
+                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = contentTopPadding(),
+                                bottom = bottomPad + LocalBottomInset.current,
+                            ),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
