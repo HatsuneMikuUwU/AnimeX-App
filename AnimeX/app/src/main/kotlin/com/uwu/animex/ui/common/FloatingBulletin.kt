@@ -97,8 +97,7 @@ fun FloatingBulletinHost(
                         translationY = (1f - progress) * with(density) { 20.dp.toPx() }
                         translationX = swipeOffsetX.value
                         alpha = progress.coerceIn(0f, 1f) * dragAlpha
-                    }
-                    .draggable(
+                    }.draggable(
                         orientation = Orientation.Horizontal,
                         state =
                             rememberDraggableState { delta ->
@@ -116,15 +115,13 @@ fun FloatingBulletinHost(
                                 }
                             }
                         },
-                    )
-                    .barGlass(
+                    ).barGlass(
                         style = glassStyle,
                         backdrop = backdrop,
                         shape = bulletinShape,
                         container = cs.surfaceContainerHigh,
                         strokeCornerRadius = 26.dp,
-                    )
-                    .clip(bulletinShape)
+                    ).clip(bulletinShape)
                     .padding(
                         start = 12.dp,
                         end = if (data.visuals.actionLabel != null) 8.dp else 16.dp,

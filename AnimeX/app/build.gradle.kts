@@ -8,7 +8,11 @@ plugins {
 }
 
 if (file("google-services.json").exists()) {
-    apply(plugin = libs.plugins.google.services.get().pluginId)
+    apply(
+        plugin = libs.plugins.google.services
+            .get()
+            .pluginId,
+    )
 }
 
 val appName = "AnimeX"
