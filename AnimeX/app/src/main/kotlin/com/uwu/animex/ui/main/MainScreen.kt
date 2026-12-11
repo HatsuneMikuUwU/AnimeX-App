@@ -547,9 +547,10 @@ fun MainScreen(
                                     slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 16 },
                             modifier = Modifier.fillMaxSize(),
                         ) {
+                            val motionScheme = MaterialTheme.motionScheme
                             AnimatedContent(
                                 targetState = query.isNotBlank(),
-                                transitionSpec = { AppMotion.crossfade(MaterialTheme.motionScheme) },
+                                transitionSpec = { AppMotion.crossfade(motionScheme) },
                                 label = "search-body",
                                 modifier = Modifier.fillMaxSize(),
                             ) { showingResults ->
