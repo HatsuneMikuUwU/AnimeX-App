@@ -335,7 +335,6 @@ fun MainScreen(
             },
         )
     }
-    val inputField: @Composable () -> Unit = { renderInputField(Modifier) }
 
     val landscape = isLandscape()
     val baseNav = rememberNavItems()
@@ -588,6 +587,13 @@ fun MainScreen(
 
                 if (!landscape) {
                     val searchGlassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
+                    val portraitFocusRequester = remember { FocusRequester() }
+                    LaunchedEffect(searchExpanded, searchBarState.currentValue) {
+                        if (searchExpanded) {
+                            portraitFocusRequester.requestFocus()
+                            keyboardController?.show()
+                        }
+                    }
                     Row(
                         Modifier
                             .onSizeChanged { barHeightPx = it.height.toFloat() }
@@ -617,7 +623,7 @@ fun MainScreen(
                         }
                         SearchBar(
                             state = searchBarState,
-                            inputField = inputField,
+                            inputField = { renderInputField(Modifier.focusRequester(portraitFocusRequester)) },
                             modifier =
                                 Modifier
                                     .weight(1f)
