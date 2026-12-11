@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.History
@@ -46,7 +45,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -172,7 +173,8 @@ fun SearchHistoryList(
         return
     }
     val cs = MaterialTheme.colorScheme
-    val cardColor = cs.surfaceContainerHigh.copy(alpha = 0.90f)
+    val cardColor = cs.surfaceContainer
+    val historyBadgeShape = MaterialShapes.Cookie9Sided.toShape()
     LazyColumn(
         modifier =
             Modifier
@@ -303,14 +305,14 @@ fun SearchHistoryList(
                     Box(
                         Modifier
                             .size(38.dp)
-                            .clip(CircleShape)
-                            .background(cs.secondaryContainer.copy(alpha = 0.7f)),
+                            .clip(historyBadgeShape)
+                            .background(cs.primary),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             Icons.Outlined.History,
                             contentDescription = null,
-                            tint = cs.onSecondaryContainer,
+                            tint = cs.onPrimary,
                             modifier = Modifier.size(20.dp),
                         )
                     }
