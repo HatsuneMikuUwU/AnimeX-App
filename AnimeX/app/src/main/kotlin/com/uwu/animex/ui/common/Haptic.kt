@@ -58,7 +58,7 @@ fun rememberStableHapticAction(type: HapticFeedbackType = HapticFeedbackType.Con
 @OptIn(ExperimentalFoundationApi::class)
 fun Modifier.hapticClick(
     onLongClick: (() -> Unit)? = null,
-    pressFeedback: Boolean = false,
+    pressFeedback: Boolean = true,
     onClick: () -> Unit,
 ): Modifier =
     composed {

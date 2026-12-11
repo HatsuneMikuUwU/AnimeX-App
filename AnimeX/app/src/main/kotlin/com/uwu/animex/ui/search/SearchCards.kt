@@ -5,7 +5,6 @@ package com.uwu.animex.ui.search
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -207,7 +205,7 @@ fun GenreCard(
             .height(92.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(bg)
-            .clickable(onClick = hapticClick(block = onClick), role = Role.Button),
+            .hapticClick(onClick = onClick),
     ) {
         if (!item.imageUrl.isNullOrBlank()) {
             AsyncImage(
@@ -270,7 +268,7 @@ fun YearCard(
             .height(92.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(bg)
-            .clickable(onClick = hapticClick(block = onClick), role = Role.Button),
+            .hapticClick(onClick = onClick),
     ) {
         val widthPx = remember(maxWidth, density) { with(density) { maxWidth.toPx() } }
         if (!item.imageUrl.isNullOrBlank()) {
