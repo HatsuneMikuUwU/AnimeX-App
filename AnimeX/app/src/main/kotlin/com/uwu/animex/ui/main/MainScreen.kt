@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.DateRange
@@ -277,8 +278,12 @@ fun MainScreen(
         enabled = hasSearchText && searchBarState.currentValue != SearchBarValue.Expanded,
     ) { clearSearch() }
 
-    val hideProfile =
+    val isSearchExpanded =
         searchBarState.targetValue == SearchBarValue.Expanded ||
+            searchBarState.currentValue == SearchBarValue.Expanded
+
+    val hideProfile =
+        isSearchExpanded ||
             textFieldState.text.isNotEmpty() ||
             query.isNotBlank()
 
@@ -291,7 +296,21 @@ fun MainScreen(
                 searchSubmitHaptic()
                 submit(q)
             },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            leadingIcon = {
+                if (isSearchExpanded) {
+                    IconButton(
+                        onClick = hapticClick { scope.launch { searchBarState.animateToCollapsed() } },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.str_back),
+                        )
+                    }
+                } else {
+                    Icon(Icons.Outlined.Search, contentDescription = null)
+                }
+            },
             trailingIcon = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (hasSearchText) {
@@ -594,6 +613,9 @@ fun MainScreen(
             state = searchBarState,
             inputField = { UiScaled { inputField() } },
         ) {
+            BackHandler(enabled = isSearchExpanded) {
+                scope.launch { searchBarState.animateToCollapsed() }
+            }
             UiScaled {
                 SearchHistoryList(
                     typed = textFieldState.text.toString(),
