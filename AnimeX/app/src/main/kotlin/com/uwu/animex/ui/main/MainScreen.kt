@@ -4,7 +4,6 @@ package com.uwu.animex.ui.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -444,7 +443,7 @@ fun MainScreen(
                                 enableParallax = appearance.backgroundParallax,
                             )
                         }
-                        AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = !searchExpanded,
                             enter = AppMotion.fadeEnter(),
                             exit = AppMotion.fadeExit(),
@@ -478,7 +477,7 @@ fun MainScreen(
                                 }
                                 var shownQuery by remember { mutableStateOf(query) }
                                 if (query.isNotBlank()) shownQuery = query
-                                AnimatedVisibility(
+                                androidx.compose.animation.AnimatedVisibility(
                                     visible = query.isNotBlank(),
                                     enter = AppMotion.fadeEnter(),
                                     exit = AppMotion.fadeExit(),
@@ -526,7 +525,7 @@ fun MainScreen(
                                 }
                             }
                         }
-                        AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = searchExpanded,
                             enter = AppMotion.fadeEnter(),
                             exit = AppMotion.fadeExit(),
@@ -598,7 +597,7 @@ fun MainScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = searchExpanded,
                             enter = AppMotion.fadeEnter(),
                             exit = AppMotion.fadeExit(),
@@ -639,7 +638,7 @@ fun MainScreen(
                                         },
                                 ),
                         )
-                        AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = !searchExpanded,
                             enter = AppMotion.fadeEnter(),
                             exit = AppMotion.fadeExit(),
@@ -707,7 +706,7 @@ fun MainScreen(
                 }
 
                 if (!landscape) {
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = !searchExpanded,
                         enter = AppMotion.fadeEnter(),
                         exit = AppMotion.fadeExit(),
