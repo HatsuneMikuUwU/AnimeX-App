@@ -4,12 +4,25 @@ package com.uwu.animex.ui.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -444,8 +457,12 @@ fun MainScreen(
                         }
                         androidx.compose.animation.AnimatedVisibility(
                             visible = !searchExpanded,
-                            enter = AppMotion.fadeEnter(),
-                            exit = AppMotion.fadeExit(),
+                            enter =
+                                fadeIn(tween(220, delayMillis = 60, easing = LinearOutSlowInEasing)) +
+                                    scaleIn(tween(280, easing = AppMotion.EaseOutQuint), initialScale = 0.96f),
+                            exit =
+                                fadeOut(tween(110, easing = FastOutLinearInEasing)) +
+                                    scaleOut(tween(180, easing = FastOutLinearInEasing), targetScale = 0.96f),
                             modifier = Modifier.fillMaxSize(),
                         ) {
                             Box(Modifier.fillMaxSize()) {
@@ -526,8 +543,12 @@ fun MainScreen(
                         }
                         androidx.compose.animation.AnimatedVisibility(
                             visible = searchExpanded,
-                            enter = AppMotion.fadeEnter(),
-                            exit = AppMotion.fadeExit(),
+                            enter =
+                                fadeIn(tween(220, delayMillis = 50, easing = LinearOutSlowInEasing)) +
+                                    slideInVertically(tween(280, easing = AppMotion.EaseOutQuint)) { it / 16 },
+                            exit =
+                                fadeOut(tween(110, easing = FastOutLinearInEasing)) +
+                                    slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 16 },
                             modifier = Modifier.fillMaxSize(),
                         ) {
                             SearchHistoryList(
@@ -600,25 +621,35 @@ fun MainScreen(
                             .fillMaxWidth()
                             .padding(top = statusBarTop + 8.dp)
                             .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         androidx.compose.animation.AnimatedVisibility(
                             visible = searchExpanded,
-                            enter = AppMotion.fadeEnter(),
-                            exit = AppMotion.fadeExit(),
+                            enter =
+                                expandHorizontally(
+                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
+                                    expandFrom = Alignment.Start,
+                                ) + fadeIn(tween(200, easing = LinearOutSlowInEasing)),
+                            exit =
+                                shrinkHorizontally(
+                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
+                                    shrinkTowards = Alignment.Start,
+                                ) + fadeOut(tween(150, easing = FastOutLinearInEasing)),
                         ) {
-                            FloatingGlassButton(
-                                contentDescription = stringResource(R.string.str_back),
-                                onClick = hapticClick { closeSearch() },
-                                backdrop = backdrop,
-                                size = 56.dp,
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Outlined.ArrowBack,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                FloatingGlassButton(
+                                    contentDescription = stringResource(R.string.str_back),
+                                    onClick = hapticClick { closeSearch() },
+                                    backdrop = backdrop,
+                                    size = 56.dp,
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Outlined.ArrowBack,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                Spacer(Modifier.width(8.dp))
                             }
                         }
                         SearchBar(
@@ -646,21 +677,32 @@ fun MainScreen(
                         )
                         androidx.compose.animation.AnimatedVisibility(
                             visible = !searchExpanded,
-                            enter = AppMotion.fadeEnter(),
-                            exit = AppMotion.fadeExit(),
+                            enter =
+                                expandHorizontally(
+                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
+                                    expandFrom = Alignment.End,
+                                ) + fadeIn(tween(200, easing = LinearOutSlowInEasing)),
+                            exit =
+                                shrinkHorizontally(
+                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
+                                    shrinkTowards = Alignment.End,
+                                ) + fadeOut(tween(150, easing = FastOutLinearInEasing)),
                         ) {
-                            FloatingGlassButton(
-                                contentDescription = stringResource(R.string.notifications_center_cd),
-                                onClick = hapticClick(block = onOpenNotifications),
-                                backdrop = backdrop,
-                                size = 56.dp,
-                            ) {
-                                AppBadgedBox(count = historyCount) {
-                                    Icon(
-                                        Icons.Outlined.Notifications,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Spacer(Modifier.width(8.dp))
+                                FloatingGlassButton(
+                                    contentDescription = stringResource(R.string.notifications_center_cd),
+                                    onClick = hapticClick(block = onOpenNotifications),
+                                    backdrop = backdrop,
+                                    size = 56.dp,
+                                ) {
+                                    AppBadgedBox(count = historyCount) {
+                                        Icon(
+                                            Icons.Outlined.Notifications,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -714,8 +756,12 @@ fun MainScreen(
                 if (!landscape) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = !searchExpanded,
-                        enter = AppMotion.fadeEnter(),
-                        exit = AppMotion.fadeExit(),
+                        enter =
+                            fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) +
+                                slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 },
+                        exit =
+                            fadeOut(tween(120, easing = FastOutLinearInEasing)) +
+                                slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         Box(Modifier.fillMaxSize()) {
