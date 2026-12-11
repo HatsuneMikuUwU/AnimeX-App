@@ -116,6 +116,8 @@
     <string name="settings_about_animex">Tentang AnimeX</string>
     <string name="settings_about_animex_subtitle">Versi %1$s, kode sumber, catatan rilis, dan lapor kendala</string>
     <string name="settings_telegram_subtitle">Ketuk buat gabung channel Telegram</string>
+    <string name="settings_support_dev">Dukung developer</string>
+    <string name="settings_support_dev_subtitle">Ketuk buat dukung pengembangan AnimeX lewat Telegram</string>
 
     <!-- Extracted app strings -->
     <string name="fmt_ago">%1$s %2$s yang lalu</string>

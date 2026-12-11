@@ -120,6 +120,8 @@
     <string name="settings_about_animex">About AnimeX</string>
     <string name="settings_about_animex_subtitle">Version %1$s, source code, release notes, and issue reporting</string>
     <string name="settings_telegram_subtitle">Tap to join the Telegram channel</string>
+    <string name="settings_support_dev">Support developer</string>
+    <string name="settings_support_dev_subtitle">Tap to support AnimeX development via Telegram</string>
 
     <!-- Extracted app strings -->
     <string name="fmt_ago">%1$s %2$s ago</string>

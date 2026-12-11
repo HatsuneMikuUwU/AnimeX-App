@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -116,6 +117,7 @@ import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import kotlinx.coroutines.launch
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
+private const val SUPPORT_DEV_URL = "https://t.me/HatsuneMikuUwU"
 
 @Composable
 fun SettingsSheet(
@@ -403,7 +405,7 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
             icon = Icons.Outlined.Info,
             title = stringResource(R.string.settings_about_animex),
             subtitle = stringResource(R.string.settings_about_animex_subtitle, BuildConfig.VERSION_NAME),
-            shape = itemShape(0, 2),
+            shape = itemShape(0, 3),
             container = cs.primaryContainer,
             content = cs.onPrimaryContainer,
             onClick = onOpenAbout,
@@ -412,10 +414,19 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
             icon = Icons.AutoMirrored.Outlined.Send,
             title = "MikuDayo",
             subtitle = stringResource(R.string.settings_telegram_subtitle),
-            shape = itemShape(1, 2),
+            shape = itemShape(1, 3),
+            container = cs.secondaryContainer,
+            content = cs.onSecondaryContainer,
+            onClick = { uri.openUri(TELEGRAM_URL) },
+        )
+        PrefItem(
+            icon = Icons.Outlined.FavoriteBorder,
+            title = stringResource(R.string.settings_support_dev),
+            subtitle = stringResource(R.string.settings_support_dev_subtitle),
+            shape = itemShape(2, 3),
             container = cs.tertiaryContainer,
             content = cs.onTertiaryContainer,
-            onClick = { uri.openUri(TELEGRAM_URL) },
+            onClick = { uri.openUri(SUPPORT_DEV_URL) },
         )
     }
 }
