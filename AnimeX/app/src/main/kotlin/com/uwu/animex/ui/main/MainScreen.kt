@@ -335,7 +335,7 @@ fun MainScreen(
                             if (!searchExpanded) searchExpanded = true
                             pillFocusRequester.requestFocus()
                             keyboardController?.show()
-                        }.padding(start = 16.dp, end = 4.dp),
+                        }.padding(start = 16.dp, end = if (hasSearchText || !hideProfile) 4.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
