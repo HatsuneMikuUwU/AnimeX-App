@@ -12,6 +12,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
+import com.uwu.animex.data.api.mergeWithTenrai
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
@@ -19,6 +20,8 @@ import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.UiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -272,16 +275,36 @@ class PlayerViewModel(
         aniZipJob?.cancel()
         aniZipJob =
             viewModelScope.launch {
-                _aniZip.value =
-                    try {
-                        AniZip.load(movieId)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        null
+                val (loadedZip, tenraiEps) =
+                    coroutineScope {
+                        val z =
+                            async {
+                                try {
+                                    AniZip.load(movieId)
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            }
+                        val t =
+                            async {
+                                try {
+                                    val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
+                                    if (malId != null) TenraiApi.episodes(malId).episodes else emptyMap()
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    emptyMap()
+                                }
+                            }
+                        z.await() to t.await()
                     }
+                _aniZip.value = loadedZip.mergeWithTenrai(tenraiEps)
                 try {
-                    AniZip.refresh(movieId, false)?.let { _aniZip.value = it }
+                    AniZip.refresh(movieId, false)?.let { refreshed ->
+                        _aniZip.value = refreshed.mergeWithTenrai(tenraiEps)
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {

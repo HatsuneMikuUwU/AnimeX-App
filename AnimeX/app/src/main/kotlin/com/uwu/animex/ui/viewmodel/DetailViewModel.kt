@@ -13,6 +13,8 @@ import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
+import com.uwu.animex.data.api.TenraiEpisodes
+import com.uwu.animex.data.api.mergeWithTenrai
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
@@ -77,38 +79,50 @@ class DetailViewModel(
                             null
                         }
                     }
-                val f =
+                val t =
                     async {
                         try {
                             val malId = Mal.malIdFor(animeId) ?: MalIdLookup.find(animeId)
-                            if (malId != null) TenraiApi.episodeFlags(malId) else TenraiEpisodeFlags()
+                            if (malId != null) {
+                                val epRes = TenraiApi.episodes(malId, forceRefresh = force)
+                                val flags =
+                                    if (epRes.complete) {
+                                        epRes.flags
+                                    } else {
+                                        TenraiApi.episodeFlags(malId)
+                                    }
+                                epRes.copy(flags = flags)
+                            } else {
+                                TenraiEpisodes()
+                            }
                         } catch (ce: CancellationException) {
                             throw ce
                         } catch (_: Exception) {
-                            TenraiEpisodeFlags()
+                            TenraiEpisodes()
                         }
                     }
                 val detail = m.await()
                 val episodes = e.await()
                 var aniZipResolved = false
-                val aniZip =
+                val aniZipRaw =
                     withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
                         z.await().also { aniZipResolved = true }
                     }
                 if (!aniZipResolved) z.cancel()
-                var flagsResolved = false
-                val flags =
+                var tenraiResolved = false
+                val tenrai =
                     withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
-                        f.await().also { flagsResolved = true }
-                    } ?: TenraiEpisodeFlags()
-                if (!flagsResolved) f.cancel()
+                        t.await().also { tenraiResolved = true }
+                    } ?: TenraiEpisodes()
+                if (!tenraiResolved) t.cancel()
+                val mergedAniZip = aniZipRaw.mergeWithTenrai(tenrai.episodes)
                 buildPayload(
                     full = detail,
                     episodes = episodes,
-                    aniZip = aniZip,
-                    aniZipResolved = aniZipResolved,
-                    episodeFlags = flags,
-                    episodeFlagsResolved = flagsResolved,
+                    aniZip = mergedAniZip,
+                    aniZipResolved = aniZipResolved && tenraiResolved,
+                    episodeFlags = tenrai.flags,
+                    episodeFlagsResolved = tenraiResolved,
                 )
             }
         },
@@ -330,7 +344,11 @@ class DetailViewModel(
             aniZipJob =
                 viewModelScope.launch {
                     try {
-                        AniZip.refresh(targetId, false)?.let { _aniZip.value = it }
+                        AniZip.refresh(targetId, false)?.let { refreshed ->
+                            val malId = Mal.malIdFor(targetId) ?: MalIdLookup.find(targetId)
+                            val tenraiEps = malId?.let { TenraiApi.episodes(it).episodes }.orEmpty()
+                            _aniZip.value = refreshed.mergeWithTenrai(tenraiEps)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -363,16 +381,40 @@ class DetailViewModel(
         aniZipJob?.cancel()
         aniZipJob =
             viewModelScope.launch {
-                _aniZip.value =
-                    try {
-                        AniZip.load(movieId)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        null
+                val (loadedZip, tenraiEps) =
+                    coroutineScope {
+                        val z =
+                            async {
+                                try {
+                                    AniZip.load(movieId)
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            }
+                        val t =
+                            async {
+                                try {
+                                    val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
+                                    if (malId != null) {
+                                        TenraiApi.episodes(malId, forceRefresh = force).episodes
+                                    } else {
+                                        emptyMap()
+                                    }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    emptyMap()
+                                }
+                            }
+                        z.await() to t.await()
                     }
+                _aniZip.value = loadedZip.mergeWithTenrai(tenraiEps)
                 try {
-                    AniZip.refresh(movieId, force)?.let { _aniZip.value = it }
+                    AniZip.refresh(movieId, force)?.let { refreshed ->
+                        _aniZip.value = refreshed.mergeWithTenrai(tenraiEps)
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {

@@ -12,6 +12,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -30,6 +31,40 @@ data class TenraiEpisodeFlags(
     fun isFiller(episodeNumber: Int?): Boolean = episodeNumber != null && episodeNumber in filler
 
     fun isRecap(episodeNumber: Int?): Boolean = episodeNumber != null && episodeNumber in recap
+}
+
+data class TenraiEpisodes(
+    val episodes: Map<Int, AniZipEpisode> = emptyMap(),
+    val flags: TenraiEpisodeFlags = TenraiEpisodeFlags(),
+    val complete: Boolean = false,
+)
+
+fun AniZipInfo?.mergeWithTenrai(tenrai: Map<Int, AniZipEpisode>): AniZipInfo? {
+    if (tenrai.isEmpty()) return this
+    if (this == null) return AniZipInfo(episodes = tenrai)
+    val merged = LinkedHashMap<Int, AniZipEpisode>(episodes.size + tenrai.size)
+    for ((num, ep) in episodes) {
+        val fb = tenrai[num]
+        merged[num] =
+            if (fb == null) {
+                ep
+            } else {
+                AniZipEpisode(
+                    title = ep.title?.takeIf { it.isNotBlank() } ?: fb.title,
+                    overview = ep.overview?.takeIf { it.isNotBlank() } ?: fb.overview,
+                    image = ep.image?.takeIf { it.isNotBlank() } ?: fb.image,
+                    rating = ep.rating?.takeIf { it.isNotBlank() } ?: fb.rating,
+                    runtime = ep.runtime?.takeIf { it > 0 } ?: fb.runtime,
+                    airDate = ep.airDate?.takeIf { it.isNotBlank() } ?: fb.airDate,
+                )
+            }
+    }
+    for ((num, fb) in tenrai) {
+        if (num !in merged) {
+            merged[num] = fb
+        }
+    }
+    return copy(episodes = merged)
 }
 
 object TenraiApi {
@@ -67,15 +102,23 @@ object TenraiApi {
             ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
         )
 
+    private val episodesCache =
+        TtlCache<Int, TenraiEpisodes>(
+            maxEntries = 64,
+            ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
+        )
+
     private val etagCache = ConcurrentHashMap<Int, EtagEntry>()
     private val inFlight = ConcurrentHashMap<Int, CompletableDeferred<List<TenraiRecommendation>>>()
     private val flagsInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodeFlags>>()
     private val picturesInFlight = ConcurrentHashMap<Int, CompletableDeferred<List<String>>>()
+    private val episodesInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodes>>()
 
     fun clearCache() {
         recCache.clear()
         flagsCache.clear()
         picturesCache.clear()
+        episodesCache.clear()
         etagCache.clear()
     }
 
@@ -128,6 +171,202 @@ object TenraiApi {
         } finally {
             flagsInFlight.remove(malId, fresh)
         }
+    }
+
+    suspend fun episodes(
+        malId: Int,
+        forceRefresh: Boolean = false,
+    ): TenraiEpisodes {
+        if (malId <= 0) return TenraiEpisodes()
+        if (!forceRefresh) {
+            episodesCache.get(malId)?.let { return it }
+        }
+
+        val fresh = CompletableDeferred<TenraiEpisodes>()
+        val existing = episodesInFlight.putIfAbsent(malId, fresh)
+        if (existing != null) {
+            return existing.await()
+        }
+
+        return try {
+            val result = fetchEpisodes(malId)
+            fresh.complete(result)
+            result
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            val empty = TenraiEpisodes()
+            fresh.complete(empty)
+            empty
+        } finally {
+            episodesInFlight.remove(malId, fresh)
+        }
+    }
+
+    private suspend fun fetchEpisodes(malId: Int): TenraiEpisodes =
+        withContext(Dispatchers.IO) {
+            val episodes = LinkedHashMap<Int, AniZipEpisode>()
+            val filler = LinkedHashSet<Int>()
+            val recap = LinkedHashSet<Int>()
+            var page = 1
+            var complete = false
+
+            while (page <= MAX_EPISODE_FLAG_PAGES) {
+                val req =
+                    Request
+                        .Builder()
+                        .url("$BASE_URL/anime/$malId/episodes?page=$page")
+                        .header("Accept", "application/json")
+                        .build()
+
+                val pageResult =
+                    http.newCall(req).execute().use { resp ->
+                        when (resp.code) {
+                            404 -> {
+                                complete = true
+                                null
+                            }
+                            in 200..299 -> parseEpisodesPage(resp.body.string())
+                            else -> return@withContext TenraiEpisodes()
+                        }
+                    } ?: break
+
+                episodes.putAll(pageResult.episodes)
+                filler.addAll(pageResult.filler)
+                recap.addAll(pageResult.recap)
+                if (!pageResult.hasNext || pageResult.episodes.isEmpty()) {
+                    complete = true
+                    break
+                }
+                page++
+            }
+
+            val flags = TenraiEpisodeFlags(filler = filler, recap = recap)
+            val result = TenraiEpisodes(episodes = episodes, flags = flags, complete = complete)
+            episodesCache.put(malId, result)
+            if (complete) {
+                flagsCache.put(malId, flags)
+            }
+            result
+        }
+
+    private data class ParsedEpisodesPage(
+        val episodes: Map<Int, AniZipEpisode>,
+        val filler: Set<Int>,
+        val recap: Set<Int>,
+        val hasNext: Boolean,
+    )
+
+    internal fun parseEpisodesPage(json: String): ParsedEpisodesPage {
+        val root = runCatching { JsonParser.parseString(json) }.getOrNull()
+            ?: return ParsedEpisodesPage(emptyMap(), emptySet(), emptySet(), false)
+        if (!root.isJsonObject) return ParsedEpisodesPage(emptyMap(), emptySet(), emptySet(), false)
+        val obj = root.asJsonObject
+        val hasNext =
+            obj
+                .get("pagination")
+                ?.takeIf { it.isJsonObject }
+                ?.asJsonObject
+                ?.get("has_next_page")
+                ?.takeIf { it.isJsonPrimitive }
+                ?.asJsonPrimitive
+                ?.let { runCatching { it.asBoolean }.getOrNull() }
+                ?: false
+        val data =
+            obj.get("data")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: return ParsedEpisodesPage(emptyMap(), emptySet(), emptySet(), false)
+
+        val episodes = LinkedHashMap<Int, AniZipEpisode>(data.size())
+        val filler = LinkedHashSet<Int>()
+        val recap = LinkedHashSet<Int>()
+
+        for (el in data) {
+            if (!el.isJsonObject) continue
+            val item = el.asJsonObject
+            val epNum =
+                item
+                    .get("mal_id")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asJsonPrimitive
+                    ?.let { runCatching { it.asInt }.getOrNull() }
+                    ?.takeIf { it > 0 }
+                    ?: continue
+
+            fun str(key: String): String? =
+                item
+                    .get(key)
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asString
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+
+            val title = str("title") ?: str("title_romanji") ?: str("title_japanese")
+            val overview = str("synopsis")
+            val image =
+                item
+                    .get("images")
+                    ?.takeIf { it.isJsonObject }
+                    ?.asJsonObject
+                    ?.get("jpg")
+                    ?.takeIf { it.isJsonObject }
+                    ?.asJsonObject
+                    ?.get("image_url")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asString
+                    ?.trim()
+                    ?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
+            val rawScore =
+                item
+                    .get("score")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asJsonPrimitive
+                    ?.let { runCatching { it.asDouble }.getOrNull() }
+                    ?.takeIf { it > 0.0 }
+            val rating =
+                rawScore?.let { s ->
+                    val scaled = if (s <= 5.0) s * 2.0 else s
+                    String.format(Locale.US, "%.2f", scaled)
+                }
+            val durationSec =
+                item
+                    .get("duration")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asJsonPrimitive
+                    ?.let { runCatching { it.asInt }.getOrNull() }
+                    ?.takeIf { it > 0 }
+            val runtime = durationSec?.let { ((it + 30) / 60).coerceAtLeast(1) }
+            val airDate = str("aired")?.take(10)?.takeIf { it.length == 10 }
+
+            val isFiller =
+                item
+                    .get("filler")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asJsonPrimitive
+                    ?.let { runCatching { it.asBoolean }.getOrNull() }
+                    ?: false
+            val isRecap =
+                item
+                    .get("recap")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asJsonPrimitive
+                    ?.let { runCatching { it.asBoolean }.getOrNull() }
+                    ?: false
+            if (isFiller) filler.add(epNum)
+            if (isRecap) recap.add(epNum)
+
+            episodes[epNum] =
+                AniZipEpisode(
+                    title = title,
+                    overview = overview,
+                    image = image,
+                    rating = rating,
+                    runtime = runtime,
+                    airDate = airDate,
+                )
+        }
+
+        return ParsedEpisodesPage(episodes = episodes, filler = filler, recap = recap, hasNext = hasNext)
     }
 
     suspend fun pictures(
