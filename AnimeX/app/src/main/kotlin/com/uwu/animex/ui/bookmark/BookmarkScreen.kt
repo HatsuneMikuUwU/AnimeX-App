@@ -63,6 +63,7 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.anilist.AniListLibrary
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.BookmarkEntry
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.WatchStatus
@@ -91,6 +92,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.ProgressPosterCard
 import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -142,6 +144,23 @@ fun BookmarkScreen(
     val aniLibItems by AniListLibrary.items.collectAsStateWithLifecycle()
     val aniFavorites by AniList.favorites.collectAsStateWithLifecycle()
     val malItems = if (source == SyncSource.ANILIST) aniLibItems else malLibItems
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val malLinks by Mal.links.collectAsStateWithLifecycle()
+    val aniLinks by AniList.links.collectAsStateWithLifecycle()
+    val remoteToMovieId =
+        remember(source, malLinks, aniLinks) {
+            val links = if (source == SyncSource.ANILIST) aniLinks else malLinks
+            val reverse = HashMap<Int, String>(links.size)
+            for ((movieId, remoteId) in links) {
+                reverse[remoteId] = movieId
+            }
+            reverse
+        }
+    fun resolveTrackerPoster(item: LibraryItem): String? =
+        remoteToMovieId[item.malId]
+            ?.let { artworkOverrides[it]?.poster }
+            ?.takeIf { it.isNotBlank() }
+            ?: item.posterUrl
     val sorting by MalLibrary.sorting.collectAsStateWithLifecycle()
     val supportedSorting by MalLibrary.supportedSorting.collectAsStateWithLifecycle()
     val malRefreshing by MalLibrary.refreshing.collectAsStateWithLifecycle()
@@ -233,7 +252,7 @@ fun BookmarkScreen(
 
             fun statusMal(entry: LibraryItem) {
                 movieIdOfEntry(entry)?.let {
-                    openStatus(Movie(id = it, title = entry.name, image_poster = entry.posterUrl))
+                    openStatus(Movie(id = it, title = entry.name, image_poster = resolveTrackerPoster(entry)))
                     return
                 }
                 if (resolving != null) return
@@ -288,7 +307,7 @@ fun BookmarkScreen(
                                         ).padding(vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Poster(m.image_poster, Modifier.size(40.dp, 56.dp), 8.dp)
+                                    Poster(m.resolvedPoster(artworkOverrides), Modifier.size(40.dp, 56.dp), 8.dp)
                                     Text(
                                         m.title.orEmpty(),
                                         modifier = Modifier.padding(start = 12.dp),
@@ -338,7 +357,9 @@ fun BookmarkScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(favItems, key = { "anifav${it.malId}" }, contentType = { "mal" }) { e ->
-                                MalCard(e, Modifier, onLongClick = { statusMal(e) }) { openMal(e) }
+                                MalCard(e, Modifier, posterOverride = resolveTrackerPoster(e), onLongClick = { statusMal(e) }) {
+                                    openMal(e)
+                                }
                             }
                         }
                     }
@@ -388,7 +409,9 @@ fun BookmarkScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items(rewatchList, key = { "rew${it.malId}" }, contentType = { "mal" }) { e ->
-                                    MalCard(e, Modifier, onLongClick = { statusMal(e) }) { openMal(e) }
+                                    MalCard(e, Modifier, posterOverride = resolveTrackerPoster(e), onLongClick = { statusMal(e) }) {
+                                        openMal(e)
+                                    }
                                 }
                             }
                     }
@@ -459,7 +482,9 @@ fun BookmarkScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items(malList, key = { "mal${it.malId}" }, contentType = { "mal" }) { e ->
-                                    MalCard(e, Modifier, onLongClick = { statusMal(e) }) { openMal(e) }
+                                    MalCard(e, Modifier, posterOverride = resolveTrackerPoster(e), onLongClick = { statusMal(e) }) {
+                                        openMal(e)
+                                    }
                                 }
                                 items(localOnly, key = { "loc${it.id}" }, contentType = { "local" }) { m ->
                                     LocalProgressCard(
@@ -685,11 +710,12 @@ private suspend fun findInSource(entry: LibraryItem): SourceMatch {
 private fun MalCard(
     e: LibraryItem,
     modifier: Modifier = Modifier,
+    posterOverride: String? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     ProgressPosterCard(
-        posterUrl = e.posterUrl,
+        posterUrl = posterOverride ?: e.posterUrl,
         title = e.name,
         watched = e.episodesCompleted ?: 0,
         total = e.episodesTotal ?: 0,
