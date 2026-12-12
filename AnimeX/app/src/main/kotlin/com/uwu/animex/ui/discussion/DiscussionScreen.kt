@@ -901,7 +901,7 @@ private fun ReplyItem(
     )
     SwipeToReply(enabled = canReply, onReply = onReply) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            UserAvatar(reply.username, size = ReplyAvatarSize)
+            UserAvatar(reply.username, size = ReplyAvatarSize, pokemon = reply.pokemon ?: reply.image)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Surface(color = bubbleColor, shape = RoundedCornerShape(18.dp)) {
@@ -1017,6 +1017,7 @@ internal fun DiscussionRow(
                 UserAvatar(
                     discussion.username,
                     size = AvatarSize,
+                    pokemon = discussion.pokemon ?: discussion.image,
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {

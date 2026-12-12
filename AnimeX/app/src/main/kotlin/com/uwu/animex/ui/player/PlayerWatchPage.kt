@@ -2229,7 +2229,7 @@ private fun CommentsPreviewCard(
                     )
                 2 ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        UserAvatar(session?.username, size = 26.dp)
+                        UserAvatar(session?.username, size = 26.dp, pokemon = session?.image)
                         Spacer(Modifier.width(10.dp))
                         Box(
                             Modifier
@@ -2249,7 +2249,7 @@ private fun CommentsPreviewCard(
                     val top = items.firstOrNull()
                     if (top != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            UserAvatar(top.username, size = 26.dp)
+                            UserAvatar(top.username, size = 26.dp, pokemon = top.pokemon ?: top.image)
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 buildAnnotatedString {
@@ -2583,10 +2583,12 @@ internal fun CommentInputBar(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            val currentSession by UserSession.user.collectAsStateWithLifecycle()
             UserAvatar(
                 username,
                 size = 36.dp,
                 modifier = Modifier.padding(bottom = 4.dp),
+                pokemon = currentSession?.image,
             )
             Box(
                 Modifier

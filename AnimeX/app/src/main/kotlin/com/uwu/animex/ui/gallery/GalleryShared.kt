@@ -92,6 +92,7 @@ import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.hapticClick
 import kotlinx.coroutines.Dispatchers
@@ -360,33 +361,40 @@ internal fun UploaderAvatar(
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalPlatformContext.current
-    val resolved = remember(url, Api.activeDomain) { Api.absUrl(url) }
+    val resolved = remember(url, Api.activeDomain) { PokemonAvatar.resolveUrl(url) }
+    var failed by remember(resolved) { mutableStateOf(false) }
     Box(
-        modifier =
-            modifier
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        if (resolved != null) {
+        if (resolved != null && !failed) {
             AsyncImage(
                 model =
                     ImageRequest
                         .Builder(ctx)
                         .data(resolved)
-                        .crossfade(AppMotion.IMAGE_CROSSFADE_MS)
                         .build(),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),
+                onError = { failed = true },
             )
         } else {
-            Icon(
-                Icons.Outlined.Person,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(14.dp),
-            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Outlined.Person,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
         }
     }
 }

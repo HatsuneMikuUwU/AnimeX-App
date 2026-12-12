@@ -697,7 +697,7 @@ private fun ClipInfo(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (name != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                UserAvatar(name, size = 32.dp)
+                UserAvatar(name, size = 32.dp, pokemon = clip.pokemon)
                 Text(
                     "@$name",
                     color = Color.White,

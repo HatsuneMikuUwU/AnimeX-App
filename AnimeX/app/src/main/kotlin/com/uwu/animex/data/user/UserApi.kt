@@ -13,6 +13,7 @@ import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.model.MovieArtworkPage
@@ -381,6 +382,10 @@ object UserApi {
         }
 
     private fun avatarOf(user: JsonObject): String? {
+        val pokemon = user.str("pokemon_active") ?: user.str("pokemon")
+        if (pokemon != null) {
+            PokemonAvatar.resolveUrl(pokemon)?.let { return it }
+        }
         val avatar = user.str("avatar")
         if (avatar != null) return avatar
         val image = user.str("image")
@@ -533,6 +538,7 @@ object UserApi {
         ) val username: String? =
             null,
         @com.google.gson.annotations.SerializedName("image") val image: String? = null,
+        @com.google.gson.annotations.SerializedName("pokemon") val pokemon: String? = null,
         @com.google.gson.annotations.SerializedName("text") val text: String? = null,
         @com.google.gson.annotations.SerializedName("message") val message: String? = null,
         @com.google.gson.annotations.SerializedName("content") val content: String? = null,
