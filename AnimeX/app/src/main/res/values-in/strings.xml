@@ -1069,4 +1069,14 @@
     <string name="crash_log_clear_all">Hapus semua</string>
     <string name="crash_log_empty">Belum ada log crash</string>
     <string name="crash_log_empty_message">Jika terjadi error tak terduga, laporan crash akan muncul di sini.</string>
+    <string name="live_log_tab">Live (%1$d)</string>
+    <string name="crash_log_tab">Crash (%1$d)</string>
+    <string name="live_log_filter_all">Semua</string>
+    <string name="live_log_pause">Jeda live log</string>
+    <string name="live_log_resume">Lanjutkan live log</string>
+    <string name="live_log_pause_short">Jeda</string>
+    <string name="live_log_start">Mulai</string>
+    <string name="live_log_copied">Log disalin</string>
+    <string name="live_log_empty">Belum ada live log</string>
+    <string name="live_log_empty_message">Aktivitas network, ganti key, pengaturan, dan navigasi akan muncul secara real-time di sini.</string>
 </resources>

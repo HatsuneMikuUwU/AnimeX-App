@@ -1086,4 +1086,14 @@
     <string name="crash_log_clear_all">Clear all</string>
     <string name="crash_log_empty">No crash logs yet</string>
     <string name="crash_log_empty_message">When an unexpected error occurs, crash reports will appear here.</string>
+    <string name="live_log_tab">Live (%1$d)</string>
+    <string name="crash_log_tab">Crash (%1$d)</string>
+    <string name="live_log_filter_all">All</string>
+    <string name="live_log_pause">Pause live log</string>
+    <string name="live_log_resume">Resume live log</string>
+    <string name="live_log_pause_short">Pause</string>
+    <string name="live_log_start">Start</string>
+    <string name="live_log_copied">Log copied</string>
+    <string name="live_log_empty">No live logs yet</string>
+    <string name="live_log_empty_message">Network requests, key changes, settings, and app actions will appear here in real time.</string>
 </resources>

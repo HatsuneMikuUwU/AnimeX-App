@@ -118,6 +118,12 @@ object CrashLogManager {
             appendLine()
             appendLine("--- Stack Trace ---")
             append(stackTrace)
+            val crumbs = AppLogManager.recentBreadcrumbs(40)
+            if (crumbs.isNotEmpty()) {
+                appendLine()
+                appendLine("--- Recent Activity (${crumbs.size}) ---")
+                crumbs.forEach { appendLine(AppLogManager.formatLine(it)) }
+            }
         }
     }
 

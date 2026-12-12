@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -34,9 +36,13 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -47,6 +53,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -62,9 +70,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.core.crash.AppLogEntry
+import com.uwu.animex.core.crash.AppLogManager
 import com.uwu.animex.core.crash.CrashLogEntry
 import com.uwu.animex.core.crash.CrashLogManager
+import com.uwu.animex.core.crash.LogLevel
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
@@ -74,6 +86,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.detail.isScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -97,101 +110,216 @@ fun CrashLogsScreen(onBack: () -> Unit) {
     val backdrop = rememberBlurBackdrop()
     val snackbar = remember { SnackbarHostState() }
     val snackScope = rememberCoroutineScope()
-    var logs by remember { mutableStateOf(CrashLogManager.listLogs(ctx)) }
-    var selected by remember { mutableStateOf<CrashLogEntry?>(null) }
+
+    // 0 = Live log, 1 = Crash logs
+    var activeTab by remember { mutableIntStateOf(0) }
+    var selectedLevel by remember { mutableStateOf<LogLevel?>(null) }
+    var paused by remember { mutableStateOf(false) }
+    val liveListState = rememberLazyListState()
+    val fabExpanded = isScrollingUp(liveListState)
+
+    val liveEntries by AppLogManager.entries.collectAsStateWithLifecycle()
+    var frozenEntries by remember { mutableStateOf<List<AppLogEntry>>(emptyList()) }
+    val displayedLive = if (paused) frozenEntries else liveEntries
+    val filteredLive =
+        remember(displayedLive, selectedLevel) {
+            val lvl = selectedLevel
+            if (lvl == null) {
+                displayedLive
+            } else {
+                displayedLive.filter { it.level == lvl }
+            }
+        }
+
+    var crashLogs by remember { mutableStateOf(CrashLogManager.listLogs(ctx)) }
+    var selectedCrash by remember { mutableStateOf<CrashLogEntry?>(null) }
     val dateFormat = remember { SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault()) }
 
-    BackHandler(enabled = selected != null) { selected = null }
+    BackHandler(enabled = selectedCrash != null) { selectedCrash = null }
 
-    val current = selected
-    val currentText = remember(current?.file?.absolutePath) { current?.let { CrashLogManager.readLog(it.file) }.orEmpty() }
+    val currentCrash = selectedCrash
+    val currentCrashText =
+        remember(currentCrash?.file?.absolutePath) {
+            currentCrash?.let { CrashLogManager.readLog(it.file) }.orEmpty()
+        }
 
     Scaffold(
         topBar = {
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = {
-                    if (current != null) {
-                        selected = null
+                    if (currentCrash != null) {
+                        selectedCrash = null
                     } else {
                         onBack()
                     }
                 },
                 actions =
-                    if (current != null) {
-                        {
-                            IconButton(
-                                onClick =
-                                    hapticClick {
-                                        CrashLogManager.copyToClipboard(ctx, currentText)
-                                        snackbar.show(snackScope, ctx.getString(R.string.crash_log_copied))
-                                    },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.ContentCopy,
-                                    contentDescription = stringResource(R.string.crash_log_copy),
-                                )
-                            }
-                            IconButton(
-                                onClick =
-                                    hapticClick {
-                                        val share = CrashLogManager.createShareIntent(ctx, current.file, currentText)
-                                        ctx.startActivity(Intent.createChooser(share, ctx.getString(R.string.crash_log_share)))
-                                    },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Share,
-                                    contentDescription = stringResource(R.string.crash_log_share),
-                                )
-                            }
-                            IconButton(
-                                onClick =
-                                    hapticClick {
-                                        CrashLogManager.deleteLog(current.file)
-                                        selected = null
-                                        logs = CrashLogManager.listLogs(ctx)
-                                    },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.DeleteOutline,
-                                    contentDescription = stringResource(R.string.action_delete),
-                                    tint = cs.error,
-                                )
-                            }
-                        }
-                    } else if (logs.isNotEmpty()) {
-                        {
-                            IconButton(
-                                onClick =
-                                    hapticClick {
-                                        CrashLogManager.clearAll(ctx)
-                                        logs = emptyList()
-                                    },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.DeleteSweep,
-                                    contentDescription = stringResource(R.string.crash_log_clear_all),
-                                    tint = cs.error,
-                                )
+                    when {
+                        currentCrash != null -> {
+                            {
+                                IconButton(
+                                    onClick =
+                                        hapticClick {
+                                            CrashLogManager.copyToClipboard(ctx, currentCrashText)
+                                            snackbar.show(snackScope, ctx.getString(R.string.crash_log_copied))
+                                        },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.ContentCopy,
+                                        contentDescription = stringResource(R.string.crash_log_copy),
+                                    )
+                                }
+                                IconButton(
+                                    onClick =
+                                        hapticClick {
+                                            val share = CrashLogManager.createShareIntent(ctx, currentCrash.file, currentCrashText)
+                                            ctx.startActivity(Intent.createChooser(share, ctx.getString(R.string.crash_log_share)))
+                                        },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Share,
+                                        contentDescription = stringResource(R.string.crash_log_share),
+                                    )
+                                }
+                                IconButton(
+                                    onClick =
+                                        hapticClick {
+                                            CrashLogManager.deleteLog(currentCrash.file)
+                                            selectedCrash = null
+                                            crashLogs = CrashLogManager.listLogs(ctx)
+                                        },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.DeleteOutline,
+                                        contentDescription = stringResource(R.string.action_delete),
+                                        tint = cs.error,
+                                    )
+                                }
                             }
                         }
-                    } else {
-                        null
+
+                        activeTab == 0 && (filteredLive.isNotEmpty() || liveEntries.isNotEmpty()) -> {
+                            {
+                                if (filteredLive.isNotEmpty()) {
+                                    IconButton(
+                                        onClick =
+                                            hapticClick {
+                                                CrashLogManager.copyToClipboard(ctx, AppLogManager.exportText(filteredLive))
+                                                snackbar.show(snackScope, ctx.getString(R.string.live_log_copied))
+                                            },
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.ContentCopy,
+                                            contentDescription = stringResource(R.string.crash_log_copy),
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick =
+                                            hapticClick {
+                                                val share =
+                                                    CrashLogManager.createShareIntent(
+                                                        ctx,
+                                                        null,
+                                                        AppLogManager.exportText(filteredLive),
+                                                    )
+                                                ctx.startActivity(
+                                                    Intent.createChooser(share, ctx.getString(R.string.crash_log_share)),
+                                                )
+                                            },
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Share,
+                                            contentDescription = stringResource(R.string.crash_log_share),
+                                        )
+                                    }
+                                }
+                                if (liveEntries.isNotEmpty()) {
+                                    IconButton(
+                                        onClick =
+                                            hapticClick {
+                                                AppLogManager.clear()
+                                                frozenEntries = emptyList()
+                                            },
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.DeleteSweep,
+                                            contentDescription = stringResource(R.string.crash_log_clear_all),
+                                            tint = cs.error,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        crashLogs.isNotEmpty() -> {
+                            {
+                                IconButton(
+                                    onClick =
+                                        hapticClick {
+                                            CrashLogManager.clearAll(ctx)
+                                            crashLogs = emptyList()
+                                        },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.DeleteSweep,
+                                        contentDescription = stringResource(R.string.crash_log_clear_all),
+                                        tint = cs.error,
+                                    )
+                                }
+                            }
+                        }
+
+                        else -> null
                     },
             )
         },
         snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
+        floatingActionButton = {
+            if (activeTab == 0 && currentCrash == null) {
+                ExtendedFloatingActionButton(
+                    onClick =
+                        hapticClick {
+                            if (!paused) {
+                                frozenEntries = liveEntries
+                            }
+                            paused = !paused
+                        },
+                    expanded = fabExpanded,
+                    shape = RoundedCornerShape(16.dp),
+                    icon = {
+                        Icon(
+                            if (paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause,
+                            contentDescription =
+                                stringResource(
+                                    if (paused) R.string.live_log_resume else R.string.live_log_pause,
+                                ),
+                        )
+                    },
+                    text = {
+                        Text(
+                            stringResource(
+                                if (paused) R.string.live_log_start else R.string.live_log_pause_short,
+                            ),
+                        )
+                    },
+                )
+            }
+        },
         containerColor = screenContainerColor(),
     ) { pad ->
         BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
             val topInset = LocalTopInset.current
             val bottomInset = LocalBottomInset.current
 
-            if (current != null) {
+            if (currentCrash != null) {
                 Column(
                     Modifier
                         .widthIn(max = 640.dp)
@@ -200,21 +328,21 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                 ) {
                     Spacer(Modifier.height(topInset + 12.dp))
                     Text(
-                        text = dateFormat.format(Date(current.timestamp)),
+                        text = dateFormat.format(Date(currentCrash.timestamp)),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = cs.onSurface,
                         modifier = Modifier.padding(horizontal = 4.dp),
                     )
                     Text(
-                        text = current.file.name,
+                        text = currentCrash.file.name,
                         style = MaterialTheme.typography.labelMedium,
                         color = cs.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                     )
                     Spacer(Modifier.height(4.dp))
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(24.dp),
                         color = cs.surfaceContainer,
                         tonalElevation = 1.dp,
                         modifier =
@@ -231,7 +359,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     .padding(14.dp),
                             ) {
                                 Text(
-                                    text = currentText.ifBlank { stringResource(R.string.crash_log_empty) },
+                                    text = currentCrashText.ifBlank { stringResource(R.string.crash_log_empty) },
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 11.5.sp,
                                     lineHeight = 16.sp,
@@ -242,80 +370,320 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(bottomInset + 16.dp))
                 }
-            } else if (logs.isEmpty()) {
-                AnimatedEmptyState(
-                    icon = Icons.Outlined.BugReport,
-                    title = stringResource(R.string.crash_log_empty),
-                    message = stringResource(R.string.crash_log_empty_message),
-                )
             } else {
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .widthIn(max = 640.dp)
-                            .fillMaxSize(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = topInset + 16.dp,
-                            bottom = bottomInset + 16.dp,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                Column(
+                    Modifier
+                        .widthIn(max = 640.dp)
+                        .fillMaxSize(),
                 ) {
-                    itemsIndexed(logs, key = { _, entry -> entry.file.absolutePath }) { index, entry ->
-                        val shape = logItemShape(index, logs.size)
-                        Surface(
-                            shape = shape,
-                            color = cs.surfaceContainer,
+                    Spacer(Modifier.height(topInset + 12.dp))
+
+                    // Segmented pill switcher: Live vs Crash
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                                .clip(CircleShape)
+                                .background(cs.surfaceContainer)
+                                .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        LogTabPill(
+                            label = stringResource(R.string.live_log_tab, liveEntries.size),
+                            selected = activeTab == 0,
+                            liveIndicator = !paused,
+                            onClick = { activeTab = 0 },
+                            modifier = Modifier.weight(1f),
+                        )
+                        LogTabPill(
+                            label = stringResource(R.string.crash_log_tab, crashLogs.size),
+                            selected = activeTab == 1,
+                            liveIndicator = false,
+                            onClick = {
+                                activeTab = 1
+                                crashLogs = CrashLogManager.listLogs(ctx)
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    if (activeTab == 0) {
+                        // Log level filter row
+                        Row(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(shape)
-                                    .clickable(onClick = hapticClick { selected = entry }),
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            FilterPill(
+                                label = stringResource(R.string.live_log_filter_all),
+                                selected = selectedLevel == null,
+                                onClick = { selectedLevel = null },
+                            )
+                            listOf(
+                                LogLevel.ERROR to "Error",
+                                LogLevel.WARN to "Warn",
+                                LogLevel.INFO to "Info",
+                                LogLevel.DEBUG to "Debug",
+                            ).forEach { (lvl, label) ->
+                                FilterPill(
+                                    label = label,
+                                    selected = selectedLevel == lvl,
+                                    onClick = { selectedLevel = if (selectedLevel == lvl) null else lvl },
+                                )
+                            }
+                        }
+
+                        if (filteredLive.isEmpty()) {
+                            AnimatedEmptyState(
+                                icon = Icons.Outlined.Terminal,
+                                title = stringResource(R.string.live_log_empty),
+                                message = stringResource(R.string.live_log_empty_message),
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            LazyColumn(
+                                state = liveListState,
+                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = 2.dp,
+                                        bottom = bottomInset + 88.dp,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(40.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(cs.errorContainer),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.BugReport,
-                                        contentDescription = null,
-                                        tint = cs.onErrorContainer,
-                                        modifier = Modifier.size(20.dp),
+                                itemsIndexed(filteredLive, key = { _, entry -> entry.id }) { index, entry ->
+                                    val shape = logItemShape(index, filteredLive.size)
+                                    LiveLogRow(
+                                        entry = entry,
+                                        shape = shape,
+                                        onCopy = {
+                                            CrashLogManager.copyToClipboard(ctx, AppLogManager.formatLine(entry))
+                                            snackbar.show(snackScope, ctx.getString(R.string.live_log_copied))
+                                        },
                                     )
                                 }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = dateFormat.format(Date(entry.timestamp)),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = cs.onSurface,
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = entry.summary,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = cs.onSurfaceVariant,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                            }
+                        }
+                    } else {
+                        if (crashLogs.isEmpty()) {
+                            AnimatedEmptyState(
+                                icon = Icons.Outlined.BugReport,
+                                title = stringResource(R.string.crash_log_empty),
+                                message = stringResource(R.string.crash_log_empty_message),
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = 12.dp,
+                                        bottom = bottomInset + 16.dp,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                itemsIndexed(crashLogs, key = { _, entry -> entry.file.absolutePath }) { index, entry ->
+                                    val shape = logItemShape(index, crashLogs.size)
+                                    Surface(
+                                        shape = shape,
+                                        color = cs.surfaceContainer,
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .clip(shape)
+                                                .clickable(onClick = hapticClick { selectedCrash = entry }),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .size(40.dp)
+                                                        .clip(RoundedCornerShape(12.dp))
+                                                        .background(cs.errorContainer),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.BugReport,
+                                                    contentDescription = null,
+                                                    tint = cs.onErrorContainer,
+                                                    modifier = Modifier.size(20.dp),
+                                                )
+                                            }
+                                            Spacer(Modifier.width(12.dp))
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = dateFormat.format(Date(entry.timestamp)),
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = cs.onSurface,
+                                                )
+                                                Spacer(Modifier.height(2.dp))
+                                                Text(
+                                                    text = entry.summary,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontFamily = FontFamily.Monospace,
+                                                    color = cs.onSurfaceVariant,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LogTabPill(
+    label: String,
+    selected: Boolean,
+    liveIndicator: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier =
+            modifier
+                .height(40.dp)
+                .clip(CircleShape)
+                .background(if (selected) cs.primaryContainer else Color.Transparent)
+                .clickable(onClick = hapticClick(block = onClick))
+                .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (liveIndicator) {
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) cs.primary else cs.onSurfaceVariant.copy(alpha = 0.6f)),
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (selected) cs.onPrimaryContainer else cs.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun FilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Box(
+        modifier =
+            Modifier
+                .clip(CircleShape)
+                .background(if (selected) cs.secondaryContainer else cs.surfaceContainer)
+                .clickable(onClick = hapticClick(block = onClick))
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun LiveLogRow(
+    entry: AppLogEntry,
+    shape: Shape,
+    onCopy: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val (badgeBg, badgeFg) =
+        when (entry.level) {
+            LogLevel.ERROR -> cs.errorContainer to cs.onErrorContainer
+            LogLevel.WARN -> cs.tertiaryContainer to cs.onTertiaryContainer
+            LogLevel.INFO -> cs.primaryContainer to cs.onPrimaryContainer
+            else -> cs.secondaryContainer to cs.onSecondaryContainer
+        }
+
+    Surface(
+        shape = shape,
+        color = cs.surfaceContainer,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .clickable(onClick = hapticClick(block = onCopy)),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = entry.level.code,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    color = badgeFg,
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(badgeBg)
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+                Text(
+                    text = entry.tag,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = entry.timeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = entry.message,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
+                color = cs.onSurfaceVariant,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

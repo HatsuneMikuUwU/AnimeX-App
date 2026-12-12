@@ -8,6 +8,8 @@ import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import android.util.Log
+import okhttp3.Interceptor
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
@@ -24,6 +26,48 @@ object NetworkModule {
     private const val BROWSER_UA =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/126.0.0.0 Mobile Safari/537.36"
+
+
+    private val redactedQueryKeys = setOf("token", "key", "api_key", "apikey", "secret", "auth", "code", "password")
+
+    private fun sanitizeUrl(request: Request): String {
+        val url = request.url
+        val path = url.encodedPath.ifBlank { "/" }
+        val queryNames = url.queryParameterNames
+        if (queryNames.isEmpty()) return "${url.host}$path"
+        val query =
+            queryNames.joinToString("&") { name ->
+                val lower = name.lowercase()
+                if (redactedQueryKeys.any { lower.contains(it) }) {
+                    "$name=***"
+                } else {
+                    "$name=${url.queryParameter(name).orEmpty().take(32)}"
+                }
+            }
+        return "${url.host}$path?$query"
+    }
+
+    private fun liveLogInterceptor(tag: String) =
+        Interceptor { chain ->
+            val req = chain.request()
+            val target = sanitizeUrl(req)
+            val startNs = System.nanoTime()
+            try {
+                val res = chain.proceed(req)
+                val ms = (System.nanoTime() - startNs) / 1_000_000L
+                val line = "[$tag] ${req.method} ${res.code} (${ms}ms) $target"
+                when {
+                    res.code >= 500 -> Log.e("Network", line)
+                    res.code >= 400 -> Log.w("Network", line)
+                    else -> Log.i("Network", line)
+                }
+                res
+            } catch (e: Exception) {
+                val ms = (System.nanoTime() - startNs) / 1_000_000L
+                Log.e("Network", "[$tag] ${req.method} FAILED (${ms}ms) $target — ${e.javaClass.simpleName}: ${e.message.orEmpty()}")
+                throw e
+            }
+        }
 
     private fun withBrowserUa(request: Request): Request.Builder {
         val builder = request.newBuilder()
@@ -63,6 +107,7 @@ object NetworkModule {
             .dispatcher(dispatcher(maxRequests = 32, perHost = 12))
             .connectTimeout(20, TimeUnit.SECONDS)
             .callTimeout(75, TimeUnit.SECONDS)
+            .addInterceptor(liveLogInterceptor("API"))
             .addInterceptor { chain ->
                 val builder = withBrowserUa(chain.request())
                 if (chain.request().header("Accept").isNullOrBlank()) {
@@ -77,6 +122,7 @@ object NetworkModule {
             .newBuilder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(45, TimeUnit.SECONDS)
+            .addInterceptor(liveLogInterceptor("STREAM"))
             .addInterceptor { chain ->
                 val builder = withBrowserUa(chain.request())
                 chain.proceed(builder.build())
