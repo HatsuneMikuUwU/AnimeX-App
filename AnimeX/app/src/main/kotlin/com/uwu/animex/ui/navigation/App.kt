@@ -56,6 +56,7 @@ import com.uwu.animex.ui.gallery.CoverGalleryScreen
 import com.uwu.animex.ui.gallery.PosterGalleryScreen
 import com.uwu.animex.ui.list.FilterListScreen
 import com.uwu.animex.ui.list.ListScreen
+import com.uwu.animex.ui.home.QuotesScreen
 import com.uwu.animex.ui.main.MainScreen
 import com.uwu.animex.ui.mal.MalProfileScreen
 import com.uwu.animex.ui.notifications.NotificationCenterScreen
@@ -293,7 +294,15 @@ fun App() {
                             MainScreen(
                                 onOpenUpdate = { nav.push(Route.Update()) },
                                 onOpen = { nav.push(Route.Detail(it)) },
-                                onMore = { nav.push(if (it == "cuplix") Route.Clips() else Route.Listing(it)) },
+                                onMore = {
+                                    nav.push(
+                                        when (it) {
+                                            "cuplix" -> Route.Clips()
+                                            "quotes" -> Route.Quotes()
+                                            else -> Route.Listing(it)
+                                        },
+                                    )
+                                },
                                 onFilter = { kind, id, title -> openFilter(kind, id, title) },
                                 onOpenCategory = { nav.push(Route.Category()) },
                                 onOpenStudio = { nav.push(Route.Studio()) },
@@ -325,6 +334,11 @@ fun App() {
                                 onBack = { nav.pop() },
                                 onOpenDetail = { nav.push(Route.Detail(it)) },
                             )
+                        }
+                    }
+                    entry<Route.Quotes>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            QuotesScreen(onBack = { nav.pop() })
                         }
                     }
                     entry<Route.About>(swipeDismiss = NavSwipeDirection.None) { key ->

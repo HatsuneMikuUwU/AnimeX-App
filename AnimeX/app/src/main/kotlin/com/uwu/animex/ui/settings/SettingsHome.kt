@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CommentsDisabled
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.PlayCircleOutline
@@ -45,6 +46,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
+import com.uwu.animex.data.local.QuotePrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -68,10 +70,11 @@ internal fun HomeGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    val quotesEnabled by QuotePrefs.enabled.collectAsStateWithLifecycle()
     val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 6
+    val itemCount = 7
 
     SettingGroup(
         icon = Icons.Outlined.Dashboard,
@@ -135,10 +138,19 @@ internal fun HomeGroup() {
             onChange = { CuplixPrefs.setEnabled(!it) },
         )
         SwitchItem(
+            icon = Icons.Outlined.FormatQuote,
+            title = stringResource(R.string.settings_home_disable_quotes),
+            subtitle = stringResource(R.string.settings_home_disable_quotes_subtitle),
+            shape = itemShape(5, itemCount),
+            checked = !quotesEnabled,
+            enabled = true,
+            onChange = { QuotePrefs.setEnabled(!it) },
+        )
+        SwitchItem(
             icon = Icons.Outlined.CommentsDisabled,
             title = stringResource(R.string.settings_disable_community),
             subtitle = stringResource(R.string.settings_disable_community_subtitle),
-            shape = itemShape(5, itemCount),
+            shape = itemShape(6, itemCount),
             checked = !communityEnabled,
             enabled = true,
             onChange = { CommunityPrefs.setEnabled(!it) },

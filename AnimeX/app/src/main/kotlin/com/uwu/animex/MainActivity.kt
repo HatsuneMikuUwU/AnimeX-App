@@ -26,6 +26,7 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
+import com.uwu.animex.data.local.QuotePrefs
 import com.uwu.animex.data.local.CuplixSaved
 import com.uwu.animex.data.local.CuplixWatched
 import com.uwu.animex.data.local.EpisodeAlerts
@@ -81,6 +82,7 @@ class MainActivity : ComponentActivity() {
         Onboarding.init(this)
         CommunityPrefs.init(this)
         CuplixPrefs.init(this)
+        QuotePrefs.init(this)
         HomeSectionPrefs.init(this)
         CuplixSaved.init(this)
         CuplixWatched.init(this)

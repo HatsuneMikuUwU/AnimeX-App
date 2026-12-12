@@ -77,6 +77,8 @@
     <string name="settings_home_reorder_custom">Urutan daftar sudah diubah</string>
     <string name="settings_home_disable_cuplix">Nonaktifkan Cuplix</string>
     <string name="settings_home_disable_cuplix_subtitle">Sembunyikan Cuplix dari beranda dan matikan putar klip pendeknya</string>
+    <string name="settings_home_disable_quotes">Nonaktifkan Kutipan Anime</string>
+    <string name="settings_home_disable_quotes_subtitle">Sembunyikan kartu kutipan anime dari beranda</string>
     <string name="settings_home_reset_default">Atur ulang ke bawaan</string>
     <string name="settings_home_move_up_cd">Naikkan %1$s</string>
     <string name="settings_home_move_down_cd">Turunkan %1$s</string>
@@ -1130,4 +1132,18 @@
     <string name="gallery_cover_applied">Cover berhasil diubah</string>
     <string name="gallery_poster_reset">Poster dikembalikan ke default</string>
     <string name="gallery_cover_reset">Cover dikembalikan ke default</string>
+    <string name="str_anime_quote">Kutipan Anime</string>
+    <string name="str_quote_copied">Kutipan disalin</string>
+    <string name="str_copy_quote">Salin kutipan</string>
+    <string name="str_new_quote">Kutipan lain</string>
+    <string name="str_see_all_quotes">Lihat semua kutipan</string>
+    <string name="str_quote_filter_random">Acak</string>
+    <string name="str_quote_filter_anime">Anime</string>
+    <string name="str_quote_filter_character">Karakter</string>
+    <string name="str_quote_search_anime_hint">Cari judul anime…</string>
+    <string name="str_quote_search_character_hint">Cari nama karakter…</string>
+    <string name="str_quote_empty_title">Belum ada kutipan</string>
+    <string name="str_quote_empty_random_msg">Tarik ke bawah atau muat ulang untuk mengambil kutipan acak.</string>
+    <string name="str_quote_empty_search_msg">Ketik nama lalu tekan cari untuk melihat kutipan.</string>
+    <string name="str_load_more_quotes">Muat kutipan lain</string>
 </resources>
