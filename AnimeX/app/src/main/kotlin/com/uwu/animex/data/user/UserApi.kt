@@ -573,8 +573,8 @@ object UserApi {
                 keyClient = key,
                 accessToken = accessToken,
                 refreshToken = tokens.refreshToken,
-                tokenExpiresAt = if (accessToken != null) tokens.expiresAtMs else 0L,
-                tokenRefreshAt = if (accessToken != null) tokens.refreshAtMs else 0L,
+                tokenExpiresAt = tokens.expiresAtMs,
+                tokenRefreshAt = tokens.refreshAtMs,
                 money = user?.str("money_gem")?.toLongOrNull() ?: user?.str("money")?.toLongOrNull(),
                 coin = user?.str("money_coin")?.toLongOrNull() ?: user?.str("coin")?.toLongOrNull(),
             )
