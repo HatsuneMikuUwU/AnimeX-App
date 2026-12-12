@@ -16,6 +16,10 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
+/**
+ * Standard Android Logcat priorities ordered from lowest to highest:
+ * V (Verbose) < D (Debug) < I (Info) < W (Warning) < E (Error) < F (Fatal).
+ */
 enum class LogLevel(
     val code: String,
 ) {
@@ -24,12 +28,14 @@ enum class LogLevel(
     INFO("I"),
     WARN("W"),
     ERROR("E"),
+    FATAL("F"),
     ;
 
     companion object {
         fun fromCode(code: String): LogLevel =
             when (code.uppercase(Locale.US)) {
-                "E", "F", "A" -> ERROR
+                "F", "A" -> FATAL
+                "E" -> ERROR
                 "W" -> WARN
                 "I" -> INFO
                 "D" -> DEBUG
@@ -48,9 +54,10 @@ data class AppLogEntry(
 )
 
 /**
- * Global live log collector for the current app process.
- * Streams `logcat -v threadtime --pid=<myPid>` plus global Activity lifecycle events
- * into a bounded in-memory ring buffer without per-screen manual instrumentation.
+ * Global live log collector aligned with Android's official `logcat` CLI specification:
+ * - Reads `default` buffers (`main`, `system`, `crash`) scoped to `--pid=<myPid>`
+ * - Uses `-v threadtime -v printable` (with OS-version fallback)
+ * - Registers global `ActivityLifecycleCallbacks` using `Log.i` so events survive release `INFO` filtering
  */
 object AppLogManager {
     private const val MAX_ENTRIES = 500
@@ -85,7 +92,7 @@ object AppLogManager {
                 }
 
                 override fun onActivityPaused(activity: Activity) {
-                    Log.d("Activity", "onPause: ${activity.javaClass.simpleName}")
+                    Log.i("Activity", "onPause: ${activity.javaClass.simpleName}")
                 }
 
                 override fun onActivityDestroyed(activity: Activity) {
@@ -106,37 +113,43 @@ object AppLogManager {
         val pid = Process.myPid().toString()
         Thread(
             {
-                runLogcatLoop(pid)
+                runLogcatWithFallback(pid)
             },
-            "AnimeX-LiveLog",
+            "AnimeX-Logcat",
         ).apply {
             isDaemon = true
             start()
         }
     }
 
-    private fun runLogcatLoop(pid: String) {
-        var process: java.lang.Process? = null
-        try {
-            process =
-                ProcessBuilder("logcat", "-v", "threadtime", "--pid=$pid", "-T", "100")
-                    .redirectErrorStream(true)
-                    .start()
-            BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
-                var line = reader.readLine()
-                while (line != null) {
-                    parseAndAppend(line)
-                    line = reader.readLine()
-                }
-            }
-        } catch (e: Exception) {
-            appendInternal(
-                level = LogLevel.WARN,
-                tag = "LiveLog",
-                message = "Logcat stream stopped: ${e.message.orEmpty()}",
+    private fun runLogcatWithFallback(pid: String) {
+        val commands =
+            listOf(
+                listOf("logcat", "-b", "main,system,crash", "-v", "threadtime", "-v", "printable", "--pid=$pid", "-T", "100", "*:V"),
+                listOf("logcat", "-b", "default", "-v", "threadtime", "--pid=$pid", "*:V"),
+                listOf("logcat", "-v", "threadtime", "--pid=$pid"),
             )
-        } finally {
-            process?.destroy()
+
+        for (cmd in commands) {
+            var process: java.lang.Process? = null
+            var sawLine = false
+            try {
+                process = ProcessBuilder(cmd).redirectErrorStream(true).start()
+                BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                    var line = reader.readLine()
+                    while (line != null) {
+                        sawLine = true
+                        parseAndAppend(line)
+                        line = reader.readLine()
+                    }
+                }
+                val exitCode = runCatching { process.waitFor() }.getOrDefault(-1)
+                if (exitCode == 0 || sawLine) return
+            } catch (_: Exception) {
+                // Try next compatible logcat command variant
+            } finally {
+                process?.destroy()
+            }
         }
     }
 

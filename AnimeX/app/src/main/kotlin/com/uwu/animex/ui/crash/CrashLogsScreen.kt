@@ -127,7 +127,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
             if (lvl == null) {
                 displayedLive
             } else {
-                displayedLive.filter { it.level == lvl }
+                displayedLive.filter { it.level.ordinal >= lvl.ordinal }
             }
         }
 
@@ -424,10 +424,12 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                 onClick = { selectedLevel = null },
                             )
                             listOf(
-                                LogLevel.ERROR to "Error",
-                                LogLevel.WARN to "Warn",
-                                LogLevel.INFO to "Info",
-                                LogLevel.DEBUG to "Debug",
+                                LogLevel.VERBOSE to "*:V",
+                                LogLevel.DEBUG to "*:D",
+                                LogLevel.INFO to "*:I",
+                                LogLevel.WARN to "*:W",
+                                LogLevel.ERROR to "*:E",
+                                LogLevel.FATAL to "*:F",
                             ).forEach { (lvl, label) ->
                                 FilterPill(
                                     label = label,
@@ -624,7 +626,7 @@ private fun LiveLogRow(
     val cs = MaterialTheme.colorScheme
     val (badgeBg, badgeFg) =
         when (entry.level) {
-            LogLevel.ERROR -> cs.errorContainer to cs.onErrorContainer
+            LogLevel.ERROR, LogLevel.FATAL -> cs.errorContainer to cs.onErrorContainer
             LogLevel.WARN -> cs.tertiaryContainer to cs.onTertiaryContainer
             LogLevel.INFO -> cs.primaryContainer to cs.onPrimaryContainer
             else -> cs.secondaryContainer to cs.onSecondaryContainer
