@@ -103,7 +103,11 @@ class ResponseCache(
     fun clear() {
         memory.evictAll()
         // Tunggu agar ukuran cache yang dibaca setelah clear() sudah akurat.
-        runCatching { ioExecutor.submit { dir?.listFiles()?.forEach { it.delete() } }.get() }
+        try {
+            ioExecutor.submit { dir?.listFiles()?.forEach { it.delete() } }.get()
+        } catch (_: Exception) {
+            Unit
+        }
     }
 
     private fun promote(

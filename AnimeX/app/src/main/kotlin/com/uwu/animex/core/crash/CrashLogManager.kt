@@ -114,7 +114,9 @@ object CrashLogManager {
             appendLine("Android   : ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Device    : ${Build.MANUFACTURER} ${Build.MODEL} (${Build.BRAND})")
             appendLine("ABIs      : $abis")
-            appendLine("Thread    : ${thread.name} (id=${thread.id})")
+            @Suppress("DEPRECATION")
+            val threadId = thread.id
+            appendLine("Thread    : ${thread.name} (id=$threadId)")
             appendLine()
             appendLine("--- Stack Trace ---")
             append(stackTrace)
@@ -164,7 +166,13 @@ object CrashLogManager {
     fun clearAll(context: Context) {
         val dir = crashDir(context)
         if (!dir.isDirectory) return
-        dir.listFiles()?.forEach { runCatching { it.delete() } }
+        dir.listFiles()?.forEach { file ->
+            try {
+                file.delete()
+            } catch (_: Exception) {
+                Unit
+            }
+        }
     }
 
     fun copyToClipboard(
@@ -210,7 +218,13 @@ object CrashLogManager {
                 ?.sortedByDescending { it.lastModified() }
                 ?: return
         if (files.size > MAX_LOGS) {
-            files.drop(MAX_LOGS).forEach { runCatching { it.delete() } }
+            files.drop(MAX_LOGS).forEach { file ->
+                try {
+                    file.delete()
+                } catch (_: Exception) {
+                    Unit
+                }
+            }
         }
     }
 
