@@ -92,7 +92,7 @@ fun PortraitCard(
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(12.dp)),
         ) {
-            Poster(m.image_poster, Modifier.fillMaxSize(), radius = 12.dp)
+            Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 12.dp)
             val starText = m.score?.takeIf { it.isNotBlank() } ?: m.favorites.takeUnless { hideStats }
             if (!starText.isNullOrBlank()) {
                 Box(
@@ -284,7 +284,7 @@ fun NewTitleCard(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Poster(m.image_poster, Modifier.size(70.dp * scale, 99.dp * scale), 14.dp)
+        Poster(m.resolvedPoster(), Modifier.size(70.dp * scale, 99.dp * scale), 14.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(

@@ -51,6 +51,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,7 +78,9 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.ExpressiveChip
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.ui.common.coverOrPoster
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.hapticClick
@@ -106,9 +109,10 @@ internal fun Header(
         HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting)
         return
     }
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
     Column(modifier) {
         Poster(
-            m.coverOrPoster(),
+            m.coverOrPoster(artworkOverrides),
             Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp)
@@ -118,7 +122,7 @@ internal fun Header(
         )
         Row(Modifier.padding(16.dp)) {
             Poster(
-                m.image_poster,
+                m.resolvedPoster(artworkOverrides),
                 Modifier.size(120.dp, 180.dp),
                 18.dp,
             )
@@ -683,9 +687,10 @@ internal fun HeaderLandscape(
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean,
 ) {
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
         Poster(
-            m.image_poster,
+            m.resolvedPoster(artworkOverrides),
             Modifier
                 .width(170.dp)
                 .aspectRatio(2f / 3f),

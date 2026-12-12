@@ -30,7 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Flag
@@ -51,6 +54,9 @@ import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.util.WindowBlurEffect
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -85,6 +91,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.data.api.AniZipImage
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
@@ -165,10 +172,32 @@ internal fun MovieArtwork.withToggledVote(target: String): Pair<MovieArtwork, St
 }
 
 internal fun MovieArtwork.isOwnedByCurrentUser(): Boolean {
+    if (isExternal) return false
     val uid = UserSession.userId()?.trim()
     if (uid.isNullOrEmpty()) return false
     return id_user?.trim() == uid
 }
+
+internal fun sameArtworkUrl(
+    a: String?,
+    b: String?,
+): Boolean {
+    if (a.isNullOrBlank() || b.isNullOrBlank()) return false
+    val ra = (Api.absUrl(a) ?: a).trim()
+    val rb = (Api.absUrl(b) ?: b).trim()
+    return ra.equals(rb, ignoreCase = true)
+}
+
+internal fun List<AniZipImage>.toAniZipArtworks(kind: String): List<MovieArtwork> =
+    mapIndexed { index, img ->
+        MovieArtwork(
+            id = "anizip_${kind}_$index",
+            image = img.url,
+            username = "AniZip",
+            source = "anizip",
+            cover_type = img.coverType,
+        )
+    }
 
 @Composable
 internal fun GallerySortSheet(
@@ -306,13 +335,71 @@ internal fun GalleryMineCard(
 internal fun ArtworkBadgesOverlay(
     item: MovieArtwork,
     modifier: Modifier = Modifier,
+    isActive: Boolean = false,
 ) {
-    val rankText = item.rank?.trim()?.takeIf { it.isNotEmpty() && it != "0" }
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (isActive) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.gallery_active_badge),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+        if (item.isAniZip) {
+            val typeSuffix =
+                item.cover_type
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() && !it.equals("Poster", ignoreCase = true) }
+            val label =
+                if (typeSuffix != null) {
+                    "${stringResource(R.string.gallery_source_anizip)} · $typeSuffix"
+                } else {
+                    stringResource(R.string.gallery_source_anizip)
+                }
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.94f),
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Public,
+                        contentDescription = null,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
         if (item.isAdminChoice) {
             Surface(
                 shape = CircleShape,
@@ -335,20 +422,6 @@ internal fun ArtworkBadgesOverlay(
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
-            }
-        }
-        if (rankText != null) {
-            Surface(
-                shape = CircleShape,
-                color = Color.Black.copy(alpha = 0.62f),
-                contentColor = Color.White,
-            ) {
-                Text(
-                    text = "#$rankText",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                )
             }
         }
     }
@@ -409,6 +482,10 @@ internal fun ArtworkViewerDialog(
     onVote: ((String) -> Unit)? = null,
     onReport: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    isApplied: Boolean = false,
+    applyLabel: String? = null,
+    onApply: (() -> Unit)? = null,
+    onReset: (() -> Unit)? = null,
 ) {
     val ctx = LocalPlatformContext.current
     val resolved = remember(imageUrl, Api.activeDomain) { Api.absUrl(imageUrl) ?: imageUrl }
@@ -489,7 +566,30 @@ internal fun ArtworkViewerDialog(
                 }
                 Spacer(Modifier.weight(1f))
                 if (artwork != null) {
-                    ArtworkBadgesOverlay(item = artwork)
+                    ArtworkBadgesOverlay(item = artwork, isActive = isApplied)
+                } else if (isApplied) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                Icons.Outlined.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.gallery_active_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -513,12 +613,35 @@ internal fun ArtworkViewerDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        UploaderAvatar(
-                            url = artwork.pokemon,
-                            modifier = Modifier.size(30.dp),
-                        )
+                        if (artwork.isAniZip) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(30.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Public,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        } else {
+                            UploaderAvatar(
+                                url = artwork.pokemon,
+                                modifier = Modifier.size(30.dp),
+                            )
+                        }
                         Text(
-                            text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
+                            text =
+                                if (artwork.isAniZip) {
+                                    stringResource(R.string.gallery_source_anizip)
+                                } else {
+                                    artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user)
+                                },
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
@@ -656,6 +779,36 @@ internal fun ArtworkViewerDialog(
                                 contentDescription = stringResource(R.string.gallery_save),
                             )
                         }
+                    }
+                }
+
+                if (isApplied && onReset != null) {
+                    FilledTonalButton(
+                        onClick = hapticClick(block = onReset),
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            Icons.Outlined.RestartAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.gallery_reset_default))
+                    }
+                } else if (!isApplied && onApply != null && !applyLabel.isNullOrBlank()) {
+                    Button(
+                        onClick = hapticClick(block = onApply),
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(applyLabel)
                     }
                 }
             }

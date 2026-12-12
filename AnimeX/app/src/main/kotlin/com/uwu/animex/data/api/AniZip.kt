@@ -1,6 +1,7 @@
 package com.uwu.animex.data.api
 
 import android.content.Context
+import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -44,12 +45,28 @@ data class AniZipMappings(
     val anidbId: Int? = null,
 )
 
+data class AniZipImage(
+    val coverType: String,
+    val url: String,
+)
+
 data class AniZipInfo(
     val episodes: Map<Int, AniZipEpisode>,
     val episodeCount: Int? = null,
     val specialCount: Int? = null,
     val mappings: AniZipMappings? = null,
-)
+    val images: List<AniZipImage> = emptyList(),
+) {
+    val posters: List<AniZipImage>
+        get() = images.filter { it.coverType.equals("Poster", ignoreCase = true) }
+
+    val covers: List<AniZipImage>
+        get() {
+            val fanart = images.filter { it.coverType.equals("Fanart", ignoreCase = true) }
+            val banner = images.filter { it.coverType.equals("Banner", ignoreCase = true) }
+            return fanart + banner
+        }
+}
 
 object AniZip {
     private const val ENDPOINT = "https://api.ani.zip/mappings?"
@@ -99,7 +116,7 @@ object AniZip {
 
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<AniZipInfo?>>()
 
-    private const val DISK_VERSION = 2
+    private const val DISK_VERSION = 3
     private val MAX_DISK_AGE_MS = TimeUnit.DAYS.toMillis(30)
     private const val MAX_DISK_FILES = 300
 
@@ -173,6 +190,16 @@ object AniZip {
                     m.anidbId?.let { mo.addProperty("anidb_id", it) }
                     root.add("mappings", mo)
                 }
+                if (info.images.isNotEmpty()) {
+                    val imgs = JsonArray()
+                    for (img in info.images) {
+                        val io = JsonObject()
+                        io.addProperty("coverType", img.coverType)
+                        io.addProperty("url", img.url)
+                        imgs.add(io)
+                    }
+                    root.add("images", imgs)
+                }
                 root.add("episodes", eps)
             }.toString()
     }
@@ -185,28 +212,32 @@ object AniZip {
                 ?.asJsonObject
                 ?: return null
         val version = root.int("v")
-        if (version != 1 && version != DISK_VERSION) return null
-        val node = root.nonNull("episodes")?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
+        if (version != DISK_VERSION) return null
+        val node = root.nonNull("episodes")?.takeIf { it.isJsonObject }?.asJsonObject
         val out = HashMap<Int, AniZipEpisode>()
-        for ((key, value) in node.entrySet()) {
-            val n = key.toIntOrNull() ?: continue
-            val o = value.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-            out[n] =
-                AniZipEpisode(
-                    title = o.text("title"),
-                    overview = o.text("overview"),
-                    image = o.text("image"),
-                    rating = o.text("rating"),
-                    runtime = o.int("runtime"),
-                    airDate = o.text("airDate"),
-                )
+        if (node != null) {
+            for ((key, value) in node.entrySet()) {
+                val n = key.toIntOrNull() ?: continue
+                val o = value.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                out[n] =
+                    AniZipEpisode(
+                        title = o.text("title"),
+                        overview = o.text("overview"),
+                        image = o.text("image"),
+                        rating = o.text("rating"),
+                        runtime = o.int("runtime"),
+                        airDate = o.text("airDate"),
+                    )
+            }
         }
-        if (out.isEmpty()) return null
+        val images = parseImages(root)
+        if (out.isEmpty() && images.isEmpty()) return null
         return AniZipInfo(
             episodes = out,
             episodeCount = root.int("episodeCount"),
             specialCount = root.int("specialCount"),
             mappings = parseMappings(root),
+            images = images,
         )
     }
 
@@ -339,6 +370,24 @@ object AniZip {
         }
     }
 
+    private fun parseImages(root: JsonObject): List<AniZipImage> {
+        val node = root.nonNull("images")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
+        val seen = HashSet<String>()
+        val out = ArrayList<AniZipImage>(node.size())
+        for (elem in node) {
+            val o = elem.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+            val coverType = o.text("coverType", "cover_type") ?: continue
+            val url = o.text("url") ?: continue
+            if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
+                continue
+            }
+            if (seen.add(url)) {
+                out += AniZipImage(coverType = coverType, url = url)
+            }
+        }
+        return out
+    }
+
     private fun parseEpisodes(root: JsonObject): Map<Int, AniZipEpisode> {
         val node = root.nonNull("episodes")?.takeIf { it.isJsonObject }?.asJsonObject ?: return emptyMap()
         val byKey = HashMap<Int, AniZipEpisode>()
@@ -413,8 +462,9 @@ object AniZip {
                         ?.asJsonObject
                         ?: return@use FetchResult.Ok(null)
                 val episodes = parseEpisodes(root)
+                val images = parseImages(root)
                 val info =
-                    if (episodes.isEmpty()) {
+                    if (episodes.isEmpty() && images.isEmpty()) {
                         null
                     } else {
                         AniZipInfo(
@@ -422,6 +472,7 @@ object AniZip {
                             episodeCount = root.int("episodeCount"),
                             specialCount = root.int("specialCount"),
                             mappings = parseMappings(root),
+                            images = images,
                         )
                     }
                 FetchResult.Ok(info)

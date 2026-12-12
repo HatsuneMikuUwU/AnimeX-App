@@ -291,12 +291,16 @@ data class MovieArtwork(
     val id_movie: String? = null,
     val rank: String? = null,
     val admin_choice: String? = null,
+    val source: String? = null,
+    val cover_type: String? = null,
 ) {
     val pointValue: Int get() = point?.trim()?.toIntOrNull() ?: 0
     val isAdminChoice: Boolean get() = admin_choice.equals("Y", ignoreCase = true)
     val isPro: Boolean get() = is_pro?.trim() == "1"
     val isLiked: Boolean get() = action.equals("Y", ignoreCase = true)
     val isDisliked: Boolean get() = action.equals("N", ignoreCase = true)
+    val isAniZip: Boolean get() = source.equals("anizip", ignoreCase = true)
+    val isExternal: Boolean get() = !source.isNullOrBlank()
 }
 
 data class MovieArtworkMine(

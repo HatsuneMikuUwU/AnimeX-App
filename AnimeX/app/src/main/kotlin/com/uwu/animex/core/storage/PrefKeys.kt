@@ -72,6 +72,11 @@ object PrefKeys {
         const val LAST_RANDOM = "last_random_background"
     }
 
+    object Artwork {
+        const val FILE = "artwork_overrides"
+        const val ITEMS = "items"
+    }
+
     object BatteryOptimization {
         const val FILE = "battery_optimization_prefs"
         const val DISMISSED = "prompt_dismissed"

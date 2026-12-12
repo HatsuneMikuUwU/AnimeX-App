@@ -25,7 +25,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -40,6 +43,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -104,8 +108,23 @@ fun CoverGalleryScreen(
     var sort by rememberSaveable(movieId) { mutableStateOf(GallerySort.Top) }
     var showSortSheet by remember { mutableStateOf(false) }
     val fabExpanded = isListScrollingUp(listState)
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
+    val customCoverUrl = artworkOverrides[movieId]?.cover
+    val activeCoverUrl = customCoverUrl ?: currentCoverUrl
+
     var items by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
+    var aniZipItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
+    var aniZipLoading by remember(movieId) { mutableStateOf(true) }
     var mine by remember(movieId) { mutableStateOf<MovieArtworkMine?>(null) }
+    val displayItems =
+        remember(items, aniZipItems) {
+            if (aniZipItems.isEmpty()) {
+                items
+            } else {
+                val seen = aniZipItems.mapNotNull { it.image?.trim()?.lowercase() }.toHashSet()
+                aniZipItems + items.filter { it.image?.trim()?.lowercase() !in seen }
+            }
+        }
     var page by remember(movieId) { mutableIntStateOf(0) }
     var loading by remember(movieId) { mutableStateOf(true) }
     var refreshing by remember(movieId) { mutableStateOf(false) }
@@ -155,6 +174,27 @@ fun CoverGalleryScreen(
             refreshing = false
             loadingMore = false
         }
+    }
+
+    fun loadAniZip(forceRefresh: Boolean = false) {
+        scope.launch {
+            aniZipLoading = true
+            val info =
+                runSuspendCatching {
+                    if (forceRefresh) {
+                        AniZip.refresh(movieId, force = true) ?: AniZip.load(movieId)
+                    } else {
+                        AniZip.load(movieId)
+                    }
+                }.getOrNull()
+            aniZipItems = info?.covers?.toAniZipArtworks("cover").orEmpty()
+            aniZipLoading = false
+        }
+    }
+
+    LaunchedEffect(movieId) {
+        aniZipItems = emptyList()
+        loadAniZip(forceRefresh = false)
     }
 
     LaunchedEffect(movieId, sort) {
@@ -297,6 +337,21 @@ fun CoverGalleryScreen(
                     )
                 },
                 actions = {
+                    if (customCoverUrl != null) {
+                        IconButton(
+                            onClick =
+                                hapticClick {
+                                    ArtworkOverrides.clearCover(movieId)
+                                    snackbar.show(scope, ctx.getString(R.string.gallery_cover_reset))
+                                },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                Icons.Outlined.RestartAlt,
+                                contentDescription = stringResource(R.string.gallery_reset_default),
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = hapticClick { handleUploadClick() },
                         enabled = !uploading,
@@ -345,7 +400,10 @@ fun CoverGalleryScreen(
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = { loadPage(targetPage = 0, reset = true, isRefresh = true) },
+                onRefresh = {
+                    loadPage(targetPage = 0, reset = true, isRefresh = true)
+                    loadAniZip(forceRefresh = true)
+                },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val topInset = LocalTopInset.current
@@ -374,7 +432,7 @@ fun CoverGalleryScreen(
                     }
 
                     when {
-                        loading && items.isEmpty() -> {
+                        (loading || aniZipLoading) && displayItems.isEmpty() -> {
                             items(
                                 count = 4,
                                 key = { "cover-ph-$it" },
@@ -383,7 +441,7 @@ fun CoverGalleryScreen(
                             }
                         }
 
-                        items.isEmpty() -> {
+                        displayItems.isEmpty() -> {
                             item(key = "empty") {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
@@ -395,9 +453,9 @@ fun CoverGalleryScreen(
                                         title = stringResource(R.string.gallery_cover_empty_title),
                                         message = errorMsg ?: stringResource(R.string.gallery_cover_empty_desc),
                                     )
-                                    if (!currentCoverUrl.isNullOrBlank()) {
+                                    if (!activeCoverUrl.isNullOrBlank()) {
                                         Poster(
-                                            url = currentCoverUrl,
+                                            url = activeCoverUrl,
                                             modifier =
                                                 Modifier
                                                     .fillMaxWidth()
@@ -406,7 +464,7 @@ fun CoverGalleryScreen(
                                                     .clickable(
                                                         onClick =
                                                             hapticClick {
-                                                                viewerItem = currentCoverUrl to null
+                                                                viewerItem = activeCoverUrl to null
                                                             },
                                                     ),
                                             radius = 24.dp,
@@ -418,11 +476,12 @@ fun CoverGalleryScreen(
 
                         else -> {
                             itemsIndexed(
-                                items = items,
+                                items = displayItems,
                                 key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
                             ) { _, artwork ->
                                 CoverArtworkCard(
                                     artwork = artwork,
+                                    isActive = sameArtworkUrl(artwork.image, activeCoverUrl),
                                     onClick = {
                                         artwork.image?.takeIf { it.isNotBlank() }?.let { url ->
                                             viewerItem = url to artwork
@@ -475,13 +534,34 @@ fun CoverGalleryScreen(
                 }
             },
             onShare = { shareArtworkUrl(ctx, movieTitle, url) },
-            onVote = art?.let { a -> { target -> handleVote(a, target) } },
-            onReport = art?.id?.takeIf { it.isNotBlank() && !art.isOwnedByCurrentUser() }?.let { cid ->
-                { handleReport(cid) }
+            onVote = art?.takeUnless { it.isExternal }?.let { a -> { target -> handleVote(a, target) } },
+            onReport =
+                art
+                    ?.takeUnless { it.isExternal }
+                    ?.id
+                    ?.takeIf { it.isNotBlank() && !art.isOwnedByCurrentUser() }
+                    ?.let { cid -> { handleReport(cid) } },
+            onDelete =
+                art
+                    ?.takeUnless { it.isExternal }
+                    ?.id
+                    ?.takeIf { it.isNotBlank() && art.isOwnedByCurrentUser() }
+                    ?.let { cid -> { handleDelete(cid) } },
+            isApplied = sameArtworkUrl(url, activeCoverUrl),
+            applyLabel = stringResource(R.string.gallery_set_cover),
+            onApply = {
+                ArtworkOverrides.setCover(movieId, url)
+                snackbar.show(scope, ctx.getString(R.string.gallery_cover_applied))
             },
-            onDelete = art?.id?.takeIf { it.isNotBlank() && art.isOwnedByCurrentUser() }?.let { cid ->
-                { handleDelete(cid) }
-            },
+            onReset =
+                if (customCoverUrl != null && sameArtworkUrl(url, customCoverUrl)) {
+                    {
+                        ArtworkOverrides.clearCover(movieId)
+                        snackbar.show(scope, ctx.getString(R.string.gallery_cover_reset))
+                    }
+                } else {
+                    null
+                },
         )
     }
 }
@@ -489,6 +569,7 @@ fun CoverGalleryScreen(
 @Composable
 private fun CoverArtworkCard(
     artwork: MovieArtwork,
+    isActive: Boolean,
     onClick: () -> Unit,
     onVote: (String) -> Unit,
 ) {
@@ -516,6 +597,7 @@ private fun CoverArtworkCard(
                 )
                 ArtworkBadgesOverlay(
                     item = artwork,
+                    isActive = isActive,
                     modifier =
                         Modifier
                             .align(Alignment.TopStart)
@@ -530,63 +612,110 @@ private fun CoverArtworkCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                UploaderAvatar(
-                    url = artwork.pokemon,
-                    modifier = Modifier.size(26.dp),
-                )
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = cs.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (artwork.isPro) {
-                        Surface(
-                            shape = CircleShape,
-                            color = cs.primaryContainer,
-                            contentColor = cs.onPrimaryContainer,
-                        ) {
-                            Text(
-                                text = "PRO",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
-                    contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                    modifier =
-                        Modifier
-                            .clip(CircleShape)
-                            .clickable(onClick = hapticClick { onVote("Y") }),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                if (artwork.isAniZip) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(26.dp)
+                                .clip(CircleShape)
+                                .background(cs.secondaryContainer),
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                            contentDescription = stringResource(R.string.gallery_upvote),
+                            Icons.Outlined.Public,
+                            contentDescription = null,
+                            tint = cs.onSecondaryContainer,
                             modifier = Modifier.size(15.dp),
                         )
+                    }
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         Text(
-                            text = artwork.pointValue.toString(),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            text = stringResource(R.string.gallery_source_anizip),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
+                        artwork.cover_type?.trim()?.takeIf { it.isNotEmpty() }?.let { kind ->
+                            Surface(
+                                shape = CircleShape,
+                                color = cs.secondaryContainer,
+                                contentColor = cs.onSecondaryContainer,
+                            ) {
+                                Text(
+                                    text = kind,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    UploaderAvatar(
+                        url = artwork.pokemon,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (artwork.isPro) {
+                            Surface(
+                                shape = CircleShape,
+                                color = cs.primaryContainer,
+                                contentColor = cs.onPrimaryContainer,
+                            ) {
+                                Text(
+                                    text = "PRO",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
+                        contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                        modifier =
+                            Modifier
+                                .clip(CircleShape)
+                                .clickable(onClick = hapticClick { onVote("Y") }),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(
+                                if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                contentDescription = stringResource(R.string.gallery_upvote),
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Text(
+                                text = artwork.pointValue.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                 }
             }

@@ -19,6 +19,7 @@ import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppLanguagePrefs
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
@@ -66,6 +67,7 @@ class AnimeXApp :
         NotificationPrefs.init(this)
         NotificationHistory.init(this)
         AppNotifier.createChannels(this)
+        ArtworkOverrides.init(this)
         Bookmarks.init(this)
         History.init(this)
         Progress.init(this)

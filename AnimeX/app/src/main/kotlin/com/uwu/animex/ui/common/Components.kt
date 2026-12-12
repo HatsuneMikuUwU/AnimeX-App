@@ -65,6 +65,8 @@ import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.ArtworkOverride
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import java.text.NumberFormat
@@ -104,7 +106,14 @@ private fun compactNum(
     return if (frac == 0L) "$whole$suffix" else "$whole,$frac$suffix"
 }
 
-fun Movie.coverOrPoster(): String? = image_cover?.takeIf { it.isNotBlank() } ?: image_poster?.takeIf { it.isNotBlank() }
+fun Movie.resolvedPoster(overrides: Map<String, ArtworkOverride> = ArtworkOverrides.overrides.value): String? =
+    id?.trim()?.let { overrides[it]?.poster }?.takeIf { it.isNotBlank() }
+        ?: image_poster?.takeIf { it.isNotBlank() }
+
+fun Movie.coverOrPoster(overrides: Map<String, ArtworkOverride> = ArtworkOverrides.overrides.value): String? =
+    id?.trim()?.let { overrides[it]?.cover }?.takeIf { it.isNotBlank() }
+        ?: image_cover?.takeIf { it.isNotBlank() }
+        ?: resolvedPoster(overrides)
 
 internal fun formatGenres(
     raw: String?,

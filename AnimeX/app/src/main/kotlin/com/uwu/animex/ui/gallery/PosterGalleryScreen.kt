@@ -28,7 +28,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -43,6 +46,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -106,8 +110,23 @@ fun PosterGalleryScreen(
     var sort by rememberSaveable(movieId) { mutableStateOf(GallerySort.Top) }
     var showSortSheet by remember { mutableStateOf(false) }
     val fabExpanded = isGridScrollingUp(gridState)
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
+    val customPosterUrl = artworkOverrides[movieId]?.poster
+    val activePosterUrl = customPosterUrl ?: currentPosterUrl
+
     var items by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
+    var aniZipItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
+    var aniZipLoading by remember(movieId) { mutableStateOf(true) }
     var mine by remember(movieId) { mutableStateOf<MovieArtworkMine?>(null) }
+    val displayItems =
+        remember(items, aniZipItems) {
+            if (aniZipItems.isEmpty()) {
+                items
+            } else {
+                val seen = aniZipItems.mapNotNull { it.image?.trim()?.lowercase() }.toHashSet()
+                aniZipItems + items.filter { it.image?.trim()?.lowercase() !in seen }
+            }
+        }
     var page by remember(movieId) { mutableIntStateOf(0) }
     var loading by remember(movieId) { mutableStateOf(true) }
     var refreshing by remember(movieId) { mutableStateOf(false) }
@@ -157,6 +176,27 @@ fun PosterGalleryScreen(
             refreshing = false
             loadingMore = false
         }
+    }
+
+    fun loadAniZip(forceRefresh: Boolean = false) {
+        scope.launch {
+            aniZipLoading = true
+            val info =
+                runSuspendCatching {
+                    if (forceRefresh) {
+                        AniZip.refresh(movieId, force = true) ?: AniZip.load(movieId)
+                    } else {
+                        AniZip.load(movieId)
+                    }
+                }.getOrNull()
+            aniZipItems = info?.posters?.toAniZipArtworks("poster").orEmpty()
+            aniZipLoading = false
+        }
+    }
+
+    LaunchedEffect(movieId) {
+        aniZipItems = emptyList()
+        loadAniZip(forceRefresh = false)
     }
 
     LaunchedEffect(movieId, sort) {
@@ -299,6 +339,21 @@ fun PosterGalleryScreen(
                     )
                 },
                 actions = {
+                    if (customPosterUrl != null) {
+                        IconButton(
+                            onClick =
+                                hapticClick {
+                                    ArtworkOverrides.clearPoster(movieId)
+                                    snackbar.show(scope, ctx.getString(R.string.gallery_poster_reset))
+                                },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                Icons.Outlined.RestartAlt,
+                                contentDescription = stringResource(R.string.gallery_reset_default),
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = hapticClick { handleUploadClick() },
                         enabled = !uploading,
@@ -347,7 +402,10 @@ fun PosterGalleryScreen(
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = { loadPage(targetPage = 0, reset = true, isRefresh = true) },
+                onRefresh = {
+                    loadPage(targetPage = 0, reset = true, isRefresh = true)
+                    loadAniZip(forceRefresh = true)
+                },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val topInset = LocalTopInset.current
@@ -378,7 +436,7 @@ fun PosterGalleryScreen(
                     }
 
                     when {
-                        loading && items.isEmpty() -> {
+                        (loading || aniZipLoading) && displayItems.isEmpty() -> {
                             items(
                                 count = 6,
                                 key = { "poster-ph-$it" },
@@ -387,7 +445,7 @@ fun PosterGalleryScreen(
                             }
                         }
 
-                        items.isEmpty() -> {
+                        displayItems.isEmpty() -> {
                             item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
@@ -399,9 +457,9 @@ fun PosterGalleryScreen(
                                         title = stringResource(R.string.gallery_poster_empty_title),
                                         message = errorMsg ?: stringResource(R.string.gallery_poster_empty_desc),
                                     )
-                                    if (!currentPosterUrl.isNullOrBlank()) {
+                                    if (!activePosterUrl.isNullOrBlank()) {
                                         Poster(
-                                            url = currentPosterUrl,
+                                            url = activePosterUrl,
                                             modifier =
                                                 Modifier
                                                     .size(160.dp, 240.dp)
@@ -409,7 +467,7 @@ fun PosterGalleryScreen(
                                                     .clickable(
                                                         onClick =
                                                             hapticClick {
-                                                                viewerItem = currentPosterUrl to null
+                                                                viewerItem = activePosterUrl to null
                                                             },
                                                     ),
                                             radius = 20.dp,
@@ -421,11 +479,12 @@ fun PosterGalleryScreen(
 
                         else -> {
                             itemsIndexed(
-                                items = items,
+                                items = displayItems,
                                 key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
                             ) { _, artwork ->
                                 PosterArtworkCard(
                                     artwork = artwork,
+                                    isActive = sameArtworkUrl(artwork.image, activePosterUrl),
                                     onClick = {
                                         artwork.image?.takeIf { it.isNotBlank() }?.let { url ->
                                             viewerItem = url to artwork
@@ -481,13 +540,34 @@ fun PosterGalleryScreen(
                 }
             },
             onShare = { shareArtworkUrl(ctx, movieTitle, url) },
-            onVote = art?.let { a -> { target -> handleVote(a, target) } },
-            onReport = art?.id?.takeIf { it.isNotBlank() && !art.isOwnedByCurrentUser() }?.let { pid ->
-                { handleReport(pid) }
+            onVote = art?.takeUnless { it.isExternal }?.let { a -> { target -> handleVote(a, target) } },
+            onReport =
+                art
+                    ?.takeUnless { it.isExternal }
+                    ?.id
+                    ?.takeIf { it.isNotBlank() && !art.isOwnedByCurrentUser() }
+                    ?.let { pid -> { handleReport(pid) } },
+            onDelete =
+                art
+                    ?.takeUnless { it.isExternal }
+                    ?.id
+                    ?.takeIf { it.isNotBlank() && art.isOwnedByCurrentUser() }
+                    ?.let { pid -> { handleDelete(pid) } },
+            isApplied = sameArtworkUrl(url, activePosterUrl),
+            applyLabel = stringResource(R.string.gallery_set_poster),
+            onApply = {
+                ArtworkOverrides.setPoster(movieId, url)
+                snackbar.show(scope, ctx.getString(R.string.gallery_poster_applied))
             },
-            onDelete = art?.id?.takeIf { it.isNotBlank() && art.isOwnedByCurrentUser() }?.let { pid ->
-                { handleDelete(pid) }
-            },
+            onReset =
+                if (customPosterUrl != null && sameArtworkUrl(url, customPosterUrl)) {
+                    {
+                        ArtworkOverrides.clearPoster(movieId)
+                        snackbar.show(scope, ctx.getString(R.string.gallery_poster_reset))
+                    }
+                } else {
+                    null
+                },
         )
     }
 }
@@ -495,6 +575,7 @@ fun PosterGalleryScreen(
 @Composable
 private fun PosterArtworkCard(
     artwork: MovieArtwork,
+    isActive: Boolean,
     onClick: () -> Unit,
     onVote: () -> Unit,
 ) {
@@ -522,6 +603,7 @@ private fun PosterArtworkCard(
                 )
                 ArtworkBadgesOverlay(
                     item = artwork,
+                    isActive = isActive,
                     modifier =
                         Modifier
                             .align(Alignment.TopStart)
@@ -536,42 +618,68 @@ private fun PosterArtworkCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                UploaderAvatar(
-                    url = artwork.pokemon,
-                    modifier = Modifier.size(22.dp),
-                )
-                Text(
-                    text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Surface(
-                    shape = CircleShape,
-                    color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
-                    contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                    modifier =
-                        Modifier
-                            .clip(CircleShape)
-                            .clickable(onClick = hapticClick(block = onVote)),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                if (artwork.isAniZip) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(22.dp)
+                                .clip(CircleShape)
+                                .background(cs.secondaryContainer),
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                            contentDescription = stringResource(R.string.gallery_upvote),
+                            Icons.Outlined.Public,
+                            contentDescription = null,
+                            tint = cs.onSecondaryContainer,
                             modifier = Modifier.size(13.dp),
                         )
-                        Text(
-                            text = artwork.pointValue.toString(),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.gallery_source_anizip),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    UploaderAvatar(
+                        url = artwork.pokemon,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Text(
+                        text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
+                        contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                        modifier =
+                            Modifier
+                                .clip(CircleShape)
+                                .clickable(onClick = hapticClick(block = onVote)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                contentDescription = stringResource(R.string.gallery_upvote),
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Text(
+                                text = artwork.pointValue.toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                 }
             }

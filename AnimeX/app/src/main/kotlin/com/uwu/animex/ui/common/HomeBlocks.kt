@@ -138,7 +138,7 @@ fun HotBlock(
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Poster(m.image_poster, Modifier.size(70.dp * scale, 99.dp * scale), 16.dp)
+                    Poster(m.resolvedPoster(), Modifier.size(70.dp * scale, 99.dp * scale), 16.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                         Text(
@@ -244,7 +244,7 @@ fun PopularBlock(
                         }
                         Spacer(Modifier.width(6.dp))
                         Poster(
-                            m.image_poster ?: m.coverOrPoster(),
+                            m.resolvedPoster() ?: m.coverOrPoster(),
                             Modifier.size(54.dp * scale, 76.dp * scale),
                             radius = 12.dp,
                         )

@@ -1137,4 +1137,13 @@
     <string name="gallery_upload_success">Uploaded, waiting for admin review</string>
     <string name="gallery_upload_exists">Delete your current submission first to upload a new one</string>
     <string name="gallery_upload_read_failed">Failed to read selected image</string>
+    <string name="gallery_source_anizip">AniZip</string>
+    <string name="gallery_active_badge">Active</string>
+    <string name="gallery_set_poster">Set as poster</string>
+    <string name="gallery_set_cover">Set as cover</string>
+    <string name="gallery_reset_default">Reset to default</string>
+    <string name="gallery_poster_applied">Poster updated</string>
+    <string name="gallery_cover_applied">Cover updated</string>
+    <string name="gallery_poster_reset">Poster reset to default</string>
+    <string name="gallery_cover_reset">Cover reset to default</string>
 </resources>
