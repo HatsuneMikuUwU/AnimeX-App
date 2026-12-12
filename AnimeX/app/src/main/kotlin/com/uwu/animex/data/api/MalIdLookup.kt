@@ -1,5 +1,7 @@
 package com.uwu.animex.data.api
 
+import android.content.Context
+import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
@@ -66,6 +68,7 @@ object MalIdLookup {
         val data: DataNode? = null,
     )
 
+    private const val PREF_NAME = "animex_id_map_cache"
     private const val ENDPOINT = "https://graphql.anilist.co"
     private const val QUERY =
         "query(${'$'}s: String) { Page(page: 1, perPage: 10) { " +
@@ -81,6 +84,67 @@ object MalIdLookup {
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Ids?>>()
     private val aniScoreCache = TtlCache<Int, Int>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
     private val aniScoreInFlight = ConcurrentHashMap<Int, CompletableDeferred<Int?>>()
+
+    @Volatile
+    private var prefs: SharedPreferences? = null
+
+    fun init(context: Context) {
+        prefs = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+    }
+
+    private fun readDisk(movieId: String): Ids? {
+        val raw = prefs?.getString(movieId, null) ?: return null
+        val parts = raw.split(':')
+        if (parts.size < 2) return null
+        val mal = parts[0].toIntOrNull()?.takeIf { it > 0 }
+        val ani = parts[1].toIntOrNull()?.takeIf { it > 0 }
+        if (mal == null && ani == null) return null
+        return Ids(malId = mal, aniId = ani, aniScore = ani?.let { aniScoreCache.get(it) })
+    }
+
+    private fun writeDisk(
+        movieId: String,
+        malId: Int?,
+        aniId: Int?,
+    ) {
+        if (malId == null && aniId == null) return
+        prefs?.edit()?.putString(movieId, "${malId ?: 0}:${aniId ?: 0}")?.apply()
+    }
+
+    fun cachedIds(movieId: String?): Ids? {
+        if (movieId.isNullOrBlank()) return null
+        idsCache.get(movieId)?.let { cached ->
+            if (cached.malId != null || cached.aniId != null) return cached
+        }
+        val disk = readDisk(movieId) ?: return null
+        idsCache.put(movieId, disk)
+        return disk
+    }
+
+    fun rememberIds(
+        movieId: String?,
+        malId: Int? = null,
+        aniId: Int? = null,
+        aniScore: Int? = null,
+    ) {
+        if (movieId.isNullOrBlank()) return
+        val newMal = malId?.takeIf { it > 0 }
+        val newAni = aniId?.takeIf { it > 0 }
+        val newScore = aniScore?.takeIf { it > 0 }
+        if (newMal == null && newAni == null) return
+
+        val existing = idsCache.get(movieId) ?: readDisk(movieId)
+        val mergedMal = newMal ?: existing?.malId
+        val mergedAni = newAni ?: existing?.aniId
+        val mergedScore = newScore ?: existing?.aniScore ?: mergedAni?.let { aniScoreCache.get(it) }
+
+        if (mergedAni != null && mergedScore != null) {
+            aniScoreCache.put(mergedAni, mergedScore)
+        }
+        val merged = Ids(malId = mergedMal, aniId = mergedAni, aniScore = mergedScore)
+        idsCache.put(movieId, merged)
+        writeDisk(movieId, mergedMal, mergedAni)
+    }
 
     private val http =
         NetworkModule.client
@@ -158,11 +222,16 @@ object MalIdLookup {
     fun clearCache() {
         idsCache.clear()
         aniScoreCache.clear()
+        prefs?.edit()?.clear()?.apply()
     }
 
     suspend fun findIds(movieId: String?): Ids? {
-        movieId ?: return null
+        if (movieId.isNullOrBlank()) return null
         idsCache.get(movieId)?.let { return it.takeIf { ids -> ids.malId != null || ids.aniId != null } }
+        readDisk(movieId)?.let {
+            idsCache.put(movieId, it)
+            return it
+        }
 
         val fresh = CompletableDeferred<Ids?>()
         val existing = inFlight.putIfAbsent(movieId, fresh)
@@ -173,7 +242,14 @@ object MalIdLookup {
         return try {
             val resolved =
                 run {
-                    val movie = runSuspendCatching { Api.detail(movieId) }.getOrNull() ?: return@run null
+                    readDisk(movieId)?.let {
+                        idsCache.put(movieId, it)
+                        return@run it
+                    }
+                    val movie =
+                        Api.peekDetail(movieId)?.movie
+                            ?: runSuspendCatching { Api.detail(movieId) }.getOrNull()
+                            ?: return@run null
                     val media =
                         try {
                             lookupMedia(movie)
@@ -182,14 +258,17 @@ object MalIdLookup {
                         } catch (e: Exception) {
                             return@run null
                         }
-                    val mediaAniId = media?.id
+                    val mediaMalId = media?.idMal?.takeIf { it > 0 }
+                    val mediaAniId = media?.id?.takeIf { it > 0 }
                     val mediaScore = media?.score
-                    val ids = Ids(media?.idMal, mediaAniId, mediaScore)
-                    if (mediaAniId != null && mediaScore != null) {
-                        aniScoreCache.put(mediaAniId, mediaScore)
+                    val ids = Ids(mediaMalId, mediaAniId, mediaScore)
+                    if (mediaMalId != null || mediaAniId != null) {
+                        rememberIds(movieId, mediaMalId, mediaAniId, mediaScore)
+                        ids
+                    } else {
+                        idsCache.put(movieId, ids)
+                        null
                     }
-                    idsCache.put(movieId, ids)
-                    ids.takeIf { it.malId != null || it.aniId != null }
                 }
             fresh.complete(resolved)
             resolved
@@ -202,6 +281,8 @@ object MalIdLookup {
     }
 
     suspend fun find(movieId: String?): Int? = findIds(movieId)?.malId
+
+    fun cachedAniListScore(aniId: Int): Int? = if (aniId <= 0) null else aniScoreCache.get(aniId)
 
     suspend fun aniListScore(
         aniId: Int,

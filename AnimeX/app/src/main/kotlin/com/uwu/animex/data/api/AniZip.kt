@@ -533,7 +533,8 @@ object AniZip {
 
     private suspend fun download(movieId: String): Download {
         val tried = HashSet<Pair<String, Int>>()
-        val linked = MalIdLookup.Ids(Mal.malIdFor(movieId), AniList.aniListIdFor(movieId))
+        val cached = MalIdLookup.cachedIds(movieId)
+        val linked = MalIdLookup.Ids(Mal.malIdFor(movieId) ?: cached?.malId, AniList.aniListIdFor(movieId) ?: cached?.aniId)
         val first = attempt(linked, tried)
         var info = first.info
         var failed = first.failed
@@ -552,6 +553,13 @@ object AniZip {
                     info = next.info
                 }
             }
+        }
+        if (info != null) {
+            MalIdLookup.rememberIds(
+                movieId = movieId,
+                malId = info.mappings?.malId ?: linked.malId,
+                aniId = info.mappings?.aniListId ?: linked.aniId,
+            )
         }
         return Download(info, failed, lookupMissed)
     }

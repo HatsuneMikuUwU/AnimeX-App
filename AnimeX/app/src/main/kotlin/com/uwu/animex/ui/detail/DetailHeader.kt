@@ -295,9 +295,11 @@ internal fun StatStrip(
     val hideStats = com.uwu.animex.ui.common
         .rememberHideStats()
     val ongoing = !isWaiting && !isAiredFinished(m.status)
+    val scoreValue = syncScore?.value ?: m.score.cleanInfo()
+    val hasScore = scoreValue != null
     val items =
         listOfNotNull(
-            (syncScore?.value ?: m.score.cleanInfo())?.let { value ->
+            scoreValue?.let { value ->
                 val scoreLabel =
                     when (syncScore?.source) {
                         SyncSource.MAL -> AppStrings.get(R.string.str_score_mal)
@@ -308,8 +310,8 @@ internal fun StatStrip(
                     scoreLabel,
                     value,
                     Icons.Outlined.Star,
-                    scheme.secondaryContainer,
-                    scheme.onSecondaryContainer,
+                    scheme.primaryContainer,
+                    scheme.onPrimaryContainer,
                 )
             },
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
@@ -317,8 +319,8 @@ internal fun StatStrip(
                     AppStrings.get(R.string.str_views),
                     fmtNum(m.views),
                     Icons.Outlined.PlayCircleOutline,
-                    scheme.primaryContainer,
-                    scheme.onPrimaryContainer,
+                    if (hasScore) scheme.secondaryContainer else scheme.primaryContainer,
+                    if (hasScore) scheme.onSecondaryContainer else scheme.onPrimaryContainer,
                 )
             } else {
                 null
@@ -338,8 +340,8 @@ internal fun StatStrip(
                     AppStrings.get(R.string.str_favorites),
                     fmtNum(m.favorites),
                     Icons.Outlined.FavoriteBorder,
-                    scheme.secondaryContainer,
-                    scheme.onSecondaryContainer,
+                    if (hasScore) scheme.tertiaryContainer else scheme.secondaryContainer,
+                    if (hasScore) scheme.onTertiaryContainer else scheme.onSecondaryContainer,
                 )
             } else {
                 null
@@ -361,8 +363,9 @@ internal fun StatStrip(
                     AppStrings.get(R.string.str_studios),
                     it,
                     Icons.Outlined.Business,
-                    scheme.tertiaryContainer,
-                    scheme.onTertiaryContainer,
+                    if (hasScore) neutral else scheme.tertiaryContainer,
+                    if (hasScore) onNeutral else scheme.onTertiaryContainer,
+                    colored = !hasScore,
                 )
             },
             listOfNotNull(

@@ -181,6 +181,8 @@ object TenraiApi {
         }
     }
 
+    fun cachedAnimeScore(malId: Int): Double? = if (malId <= 0) null else scoreCache.get(malId)
+
     suspend fun animeScore(
         malId: Int,
         forceRefresh: Boolean = false,

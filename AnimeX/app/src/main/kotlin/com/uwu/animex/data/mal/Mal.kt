@@ -10,6 +10,7 @@ import com.uwu.animex.R
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.history.ProfileHistoryState
 import com.uwu.animex.data.local.AppStrings
@@ -245,6 +246,7 @@ object Mal {
         m[movieId] = malId
         _links.value = m
         prefs?.edit()?.putString(PrefKeys.Mal.MAP, gson.toJson(m))?.apply()
+        MalIdLookup.rememberIds(movieId, malId = malId)
     }
 
     fun link(
@@ -304,6 +306,10 @@ object Mal {
     suspend fun resolve(movie: Movie): SyncResult? {
         val movieId = movie.id ?: return null
         cachedId(movieId)?.let { return loadCached(it.toString()) }
+        MalIdLookup.cachedIds(movieId)?.malId?.let { id ->
+            cacheId(movieId, id)
+            return loadCached(id.toString())
+        }
         if (movie.title == null) return null
         if (notFound.get(movieId) == true) return null
         val found =

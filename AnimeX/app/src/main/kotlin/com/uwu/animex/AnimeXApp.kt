@@ -17,6 +17,7 @@ import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.ArtworkOverrides
@@ -62,6 +63,7 @@ class AnimeXApp :
         CommunityPrefs.init(this)
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
+        MalIdLookup.init(this)
         AniZip.init(this)
         ArtworkGalleryCache.init(this)
         Translator.init(this)

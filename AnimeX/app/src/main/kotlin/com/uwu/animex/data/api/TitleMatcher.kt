@@ -35,7 +35,7 @@ object TitleMatcher {
 
     private val NOISE =
         Regex(
-            "(?i)sub(?:title)?\\s+indo(?:nesia)?|\\b(?:batch|bluray|bd|uncensored|lengkap|tamat|ongoing|1080p|720p|480p|360p|4k|x264|x265|hevc|mp4|mkv|dual\\s+audio|multi\\s+sub)\\b",
+            "(?i)(?:sub(?:title)?\\s+indo(?:nesia)?|bahasa\\s+indonesia)|\\b(?:batch|bluray|bd|uncensored|lengkap|tamat|ongoing|1080p|720p|480p|360p|4k|x264|x265|hevc|mp4|mkv|web[\\s-]?dl|webrip|dual\\s+audio|multi\\s+sub)\\b",
         )
     private val DUB_SUB = Regex("(?i)\\(?\\b[ds]ub(?:bed)?\\b\\)?")
     private val BRACKETS = Regex("\\(.*?\\)|\\[.*?]")
@@ -47,7 +47,7 @@ object TitleMatcher {
     private val SEASON = Regex("(?i)\\b(?:season|musim)\\s*(\\d+|II|III|IV|V|VI|VII|VIII|IX|X)\\b")
     private val SHORT_SEASON = Regex("(?i)\\bS(\\d{1,2})\\b")
     private val ORDINAL_PART = Regex("(?i)\\b(\\d+)(?:st|nd|rd|th)\\s+(?:part|cour)\\b")
-    private val PART = Regex("(?i)\\b(?:part|cour)\\s*(\\d+|II|III|IV|V|VI)\\b")
+    private val PART = Regex("(?i)\\b(?:part|cour|bagian)\\s*(\\d+|II|III|IV|V|VI)\\b")
     private val ROMAN_SEASON = Regex("\\s(II|III|IV|V|VI|VII|VIII|IX|X)(?=\\s*[:~\\-]|\\s*$)")
     private val TRAILING_NUMBER = Regex("\\s+([2-6])$")
     private val ROMANS =
@@ -97,6 +97,8 @@ object TitleMatcher {
             .replace("ou", "o")
             .replace("oo", "o")
             .replace("uu", "u")
+            .replace("aa", "a")
+            .replace("ii", "i")
             .replace("nb", "mb")
             .replace("np", "mp")
             .replace("nm", "mm")
@@ -304,6 +306,7 @@ object TitleMatcher {
         fun variants(s: String) {
             val stripped = strip(s)
             add(stripped.substringBefore(':').trim())
+            add(stripped.substringBefore(" - ").trim())
 
             val clean = plain(unaccent(stripped))
             add(clean)
@@ -437,7 +440,7 @@ object TitleMatcher {
 
     suspend fun knownEpisodes(movieId: String?): Int? {
         movieId ?: return null
-        val list = runSuspendCatching { Api.episodes(movieId) }.getOrNull().orEmpty()
+        val list = Api.peekEpisodes(movieId) ?: runSuspendCatching { Api.episodes(movieId) }.getOrNull().orEmpty()
         return (list.mapNotNull { it.index?.toIntOrNull() }.maxOrNull() ?: list.size).takeIf { it > 0 }
     }
 

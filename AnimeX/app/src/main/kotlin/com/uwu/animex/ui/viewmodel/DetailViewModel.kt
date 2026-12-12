@@ -79,6 +79,7 @@ class DetailViewModel(
 ) : LoadViewModel<DetailPayload>(
         loader = { force ->
             coroutineScope {
+                val scoreSource = effectiveScoreSource(SyncSourcePref.source.value)
                 val m = async { Api.detailFull(animeId, force) }
                 val e = async { Api.episodes(animeId, force = force) }
                 val z =
@@ -113,6 +114,16 @@ class DetailViewModel(
                             TenraiEpisodes()
                         }
                     }
+                val s =
+                    async {
+                        try {
+                            resolveSyncScore(animeId, scoreSource, force)
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
                 val detail = m.await()
                 val episodes = e.await()
                 val extraDeadline = System.currentTimeMillis() + EXTRA_SYNC_TIMEOUT_MS
@@ -133,6 +144,17 @@ class DetailViewModel(
                         TenraiEpisodes()
                     }
                 if (!tenraiResolved) t.cancel()
+                var syncScoreResolved = false
+                val scoreRem = extraDeadline - System.currentTimeMillis()
+                val syncScore =
+                    if (scoreRem > 0L) {
+                        withTimeoutOrNull(scoreRem) {
+                            s.await().also { syncScoreResolved = true }
+                        }
+                    } else {
+                        null
+                    }
+                if (!syncScoreResolved) s.cancel()
                 val mergedAniZip = aniZipRaw.mergeWithTenrai(tenrai.episodes)
                 buildPayload(
                     full = detail,
@@ -141,13 +163,28 @@ class DetailViewModel(
                     aniZipResolved = aniZipResolved && tenraiResolved,
                     episodeFlags = tenrai.flags,
                     episodeFlagsResolved = tenraiResolved,
+                    syncScore = syncScore,
+                    syncScoreSource = scoreSource,
+                    syncScoreResolved = syncScoreResolved,
                 )
             }
         },
         initial = {
             val full = Api.peekDetail(animeId)
             val episodes = Api.peekEpisodes(animeId)
-            if (full != null && episodes != null) buildPayload(full, episodes) else null
+            if (full != null && episodes != null) {
+                val scoreSource = effectiveScoreSource(SyncSourcePref.source.value)
+                val peekedScore = peekSyncScore(animeId, scoreSource)
+                buildPayload(
+                    full = full,
+                    episodes = episodes,
+                    syncScore = peekedScore,
+                    syncScoreSource = scoreSource,
+                    syncScoreResolved = peekedScore != null,
+                )
+            } else {
+                null
+            }
         },
     ) {
     val id: String get() = animeId
@@ -388,9 +425,10 @@ class DetailViewModel(
             loadEpisodeFlags(targetId)
         }
         val activeSource = SyncSourcePref.source.value
-        if (payload.syncScoreResolved && payload.syncScoreSource == activeSource && targetId == animeId) {
+        val effectiveActive = effectiveScoreSource(activeSource)
+        if (payload.syncScoreResolved && payload.syncScoreSource == effectiveActive && targetId == animeId) {
             syncScoreJob?.cancel()
-            syncScoreLoadedKey = targetId to activeSource
+            syncScoreLoadedKey = targetId to effectiveActive
             _syncScore.value = payload.syncScore
         } else {
             loadSyncScore(targetId, activeSource)
@@ -580,6 +618,24 @@ class DetailViewModel(
 
         private fun effectiveScoreSource(source: SyncSource): SyncSource =
             if (source == SyncSource.ANILIST) SyncSource.ANILIST else SyncSource.MAL
+
+        private fun peekSyncScore(
+            movieId: String,
+            source: SyncSource,
+        ): SyncAnimeScore? =
+            when (effectiveScoreSource(source)) {
+                SyncSource.MAL, SyncSource.LOCAL -> {
+                    val malId = Mal.malIdFor(movieId) ?: MalIdLookup.cachedIds(movieId)?.malId
+                    val score = malId?.let { TenraiApi.cachedAnimeScore(it) }
+                    score?.let { SyncAnimeScore(String.format(Locale.US, "%.2f", it), SyncSource.MAL) }
+                }
+                SyncSource.ANILIST -> {
+                    val cachedIds = MalIdLookup.cachedIds(movieId)
+                    val aniId = AniList.aniListIdFor(movieId) ?: cachedIds?.aniId
+                    val score = aniId?.let { MalIdLookup.cachedAniListScore(it) } ?: cachedIds?.aniScore
+                    score?.let { SyncAnimeScore("$it%", SyncSource.ANILIST) }
+                }
+            }
 
         private suspend fun resolveSyncScore(
             movieId: String,

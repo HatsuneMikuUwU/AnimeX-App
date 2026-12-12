@@ -11,6 +11,7 @@ import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.history.ProfileHistoryState
 import com.uwu.animex.data.local.AppStrings
@@ -393,6 +394,7 @@ object AniList {
         next[movieId] = aniListId
         _links.value = next
         prefs?.edit()?.putString(PrefKeys.AniList.MAP, gson.toJson(next))?.apply()
+        MalIdLookup.rememberIds(movieId, aniId = aniListId)
     }
 
     fun aniListIdFor(movieId: String?): Int? = movieId?.let { _links.value[it] }
@@ -463,6 +465,10 @@ object AniList {
     private suspend fun findId(movie: Movie): Int? {
         val movieId = movie.id ?: return null
         aniListIdFor(movieId)?.let { return it }
+        MalIdLookup.cachedIds(movieId)?.aniId?.let { id ->
+            cacheId(movieId, id)
+            return id
+        }
         if (movie.title == null) return null
         if (notFound.get(movieId) == true) return null
         val found =
