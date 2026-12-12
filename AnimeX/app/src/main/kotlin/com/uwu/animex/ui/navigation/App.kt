@@ -30,6 +30,9 @@ import com.uwu.animex.data.local.Onboarding
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.toEpisodeIndex
+import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.core.coroutines.runSuspendCatching
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.anilist.AniListProfileScreen
 import com.uwu.animex.ui.auth.GoogleWebLoginScreen
@@ -84,6 +87,13 @@ fun App() {
     val backStack = rememberNavBackStack<Route>(startRoute)
     val nav = remember(backStack) { Navigator(backStack) }
     val top = backStack.lastOrNull() as? Route
+    val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+
+    LaunchedEffect(loggedIn) {
+        if (loggedIn) {
+            val _ = runSuspendCatching { UserApi.refreshCurrentProfile() }
+        }
+    }
 
     LaunchedEffect(backStack) {
         snapshotFlow { backStack.toList() }.collect { stack ->

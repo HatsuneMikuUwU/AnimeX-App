@@ -106,7 +106,6 @@ class ResponseCache(
         try {
             ioExecutor.submit { dir?.listFiles()?.forEach { it.delete() } }.get()
         } catch (_: Exception) {
-            Unit
         }
     }
 

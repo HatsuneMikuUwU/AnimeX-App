@@ -170,7 +170,6 @@ object CrashLogManager {
             try {
                 file.delete()
             } catch (_: Exception) {
-                Unit
             }
         }
     }
@@ -222,7 +221,6 @@ object CrashLogManager {
                 try {
                     file.delete()
                 } catch (_: Exception) {
-                    Unit
                 }
             }
         }

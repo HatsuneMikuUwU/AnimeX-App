@@ -173,7 +173,6 @@ object AppLogManager {
         try {
             proc?.destroy()
         } catch (_: Exception) {
-            Unit
         }
     }
 
@@ -222,7 +221,6 @@ object AppLogManager {
                 try {
                     process?.destroy()
                 } catch (_: Exception) {
-                    Unit
                 }
             }
         }

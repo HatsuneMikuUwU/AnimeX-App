@@ -1,5 +1,7 @@
 package com.uwu.animex.data.model
 
+import com.google.gson.annotations.SerializedName
+
 import com.google.gson.TypeAdapter
 import com.google.gson.annotations.JsonAdapter
 import com.google.gson.stream.JsonReader
@@ -205,7 +207,7 @@ data class Cuplix(
     val time_end: String? = null,
     val id_movie: String? = null,
     val username: String? = null,
-    val pokemon: String? = null,
+    @SerializedName(value = "pokemon", alternate = ["user_pokemon"]) val pokemon: String? = null,
     val key_time: String? = null,
     val poster: String? = null,
     val episode_poster: String? = null,
@@ -282,7 +284,7 @@ data class MovieArtwork(
     val image: String? = null,
     val point: String? = null,
     val username: String? = null,
-    val pokemon: String? = null,
+    @SerializedName(value = "pokemon", alternate = ["user_pokemon"]) val pokemon: String? = null,
     val is_pro: String? = null,
     val action: String? = null,
     val id_user: String? = null,

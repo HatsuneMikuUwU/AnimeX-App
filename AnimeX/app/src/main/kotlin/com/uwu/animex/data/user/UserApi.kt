@@ -122,8 +122,11 @@ object UserApi {
         }.getOrDefault("Android")
 
     private fun authParams(): Map<String, String> {
-        val id = UserSession.userId() ?: return emptyMap()
-        val key = UserSession.keyClient() ?: return emptyMap()
+        if (!UserSession.accessToken().isNullOrBlank()) {
+            return mapOf("apk_ver" to APK_VER)
+        }
+        val id = UserSession.userId() ?: return mapOf("apk_ver" to APK_VER)
+        val key = UserSession.keyClient() ?: return mapOf("apk_ver" to APK_VER)
         return mapOf("id_user" to id, "key_client" to key, "apk_ver" to APK_VER)
     }
 
@@ -254,12 +257,17 @@ object UserApi {
         extraHeaders: Map<String, String> = emptyMap(),
     ): JsonObject =
         withContext(Dispatchers.IO) {
-            val creds = if (authed) authParams() else emptyMap()
+            val creds =
+                when {
+                    jsonBody != null -> emptyMap()
+                    authed -> authParams()
+                    else -> mapOf("apk_ver" to APK_VER)
+                }
             val readOnly = method == "GET" || method == "DELETE"
             val finalQuery = if (readOnly) query + creds else query
             val finalForm =
                 when {
-                    readOnly -> form
+                    readOnly || jsonBody != null -> form
                     creds.isNotEmpty() -> form.orEmpty() + creds
                     else -> form
                 }
@@ -298,6 +306,7 @@ object UserApi {
                     .Builder()
                     .url(url)
                     .apply {
+                        header("Accept", "application/json")
                         if (!guest.isNullOrBlank()) header("X-Guest-Token", guest)
                         if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer")
                         extraHeaders.forEach { (k, v) -> header(k, v) }
@@ -381,8 +390,27 @@ object UserApi {
             if (readOnly) Api.withFallback { send(it) } else send(current)
         }
 
-    private fun avatarOf(user: JsonObject): String? {
-        val pokemon = user.str("pokemon_active") ?: user.str("pokemon")
+    private fun pokemonFrom(obj: JsonObject?): String? {
+        if (obj == null) return null
+        val active = obj.get("pokemon_active")
+        if (active != null && !active.isJsonNull) {
+            if (active.isJsonObject) {
+                val activeObj = active.asJsonObject
+                val id = activeObj.str("no") ?: activeObj.str("pokemon") ?: activeObj.str("id")
+                if (id != null) return id
+            } else if (active.isJsonPrimitive) {
+                val id = active.asString.trim().takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
+                if (id != null) return id
+            }
+        }
+        return obj.str("user_pokemon") ?: obj.str("pokemon")
+    }
+
+    private fun avatarOf(
+        user: JsonObject,
+        container: JsonObject? = null,
+    ): String? {
+        val pokemon = pokemonFrom(container) ?: pokemonFrom(user)
         if (pokemon != null) {
             PokemonAvatar.resolveUrl(pokemon)?.let { return it }
         }
@@ -397,6 +425,41 @@ object UserApi {
         }
     }
 
+    private suspend fun fetchActivePokemonUrl(
+        userId: String,
+        key: String?,
+        accessToken: String?,
+    ): String? {
+        val query =
+            buildMap {
+                put("id_user_view", userId)
+                if (accessToken.isNullOrBlank()) {
+                    put("id_user", userId)
+                    if (!key.isNullOrBlank()) put("key_client", key)
+                }
+                put("apk_ver", APK_VER)
+            }
+        val extraHeaders =
+            if (!accessToken.isNullOrBlank()) {
+                mapOf("Authorization" to "Bearer $accessToken")
+            } else {
+                emptyMap()
+            }
+        val root =
+            runSuspendCatching {
+                request(
+                    "GET",
+                    "3/2/user/profile/data",
+                    query = query,
+                    extraHeaders = extraHeaders,
+                )
+            }.getOrNull() ?: return null
+        val data = dataOf(root) ?: root
+        val user = data.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
+        val raw = pokemonFrom(data) ?: pokemonFrom(user)
+        return PokemonAvatar.resolveUrl(raw)
+    }
+
     private suspend fun fetchProfile(
         id: String?,
         key: String?,
@@ -404,8 +467,10 @@ object UserApi {
     ): UserProfile {
         val query =
             buildMap {
-                if (!id.isNullOrBlank()) put("id_user", id)
-                if (!key.isNullOrBlank()) put("key_client", key)
+                if (accessToken.isNullOrBlank()) {
+                    if (!id.isNullOrBlank()) put("id_user", id)
+                    if (!key.isNullOrBlank()) put("key_client", key)
+                }
                 put("apk_ver", APK_VER)
             }
         val extraHeaders =
@@ -435,16 +500,47 @@ object UserApi {
             data?.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
                 ?: data?.takeIf { it.str("id") != null || it.str("username") != null }
                 ?: throw ApiException.Remote(AppStrings.get(R.string.str_profile_not_found))
+        val resolvedId = user.str("id") ?: id
+        var resolvedImage = avatarOf(user, data)
+        if ((resolvedImage == null || !resolvedImage.contains("/pokemon/", ignoreCase = true)) && !resolvedId.isNullOrBlank()) {
+            fetchActivePokemonUrl(resolvedId, key ?: user.str("key_client"), accessToken)?.let {
+                resolvedImage = it
+            }
+        }
         return UserProfile(
-            id = user.str("id") ?: id,
+            id = resolvedId,
             username = user.str("username"),
             email = user.str("email"),
-            image = avatarOf(user),
+            image = resolvedImage,
             keyClient = key ?: user.str("key_client"),
             accessToken = accessToken,
             money = user.str("money_gem")?.toLongOrNull() ?: user.str("money")?.toLongOrNull(),
             coin = user.str("money_coin")?.toLongOrNull() ?: user.str("coin")?.toLongOrNull(),
         )
+    }
+
+    suspend fun refreshCurrentProfile(): UserProfile? {
+        val current = UserSession.user.value ?: return null
+        if (!current.isAuthenticated) return null
+        val token = validAccessToken() ?: current.accessToken
+        val fetched =
+            runSuspendCatching {
+                fetchProfile(current.id, current.keyClient, token)
+            }.getOrNull() ?: return null
+        var updated: UserProfile? = null
+        UserSession.update { cur ->
+            cur
+                .copy(
+                    id = fetched.id ?: cur.id,
+                    username = fetched.username ?: cur.username,
+                    email = fetched.email ?: cur.email,
+                    image = fetched.image ?: cur.image,
+                    keyClient = fetched.keyClient ?: cur.keyClient,
+                    money = fetched.money ?: cur.money,
+                    coin = fetched.coin ?: cur.coin,
+                ).also { updated = it }
+        }
+        return updated
     }
 
     private suspend fun sessionFrom(
@@ -468,7 +564,7 @@ object UserApi {
                 id = id,
                 username = user?.str("username"),
                 email = user?.str("email"),
-                image = user?.let(::avatarOf),
+                image = user?.let { avatarOf(it, dataOf(root)) },
                 keyClient = key,
                 accessToken = accessToken,
                 refreshToken = tokens.refreshToken,
@@ -538,7 +634,10 @@ object UserApi {
         ) val username: String? =
             null,
         @com.google.gson.annotations.SerializedName("image") val image: String? = null,
-        @com.google.gson.annotations.SerializedName("pokemon") val pokemon: String? = null,
+        @com.google.gson.annotations.SerializedName(
+            value = "user_pokemon",
+            alternate = ["pokemon", "pokemon_active"],
+        ) val pokemon: String? = null,
         @com.google.gson.annotations.SerializedName("text") val text: String? = null,
         @com.google.gson.annotations.SerializedName("message") val message: String? = null,
         @com.google.gson.annotations.SerializedName("content") val content: String? = null,
@@ -973,6 +1072,7 @@ object UserApi {
                         .Builder()
                         .url(url)
                         .apply {
+                            header("Accept", "application/json")
                             if (!guest.isNullOrBlank()) header("X-Guest-Token", guest)
                             if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer")
                         }.post(body)

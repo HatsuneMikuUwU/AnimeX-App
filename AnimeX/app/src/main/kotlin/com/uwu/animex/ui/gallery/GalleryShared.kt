@@ -37,7 +37,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -585,32 +584,6 @@ internal fun ArtworkViewerDialog(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
-                        }
-
-                        FilledTonalIconButton(
-                            onClick = hapticClick { onVote("N") },
-                            shapes = IconButtonDefaults.shapes(),
-                            colors =
-                                IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor =
-                                        if (artwork.isDisliked) {
-                                            MaterialTheme.colorScheme.errorContainer
-                                        } else {
-                                            Color.White.copy(alpha = 0.14f)
-                                        },
-                                    contentColor =
-                                        if (artwork.isDisliked) {
-                                            MaterialTheme.colorScheme.onErrorContainer
-                                        } else {
-                                            Color.White
-                                        },
-                                ),
-                        ) {
-                            Icon(
-                                Icons.Outlined.ThumbDown,
-                                contentDescription = stringResource(R.string.gallery_downvote),
-                                modifier = Modifier.size(18.dp),
-                            )
                         }
                     }
 

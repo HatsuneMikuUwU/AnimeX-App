@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.Collections
-import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -587,18 +586,6 @@ private fun CoverArtworkCard(
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
-                }
-                IconButton(
-                    onClick = hapticClick { onVote("N") },
-                    shapes = IconButtonDefaults.shapes(),
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.ThumbDown,
-                        contentDescription = stringResource(R.string.gallery_downvote),
-                        tint = if (artwork.isDisliked) cs.error else cs.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
                 }
             }
         }
