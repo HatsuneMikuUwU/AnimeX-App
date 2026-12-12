@@ -93,6 +93,7 @@ import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 @Composable
@@ -118,7 +119,7 @@ fun PosterGalleryScreen(
 
     var items by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
     var aniZipItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
-    var aniZipLoading by remember(movieId) { mutableStateOf(true) }
+    var aniZipLoaded by remember(movieId) { mutableStateOf(false) }
     var mine by remember(movieId) { mutableStateOf<MovieArtworkMine?>(null) }
     val displayItems =
         remember(items, aniZipItems) {
@@ -151,7 +152,36 @@ fun PosterGalleryScreen(
             } else {
                 loadingMore = true
             }
-            runSuspendCatching { UserApi.moviePosters(movieId, targetPage, sort.apiValue, forceRefresh = isRefresh) }
+            val fetchAniZip = reset && (isRefresh || !aniZipLoaded)
+            val aniZipDeferred =
+                if (fetchAniZip) {
+                    async {
+                        runSuspendCatching {
+                            if (isRefresh) {
+                                AniZip.refresh(movieId, force = true) ?: AniZip.load(movieId)
+                            } else {
+                                AniZip.load(movieId)
+                            }
+                        }.getOrNull()
+                    }
+                } else {
+                    null
+                }
+            val communityDeferred =
+                async {
+                    runSuspendCatching {
+                        UserApi.moviePosters(movieId, targetPage, sort.apiValue, forceRefresh = isRefresh)
+                    }
+                }
+
+            val aniZipInfo = aniZipDeferred?.await()
+            val communityResult = communityDeferred.await()
+
+            if (fetchAniZip) {
+                aniZipItems = aniZipInfo?.posters?.toAniZipArtworks("poster").orEmpty()
+                aniZipLoaded = true
+            }
+            communityResult
                 .onSuccess { res ->
                     val merged =
                         if (reset) {
@@ -178,27 +208,6 @@ fun PosterGalleryScreen(
             refreshing = false
             loadingMore = false
         }
-    }
-
-    fun loadAniZip(forceRefresh: Boolean = false) {
-        scope.launch {
-            aniZipLoading = true
-            val info =
-                runSuspendCatching {
-                    if (forceRefresh) {
-                        AniZip.refresh(movieId, force = true) ?: AniZip.load(movieId)
-                    } else {
-                        AniZip.load(movieId)
-                    }
-                }.getOrNull()
-            aniZipItems = info?.posters?.toAniZipArtworks("poster").orEmpty()
-            aniZipLoading = false
-        }
-    }
-
-    LaunchedEffect(movieId) {
-        aniZipItems = emptyList()
-        loadAniZip(forceRefresh = false)
     }
 
     LaunchedEffect(movieId, sort) {
@@ -404,10 +413,7 @@ fun PosterGalleryScreen(
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = {
-                    loadPage(targetPage = 0, reset = true, isRefresh = true)
-                    loadAniZip(forceRefresh = true)
-                },
+                onRefresh = { loadPage(targetPage = 0, reset = true, isRefresh = true) },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val topInset = LocalTopInset.current
@@ -438,7 +444,7 @@ fun PosterGalleryScreen(
                     }
 
                     when {
-                        (loading || aniZipLoading) && displayItems.isEmpty() -> {
+                        loading && !refreshing -> {
                             items(
                                 count = 6,
                                 key = { "poster-ph-$it" },
