@@ -49,6 +49,8 @@ import com.uwu.animex.ui.cuplix.clipStartTimeMs
 import com.uwu.animex.ui.detail.DetailScreen
 import com.uwu.animex.ui.discussion.DiscussionScreen
 import com.uwu.animex.ui.download.DownloadsPage
+import com.uwu.animex.ui.gallery.CoverGalleryScreen
+import com.uwu.animex.ui.gallery.PosterGalleryScreen
 import com.uwu.animex.ui.list.FilterListScreen
 import com.uwu.animex.ui.list.ListScreen
 import com.uwu.animex.ui.main.MainScreen
@@ -412,9 +414,37 @@ fun App() {
                                 onOpenEpisodeComment = { episodeId, title ->
                                     nav.push(Route.EpisodeComment(episodeId, title.orEmpty()))
                                 },
+                                onOpenPosterGallery = { movieId, title, image ->
+                                    nav.push(Route.PosterGallery(movieId, title.orEmpty(), image.orEmpty()))
+                                },
+                                onOpenCoverGallery = { movieId, title, image ->
+                                    nav.push(Route.CoverGallery(movieId, title.orEmpty(), image.orEmpty()))
+                                },
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
+                            )
+                        }
+                    }
+                    entry<Route.PosterGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            PosterGalleryScreen(
+                                movieId = key.id,
+                                movieTitle = key.title.ifBlank { null },
+                                currentPosterUrl = key.currentImage.ifBlank { null },
+                                onBack = { nav.pop() },
+                                onNeedLogin = { nav.push(Route.Login()) },
+                            )
+                        }
+                    }
+                    entry<Route.CoverGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            CoverGalleryScreen(
+                                movieId = key.id,
+                                movieTitle = key.title.ifBlank { null },
+                                currentCoverUrl = key.currentImage.ifBlank { null },
+                                onBack = { nav.pop() },
+                                onNeedLogin = { nav.push(Route.Login()) },
                             )
                         }
                     }

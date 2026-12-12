@@ -13,6 +13,9 @@ import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.model.MovieArtwork
+import com.uwu.animex.data.model.MovieArtworkMine
+import com.uwu.animex.data.model.MovieArtworkPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -797,6 +800,233 @@ object UserApi {
             authed = true,
         )
     }
+
+    suspend fun moviePosters(
+        movieId: String,
+        page: Int = 0,
+        sort: String = "top",
+    ): MovieArtworkPage = fetchMovieArtwork("3/2/movie_poster/data", "poster", movieId, page, sort)
+
+    suspend fun movieCovers(
+        movieId: String,
+        page: Int = 0,
+        sort: String = "top",
+    ): MovieArtworkPage = fetchMovieArtwork("3/2/movie_cover/data", "cover", movieId, page, sort)
+
+    private suspend fun fetchMovieArtwork(
+        path: String,
+        listKey: String,
+        movieId: String,
+        page: Int,
+        sort: String,
+    ): MovieArtworkPage {
+        val root =
+            request(
+                method = "GET",
+                path = path,
+                query =
+                    mapOf(
+                        "id_movie" to movieId,
+                        "page" to page.coerceAtLeast(0).toString(),
+                        "sort" to sort,
+                    ),
+                authed = UserSession.isLoggedIn(),
+            )
+        val data = dataOf(root)
+        val arr = data?.get(listKey)?.takeIf { it.isJsonArray }?.asJsonArray
+        val items =
+            if (arr != null) {
+                val type = TypeToken.getParameterized(List::class.java, MovieArtwork::class.java).type
+                runCatching { gson.fromJson<List<MovieArtwork>>(arr, type) }.getOrNull().orEmpty()
+            } else {
+                emptyList()
+            }
+        val mineEl = data?.get("mine")?.takeIf { it.isJsonObject }?.asJsonObject
+        val mine = mineEl?.let { runCatching { gson.fromJson(it, MovieArtworkMine::class.java) }.getOrNull() }
+        return MovieArtworkPage(items = items, mine = mine)
+    }
+
+    suspend fun moviePosterAction(
+        posterId: String,
+        type: String,
+    ) {
+        request(
+            method = "POST",
+            path = "3/2/movie_poster/action",
+            form = mapOf("id_movie_poster" to posterId, "type" to type),
+            authed = true,
+        )
+    }
+
+    suspend fun movieCoverAction(
+        coverId: String,
+        type: String,
+    ) {
+        request(
+            method = "POST",
+            path = "3/2/movie_cover/action",
+            form = mapOf("id_movie_cover" to coverId, "type" to type),
+            authed = true,
+        )
+    }
+
+    suspend fun moviePosterReport(posterId: String) {
+        request(
+            method = "POST",
+            path = "3/2/movie_poster/report",
+            form = mapOf("id_movie_poster" to posterId),
+            authed = true,
+        )
+    }
+
+    suspend fun movieCoverReport(coverId: String) {
+        request(
+            method = "POST",
+            path = "3/2/movie_cover/report",
+            form = mapOf("id_movie_cover" to coverId),
+            authed = true,
+        )
+    }
+
+    suspend fun moviePosterDelete(posterId: String) {
+        request(
+            method = "POST",
+            path = "3/2/movie_poster/delete",
+            form = mapOf("id_movie_poster" to posterId),
+            authed = true,
+        )
+    }
+
+    suspend fun movieCoverDelete(coverId: String) {
+        request(
+            method = "POST",
+            path = "3/2/movie_cover/delete",
+            form = mapOf("id_movie_cover" to coverId),
+            authed = true,
+        )
+    }
+
+    suspend fun uploadMoviePoster(
+        movieId: String,
+        fileName: String,
+        bytes: ByteArray,
+    ) {
+        uploadMultipart(
+            path = "3/2/movie_poster/do",
+            fields = mapOf("id_movie" to movieId),
+            fileField = "userfile",
+            fileName = fileName,
+            bytes = bytes,
+        )
+    }
+
+    suspend fun uploadMovieCover(
+        movieId: String,
+        fileName: String,
+        bytes: ByteArray,
+    ) {
+        uploadMultipart(
+            path = "3/2/movie_cover/do",
+            fields = mapOf("id_movie" to movieId),
+            fileField = "userfile",
+            fileName = fileName,
+            bytes = bytes,
+        )
+    }
+
+    private suspend fun uploadMultipart(
+        path: String,
+        fields: Map<String, String>,
+        fileField: String,
+        fileName: String,
+        bytes: ByteArray,
+    ): JsonObject =
+        withContext(Dispatchers.IO) {
+            val d = domain()
+            val creds = authParams()
+            val allFields = fields + creds
+            val media = "application/octet-stream".toMediaType()
+            val body =
+                MultipartBody
+                    .Builder()
+                    .setType(MultipartBody.FORM)
+                    .apply {
+                        allFields.forEach { (k, v) ->
+                            addFormDataPart(k, null, v.toRequestBody(textMedia))
+                        }
+                        addFormDataPart(fileField, fileName, bytes.toRequestBody(media))
+                    }.build()
+
+            suspend fun executeOnce(
+                guest: String?,
+                bearer: String?,
+            ): Pair<Int, JsonObject?> {
+                val url = (d.trimEnd('/') + "/" + path.trimStart('/')).toHttpUrl()
+                val req =
+                    Request
+                        .Builder()
+                        .url(url)
+                        .apply {
+                            if (!guest.isNullOrBlank()) header("X-Guest-Token", guest)
+                            if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer")
+                        }.post(body)
+                        .build()
+                val call = http.newCall(req)
+                val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
+                return try {
+                    call.execute().use { r ->
+                        val text = r.body.string()
+                        val obj =
+                            runCatching {
+                                JsonParser.parseString(text).takeIf { it.isJsonObject }?.asJsonObject
+                            }.getOrNull()
+                        r.code to obj
+                    }
+                } catch (e: IOException) {
+                    throw e.toApiException()
+                } finally {
+                    handle.dispose()
+                }
+            }
+
+            var guest = ensureGuestToken()
+            var bearer = ensureAccessToken()
+            var (code, obj) = executeOnce(guest, bearer)
+            val authRequired = code == 401 || codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true)
+            if (authRequired) {
+                var retried = false
+                if (!UserSession.refreshToken().isNullOrBlank()) {
+                    val refreshed = refreshAccessToken(expectedToken = bearer)
+                    if (!refreshed.isNullOrBlank()) {
+                        bearer = refreshed
+                        retried = true
+                    }
+                }
+                val refreshedGuest = ensureGuestToken(forceRefresh = true)
+                if (!refreshedGuest.isNullOrBlank() && refreshedGuest != guest) {
+                    guest = refreshedGuest
+                    retried = true
+                }
+                if (retried) {
+                    val retryRes = executeOnce(guest, bearer)
+                    code = retryRes.first
+                    obj = retryRes.second
+                }
+            }
+
+            val errEl = obj?.get("error")
+            val flagged =
+                errEl != null &&
+                    !errEl.isJsonNull &&
+                    (
+                        (errEl.isJsonPrimitive && errEl.asJsonPrimitive.isBoolean && errEl.asBoolean) ||
+                            (errEl.isJsonPrimitive && errEl.asString.equals("true", ignoreCase = true))
+                    )
+            if (code !in 200..299 || flagged || obj == null) {
+                throw ApiException.Http(code, messageOf(obj) ?: "HTTP $code")
+            }
+            obj
+        }
 
     private fun <T> parseList(
         root: JsonObject,

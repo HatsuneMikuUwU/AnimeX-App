@@ -189,6 +189,8 @@ internal fun EpisodeListContent(
     syncedWatched: Int? = null,
     onOpen: (String) -> Unit,
     onOpenEpisodeComment: (episodeId: String, title: String?) -> Unit = { _, _ -> },
+    onOpenPosterGallery: () -> Unit = {},
+    onOpenCoverGallery: () -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
 ) {
     val title = movie?.title.orEmpty()
@@ -822,6 +824,8 @@ internal fun EpisodeListContent(
                             histIdx = histIdx,
                             onPlay = play,
                             isWaiting = isWaitingStatus,
+                            onPosterClick = onOpenPosterGallery,
+                            onCoverClick = onOpenCoverGallery,
                         )
                     }
                     item(key = "trailers", contentType = "trailers") {

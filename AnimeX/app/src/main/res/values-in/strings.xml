@@ -1085,4 +1085,36 @@
     <string name="live_log_copied">Log disalin</string>
     <string name="live_log_empty">Belum ada live log</string>
     <string name="live_log_empty_message">Aktivitas network, ganti key, pengaturan, dan navigasi akan muncul secara real-time di sini.</string>
+
+    <string name="gallery_poster_title">Galeri Poster</string>
+    <string name="gallery_cover_title">Galeri Cover</string>
+    <string name="gallery_sort_top">Teratas</string>
+    <string name="gallery_sort_new">Terbaru</string>
+    <string name="gallery_admin_choice">Pilihan Admin</string>
+    <string name="gallery_my_submission">Kiriman Anda</string>
+    <string name="gallery_status_active">Aktif</string>
+    <string name="gallery_status_waiting">Menunggu</string>
+    <string name="gallery_status_rejected">Ditolak</string>
+    <string name="gallery_status_banned">Diblokir</string>
+    <string name="gallery_unknown_user">Kontributor</string>
+    <string name="gallery_upvote">Suka</string>
+    <string name="gallery_downvote">Tidak suka</string>
+    <string name="gallery_report">Laporkan</string>
+    <string name="gallery_reported">Gambar dilaporkan</string>
+    <string name="gallery_delete">Hapus</string>
+    <string name="gallery_deleted">Gambar dihapus</string>
+    <string name="gallery_save">Simpan gambar</string>
+    <string name="gallery_saved">Tersimpan di Pictures/AnimeX</string>
+    <string name="gallery_save_failed">Gagal menyimpan gambar</string>
+    <string name="gallery_login_required">Masuk untuk memberi suara atau mengelola gambar</string>
+    <string name="gallery_poster_empty_title">Belum ada poster</string>
+    <string name="gallery_poster_empty_desc">Poster komunitas untuk anime ini akan muncul di sini.</string>
+    <string name="gallery_cover_empty_title">Belum ada cover</string>
+    <string name="gallery_cover_empty_desc">Cover komunitas untuk anime ini akan muncul di sini.</string>
+
+    <string name="gallery_upload_poster">Kirim poster</string>
+    <string name="gallery_upload_cover">Kirim cover</string>
+    <string name="gallery_upload_success">Berhasil diunggah, menunggu review admin</string>
+    <string name="gallery_upload_exists">Hapus kiriman sebelumnya terlebih dahulu untuk mengunggah ulang</string>
+    <string name="gallery_upload_read_failed">Gagal membaca gambar yang dipilih</string>
 </resources>

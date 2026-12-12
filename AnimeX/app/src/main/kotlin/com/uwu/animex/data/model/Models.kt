@@ -275,3 +275,35 @@ data class ExploreData(
             )
     }
 }
+
+data class MovieArtwork(
+    val id: String? = null,
+    val image: String? = null,
+    val point: String? = null,
+    val username: String? = null,
+    val pokemon: String? = null,
+    val is_pro: String? = null,
+    val action: String? = null,
+    val id_user: String? = null,
+    val id_movie: String? = null,
+    val rank: String? = null,
+    val admin_choice: String? = null,
+) {
+    val pointValue: Int get() = point?.trim()?.toIntOrNull() ?: 0
+    val isAdminChoice: Boolean get() = admin_choice.equals("Y", ignoreCase = true)
+    val isPro: Boolean get() = is_pro?.trim() == "1"
+    val isLiked: Boolean get() = action.equals("Y", ignoreCase = true)
+    val isDisliked: Boolean get() = action.equals("N", ignoreCase = true)
+}
+
+data class MovieArtworkMine(
+    val id: String? = null,
+    val image: String? = null,
+    val status: String? = null,
+    val note: String? = null,
+)
+
+data class MovieArtworkPage(
+    val items: List<MovieArtwork> = emptyList(),
+    val mine: MovieArtworkMine? = null,
+)

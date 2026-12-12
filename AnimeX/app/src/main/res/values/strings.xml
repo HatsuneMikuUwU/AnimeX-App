@@ -1102,4 +1102,36 @@
     <string name="live_log_copied">Log copied</string>
     <string name="live_log_empty">No live logs yet</string>
     <string name="live_log_empty_message">Network requests, key changes, settings, and app actions will appear here in real time.</string>
+
+    <string name="gallery_poster_title">Poster Gallery</string>
+    <string name="gallery_cover_title">Cover Gallery</string>
+    <string name="gallery_sort_top">Top</string>
+    <string name="gallery_sort_new">Newest</string>
+    <string name="gallery_admin_choice">Admin Choice</string>
+    <string name="gallery_my_submission">Your submission</string>
+    <string name="gallery_status_active">Active</string>
+    <string name="gallery_status_waiting">Waiting</string>
+    <string name="gallery_status_rejected">Rejected</string>
+    <string name="gallery_status_banned">Banned</string>
+    <string name="gallery_unknown_user">Contributor</string>
+    <string name="gallery_upvote">Upvote</string>
+    <string name="gallery_downvote">Downvote</string>
+    <string name="gallery_report">Report</string>
+    <string name="gallery_reported">Artwork reported</string>
+    <string name="gallery_delete">Delete</string>
+    <string name="gallery_deleted">Artwork deleted</string>
+    <string name="gallery_save">Save image</string>
+    <string name="gallery_saved">Saved to Pictures/AnimeX</string>
+    <string name="gallery_save_failed">Failed to save image</string>
+    <string name="gallery_login_required">Sign in to vote or manage artwork</string>
+    <string name="gallery_poster_empty_title">No posters yet</string>
+    <string name="gallery_poster_empty_desc">Community posters for this anime will appear here.</string>
+    <string name="gallery_cover_empty_title">No covers yet</string>
+    <string name="gallery_cover_empty_desc">Community covers for this anime will appear here.</string>
+
+    <string name="gallery_upload_poster">Submit poster</string>
+    <string name="gallery_upload_cover">Submit cover</string>
+    <string name="gallery_upload_success">Uploaded, waiting for admin review</string>
+    <string name="gallery_upload_exists">Delete your current submission first to upload a new one</string>
+    <string name="gallery_upload_read_failed">Failed to read selected image</string>
 </resources>

@@ -103,6 +103,22 @@ sealed interface Route : NavKey {
     ) : Route
 
     @Serializable
+    data class PosterGallery(
+        val id: String,
+        val title: String = "",
+        val currentImage: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable
+    data class CoverGallery(
+        val id: String,
+        val title: String = "",
+        val currentImage: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable
     data class Filter(
         val kind: String,
         val id: String,

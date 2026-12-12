@@ -55,6 +55,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -92,11 +94,13 @@ internal fun Header(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean = false,
+    onPosterClick: () -> Unit = {},
+    onCoverClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
     if (isLandscape()) {
-        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting)
+        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting, onPosterClick)
         return
     }
     Column(modifier) {
@@ -105,12 +109,21 @@ internal fun Header(
             Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                .aspectRatio(16f / 9f),
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(28.dp))
+                .clickable(onClick = hapticClick(onCoverClick)),
             28.dp,
             keepPrevious = true,
         )
         Row(Modifier.padding(16.dp)) {
-            Poster(m.image_poster, Modifier.size(120.dp, 180.dp), 18.dp)
+            Poster(
+                m.image_poster,
+                Modifier
+                    .size(120.dp, 180.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClick = hapticClick(onPosterClick)),
+                18.dp,
+            )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -597,9 +610,18 @@ internal fun HeaderLandscape(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean,
+    onPosterClick: () -> Unit = {},
 ) {
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
-        Poster(m.image_poster, Modifier.width(170.dp).aspectRatio(2f / 3f), 18.dp)
+        Poster(
+            m.image_poster,
+            Modifier
+                .width(170.dp)
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(18.dp))
+                .clickable(onClick = hapticClick(onPosterClick)),
+            18.dp,
+        )
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
             Text(
