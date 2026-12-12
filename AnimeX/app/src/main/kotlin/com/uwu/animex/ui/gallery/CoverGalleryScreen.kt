@@ -76,6 +76,9 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
+import com.uwu.animex.ui.common.defaultPlaceholder
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -372,13 +375,11 @@ fun CoverGalleryScreen(
 
                     when {
                         loading && items.isEmpty() -> {
-                            item(key = "loading") {
-                                Box(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 64.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    AppLoadingIndicator(Modifier.size(36.dp))
-                                }
+                            items(
+                                count = 4,
+                                key = { "cover-ph-$it" },
+                            ) {
+                                CoverArtworkCardPlaceholder()
                             }
                         }
 
@@ -432,13 +433,8 @@ fun CoverGalleryScreen(
                             }
 
                             if (loadingMore) {
-                                item(key = "more") {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        AppLoadingIndicator(Modifier.size(28.dp))
-                                    }
+                                item(key = "cover-more-ph") {
+                                    CoverArtworkCardPlaceholder()
                                 }
                             }
                         }
@@ -588,6 +584,60 @@ private fun CoverArtworkCard(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoverArtworkCardPlaceholder() {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = cs.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(24.dp))
+                        .defaultPlaceholder(),
+            )
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(26.dp)
+                            .clip(CircleShape)
+                            .defaultPlaceholder(),
+                )
+                Box(
+                    modifier =
+                        Modifier
+                            .width(110.dp)
+                            .height(16.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .defaultPlaceholder(),
+                )
+                Spacer(Modifier.weight(1f))
+                Box(
+                    modifier =
+                        Modifier
+                            .width(54.dp)
+                            .height(26.dp)
+                            .clip(CircleShape)
+                            .defaultPlaceholder(),
+                )
             }
         }
     }

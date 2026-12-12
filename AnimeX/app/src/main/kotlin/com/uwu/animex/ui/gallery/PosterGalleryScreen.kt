@@ -79,6 +79,8 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
+import com.uwu.animex.ui.common.defaultPlaceholder
+import androidx.compose.foundation.layout.width
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -377,13 +379,11 @@ fun PosterGalleryScreen(
 
                     when {
                         loading && items.isEmpty() -> {
-                            item(key = "loading", span = { GridItemSpan(maxLineSpan) }) {
-                                Box(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 64.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    AppLoadingIndicator(Modifier.size(36.dp))
-                                }
+                            items(
+                                count = 6,
+                                key = { "poster-ph-$it" },
+                            ) {
+                                PosterArtworkCardPlaceholder()
                             }
                         }
 
@@ -436,13 +436,11 @@ fun PosterGalleryScreen(
                             }
 
                             if (loadingMore) {
-                                item(key = "more", span = { GridItemSpan(maxLineSpan) }) {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        AppLoadingIndicator(Modifier.size(28.dp))
-                                    }
+                                items(
+                                    count = 2,
+                                    key = { "poster-more-ph-$it" },
+                                ) {
+                                    PosterArtworkCardPlaceholder()
                                 }
                             }
                         }
@@ -576,6 +574,59 @@ private fun PosterArtworkCard(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PosterArtworkCardPlaceholder() {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = cs.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(2f / 3f)
+                        .clip(RoundedCornerShape(22.dp))
+                        .defaultPlaceholder(),
+            )
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .defaultPlaceholder(),
+                )
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .height(14.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .defaultPlaceholder(),
+                )
+                Box(
+                    modifier =
+                        Modifier
+                            .width(42.dp)
+                            .height(22.dp)
+                            .clip(CircleShape)
+                            .defaultPlaceholder(),
+                )
             }
         }
     }
