@@ -1130,8 +1130,6 @@
     <string name="gallery_cover_applied">Cover berhasil diubah</string>
     <string name="gallery_poster_reset">Poster dikembalikan ke default</string>
     <string name="gallery_cover_reset">Cover dikembalikan ke default</string>
-    <string name="str_score_mal">Skor MAL</string>
-    <string name="str_score_anilist">Skor AniList</string>
     <string name="settings_developer">Pengembang</string>
     <string name="settings_admin_notify">Notifikasi Admin</string>
     <string name="settings_admin_notify_subtitle">Terkunci · Masukkan kode admin untuk kirim FCM</string>

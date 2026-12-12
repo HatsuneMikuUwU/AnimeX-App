@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Tv
@@ -75,8 +74,6 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.data.tracker.SyncSource
-import com.uwu.animex.ui.viewmodel.SyncAnimeScore
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.ExpressiveChip
@@ -105,12 +102,11 @@ internal fun Header(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean = false,
-    syncScore: SyncAnimeScore? = null,
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
     if (isLandscape()) {
-        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting, syncScore)
+        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting)
         return
     }
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
@@ -205,7 +201,7 @@ internal fun Header(
                 }
             }
         }
-        StatStrip(m, isWaiting, syncScore = syncScore, modifier = Modifier.padding(top = 4.dp))
+        StatStrip(m, isWaiting, modifier = Modifier.padding(top = 4.dp))
         if (!m.synopsis.isNullOrBlank()) {
             ExpandableSynopsis(
                 m.synopsis,
@@ -285,7 +281,6 @@ internal data class StripItem(
 internal fun StatStrip(
     m: Movie,
     isWaiting: Boolean,
-    syncScore: SyncAnimeScore? = null,
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
 ) {
@@ -295,32 +290,15 @@ internal fun StatStrip(
     val hideStats = com.uwu.animex.ui.common
         .rememberHideStats()
     val ongoing = !isWaiting && !isAiredFinished(m.status)
-    val scoreValue = syncScore?.value ?: m.score.cleanInfo()
-    val hasScore = scoreValue != null
     val items =
         listOfNotNull(
-            scoreValue?.let { value ->
-                val scoreLabel =
-                    when (syncScore?.source) {
-                        SyncSource.MAL -> AppStrings.get(R.string.str_score_mal)
-                        SyncSource.ANILIST -> AppStrings.get(R.string.str_score_anilist)
-                        else -> AppStrings.get(R.string.str_score)
-                    }
-                StripItem(
-                    scoreLabel,
-                    value,
-                    Icons.Outlined.Star,
-                    scheme.primaryContainer,
-                    scheme.onPrimaryContainer,
-                )
-            },
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
                     AppStrings.get(R.string.str_views),
                     fmtNum(m.views),
                     Icons.Outlined.PlayCircleOutline,
-                    if (hasScore) scheme.secondaryContainer else scheme.primaryContainer,
-                    if (hasScore) scheme.onSecondaryContainer else scheme.onPrimaryContainer,
+                    scheme.primaryContainer,
+                    scheme.onPrimaryContainer,
                 )
             } else {
                 null
@@ -340,8 +318,8 @@ internal fun StatStrip(
                     AppStrings.get(R.string.str_favorites),
                     fmtNum(m.favorites),
                     Icons.Outlined.FavoriteBorder,
-                    if (hasScore) scheme.tertiaryContainer else scheme.secondaryContainer,
-                    if (hasScore) scheme.onTertiaryContainer else scheme.onSecondaryContainer,
+                    scheme.secondaryContainer,
+                    scheme.onSecondaryContainer,
                 )
             } else {
                 null
@@ -363,9 +341,8 @@ internal fun StatStrip(
                     AppStrings.get(R.string.str_studios),
                     it,
                     Icons.Outlined.Business,
-                    if (hasScore) neutral else scheme.tertiaryContainer,
-                    if (hasScore) onNeutral else scheme.onTertiaryContainer,
-                    colored = !hasScore,
+                    scheme.tertiaryContainer,
+                    scheme.onTertiaryContainer,
                 )
             },
             listOfNotNull(
@@ -699,7 +676,6 @@ internal fun HeaderLandscape(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean,
-    syncScore: SyncAnimeScore? = null,
 ) {
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -777,7 +753,7 @@ internal fun HeaderLandscape(
                     }
                 }
             }
-            StatStrip(m, isWaiting, syncScore = syncScore, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
+            StatStrip(m, isWaiting, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
             if (!m.synopsis.isNullOrBlank()) {
                 ExpandableSynopsis(
                     m.synopsis,

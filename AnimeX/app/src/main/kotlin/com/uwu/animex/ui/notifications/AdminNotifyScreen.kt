@@ -189,7 +189,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                         .fillMaxSize()
                         .imePadding()
                         .verticalScroll(rememberScrollState())
-                        .padding(top = topInset + 8.dp, bottom = bottomInset + 24.dp),
+                        .padding(top = topInset + 16.dp, bottom = bottomInset + 24.dp),
             ) {
                 if (!config.isConfigured) {
                     SectionHeader(stringResource(R.string.admin_notify_section_unlock))
