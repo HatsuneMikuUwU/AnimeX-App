@@ -76,6 +76,7 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
+import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.hapticClick
@@ -353,10 +354,10 @@ fun CoverGalleryScreen(
                         PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
-                            top = topInset + 10.dp,
-                            bottom = bottomInset + fabClearance(),
+                            top = topInset + 16.dp,
+                            bottom = bottomInset + fabClearance() + if (isLandscape()) 0.dp else 8.dp,
                         ),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     mine?.let { m ->
                         item(key = "mine") {

@@ -32,7 +32,7 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.core.coroutines.runSuspendCatching
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.anilist.AniListProfileScreen
 import com.uwu.animex.ui.auth.GoogleWebLoginScreen

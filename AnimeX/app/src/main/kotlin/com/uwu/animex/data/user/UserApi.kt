@@ -522,7 +522,7 @@ object UserApi {
     suspend fun refreshCurrentProfile(): UserProfile? {
         val current = UserSession.user.value ?: return null
         if (!current.isAuthenticated) return null
-        val token = validAccessToken() ?: current.accessToken
+        val token = ensureAccessToken() ?: current.accessToken
         val fetched =
             runSuspendCatching {
                 fetchProfile(current.id, current.keyClient, token)
