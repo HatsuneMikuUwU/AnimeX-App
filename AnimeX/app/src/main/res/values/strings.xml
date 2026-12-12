@@ -81,8 +81,6 @@
     <string name="settings_home_reorder_custom">Section order has been customized</string>
     <string name="settings_home_disable_cuplix">Disable Cuplix</string>
     <string name="settings_home_disable_cuplix_subtitle">Hide Cuplix from home and turn off short clip playback</string>
-    <string name="settings_home_disable_quotes">Disable Anime Quotes</string>
-    <string name="settings_home_disable_quotes_subtitle">Hide the anime quote card from home</string>
     <string name="settings_home_reset_default">Reset to default</string>
     <string name="settings_home_move_up_cd">Move %1$s up</string>
     <string name="settings_home_move_down_cd">Move %1$s down</string>
@@ -1149,18 +1147,4 @@
     <string name="gallery_cover_applied">Cover updated</string>
     <string name="gallery_poster_reset">Poster reset to default</string>
     <string name="gallery_cover_reset">Cover reset to default</string>
-    <string name="str_anime_quote">Anime Quote</string>
-    <string name="str_quote_copied">Quote copied</string>
-    <string name="str_copy_quote">Copy quote</string>
-    <string name="str_new_quote">New quote</string>
-    <string name="str_see_all_quotes">See all quotes</string>
-    <string name="str_quote_filter_random">Random</string>
-    <string name="str_quote_filter_anime">Anime</string>
-    <string name="str_quote_filter_character">Character</string>
-    <string name="str_quote_search_anime_hint">Search anime title…</string>
-    <string name="str_quote_search_character_hint">Search character name…</string>
-    <string name="str_quote_empty_title">No quotes found</string>
-    <string name="str_quote_empty_random_msg">Pull to refresh to fetch random anime quotes.</string>
-    <string name="str_quote_empty_search_msg">Type a name and search to browse quotes.</string>
-    <string name="str_load_more_quotes">Load more quotes</string>
 </resources>

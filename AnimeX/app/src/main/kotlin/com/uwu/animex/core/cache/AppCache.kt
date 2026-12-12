@@ -4,7 +4,6 @@ import android.content.Context
 import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.data.api.AniSkip
-import com.uwu.animex.data.api.AnimechanApi
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.api.Api
@@ -52,7 +51,6 @@ object AppCache {
             CharacterRepo.clearCache()
             MalIdLookup.clearCache()
             AniSkip.clearCache()
-            AnimechanApi.clearCache()
             val _ = runCatching { ClipMediaCache.clear(app) }
             DohDns.clearAnswers()
             File(app.cacheDir, "updates").deleteRecursively()

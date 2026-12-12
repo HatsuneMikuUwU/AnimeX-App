@@ -23,7 +23,6 @@ import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.CuplixPrefs
-import com.uwu.animex.data.local.QuotePrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerPrefs
@@ -62,7 +61,6 @@ class AnimeXApp :
         SyncSourcePref.init(this)
         CommunityPrefs.init(this)
         CuplixPrefs.init(this)
-        QuotePrefs.init(this)
         PlayerPrefs.init(this)
         AniZip.init(this)
         ArtworkGalleryCache.init(this)

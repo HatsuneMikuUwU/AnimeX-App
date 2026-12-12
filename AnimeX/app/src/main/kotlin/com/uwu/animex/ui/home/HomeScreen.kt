@@ -21,12 +21,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.uwu.animex.data.api.AnimeQuote
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
 import com.uwu.animex.data.local.CuplixPrefs
-import com.uwu.animex.data.local.QuotePrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionLayout
@@ -68,12 +66,6 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
-    val quote by viewModel.quote.collectAsStateWithLifecycle()
-    val quoteRefreshing by viewModel.quoteRefreshing.collectAsStateWithLifecycle()
-    val quotesEnabled by QuotePrefs.enabled.collectAsStateWithLifecycle()
-    LaunchedEffect(quotesEnabled, quote) {
-        if (quotesEnabled && quote == null) viewModel.ensureQuoteLoaded()
-    }
     val scheduleState by scheduleViewModel.state.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val needsTodaySchedule = HomeSection.Today in layout.order
@@ -90,7 +82,6 @@ fun HomeScreen(
             previewCache = null
             CuplixHomeFeed.markStale()
             viewModel.refresh()
-            viewModel.refreshQuote()
             if (needsTodaySchedule) scheduleViewModel.refresh()
         },
         errors = viewModel.refreshError,
@@ -104,19 +95,7 @@ fun HomeScreen(
             },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(
-                data,
-                layout,
-                scheduleState,
-                if (quotesEnabled) quote else null,
-                quoteRefreshing,
-                viewModel::refreshQuote,
-                listState,
-                onOpen,
-                onMore,
-                onPlay,
-                onPlayCuplix,
-            )
+            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix)
         }
     }
 }
@@ -126,9 +105,6 @@ private fun HomeContent(
     h: HomeData,
     layout: HomeSectionLayout,
     scheduleState: UiState<List<Movie>>,
-    quote: AnimeQuote?,
-    quoteRefreshing: Boolean,
-    onRefreshQuote: () -> Unit,
     listState: LazyListState,
     onOpen: (String) -> Unit,
     onMore: (String) -> Unit,
@@ -175,18 +151,6 @@ private fun HomeContent(
             item(key = "preview") {
                 val previewList = remember(previewSource) { cachedPreviewList(previewSource) }
                 RandomPreviewPager(previewList, onOpen, onPlay)
-            }
-        }
-        if (quote != null) {
-            item(key = "quote") {
-                Box(animateItemExpressive()) {
-                    HomeQuoteBanner(
-                        quote = quote,
-                        refreshing = quoteRefreshing,
-                        onRefresh = onRefreshQuote,
-                        onClick = { onMore("quotes") },
-                    )
-                }
             }
         }
         layout.order.forEach { entry ->
