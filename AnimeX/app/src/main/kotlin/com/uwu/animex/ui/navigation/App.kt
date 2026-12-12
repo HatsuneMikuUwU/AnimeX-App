@@ -58,6 +58,7 @@ import com.uwu.animex.ui.list.FilterListScreen
 import com.uwu.animex.ui.list.ListScreen
 import com.uwu.animex.ui.main.MainScreen
 import com.uwu.animex.ui.mal.MalProfileScreen
+import com.uwu.animex.ui.notifications.AdminNotifyScreen
 import com.uwu.animex.ui.notifications.NotificationCenterScreen
 import com.uwu.animex.ui.onboarding.OnboardingScreen
 import com.uwu.animex.ui.player.MiniPlayerController
@@ -342,6 +343,13 @@ fun App() {
                             )
                         }
                     }
+                    entry<Route.AdminNotify>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            AdminNotifyScreen(
+                                onBack = { nav.pop() },
+                            )
+                        }
+                    }
                     entry<Route.Downloads>(swipeDismiss = NavSwipeDirection.None) { key ->
                         pages.Page(key) {
                             DownloadsPage(
@@ -571,6 +579,7 @@ fun App() {
                 onOpenAniList = { nav.push(Route.AniList()) },
                 onOpenAbout = { nav.push(Route.About()) },
                 onOpenCrashLogs = { nav.push(Route.CrashLogs()) },
+                onOpenAdminNotify = { nav.push(Route.AdminNotify()) },
                 onOpenDownloads = { nav.push(Route.Downloads()) },
             )
 

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
@@ -60,6 +61,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -97,6 +99,7 @@ import com.uwu.animex.core.cache.AppCache
 import com.uwu.animex.core.network.DohProvider
 import com.uwu.animex.core.crash.CrashLogManager
 import com.uwu.animex.core.network.DohSettings
+import com.uwu.animex.core.notification.AdminFcmSender
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
@@ -130,6 +133,7 @@ fun SettingsSheet(
     onOpenAniList: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenCrashLogs: () -> Unit,
+    onOpenAdminNotify: () -> Unit,
     onOpenDownloads: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -193,7 +197,11 @@ fun SettingsSheet(
                         LanguageGroup()
                         NetworkGroup()
                         StorageGroup(onOpenDownloads = onOpenDownloads)
-                        AboutGroup(onOpenAbout = onOpenAbout, onOpenCrashLogs = onOpenCrashLogs)
+                        AboutGroup(onOpenAbout = onOpenAbout)
+                        DeveloperGroup(
+                            onOpenCrashLogs = onOpenCrashLogs,
+                            onOpenAdminNotify = onOpenAdminNotify,
+                        )
                         Spacer(Modifier.height(8.dp))
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                     }
@@ -398,12 +406,9 @@ private fun NetworkGroup() {
 @Composable
 private fun AboutGroup(
     onOpenAbout: () -> Unit,
-    onOpenCrashLogs: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val ctx = LocalContext.current
     val uri = LocalUriHandler.current
-    val crashCount = remember(ctx) { CrashLogManager.listLogs(ctx).size }
 
     SettingGroup(
         icon = Icons.Outlined.Forum,
@@ -414,7 +419,7 @@ private fun AboutGroup(
             icon = Icons.Outlined.Info,
             title = stringResource(R.string.settings_about_animex),
             subtitle = stringResource(R.string.settings_about_animex_subtitle, BuildConfig.VERSION_NAME),
-            shape = itemShape(0, 4),
+            shape = itemShape(0, 3),
             container = cs.primaryContainer,
             content = cs.onPrimaryContainer,
             onClick = onOpenAbout,
@@ -423,7 +428,7 @@ private fun AboutGroup(
             icon = Icons.AutoMirrored.Outlined.Send,
             title = "MikuDayo",
             subtitle = stringResource(R.string.settings_telegram_subtitle),
-            shape = itemShape(1, 4),
+            shape = itemShape(1, 3),
             container = cs.secondaryContainer,
             content = cs.onSecondaryContainer,
             onClick = { uri.openUri(TELEGRAM_URL) },
@@ -432,11 +437,29 @@ private fun AboutGroup(
             icon = Icons.Outlined.FavoriteBorder,
             title = stringResource(R.string.settings_support_dev),
             subtitle = stringResource(R.string.settings_support_dev_subtitle),
-            shape = itemShape(2, 4),
+            shape = itemShape(2, 3),
             container = cs.tertiaryContainer,
             content = cs.onTertiaryContainer,
             onClick = { uri.openUri(SUPPORT_DEV_URL) },
         )
+    }
+}
+
+@Composable
+private fun DeveloperGroup(
+    onOpenCrashLogs: () -> Unit,
+    onOpenAdminNotify: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
+    val crashCount = remember(ctx) { CrashLogManager.listLogs(ctx).size }
+    val adminReady = remember(ctx) { AdminFcmSender.isConfigured(ctx) }
+
+    SettingGroup(
+        icon = Icons.Outlined.Terminal,
+        title = stringResource(R.string.settings_developer),
+        initiallyExpanded = false,
+    ) {
         PrefItem(
             icon = Icons.Outlined.BugReport,
             title = stringResource(R.string.settings_crash_logs),
@@ -446,12 +469,30 @@ private fun AboutGroup(
                 } else {
                     stringResource(R.string.settings_crash_logs_empty)
                 },
-            shape = itemShape(3, 4),
+            shape = itemShape(0, 2),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.error,
             badgeTint = cs.onError,
             onClick = onOpenCrashLogs,
+        )
+        PrefItem(
+            icon = Icons.Outlined.Campaign,
+            title = stringResource(R.string.settings_admin_notify),
+            subtitle =
+                stringResource(
+                    if (adminReady) {
+                        R.string.settings_admin_notify_ready_subtitle
+                    } else {
+                        R.string.settings_admin_notify_subtitle
+                    },
+                ),
+            shape = itemShape(1, 2),
+            container = itemContainer(),
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = onOpenAdminNotify,
         )
     }
 }

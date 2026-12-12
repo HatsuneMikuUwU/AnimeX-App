@@ -1,4 +1,11 @@
+import java.security.SecureRandom
+import java.util.Base64
 import java.util.Properties
+import javax.crypto.Cipher
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 plugins {
     alias(libs.plugins.android.application)
@@ -43,6 +50,38 @@ fun mask(value: String): String {
         .joinToString("")
 }
 
+fun encryptAdminVault(
+    projectId: String,
+    saRaw: String,
+    code: String,
+): String {
+    if (projectId.isBlank() || saRaw.isBlank() || code.isBlank()) return ""
+    val trimmedSa = saRaw.trim()
+    val saJson =
+        if (trimmedSa.startsWith("{")) {
+            trimmedSa
+        } else {
+            String(Base64.getMimeDecoder().decode(trimmedSa), Charsets.UTF_8).trim()
+        }
+    if (!saJson.startsWith("{")) return ""
+    val plain = "${projectId.trim()}\n$saJson".toByteArray(Charsets.UTF_8)
+    val rng = SecureRandom()
+    val salt = ByteArray(16).also(rng::nextBytes)
+    val iv = ByteArray(12).also(rng::nextBytes)
+    val spec = PBEKeySpec(code.trim().toCharArray(), salt, 120_000, 256)
+    val keyBytes =
+        try {
+            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
+        }
+    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+    cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(keyBytes, "AES"), GCMParameterSpec(128, iv))
+    val encrypted = cipher.doFinal(plain)
+    val enc = Base64.getEncoder()
+    return "v1:${enc.encodeToString(salt)}:${enc.encodeToString(iv)}:${enc.encodeToString(encrypted)}"
+}
+
 val isReleaseBuild = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
 val hasReleaseKeystore =
     System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let { file(it).exists() } == true
@@ -79,6 +118,17 @@ android {
             "String",
             "DEFAULT_ACCOUNT_PASS",
             "\"${mask(secret("ANIMEIN_DEFAULT_PASS", "animein.default.pass"))}\"",
+        )
+        val adminFcmVault =
+            encryptAdminVault(
+                projectId = secret("FCM_PROJECT_ID", "fcm.project.id"),
+                saRaw = secret("FCM_SERVICE_ACCOUNT_JSON", "fcm.service.account.json"),
+                code = secret("ADMIN_NOTIFY_CODE", "admin.notify.code"),
+            )
+        buildConfigField(
+            "String",
+            "ADMIN_FCM_VAULT",
+            "\"$adminFcmVault\"",
         )
 
         externalNativeBuild {

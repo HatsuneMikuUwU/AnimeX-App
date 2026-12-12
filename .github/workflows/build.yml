@@ -69,6 +69,9 @@ jobs:
           API_GATE_URL: ${{ secrets.API_GATE_URL }}
           ANIMEIN_DEFAULT_USER: ${{ secrets.ANIMEIN_DEFAULT_USER }}
           ANIMEIN_DEFAULT_PASS: ${{ secrets.ANIMEIN_DEFAULT_PASS }}
+          FCM_PROJECT_ID: ${{ secrets.FCM_PROJECT_ID }}
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+          ADMIN_NOTIFY_CODE: ${{ secrets.ADMIN_NOTIFY_CODE }}
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ github.token }}
         run: gradle assembleRelease --stacktrace

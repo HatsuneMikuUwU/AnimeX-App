@@ -119,7 +119,8 @@ try:
 except urllib.error.HTTPError as e:
     status, text = e.code, e.read().decode()
 
-print(f"\nFCM response (HTTP {status}):")
+print(f"
+FCM response (HTTP {status}):")
 try:
     print(json.dumps(json.loads(text), indent=2))
 except ValueError:
@@ -130,4 +131,5 @@ if status != 200:
         f"FCM push failed with HTTP {status}. Check FCM_PROJECT_ID, the service account JSON "
         "and that the account has the 'Firebase Cloud Messaging Admin' role."
     )
-print(f"\nSent to topic '{topic}'")
+print(f"
+Sent to topic '{topic}'")

@@ -47,6 +47,10 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
+    @Serializable data class AdminNotify(
+        override val uid: String = newUid(),
+    ) : Route
+
     @Serializable data class Downloads(
         override val uid: String = newUid(),
     ) : Route

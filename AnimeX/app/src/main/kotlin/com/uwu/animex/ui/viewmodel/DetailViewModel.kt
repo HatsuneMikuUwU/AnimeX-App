@@ -113,37 +113,26 @@ class DetailViewModel(
                             TenraiEpisodes()
                         }
                     }
-                val scoreSource = effectiveScoreSource(SyncSourcePref.source.value)
-                val sc =
-                    async {
-                        try {
-                            resolveSyncScore(animeId, scoreSource, force)
-                        } catch (ce: CancellationException) {
-                            throw ce
-                        } catch (_: Exception) {
-                            null
-                        }
-                    }
                 val detail = m.await()
                 val episodes = e.await()
+                val extraDeadline = System.currentTimeMillis() + EXTRA_SYNC_TIMEOUT_MS
                 var aniZipResolved = false
                 val aniZipRaw =
-                    withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
+                    withTimeoutOrNull((extraDeadline - System.currentTimeMillis()).coerceAtLeast(1L)) {
                         z.await().also { aniZipResolved = true }
                     }
                 if (!aniZipResolved) z.cancel()
                 var tenraiResolved = false
+                val tenraiRem = extraDeadline - System.currentTimeMillis()
                 val tenrai =
-                    withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
-                        t.await().also { tenraiResolved = true }
-                    } ?: TenraiEpisodes()
-                if (!tenraiResolved) t.cancel()
-                var scoreResolved = false
-                val syncScore =
-                    withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
-                        sc.await().also { scoreResolved = true }
+                    if (tenraiRem > 0L) {
+                        withTimeoutOrNull(tenraiRem) {
+                            t.await().also { tenraiResolved = true }
+                        } ?: TenraiEpisodes()
+                    } else {
+                        TenraiEpisodes()
                     }
-                if (!scoreResolved) sc.cancel()
+                if (!tenraiResolved) t.cancel()
                 val mergedAniZip = aniZipRaw.mergeWithTenrai(tenrai.episodes)
                 buildPayload(
                     full = detail,
@@ -152,9 +141,6 @@ class DetailViewModel(
                     aniZipResolved = aniZipResolved && tenraiResolved,
                     episodeFlags = tenrai.flags,
                     episodeFlagsResolved = tenraiResolved,
-                    syncScore = syncScore,
-                    syncScoreSource = scoreSource,
-                    syncScoreResolved = scoreResolved,
                 )
             }
         },
