@@ -11,6 +11,7 @@ import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.sync.mal.MALApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -68,8 +69,13 @@ object MalIdLookup {
         val data: DataNode? = null,
     )
 
+    private data class MalScoreResponse(
+        val mean: Double? = null,
+    )
+
     private const val PREF_NAME = "animex_id_map_cache"
     private const val ENDPOINT = "https://graphql.anilist.co"
+    private const val MAL_API = "https://api.myanimelist.net/v2"
     private const val QUERY =
         "query(${'$'}s: String) { Page(page: 1, perPage: 10) { " +
             "media(search: ${'$'}s, type: ANIME, sort: [SEARCH_MATCH]) " +
@@ -84,6 +90,8 @@ object MalIdLookup {
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Ids?>>()
     private val aniScoreCache = TtlCache<Int, Int>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
     private val aniScoreInFlight = ConcurrentHashMap<Int, CompletableDeferred<Int?>>()
+    private val malScoreCache = TtlCache<Int, Double>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
+    private val malScoreInFlight = ConcurrentHashMap<Int, CompletableDeferred<Double?>>()
 
     @Volatile
     private var prefs: SharedPreferences? = null
@@ -222,6 +230,7 @@ object MalIdLookup {
     fun clearCache() {
         idsCache.clear()
         aniScoreCache.clear()
+        malScoreCache.clear()
         prefs?.edit()?.clear()?.apply()
     }
 
@@ -281,6 +290,63 @@ object MalIdLookup {
     }
 
     suspend fun find(movieId: String?): Int? = findIds(movieId)?.malId
+
+    fun cachedMalScore(malId: Int): Double? = if (malId <= 0) null else malScoreCache.get(malId)
+
+    suspend fun malScore(
+        malId: Int,
+        forceRefresh: Boolean = false,
+    ): Double? {
+        if (malId <= 0) return null
+        if (!forceRefresh) {
+            malScoreCache.get(malId)?.let { return it }
+        }
+
+        val fresh = CompletableDeferred<Double?>()
+        val existing = malScoreInFlight.putIfAbsent(malId, fresh)
+        if (existing != null) {
+            return existing.await()
+        }
+
+        return try {
+            val score = fetchMalScore(malId)
+            fresh.complete(score)
+            score
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            fresh.complete(null)
+            null
+        } finally {
+            malScoreInFlight.remove(malId, fresh)
+        }
+    }
+
+    private suspend fun fetchMalScore(malId: Int): Double? =
+        withContext(Dispatchers.IO) {
+            val clientId = MALApi.CLIENT_ID
+            if (clientId.isBlank()) return@withContext null
+            val req =
+                Request
+                    .Builder()
+                    .url("$MAL_API/anime/$malId?fields=mean")
+                    .header("X-MAL-CLIENT-ID", clientId)
+                    .header("Accept", "application/json")
+                    .build()
+            http.newCall(req).execute().use { r ->
+                if (!r.isSuccessful) return@withContext null
+                val score =
+                    gson
+                        .fromJson(r.body.string(), MalScoreResponse::class.java)
+                        ?.mean
+                        ?.takeIf { it > 0.0 }
+                if (score != null) {
+                    malScoreCache.put(malId, score)
+                }
+                score
+            }
+        }
 
     fun cachedAniListScore(aniId: Int): Int? = if (aniId <= 0) null else aniScoreCache.get(aniId)
 

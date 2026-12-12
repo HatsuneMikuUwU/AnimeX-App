@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -179,13 +180,14 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
         },
         snackbarHost = { FloatingBulletinHost(snackbar) },
     ) { pad ->
-        val topInset = LocalTopInset.current
-        val bottomInset = LocalBottomInset.current
         BlurContentBox(pad, backdrop) {
+            val topInset = LocalTopInset.current
+            val bottomInset = LocalBottomInset.current
             Column(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .imePadding()
                         .verticalScroll(rememberScrollState())
                         .padding(top = topInset + 8.dp, bottom = bottomInset + 24.dp),
             ) {
@@ -309,16 +311,16 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                             ) {
                                 val types =
                                     listOf(
-                                        AdminNotifyType.DEV_ANNOUNCEMENT to stringResource(R.string.admin_notify_type_announcement),
-                                        AdminNotifyType.APP_UPDATE_STABLE to stringResource(R.string.admin_notify_type_stable),
-                                        AdminNotifyType.APP_UPDATE_DEV to stringResource(R.string.admin_notify_type_dev),
+                                        Triple(AdminNotifyType.DEV_ANNOUNCEMENT, stringResource(R.string.admin_notify_type_announcement), 1.45f),
+                                        Triple(AdminNotifyType.APP_UPDATE_STABLE, stringResource(R.string.admin_notify_type_stable), 1f),
+                                        Triple(AdminNotifyType.APP_UPDATE_DEV, stringResource(R.string.admin_notify_type_dev), 0.85f),
                                     )
-                                types.forEach { (type, label) ->
+                                types.forEach { (type, label, weight) ->
                                     val active = selectedType == type
                                     ExpressiveChip(
                                         label = label,
                                         onClick = { selectedType = type },
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(weight),
                                         containerColor = if (active) cs.primary else cs.surfaceContainerHighest,
                                         contentColor = if (active) cs.onPrimary else cs.onSurfaceVariant,
                                     )

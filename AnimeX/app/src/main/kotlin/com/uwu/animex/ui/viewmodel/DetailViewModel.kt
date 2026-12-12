@@ -626,7 +626,7 @@ class DetailViewModel(
             when (effectiveScoreSource(source)) {
                 SyncSource.MAL, SyncSource.LOCAL -> {
                     val malId = Mal.malIdFor(movieId) ?: MalIdLookup.cachedIds(movieId)?.malId
-                    val score = malId?.let { TenraiApi.cachedAnimeScore(it) }
+                    val score = malId?.let { MalIdLookup.cachedMalScore(it) }
                     score?.let { SyncAnimeScore(String.format(Locale.US, "%.2f", it), SyncSource.MAL) }
                 }
                 SyncSource.ANILIST -> {
@@ -646,7 +646,7 @@ class DetailViewModel(
             when (effectiveScoreSource(source)) {
                 SyncSource.MAL, SyncSource.LOCAL -> {
                     val malId = Mal.malIdFor(movieId) ?: aniZip?.mappings?.malId ?: MalIdLookup.find(movieId)
-                    val score = malId?.let { TenraiApi.animeScore(it, forceRefresh = force) }
+                    val score = malId?.let { MalIdLookup.malScore(it, forceRefresh = force) }
                     score?.let { SyncAnimeScore(String.format(Locale.US, "%.2f", it), SyncSource.MAL) }
                 }
                 SyncSource.ANILIST -> {
