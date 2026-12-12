@@ -182,9 +182,11 @@ object MalIdLookup {
                         } catch (e: Exception) {
                             return@run null
                         }
-                    val ids = Ids(media?.idMal, media?.id, media?.score)
-                    if (media?.id != null && media.score != null) {
-                        aniScoreCache.put(media.id, media.score)
+                    val mediaAniId = media?.id
+                    val mediaScore = media?.score
+                    val ids = Ids(media?.idMal, mediaAniId, mediaScore)
+                    if (mediaAniId != null && mediaScore != null) {
+                        aniScoreCache.put(mediaAniId, mediaScore)
                     }
                     idsCache.put(movieId, ids)
                     ids.takeIf { it.malId != null || it.aniId != null }
