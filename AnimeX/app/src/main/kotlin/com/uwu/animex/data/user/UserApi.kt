@@ -121,13 +121,17 @@ object UserApi {
                 .ifBlank { "Android" }
         }.getOrDefault("Android")
 
-    private fun authParams(): Map<String, String> {
+    private fun authParams(forQuery: Boolean): Map<String, String> {
         if (!UserSession.accessToken().isNullOrBlank()) {
-            return mapOf("apk_ver" to APK_VER)
+            return if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
         }
-        val id = UserSession.userId() ?: return mapOf("apk_ver" to APK_VER)
-        val key = UserSession.keyClient() ?: return mapOf("apk_ver" to APK_VER)
-        return mapOf("id_user" to id, "key_client" to key, "apk_ver" to APK_VER)
+        val id = UserSession.userId() ?: return if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
+        val key = UserSession.keyClient() ?: return if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
+        return if (forQuery) {
+            mapOf("id_user" to id, "key_client" to key, "apk_ver" to APK_VER)
+        } else {
+            mapOf("id_user" to id, "key_client" to key)
+        }
     }
 
     private fun cacheGuestToken(bundle: AuthTokenBundle) {
@@ -257,13 +261,14 @@ object UserApi {
         extraHeaders: Map<String, String> = emptyMap(),
     ): JsonObject =
         withContext(Dispatchers.IO) {
+            val readOnly = method == "GET" || method == "DELETE"
             val creds =
                 when {
                     jsonBody != null -> emptyMap()
-                    authed -> authParams()
-                    else -> mapOf("apk_ver" to APK_VER)
+                    authed -> authParams(forQuery = readOnly)
+                    readOnly -> mapOf("apk_ver" to APK_VER)
+                    else -> emptyMap()
                 }
-            val readOnly = method == "GET" || method == "DELETE"
             val finalQuery = if (readOnly) query + creds else query
             val finalForm =
                 when {
@@ -342,8 +347,20 @@ object UserApi {
                 var bearer = if (authed) ensureAccessToken() else null
 
                 var (code, obj) = executeOnce(domain, guest, bearer)
+                val initialMessage = messageOf(obj)
                 val authRequired =
-                    code == 401 || codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true)
+                    code == 401 ||
+                        code == 403 ||
+                        codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true) ||
+                        (
+                            authed &&
+                                initialMessage != null &&
+                                (
+                                    initialMessage.contains("login", ignoreCase = true) ||
+                                        initialMessage.contains("token", ignoreCase = true) ||
+                                        initialMessage.contains("sesi", ignoreCase = true)
+                                )
+                        )
 
                 if (authRequired && allowAuthRetry) {
                     var retried = false

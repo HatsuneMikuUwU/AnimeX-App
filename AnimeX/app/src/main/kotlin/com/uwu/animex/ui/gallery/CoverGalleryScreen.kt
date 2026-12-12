@@ -534,30 +534,35 @@ private fun CoverArtworkCard(
                     url = artwork.pokemon,
                     modifier = Modifier.size(26.dp),
                 )
-                Text(
-                    text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (artwork.isPro) {
-                    Surface(
-                        shape = CircleShape,
-                        color = cs.primaryContainer,
-                        contentColor = cs.onPrimaryContainer,
-                    ) {
-                        Text(
-                            text = "PRO",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (artwork.isPro) {
+                        Surface(
+                            shape = CircleShape,
+                            color = cs.primaryContainer,
+                            contentColor = cs.onPrimaryContainer,
+                        ) {
+                            Text(
+                                text = "PRO",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
                     }
                 }
-                Spacer(Modifier.weight(1f))
                 Surface(
                     shape = CircleShape,
                     color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
