@@ -137,10 +137,11 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                 onSuccess = { saved ->
                     config = saved
                     codeState.setTextAndPlaceCursorAtEnd("")
-                    snackbar.show(ctx.getString(R.string.admin_notify_unlocked_ok))
+                    snackbar.show(scope, ctx.getString(R.string.admin_notify_unlocked_ok))
                 },
                 onFailure = { err ->
                     snackbar.show(
+                        scope,
                         err.message ?: ctx.getString(R.string.admin_notify_unlock_failed),
                     )
                 },
@@ -177,10 +178,10 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
             )
         },
         snackbarHost = { FloatingBulletinHost(snackbar) },
-    ) { _ ->
+    ) { pad ->
         val topInset = LocalTopInset.current
         val bottomInset = LocalBottomInset.current
-        BlurContentBox(backdrop) {
+        BlurContentBox(pad, backdrop) {
             Column(
                 modifier =
                     Modifier
@@ -405,7 +406,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                                         if (isAnnouncement) {
                                             val b = bodyState.text.toString().trim()
                                             if (b.isEmpty()) {
-                                                scope.launch { snackbar.show(ctx.getString(R.string.admin_notify_body_required)) }
+                                                snackbar.show(scope, ctx.getString(R.string.admin_notify_body_required))
                                                 return@hapticClick
                                             }
                                             AppNotifier.showDevAnnouncement(
@@ -417,18 +418,17 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                                         } else {
                                             val v = versionState.text.toString().trim().removePrefix("v").removePrefix("V")
                                             if (v.isEmpty()) {
-                                                scope.launch { snackbar.show(ctx.getString(R.string.admin_notify_version_required)) }
+                                                snackbar.show(scope, ctx.getString(R.string.admin_notify_version_required))
                                                 return@hapticClick
                                             }
                                             AppNotifier.showAppUpdate(ctx, v)
                                         }
-                                    scope.launch {
-                                        snackbar.show(
-                                            ctx.getString(
-                                                if (posted) R.string.admin_notify_test_sent else R.string.admin_notify_test_blocked,
-                                            ),
-                                        )
-                                    }
+                                    snackbar.show(
+                                        scope,
+                                        ctx.getString(
+                                            if (posted) R.string.admin_notify_test_sent else R.string.admin_notify_test_blocked,
+                                        ),
+                                    )
                                 },
                             shapes = ButtonDefaults.shapes(),
                             enabled = !sending,
@@ -472,7 +472,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                     showLockDialog = false
                     AdminFcmSender.lock(ctx)
                     config = AdminFcmSender.loadConfig(ctx)
-                    scope.launch { snackbar.show(ctx.getString(R.string.admin_notify_locked_ok)) }
+                    snackbar.show(scope, ctx.getString(R.string.admin_notify_locked_ok))
                 }
             },
             dismissButton = { DialogCancelButton { showLockDialog = false } },
@@ -517,10 +517,11 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                         sending = false
                         result.fold(
                             onSuccess = {
-                                snackbar.show(ctx.getString(R.string.admin_notify_sent_ok, selectedType.topic))
+                                snackbar.show(scope, ctx.getString(R.string.admin_notify_sent_ok, selectedType.topic))
                             },
                             onFailure = { err ->
                                 snackbar.show(
+                                    scope,
                                     err.message ?: ctx.getString(R.string.settings_unknown_error),
                                 )
                             },
