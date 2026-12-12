@@ -1084,5 +1084,6 @@
     <string name="crash_log_copied">Crash log copied</string>
     <string name="crash_log_share">Share</string>
     <string name="crash_log_clear_all">Clear all</string>
-    <string name="crash_log_empty">No crash logs available.</string>
+    <string name="crash_log_empty">No crash logs yet</string>
+    <string name="crash_log_empty_message">When an unexpected error occurs, crash reports will appear here.</string>
 </resources>

@@ -1067,5 +1067,6 @@
     <string name="crash_log_copied">Log crash disalin</string>
     <string name="crash_log_share">Bagikan</string>
     <string name="crash_log_clear_all">Hapus semua</string>
-    <string name="crash_log_empty">Belum ada log crash tersimpan.</string>
+    <string name="crash_log_empty">Belum ada log crash</string>
+    <string name="crash_log_empty_message">Jika terjadi error tak terduga, laporan crash akan muncul di sini.</string>
 </resources>

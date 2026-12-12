@@ -6,7 +6,6 @@
 package com.uwu.animex.ui.crash
 
 import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,12 +42,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,11 +66,14 @@ import com.uwu.animex.R
 import com.uwu.animex.core.crash.CrashLogEntry
 import com.uwu.animex.core.crash.CrashLogManager
 import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
+import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -91,6 +95,8 @@ fun CrashLogsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
+    val snackbar = remember { SnackbarHostState() }
+    val snackScope = rememberCoroutineScope()
     var logs by remember { mutableStateOf(CrashLogManager.listLogs(ctx)) }
     var selected by remember { mutableStateOf<CrashLogEntry?>(null) }
     val dateFormat = remember { SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault()) }
@@ -118,7 +124,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                 onClick =
                                     hapticClick {
                                         CrashLogManager.copyToClipboard(ctx, currentText)
-                                        Toast.makeText(ctx, ctx.getString(R.string.crash_log_copied), Toast.LENGTH_SHORT).show()
+                                        snackbar.show(snackScope, ctx.getString(R.string.crash_log_copied))
                                     },
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
@@ -178,6 +184,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                     },
             )
         },
+        snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
         containerColor = screenContainerColor(),
     ) { pad ->
         BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
@@ -236,35 +243,11 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(bottomInset + 16.dp))
                 }
             } else if (logs.isEmpty()) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = cs.surfaceContainerHigh,
-                        modifier = Modifier.size(64.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Outlined.BugReport,
-                                contentDescription = null,
-                                tint = cs.onSurfaceVariant,
-                                modifier = Modifier.size(30.dp),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        text = stringResource(R.string.crash_log_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = cs.onSurfaceVariant,
-                    )
-                }
+                AnimatedEmptyState(
+                    icon = Icons.Outlined.BugReport,
+                    title = stringResource(R.string.crash_log_empty),
+                    message = stringResource(R.string.crash_log_empty_message),
+                )
             } else {
                 LazyColumn(
                     modifier =
