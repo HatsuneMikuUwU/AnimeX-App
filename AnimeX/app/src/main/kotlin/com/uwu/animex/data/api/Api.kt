@@ -463,7 +463,8 @@ object Api {
     ): String {
         val volatile = NativeCore.isVolatile(path) || path == cuplixServerPath
         val key = cacheKey(path, params)
-        val ttl = CachePolicy.ttlMs(kindOf(path))
+        val kind = kindOf(path)
+        val ttl = CachePolicy.ttlMs(kind)
 
         if (!volatile && !force) {
             if (ttl > 0L) {
@@ -472,6 +473,17 @@ object Api {
             }
             if (!ConnectivityMonitor.isOnline()) {
                 withContext(Dispatchers.IO) { cache.getStale(key) }?.let { return it }
+            } else {
+                val swr = CachePolicy.staleWhileRevalidateMs(kind)
+                if (swr > ttl) {
+                    val stale =
+                        cache.getMemory(key, swr)
+                            ?: withContext(Dispatchers.IO) { cache.getDisk(key, swr) }
+                    if (stale != null) {
+                        refreshInBackground(key, path, params)
+                        return stale
+                    }
+                }
             }
         }
 
@@ -489,6 +501,31 @@ object Api {
                 if (stale != null) return stale
             }
             throw e.normalized()
+        }
+    }
+
+    private val refreshing: MutableSet<String> = java.util.concurrent.ConcurrentHashMap
+        .newKeySet()
+
+    private fun refreshInBackground(
+        key: String,
+        path: String,
+        params: Map<String, String>,
+    ) {
+        if (!refreshing.add(key)) return
+        AppScope.io.launch {
+            try {
+                ensureDomains()
+                val body = withFallback { domain -> fetchShared(key, domain, path, params) }
+                networkPaths.add(path)
+                cache.put(key, body)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Data basi tetap dipakai; percobaan berikutnya akan mengulang.
+            } finally {
+                refreshing.remove(key)
+            }
         }
     }
 

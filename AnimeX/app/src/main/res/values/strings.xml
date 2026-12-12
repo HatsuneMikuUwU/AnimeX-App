@@ -374,6 +374,7 @@
     <string name="str_cyan">Cyan</string>
     <string name="str_daily">Daily</string>
     <string name="str_auth_required_401">Login required or session expired (401).</string>
+    <string name="str_access_denied_403">Access denied (403). You don't have permission, or the server blocked this request.</string>
     <string name="str_data_not_found_404">Data not found (404).</string>
     <string name="str_days_planned">Days planned</string>
     <string name="str_days_watched">Days watched</string>

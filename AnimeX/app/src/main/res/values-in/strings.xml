@@ -368,6 +368,7 @@
     <string name="str_cyan">Sian</string>
     <string name="str_daily">Tiap hari</string>
     <string name="str_auth_required_401">Perlu masuk akun atau sesi sudah habis (401).</string>
+    <string name="str_access_denied_403">Akses ditolak (403). Kamu tidak punya izin, atau server memblokir permintaan ini.</string>
     <string name="str_data_not_found_404">Datanya gak ketemu (404).</string>
     <string name="str_days_planned">Hari direncanakan</string>
     <string name="str_days_watched">Hari nonton</string>

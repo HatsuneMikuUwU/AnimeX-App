@@ -15,10 +15,12 @@ class RetryInterceptor(
     private val maxRetries: Int = 3,
     private val baseDelayMs: Long = 500L,
     private val maxRetryAfterMs: Long = 15_000L,
+    private val maxIoRetries: Int = 1,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         var attempt = 0
+        var ioAttempt = 0
         while (true) {
             var retryAfterMs = 0L
             try {
@@ -29,12 +31,15 @@ class RetryInterceptor(
                 response.close()
             } catch (e: IOException) {
                 val giveUp =
-                    !request.isRetrySafe() ||
+                    e is ApiException ||
+                        !request.isRetrySafe() ||
                         attempt >= maxRetries ||
+                        ioAttempt >= maxIoRetries ||
                         chain.call().isCanceled() ||
                         e is UnknownServiceException ||
                         !ConnectivityMonitor.isOnline()
                 if (giveUp) throw e
+                ioAttempt++
             }
 
             attempt++

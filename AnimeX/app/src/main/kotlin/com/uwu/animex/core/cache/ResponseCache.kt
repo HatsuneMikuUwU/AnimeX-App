@@ -3,6 +3,8 @@ package com.uwu.animex.core.cache
 import android.util.LruCache
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
@@ -32,6 +34,15 @@ class ResponseCache(
 
     @Volatile
     private var dir: File? = null
+
+    // Satu thread agar urutan put/remove/clear ke disk tetap terjaga, tanpa memblokir pemanggil.
+    private val ioExecutor: ExecutorService =
+        Executors.newSingleThreadExecutor { r ->
+            Thread(r, "response-cache-io").apply {
+                isDaemon = true
+                priority = Thread.MIN_PRIORITY
+            }
+        }
 
     private val writes = AtomicInteger()
     private val tmpSeq = AtomicLong()
@@ -78,18 +89,21 @@ class ResponseCache(
     ) {
         val entry = Entry(body, System.currentTimeMillis())
         promote(key, entry)
-        writeDisk(key, entry)
-        if (writes.incrementAndGet() % TRIM_EVERY_WRITES == 0) trim(maxDiskBytes)
+        ioExecutor.execute {
+            writeDisk(key, entry)
+            if (writes.incrementAndGet() % TRIM_EVERY_WRITES == 0) trim(maxDiskBytes)
+        }
     }
 
     fun remove(key: String) {
         memory.remove(key)
-        fileFor(key)?.delete()
+        ioExecutor.execute { fileFor(key)?.delete() }
     }
 
     fun clear() {
         memory.evictAll()
-        dir?.listFiles()?.forEach { it.delete() }
+        // Tunggu agar ukuran cache yang dibaca setelah clear() sudah akurat.
+        runCatching { ioExecutor.submit { dir?.listFiles()?.forEach { it.delete() } }.get() }
     }
 
     private fun promote(

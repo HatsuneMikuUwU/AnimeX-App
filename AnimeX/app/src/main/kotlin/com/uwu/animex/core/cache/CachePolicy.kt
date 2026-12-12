@@ -16,4 +16,15 @@ enum class CacheKind(
 
 object CachePolicy {
     fun ttlMs(kind: CacheKind): Long = kind.ttlMs
+
+    /**
+     * Berapa lama data yang sudah kedaluwarsa boleh langsung ditampilkan sambil
+     * diperbarui di latar belakang. 0 = jangan pernah tampilkan data basi
+     * (pencarian dan daftar episode harus terasa segar).
+     */
+    fun staleWhileRevalidateMs(kind: CacheKind): Long =
+        when (kind) {
+            CacheKind.SEARCH, CacheKind.EPISODES -> 0L
+            else -> kind.ttlMs * 2
+        }
 }

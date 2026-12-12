@@ -27,10 +27,18 @@ class HostRateLimiterInterceptor : Interceptor {
             "api.tenrai.org" to HostState(HostPolicy(minIntervalMs = 300L, maxCooldownMs = 30_000L)),
         )
 
+    // Host ANIMEIN: tanpa jeda proaktif (minInterval 0), hanya bereaksi pada 429 / header X-RateLimit.
+    private val suffixStates =
+        listOf(
+            ".animein.net" to HostState(HostPolicy(minIntervalMs = 0L, maxCooldownMs = 20_000L)),
+        )
+
+    private fun stateFor(host: String): HostState? = states[host] ?: suffixStates.firstOrNull { host.endsWith(it.first) }?.second
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val host = request.url.host.lowercase()
-        val state = states[host] ?: return chain.proceed(request)
+        val state = stateFor(host) ?: return chain.proceed(request)
 
         acquireSlot(state, chain)
         val response = chain.proceed(request)
@@ -46,10 +54,16 @@ class HostRateLimiterInterceptor : Interceptor {
             synchronized(state) {
                 val now = System.currentTimeMillis()
                 val slotAt = maxOf(now, state.nextAllowedMs, state.blockedUntilMs)
-                state.nextAllowedMs = slotAt + state.currentIntervalMs
-                (slotAt - now).coerceAtLeast(0L)
+                if (slotAt - now > MAX_QUEUE_WAIT_MS) {
+                    -1L
+                } else {
+                    state.nextAllowedMs = slotAt + state.currentIntervalMs
+                    (slotAt - now).coerceAtLeast(0L)
+                }
             }
-        if (waitMs <= 0L) return
+        // Cooldown terlalu lama: gagal cepat (UI menampilkan "server sibuk") daripada menahan thread.
+        if (waitMs < 0L) throw ApiException.Http(429)
+        if (waitMs == 0L) return
         if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
         try {
             chain.call().sleepCancellable(waitMs)
@@ -112,6 +126,7 @@ class HostRateLimiterInterceptor : Interceptor {
     }
 
     companion object {
+        private const val MAX_QUEUE_WAIT_MS = 10_000L
         private const val LOW_BUDGET_THRESHOLD = 5
         private const val DEFAULT_429_COOLDOWN_MS = 5_000L
         private const val DEFAULT_EMPTY_BUCKET_COOLDOWN_MS = 2_000L
