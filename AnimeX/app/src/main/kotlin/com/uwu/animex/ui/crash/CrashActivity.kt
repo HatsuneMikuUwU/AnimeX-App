@@ -96,7 +96,7 @@ import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import top.yukonga.miuix.kmp.blur.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import java.io.File
 
 class CrashActivity : ComponentActivity() {
