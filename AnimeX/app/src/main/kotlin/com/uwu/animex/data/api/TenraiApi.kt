@@ -61,13 +61,21 @@ object TenraiApi {
             ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
         )
 
+    private val picturesCache =
+        TtlCache<Int, List<String>>(
+            maxEntries = 64,
+            ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
+        )
+
     private val etagCache = ConcurrentHashMap<Int, EtagEntry>()
     private val inFlight = ConcurrentHashMap<Int, CompletableDeferred<List<TenraiRecommendation>>>()
     private val flagsInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodeFlags>>()
+    private val picturesInFlight = ConcurrentHashMap<Int, CompletableDeferred<List<String>>>()
 
     fun clearCache() {
         recCache.clear()
         flagsCache.clear()
+        picturesCache.clear()
         etagCache.clear()
     }
 
@@ -121,6 +129,61 @@ object TenraiApi {
             flagsInFlight.remove(malId, fresh)
         }
     }
+
+    suspend fun pictures(
+        malId: Int,
+        forceRefresh: Boolean = false,
+    ): List<String> {
+        if (malId <= 0) return emptyList()
+        if (!forceRefresh) {
+            picturesCache.get(malId)?.let { return it }
+        }
+
+        val fresh = CompletableDeferred<List<String>>()
+        val existing = picturesInFlight.putIfAbsent(malId, fresh)
+        if (existing != null) {
+            return existing.await()
+        }
+
+        return try {
+            val result = fetchPictures(malId)
+            fresh.complete(result)
+            result
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            fresh.complete(emptyList())
+            emptyList()
+        } finally {
+            picturesInFlight.remove(malId, fresh)
+        }
+    }
+
+    private suspend fun fetchPictures(malId: Int): List<String> =
+        withContext(Dispatchers.IO) {
+            val req =
+                Request
+                    .Builder()
+                    .url("$BASE_URL/anime/$malId/pictures")
+                    .header("Accept", "application/json")
+                    .build()
+
+            http.newCall(req).execute().use { resp ->
+                when (resp.code) {
+                    404 -> {
+                        picturesCache.put(malId, emptyList())
+                        emptyList()
+                    }
+                    in 200..299 -> {
+                        val urls = parsePictures(resp.body.string())
+                        picturesCache.put(malId, urls)
+                        urls
+                    }
+                    else -> emptyList()
+                }
+            }
+        }
 
     private suspend fun fetchRecommendations(malId: Int): List<TenraiRecommendation> =
         withContext(Dispatchers.IO) {
@@ -283,5 +346,41 @@ object TenraiApi {
             numbers.add(epNum)
         }
         return numbers to hasNext
+    }
+
+    internal fun parsePictures(json: String): List<String> {
+        val root = runCatching { JsonParser.parseString(json) }.getOrNull() ?: return emptyList()
+        if (!root.isJsonObject) return emptyList()
+        val data =
+            root.asJsonObject
+                .get("data")
+                ?.takeIf { it.isJsonArray }
+                ?.asJsonArray ?: return emptyList()
+
+        val seen = HashSet<String>()
+        val result = ArrayList<String>(data.size())
+        for (el in data) {
+            if (!el.isJsonObject) continue
+            val obj = el.asJsonObject
+            val jpg = obj.get("jpg")?.takeIf { it.isJsonObject }?.asJsonObject
+            val webp = obj.get("webp")?.takeIf { it.isJsonObject }?.asJsonObject
+            val url =
+                listOf(
+                    jpg?.get("large_image_url"),
+                    webp?.get("large_image_url"),
+                    jpg?.get("image_url"),
+                    webp?.get("image_url"),
+                ).firstNotNullOfOrNull { candidate ->
+                    candidate
+                        ?.takeIf { it.isJsonPrimitive }
+                        ?.asString
+                        ?.trim()
+                        ?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
+                } ?: continue
+            if (seen.add(url.lowercase())) {
+                result.add(url)
+            }
+        }
+        return result
     }
 }

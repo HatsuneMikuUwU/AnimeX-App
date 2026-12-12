@@ -620,7 +620,7 @@ private fun CoverArtworkCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (artwork.isAniZip) {
+                if (artwork.isExternal) {
                     Box(
                         modifier =
                             Modifier
@@ -642,7 +642,7 @@ private fun CoverArtworkCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.gallery_source_anizip),
+                            text = artwork.externalSourceLabel(),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = cs.onSurface,

@@ -199,6 +199,24 @@ internal fun List<AniZipImage>.toAniZipArtworks(kind: String): List<MovieArtwork
         )
     }
 
+internal fun List<String>.toTenraiArtworks(): List<MovieArtwork> =
+    mapIndexed { index, url ->
+        MovieArtwork(
+            id = "tenrai_poster_$index",
+            image = url,
+            username = "Tenrai",
+            source = "tenrai",
+        )
+    }
+
+@Composable
+internal fun MovieArtwork.externalSourceLabel(): String =
+    when {
+        isTenrai -> stringResource(R.string.gallery_source_tenrai)
+        isAniZip -> stringResource(R.string.gallery_source_anizip)
+        else -> username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user)
+    }
+
 @Composable
 internal fun GallerySortSheet(
     current: GallerySort,
@@ -574,7 +592,7 @@ internal fun ArtworkViewerDialog(
                         .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (artwork != null && !artwork.isAniZip) {
+                if (artwork != null && !artwork.isExternal) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -614,7 +632,7 @@ internal fun ArtworkViewerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (artwork != null && artwork.isAniZip) {
+                    if (artwork != null && artwork.isExternal) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -635,7 +653,7 @@ internal fun ArtworkViewerDialog(
                                 )
                             }
                             Text(
-                                text = stringResource(R.string.gallery_source_anizip),
+                                text = artwork.externalSourceLabel(),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = Color.White,
                                 fontWeight = FontWeight.SemiBold,

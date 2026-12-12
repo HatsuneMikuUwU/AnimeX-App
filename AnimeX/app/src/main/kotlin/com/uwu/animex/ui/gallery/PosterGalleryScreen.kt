@@ -68,7 +68,10 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.api.MalIdLookup
+import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.local.ArtworkOverrides
+import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.user.UserApi
@@ -119,15 +122,29 @@ fun PosterGalleryScreen(
 
     var items by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
     var aniZipItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
-    var aniZipLoaded by remember(movieId) { mutableStateOf(false) }
+    var tenraiItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
+    var externalLoaded by remember(movieId) { mutableStateOf(false) }
     var mine by remember(movieId) { mutableStateOf<MovieArtworkMine?>(null) }
     val displayItems =
-        remember(items, aniZipItems) {
-            if (aniZipItems.isEmpty()) {
+        remember(items, aniZipItems, tenraiItems) {
+            if (aniZipItems.isEmpty() && tenraiItems.isEmpty()) {
                 items
             } else {
-                val seen = aniZipItems.mapNotNull { it.image?.trim()?.lowercase() }.toHashSet()
-                aniZipItems + items.filter { it.image?.trim()?.lowercase() !in seen }
+                val seen = HashSet<String>()
+                val merged = ArrayList<MovieArtwork>(aniZipItems.size + tenraiItems.size + items.size)
+                for (item in aniZipItems) {
+                    val key = item.image?.trim()?.lowercase()
+                    if (key == null || seen.add(key)) merged.add(item)
+                }
+                for (item in tenraiItems) {
+                    val key = item.image?.trim()?.lowercase()
+                    if (key == null || seen.add(key)) merged.add(item)
+                }
+                for (item in items) {
+                    val key = item.image?.trim()?.lowercase()
+                    if (key == null || seen.add(key)) merged.add(item)
+                }
+                merged
             }
         }
     var page by remember(movieId) { mutableIntStateOf(0) }
@@ -152,9 +169,9 @@ fun PosterGalleryScreen(
             } else {
                 loadingMore = true
             }
-            val fetchAniZip = reset && (isRefresh || !aniZipLoaded)
+            val fetchExternal = reset && (isRefresh || !externalLoaded)
             val aniZipDeferred =
-                if (fetchAniZip) {
+                if (fetchExternal) {
                     async {
                         runSuspendCatching {
                             if (isRefresh) {
@@ -167,6 +184,21 @@ fun PosterGalleryScreen(
                 } else {
                     null
                 }
+            val tenraiDeferred =
+                if (fetchExternal) {
+                    async {
+                        runSuspendCatching {
+                            val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
+                            if (malId != null) {
+                                TenraiApi.pictures(malId, forceRefresh = isRefresh)
+                            } else {
+                                emptyList()
+                            }
+                        }.getOrDefault(emptyList())
+                    }
+                } else {
+                    null
+                }
             val communityDeferred =
                 async {
                     runSuspendCatching {
@@ -175,11 +207,13 @@ fun PosterGalleryScreen(
                 }
 
             val aniZipInfo = aniZipDeferred?.await()
+            val tenraiUrls = tenraiDeferred?.await()
             val communityResult = communityDeferred.await()
 
-            if (fetchAniZip) {
+            if (fetchExternal) {
                 aniZipItems = aniZipInfo?.posters?.toAniZipArtworks("poster").orEmpty()
-                aniZipLoaded = true
+                tenraiItems = tenraiUrls.orEmpty().toTenraiArtworks()
+                externalLoaded = true
             }
             communityResult
                 .onSuccess { res ->
@@ -626,7 +660,7 @@ private fun PosterArtworkCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (artwork.isAniZip) {
+                if (artwork.isExternal) {
                     Box(
                         modifier =
                             Modifier
@@ -643,7 +677,7 @@ private fun PosterArtworkCard(
                         )
                     }
                     Text(
-                        text = stringResource(R.string.gallery_source_anizip),
+                        text = artwork.externalSourceLabel(),
                         style = MaterialTheme.typography.labelMedium,
                         color = cs.onSurface,
                         maxLines = 1,

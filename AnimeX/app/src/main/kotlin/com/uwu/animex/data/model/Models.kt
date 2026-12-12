@@ -300,6 +300,7 @@ data class MovieArtwork(
     val isLiked: Boolean get() = action.equals("Y", ignoreCase = true)
     val isDisliked: Boolean get() = action.equals("N", ignoreCase = true)
     val isAniZip: Boolean get() = source.equals("anizip", ignoreCase = true)
+    val isTenrai: Boolean get() = source.equals("tenrai", ignoreCase = true)
     val isExternal: Boolean get() = !source.isNullOrBlank()
 }
 

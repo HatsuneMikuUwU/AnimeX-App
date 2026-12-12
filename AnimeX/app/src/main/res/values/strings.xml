@@ -1104,8 +1104,8 @@
     <string name="live_log_empty_message">Network requests, key changes, settings, and app actions will appear here in real time.</string>
 
     <string name="gallery_section_label">Gallery</string>
-    <string name="gallery_poster_short">Poster</string>
-    <string name="gallery_cover_short">Cover</string>
+    <string name="gallery_poster_short">Change poster</string>
+    <string name="gallery_cover_short">Change cover</string>
     <string name="gallery_poster_title">Poster Gallery</string>
     <string name="gallery_cover_title">Cover Gallery</string>
     <string name="gallery_sort_top">Top</string>
@@ -1138,6 +1138,7 @@
     <string name="gallery_upload_exists">Delete your current submission first to upload a new one</string>
     <string name="gallery_upload_read_failed">Failed to read selected image</string>
     <string name="gallery_source_anizip">AniZip</string>
+    <string name="gallery_source_tenrai">Tenrai</string>
     <string name="gallery_active_badge">Active</string>
     <string name="gallery_set_poster">Set as poster</string>
     <string name="gallery_set_cover">Set as cover</string>
