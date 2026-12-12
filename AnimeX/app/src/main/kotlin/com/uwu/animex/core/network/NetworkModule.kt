@@ -8,6 +8,7 @@ import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 object NetworkModule {
@@ -23,6 +24,15 @@ object NetworkModule {
     private const val BROWSER_UA =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/126.0.0.0 Mobile Safari/537.36"
+
+    private fun withBrowserUa(request: Request): Request.Builder {
+        val builder = request.newBuilder()
+        val ua = request.header("User-Agent")
+        if (ua.isNullOrBlank() || ua.contains("okhttp", ignoreCase = true)) {
+            builder.header("User-Agent", BROWSER_UA)
+        }
+        return builder
+    }
 
     val client: OkHttpClient by lazy {
         OkHttpClient
@@ -54,13 +64,8 @@ object NetworkModule {
             .connectTimeout(20, TimeUnit.SECONDS)
             .callTimeout(75, TimeUnit.SECONDS)
             .addInterceptor { chain ->
-                val request = chain.request()
-                val builder = request.newBuilder()
-                val ua = request.header("User-Agent")
-                if (ua.isNullOrBlank() || ua.contains("okhttp", ignoreCase = true)) {
-                    builder.header("User-Agent", BROWSER_UA)
-                }
-                if (request.header("Accept").isNullOrBlank()) {
+                val builder = withBrowserUa(chain.request())
+                if (chain.request().header("Accept").isNullOrBlank()) {
                     builder.header("Accept", "application/json")
                 }
                 chain.proceed(builder.build())
@@ -73,12 +78,7 @@ object NetworkModule {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(45, TimeUnit.SECONDS)
             .addInterceptor { chain ->
-                val request = chain.request()
-                val builder = request.newBuilder()
-                val ua = request.header("User-Agent")
-                if (ua.isNullOrBlank() || ua.contains("okhttp", ignoreCase = true)) {
-                    builder.header("User-Agent", BROWSER_UA)
-                }
+                val builder = withBrowserUa(chain.request())
                 chain.proceed(builder.build())
             }.build()
     }

@@ -6,9 +6,8 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.sync.HttpException
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
-import java.net.ConnectException
+import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 import java.net.UnknownServiceException
 import javax.net.ssl.SSLException
 
@@ -58,9 +57,8 @@ fun IOException.toApiException(): ApiException =
         this is ApiException -> this
         this is UnknownServiceException -> ApiException.Blocked(this)
         !ConnectivityMonitor.isOnline() -> ApiException.Offline(this)
-        this is SocketTimeoutException -> ApiException.Timeout(this)
+        this is SocketTimeoutException || this is InterruptedIOException -> ApiException.Timeout(this)
         this is SSLException -> ApiException.Tls(this)
-        this is UnknownHostException || this is ConnectException -> ApiException.Unreachable(this)
         else -> ApiException.Unreachable(this)
     }
 

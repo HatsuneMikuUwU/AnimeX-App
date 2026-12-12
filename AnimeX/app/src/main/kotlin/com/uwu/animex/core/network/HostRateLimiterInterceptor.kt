@@ -52,7 +52,7 @@ class HostRateLimiterInterceptor : Interceptor {
         if (waitMs <= 0L) return
         if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
         try {
-            Thread.sleep(waitMs)
+            chain.call().sleepCancellable(waitMs)
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
             throw IOException(AppStrings.get(R.string.str_request_cancelled))

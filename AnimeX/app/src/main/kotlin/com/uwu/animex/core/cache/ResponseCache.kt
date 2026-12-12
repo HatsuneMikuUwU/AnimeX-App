@@ -59,10 +59,11 @@ class ResponseCache(
         key: String,
         maxAgeMs: Long,
     ): String? {
-        val e = readDisk(key) ?: return null
+        val f = fileFor(key) ?: return null
+        val e = readDisk(f) ?: return null
         if (!withinAge(e.savedAt, maxAgeMs)) return null
         promote(key, e)
-        fileFor(key)?.setLastModified(System.currentTimeMillis())
+        f.setLastModified(System.currentTimeMillis())
         return e.body
     }
 
@@ -105,8 +106,9 @@ class ResponseCache(
         return File(d, "$name.json")
     }
 
-    private fun readDisk(key: String): Entry? {
-        val f = fileFor(key) ?: return null
+    private fun readDisk(key: String): Entry? = fileFor(key)?.let { readDisk(it) }
+
+    private fun readDisk(f: File): Entry? {
         if (!f.isFile) return null
         return try {
             val text = f.readText()
