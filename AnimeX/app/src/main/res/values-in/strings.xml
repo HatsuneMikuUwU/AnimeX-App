@@ -1086,6 +1086,9 @@
     <string name="live_log_empty">Belum ada live log</string>
     <string name="live_log_empty_message">Aktivitas network, ganti key, pengaturan, dan navigasi akan muncul secara real-time di sini.</string>
 
+    <string name="gallery_section_label">Galeri</string>
+    <string name="gallery_poster_short">Poster</string>
+    <string name="gallery_cover_short">Cover</string>
     <string name="gallery_poster_title">Galeri Poster</string>
     <string name="gallery_cover_title">Galeri Cover</string>
     <string name="gallery_sort_top">Teratas</string>

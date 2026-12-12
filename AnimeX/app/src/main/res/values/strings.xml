@@ -1103,6 +1103,9 @@
     <string name="live_log_empty">No live logs yet</string>
     <string name="live_log_empty_message">Network requests, key changes, settings, and app actions will appear here in real time.</string>
 
+    <string name="gallery_section_label">Gallery</string>
+    <string name="gallery_poster_short">Poster</string>
+    <string name="gallery_cover_short">Cover</string>
     <string name="gallery_poster_title">Poster Gallery</string>
     <string name="gallery_cover_title">Cover Gallery</string>
     <string name="gallery_sort_top">Top</string>

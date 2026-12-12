@@ -824,8 +824,12 @@ internal fun EpisodeListContent(
                             histIdx = histIdx,
                             onPlay = play,
                             isWaiting = isWaitingStatus,
-                            onPosterClick = onOpenPosterGallery,
-                            onCoverClick = onOpenCoverGallery,
+                        )
+                    }
+                    item(key = "gallery", contentType = "gallery") {
+                        GalleryEntryRow(
+                            onOpenPosters = onOpenPosterGallery,
+                            onOpenCovers = onOpenCoverGallery,
                         )
                     }
                     item(key = "trailers", contentType = "trailers") {

@@ -24,7 +24,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
@@ -60,6 +63,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -94,13 +99,11 @@ internal fun Header(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean = false,
-    onPosterClick: () -> Unit = {},
-    onCoverClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
     if (isLandscape()) {
-        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting, onPosterClick)
+        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting)
         return
     }
     Column(modifier) {
@@ -109,19 +112,14 @@ internal fun Header(
             Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(28.dp))
-                .clickable(onClick = hapticClick(block = onCoverClick)),
+                .aspectRatio(16f / 9f),
             28.dp,
             keepPrevious = true,
         )
         Row(Modifier.padding(16.dp)) {
             Poster(
                 m.image_poster,
-                Modifier
-                    .size(120.dp, 180.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable(onClick = hapticClick(block = onPosterClick)),
+                Modifier.size(120.dp, 180.dp),
                 18.dp,
             )
             Spacer(Modifier.width(16.dp))
@@ -600,6 +598,80 @@ internal fun InfoSection(
 }
 
 @Composable
+internal fun GalleryEntryRow(
+    onOpenPosters: () -> Unit,
+    onOpenCovers: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val label = stringResource(R.string.gallery_section_label)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        GalleryEntryCard(
+            label = label,
+            value = stringResource(R.string.gallery_poster_short),
+            icon = Icons.Outlined.PhotoLibrary,
+            onClick = onOpenPosters,
+            modifier = Modifier.weight(1f),
+        )
+        GalleryEntryCard(
+            label = label,
+            value = stringResource(R.string.gallery_cover_short),
+            icon = Icons.Outlined.Collections,
+            onClick = onOpenCovers,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun GalleryEntryCard(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = InfoCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier =
+            modifier
+                .clip(InfoCardShape)
+                .clickable(role = Role.Button, onClick = hapticClick(block = onClick)),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CardLabel(label, icon)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 internal fun HeaderLandscape(
     m: Movie,
     eps: List<Episode>,
@@ -610,16 +682,13 @@ internal fun HeaderLandscape(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean,
-    onPosterClick: () -> Unit = {},
 ) {
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
         Poster(
             m.image_poster,
             Modifier
                 .width(170.dp)
-                .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = hapticClick(block = onPosterClick)),
+                .aspectRatio(2f / 3f),
             18.dp,
         )
         Spacer(Modifier.width(20.dp))
