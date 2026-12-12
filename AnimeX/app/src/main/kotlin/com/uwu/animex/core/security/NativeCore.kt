@@ -74,6 +74,10 @@ object NativeCore {
 
     external fun isVolatile(path: String): Boolean
 
+    external fun isAuthPath(path: String): Boolean
+
+    external fun isPrivatePath(path: String): Boolean
+
     external fun exploreTarget(kind: String): Array<String>
 
     external fun searchPlan(): Array<String>

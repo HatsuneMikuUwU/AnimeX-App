@@ -110,6 +110,20 @@ NATIVE_CORE_FUNCTION(jboolean, isVolatile)
   return pathIsVolatile ? JNI_TRUE : JNI_FALSE;
 }
 
+NATIVE_CORE_FUNCTION(jboolean, isAuthPath)
+(JNIEnv *environment, jobject, jstring path) {
+  const bool pathIsAuth =
+      animex::isAuthPath(javaStringToStdString(environment, path));
+  return pathIsAuth ? JNI_TRUE : JNI_FALSE;
+}
+
+NATIVE_CORE_FUNCTION(jboolean, isPrivatePath)
+(JNIEnv *environment, jobject, jstring path) {
+  const bool pathIsPrivate =
+      animex::isPrivatePath(javaStringToStdString(environment, path));
+  return pathIsPrivate ? JNI_TRUE : JNI_FALSE;
+}
+
 NATIVE_CORE_FUNCTION(jobjectArray, exploreTarget)
 (JNIEnv *environment, jobject, jstring kind) {
   const std::vector<std::string> target =

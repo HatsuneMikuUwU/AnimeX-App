@@ -77,6 +77,10 @@ std::string buildEndpointPath(int operation, const std::string &argument);
 
 bool isVolatilePath(const std::string &path);
 
+bool isAuthPath(const std::string &path);
+
+bool isPrivatePath(const std::string &path);
+
 std::vector<std::string> exploreTargetFor(const std::string &kind);
 
 std::vector<std::string> buildSearchPlan();

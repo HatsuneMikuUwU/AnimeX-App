@@ -121,30 +121,6 @@ object UserApi {
                 .ifBlank { "Android" }
         }.getOrDefault("Android")
 
-    private fun isAuthEndpoint(path: String): Boolean {
-        val normalized = "/" + path.trimStart('/')
-        return normalized == "/auth/login" ||
-            normalized == "/auth/google" ||
-            normalized == "/auth/token" ||
-            normalized == "/auth/guest" ||
-            normalized == "/auth/refresh" ||
-            normalized == "/auth/register" ||
-            normalized == "/auth/forget"
-    }
-
-    private fun isPrivatePath(path: String): Boolean {
-        val normalized = "/" + path.trimStart('/')
-        return normalized.startsWith("/3/2/user/") ||
-            normalized.startsWith("/data/user/") ||
-            normalized.startsWith("/3/2/admin/") ||
-            normalized.startsWith("/data/admin/") ||
-            normalized == "/data/community/home_playing" ||
-            normalized == "/data/community/home_bag" ||
-            normalized == "/3/2/episode/updater" ||
-            normalized.startsWith("/data/updater/") ||
-            normalized.startsWith("/transaction_external/")
-    }
-
     private fun authParams(forQuery: Boolean = false): Map<String, String> =
         if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
 
@@ -356,12 +332,12 @@ object UserApi {
                 }
             }
 
-            val authEndpoint = isAuthEndpoint(path)
+            val authEndpoint = NativeCore.isAuthPath(path)
             val sendGuestToken =
                 includeGuestToken &&
                     (method == "GET" || method == "HEAD") &&
                     !authEndpoint &&
-                    !isPrivatePath(path)
+                    !NativeCore.isPrivatePath(path)
 
             suspend fun send(domain: String): JsonObject {
                 var guest = if (sendGuestToken) ensureGuestToken() else null

@@ -241,7 +241,6 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
   case FOR_YOU_PAGE_SERVER:
     return OBFUSCATED_TEXT("data/fyp/server");
   case FOR_YOU_PAGE_COMMENT_LIST:
-    return OBFUSCATED_TEXT("data/fyp/comment");
   case FOR_YOU_PAGE_COMMENT_POST:
     return OBFUSCATED_TEXT("data/fyp/comment");
   case FOR_YOU_PAGE_COMMENT_DELETE:
@@ -282,6 +281,47 @@ bool isVolatilePath(const std::string &path) {
   return path.find(OBFUSCATED_TEXT("streamnew")) != std::string::npos;
 }
 
+namespace {
+
+std::string stripLeadingSlashes(const std::string &path) {
+  std::size_t start = 0;
+  while (start < path.size() && path[start] == '/')
+    ++start;
+  return path.substr(start);
+}
+
+bool startsWithText(const std::string &text, const std::string &prefix) {
+  return text.size() >= prefix.size() &&
+         text.compare(0, prefix.size(), prefix) == 0;
+}
+
+} // namespace
+
+bool isAuthPath(const std::string &path) {
+  const std::string trimmed = stripLeadingSlashes(path);
+  return trimmed == buildEndpointPath(AUTH_LOGIN, "") ||
+         trimmed == buildEndpointPath(AUTH_GUEST, "") ||
+         trimmed == buildEndpointPath(AUTH_REFRESH, "") ||
+         trimmed == OBFUSCATED_TEXT("auth/google") ||
+         trimmed == OBFUSCATED_TEXT("auth/token") ||
+         trimmed == OBFUSCATED_TEXT("auth/register") ||
+         trimmed == OBFUSCATED_TEXT("auth/forget");
+}
+
+bool isPrivatePath(const std::string &path) {
+  const std::string trimmed = stripLeadingSlashes(path);
+  return trimmed == buildEndpointPath(USER_PROFILE_V2, "") ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("3/2/user/")) ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("data/user/")) ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("3/2/admin/")) ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("data/admin/")) ||
+         trimmed == OBFUSCATED_TEXT("data/community/home_playing") ||
+         trimmed == OBFUSCATED_TEXT("data/community/home_bag") ||
+         trimmed == OBFUSCATED_TEXT("3/2/episode/updater") ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("data/updater/")) ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("transaction_external/"));
+}
+
 std::vector<std::string> exploreTargetFor(const std::string &kind) {
   const std::string lowerKind = toLowerText(kind);
 
@@ -301,13 +341,13 @@ std::vector<std::string> exploreTargetFor(const std::string &kind) {
     return makeExploreTarget(OBFUSCATED_TEXT("3/2/explore/movie_year"),
                              OBFUSCATED_TEXT("year"), true);
   }
-  return makeExploreTarget(OBFUSCATED_TEXT("3/2/explore/movie"),
+  return makeExploreTarget(buildEndpointPath(EXPLORE_MOVIE, ""),
                            OBFUSCATED_TEXT("keyword"), false);
 }
 
 std::vector<std::string> buildSearchPlan() {
-  const std::string exploreMoviePath = OBFUSCATED_TEXT("3/2/explore/movie");
-  const std::string findPath = OBFUSCATED_TEXT("data/movie/find");
+  const std::string exploreMoviePath = buildEndpointPath(EXPLORE_MOVIE, "");
+  const std::string findPath = buildEndpointPath(FIND, "");
   const std::string keywordParameter = OBFUSCATED_TEXT("keyword");
 
   std::vector<std::string> searchPlan;
