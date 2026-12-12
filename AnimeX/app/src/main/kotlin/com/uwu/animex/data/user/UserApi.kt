@@ -121,18 +121,32 @@ object UserApi {
                 .ifBlank { "Android" }
         }.getOrDefault("Android")
 
-    private fun authParams(forQuery: Boolean = false): Map<String, String> {
-        if (!UserSession.accessToken().isNullOrBlank()) {
-            return if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
-        }
-        val id = UserSession.userId() ?: return if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
-        val key = UserSession.keyClient() ?: return if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
-        return if (forQuery) {
-            mapOf("id_user" to id, "key_client" to key, "apk_ver" to APK_VER)
-        } else {
-            mapOf("id_user" to id, "key_client" to key)
-        }
+    private fun isAuthEndpoint(path: String): Boolean {
+        val normalized = "/" + path.trimStart('/')
+        return normalized == "/auth/login" ||
+            normalized == "/auth/google" ||
+            normalized == "/auth/token" ||
+            normalized == "/auth/guest" ||
+            normalized == "/auth/refresh" ||
+            normalized == "/auth/register" ||
+            normalized == "/auth/forget"
     }
+
+    private fun isPrivatePath(path: String): Boolean {
+        val normalized = "/" + path.trimStart('/')
+        return normalized.startsWith("/3/2/user/") ||
+            normalized.startsWith("/data/user/") ||
+            normalized.startsWith("/3/2/admin/") ||
+            normalized.startsWith("/data/admin/") ||
+            normalized == "/data/community/home_playing" ||
+            normalized == "/data/community/home_bag" ||
+            normalized == "/3/2/episode/updater" ||
+            normalized.startsWith("/data/updater/") ||
+            normalized.startsWith("/transaction_external/")
+    }
+
+    private fun authParams(forQuery: Boolean = false): Map<String, String> =
+        if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
 
     private fun cacheGuestToken(bundle: AuthTokenBundle) {
         val token = bundle.guestToken?.takeIf { it.isNotBlank() } ?: return
@@ -207,7 +221,7 @@ object UserApi {
                         path = NativeCore.path(NativeCore.AUTH_REFRESH),
                         jsonBody = mapOf("refresh_token" to refresh),
                         authed = false,
-                        includeGuestToken = true,
+                        includeGuestToken = false,
                         allowAuthRetry = false,
                     )
                 val bundle = parseAuthTokens(root, System.currentTimeMillis())
@@ -241,7 +255,7 @@ object UserApi {
                 method = "POST",
                 path = NativeCore.path(NativeCore.AUTH_LOGOUT),
                 authed = false,
-                includeGuestToken = true,
+                includeGuestToken = false,
                 allowAuthRetry = false,
                 extraHeaders = mapOf("Authorization" to "Bearer $token"),
             )
@@ -342,9 +356,16 @@ object UserApi {
                 }
             }
 
+            val authEndpoint = isAuthEndpoint(path)
+            val sendGuestToken =
+                includeGuestToken &&
+                    (method == "GET" || method == "HEAD") &&
+                    !authEndpoint &&
+                    !isPrivatePath(path)
+
             suspend fun send(domain: String): JsonObject {
-                var guest = if (includeGuestToken) ensureGuestToken() else null
-                var bearer = if (authed) ensureAccessToken() else null
+                var guest = if (sendGuestToken) ensureGuestToken() else null
+                var bearer = if (authed && !authEndpoint) ensureAccessToken() else null
 
                 var (code, obj) = executeOnce(domain, guest, bearer)
                 val initialMessage = messageOf(obj)
@@ -371,7 +392,7 @@ object UserApi {
                             retried = true
                         }
                     }
-                    if (includeGuestToken) {
+                    if (sendGuestToken) {
                         val refreshedGuest = ensureGuestToken(forceRefresh = true)
                         if (!refreshedGuest.isNullOrBlank() && refreshedGuest != guest) {
                             guest = refreshedGuest
@@ -572,7 +593,7 @@ object UserApi {
         val key = user?.str("key_client")
         val accessToken = tokens.accessToken
 
-        if (accessToken == null && (id == null || key == null)) {
+        if (accessToken.isNullOrBlank()) {
             throw ApiException.Remote(messageOf(root) ?: fallbackMessage)
         }
 
@@ -627,14 +648,15 @@ object UserApi {
     ): UserProfile {
         val root =
             request(
-                "POST",
-                NativeCore.path(NativeCore.AUTH_LOGIN),
+                method = "POST",
+                path = NativeCore.path(NativeCore.AUTH_LOGIN),
                 form =
                     mapOf(
                         "username_or_email" to usernameOrEmail,
                         "password" to password,
                         "device_name" to deviceName(),
                     ),
+                includeGuestToken = false,
             )
         return sessionFrom(root, AppStrings.get(R.string.str_invalid_login_credentials))
     }
@@ -1079,10 +1101,7 @@ object UserApi {
                         addFormDataPart(fileField, fileName, bytes.toRequestBody(media))
                     }.build()
 
-            suspend fun executeOnce(
-                guest: String?,
-                bearer: String?,
-            ): Pair<Int, JsonObject?> {
+            suspend fun executeOnce(bearer: String?): Pair<Int, JsonObject?> {
                 val url = (d.trimEnd('/') + "/" + path.trimStart('/')).toHttpUrl()
                 val req =
                     Request
@@ -1090,7 +1109,6 @@ object UserApi {
                         .url(url)
                         .apply {
                             header("Accept", "application/json")
-                            if (!guest.isNullOrBlank()) header("X-Guest-Token", guest)
                             if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer")
                         }.post(body)
                         .build()
@@ -1112,26 +1130,26 @@ object UserApi {
                 }
             }
 
-            var guest = ensureGuestToken()
             var bearer = ensureAccessToken()
-            var (code, obj) = executeOnce(guest, bearer)
-            val authRequired = code == 401 || codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true)
-            if (authRequired) {
-                var retried = false
-                if (!UserSession.refreshToken().isNullOrBlank()) {
-                    val refreshed = refreshAccessToken(expectedToken = bearer)
-                    if (!refreshed.isNullOrBlank()) {
-                        bearer = refreshed
-                        retried = true
-                    }
-                }
-                val refreshedGuest = ensureGuestToken(forceRefresh = true)
-                if (!refreshedGuest.isNullOrBlank() && refreshedGuest != guest) {
-                    guest = refreshedGuest
-                    retried = true
-                }
-                if (retried) {
-                    val retryRes = executeOnce(guest, bearer)
+            var (code, obj) = executeOnce(bearer)
+            val initialMessage = messageOf(obj)
+            val authRequired =
+                code == 401 ||
+                    code == 403 ||
+                    codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true) ||
+                    (
+                        initialMessage != null &&
+                            (
+                                initialMessage.contains("login", ignoreCase = true) ||
+                                    initialMessage.contains("token", ignoreCase = true) ||
+                                    initialMessage.contains("sesi", ignoreCase = true)
+                            )
+                    )
+            if (authRequired && !UserSession.refreshToken().isNullOrBlank()) {
+                val refreshed = refreshAccessToken(expectedToken = bearer)
+                if (!refreshed.isNullOrBlank()) {
+                    bearer = refreshed
+                    val retryRes = executeOnce(bearer)
                     code = retryRes.first
                     obj = retryRes.second
                 }

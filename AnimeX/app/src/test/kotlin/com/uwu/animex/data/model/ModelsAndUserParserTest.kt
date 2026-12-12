@@ -108,7 +108,7 @@ class ModelsAndUserParserTest {
         assertEquals(now + 540_000L, parsed.refreshAtMs)
 
         assertTrue(UserProfile(accessToken = "access.jwt.token").isAuthenticated)
-        assertTrue(UserProfile(id = "123", keyClient = "legacy_key").isAuthenticated)
+        assertFalse(UserProfile(id = "123", keyClient = "legacy_key").isAuthenticated)
         assertFalse(UserProfile(id = "123").isAuthenticated)
     }
 

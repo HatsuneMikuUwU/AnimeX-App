@@ -12,7 +12,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,13 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import com.uwu.animex.R
-import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
@@ -61,9 +58,38 @@ private const val AUTH_INTERCEPT_JS = """
   window.__animexHooked = true;
   function tryForward(text) {
     if (!text || typeof text !== 'string') return;
-    if (text.indexOf('access_token') !== -1 || text.indexOf('key_client') !== -1) {
+    if (text.indexOf('access_token') !== -1) {
       try { window.AnimeXAuth.onAuthPayload(text); } catch (e) {}
     }
+  }
+  function scanStorage(storage) {
+    try {
+      var directAccess = null;
+      var directRefresh = null;
+      var userObj = null;
+      for (var i = 0; i < storage.length; i++) {
+        var k = storage.key(i);
+        var v = storage.getItem(k);
+        if (!v) continue;
+        if (v.indexOf('access_token') !== -1) {
+          tryForward(v);
+        }
+        var lk = (k || '').toLowerCase();
+        if (lk === 'access_token' || lk === 'accesstoken') {
+          directAccess = v;
+        } else if (lk === 'refresh_token' || lk === 'refreshtoken') {
+          directRefresh = v;
+        } else if (lk === 'user' || lk === 'auth_user' || lk === 'profile') {
+          try { userObj = JSON.parse(v); } catch (e) {}
+        }
+      }
+      if (directAccess) {
+        var payload = { access_token: directAccess };
+        if (directRefresh) payload.refresh_token = directRefresh;
+        if (userObj) payload.user = userObj;
+        tryForward(JSON.stringify(payload));
+      }
+    } catch (e) {}
   }
   var origFetch = window.fetch;
   if (origFetch) {
@@ -88,14 +114,13 @@ private const val AUTH_INTERCEPT_JS = """
     });
     return origSend.apply(this, arguments);
   };
-  function scanStorage(storage) {
-    try {
-      for (var i = 0; i < storage.length; i++) {
-        var k = storage.key(i);
-        var v = storage.getItem(k);
-        if (v) tryForward(v);
-      }
-    } catch (e) {}
+  var origSetItem = Storage.prototype.setItem;
+  if (origSetItem) {
+    Storage.prototype.setItem = function(key, value) {
+      var res = origSetItem.apply(this, arguments);
+      try { scanStorage(this); } catch (e) {}
+      return res;
+    };
   }
   scanStorage(window.localStorage);
   scanStorage(window.sessionStorage);
@@ -108,7 +133,6 @@ fun GoogleWebLoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
 ) {
-    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val backdrop = rememberBlurBackdrop()
 
@@ -128,9 +152,8 @@ fun GoogleWebLoginScreen(
             } catch (e: CancellationException) {
                 completed.set(false)
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 completed.set(false)
-                Toast.makeText(ctx, e.toUserMessage(), Toast.LENGTH_SHORT).show()
             }
         }
     }

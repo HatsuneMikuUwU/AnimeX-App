@@ -27,7 +27,7 @@ data class UserProfile(
     @SerializedName("default_account") val isDefaultAccount: Boolean = false,
 ) {
     val isAuthenticated: Boolean
-        get() = !accessToken.isNullOrBlank() || (!id.isNullOrBlank() && !keyClient.isNullOrBlank())
+        get() = !accessToken.isNullOrBlank()
 }
 
 object UserSession {
