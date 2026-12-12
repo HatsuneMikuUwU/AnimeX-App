@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 enum class BookmarkFilterKey {
@@ -56,10 +57,11 @@ class BookmarkViewModel : ViewModel() {
         viewModelScope.launch {
             when (currentSource()) {
                 SyncSource.MAL -> MalLibrary.refresh(force = true)
-                SyncSource.ANILIST -> {
-                    AniListLibrary.refresh(force = true)
-                    val _ = runCatching { AniList.refreshFavorites() }
-                }
+                SyncSource.ANILIST ->
+                    coroutineScope {
+                        launch { AniListLibrary.refresh(force = true) }
+                        launch { val _ = runCatching { AniList.refreshFavorites() } }
+                    }
                 SyncSource.LOCAL -> Unit
             }
         }
@@ -69,10 +71,11 @@ class BookmarkViewModel : ViewModel() {
         viewModelScope.launch {
             when (currentSource()) {
                 SyncSource.MAL -> MalLibrary.refresh()
-                SyncSource.ANILIST -> {
-                    AniListLibrary.refresh()
-                    val _ = runCatching { AniList.refreshFavorites() }
-                }
+                SyncSource.ANILIST ->
+                    coroutineScope {
+                        launch { AniListLibrary.refresh() }
+                        launch { val _ = runCatching { AniList.refreshFavorites() } }
+                    }
                 SyncSource.LOCAL -> Unit
             }
         }

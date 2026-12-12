@@ -28,12 +28,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class DetailPayload(
     val movie: Movie?,
     val episodes: List<Episode>,
     val seasons: List<Movie> = emptyList(),
     val firstEpisode: Episode? = null,
+    val aniZip: AniZipInfo? = null,
+    val aniZipResolved: Boolean = false,
+    val episodeFlags: TenraiEpisodeFlags = TenraiEpisodeFlags(),
+    val episodeFlagsResolved: Boolean = false,
 )
 
 data class EpisodeListUi(
@@ -62,7 +67,49 @@ class DetailViewModel(
             coroutineScope {
                 val m = async { Api.detailFull(animeId, force) }
                 val e = async { Api.episodes(animeId, force = force) }
-                buildPayload(m.await(), e.await())
+                val z =
+                    async {
+                        try {
+                            if (force) AniZip.refresh(animeId, true) ?: AniZip.load(animeId) else AniZip.load(animeId)
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                val f =
+                    async {
+                        try {
+                            val malId = Mal.malIdFor(animeId) ?: MalIdLookup.find(animeId)
+                            if (malId != null) TenraiApi.episodeFlags(malId) else TenraiEpisodeFlags()
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (_: Exception) {
+                            TenraiEpisodeFlags()
+                        }
+                    }
+                val detail = m.await()
+                val episodes = e.await()
+                var aniZipResolved = false
+                val aniZip =
+                    withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
+                        z.await().also { aniZipResolved = true }
+                    }
+                if (!aniZipResolved) z.cancel()
+                var flagsResolved = false
+                val flags =
+                    withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
+                        f.await().also { flagsResolved = true }
+                    } ?: TenraiEpisodeFlags()
+                if (!flagsResolved) f.cancel()
+                buildPayload(
+                    full = detail,
+                    episodes = episodes,
+                    aniZip = aniZip,
+                    aniZipResolved = aniZipResolved,
+                    episodeFlags = flags,
+                    episodeFlagsResolved = flagsResolved,
+                )
             }
         },
         initial = {
@@ -87,6 +134,8 @@ class DetailViewModel(
 
     private var aniZipJob: Job? = null
     private var episodeFlagsJob: Job? = null
+    private var aniZipLoadedId: String? = null
+    private var flagsLoadedId: String? = null
     private var episodeGeneration = 0
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
@@ -119,6 +168,7 @@ class DetailViewModel(
         seeded = true
         val latestNow =
             initial.mapNotNull { it.index?.toIntOrNull() }.maxOrNull() ?: initial.size
+        applyExtraMetadata(payload)
         if (keepLoaded) {
             val freshIds = initial.mapNotNull { it.id }.toHashSet()
             val merged = initial + cur.episodes.filter { it.id == null || it.id !in freshIds }
@@ -271,15 +321,46 @@ class DetailViewModel(
             }
     }
 
+    private fun applyExtraMetadata(payload: DetailPayload) {
+        val targetId = payload.movie?.id ?: animeId
+        if (payload.aniZipResolved && targetId == animeId) {
+            aniZipJob?.cancel()
+            aniZipLoadedId = targetId
+            _aniZip.value = payload.aniZip
+            aniZipJob =
+                viewModelScope.launch {
+                    try {
+                        AniZip.refresh(targetId, false)?.let { _aniZip.value = it }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                    }
+                }
+        } else {
+            loadAniZip(targetId)
+        }
+        if (payload.episodeFlagsResolved && targetId == animeId) {
+            episodeFlagsJob?.cancel()
+            flagsLoadedId = targetId
+            _episodeFlags.value = payload.episodeFlags
+        } else {
+            loadEpisodeFlags(targetId)
+        }
+    }
+
     fun loadAniZip(
         movieId: String?,
         force: Boolean = false,
     ) {
-        aniZipJob?.cancel()
         if (movieId.isNullOrBlank()) {
+            aniZipJob?.cancel()
+            aniZipLoadedId = null
             _aniZip.value = null
             return
         }
+        if (!force && aniZipLoadedId == movieId) return
+        aniZipLoadedId = movieId
+        aniZipJob?.cancel()
         aniZipJob =
             viewModelScope.launch {
                 _aniZip.value =
@@ -299,12 +380,19 @@ class DetailViewModel(
             }
     }
 
-    fun loadEpisodeFlags(movieId: String?) {
-        episodeFlagsJob?.cancel()
+    fun loadEpisodeFlags(
+        movieId: String?,
+        force: Boolean = false,
+    ) {
         if (movieId.isNullOrBlank()) {
+            episodeFlagsJob?.cancel()
+            flagsLoadedId = null
             _episodeFlags.value = TenraiEpisodeFlags()
             return
         }
+        if (!force && flagsLoadedId == movieId) return
+        flagsLoadedId = movieId
+        episodeFlagsJob?.cancel()
         episodeFlagsJob =
             viewModelScope.launch {
                 val flags =
@@ -342,7 +430,7 @@ class DetailViewModel(
         val movieId = (state.value as? UiState.Ready)?.value?.movie?.id ?: animeId
         loadTrailers(movieId, force = true)
         loadAniZip(movieId, force = true)
-        loadEpisodeFlags(movieId)
+        loadEpisodeFlags(movieId, force = true)
     }
 
     fun loadTrailers(
@@ -382,10 +470,15 @@ class DetailViewModel(
 
     companion object {
         private const val MIN_FULL_PAGE = 20
+        private const val EXTRA_SYNC_TIMEOUT_MS = 1_500L
 
         private fun buildPayload(
             full: Api.DetailResult,
             episodes: List<Episode>,
+            aniZip: AniZipInfo? = null,
+            aniZipResolved: Boolean = false,
+            episodeFlags: TenraiEpisodeFlags = TenraiEpisodeFlags(),
+            episodeFlagsResolved: Boolean = false,
         ): DetailPayload {
             val apiEpisode = full.episode
             val fallbackFirst =
@@ -401,6 +494,10 @@ class DetailViewModel(
                 episodes = episodes,
                 seasons = full.seasons,
                 firstEpisode = apiEpisode ?: fallbackFirst,
+                aniZip = aniZip,
+                aniZipResolved = aniZipResolved,
+                episodeFlags = episodeFlags,
+                episodeFlagsResolved = episodeFlagsResolved,
             )
         }
 

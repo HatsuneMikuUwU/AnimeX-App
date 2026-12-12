@@ -42,6 +42,7 @@ import com.uwu.animex.ui.profile.ProfileInfo
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.profile.prettyDate
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
@@ -135,9 +136,11 @@ fun MalProfileScreen(
                     scope.launch {
                         pullRefreshing = true
                         try {
-                            val _ = runCatching { Mal.refreshUser() }
-                            val _ = runCatching { MalLibrary.refresh(force = true) }
-                            val _ = runCatching { Mal.refreshHistory() }
+                            coroutineScope {
+                                launch { val _ = runCatching { Mal.refreshUser() } }
+                                launch { val _ = runCatching { MalLibrary.refresh(force = true) } }
+                                launch { val _ = runCatching { Mal.refreshHistory() } }
+                            }
                         } finally {
                             pullRefreshing = false
                         }
@@ -187,8 +190,10 @@ fun MalProfileScreen(
                     libraryFailed = libraryFailed,
                     onRetry = {
                         scope.launch {
-                            val _ = runCatching { Mal.refreshUser() }
-                            val _ = runCatching { MalLibrary.refresh(force = true) }
+                            coroutineScope {
+                                launch { val _ = runCatching { Mal.refreshUser() } }
+                                launch { val _ = runCatching { MalLibrary.refresh(force = true) } }
+                            }
                         }
                     },
                 )

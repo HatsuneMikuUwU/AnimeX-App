@@ -27,6 +27,7 @@ import com.uwu.animex.data.api.isCuplixPlayable
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
+import com.uwu.animex.data.local.HomeSectionLayout
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.HomeData
@@ -61,9 +62,19 @@ fun HomeScreen(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
+    scheduleViewModel: ScheduleViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val scheduleState by scheduleViewModel.state.collectAsStateWithLifecycle()
+    val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
+    val needsTodaySchedule = HomeSection.Today in layout.order
+    val displayState =
+        if (state is UiState.Ready && needsTodaySchedule && scheduleState is UiState.Loading) {
+            UiState.Loading
+        } else {
+            state
+        }
     val listState = rememberLazyListState()
     ExpressivePullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -71,16 +82,20 @@ fun HomeScreen(
             previewCache = null
             CuplixHomeFeed.markStale()
             viewModel.refresh()
+            if (needsTodaySchedule) scheduleViewModel.refresh()
         },
         errors = viewModel.refreshError,
         modifier = Modifier.fillMaxSize(),
     ) {
         UiStateContent(
-            state = state,
-            onRetry = { viewModel.refresh() },
+            state = displayState,
+            onRetry = {
+                viewModel.refresh()
+                if (needsTodaySchedule && scheduleState is UiState.Error) scheduleViewModel.refresh()
+            },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(data, listState, onOpen, onMore, onPlay, onPlayCuplix)
+            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix)
         }
     }
 }
@@ -88,13 +103,14 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     h: HomeData,
+    layout: HomeSectionLayout,
+    scheduleState: UiState<List<Movie>>,
     listState: LazyListState,
     onOpen: (String) -> Unit,
     onMore: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     onPlayCuplix: (Cuplix) -> Unit,
 ) {
-    val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val localHistory by History.items.collectAsStateWithLifecycle()
     val continueWatching = rememberContinueWatching(localHistory)
     val cuplixFeed by CuplixHomeFeed.state.collectAsStateWithLifecycle()
@@ -116,8 +132,6 @@ private fun HomeContent(
     LaunchedEffect(needsInitialCuplix) {
         if (needsInitialCuplix) CuplixHomeFeed.ensureLoaded()
     }
-    val scheduleViewModel: ScheduleViewModel = viewModel()
-    val scheduleState by scheduleViewModel.state.collectAsStateWithLifecycle()
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
     val today =
         (scheduleState as? UiState.Ready)

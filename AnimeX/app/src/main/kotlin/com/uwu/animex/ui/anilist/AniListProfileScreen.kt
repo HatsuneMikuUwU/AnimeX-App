@@ -29,6 +29,7 @@ import com.uwu.animex.ui.profile.ProfileHistorySection
 import com.uwu.animex.ui.profile.ProfileInfo
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -106,8 +107,10 @@ fun AniListProfileScreen(
                     scope.launch {
                         pullRefreshing = true
                         try {
-                            val _ = runCatching { AniList.refreshUser() }
-                            val _ = runCatching { AniList.refreshHistory() }
+                            coroutineScope {
+                                launch { val _ = runCatching { AniList.refreshUser() } }
+                                launch { val _ = runCatching { AniList.refreshHistory() } }
+                            }
                         } finally {
                             pullRefreshing = false
                         }

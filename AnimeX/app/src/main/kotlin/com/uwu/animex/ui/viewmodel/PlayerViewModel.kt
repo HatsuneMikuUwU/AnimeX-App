@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class PlayerEpisodeList(
     val episodes: List<Episode> = emptyList(),
@@ -146,6 +147,8 @@ class PlayerViewModel(
         val sameMovie = listMovieId == movieId
         if (!force && sameMovie && _episodeList.value.error == null) return
         listMovieId = movieId
+        loadAniZip(movieId)
+        loadEpisodeFlags(movieId)
         moreJob?.cancel()
         listJob?.cancel()
         listJob =
@@ -160,6 +163,10 @@ class PlayerViewModel(
                     val last = if (ascending) Api.lastEpisodePage(movieId) else 0
                     val first = if (ascending && last > 0) Api.episodes(movieId, page = last) else newest
                     nextPage = if (ascending) last - 1 else 1
+                    withTimeoutOrNull(1_200L) {
+                        aniZipJob?.join()
+                        episodeFlagsJob?.join()
+                    }
                     _episodeList.update {
                         it.copy(
                             episodes = sortEpisodes(first).distinctBy { e -> e.id },
