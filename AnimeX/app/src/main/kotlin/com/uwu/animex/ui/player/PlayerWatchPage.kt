@@ -149,6 +149,7 @@ import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.CommunityPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
@@ -188,6 +189,7 @@ import com.uwu.animex.ui.common.WaitingCardPlaceholder
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.coverOrPoster
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
@@ -328,8 +330,13 @@ internal fun PlayerWatchPage(
         }
     }
 
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val artworkOverride = (movie?.id ?: movieId)?.trim()?.takeIf { it.isNotEmpty() }?.let { artworkOverrides[it] }
     val fallbackImage =
-        movie?.image_cover?.takeIf { it.isNotBlank() } ?: movie?.image_poster?.takeIf { it.isNotBlank() }
+        artworkOverride?.cover?.takeIf { it.isNotBlank() }
+            ?: movie?.image_cover?.takeIf { it.isNotBlank() }
+            ?: artworkOverride?.poster?.takeIf { it.isNotBlank() }
+            ?: movie?.image_poster?.takeIf { it.isNotBlank() }
 
     val curEpisodeObj =
         remember(episodeList.episodes, episodeList.pinned, currentEpId, currentIndex) {
@@ -355,7 +362,11 @@ internal fun PlayerWatchPage(
             epNumber != null -> "Episode $epNumber"
             else -> headerTitle
         }
-    val posterUrl = movie?.image_poster?.takeIf { it.isNotBlank() } ?: movie?.image_cover?.takeIf { it.isNotBlank() }
+    val posterUrl =
+        artworkOverride?.poster?.takeIf { it.isNotBlank() }
+            ?: movie?.image_poster?.takeIf { it.isNotBlank() }
+            ?: artworkOverride?.cover?.takeIf { it.isNotBlank() }
+            ?: movie?.image_cover?.takeIf { it.isNotBlank() }
 
     LaunchedEffect(miniEpisodeLabel, resolvedAnimeTitle, posterUrl) {
         onMetadataResolved(miniEpisodeLabel, resolvedAnimeTitle, posterUrl)
@@ -1463,8 +1474,9 @@ private fun YouTubeDescriptionSheetPanel(
                             ).padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        val sheetOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
                         Poster(
-                            movie?.image_poster ?: movie?.image_cover,
+                            movie?.resolvedPoster(sheetOverrides) ?: movie?.coverOrPoster(sheetOverrides),
                             Modifier.size(44.dp).clip(CircleShape),
                             radius = 22.dp,
                         )
@@ -1697,7 +1709,7 @@ private fun YouTubeRecommendationCard(
                     .background(cs.surfaceContainerHigh),
             ) {
                 Poster(
-                    movie.image_poster ?: movie.image_cover,
+                    movie.resolvedPoster() ?: movie.coverOrPoster(),
                     Modifier.fillMaxSize(),
                     radius = 10.dp,
                     keepPrevious = true,
@@ -2054,7 +2066,7 @@ private fun rememberEpisodeDownload(
                 movieTitle = movie?.title ?: animeTitle,
                 epIndex = ep.index,
                 epTitle = ep.title,
-                image = movie?.image_poster,
+                image = ArtworkOverrides.posterFor(movie?.id ?: movieId) ?: movie?.image_poster,
                 quality = server.quality,
                 views = movie?.views,
                 favorites = movie?.favorites,
