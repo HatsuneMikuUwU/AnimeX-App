@@ -251,6 +251,28 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
   case FOR_YOU_PAGE_COMMENT_REPORT:
     return OBFUSCATED_TEXT("data/fyp/comment_report");
 
+  case MOVIE_POSTER_LIST:
+    return OBFUSCATED_TEXT("3/2/movie_poster/data");
+  case MOVIE_POSTER_ACTION:
+    return OBFUSCATED_TEXT("3/2/movie_poster/action");
+  case MOVIE_POSTER_REPORT:
+    return OBFUSCATED_TEXT("3/2/movie_poster/report");
+  case MOVIE_POSTER_DELETE:
+    return OBFUSCATED_TEXT("3/2/movie_poster/delete");
+  case MOVIE_POSTER_UPLOAD:
+    return OBFUSCATED_TEXT("3/2/movie_poster/do");
+
+  case MOVIE_COVER_LIST:
+    return OBFUSCATED_TEXT("3/2/movie_cover/data");
+  case MOVIE_COVER_ACTION:
+    return OBFUSCATED_TEXT("3/2/movie_cover/action");
+  case MOVIE_COVER_REPORT:
+    return OBFUSCATED_TEXT("3/2/movie_cover/report");
+  case MOVIE_COVER_DELETE:
+    return OBFUSCATED_TEXT("3/2/movie_cover/delete");
+  case MOVIE_COVER_UPLOAD:
+    return OBFUSCATED_TEXT("3/2/movie_cover/do");
+
   default:
     return "";
   }

@@ -466,7 +466,7 @@ object UserApi {
             runSuspendCatching {
                 request(
                     "GET",
-                    "3/2/user/profile/data",
+                    NativeCore.path(NativeCore.USER_PROFILE),
                     query = query,
                     extraHeaders = extraHeaders,
                 )
@@ -927,13 +927,13 @@ object UserApi {
         movieId: String,
         page: Int = 0,
         sort: String = "top",
-    ): MovieArtworkPage = fetchMovieArtwork("3/2/movie_poster/data", "poster", movieId, page, sort)
+    ): MovieArtworkPage = fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_POSTER_LIST), "poster", movieId, page, sort)
 
     suspend fun movieCovers(
         movieId: String,
         page: Int = 0,
         sort: String = "top",
-    ): MovieArtworkPage = fetchMovieArtwork("3/2/movie_cover/data", "cover", movieId, page, sort)
+    ): MovieArtworkPage = fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_COVER_LIST), "cover", movieId, page, sort)
 
     private suspend fun fetchMovieArtwork(
         path: String,
@@ -974,7 +974,7 @@ object UserApi {
     ) {
         request(
             method = "POST",
-            path = "3/2/movie_poster/action",
+            path = NativeCore.path(NativeCore.MOVIE_POSTER_ACTION),
             form = mapOf("id_movie_poster" to posterId, "type" to type),
             authed = true,
         )
@@ -986,7 +986,7 @@ object UserApi {
     ) {
         request(
             method = "POST",
-            path = "3/2/movie_cover/action",
+            path = NativeCore.path(NativeCore.MOVIE_COVER_ACTION),
             form = mapOf("id_movie_cover" to coverId, "type" to type),
             authed = true,
         )
@@ -995,7 +995,7 @@ object UserApi {
     suspend fun moviePosterReport(posterId: String) {
         request(
             method = "POST",
-            path = "3/2/movie_poster/report",
+            path = NativeCore.path(NativeCore.MOVIE_POSTER_REPORT),
             form = mapOf("id_movie_poster" to posterId),
             authed = true,
         )
@@ -1004,7 +1004,7 @@ object UserApi {
     suspend fun movieCoverReport(coverId: String) {
         request(
             method = "POST",
-            path = "3/2/movie_cover/report",
+            path = NativeCore.path(NativeCore.MOVIE_COVER_REPORT),
             form = mapOf("id_movie_cover" to coverId),
             authed = true,
         )
@@ -1013,7 +1013,7 @@ object UserApi {
     suspend fun moviePosterDelete(posterId: String) {
         request(
             method = "POST",
-            path = "3/2/movie_poster/delete",
+            path = NativeCore.path(NativeCore.MOVIE_POSTER_DELETE),
             form = mapOf("id_movie_poster" to posterId),
             authed = true,
         )
@@ -1022,7 +1022,7 @@ object UserApi {
     suspend fun movieCoverDelete(coverId: String) {
         request(
             method = "POST",
-            path = "3/2/movie_cover/delete",
+            path = NativeCore.path(NativeCore.MOVIE_COVER_DELETE),
             form = mapOf("id_movie_cover" to coverId),
             authed = true,
         )
@@ -1034,7 +1034,7 @@ object UserApi {
         bytes: ByteArray,
     ) {
         uploadMultipart(
-            path = "3/2/movie_poster/do",
+            path = NativeCore.path(NativeCore.MOVIE_POSTER_UPLOAD),
             fields = mapOf("id_movie" to movieId),
             fileField = "userfile",
             fileName = fileName,
@@ -1048,7 +1048,7 @@ object UserApi {
         bytes: ByteArray,
     ) {
         uploadMultipart(
-            path = "3/2/movie_cover/do",
+            path = NativeCore.path(NativeCore.MOVIE_COVER_UPLOAD),
             fields = mapOf("id_movie" to movieId),
             fileField = "userfile",
             fileName = fileName,
