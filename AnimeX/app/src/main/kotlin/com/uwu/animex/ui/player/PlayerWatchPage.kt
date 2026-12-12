@@ -390,18 +390,19 @@ internal fun PlayerWatchPage(
 
     val watchBackdrop = rememberBlurBackdrop(background = cs.background)
     CompositionLocalProvider(LocalBlurBackdrop provides watchBackdrop) {
-        Box(
-            modifier
-                .background(cs.background)
-                .then(if (watchBackdrop != null) Modifier.layerBackdrop(watchBackdrop) else Modifier),
-        ) {
-            if (animatedBgActive) {
-                AnimatedBackground(
-                    type = rememberActiveBackground(),
-                    enableParallax = appearance.backgroundParallax,
-                )
-            }
-            LazyColumn(
+        Box(modifier.background(cs.background)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (watchBackdrop != null) Modifier.layerBackdrop(watchBackdrop) else Modifier),
+            ) {
+                if (animatedBgActive) {
+                    AnimatedBackground(
+                        type = rememberActiveBackground(),
+                        enableParallax = appearance.backgroundParallax,
+                    )
+                }
+                LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = bottomPad),
@@ -556,9 +557,12 @@ internal fun PlayerWatchPage(
                 }
             }
 
+            }
+
             FloatingBulletinHost(
                 hostState = snackbar,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomPad),
+                backdrop = watchBackdrop,
             )
 
             AnimatedVisibility(

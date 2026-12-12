@@ -54,7 +54,7 @@ import kotlin.math.abs
 fun FloatingBulletinHost(
     hostState: SnackbarHostState,
     modifier: Modifier = Modifier,
-    backdrop: LayerBackdrop? = LocalBlurBackdrop.current,
+    backdrop: LayerBackdrop? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
