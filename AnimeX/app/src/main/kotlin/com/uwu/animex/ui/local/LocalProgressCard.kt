@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -19,6 +20,7 @@ import com.uwu.animex.ui.common.ProgressPosterCard
 import com.uwu.animex.ui.common.TotalEpisodesCache
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.rememberTotalEpisodes
+import com.uwu.animex.ui.common.resolvedPoster
 
 @Composable
 fun LocalProgressCard(
@@ -30,6 +32,7 @@ fun LocalProgressCard(
     onClick: () -> Unit,
 ) {
     val statusLongClick = rememberStatusLongClick(m)
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     val history by History.items.collectAsStateWithLifecycle()
     val last = remember(history, m.id) { history.firstOrNull { it.id == m.id } }
     val watch by remember(last?.episode_id) { Progress.watchFlow(last?.episode_id) }
@@ -53,7 +56,7 @@ fun LocalProgressCard(
     if (status == WatchStatus.COMPLETED && total > 0) watched = total
     if (total > 0) watched = watched.coerceAtMost(total)
     ProgressPosterCard(
-        posterUrl = m.image_poster,
+        posterUrl = m.resolvedPoster(artworkOverrides),
         title = m.title.orEmpty(),
         watched = watched,
         total = total,

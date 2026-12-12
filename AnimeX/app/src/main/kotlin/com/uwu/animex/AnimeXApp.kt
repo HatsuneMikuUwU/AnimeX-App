@@ -29,6 +29,7 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.tracker.TrackerOutbox
+import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
 import com.uwu.animex.notifications.schedule.EpisodeNotificationService
@@ -62,6 +63,7 @@ class AnimeXApp :
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
         AniZip.init(this)
+        ArtworkGalleryCache.init(this)
         Translator.init(this)
 
         NotificationPrefs.init(this)

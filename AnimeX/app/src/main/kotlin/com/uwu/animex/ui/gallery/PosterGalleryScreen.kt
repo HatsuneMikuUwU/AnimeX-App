@@ -151,7 +151,7 @@ fun PosterGalleryScreen(
             } else {
                 loadingMore = true
             }
-            runSuspendCatching { UserApi.moviePosters(movieId, targetPage, sort.apiValue) }
+            runSuspendCatching { UserApi.moviePosters(movieId, targetPage, sort.apiValue, forceRefresh = isRefresh) }
                 .onSuccess { res ->
                     val merged =
                         if (reset) {

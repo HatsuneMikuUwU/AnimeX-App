@@ -916,13 +916,17 @@ object UserApi {
         movieId: String,
         page: Int = 0,
         sort: String = "top",
-    ): MovieArtworkPage = fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_POSTER_LIST), "poster", movieId, page, sort)
+        forceRefresh: Boolean = false,
+    ): MovieArtworkPage =
+        fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_POSTER_LIST), "poster", movieId, page, sort, forceRefresh)
 
     suspend fun movieCovers(
         movieId: String,
         page: Int = 0,
         sort: String = "top",
-    ): MovieArtworkPage = fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_COVER_LIST), "cover", movieId, page, sort)
+        forceRefresh: Boolean = false,
+    ): MovieArtworkPage =
+        fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_COVER_LIST), "cover", movieId, page, sort, forceRefresh)
 
     private suspend fun fetchMovieArtwork(
         path: String,
@@ -930,7 +934,12 @@ object UserApi {
         movieId: String,
         page: Int,
         sort: String,
+        forceRefresh: Boolean,
     ): MovieArtworkPage {
+        val cacheKey = ArtworkGalleryCache.key(listKey, movieId, sort, page, UserSession.userId())
+        if (!forceRefresh) {
+            ArtworkGalleryCache.get(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 method = "GET",
@@ -954,7 +963,9 @@ object UserApi {
             }
         val mineEl = data?.get("mine")?.takeIf { it.isJsonObject }?.asJsonObject
         val mine = mineEl?.let { runCatching { gson.fromJson(it, MovieArtworkMine::class.java) }.getOrNull() }
-        return MovieArtworkPage(items = items, mine = mine)
+        val result = MovieArtworkPage(items = items, mine = mine)
+        ArtworkGalleryCache.put(cacheKey, result)
+        return result
     }
 
     suspend fun moviePosterAction(
@@ -967,6 +978,7 @@ object UserApi {
             form = mapOf("id_movie_poster" to posterId, "type" to type),
             authed = true,
         )
+        ArtworkGalleryCache.invalidateKind("poster")
     }
 
     suspend fun movieCoverAction(
@@ -979,6 +991,7 @@ object UserApi {
             form = mapOf("id_movie_cover" to coverId, "type" to type),
             authed = true,
         )
+        ArtworkGalleryCache.invalidateKind("cover")
     }
 
     suspend fun moviePosterReport(posterId: String) {
@@ -1006,6 +1019,7 @@ object UserApi {
             form = mapOf("id_movie_poster" to posterId),
             authed = true,
         )
+        ArtworkGalleryCache.invalidateKind("poster")
     }
 
     suspend fun movieCoverDelete(coverId: String) {
@@ -1015,6 +1029,7 @@ object UserApi {
             form = mapOf("id_movie_cover" to coverId),
             authed = true,
         )
+        ArtworkGalleryCache.invalidateKind("cover")
     }
 
     suspend fun uploadMoviePoster(
@@ -1029,6 +1044,7 @@ object UserApi {
             fileName = fileName,
             bytes = bytes,
         )
+        ArtworkGalleryCache.invalidateMovie("poster", movieId)
     }
 
     suspend fun uploadMovieCover(
@@ -1043,6 +1059,7 @@ object UserApi {
             fileName = fileName,
             bytes = bytes,
         )
+        ArtworkGalleryCache.invalidateMovie("cover", movieId)
     }
 
     private suspend fun uploadMultipart(

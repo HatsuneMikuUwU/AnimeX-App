@@ -5,6 +5,7 @@ import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -28,6 +29,7 @@ object AppCache {
             val app = context.applicationContext
             val _ = runCatching { Api.trimCache() }
             val _ = runCatching { AniZip.trim() }
+            val _ = runCatching { ArtworkGalleryCache.trim() }
             runCatching { DbMaintenance.run(app) }
         }
 
@@ -42,6 +44,7 @@ object AppCache {
 
             Api.clearCache()
             AniZip.clearCache()
+            ArtworkGalleryCache.clearCache()
             Translator.clearCache()
             SimilarRepo.clearCache()
             TenraiApi.clearCache()

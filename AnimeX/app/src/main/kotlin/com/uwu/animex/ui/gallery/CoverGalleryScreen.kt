@@ -149,7 +149,7 @@ fun CoverGalleryScreen(
             } else {
                 loadingMore = true
             }
-            runSuspendCatching { UserApi.movieCovers(movieId, targetPage, sort.apiValue) }
+            runSuspendCatching { UserApi.movieCovers(movieId, targetPage, sort.apiValue, forceRefresh = isRefresh) }
                 .onSuccess { res ->
                     val merged =
                         if (reset) {
