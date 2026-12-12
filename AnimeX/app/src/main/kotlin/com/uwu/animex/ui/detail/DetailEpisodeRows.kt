@@ -98,44 +98,44 @@ internal fun EpisodeRow(
             )
     val done = Progress.isDoneWatch(watch) || doneInMal
     val originalTitle = meta?.title ?: ep.title
-    val overview = meta?.overview
+    val overview = meta?.overview?.trim()?.takeIf { it.isNotEmpty() }
+    val canTranslate = overview != null || !meta?.title.isNullOrBlank()
     val epKey = ep.id ?: "${ep.index}-${ep.title}"
 
     var showTranslated by rememberSaveable(epKey) { mutableStateOf(false) }
-    var translatedOverview by remember(overview) { mutableStateOf(overview?.let { Translator.cached(it.trim()) }) }
+    var translatedOverview by remember(overview) { mutableStateOf(overview?.let { Translator.cached(it) }) }
     var translatedTitle by remember(
         originalTitle,
     ) { mutableStateOf(originalTitle?.let { Translator.cached(it.trim()) }) }
     var translating by remember(overview, originalTitle) { mutableStateOf(false) }
     var translateFailed by remember(overview, originalTitle) { mutableStateOf(false) }
 
-    LaunchedEffect(showTranslated, overview, originalTitle) {
-        if (!showTranslated || overview == null) return@LaunchedEffect
-        if (translatedOverview != null &&
-            (originalTitle.isNullOrBlank() || translatedTitle != null)
-        ) {
+    LaunchedEffect(showTranslated, overview, originalTitle, canTranslate) {
+        if (!showTranslated || !canTranslate) return@LaunchedEffect
+        val needTitle = !originalTitle.isNullOrBlank() && translatedTitle == null
+        val needOverview = overview != null && translatedOverview == null
+        if (!needTitle && !needOverview) {
             return@LaunchedEffect
         }
         translating = true
         translateFailed = false
 
-        val needTitle = !originalTitle.isNullOrBlank() && translatedTitle == null
-        val needOverview = translatedOverview == null
         val results =
             Translator.toIndonesian(
                 listOfNotNull(
                     originalTitle?.takeIf { needTitle },
-                    overview.takeIf { needOverview },
+                    overview?.takeIf { needOverview },
                 ),
             )
         var next = 0
-        if (needTitle) translatedTitle = results[next++]
-        val ov = if (needOverview) results[next] else translatedOverview
-        if (ov == null) {
+        val trTitle = if (needTitle) results.getOrNull(next++) else translatedTitle
+        val trOverview = if (needOverview) results.getOrNull(next) else translatedOverview
+        if (trTitle != null) translatedTitle = trTitle
+        if (trOverview != null) translatedOverview = trOverview
+        val failed = if (overview != null) trOverview == null else trTitle == null
+        if (failed) {
             translateFailed = true
             showTranslated = false
-        } else {
-            translatedOverview = ov
         }
         translating = false
     }
@@ -249,15 +249,15 @@ internal fun EpisodeRow(
                         }
                     }
                 }
-                if (overview == null && onDownload != null) {
+                if (!canTranslate && onDownload != null) {
                     Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
                         DownloadButton(download, onStart = onDownload)
                     }
                 }
             }
-            if (overview != null) {
+            if (canTranslate) {
                 OverviewWithTranslate(
-                    text = if (showTranslated) translatedOverview ?: overview else overview,
+                    text = overview?.let { if (showTranslated) translatedOverview ?: it else it },
                     showTranslated = showTranslated,
                     loading = translating,
                     failed = translateFailed,
@@ -420,19 +420,21 @@ internal fun DownloadButton(
 
 @Composable
 private fun OverviewWithTranslate(
-    text: String,
+    text: String?,
     showTranslated: Boolean,
     loading: Boolean,
     failed: Boolean,
     onToggle: () -> Unit,
     trailing: (@Composable () -> Unit)?,
 ) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 12.dp, end = 12.dp),
-    )
+    if (!text.isNullOrBlank()) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp),
+        )
+    }
     Row(
         Modifier.fillMaxWidth().padding(end = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
