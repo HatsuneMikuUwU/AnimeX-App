@@ -507,7 +507,7 @@ private fun PosterArtworkCard(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
-                .clickable(onClick = hapticClick(onClick)),
+                .clickable(onClick = hapticClick(block = onClick)),
     ) {
         Column {
             Box(
@@ -556,7 +556,7 @@ private fun PosterArtworkCard(
                     modifier =
                         Modifier
                             .clip(CircleShape)
-                            .clickable(onClick = hapticClick(onVote)),
+                            .clickable(onClick = hapticClick(block = onVote)),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),

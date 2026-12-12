@@ -478,7 +478,7 @@ internal fun ArtworkViewerDialog(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FilledTonalIconButton(
-                    onClick = hapticClick(onDismiss),
+                    onClick = hapticClick(block = onDismiss),
                     shapes = IconButtonDefaults.shapes(),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
@@ -618,7 +618,7 @@ internal fun ArtworkViewerDialog(
 
                     if (onDelete != null) {
                         FilledTonalIconButton(
-                            onClick = hapticClick(onDelete),
+                            onClick = hapticClick(block = onDelete),
                             shapes = IconButtonDefaults.shapes(),
                             colors =
                                 IconButtonDefaults.filledTonalIconButtonColors(
@@ -633,7 +633,7 @@ internal fun ArtworkViewerDialog(
                         }
                     } else if (onReport != null) {
                         FilledTonalIconButton(
-                            onClick = hapticClick(onReport),
+                            onClick = hapticClick(block = onReport),
                             shapes = IconButtonDefaults.shapes(),
                             colors =
                                 IconButtonDefaults.filledTonalIconButtonColors(
@@ -649,7 +649,7 @@ internal fun ArtworkViewerDialog(
                     }
 
                     FilledTonalIconButton(
-                        onClick = hapticClick(onShare),
+                        onClick = hapticClick(block = onShare),
                         shapes = IconButtonDefaults.shapes(),
                         colors =
                             IconButtonDefaults.filledTonalIconButtonColors(

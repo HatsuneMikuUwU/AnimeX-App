@@ -111,7 +111,7 @@ internal fun Header(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp)
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(28.dp))
-                .clickable(onClick = hapticClick(onCoverClick)),
+                .clickable(onClick = hapticClick(block = onCoverClick)),
             28.dp,
             keepPrevious = true,
         )
@@ -121,7 +121,7 @@ internal fun Header(
                 Modifier
                     .size(120.dp, 180.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .clickable(onClick = hapticClick(onPosterClick)),
+                    .clickable(onClick = hapticClick(block = onPosterClick)),
                 18.dp,
             )
             Spacer(Modifier.width(16.dp))
@@ -619,7 +619,7 @@ internal fun HeaderLandscape(
                 .width(170.dp)
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = hapticClick(onPosterClick)),
+                .clickable(onClick = hapticClick(block = onPosterClick)),
             18.dp,
         )
         Spacer(Modifier.width(20.dp))

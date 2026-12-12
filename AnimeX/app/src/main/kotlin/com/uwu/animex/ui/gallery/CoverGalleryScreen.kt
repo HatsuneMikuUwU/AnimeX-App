@@ -504,7 +504,7 @@ private fun CoverArtworkCard(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .clickable(onClick = hapticClick(onClick)),
+                .clickable(onClick = hapticClick(block = onClick)),
     ) {
         Column {
             Box(

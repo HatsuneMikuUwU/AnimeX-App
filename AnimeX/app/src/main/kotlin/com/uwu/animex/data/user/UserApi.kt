@@ -1028,10 +1028,13 @@ object UserApi {
                         (errEl.isJsonPrimitive && errEl.asJsonPrimitive.isBoolean && errEl.asBoolean) ||
                             (errEl.isJsonPrimitive && errEl.asString.equals("true", ignoreCase = true))
                     )
-            if (code !in 200..299 || flagged || obj == null) {
-                throw ApiException.Http(code, messageOf(obj) ?: "HTTP $code")
+            val message = messageOf(obj)
+            val isSuccessful = code in 200..299
+            when {
+                !isSuccessful && message == null -> throw ApiException.Http(code)
+                !isSuccessful || flagged -> throw ApiException.Remote(message ?: "API error")
             }
-            obj
+            obj ?: throw ApiException.Parse()
         }
 
     private fun <T> parseList(
