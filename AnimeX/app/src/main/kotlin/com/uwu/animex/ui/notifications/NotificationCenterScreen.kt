@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.ui.background.screenContainerColor
@@ -91,6 +92,7 @@ fun NotificationCenterScreen(
 ) {
     val history by NotificationHistory.items.collectAsStateWithLifecycle()
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(CenterTab.History.name) }
     var showSheet by rememberSaveable { mutableStateOf(false) }
     val current = CenterTab.valueOf(tab)
@@ -165,7 +167,11 @@ fun NotificationCenterScreen(
                             ) {
                                 items(history, key = { "${it.mediaId}-${it.time}" }) { item ->
                                     NotificationCard(
-                                        imageUrl = item.image,
+                                        imageUrl =
+                                            artworkOverrides[item.mediaId.trim()]
+                                                ?.poster
+                                                ?.takeIf { it.isNotBlank() }
+                                                ?: item.image,
                                         label =
                                             DateUtils
                                                 .getRelativeTimeSpanString(
@@ -199,7 +205,11 @@ fun NotificationCenterScreen(
                             ) {
                                 items(watching, key = { it.movieId }) { item ->
                                     NotificationCard(
-                                        imageUrl = item.imagePoster,
+                                        imageUrl =
+                                            artworkOverrides[item.movieId.trim()]
+                                                ?.poster
+                                                ?.takeIf { it.isNotBlank() }
+                                                ?: item.imagePoster,
                                         label = AppStrings.get(R.string.str_watched),
                                         title = item.title ?: "Anime",
                                         body =
