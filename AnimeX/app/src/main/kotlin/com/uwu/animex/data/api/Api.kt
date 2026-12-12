@@ -504,7 +504,7 @@ object Api {
         }
     }
 
-    private val refreshing: MutableSet<String> = java.util.concurrent.ConcurrentHashMap
+    private val backgroundRefreshing: MutableSet<String> = java.util.concurrent.ConcurrentHashMap
         .newKeySet()
 
     private fun refreshInBackground(
@@ -512,7 +512,7 @@ object Api {
         path: String,
         params: Map<String, String>,
     ) {
-        if (!refreshing.add(key)) return
+        if (!backgroundRefreshing.add(key)) return
         AppScope.io.launch {
             try {
                 ensureDomains()
@@ -524,7 +524,7 @@ object Api {
             } catch (_: Exception) {
                 // Data basi tetap dipakai; percobaan berikutnya akan mengulang.
             } finally {
-                refreshing.remove(key)
+                backgroundRefreshing.remove(key)
             }
         }
     }
