@@ -23,6 +23,17 @@ fun AnimatedNavIcon(
     modifier: Modifier = Modifier,
     selectedIcon: ImageVector = icon,
 ) {
+    AnimatedNavIcon(selected = selected, modifier = modifier) {
+        Icon(imageVector = if (selected) selectedIcon else icon, contentDescription = contentDescription)
+    }
+}
+
+@Composable
+fun AnimatedNavIcon(
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val scale = remember { Animatable(1f) }
     val rotation = remember { Animatable(0f) }
     var first by remember { mutableStateOf(true) }
@@ -52,6 +63,6 @@ fun AnimatedNavIcon(
             rotationZ = rotation.value
         },
     ) {
-        Icon(imageVector = if (selected) selectedIcon else icon, contentDescription = contentDescription)
+        content()
     }
 }

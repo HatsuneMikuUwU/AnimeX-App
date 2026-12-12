@@ -6,20 +6,23 @@
 
 package com.uwu.animex.ui.profile
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -31,7 +34,11 @@ import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 
 @Composable
-fun AccountAvatar(modifier: Modifier = Modifier) {
+fun AccountAvatar(
+    modifier: Modifier = Modifier,
+    size: Dp = 32.dp,
+    selected: Boolean = false,
+) {
     val malUser by Mal.user.collectAsStateWithLifecycle()
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val aniUser by AniList.user.collectAsStateWithLifecycle()
@@ -48,11 +55,21 @@ fun AccountAvatar(modifier: Modifier = Modifier) {
             model = pic,
             contentDescription = AppStrings.get(R.string.nav_profile),
             contentScale = ContentScale.Crop,
-            modifier = modifier.size(32.dp).clip(CircleShape),
+            modifier =
+                modifier
+                    .size(size)
+                    .clip(CircleShape)
+                    .then(
+                        if (selected) {
+                            Modifier.border(1.5.dp, LocalContentColor.current, CircleShape)
+                        } else {
+                            Modifier
+                        },
+                    ),
         )
     } else {
         Icon(
-            Icons.Outlined.AccountCircle,
+            if (selected) Icons.Filled.AccountCircle else Icons.Outlined.AccountCircle,
             contentDescription = if (malLoggedIn ||
                 aniLoggedIn
             ) {
@@ -60,7 +77,7 @@ fun AccountAvatar(modifier: Modifier = Modifier) {
             } else {
                 AppStrings.get(R.string.str_log_in)
             },
-            modifier = modifier.size(32.dp),
+            modifier = modifier.size(size),
         )
     }
 }

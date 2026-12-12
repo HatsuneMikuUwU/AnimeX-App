@@ -32,6 +32,7 @@
     <string name="nav_bookmark">Markah</string>
     <string name="nav_notifications">Notifikasi</string>
     <string name="nav_profile">Profil</string>
+    <string name="nav_settings">Pengaturan</string>
     <string name="search_placeholder">Mau nonton apa?</string>
     <string name="search_action">Cari</string>
     <string name="search_clear">Bersihin pencarian</string>

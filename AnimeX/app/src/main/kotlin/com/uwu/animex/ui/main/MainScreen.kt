@@ -4,25 +4,22 @@ package com.uwu.animex.ui.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -58,6 +54,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -82,9 +79,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -128,9 +125,7 @@ import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isLandscape
-import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
@@ -155,7 +150,6 @@ import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -163,6 +157,7 @@ private data class NavItem(
     val label: String,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
+    val useAccountAvatar: Boolean = false,
 )
 
 private const val SCHEDULE_TAB = 1
@@ -191,7 +186,13 @@ private fun NavIcon(
     badge: Int,
 ) {
     AppBadgedBox(count = badge) {
-        AnimatedNavIcon(selected, item.icon, item.label, selectedIcon = item.selectedIcon)
+        if (item.useAccountAvatar) {
+            AnimatedNavIcon(selected = selected) {
+                AccountAvatar(size = 24.dp, selected = selected)
+            }
+        } else {
+            AnimatedNavIcon(selected, item.icon, item.label, selectedIcon = item.selectedIcon)
+        }
     }
 }
 
@@ -310,94 +311,87 @@ fun MainScreen(
         enabled = searchExpanded,
     ) { closeSearch() }
 
-    val hideProfile =
-        searchExpanded ||
-            textFieldState.text.isNotEmpty() ||
-            query.isNotBlank()
-
-    val renderSearchPill: @Composable (Modifier, GlassStyle, LayerBackdrop?, FocusRequester) -> Unit =
-        { pillModifier, glassStyle, pillBackdrop, pillFocusRequester ->
-            val searchSubmitHaptic = rememberHapticAction()
-            Row(
-                modifier =
-                    pillModifier
-                        .height(56.dp)
-                        .barGlass(
-                            style = glassStyle,
-                            backdrop = pillBackdrop,
-                            shape = CircleShape,
-                            container = MaterialTheme.colorScheme.surfaceContainer,
-                            drawFlatBackground = true,
-                        ).clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) {
-                            if (!searchExpanded) searchExpanded = true
-                            pillFocusRequester.requestFocus()
-                            keyboardController?.show()
-                        }.padding(start = 16.dp, end = if (hasSearchText || !hideProfile) 4.dp else 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
+    val renderExpandedSearchContent: @Composable (FocusRequester) -> Unit = { pillFocusRequester ->
+        val searchSubmitHaptic = rememberHapticAction()
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        pillFocusRequester.requestFocus()
+                        keyboardController?.show()
+                    },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = hapticClick { closeSearch() },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    Icons.Outlined.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = stringResource(R.string.str_back),
+                    tint = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(Modifier.width(12.dp))
-                BasicTextField(
-                    state = textFieldState,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .focusRequester(pillFocusRequester)
-                            .onFocusChanged { focusState ->
-                                if (focusState.isFocused && !searchExpanded) {
-                                    searchExpanded = true
-                                }
-                            },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    onKeyboardAction = {
-                        searchSubmitHaptic()
-                        submit(textFieldState.text.toString())
-                    },
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    decorator = { innerTextField ->
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (textFieldState.text.isEmpty()) {
-                                Text(
-                                    stringResource(R.string.search_placeholder),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            innerTextField()
+            }
+            BasicTextField(
+                state = textFieldState,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = 4.dp, end = if (hasSearchText) 4.dp else 12.dp)
+                        .focusRequester(pillFocusRequester),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                onKeyboardAction = {
+                    searchSubmitHaptic()
+                    submit(textFieldState.text.toString())
+                },
+                lineLimits = TextFieldLineLimits.SingleLine,
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                decorator = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (textFieldState.text.isEmpty()) {
+                            Text(
+                                stringResource(R.string.search_placeholder),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                    },
-                )
-                if (hasSearchText) {
-                    IconButton(onClick = hapticClick { clearSearch() }, shapes = IconButtonDefaults.shapes()) {
-                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
+                        innerTextField()
                     }
-                }
-                if (!hideProfile) {
-                    IconButton(
-                        onClick = hapticClick(block = onOpenProfile),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) { AccountAvatar() }
+                },
+            )
+            if (hasSearchText) {
+                IconButton(
+                    onClick = hapticClick { clearSearch() },
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.search_clear),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
         }
+    }
 
     val landscape = isLandscape()
     val baseNav = rememberNavItems()
     val navItems =
         baseNav.mapIndexed { i, item ->
             if (i == BOOKMARK_TAB && syncSource != SyncSource.LOCAL) {
-                NavItem(syncSource.label, Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
+                NavItem(
+                    label = syncSource.label,
+                    icon = Icons.Outlined.AccountCircle,
+                    selectedIcon = Icons.Filled.AccountCircle,
+                    useAccountAvatar = true,
+                )
             } else {
                 item
             }
@@ -458,8 +452,10 @@ fun MainScreen(
                         NavigationRailItem(
                             selected = false,
                             onClick = hapticClick(block = onOpenProfile),
-                            icon = { AccountAvatar() },
-                            label = { Text(stringResource(R.string.nav_profile)) },
+                            icon = {
+                                Icon(Icons.Outlined.Settings, contentDescription = null)
+                            },
+                            label = { Text(stringResource(R.string.nav_settings)) },
                         )
                     }
                 }
@@ -635,74 +631,80 @@ fun MainScreen(
                             keyboardController?.show()
                         }
                     }
-                    Row(
+                    Box(
                         Modifier
                             .onSizeChanged { barHeightPx = it.height.toFloat() }
                             .fillMaxWidth()
                             .padding(top = statusBarTop + 8.dp)
                             .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = searchExpanded,
-                            enter =
-                                expandHorizontally(
-                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
-                                    expandFrom = Alignment.Start,
-                                ) + fadeIn(tween(200, easing = LinearOutSlowInEasing)),
-                            exit =
-                                shrinkHorizontally(
-                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
-                                    shrinkTowards = Alignment.Start,
-                                ) + fadeOut(tween(150, easing = FastOutLinearInEasing)),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                FloatingGlassButton(
-                                    contentDescription = stringResource(R.string.str_back),
-                                    onClick = hapticClick { closeSearch() },
-                                    backdrop = backdrop,
-                                    size = 56.dp,
-                                ) {
-                                    Icon(
-                                        Icons.AutoMirrored.Outlined.ArrowBack,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
-                                Spacer(Modifier.width(8.dp))
-                            }
-                        }
-                        renderSearchPill(
-                            Modifier.weight(1f),
-                            searchGlassStyle,
-                            backdrop,
-                            portraitFocusRequester,
-                        )
                         androidx.compose.animation.AnimatedVisibility(
                             visible = !searchExpanded,
                             enter =
-                                expandHorizontally(
-                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
-                                    expandFrom = Alignment.End,
-                                ) + fadeIn(tween(200, easing = LinearOutSlowInEasing)),
+                                fadeIn(tween(200, delayMillis = 80, easing = LinearOutSlowInEasing)) +
+                                    scaleIn(tween(260, easing = AppMotion.EaseOutQuint), initialScale = 0.85f),
                             exit =
-                                shrinkHorizontally(
-                                    animationSpec = tween(260, easing = AppMotion.EaseOutQuint),
-                                    shrinkTowards = Alignment.End,
-                                ) + fadeOut(tween(150, easing = FastOutLinearInEasing)),
+                                fadeOut(tween(120, easing = FastOutLinearInEasing)) +
+                                    scaleOut(tween(180, easing = FastOutLinearInEasing), targetScale = 0.85f),
+                            modifier = Modifier.align(Alignment.CenterStart),
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Spacer(Modifier.width(8.dp))
-                                FloatingGlassButton(
-                                    contentDescription = stringResource(R.string.notifications_center_cd),
+                            FloatingGlassButton(
+                                contentDescription = stringResource(R.string.nav_settings),
+                                onClick = hapticClick(block = onOpenProfile),
+                                backdrop = backdrop,
+                                size = 56.dp,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Settings,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                        Row(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .height(56.dp)
+                                    .barGlass(
+                                        style = searchGlassStyle,
+                                        backdrop = backdrop,
+                                        shape = CircleShape,
+                                        container = MaterialTheme.colorScheme.surfaceContainer,
+                                        drawFlatBackground = true,
+                                    ).clip(CircleShape)
+                                    .animateContentSize(
+                                        animationSpec =
+                                            tween(
+                                                durationMillis = AppMotion.AOIGRAM_TOOLBAR_MS,
+                                                easing = AppMotion.EaseOutQuint,
+                                            ),
+                                        alignment = Alignment.CenterEnd,
+                                    ).then(if (searchExpanded) Modifier.fillMaxWidth() else Modifier)
+                                    .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (searchExpanded) {
+                                renderExpandedSearchContent(portraitFocusRequester)
+                            } else {
+                                IconButton(
+                                    onClick = hapticClick { searchExpanded = true },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Search,
+                                        contentDescription = stringResource(R.string.search_action),
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                IconButton(
                                     onClick = hapticClick(block = onOpenNotifications),
-                                    backdrop = backdrop,
-                                    size = 56.dp,
+                                    shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     AppBadgedBox(count = historyCount) {
                                         Icon(
                                             Icons.Outlined.Notifications,
-                                            contentDescription = null,
+                                            contentDescription = stringResource(R.string.notifications_center_cd),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
                                     }
@@ -719,28 +721,19 @@ fun MainScreen(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp, start = 16.dp, end = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            .padding(top = 8.dp, start = 16.dp, end = 16.dp)
+                            .height(56.dp)
+                            .barGlass(
+                                style = GlassStyle.Flat,
+                                backdrop = null,
+                                shape = CircleShape,
+                                container = MaterialTheme.colorScheme.surfaceContainer,
+                                drawFlatBackground = true,
+                            ).clip(CircleShape)
+                            .padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        FloatingGlassButton(
-                            contentDescription = stringResource(R.string.str_back),
-                            onClick = hapticClick { closeSearch() },
-                            backdrop = null,
-                            size = 56.dp,
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                        renderSearchPill(
-                            Modifier.weight(1f),
-                            GlassStyle.Flat,
-                            null,
-                            landscapeFocusRequester,
-                        )
+                        renderExpandedSearchContent(landscapeFocusRequester)
                     }
                 }
 
