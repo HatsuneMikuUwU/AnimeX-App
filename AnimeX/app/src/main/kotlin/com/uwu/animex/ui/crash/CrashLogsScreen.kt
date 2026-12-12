@@ -114,20 +114,18 @@ fun CrashLogsScreen(onBack: () -> Unit) {
     // 0 = Live log, 1 = Crash logs
     var activeTab by remember { mutableIntStateOf(0) }
     var selectedLevel by remember { mutableStateOf<LogLevel?>(null) }
-    var paused by remember { mutableStateOf(false) }
+    val paused by AppLogManager.paused.collectAsStateWithLifecycle()
     val liveListState = rememberLazyListState()
     val fabExpanded = isScrollingUp(liveListState)
 
     val liveEntries by AppLogManager.entries.collectAsStateWithLifecycle()
-    var frozenEntries by remember { mutableStateOf<List<AppLogEntry>>(emptyList()) }
-    val displayedLive = if (paused) frozenEntries else liveEntries
     val filteredLive =
-        remember(displayedLive, selectedLevel) {
+        remember(liveEntries, selectedLevel) {
             val lvl = selectedLevel
             if (lvl == null) {
-                displayedLive
+                liveEntries
             } else {
-                displayedLive.filter { it.level.ordinal >= lvl.ordinal }
+                liveEntries.filter { it.level.ordinal >= lvl.ordinal }
             }
         }
 
@@ -244,7 +242,6 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                         onClick =
                                             hapticClick {
                                                 AppLogManager.clear()
-                                                frozenEntries = emptyList()
                                             },
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
@@ -285,13 +282,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
         floatingActionButton = {
             if (activeTab == 0 && currentCrash == null) {
                 ExtendedFloatingActionButton(
-                    onClick =
-                        hapticClick {
-                            if (!paused) {
-                                frozenEntries = liveEntries
-                            }
-                            paused = !paused
-                        },
+                    onClick = hapticClick { AppLogManager.togglePaused() },
                     expanded = fabExpanded,
                     shape = RoundedCornerShape(16.dp),
                     icon = {
@@ -390,16 +381,14 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         LogTabPill(
-                            label = stringResource(R.string.live_log_tab, liveEntries.size),
+                            label = stringResource(R.string.live_log_tab),
                             selected = activeTab == 0,
-                            liveIndicator = !paused,
                             onClick = { activeTab = 0 },
                             modifier = Modifier.weight(1f),
                         )
                         LogTabPill(
                             label = stringResource(R.string.crash_log_tab, crashLogs.size),
                             selected = activeTab == 1,
-                            liveIndicator = false,
                             onClick = {
                                 activeTab = 1
                                 crashLogs = CrashLogManager.listLogs(ctx)
@@ -424,15 +413,15 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                 onClick = { selectedLevel = null },
                             )
                             listOf(
-                                LogLevel.VERBOSE to "*:V",
-                                LogLevel.DEBUG to "*:D",
-                                LogLevel.INFO to "*:I",
-                                LogLevel.WARN to "*:W",
-                                LogLevel.ERROR to "*:E",
-                                LogLevel.FATAL to "*:F",
-                            ).forEach { (lvl, label) ->
+                                LogLevel.VERBOSE to R.string.live_log_level_verbose,
+                                LogLevel.DEBUG to R.string.live_log_level_debug,
+                                LogLevel.INFO to R.string.live_log_level_info,
+                                LogLevel.WARN to R.string.live_log_level_warn,
+                                LogLevel.ERROR to R.string.live_log_level_error,
+                                LogLevel.FATAL to R.string.live_log_level_fatal,
+                            ).forEach { (lvl, labelRes) ->
                                 FilterPill(
-                                    label = label,
+                                    label = stringResource(labelRes),
                                     selected = selectedLevel == lvl,
                                     onClick = { selectedLevel = if (selectedLevel == lvl) null else lvl },
                                 )
@@ -556,7 +545,6 @@ fun CrashLogsScreen(onBack: () -> Unit) {
 private fun LogTabPill(
     label: String,
     selected: Boolean,
-    liveIndicator: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -572,15 +560,6 @@ private fun LogTabPill(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        if (liveIndicator) {
-            Box(
-                Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) cs.primary else cs.onSurfaceVariant.copy(alpha = 0.6f)),
-            )
-            Spacer(Modifier.width(6.dp))
-        }
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,

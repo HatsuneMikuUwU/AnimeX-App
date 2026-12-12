@@ -2,6 +2,8 @@ package com.uwu.animex.core.crash
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.Process
 import android.util.Log
@@ -57,14 +59,26 @@ data class AppLogEntry(
  * Global live log collector aligned with Android's official `logcat` CLI specification:
  * - Reads `default` buffers (`main`, `system`, `crash`) scoped to `--pid=<myPid>`
  * - Uses `-v threadtime -v printable` (with OS-version fallback)
- * - Registers global `ActivityLifecycleCallbacks` using `Log.i` so events survive release `INFO` filtering
+ * - Supports persistent pause/resume: pausing destroys the `logcat` subprocess to save battery
  */
 object AppLogManager {
     private const val MAX_ENTRIES = 500
-    private val started = AtomicBoolean(false)
+    private const val PREF_FILE = "animex_live_log"
+    private const val KEY_PAUSED = "paused"
+
+    private val initialized = AtomicBoolean(false)
     private val seq = AtomicLong(0L)
     private val lock = Any()
     private val buffer = ArrayDeque<AppLogEntry>(MAX_ENTRIES)
+
+    @Volatile
+    private var prefs: SharedPreferences? = null
+
+    @Volatile
+    private var activeProcess: java.lang.Process? = null
+
+    @Volatile
+    private var streamGeneration = 0L
 
     // Matches threadtime format: "12-12 16:23:34.412  7960  8122 I TagName : message"
     private val threadtimeRegex =
@@ -75,8 +89,15 @@ object AppLogManager {
     private val _entries = MutableStateFlow<List<AppLogEntry>>(emptyList())
     val entries: StateFlow<List<AppLogEntry>> = _entries.asStateFlow()
 
+    private val _paused = MutableStateFlow(false)
+    val paused: StateFlow<Boolean> = _paused.asStateFlow()
+
     fun start(application: Application) {
-        if (!started.compareAndSet(false, true)) return
+        if (!initialized.compareAndSet(false, true)) return
+        val p = application.getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE)
+        prefs = p
+        val initiallyPaused = p.getBoolean(KEY_PAUSED, false)
+        _paused.value = initiallyPaused
 
         application.registerActivityLifecycleCallbacks(
             object : Application.ActivityLifecycleCallbacks {
@@ -84,19 +105,19 @@ object AppLogManager {
                     activity: Activity,
                     savedInstanceState: Bundle?,
                 ) {
-                    Log.i("Activity", "onCreate: ${activity.javaClass.simpleName}")
+                    if (!_paused.value) Log.i("Activity", "onCreate: ${activity.javaClass.simpleName}")
                 }
 
                 override fun onActivityResumed(activity: Activity) {
-                    Log.i("Activity", "onResume: ${activity.javaClass.simpleName}")
+                    if (!_paused.value) Log.i("Activity", "onResume: ${activity.javaClass.simpleName}")
                 }
 
                 override fun onActivityPaused(activity: Activity) {
-                    Log.i("Activity", "onPause: ${activity.javaClass.simpleName}")
+                    if (!_paused.value) Log.i("Activity", "onPause: ${activity.javaClass.simpleName}")
                 }
 
                 override fun onActivityDestroyed(activity: Activity) {
-                    Log.i("Activity", "onDestroy: ${activity.javaClass.simpleName}")
+                    if (!_paused.value) Log.i("Activity", "onDestroy: ${activity.javaClass.simpleName}")
                 }
 
                 override fun onActivityStarted(activity: Activity) = Unit
@@ -110,19 +131,56 @@ object AppLogManager {
             },
         )
 
+        if (!initiallyPaused) {
+            startStreamLocked()
+        }
+    }
+
+    fun setPaused(value: Boolean) {
+        synchronized(lock) {
+            if (_paused.value == value) return
+            _paused.value = value
+            prefs?.edit()?.putBoolean(KEY_PAUSED, value)?.apply()
+            if (value) {
+                stopStreamLocked()
+            } else {
+                startStreamLocked()
+            }
+        }
+    }
+
+    fun togglePaused() = setPaused(!_paused.value)
+
+    private fun startStreamLocked() {
+        stopStreamLocked()
+        val gen = ++streamGeneration
         val pid = Process.myPid().toString()
         Thread(
             {
-                runLogcatWithFallback(pid)
+                runLogcatWithFallback(pid, gen)
             },
-            "AnimeX-Logcat",
+            "AnimeX-Logcat-$gen",
         ).apply {
             isDaemon = true
             start()
         }
     }
 
-    private fun runLogcatWithFallback(pid: String) {
+    private fun stopStreamLocked() {
+        streamGeneration++
+        val proc = activeProcess
+        activeProcess = null
+        try {
+            proc?.destroy()
+        } catch (_: Exception) {
+            Unit
+        }
+    }
+
+    private fun runLogcatWithFallback(
+        pid: String,
+        gen: Long,
+    ) {
         val commands =
             listOf(
                 listOf("logcat", "-b", "main,system,crash", "-v", "threadtime", "-v", "printable", "--pid=$pid", "-T", "100", "*:V"),
@@ -131,30 +189,47 @@ object AppLogManager {
             )
 
         for (cmd in commands) {
+            if (_paused.value || streamGeneration != gen) return
             var process: java.lang.Process? = null
             var sawLine = false
             try {
                 process = ProcessBuilder(cmd).redirectErrorStream(true).start()
+                synchronized(lock) {
+                    if (_paused.value || streamGeneration != gen) {
+                        process.destroy()
+                        return
+                    }
+                    activeProcess = process
+                }
                 BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
                     var line = reader.readLine()
-                    while (line != null) {
+                    while (line != null && !_paused.value && streamGeneration == gen) {
                         sawLine = true
                         parseAndAppend(line)
                         line = reader.readLine()
                     }
                 }
                 val exitCode = runCatching { process.waitFor() }.getOrDefault(-1)
-                if (exitCode == 0 || sawLine) return
+                if (exitCode == 0 || sawLine || _paused.value || streamGeneration != gen) return
             } catch (_: Exception) {
-                // Try next compatible logcat command variant
+                if (_paused.value || streamGeneration != gen) return
             } finally {
-                process?.destroy()
+                synchronized(lock) {
+                    if (activeProcess === process) {
+                        activeProcess = null
+                    }
+                }
+                try {
+                    process?.destroy()
+                } catch (_: Exception) {
+                    Unit
+                }
             }
         }
     }
 
     private fun parseAndAppend(raw: String) {
-        if (raw.isBlank() || raw.startsWith("--------- beginning of")) return
+        if (_paused.value || raw.isBlank() || raw.startsWith("--------- beginning of")) return
         val match = threadtimeRegex.matchEntire(raw)
         if (match != null) {
             val time = match.groupValues[1]
@@ -204,6 +279,7 @@ object AppLogManager {
             )
         val snapshot =
             synchronized(lock) {
+                if (_paused.value) return
                 if (buffer.size >= MAX_ENTRIES) {
                     buffer.removeLast()
                 }
