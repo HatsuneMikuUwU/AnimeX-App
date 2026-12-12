@@ -48,16 +48,16 @@ object NativeCore {
     const val AUTH_GUEST = 40
     const val AUTH_REFRESH = 41
     const val AUTH_LOGOUT = 42
-    const val MOVIE_POSTER_LIST = 45
-    const val MOVIE_POSTER_ACTION = 46
-    const val MOVIE_POSTER_REPORT = 47
-    const val MOVIE_POSTER_DELETE = 48
-    const val MOVIE_POSTER_UPLOAD = 49
-    const val MOVIE_COVER_LIST = 50
-    const val MOVIE_COVER_ACTION = 51
-    const val MOVIE_COVER_REPORT = 52
-    const val MOVIE_COVER_DELETE = 53
-    const val MOVIE_COVER_UPLOAD = 54
+    const val MOVIE_POSTER_LIST = 43
+    const val MOVIE_POSTER_ACTION = 44
+    const val MOVIE_POSTER_REPORT = 45
+    const val MOVIE_POSTER_DELETE = 46
+    const val MOVIE_POSTER_UPLOAD = 47
+    const val MOVIE_COVER_LIST = 48
+    const val MOVIE_COVER_ACTION = 49
+    const val MOVIE_COVER_REPORT = 50
+    const val MOVIE_COVER_DELETE = 51
+    const val MOVIE_COVER_UPLOAD = 52
 
     init {
         System.loadLibrary("animexcore")
