@@ -366,40 +366,6 @@ internal fun ArtworkBadgesOverlay(
                 }
             }
         }
-        if (item.isAniZip) {
-            val typeSuffix =
-                item.cover_type
-                    ?.trim()
-                    ?.takeIf { it.isNotEmpty() && !it.equals("Poster", ignoreCase = true) }
-            val label =
-                if (typeSuffix != null) {
-                    "${stringResource(R.string.gallery_source_anizip)} · $typeSuffix"
-                } else {
-                    stringResource(R.string.gallery_source_anizip)
-                }
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.94f),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.Public,
-                        contentDescription = null,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-            }
-        }
         if (item.isAdminChoice) {
             Surface(
                 shape = CircleShape,
@@ -608,40 +574,17 @@ internal fun ArtworkViewerDialog(
                         .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (artwork != null) {
+                if (artwork != null && !artwork.isAniZip) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        if (artwork.isAniZip) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .size(30.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Public,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        } else {
-                            UploaderAvatar(
-                                url = artwork.pokemon,
-                                modifier = Modifier.size(30.dp),
-                            )
-                        }
+                        UploaderAvatar(
+                            url = artwork.pokemon,
+                            modifier = Modifier.size(30.dp),
+                        )
                         Text(
-                            text =
-                                if (artwork.isAniZip) {
-                                    stringResource(R.string.gallery_source_anizip)
-                                } else {
-                                    artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user)
-                                },
+                            text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
@@ -671,7 +614,36 @@ internal fun ArtworkViewerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (artwork != null && onVote != null) {
+                    if (artwork != null && artwork.isAniZip) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(30.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Public,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.gallery_source_anizip),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    } else if (artwork != null && onVote != null) {
                         Surface(
                             shape = CircleShape,
                             color =
