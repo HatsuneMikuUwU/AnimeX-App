@@ -235,17 +235,20 @@ object Api {
         cache.init(File(app.cacheDir, "api_cache"))
         oldestDir = File(app.filesDir, "oldest_episodes").also { it.mkdirs() }
 
-        val saved =
+        val savedMain =
             prefs?.getString(PrefKeys.Api.DOMAIN, null)?.takeIf { it.isNotBlank() }?.let { value ->
                 runCatching { normalizeDomain(value) }.getOrNull()
             }
-        hasSavedDomain = saved != null
-        activeDomain = saved ?: ""
-        mainDomain = activeDomain
-        alphaDomain =
+        val savedAlpha =
             prefs?.getString(PrefKeys.Api.DOMAIN_ALPHA, null)?.takeIf { it.isNotBlank() }?.let { value ->
                 runCatching { normalizeDomain(value) }.getOrNull()
-            } ?: ""
+            }
+        val primary = savedAlpha ?: savedMain
+        val fallback = savedMain?.takeIf { it != primary } ?: ""
+        hasSavedDomain = primary != null
+        activeDomain = primary ?: ""
+        mainDomain = activeDomain
+        alphaDomain = fallback
     }
 
     fun clearCache() {
@@ -415,7 +418,6 @@ object Api {
         add(NativeCore.TRAILER_MOVIE, CacheKind.LIST)
         add(NativeCore.TRAILER_GLOBAL, CacheKind.LIST)
         add(NativeCore.EXPLORE_DATA, CacheKind.LIST)
-        add(NativeCore.EXPLORE_DATA_V2, CacheKind.LIST)
         add(NativeCore.EXPLORE_GENRE, CacheKind.STABLE)
         add(NativeCore.EXPLORE_YEAR, CacheKind.STABLE)
         runCatching { NativeCore.searchPlan() }.getOrNull()?.forEach { entry ->
@@ -670,26 +672,38 @@ object Api {
                     includeAuth = false,
                 )
             val config = RemoteConfigParser.parse(json)
-            val resolvedMainDomain =
-                config.domainApi.takeIf { it.isNotBlank() }?.let(::normalizeDomain)
-                    ?: throw ApiException.Remote(AppStrings.get(R.string.str_server_did_not_return_a_valid))
-            val resolvedAlphaDomain =
+            val parsedAlpha =
                 config.domainApiAlpha
+                    ?.takeIf { it.isNotBlank() }
                     ?.let { runCatching { normalizeDomain(it) }.getOrNull() }
-                    ?.takeIf { it != resolvedMainDomain }
+            val parsedMain =
+                config.domainApi
+                    .takeIf { it.isNotBlank() }
+                    ?.let { runCatching { normalizeDomain(it) }.getOrNull() }
+            val resolvedPrimaryDomain =
+                parsedAlpha
+                    ?: parsedMain
+                    ?: throw ApiException.Remote(AppStrings.get(R.string.str_server_did_not_return_a_valid))
+            val resolvedFallbackDomain =
+                parsedMain
+                    ?.takeIf { it != resolvedPrimaryDomain }
                     ?: ""
             remoteConfig = config
-            activeDomain = resolvedMainDomain
-            mainDomain = resolvedMainDomain
-            alphaDomain = resolvedAlphaDomain
+            activeDomain = resolvedPrimaryDomain
+            mainDomain = resolvedPrimaryDomain
+            alphaDomain = resolvedFallbackDomain
             prefs
                 ?.edit()
                 ?.also { editor ->
-                    editor.putString(PrefKeys.Api.DOMAIN, resolvedMainDomain)
-                    if (resolvedAlphaDomain.isBlank()) {
+                    if (parsedMain.isNullOrBlank()) {
+                        editor.remove(PrefKeys.Api.DOMAIN)
+                    } else {
+                        editor.putString(PrefKeys.Api.DOMAIN, parsedMain)
+                    }
+                    if (parsedAlpha.isNullOrBlank()) {
                         editor.remove(PrefKeys.Api.DOMAIN_ALPHA)
                     } else {
-                        editor.putString(PrefKeys.Api.DOMAIN_ALPHA, resolvedAlphaDomain)
+                        editor.putString(PrefKeys.Api.DOMAIN_ALPHA, parsedAlpha)
                     }
                 }?.apply()
             lastGateFailure = 0L
@@ -1492,10 +1506,7 @@ object Api {
     ): ExploreData {
         val params = if (preview) mapOf("limit" to "3") else mapOf("limit" to "$API_LIMIT")
         val primary = runSuspendCatching { getData(NativeCore.path(NativeCore.EXPLORE_DATA), params, force) }
-        val d =
-            primary.getOrNull()
-                ?: runSuspendCatching { getData(NativeCore.path(NativeCore.EXPLORE_DATA_V2), params, force) }
-                    .getOrNull()
+        val d = primary.getOrNull()
         if (d != null) {
             return ExploreData(
                 type = d.exploreItems("tipe", "type", "types", "movie_type"),

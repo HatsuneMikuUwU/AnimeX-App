@@ -196,10 +196,6 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("auth/logout");
   case USER_PROFILE:
     return OBFUSCATED_TEXT("3/2/user/profile/data");
-  case USER_PROFILE_V2:
-    return OBFUSCATED_TEXT("2/user/profile/data");
-  case EXPLORE_DATA_V2:
-    return OBFUSCATED_TEXT("2/explore/data");
 
   case DISCUSSION_LIST:
     return OBFUSCATED_TEXT("data/movie/discussion/list");
@@ -310,8 +306,7 @@ bool isAuthPath(const std::string &path) {
 
 bool isPrivatePath(const std::string &path) {
   const std::string trimmed = stripLeadingSlashes(path);
-  return trimmed == buildEndpointPath(USER_PROFILE_V2, "") ||
-         startsWithText(trimmed, OBFUSCATED_TEXT("3/2/user/")) ||
+  return startsWithText(trimmed, OBFUSCATED_TEXT("3/2/user/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("data/user/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("3/2/admin/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("data/admin/")) ||

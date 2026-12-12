@@ -48,8 +48,6 @@ object NativeCore {
     const val AUTH_GUEST = 40
     const val AUTH_REFRESH = 41
     const val AUTH_LOGOUT = 42
-    const val EXPLORE_DATA_V2 = 43
-    const val USER_PROFILE_V2 = 44
     const val MOVIE_POSTER_LIST = 45
     const val MOVIE_POSTER_ACTION = 46
     const val MOVIE_POSTER_REPORT = 47

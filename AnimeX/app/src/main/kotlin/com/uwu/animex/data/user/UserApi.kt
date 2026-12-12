@@ -494,21 +494,12 @@ object UserApi {
                 emptyMap()
             }
         val root =
-            runSuspendCatching {
-                request(
-                    "GET",
-                    NativeCore.path(NativeCore.USER_PROFILE),
-                    query = query,
-                    extraHeaders = extraHeaders,
-                )
-            }.getOrElse {
-                request(
-                    "GET",
-                    NativeCore.path(NativeCore.USER_PROFILE_V2),
-                    query = query,
-                    extraHeaders = extraHeaders,
-                )
-            }
+            request(
+                "GET",
+                NativeCore.path(NativeCore.USER_PROFILE),
+                query = query,
+                extraHeaders = extraHeaders,
+            )
         val data = dataOf(root)
         val user =
             data?.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
