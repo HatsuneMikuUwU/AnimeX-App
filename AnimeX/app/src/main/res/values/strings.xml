@@ -1071,4 +1071,18 @@
     <string name="str_nav_bar_style">Navigation bar style</string>
     <string name="str_nav_bar_floating" translatable="false">Floating</string>
     <string name="str_nav_bar_material" translatable="false">Material 3</string>
+
+    <!-- Crash logs -->
+    <string name="action_close">Close</string>
+    <string name="settings_crash_logs">Crash logs</string>
+    <string name="settings_crash_logs_count">%1$d crash log(s) saved</string>
+    <string name="settings_crash_logs_empty">No crash logs recorded</string>
+    <string name="crash_screen_title">AnimeX stopped unexpectedly</string>
+    <string name="crash_screen_subtitle">A crash log has been saved. You can copy or share it to help fix the issue.</string>
+    <string name="crash_screen_restart">Restart AnimeX</string>
+    <string name="crash_log_copy">Copy</string>
+    <string name="crash_log_copied">Crash log copied</string>
+    <string name="crash_log_share">Share</string>
+    <string name="crash_log_clear_all">Clear all</string>
+    <string name="crash_log_empty">No crash logs available.</string>
 </resources>

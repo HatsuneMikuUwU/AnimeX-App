@@ -59,6 +59,7 @@ import com.uwu.animex.ui.player.MiniPlayerController
 import com.uwu.animex.ui.player.MiniPlayerDockedSpace
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.player.PlayerHost
+import com.uwu.animex.ui.crash.CrashLogsScreen
 import com.uwu.animex.ui.profile.AboutScreen
 import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.StudioScreen
@@ -322,6 +323,13 @@ fun App() {
                             )
                         }
                     }
+                    entry<Route.CrashLogs>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            CrashLogsScreen(
+                                onBack = { nav.pop() },
+                            )
+                        }
+                    }
                     entry<Route.Downloads>(swipeDismiss = NavSwipeDirection.None) { key ->
                         pages.Page(key) {
                             DownloadsPage(
@@ -522,6 +530,7 @@ fun App() {
                 onOpenMal = { nav.push(Route.Mal()) },
                 onOpenAniList = { nav.push(Route.AniList()) },
                 onOpenAbout = { nav.push(Route.About()) },
+                onOpenCrashLogs = { nav.push(Route.CrashLogs()) },
                 onOpenDownloads = { nav.push(Route.Downloads()) },
             )
 

@@ -7,6 +7,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.AppCache
+import com.uwu.animex.core.crash.CrashLogManager
 import com.uwu.animex.core.image.AnimeXImageLoader
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.core.network.DohSettings
@@ -45,6 +46,8 @@ class AnimeXApp :
         super.onCreate()
 
         AppLanguagePrefs.init(this)
+        if (CrashLogManager.isCrashProcess(this)) return
+        CrashLogManager.install(this)
 
         DohSettings.init(this)
         ConnectivityMonitor.init(this)

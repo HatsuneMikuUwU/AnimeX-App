@@ -1054,4 +1054,18 @@
     <string name="settings_display_interaction">Layar &amp; interaksi</string>
     <string name="settings_home_content">Beranda &amp; konten</string>
     <string name="str_nav_bar_style">Gaya bilah navigasi</string>
+
+    <!-- Crash logs -->
+    <string name="action_close">Tutup</string>
+    <string name="settings_crash_logs">Log crash</string>
+    <string name="settings_crash_logs_count">%1$d log crash tersimpan</string>
+    <string name="settings_crash_logs_empty">Belum ada log crash</string>
+    <string name="crash_screen_title">AnimeX berhenti tak terduga</string>
+    <string name="crash_screen_subtitle">Log crash sudah disimpan. Kamu bisa menyalin atau membagikannya buat bantu perbaikan.</string>
+    <string name="crash_screen_restart">Buka ulang AnimeX</string>
+    <string name="crash_log_copy">Salin</string>
+    <string name="crash_log_copied">Log crash disalin</string>
+    <string name="crash_log_share">Bagikan</string>
+    <string name="crash_log_clear_all">Hapus semua</string>
+    <string name="crash_log_empty">Belum ada log crash tersimpan.</string>
 </resources>

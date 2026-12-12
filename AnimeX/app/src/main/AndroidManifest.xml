@@ -80,6 +80,13 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.crash.CrashActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":crash"
+            android:theme="@style/Theme.AnimeX" />
+
         <service
             android:name=".service.AnimeDownloadService"
             android:exported="false"

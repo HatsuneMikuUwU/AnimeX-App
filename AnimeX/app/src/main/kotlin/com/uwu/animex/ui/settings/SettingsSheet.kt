@@ -6,6 +6,7 @@
 
 package com.uwu.animex.ui.settings
 
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
@@ -93,6 +95,7 @@ import com.uwu.animex.BuildConfig
 import com.uwu.animex.R
 import com.uwu.animex.core.cache.AppCache
 import com.uwu.animex.core.network.DohProvider
+import com.uwu.animex.core.crash.CrashLogManager
 import com.uwu.animex.core.network.DohSettings
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BackgroundNotifications
@@ -126,6 +129,7 @@ fun SettingsSheet(
     onOpenMal: () -> Unit,
     onOpenAniList: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenCrashLogs: () -> Unit,
     onOpenDownloads: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -189,7 +193,7 @@ fun SettingsSheet(
                         LanguageGroup()
                         NetworkGroup()
                         StorageGroup(onOpenDownloads = onOpenDownloads)
-                        AboutGroup(onOpenAbout = onOpenAbout)
+                        AboutGroup(onOpenAbout = onOpenAbout, onOpenCrashLogs = onOpenCrashLogs)
                         Spacer(Modifier.height(8.dp))
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                     }
@@ -392,9 +396,14 @@ private fun NetworkGroup() {
 }
 
 @Composable
-private fun AboutGroup(onOpenAbout: () -> Unit) {
+private fun AboutGroup(
+    onOpenAbout: () -> Unit,
+    onOpenCrashLogs: () -> Unit,
+) {
     val cs = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
     val uri = LocalUriHandler.current
+    val crashCount = remember(ctx) { CrashLogManager.listLogs(ctx).size }
 
     SettingGroup(
         icon = Icons.Outlined.Forum,
@@ -405,7 +414,7 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
             icon = Icons.Outlined.Info,
             title = stringResource(R.string.settings_about_animex),
             subtitle = stringResource(R.string.settings_about_animex_subtitle, BuildConfig.VERSION_NAME),
-            shape = itemShape(0, 3),
+            shape = itemShape(0, 4),
             container = cs.primaryContainer,
             content = cs.onPrimaryContainer,
             onClick = onOpenAbout,
@@ -414,7 +423,7 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
             icon = Icons.AutoMirrored.Outlined.Send,
             title = "MikuDayo",
             subtitle = stringResource(R.string.settings_telegram_subtitle),
-            shape = itemShape(1, 3),
+            shape = itemShape(1, 4),
             container = cs.secondaryContainer,
             content = cs.onSecondaryContainer,
             onClick = { uri.openUri(TELEGRAM_URL) },
@@ -423,10 +432,26 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
             icon = Icons.Outlined.FavoriteBorder,
             title = stringResource(R.string.settings_support_dev),
             subtitle = stringResource(R.string.settings_support_dev_subtitle),
-            shape = itemShape(2, 3),
+            shape = itemShape(2, 4),
             container = cs.tertiaryContainer,
             content = cs.onTertiaryContainer,
             onClick = { uri.openUri(SUPPORT_DEV_URL) },
+        )
+        PrefItem(
+            icon = Icons.Outlined.BugReport,
+            title = stringResource(R.string.settings_crash_logs),
+            subtitle =
+                if (crashCount > 0) {
+                    stringResource(R.string.settings_crash_logs_count, crashCount)
+                } else {
+                    stringResource(R.string.settings_crash_logs_empty)
+                },
+            shape = itemShape(3, 4),
+            container = itemContainer(),
+            content = cs.onSurface,
+            badge = cs.error,
+            badgeTint = cs.onError,
+            onClick = onOpenCrashLogs,
         )
     }
 }

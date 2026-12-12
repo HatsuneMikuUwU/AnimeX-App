@@ -43,6 +43,10 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
+    @Serializable data class CrashLogs(
+        override val uid: String = newUid(),
+    ) : Route
+
     @Serializable data class Downloads(
         override val uid: String = newUid(),
     ) : Route
