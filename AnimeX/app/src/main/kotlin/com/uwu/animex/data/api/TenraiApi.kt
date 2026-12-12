@@ -108,17 +108,25 @@ object TenraiApi {
             ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
         )
 
+    private val scoreCache =
+        TtlCache<Int, Double>(
+            maxEntries = 128,
+            ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
+        )
+
     private val etagCache = ConcurrentHashMap<Int, EtagEntry>()
     private val inFlight = ConcurrentHashMap<Int, CompletableDeferred<List<TenraiRecommendation>>>()
     private val flagsInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodeFlags>>()
     private val picturesInFlight = ConcurrentHashMap<Int, CompletableDeferred<List<String>>>()
     private val episodesInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodes>>()
+    private val scoreInFlight = ConcurrentHashMap<Int, CompletableDeferred<Double?>>()
 
     fun clearCache() {
         recCache.clear()
         flagsCache.clear()
         picturesCache.clear()
         episodesCache.clear()
+        scoreCache.clear()
         etagCache.clear()
     }
 
@@ -171,6 +179,69 @@ object TenraiApi {
         } finally {
             flagsInFlight.remove(malId, fresh)
         }
+    }
+
+    suspend fun animeScore(
+        malId: Int,
+        forceRefresh: Boolean = false,
+    ): Double? {
+        if (malId <= 0) return null
+        if (!forceRefresh) {
+            scoreCache.get(malId)?.let { return it }
+        }
+
+        val fresh = CompletableDeferred<Double?>()
+        val existing = scoreInFlight.putIfAbsent(malId, fresh)
+        if (existing != null) {
+            return existing.await()
+        }
+
+        return try {
+            val result = fetchAnimeScore(malId)
+            fresh.complete(result)
+            result
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            fresh.complete(null)
+            null
+        } finally {
+            scoreInFlight.remove(malId, fresh)
+        }
+    }
+
+    private suspend fun fetchAnimeScore(malId: Int): Double? =
+        withContext(Dispatchers.IO) {
+            val req =
+                Request
+                    .Builder()
+                    .url("$BASE_URL/anime/$malId")
+                    .header("Accept", "application/json")
+                    .build()
+
+            http.newCall(req).execute().use { resp ->
+                if (resp.code !in 200..299) return@withContext null
+                val score = parseAnimeScore(resp.body.string())
+                if (score != null) {
+                    scoreCache.put(malId, score)
+                }
+                score
+            }
+        }
+
+    internal fun parseAnimeScore(json: String): Double? {
+        val root = runCatching { JsonParser.parseString(json) }.getOrNull() ?: return null
+        if (!root.isJsonObject) return null
+        return root.asJsonObject
+            .get("data")
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+            ?.get("score")
+            ?.takeIf { it.isJsonPrimitive }
+            ?.asJsonPrimitive
+            ?.let { runCatching { it.asDouble }.getOrNull() }
+            ?.takeIf { it > 0.0 }
     }
 
     suspend fun episodes(

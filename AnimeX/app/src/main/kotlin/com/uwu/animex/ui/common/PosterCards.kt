@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -93,7 +94,8 @@ fun PortraitCard(
                 .clip(RoundedCornerShape(12.dp)),
         ) {
             Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 12.dp)
-            val starText = m.score?.takeIf { it.isNotBlank() } ?: m.favorites.takeUnless { hideStats }
+            val scoreText = m.score?.takeIf { it.isNotBlank() }
+            val starText = scoreText ?: m.favorites.takeUnless { hideStats }
             if (!starText.isNullOrBlank()) {
                 Box(
                     Modifier
@@ -127,7 +129,7 @@ fun PortraitCard(
             }
             if (!starText.isNullOrBlank()) {
                 OverlayChip(
-                    Icons.Outlined.Star,
+                    if (scoreText != null) Icons.Outlined.Star else Icons.Outlined.FavoriteBorder,
                     fmtNum(starText),
                     MaterialTheme.colorScheme.tertiary,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
@@ -376,7 +378,8 @@ fun WaitingRow(
                         radius = 16.dp,
                     )
                     val releaseLabel = formatReadableDate(m)
-                    val starText = m.score?.takeIf { it.isNotBlank() } ?: m.favorites.takeUnless { hideStats }
+                    val scoreText = m.score?.takeIf { it.isNotBlank() }
+                    val starText = scoreText ?: m.favorites.takeUnless { hideStats }
                     val hasChips = !releaseLabel.isNullOrBlank() || !starText.isNullOrBlank()
                     if (hasChips) {
                         Box(
@@ -405,7 +408,11 @@ fun WaitingRow(
                                 )
                             }
                             if (!starText.isNullOrBlank()) {
-                                OverlayChip(Icons.Outlined.Star, fmtNum(starText), MaterialTheme.colorScheme.tertiary)
+                                OverlayChip(
+                                    if (scoreText != null) Icons.Outlined.Star else Icons.Outlined.FavoriteBorder,
+                                    fmtNum(starText),
+                                    MaterialTheme.colorScheme.tertiary,
+                                )
                             }
                         }
                     }

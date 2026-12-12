@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.PlayCircleOutline
@@ -74,6 +75,8 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.tracker.SyncSource
+import com.uwu.animex.ui.viewmodel.SyncAnimeScore
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.ExpressiveChip
@@ -102,11 +105,12 @@ internal fun Header(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean = false,
+    syncScore: SyncAnimeScore? = null,
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
     if (isLandscape()) {
-        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting)
+        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting, syncScore)
         return
     }
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
@@ -201,7 +205,7 @@ internal fun Header(
                 }
             }
         }
-        StatStrip(m, isWaiting, modifier = Modifier.padding(top = 4.dp))
+        StatStrip(m, isWaiting, syncScore = syncScore, modifier = Modifier.padding(top = 4.dp))
         if (!m.synopsis.isNullOrBlank()) {
             ExpandableSynopsis(
                 m.synopsis,
@@ -237,7 +241,6 @@ internal fun HeaderMeta(
                 ?.let { AppStrings.airingStatus(it.toTitleCase()) }
                 ?.let { Icons.Outlined.RssFeed to it },
             epCount.takeIf { it > 0 }?.let { Icons.Outlined.Timer to AppStrings.get(R.string.fmt_episodes_count, it) },
-            m.score.cleanInfo()?.let { Icons.Outlined.Star to it },
         )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         lines.forEach { (icon, text) ->
@@ -282,6 +285,7 @@ internal data class StripItem(
 internal fun StatStrip(
     m: Movie,
     isWaiting: Boolean,
+    syncScore: SyncAnimeScore? = null,
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
 ) {
@@ -293,6 +297,21 @@ internal fun StatStrip(
     val ongoing = !isWaiting && !isAiredFinished(m.status)
     val items =
         listOfNotNull(
+            (syncScore?.value ?: m.score.cleanInfo())?.let { value ->
+                val scoreLabel =
+                    when (syncScore?.source) {
+                        SyncSource.MAL -> AppStrings.get(R.string.str_score_mal)
+                        SyncSource.ANILIST -> AppStrings.get(R.string.str_score_anilist)
+                        else -> AppStrings.get(R.string.str_score)
+                    }
+                StripItem(
+                    scoreLabel,
+                    value,
+                    Icons.Outlined.Star,
+                    scheme.secondaryContainer,
+                    scheme.onSecondaryContainer,
+                )
+            },
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
                     AppStrings.get(R.string.str_views),
@@ -303,15 +322,6 @@ internal fun StatStrip(
                 )
             } else {
                 null
-            },
-            m.score.cleanInfo()?.let {
-                StripItem(
-                    AppStrings.get(R.string.str_score),
-                    it,
-                    Icons.Outlined.Star,
-                    scheme.secondaryContainer,
-                    scheme.onSecondaryContainer,
-                )
             },
             m.duration.cleanInfo()?.let {
                 StripItem(
@@ -327,7 +337,7 @@ internal fun StatStrip(
                 StripItem(
                     AppStrings.get(R.string.str_favorites),
                     fmtNum(m.favorites),
-                    Icons.Outlined.Star,
+                    Icons.Outlined.FavoriteBorder,
                     scheme.secondaryContainer,
                     scheme.onSecondaryContainer,
                 )
@@ -686,6 +696,7 @@ internal fun HeaderLandscape(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean,
+    syncScore: SyncAnimeScore? = null,
 ) {
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -763,7 +774,7 @@ internal fun HeaderLandscape(
                     }
                 }
             }
-            StatStrip(m, isWaiting, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
+            StatStrip(m, isWaiting, syncScore = syncScore, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
             if (!m.synopsis.isNullOrBlank()) {
                 ExpandableSynopsis(
                     m.synopsis,

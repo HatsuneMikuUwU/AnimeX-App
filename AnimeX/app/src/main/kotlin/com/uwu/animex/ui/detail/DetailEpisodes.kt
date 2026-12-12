@@ -67,6 +67,7 @@ import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.tracker.SyncSource
+import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.ui.character.CharacterListTab
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -198,9 +199,14 @@ internal fun EpisodeListContent(
     val sideUi by viewModel.side.collectAsStateWithLifecycle()
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
     val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
+    val syncSourcePref by SyncSourcePref.source.collectAsStateWithLifecycle()
+    val syncScore by viewModel.syncScore.collectAsStateWithLifecycle()
     LaunchedEffect(movie?.id) {
         viewModel.loadAniZip(movie?.id)
         viewModel.loadEpisodeFlags(movie?.id)
+    }
+    LaunchedEffect(movie?.id, syncSourcePref) {
+        viewModel.loadSyncScore(movie?.id, syncSourcePref)
     }
     val episodes = episodeUi.episodes.ifEmpty { initialEpisodes }
     val loadingMore = episodeUi.loadingMore
@@ -824,6 +830,7 @@ internal fun EpisodeListContent(
                             histIdx = histIdx,
                             onPlay = play,
                             isWaiting = isWaitingStatus,
+                            syncScore = syncScore,
                         )
                     }
                     item(key = "gallery", contentType = "gallery") {

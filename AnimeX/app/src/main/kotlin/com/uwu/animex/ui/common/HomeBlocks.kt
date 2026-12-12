@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -129,7 +129,7 @@ fun HotBlock(
                     }
                     if (!hideStats) {
                         OverlayChip(
-                            Icons.Outlined.Star,
+                            Icons.Outlined.FavoriteBorder,
                             fmtNum(m.favorites),
                             MaterialTheme.colorScheme.tertiary,
                             Modifier.align(Alignment.BottomEnd).padding(8.dp),

@@ -1147,4 +1147,6 @@
     <string name="gallery_cover_applied">Cover updated</string>
     <string name="gallery_poster_reset">Poster reset to default</string>
     <string name="gallery_cover_reset">Cover reset to default</string>
+    <string name="str_score_mal">MAL Score</string>
+    <string name="str_score_anilist">AniList Score</string>
 </resources>

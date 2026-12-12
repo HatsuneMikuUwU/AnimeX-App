@@ -1130,4 +1130,6 @@
     <string name="gallery_cover_applied">Cover berhasil diubah</string>
     <string name="gallery_poster_reset">Poster dikembalikan ke default</string>
     <string name="gallery_cover_reset">Cover dikembalikan ke default</string>
+    <string name="str_score_mal">Skor MAL</string>
+    <string name="str_score_anilist">Skor AniList</string>
 </resources>

@@ -15,7 +15,11 @@ import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.api.TenraiEpisodes
 import com.uwu.animex.data.api.mergeWithTenrai
+import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.mal.Mal
+import com.uwu.animex.data.tracker.SyncSource
+import com.uwu.animex.data.tracker.SyncSourcePref
+import java.util.Locale
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Trailer
@@ -32,6 +36,11 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+data class SyncAnimeScore(
+    val value: String,
+    val source: SyncSource,
+)
+
 data class DetailPayload(
     val movie: Movie?,
     val episodes: List<Episode>,
@@ -41,6 +50,9 @@ data class DetailPayload(
     val aniZipResolved: Boolean = false,
     val episodeFlags: TenraiEpisodeFlags = TenraiEpisodeFlags(),
     val episodeFlagsResolved: Boolean = false,
+    val syncScore: SyncAnimeScore? = null,
+    val syncScoreSource: SyncSource? = null,
+    val syncScoreResolved: Boolean = false,
 )
 
 data class EpisodeListUi(
@@ -101,6 +113,17 @@ class DetailViewModel(
                             TenraiEpisodes()
                         }
                     }
+                val scoreSource = SyncSourcePref.source.value
+                val sc =
+                    async {
+                        try {
+                            resolveSyncScore(animeId, scoreSource, force)
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
                 val detail = m.await()
                 val episodes = e.await()
                 var aniZipResolved = false
@@ -115,6 +138,12 @@ class DetailViewModel(
                         t.await().also { tenraiResolved = true }
                     } ?: TenraiEpisodes()
                 if (!tenraiResolved) t.cancel()
+                var scoreResolved = false
+                val syncScore =
+                    withTimeoutOrNull(EXTRA_SYNC_TIMEOUT_MS) {
+                        sc.await().also { scoreResolved = true }
+                    }
+                if (!scoreResolved) sc.cancel()
                 val mergedAniZip = aniZipRaw.mergeWithTenrai(tenrai.episodes)
                 buildPayload(
                     full = detail,
@@ -123,6 +152,9 @@ class DetailViewModel(
                     aniZipResolved = aniZipResolved && tenraiResolved,
                     episodeFlags = tenrai.flags,
                     episodeFlagsResolved = tenraiResolved,
+                    syncScore = syncScore,
+                    syncScoreSource = scoreSource,
+                    syncScoreResolved = scoreResolved,
                 )
             }
         },
@@ -146,10 +178,15 @@ class DetailViewModel(
     private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
     val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
 
+    private val _syncScore = MutableStateFlow<SyncAnimeScore?>(null)
+    val syncScore: StateFlow<SyncAnimeScore?> = _syncScore.asStateFlow()
+
     private var aniZipJob: Job? = null
     private var episodeFlagsJob: Job? = null
+    private var syncScoreJob: Job? = null
     private var aniZipLoadedId: String? = null
     private var flagsLoadedId: String? = null
+    private var syncScoreLoadedKey: Pair<String, SyncSource>? = null
     private var episodeGeneration = 0
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
@@ -364,6 +401,14 @@ class DetailViewModel(
         } else {
             loadEpisodeFlags(targetId)
         }
+        val activeSource = SyncSourcePref.source.value
+        if (payload.syncScoreResolved && payload.syncScoreSource == activeSource && targetId == animeId) {
+            syncScoreJob?.cancel()
+            syncScoreLoadedKey = targetId to activeSource
+            _syncScore.value = payload.syncScore
+        } else {
+            loadSyncScore(targetId, activeSource)
+        }
     }
 
     fun loadAniZip(
@@ -450,6 +495,37 @@ class DetailViewModel(
             }
     }
 
+    fun loadSyncScore(
+        movieId: String?,
+        source: SyncSource = SyncSourcePref.source.value,
+        force: Boolean = false,
+    ) {
+        if (movieId.isNullOrBlank() || source == SyncSource.LOCAL) {
+            syncScoreJob?.cancel()
+            syncScoreLoadedKey = movieId?.let { it to source }
+            _syncScore.value = null
+            return
+        }
+        val key = movieId to source
+        if (!force && syncScoreLoadedKey == key) return
+        syncScoreLoadedKey = key
+        syncScoreJob?.cancel()
+        syncScoreJob =
+            viewModelScope.launch {
+                val score =
+                    try {
+                        resolveSyncScore(movieId, source, force, _aniZip.value)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
+                if (syncScoreLoadedKey == key) {
+                    _syncScore.value = score
+                }
+            }
+    }
+
     fun loadCharacters(movie: Movie) {
         charactersJob?.cancel()
         charactersJob =
@@ -473,6 +549,7 @@ class DetailViewModel(
         loadTrailers(movieId, force = true)
         loadAniZip(movieId, force = true)
         loadEpisodeFlags(movieId, force = true)
+        loadSyncScore(movieId, SyncSourcePref.source.value, force = true)
     }
 
     fun loadTrailers(
@@ -514,6 +591,36 @@ class DetailViewModel(
         private const val MIN_FULL_PAGE = 20
         private const val EXTRA_SYNC_TIMEOUT_MS = 1_500L
 
+        private suspend fun resolveSyncScore(
+            movieId: String,
+            source: SyncSource,
+            force: Boolean,
+            aniZip: AniZipInfo? = null,
+        ): SyncAnimeScore? =
+            when (source) {
+                SyncSource.LOCAL -> null
+                SyncSource.MAL -> {
+                    val malId = Mal.malIdFor(movieId) ?: aniZip?.mappings?.malId ?: MalIdLookup.find(movieId)
+                    val score = malId?.let { TenraiApi.animeScore(it, forceRefresh = force) }
+                    score?.let { SyncAnimeScore(String.format(Locale.US, "%.2f", it), SyncSource.MAL) }
+                }
+                SyncSource.ANILIST -> {
+                    val directId = AniList.aniListIdFor(movieId) ?: aniZip?.mappings?.aniListId
+                    val score =
+                        if (directId != null) {
+                            MalIdLookup.aniListScore(directId, forceRefresh = force)
+                        } else {
+                            val ids = MalIdLookup.findIds(movieId)
+                            if (!force && ids?.aniScore != null) {
+                                ids.aniScore
+                            } else {
+                                ids?.aniId?.let { MalIdLookup.aniListScore(it, forceRefresh = force) }
+                            }
+                        }
+                    score?.let { SyncAnimeScore("$it%", SyncSource.ANILIST) }
+                }
+            }
+
         private fun buildPayload(
             full: Api.DetailResult,
             episodes: List<Episode>,
@@ -521,6 +628,9 @@ class DetailViewModel(
             aniZipResolved: Boolean = false,
             episodeFlags: TenraiEpisodeFlags = TenraiEpisodeFlags(),
             episodeFlagsResolved: Boolean = false,
+            syncScore: SyncAnimeScore? = null,
+            syncScoreSource: SyncSource? = null,
+            syncScoreResolved: Boolean = false,
         ): DetailPayload {
             val apiEpisode = full.episode
             val fallbackFirst =
@@ -540,6 +650,9 @@ class DetailViewModel(
                 aniZipResolved = aniZipResolved,
                 episodeFlags = episodeFlags,
                 episodeFlagsResolved = episodeFlagsResolved,
+                syncScore = syncScore,
+                syncScoreSource = syncScoreSource,
+                syncScoreResolved = syncScoreResolved,
             )
         }
 

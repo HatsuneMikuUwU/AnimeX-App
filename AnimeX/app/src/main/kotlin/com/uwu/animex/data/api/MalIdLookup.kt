@@ -30,6 +30,7 @@ object MalIdLookup {
     data class Ids(
         val malId: Int? = null,
         val aniId: Int? = null,
+        val aniScore: Int? = null,
     )
 
     private data class StartDate(
@@ -45,7 +46,10 @@ object MalIdLookup {
         val startDate: StartDate? = null,
         val title: Titles? = null,
         val synonyms: List<String>? = null,
+        val averageScore: Int? = null,
+        val meanScore: Int? = null,
     ) {
+        val score: Int? get() = averageScore?.takeIf { it > 0 } ?: meanScore?.takeIf { it > 0 }
         val year: Int? get() = seasonYear?.takeIf { it > 0 } ?: startDate?.year?.takeIf { it > 0 }
     }
 
@@ -55,6 +59,7 @@ object MalIdLookup {
 
     private data class DataNode(
         @SerializedName("Page") val page: PageData? = null,
+        @SerializedName("Media") val media: Media? = null,
     )
 
     private data class Envelope(
@@ -65,13 +70,17 @@ object MalIdLookup {
     private const val QUERY =
         "query(${'$'}s: String) { Page(page: 1, perPage: 10) { " +
             "media(search: ${'$'}s, type: ANIME, sort: [SEARCH_MATCH]) " +
-            "{ id idMal format episodes seasonYear startDate { year } title { romaji english native } synonyms } } }"
+            "{ id idMal format episodes seasonYear startDate { year } title { romaji english native } synonyms averageScore meanScore } } }"
+    private const val SCORE_QUERY =
+        "query(${'$'}id: Int) { Media(id: ${'$'}id, type: ANIME) { id averageScore meanScore } }"
     private const val MAX_SEARCH_ATTEMPTS = 3
 
     private val JSON = "application/json".toMediaType()
     private val gson = Gson()
     private val idsCache = TtlCache<String, Ids>(maxEntries = 512, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Ids?>>()
+    private val aniScoreCache = TtlCache<Int, Int>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
+    private val aniScoreInFlight = ConcurrentHashMap<Int, CompletableDeferred<Int?>>()
 
     private val http =
         NetworkModule.client
@@ -148,6 +157,7 @@ object MalIdLookup {
 
     fun clearCache() {
         idsCache.clear()
+        aniScoreCache.clear()
     }
 
     suspend fun findIds(movieId: String?): Ids? {
@@ -172,7 +182,10 @@ object MalIdLookup {
                         } catch (e: Exception) {
                             return@run null
                         }
-                    val ids = Ids(media?.idMal, media?.id)
+                    val ids = Ids(media?.idMal, media?.id, media?.score)
+                    if (media?.id != null && media.score != null) {
+                        aniScoreCache.put(media.id, media.score)
+                    }
                     idsCache.put(movieId, ids)
                     ids.takeIf { it.malId != null || it.aniId != null }
                 }
@@ -187,4 +200,64 @@ object MalIdLookup {
     }
 
     suspend fun find(movieId: String?): Int? = findIds(movieId)?.malId
+
+    suspend fun aniListScore(
+        aniId: Int,
+        forceRefresh: Boolean = false,
+    ): Int? {
+        if (aniId <= 0) return null
+        if (!forceRefresh) {
+            aniScoreCache.get(aniId)?.let { return it }
+        }
+
+        val fresh = CompletableDeferred<Int?>()
+        val existing = aniScoreInFlight.putIfAbsent(aniId, fresh)
+        if (existing != null) {
+            return existing.await()
+        }
+
+        return try {
+            val score = fetchAniListScore(aniId)
+            fresh.complete(score)
+            score
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            fresh.complete(null)
+            null
+        } finally {
+            aniScoreInFlight.remove(aniId, fresh)
+        }
+    }
+
+    private suspend fun fetchAniListScore(aniId: Int): Int? =
+        withContext(Dispatchers.IO) {
+            val payload =
+                JsonObject()
+                    .apply {
+                        addProperty("query", SCORE_QUERY)
+                        add("variables", JsonObject().apply { addProperty("id", aniId) })
+                    }.toString()
+            val req =
+                Request
+                    .Builder()
+                    .url(ENDPOINT)
+                    .header("Accept", "application/json")
+                    .post(payload.toRequestBody(JSON))
+                    .build()
+            http.newCall(req).execute().use { r ->
+                if (!r.isSuccessful) return@withContext null
+                val score =
+                    gson
+                        .fromJson(r.body.string(), Envelope::class.java)
+                        ?.data
+                        ?.media
+                        ?.score
+                if (score != null) {
+                    aniScoreCache.put(aniId, score)
+                }
+                score
+            }
+        }
 }
