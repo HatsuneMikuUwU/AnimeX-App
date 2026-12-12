@@ -121,7 +121,7 @@ object UserApi {
                 .ifBlank { "Android" }
         }.getOrDefault("Android")
 
-    private fun authParams(forQuery: Boolean): Map<String, String> {
+    private fun authParams(forQuery: Boolean = false): Map<String, String> {
         if (!UserSession.accessToken().isNullOrBlank()) {
             return if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
         }
