@@ -251,7 +251,7 @@ object TenraiApi {
             result
         }
 
-    private data class ParsedEpisodesPage(
+    internal data class ParsedEpisodesPage(
         val episodes: Map<Int, AniZipEpisode>,
         val filler: Set<Int>,
         val recap: Set<Int>,
