@@ -113,7 +113,7 @@ class DetailViewModel(
                             TenraiEpisodes()
                         }
                     }
-                val scoreSource = SyncSourcePref.source.value
+                val scoreSource = effectiveScoreSource(SyncSourcePref.source.value)
                 val sc =
                     async {
                         try {
@@ -500,13 +500,14 @@ class DetailViewModel(
         source: SyncSource = SyncSourcePref.source.value,
         force: Boolean = false,
     ) {
-        if (movieId.isNullOrBlank() || source == SyncSource.LOCAL) {
+        if (movieId.isNullOrBlank()) {
             syncScoreJob?.cancel()
-            syncScoreLoadedKey = movieId?.let { it to source }
+            syncScoreLoadedKey = null
             _syncScore.value = null
             return
         }
-        val key = movieId to source
+        val effectiveSource = effectiveScoreSource(source)
+        val key = movieId to effectiveSource
         if (!force && syncScoreLoadedKey == key) return
         syncScoreLoadedKey = key
         syncScoreJob?.cancel()
@@ -514,7 +515,7 @@ class DetailViewModel(
             viewModelScope.launch {
                 val score =
                     try {
-                        resolveSyncScore(movieId, source, force, _aniZip.value)
+                        resolveSyncScore(movieId, effectiveSource, force, _aniZip.value)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -591,15 +592,17 @@ class DetailViewModel(
         private const val MIN_FULL_PAGE = 20
         private const val EXTRA_SYNC_TIMEOUT_MS = 1_500L
 
+        private fun effectiveScoreSource(source: SyncSource): SyncSource =
+            if (source == SyncSource.ANILIST) SyncSource.ANILIST else SyncSource.MAL
+
         private suspend fun resolveSyncScore(
             movieId: String,
             source: SyncSource,
             force: Boolean,
             aniZip: AniZipInfo? = null,
         ): SyncAnimeScore? =
-            when (source) {
-                SyncSource.LOCAL -> null
-                SyncSource.MAL -> {
+            when (effectiveScoreSource(source)) {
+                SyncSource.MAL, SyncSource.LOCAL -> {
                     val malId = Mal.malIdFor(movieId) ?: aniZip?.mappings?.malId ?: MalIdLookup.find(movieId)
                     val score = malId?.let { TenraiApi.animeScore(it, forceRefresh = force) }
                     score?.let { SyncAnimeScore(String.format(Locale.US, "%.2f", it), SyncSource.MAL) }
