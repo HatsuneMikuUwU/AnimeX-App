@@ -43,7 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
@@ -68,7 +68,7 @@ internal fun HomeGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
-    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
     val itemCount = 6
@@ -136,12 +136,12 @@ internal fun HomeGroup() {
         )
         SwitchItem(
             icon = Icons.Outlined.CommentsDisabled,
-            title = stringResource(R.string.settings_disable_community),
-            subtitle = stringResource(R.string.settings_disable_community_subtitle),
+            title = stringResource(R.string.settings_disable_animein_account),
+            subtitle = stringResource(R.string.settings_disable_animein_account_subtitle),
             shape = itemShape(5, itemCount),
-            checked = !communityEnabled,
+            checked = !animeinAccountEnabled,
             enabled = true,
-            onChange = { CommunityPrefs.setEnabled(!it) },
+            onChange = { AnimeinAccountPrefs.setEnabled(!it) },
         )
     }
 

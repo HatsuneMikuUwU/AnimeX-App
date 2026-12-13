@@ -122,9 +122,9 @@ object DataBackup {
                             .put("prereleases", n.prereleases)
                             .put("discussions", n.discussions),
                     ).put(
-                        "community",
+                        "animeinAccount",
                         JSONObject()
-                            .put("enabled", CommunityPrefs.enabled.value),
+                            .put("enabled", AnimeinAccountPrefs.enabled.value),
                     ).put(
                         "cuplix",
                         JSONObject()
@@ -184,7 +184,7 @@ object DataBackup {
             val player = root.optJSONObject("player")
             val homeSections = root.optJSONObject("homeSections")
             val notifications = root.optJSONObject("notifications")
-            val community = root.optJSONObject("community")
+            val animeinAccount = root.optJSONObject("animeinAccount") ?: root.optJSONObject("community")
             val cuplix = root.optJSONObject("cuplix")
             val sync = root.optJSONObject("sync")
 
@@ -219,8 +219,8 @@ object DataBackup {
                     )
                 }
             }
-            if (community != null && community.has("enabled")) {
-                CommunityPrefs.setEnabled(community.optBoolean("enabled"))
+            if (animeinAccount != null && animeinAccount.has("enabled")) {
+                AnimeinAccountPrefs.setEnabled(animeinAccount.optBoolean("enabled"))
             }
             if (cuplix != null) {
                 if (cuplix.has("enabled")) CuplixPrefs.setEnabled(cuplix.optBoolean("enabled"))

@@ -943,8 +943,8 @@
     <string name="action_skip">Skip</string>
     <string name="str_custom_list">Custom list</string>
     <string name="str_password">Password</string>
-    <string name="settings_disable_community">Disable comments &amp; discussions</string>
-    <string name="settings_disable_community_subtitle">Hide comments and discussions across anime, episodes, and Cuplix, and turn off discussion alerts</string>
+    <string name="settings_disable_animein_account">Disable Animein account features</string>
+    <string name="settings_disable_animein_account_subtitle">Hide Animein profile, comments, discussions, server favorites &amp; history, Cuplix likes, and gallery uploads/votes</string>
     <string name="str_views">Views</string>
     <string name="str_duration">Duration</string>
     <string name="str_alternative_titles">Alternative titles</string>
@@ -1078,7 +1078,7 @@
     <string name="str_time_year_other">years</string>
     <string name="str_enable_animate_color_first">Enable animate color changes first</string>
     <string name="str_select_random_bg_first">Select Random animated background first</string>
-    <string name="str_community_disabled_reason">Comments &amp; discussions are disabled</string>
+    <string name="str_animein_account_disabled_reason">Animein account features are disabled</string>
     <string name="str_login_for_discussion_notif">Log in first to enable discussion notifications</string>
     <string name="str_enable_bg_notif_first">Enable background notifications first</string>
     <string name="str_enable_app_updates_first">Enable app updates first</string>

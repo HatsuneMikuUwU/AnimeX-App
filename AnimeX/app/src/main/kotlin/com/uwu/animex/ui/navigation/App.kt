@@ -25,7 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.api.CuplixFeed
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.Onboarding
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Movie
@@ -172,7 +172,7 @@ fun App() {
     LaunchedEffect(pendingDiscussion) {
         val link = pendingDiscussion ?: return@LaunchedEffect
         NotificationRouter.pendingDiscussion.value = null
-        if (!CommunityPrefs.enabled.value) return@LaunchedEffect
+        if (!AnimeinAccountPrefs.enabled.value) return@LaunchedEffect
         showSettings = false
         if (MiniPlayerController.expanded) MiniPlayerController.minimize()
         val title = link.title.orEmpty()

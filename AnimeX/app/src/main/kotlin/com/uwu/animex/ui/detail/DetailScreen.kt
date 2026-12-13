@@ -78,7 +78,7 @@ import com.uwu.animex.data.anilist.AniListLibrary
 import com.uwu.animex.data.api.TitleNoise
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.local.statusOf
@@ -374,7 +374,7 @@ fun DetailScreen(
                                 else -> null
                             }
                         val alertOn = alertKey != null
-                        val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
+                        val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
                         DetailActionButton(
                             enabled = ready,
                             onClick = hapticClick { if (movie != null) shareAnime(ctx, movie) },
@@ -385,7 +385,7 @@ fun DetailScreen(
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
-                        if (communityEnabled) {
+                        if (animeinAccountEnabled) {
                             DetailActionButton(
                                 enabled = ready,
                                 onClick = hapticClick {
@@ -440,9 +440,11 @@ fun DetailScreen(
                         val fav =
                             favOverride ?: when {
                                 source == SyncSource.ANILIST && aniFavId != null -> aniFav
-                                source == SyncSource.ANILIST -> animeinFav
+                                source == SyncSource.ANILIST && animeinAccountEnabled -> animeinFav
+                                source == SyncSource.ANILIST -> aniFav
                                 else -> animeinFav
                             }
+                        if (source == SyncSource.ANILIST || animeinAccountEnabled) {
                         DetailActionButton(
                             enabled = ready && !favBusy,
                             onClick = hapticClick {
@@ -467,7 +469,7 @@ fun DetailScreen(
                                                             }
                                                         }
                                                     val animeinJob =
-                                                        if (UserSession.isLoggedIn()) {
+                                                        if (animeinAccountEnabled && UserSession.isLoggedIn()) {
                                                             async {
                                                                 runSuspendCatching {
                                                                     UserApi.setFavorite(movieId, target)
@@ -545,6 +547,7 @@ fun DetailScreen(
                                         },
                                 )
                             }
+                        }
                         }
                     },
                 )

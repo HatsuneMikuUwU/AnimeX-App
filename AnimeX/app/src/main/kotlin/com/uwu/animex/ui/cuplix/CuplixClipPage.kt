@@ -111,7 +111,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.CuplixSaved
 import com.uwu.animex.data.local.PlayerPrefs
@@ -589,7 +589,7 @@ internal fun CuplixClipPage(
             )
         }
 
-        if (showComments && CommunityPrefs.enabled.collectAsStateWithLifecycle().value) {
+        if (showComments && AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle().value) {
             val clipId = clip.id.orEmpty()
             if (clipId.isNotBlank()) {
                 CuplixCommentSheet(
@@ -784,24 +784,25 @@ private fun ClipRail(
     onOpenAnime: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        RailAction(
-            bounceKey = liked,
-            icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-            label =
-                if (rememberHideStats()) {
-                    AppStrings.get(R.string.str_like)
-                } else {
-                    cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0))
-                        ?: AppStrings.get(R.string.str_like)
-                },
-            onClick = onToggleLike,
-        )
-        if (CommunityPrefs.enabled.collectAsStateWithLifecycle().value) {
+        if (animeinAccountEnabled) {
+            RailAction(
+                bounceKey = liked,
+                icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                label =
+                    if (rememberHideStats()) {
+                        AppStrings.get(R.string.str_like)
+                    } else {
+                        cuplixCountText(clip.count_likes, (if (liked) 1 else 0) - (if (clip.likedByMe) 1 else 0))
+                            ?: AppStrings.get(R.string.str_like)
+                    },
+                onClick = onToggleLike,
+            )
             RailAction(
                 icon = Icons.Outlined.Forum,
                 label =

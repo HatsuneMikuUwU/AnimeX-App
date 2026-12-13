@@ -151,7 +151,7 @@ import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -259,7 +259,7 @@ internal fun PlayerWatchPage(
     val aniZip by playerViewModel.aniZip.collectAsStateWithLifecycle()
     val episodeFlags by playerViewModel.episodeFlags.collectAsStateWithLifecycle()
     val commentsState by commentsViewModel.state.collectAsStateWithLifecycle()
-    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
     val synced = rememberSyncedWatched(movieId)
     val hideStats = rememberHideStats()
@@ -501,7 +501,7 @@ internal fun PlayerWatchPage(
                     )
                 }
 
-                if (communityEnabled) {
+                if (animeinAccountEnabled) {
                     item(key = "yt-comments-teaser") {
                         CommentsPreviewCard(
                             state = commentsState,
@@ -597,7 +597,7 @@ internal fun PlayerWatchPage(
             }
 
             AnimatedVisibility(
-                visible = commentsOpen && communityEnabled,
+                visible = commentsOpen && animeinAccountEnabled,
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxSize(),
                 enter = slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it },
                 exit = slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { it },

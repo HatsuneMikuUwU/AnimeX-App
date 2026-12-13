@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.uwu.animex.core.network.toUserMessage
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
@@ -37,7 +37,7 @@ private class DiscussionPager(
     var onFirstPage: ((Int) -> Unit)? = null
 
     suspend fun loadPage(page: Int): List<UserApi.Discussion> {
-        if (!CommunityPrefs.enabled.value) return emptyList()
+        if (!AnimeinAccountPrefs.enabled.value) return emptyList()
         return when (scope) {
             DiscussionScope.Movie -> UserApi.discussionList(targetId, page)
             DiscussionScope.Episode -> UserApi.episodeCommentList(targetId, page)

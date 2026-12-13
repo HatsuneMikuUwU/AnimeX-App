@@ -6,7 +6,7 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.data.api.Api
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.db.AnimeDatabase
 import com.uwu.animex.data.local.db.WatchedCommentEntity
 import com.uwu.animex.data.local.db.WatchedDiscussionEntity
@@ -53,7 +53,7 @@ object DiscussionNotificationService {
         if (started) return
         started = true
         AppScope.io.launch {
-            combine(NotificationPrefs.state, UserSession.user, CommunityPrefs.enabled) { _, _, _ -> Unit }
+            combine(NotificationPrefs.state, UserSession.user, AnimeinAccountPrefs.enabled) { _, _, _ -> Unit }
                 .debounce(DEBOUNCE_MS)
                 .collect { sync(app) }
         }
@@ -61,12 +61,12 @@ object DiscussionNotificationService {
 
     suspend fun sync(context: Context? = appContext) {
         val app = context?.applicationContext ?: return
-        CommunityPrefs.init(app)
+        AnimeinAccountPrefs.init(app)
         NotificationPrefs.init(app)
         UserSession.init(app)
         val prefs = NotificationPrefs.state.value
         val active =
-            if (CommunityPrefs.enabled.value && prefs.enabled && prefs.discussions && UserSession.isLoggedIn()) {
+            if (AnimeinAccountPrefs.enabled.value && prefs.enabled && prefs.discussions && UserSession.isLoggedIn()) {
                 val cutoff = System.currentTimeMillis() - RETENTION_MS
                 runCatching { AnimeDatabase.get(app).discussionDao().countActive(cutoff) > 0 }.getOrDefault(false)
             } else {
@@ -81,7 +81,7 @@ object DiscussionNotificationService {
         title: String?,
         latestCommentId: String?,
     ) {
-        if (!CommunityPrefs.enabled.value) return
+        if (!AnimeinAccountPrefs.enabled.value) return
         val app = appContext ?: return
         if (targetId.isBlank() || scope == DiscussionScope.Cuplix) return
         AppScope.io.launch {
@@ -111,7 +111,7 @@ object DiscussionNotificationService {
         commentId: String,
         latestReplyId: String? = null,
     ) {
-        if (!CommunityPrefs.enabled.value) return
+        if (!AnimeinAccountPrefs.enabled.value) return
         val app = appContext ?: return
         if (episodeId.isBlank() || commentId.isBlank()) return
         AppScope.io.launch {
@@ -173,8 +173,8 @@ object DiscussionNotificationService {
         mutex.withLock {
             val app = context.applicationContext
             appContext = app
-            CommunityPrefs.init(app)
-            if (!CommunityPrefs.enabled.value) {
+            AnimeinAccountPrefs.init(app)
+            if (!AnimeinAccountPrefs.enabled.value) {
                 DiscussionCheckWorker.sync(app, enabled = false)
                 return
             }

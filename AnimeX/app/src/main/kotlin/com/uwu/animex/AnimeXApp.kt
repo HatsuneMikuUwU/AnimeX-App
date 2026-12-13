@@ -22,7 +22,7 @@ import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Bookmarks
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
@@ -60,7 +60,7 @@ class AnimeXApp :
         AccountManager.init(this)
         UserSession.init(this)
         SyncSourcePref.init(this)
-        CommunityPrefs.init(this)
+        AnimeinAccountPrefs.init(this)
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
         MalIdLookup.init(this)

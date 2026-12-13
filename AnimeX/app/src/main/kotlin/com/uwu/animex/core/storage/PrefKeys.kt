@@ -87,8 +87,9 @@ object PrefKeys {
         const val LOCAL_FAVORITES_DROPPED = "local_favorites_dropped"
     }
 
-    object Community {
-        const val FILE = "community"
+    object AnimeinAccount {
+        const val FILE = "animein_account"
+        const val LEGACY_FILE = "community"
         const val ENABLED = "enabled"
     }
 

@@ -58,7 +58,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -649,7 +649,7 @@ internal fun EpisodeListContent(
                 markWatchedUpTo(ep)
             },
             onDiscussion =
-                if (CommunityPrefs.enabled.collectAsStateWithLifecycle().value) {
+                if (AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle().value) {
                     {
                         val epId = ep.id
                         actionEp = null

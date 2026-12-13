@@ -96,7 +96,7 @@ object History {
         episodeId: String,
     ) {
         if (movieId.isNullOrBlank() || episodeId.isBlank()) return
-        if (!UserSession.isLoggedIn()) return
+        if (!AnimeinAccountPrefs.enabled.value || !UserSession.isLoggedIn()) return
         if (lastSyncedEpisodeId == episodeId) return
         lastSyncedEpisodeId = episodeId
         scope.launch {

@@ -71,6 +71,7 @@ import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.local.ArtworkOverrides
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
@@ -117,6 +118,7 @@ fun PosterGalleryScreen(
     var showSortSheet by remember { mutableStateOf(false) }
     val fabExpanded = isGridScrollingUp(gridState)
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsState()
     val customPosterUrl = artworkOverrides[movieId]?.poster
     val activePosterUrl = customPosterUrl ?: currentPosterUrl
 
@@ -399,18 +401,20 @@ fun PosterGalleryScreen(
                             )
                         }
                     }
-                    IconButton(
-                        onClick = hapticClick { handleUploadClick() },
-                        enabled = !uploading,
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        if (uploading) {
-                            AppLoadingIndicator(Modifier.size(20.dp))
-                        } else {
-                            Icon(
-                                Icons.Outlined.AddPhotoAlternate,
-                                contentDescription = stringResource(R.string.gallery_upload_poster),
-                            )
+                    if (animeinAccountEnabled) {
+                        IconButton(
+                            onClick = hapticClick { handleUploadClick() },
+                            enabled = !uploading,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            if (uploading) {
+                                AppLoadingIndicator(Modifier.size(20.dp))
+                            } else {
+                                Icon(
+                                    Icons.Outlined.AddPhotoAlternate,
+                                    contentDescription = stringResource(R.string.gallery_upload_poster),
+                                )
+                            }
                         }
                     }
                 },
@@ -532,7 +536,7 @@ fun PosterGalleryScreen(
                                             viewerItem = url to artwork
                                         }
                                     },
-                                    onVote = { handleVote(artwork, "Y") },
+                                    onVote = if (animeinAccountEnabled) { { handleVote(artwork, "Y") } } else null,
                                 )
                             }
 
@@ -582,19 +586,27 @@ fun PosterGalleryScreen(
                 }
             },
             onShare = { shareArtworkUrl(ctx, movieTitle, url) },
-            onVote = art?.takeUnless { it.isExternal }?.let { a -> { target -> handleVote(a, target) } },
+            onVote = if (animeinAccountEnabled) art?.takeUnless { it.isExternal }?.let { a -> { target -> handleVote(a, target) } } else null,
             onReport =
-                art
-                    ?.takeUnless { it.isExternal }
-                    ?.id
-                    ?.takeIf { it.isNotBlank() && !art.isOwnedByCurrentUser() }
-                    ?.let { pid -> { handleReport(pid) } },
+                if (animeinAccountEnabled) {
+                    art
+                        ?.takeUnless { it.isExternal }
+                        ?.id
+                        ?.takeIf { it.isNotBlank() && !art.isOwnedByCurrentUser() }
+                        ?.let { pid -> { handleReport(pid) } }
+                } else {
+                    null
+                },
             onDelete =
-                art
-                    ?.takeUnless { it.isExternal }
-                    ?.id
-                    ?.takeIf { it.isNotBlank() && art.isOwnedByCurrentUser() }
-                    ?.let { pid -> { handleDelete(pid) } },
+                if (animeinAccountEnabled) {
+                    art
+                        ?.takeUnless { it.isExternal }
+                        ?.id
+                        ?.takeIf { it.isNotBlank() && art.isOwnedByCurrentUser() }
+                        ?.let { pid -> { handleDelete(pid) } }
+                } else {
+                    null
+                },
             isApplied = sameArtworkUrl(url, activePosterUrl),
             applyLabel = stringResource(R.string.gallery_set_poster),
             onApply = {
@@ -619,7 +631,7 @@ private fun PosterArtworkCard(
     artwork: MovieArtwork,
     isActive: Boolean,
     onClick: () -> Unit,
-    onVote: () -> Unit,
+    onVote: (() -> Unit)?,
 ) {
     val cs = MaterialTheme.colorScheme
     Surface(
@@ -697,6 +709,7 @@ private fun PosterArtworkCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
+                    if (onVote != null) {
                     Surface(
                         shape = CircleShape,
                         color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
@@ -722,6 +735,7 @@ private fun PosterArtworkCard(
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
+                    }
                     }
                 }
             }

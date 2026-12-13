@@ -112,7 +112,7 @@ import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -460,7 +460,7 @@ fun PlayerScreen(
     val fullscreen = expanded && (isLandscape || inPip)
     val orientationPref by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val miniFloating by PlayerPrefs.miniPlayerFloating.collectAsStateWithLifecycle()
-    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     var manualLock by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(inPip) {
@@ -1003,7 +1003,7 @@ fun PlayerScreen(
                 onEpisodes = { showEpisodes = true },
                 onBack = topBarBackOrMinimize,
                 epId = activeEpId,
-                onComment = if (communityEnabled) openComment else null,
+                onComment = if (animeinAccountEnabled) openComment else null,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
                 onOpenVideoEffect = { showVideoEffect = true },
@@ -1233,8 +1233,8 @@ fun PlayerScreen(
                             uploadDate = curUploadDate,
                             playerViewModel = viewModel,
                             commentsViewModel = commentsViewModel,
-                            commentsOpen = showComments && communityEnabled,
-                            onOpenComments = { if (communityEnabled) showComments = true },
+                            commentsOpen = showComments && animeinAccountEnabled,
+                            onOpenComments = { if (animeinAccountEnabled) showComments = true },
                             onCloseComments = { showComments = false },
                             descriptionOpen = showDescription,
                             onOpenDescription = { showDescription = true },
@@ -1434,7 +1434,7 @@ fun PlayerScreen(
                                                 onSources = { showDialog = true },
                                                 onLock = { locked = it },
                                                 showLock = fullscreen,
-                                                onComment = if (fullscreen && communityEnabled) openComment else null,
+                                                onComment = if (fullscreen && animeinAccountEnabled) openComment else null,
                                                 compact = !fullscreen,
                                             )
                                         }
@@ -1872,7 +1872,7 @@ fun PlayerScreen(
         }
 
         AnimatedVisibility(
-            visible = showComments && fullscreen && communityEnabled,
+            visible = showComments && fullscreen && animeinAccountEnabled,
             enter = AppMotion.slideInEnd(),
             exit = AppMotion.slideOutEnd(),
         ) {

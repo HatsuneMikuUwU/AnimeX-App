@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -87,13 +85,13 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
-import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.cardBackground
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.resolvedPoster
@@ -857,9 +855,7 @@ private fun AnimeinMovieListSection(
     ) { (empty, isLoading, err) ->
         when {
             empty && isLoading -> {
-                Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
-                    AppLoadingIndicator()
-                }
+                AnimeinMovieListPlaceholder()
             }
             empty && err != null -> {
                 StatsPlaceholder(
@@ -963,9 +959,8 @@ private fun AnimeinMovieListSection(
                         }
                     }
                     if (loadingMore) {
-                        Spacer(Modifier.height(8.dp))
-                        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                            AppLoadingIndicator()
+                        repeat(2) { i ->
+                            AnimeinMoviePlaceholderRow(index = i, count = 2)
                         }
                     }
                 }
@@ -995,9 +990,7 @@ private fun AnimeinHistoryListSection(
     ) { (empty, isLoading, err) ->
         when {
             empty && isLoading -> {
-                Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
-                    AppLoadingIndicator()
-                }
+                AnimeinHistoryListPlaceholder()
             }
             empty && err != null -> {
                 StatsPlaceholder(
@@ -1132,6 +1125,90 @@ private fun AnimeinHistoryListSection(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimeinMovieListPlaceholder(count: Int = 6) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        repeat(count) { index ->
+            AnimeinMoviePlaceholderRow(index = index, count = count)
+        }
+    }
+}
+
+@Composable
+private fun AnimeinMoviePlaceholderRow(
+    index: Int,
+    count: Int,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(groupedItemShape(index, count))
+            .cardBackground()
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(48.dp, 68.dp).clip(RoundedCornerShape(12.dp)).defaultPlaceholder())
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                "Placeholder title",
+                Modifier.fillMaxWidth(0.72f).defaultPlaceholder(),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(46.dp, 18.dp).clip(RoundedCornerShape(8.dp)).defaultPlaceholder())
+                Box(Modifier.size(58.dp, 18.dp).clip(RoundedCornerShape(8.dp)).defaultPlaceholder())
+                Box(Modifier.size(38.dp, 18.dp).clip(RoundedCornerShape(8.dp)).defaultPlaceholder())
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimeinHistoryListPlaceholder(count: Int = 6) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        repeat(count) { index ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(groupedItemShape(index, count))
+                    .cardBackground()
+                    .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(92.dp, 56.dp).clip(RoundedCornerShape(12.dp)).defaultPlaceholder())
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "Placeholder anime",
+                        Modifier.fillMaxWidth(0.76f).defaultPlaceholder(),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                    )
+                    Text(
+                        "Ep 1 • Placeholder episode",
+                        Modifier.fillMaxWidth(0.56f).defaultPlaceholder(),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 2.dp)) {
+                        Box(Modifier.size(44.dp, 18.dp).clip(RoundedCornerShape(8.dp)).defaultPlaceholder())
+                        Box(Modifier.size(64.dp, 18.dp).clip(RoundedCornerShape(8.dp)).defaultPlaceholder())
+                    }
+                }
+                Box(Modifier.size(24.dp).clip(RoundedCornerShape(12.dp)).defaultPlaceholder())
             }
         }
     }

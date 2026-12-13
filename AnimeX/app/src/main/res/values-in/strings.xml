@@ -934,8 +934,8 @@
     <string name="action_skip">Lewati</string>
     <string name="str_custom_list">Daftar kustom</string>
     <string name="str_password">Kata sandi</string>
-    <string name="settings_disable_community">Nonaktifkan komentar &amp; diskusi</string>
-    <string name="settings_disable_community_subtitle">Sembunyikan komentar dan diskusi di anime, episode, dan Cuplix, serta matikan notifikasinya</string>
+    <string name="settings_disable_animein_account">Nonaktifkan fitur akun Animein</string>
+    <string name="settings_disable_animein_account_subtitle">Sembunyikan profil Animein, komentar, diskusi, favorit &amp; riwayat server, suka Cuplix, dan unggah/vote galeri</string>
     <string name="str_views">Ditonton</string>
     <string name="str_duration">Durasi</string>
     <string name="str_alternative_titles">Judul lain</string>
@@ -1067,7 +1067,7 @@
     <string name="str_time_year_other">tahun</string>
     <string name="str_enable_animate_color_first">Nyalakan animasi perubahan warna dulu</string>
     <string name="str_select_random_bg_first">Pilih latar animasi Acak dulu</string>
-    <string name="str_community_disabled_reason">Komentar &amp; diskusi lagi dinonaktifkan</string>
+    <string name="str_animein_account_disabled_reason">Fitur akun Animein sedang dinonaktifkan</string>
     <string name="str_login_for_discussion_notif">Masuk akun dulu buat aktifkan notifikasi diskusi</string>
     <string name="str_enable_bg_notif_first">Aktifkan notifikasi latar belakang dulu</string>
     <string name="str_enable_app_updates_first">Aktifkan pembaruan aplikasi dulu</string>

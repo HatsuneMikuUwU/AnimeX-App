@@ -107,7 +107,7 @@ import com.uwu.animex.core.notification.NotificationSettings
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
-import com.uwu.animex.data.local.CommunityPrefs
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.DataBackup
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
@@ -247,7 +247,7 @@ private fun NotificationsGroup() {
     val s by NotificationPrefs.state.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
-    val communityEnabled by CommunityPrefs.enabled.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val itemCount = 6
     val systemAllowed = AppNotifier.canPost(ctx)
     val fcmActive = remember { BackgroundNotifications.isFcmActive(ctx) }
@@ -346,14 +346,14 @@ private fun NotificationsGroup() {
             title = stringResource(R.string.discussion_channel_name),
             subtitle =
                 when {
-                    !communityEnabled -> stringResource(R.string.str_community_disabled_reason)
+                    !animeinAccountEnabled -> stringResource(R.string.str_animein_account_disabled_reason)
                     !loggedIn -> stringResource(R.string.str_login_for_discussion_notif)
                     !s.enabled -> stringResource(R.string.str_enable_bg_notif_first)
                     else -> stringResource(R.string.settings_notif_discussions_subtitle)
                 },
             shape = itemShape(4, itemCount),
-            checked = s.discussions && communityEnabled && loggedIn,
-            enabled = s.enabled && loggedIn && communityEnabled,
+            checked = s.discussions && animeinAccountEnabled && loggedIn,
+            enabled = s.enabled && loggedIn && animeinAccountEnabled,
             onChange = { change { copy(discussions = it) } },
         )
         PrefItem(
@@ -512,6 +512,8 @@ private fun AccountsGroup(
     val aniListUser by AniList.user.collectAsStateWithLifecycle()
     val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val animeinUser by UserSession.user.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val accountCount = if (animeinAccountEnabled) 3 else 2
     val pic = user?.picture
 
     SettingGroup(icon = Icons.Outlined.ManageAccounts, title = stringResource(R.string.settings_accounts)) {
@@ -528,7 +530,7 @@ private fun AccountsGroup(
                 stringResource(
                     if (loggedIn) R.string.settings_mal_profile_subtitle else R.string.settings_mal_connect_subtitle,
                 ),
-            shape = itemShape(0, 3),
+            shape = itemShape(0, accountCount),
             container = cs.secondaryContainer,
             content = cs.onSecondaryContainer,
             onClick = onOpenMal,
@@ -576,7 +578,7 @@ private fun AccountsGroup(
                         R.string.settings_anilist_connect_subtitle
                     },
                 ),
-            shape = itemShape(1, 3),
+            shape = itemShape(1, accountCount),
             container = cs.primaryContainer,
             content = cs.onPrimaryContainer,
             onClick = onOpenAniList,
@@ -607,54 +609,56 @@ private fun AccountsGroup(
                 }
             },
         )
-        PrefItem(
-            icon = Icons.Outlined.AccountCircle,
-            title = if (animeinLoggedIn) {
-                animeinUser?.username ?: stringResource(
-                    R.string.settings_loading_wait,
-                )
-            } else {
-                stringResource(R.string.settings_animein_login)
-            },
-            subtitle =
-                stringResource(
-                    if (animeinLoggedIn) {
-                        R.string.settings_animein_profile_subtitle
-                    } else {
-                        R.string.settings_animein_connect_subtitle
-                    },
-                ),
-            shape = itemShape(2, 3),
-            container = cs.tertiaryContainer,
-            content = cs.onTertiaryContainer,
-            onClick = onOpenAnimein,
-            end = {
-                Box(
-                    Modifier
-                        .padding(end = 4.dp)
-                        .size(72.dp)
-                        .clip(MaterialShapes.Cookie9Sided.toShape())
-                        .background(cs.tertiary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (animeinLoggedIn && !animeinUser?.image.isNullOrBlank()) {
-                        AsyncImage(
-                            model = animeinUser?.image,
-                            contentDescription = stringResource(R.string.settings_animein_photo_cd),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        Icon(
-                            Icons.Outlined.AccountCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(32.dp),
-                            tint = cs.onTertiary,
-                        )
+        if (animeinAccountEnabled) {
+            PrefItem(
+                icon = Icons.Outlined.AccountCircle,
+                title = if (animeinLoggedIn) {
+                    animeinUser?.username ?: stringResource(
+                        R.string.settings_loading_wait,
+                    )
+                } else {
+                    stringResource(R.string.settings_animein_login)
+                },
+                subtitle =
+                    stringResource(
+                        if (animeinLoggedIn) {
+                            R.string.settings_animein_profile_subtitle
+                        } else {
+                            R.string.settings_animein_connect_subtitle
+                        },
+                    ),
+                shape = itemShape(2, accountCount),
+                container = cs.tertiaryContainer,
+                content = cs.onTertiaryContainer,
+                onClick = onOpenAnimein,
+                end = {
+                    Box(
+                        Modifier
+                            .padding(end = 4.dp)
+                            .size(72.dp)
+                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .background(cs.tertiary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (animeinLoggedIn && !animeinUser?.image.isNullOrBlank()) {
+                            AsyncImage(
+                                model = animeinUser?.image,
+                                contentDescription = stringResource(R.string.settings_animein_photo_cd),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Icon(
+                                Icons.Outlined.AccountCircle,
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp),
+                                tint = cs.onTertiary,
+                            )
+                        }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
 
