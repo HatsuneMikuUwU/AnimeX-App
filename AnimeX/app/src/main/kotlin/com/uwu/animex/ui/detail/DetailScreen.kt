@@ -159,6 +159,7 @@ fun DetailScreen(
     val malLinkMap by Mal.links.collectAsStateWithLifecycle()
     val aniLinkMap by AniList.links.collectAsStateWithLifecycle()
     val aniFavorites by AniList.favorites.collectAsStateWithLifecycle()
+    val animeinFavoriteCache by UserApi.favoriteCache.collectAsStateWithLifecycle()
 
     var favOverride by remember(id) { mutableStateOf<Boolean?>(null) }
     val animeinFavOverride by viewModel.animeinFavOverride.collectAsStateWithLifecycle()
@@ -436,15 +437,26 @@ fun DetailScreen(
                         }
                         val aniFavId = aniLinkMap[movieId]
                         val aniFav = aniFavId != null && aniFavorites.any { it.id == aniFavId }
-                        val animeinFav = animeinFavOverride ?: (payload?.isFav == true)
-                        val fav =
+                        val cachedAnimeinFav =
+                            if (animeinLoggedIn) {
+                                animeinFavoriteCache[movieId] ?: animeinFavoriteCache[id]
+                            } else {
+                                null
+                            }
+                        val knownAnimeinFav: Boolean? =
+                            animeinFavOverride
+                                ?: payload?.isFav
+                                ?: cachedAnimeinFav
+                                ?: if (!animeinLoggedIn) false else null
+                        val favKnown: Boolean? =
                             favOverride ?: when {
                                 source == SyncSource.ANILIST && aniFavId != null -> aniFav
-                                source == SyncSource.ANILIST && animeinAccountEnabled -> animeinFav
+                                source == SyncSource.ANILIST && animeinAccountEnabled -> knownAnimeinFav
                                 source == SyncSource.ANILIST -> aniFav
-                                else -> animeinFav
+                                else -> knownAnimeinFav
                             }
-                        if (source == SyncSource.ANILIST || animeinAccountEnabled) {
+                        val fav = favKnown == true
+                        if ((source == SyncSource.ANILIST || animeinAccountEnabled) && (favKnown != null || ready)) {
                         DetailActionButton(
                             enabled = ready && !favBusy,
                             onClick = hapticClick {

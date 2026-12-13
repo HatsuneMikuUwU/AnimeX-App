@@ -19,6 +19,7 @@ import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Trailer
+import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.common.UiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -103,6 +104,7 @@ class DetailViewModel(
                         }
                     }
                 val detail = m.await()
+                UserApi.rememberFavorite(animeId, detail.isFav)
                 val episodes = e.await()
                 val extraDeadline = System.currentTimeMillis() + EXTRA_SYNC_TIMEOUT_MS
                 var aniZipResolved = false
@@ -158,6 +160,7 @@ class DetailViewModel(
 
     fun setAnimeinFavorite(favorite: Boolean) {
         _animeinFavOverride.value = favorite
+        UserApi.rememberFavorite(animeId, favorite)
         val cur = (state.value as? UiState.Ready)?.value ?: return
         updateReadyValue(cur.copy(isFav = favorite))
     }

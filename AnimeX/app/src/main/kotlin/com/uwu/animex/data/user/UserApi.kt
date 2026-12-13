@@ -22,6 +22,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -86,6 +89,21 @@ object UserApi {
 
     private val guestMutex = Mutex()
     private val refreshMutex = Mutex()
+    private val _favoriteCache = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    val favoriteCache: StateFlow<Map<String, Boolean>> = _favoriteCache.asStateFlow()
+
+    fun rememberFavorite(
+        movieId: String,
+        favorite: Boolean,
+    ) {
+        if (movieId.isBlank() || !UserSession.isLoggedIn()) return
+        if (_favoriteCache.value[movieId] == favorite) return
+        _favoriteCache.value = _favoriteCache.value + (movieId to favorite)
+    }
+
+    fun clearFavoriteCache() {
+        _favoriteCache.value = emptyMap()
+    }
 
     @Volatile
     private var guestToken: String? = null
@@ -216,6 +234,7 @@ object UserApi {
             } catch (e: ApiException.Http) {
                 if (e.code == 401 || e.code == 403) {
                     UserSession.clear()
+                    clearFavoriteCache()
                 }
                 null
             } catch (_: Exception) {
@@ -226,6 +245,7 @@ object UserApi {
     suspend fun logout() {
         val token = UserSession.accessToken()
         UserSession.clear()
+        clearFavoriteCache()
         if (token.isNullOrBlank()) return
         runSuspendCatching {
             request(
@@ -828,6 +848,7 @@ object UserApi {
             form = mapOf("id_movie" to movieId),
             authed = true,
         )
+        rememberFavorite(movieId, favorite)
         Api.invalidateDetail(movieId)
     }
 
@@ -839,7 +860,14 @@ object UserApi {
                 query = mapOf("page" to page.toString()),
                 authed = true,
             )
-        return parseList(root, Movie::class.java)
+        val list = parseList(root, Movie::class.java)
+        if (list.isNotEmpty() && UserSession.isLoggedIn()) {
+            val updates = list.mapNotNull { m -> m.id?.takeIf { it.isNotBlank() }?.let { it to true } }
+            if (updates.isNotEmpty()) {
+                _favoriteCache.value = _favoriteCache.value + updates
+            }
+        }
+        return list
     }
 
     suspend fun historyMovies(): List<Movie> {
