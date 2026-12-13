@@ -153,6 +153,19 @@ class DetailViewModel(
     private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
     val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
 
+    private val _animeinFavOverride = MutableStateFlow<Boolean?>(null)
+    val animeinFavOverride: StateFlow<Boolean?> = _animeinFavOverride.asStateFlow()
+
+    fun setAnimeinFavorite(favorite: Boolean) {
+        _animeinFavOverride.value = favorite
+        val cur = (state.value as? UiState.Ready)?.value ?: return
+        updateReadyValue(cur.copy(isFav = favorite))
+    }
+
+    fun clearAnimeinFavoriteOverride() {
+        _animeinFavOverride.value = null
+    }
+
     private var aniZipJob: Job? = null
     private var episodeFlagsJob: Job? = null
     private var aniZipLoadedId: String? = null
@@ -475,6 +488,7 @@ class DetailViewModel(
     }
 
     fun refreshAll() {
+        _animeinFavOverride.value = null
         refresh()
         val movieId = (state.value as? UiState.Ready)?.value?.movie?.id ?: animeId
         loadTrailers(movieId, force = true)

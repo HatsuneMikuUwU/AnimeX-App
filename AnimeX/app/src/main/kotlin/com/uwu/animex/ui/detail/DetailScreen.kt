@@ -161,15 +161,12 @@ fun DetailScreen(
     val aniFavorites by AniList.favorites.collectAsStateWithLifecycle()
 
     var favOverride by remember(id) { mutableStateOf<Boolean?>(null) }
-    var animeinFavOverride by remember(id) { mutableStateOf<Boolean?>(null) }
+    val animeinFavOverride by viewModel.animeinFavOverride.collectAsStateWithLifecycle()
     var favBusy by remember(id) { mutableStateOf(false) }
     var wasAnimeinLoggedIn by remember(id) { mutableStateOf(animeinLoggedIn) }
-    LaunchedEffect(payload) {
-        animeinFavOverride = null
-    }
     LaunchedEffect(animeinLoggedIn) {
-        if (!wasAnimeinLoggedIn && animeinLoggedIn) {
-            animeinFavOverride = null
+        if (wasAnimeinLoggedIn != animeinLoggedIn) {
+            viewModel.clearAnimeinFavoriteOverride()
             viewModel.refresh()
         }
         wasAnimeinLoggedIn = animeinLoggedIn
@@ -482,7 +479,7 @@ fun DetailScreen(
                                                     aniJob.await() to animeinJob?.await()
                                                 }
                                             if (animeinRes?.isSuccess == true) {
-                                                animeinFavOverride = target
+                                                viewModel.setAnimeinFavorite(target)
                                             }
                                             val aniErr = aniRes.exceptionOrNull()
                                             val animeinErr = animeinRes?.exceptionOrNull()
@@ -505,7 +502,7 @@ fun DetailScreen(
                                             }
                                         } else {
                                             UserApi.setFavorite(movieId, target)
-                                            animeinFavOverride = target
+                                            viewModel.setAnimeinFavorite(target)
                                         }
                                     } catch (e: CancellationException) {
                                         throw e

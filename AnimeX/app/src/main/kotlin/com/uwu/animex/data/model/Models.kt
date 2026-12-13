@@ -106,6 +106,7 @@ data class Movie(
     val season: String? = null,
     val score: String? = null,
     val duration: String? = null,
+    val is_fav: JsonElement? = null,
 )
 
 data class Episode(
@@ -150,7 +151,7 @@ data class MovieDetailData(
 ) {
     val isFavorited: Boolean
         get() {
-            val el = is_fav ?: return false
+            val el = movie?.is_fav ?: is_fav ?: return false
             if (!el.isJsonPrimitive) return false
             val p = el.asJsonPrimitive
             return when {
