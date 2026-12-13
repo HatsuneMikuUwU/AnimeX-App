@@ -50,11 +50,6 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
-    @Serializable data class Community(
-        val initialTab: Int = 0,
-        override val uid: String = newUid(),
-    ) : Route
-
     @Serializable data class About(
         override val uid: String = newUid(),
     ) : Route
