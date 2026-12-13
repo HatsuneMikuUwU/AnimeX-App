@@ -649,7 +649,7 @@ private fun GreetingPresetsCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilledTonalButton(
-                    onClick = hapticClick(onRandom),
+                    onClick = hapticClick { onRandom() },
                     shapes = ButtonDefaults.shapes(),
                     enabled = enabled,
                     modifier = Modifier.weight(1f).heightIn(min = 44.dp),
@@ -663,7 +663,7 @@ private fun GreetingPresetsCard(
                     )
                 }
                 FilledTonalButton(
-                    onClick = hapticClick(onBrowse),
+                    onClick = hapticClick { onBrowse() },
                     shapes = ButtonDefaults.shapes(),
                     enabled = enabled,
                     modifier = Modifier.weight(1.25f).heightIn(min = 44.dp),
