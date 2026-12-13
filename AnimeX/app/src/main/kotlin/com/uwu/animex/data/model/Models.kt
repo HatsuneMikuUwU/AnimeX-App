@@ -1,5 +1,7 @@
 package com.uwu.animex.data.model
 
+import com.google.gson.JsonElement
+
 import com.google.gson.annotations.SerializedName
 
 import com.google.gson.TypeAdapter
@@ -144,7 +146,23 @@ data class MovieDetailData(
     val movie: Movie? = null,
     val season: List<Movie>? = null,
     val episode: Episode? = null,
-)
+    val is_fav: JsonElement? = null,
+) {
+    val isFavorited: Boolean
+        get() {
+            val el = is_fav ?: return false
+            if (!el.isJsonPrimitive) return false
+            val p = el.asJsonPrimitive
+            return when {
+                p.isBoolean -> p.asBoolean
+                p.isNumber -> p.asInt == 1
+                else -> {
+                    val s = p.asString.trim()
+                    s == "1" || s.equals("true", ignoreCase = true) || s.equals("Y", ignoreCase = true)
+                }
+            }
+        }
+}
 
 data class EpisodeListData(
     val episode: List<Episode>? = null,

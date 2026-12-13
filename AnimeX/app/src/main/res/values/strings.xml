@@ -71,6 +71,10 @@
     <string name="settings_profile_photo_cd">Profile photo</string>
     <string name="settings_anilist_login">Log in to AniList</string>
     <string name="settings_anilist_profile_subtitle">Tap to view your AniList profile</string>
+    <string name="settings_animein_connect_subtitle">Sync favorites &amp; community</string>
+    <string name="settings_animein_login">Log in to Animein</string>
+    <string name="settings_animein_photo_cd">Animein profile photo</string>
+    <string name="settings_animein_profile_subtitle">Tap to view your Animein profile</string>
     <string name="settings_anilist_connect_subtitle">Sync your watch progress with your AniList</string>
     <string name="settings_anilist_photo_cd">AniList profile photo</string>
     <string name="settings_sync_local">Local</string>
@@ -149,6 +153,7 @@
     <string name="fmt_failed_to_load_servers">Failed to load servers: %1$s</string>
     <string name="fmt_failed_to_submit_skip_time">Failed to submit skip time (%1$s)</string>
     <string name="fmt_failed_to_submit_vote">Failed to submit vote (%1$s)</string>
+    <string name="fmt_failed_to_update_favorite">Failed to update favorite: %1$s</string>
     <string name="fmt_failed_to_update_favorite_on_anilist">Failed to update favorite on AniList: %1$s</string>
     <string name="fmt_favorites">%1$s favorites</string>
     <string name="fmt_for_tab_bar_toolbar_and_search">%1$s for tab bar, toolbar, and search bar</string>
@@ -356,6 +361,18 @@
     <string name="str_completed">Completed</string>
     <string name="str_concentric_rings_rippling_like_water">Concentric rings rippling like water</string>
     <string name="str_connect_anilist">Connect AniList</string>
+    <string name="str_connect_animein">Connect Animein</string>
+    <string name="str_connect_animein_desc">Access your Animein profile, synced favorites, comments, and community features.</string>
+    <string name="str_animein_logout_desc">You will be signed out of your Animein account on this device.</string>
+    <string name="str_log_out_of_animein">Log out of Animein?</string>
+    <string name="str_failed_to_load_animein_favorites">Failed to load Animein favorites</string>
+    <string name="str_no_animein_favorites">No favorites yet</string>
+    <string name="str_no_animein_favorites_desc">Tap the heart icon on any anime detail page to save it to your Animein favorites.</string>
+    <string name="str_profile_views">Views</string>
+    <string name="str_profile_likes">Likes</string>
+    <string name="str_profile_contribs">Contributions</string>
+    <string name="str_profile_coins">Coins</string>
+    <string name="str_profile_gems">Gems</string>
     <string name="str_connect_myanimelist">Connect MyAnimeList</string>
     <string name="str_connect_to_myanimelist_and_get_notified">Connect to MyAnimeList and get notified as soon as new episodes release.</string>
     <string name="str_connection_failed">Connection failed</string>

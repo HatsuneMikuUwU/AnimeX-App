@@ -65,6 +65,9 @@ enum EndpointOperation {
   MOVIE_COVER_REPORT = 50,
   MOVIE_COVER_DELETE = 51,
   MOVIE_COVER_UPLOAD = 52,
+  USER_FAVORITE_DO = 53,
+  USER_FAVORITE_UN = 54,
+  USER_FAVORITE_MOVIE = 55,
 };
 
 std::string decodeSecret(const char *maskedHexText);

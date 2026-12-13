@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.anilist.AniList
@@ -85,6 +86,8 @@ import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.sync.SyncResult
 import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.ui.background.screenContainerColor
@@ -114,6 +117,8 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 internal data class DetailTab(
@@ -132,16 +137,19 @@ fun DetailScreen(
     onOpenEpisodeComment: (episodeId: String, title: String?) -> Unit = { _, _ -> },
     onOpenPosterGallery: (movieId: String, title: String?, image: String?) -> Unit = { _, _, _ -> },
     onOpenCoverGallery: (movieId: String, title: String?, image: String?) -> Unit = { _, _, _ -> },
+    onNeedLogin: () -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.factory(id), key = id),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
-    val movie = (state as? UiState.Ready)?.value?.movie
-    val seasons = (state as? UiState.Ready)?.value?.seasons.orEmpty()
+    val payload = (state as? UiState.Ready)?.value
+    val movie = payload?.movie
+    val seasons = payload?.seasons.orEmpty()
     val movieId = movie?.id ?: id
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val aniLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
+    val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val sourcePref by SyncSourcePref.source.collectAsStateWithLifecycle()
     val source = SyncSourcePref.effective(sourcePref, malLoggedIn, aniLoggedIn)
     val loggedIn = source != SyncSource.LOCAL
@@ -153,7 +161,19 @@ fun DetailScreen(
     val aniFavorites by AniList.favorites.collectAsStateWithLifecycle()
 
     var favOverride by remember(id) { mutableStateOf<Boolean?>(null) }
+    var animeinFavOverride by remember(id) { mutableStateOf<Boolean?>(null) }
     var favBusy by remember(id) { mutableStateOf(false) }
+    var wasAnimeinLoggedIn by remember(id) { mutableStateOf(animeinLoggedIn) }
+    LaunchedEffect(payload) {
+        animeinFavOverride = null
+    }
+    LaunchedEffect(animeinLoggedIn) {
+        if (!wasAnimeinLoggedIn && animeinLoggedIn) {
+            animeinFavOverride = null
+            viewModel.refresh()
+        }
+        wasAnimeinLoggedIn = animeinLoggedIn
+    }
     LaunchedEffect(source, id) {
         if (source == SyncSource.ANILIST) {
             val _ = runCatching { AniList.refreshFavorites() }
@@ -417,62 +437,116 @@ fun DetailScreen(
                                     },
                             )
                         }
-                        if (source == SyncSource.ANILIST) {
-                            val aniFavId = aniLinkMap[movieId]
-                            val fav =
-                                favOverride ?: (aniFavId != null && aniFavorites.any { it.id == aniFavId })
-                            DetailActionButton(
-                                enabled = ready && !favBusy,
-                                onClick = hapticClick {
-                                    if (movie == null) return@hapticClick
-                                    val withId = movie.copy(id = movieId)
-                                    favBusy = true
-
-                                    if (aniFavId != null) favOverride = !fav
-                                    snackScope.launch {
-                                        try {
-                                            AniList.toggleFavorite(withId)
-                                        } catch (e: CancellationException) {
-                                            throw e
-                                        } catch (e: Exception) {
-                                            snackbar.show(
-                                                snackScope,
-                                                AppStrings.get(
-                                                    R.string.fmt_failed_to_update_favorite_on_anilist,
-                                                    e.toUserMessage(),
-                                                ),
-                                            )
-                                        } finally {
-                                            favOverride = null
-                                            favBusy = false
-                                        }
-                                    }
-                                },
-                            ) {
-                                val motion = MaterialTheme.motionScheme
-                                AnimatedContent(
-                                    targetState = fav,
-                                    transitionSpec = { AppMotion.crossfade(motion) },
-                                    label = "detail-fav-icon",
-                                ) { f ->
-                                    Icon(
-                                        if (f) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                        contentDescription =
-                                            if (f) {
-                                                AppStrings.get(
-                                                    R.string.str_remove_from_favorites,
-                                                )
-                                            } else {
-                                                AppStrings.get(R.string.str_add_to_favorites)
-                                            },
-                                        tint =
-                                            if (f) {
-                                                MaterialTheme.colorScheme.error
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurface
-                                            },
-                                    )
+                        val aniFavId = aniLinkMap[movieId]
+                        val aniFav = aniFavId != null && aniFavorites.any { it.id == aniFavId }
+                        val animeinFav = animeinFavOverride ?: (payload?.isFav == true)
+                        val fav =
+                            favOverride ?: when {
+                                source == SyncSource.ANILIST && aniFavId != null -> aniFav
+                                source == SyncSource.ANILIST -> animeinFav
+                                else -> animeinFav
+                            }
+                        DetailActionButton(
+                            enabled = ready && !favBusy,
+                            onClick = hapticClick {
+                                if (movie == null) return@hapticClick
+                                if (source != SyncSource.ANILIST && !UserSession.isLoggedIn()) {
+                                    onNeedLogin()
+                                    return@hapticClick
                                 }
+                                val withId = movie.copy(id = movieId)
+                                val target = !fav
+                                favBusy = true
+                                favOverride = target
+                                snackScope.launch {
+                                    try {
+                                        if (source == SyncSource.ANILIST) {
+                                            val (aniRes, animeinRes) =
+                                                coroutineScope {
+                                                    val aniJob =
+                                                        async {
+                                                            runSuspendCatching {
+                                                                AniList.setFavorite(withId, target)
+                                                            }
+                                                        }
+                                                    val animeinJob =
+                                                        if (UserSession.isLoggedIn()) {
+                                                            async {
+                                                                runSuspendCatching {
+                                                                    UserApi.setFavorite(movieId, target)
+                                                                }
+                                                            }
+                                                        } else {
+                                                            null
+                                                        }
+                                                    aniJob.await() to animeinJob?.await()
+                                                }
+                                            if (animeinRes?.isSuccess == true) {
+                                                animeinFavOverride = target
+                                            }
+                                            val aniErr = aniRes.exceptionOrNull()
+                                            val animeinErr = animeinRes?.exceptionOrNull()
+                                            if (aniErr != null) {
+                                                snackbar.show(
+                                                    snackScope,
+                                                    AppStrings.get(
+                                                        R.string.fmt_failed_to_update_favorite_on_anilist,
+                                                        aniErr.toUserMessage(),
+                                                    ),
+                                                )
+                                            } else if (animeinErr != null) {
+                                                snackbar.show(
+                                                    snackScope,
+                                                    AppStrings.get(
+                                                        R.string.fmt_failed_to_update_favorite,
+                                                        animeinErr.toUserMessage(),
+                                                    ),
+                                                )
+                                            }
+                                        } else {
+                                            UserApi.setFavorite(movieId, target)
+                                            animeinFavOverride = target
+                                        }
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        snackbar.show(
+                                            snackScope,
+                                            AppStrings.get(
+                                                R.string.fmt_failed_to_update_favorite,
+                                                e.toUserMessage(),
+                                            ),
+                                        )
+                                    } finally {
+                                        favOverride = null
+                                        favBusy = false
+                                    }
+                                }
+                            },
+                        ) {
+                            val motion = MaterialTheme.motionScheme
+                            AnimatedContent(
+                                targetState = fav,
+                                transitionSpec = { AppMotion.crossfade(motion) },
+                                label = "detail-fav-icon",
+                            ) { f ->
+                                Icon(
+                                    if (f) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    contentDescription =
+                                        if (f) {
+                                            AppStrings.get(
+                                                R.string.str_remove_from_favorites,
+                                            )
+                                        } else {
+                                            AppStrings.get(R.string.str_add_to_favorites)
+                                        },
+                                    tint =
+                                        if (f) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                )
                             }
                         }
                     },

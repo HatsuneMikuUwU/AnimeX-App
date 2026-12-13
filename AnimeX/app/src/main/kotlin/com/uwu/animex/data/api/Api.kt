@@ -390,7 +390,12 @@ object Api {
         val data =
             peek<MovieDetailData>(NativeCore.path(NativeCore.DETAIL, id), MovieDetailData::class.java) ?: return null
         val movie = data.movie ?: return null
-        return DetailResult(movie = movie, seasons = data.season.orEmpty(), episode = data.episode)
+        return DetailResult(
+            movie = movie,
+            seasons = data.season.orEmpty(),
+            episode = data.episode,
+            isFav = data.isFavorited,
+        )
     }
 
     fun peekEpisodes(id: String): List<Episode>? =
@@ -1183,7 +1188,12 @@ object Api {
         val movie: Movie?,
         val seasons: List<Movie> = emptyList(),
         val episode: Episode? = null,
+        val isFav: Boolean = false,
     )
+
+    suspend fun invalidateDetail(id: String) {
+        invalidateCachedResponse(NativeCore.path(NativeCore.DETAIL, id), emptyMap())
+    }
 
     suspend fun detailFull(
         id: String,
@@ -1195,6 +1205,7 @@ object Api {
             movie = data?.movie,
             seasons = data?.season.orEmpty(),
             episode = data?.episode,
+            isFav = data?.isFavorited == true,
         )
     }
 

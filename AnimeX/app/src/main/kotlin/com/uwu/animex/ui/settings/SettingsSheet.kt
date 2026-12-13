@@ -131,6 +131,7 @@ fun SettingsSheet(
     onDismiss: () -> Unit,
     onOpenMal: () -> Unit,
     onOpenAniList: () -> Unit,
+    onOpenAnimein: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenCrashLogs: () -> Unit,
     onOpenAdminNotify: () -> Unit,
@@ -184,6 +185,7 @@ fun SettingsSheet(
                         AccountsGroup(
                             onOpenMal = onOpenMal,
                             onOpenAniList = onOpenAniList,
+                            onOpenAnimein = onOpenAnimein,
                         )
                         SyncSourceGroup()
                         NightModeGroup()
@@ -501,12 +503,15 @@ private fun DeveloperGroup(
 private fun AccountsGroup(
     onOpenMal: () -> Unit,
     onOpenAniList: () -> Unit,
+    onOpenAnimein: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val loggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val user by Mal.user.collectAsStateWithLifecycle()
     val aniListLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
     val aniListUser by AniList.user.collectAsStateWithLifecycle()
+    val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+    val animeinUser by UserSession.user.collectAsStateWithLifecycle()
     val pic = user?.picture
 
     SettingGroup(icon = Icons.Outlined.ManageAccounts, title = stringResource(R.string.settings_accounts)) {
@@ -523,7 +528,7 @@ private fun AccountsGroup(
                 stringResource(
                     if (loggedIn) R.string.settings_mal_profile_subtitle else R.string.settings_mal_connect_subtitle,
                 ),
-            shape = itemShape(0, 2),
+            shape = itemShape(0, 3),
             container = cs.secondaryContainer,
             content = cs.onSecondaryContainer,
             onClick = onOpenMal,
@@ -571,7 +576,7 @@ private fun AccountsGroup(
                         R.string.settings_anilist_connect_subtitle
                     },
                 ),
-            shape = itemShape(1, 2),
+            shape = itemShape(1, 3),
             container = cs.primaryContainer,
             content = cs.onPrimaryContainer,
             onClick = onOpenAniList,
@@ -597,6 +602,54 @@ private fun AccountsGroup(
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
                             tint = cs.onPrimary,
+                        )
+                    }
+                }
+            },
+        )
+        PrefItem(
+            icon = Icons.Outlined.AccountCircle,
+            title = if (animeinLoggedIn) {
+                animeinUser?.username ?: stringResource(
+                    R.string.settings_loading_wait,
+                )
+            } else {
+                stringResource(R.string.settings_animein_login)
+            },
+            subtitle =
+                stringResource(
+                    if (animeinLoggedIn) {
+                        R.string.settings_animein_profile_subtitle
+                    } else {
+                        R.string.settings_animein_connect_subtitle
+                    },
+                ),
+            shape = itemShape(2, 3),
+            container = cs.tertiaryContainer,
+            content = cs.onTertiaryContainer,
+            onClick = onOpenAnimein,
+            end = {
+                Box(
+                    Modifier
+                        .padding(end = 4.dp)
+                        .size(72.dp)
+                        .clip(MaterialShapes.Cookie9Sided.toShape())
+                        .background(cs.tertiary),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (animeinLoggedIn && !animeinUser?.image.isNullOrBlank()) {
+                        AsyncImage(
+                            model = animeinUser?.image,
+                            contentDescription = stringResource(R.string.settings_animein_photo_cd),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Icon(
+                            Icons.Outlined.AccountCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = cs.onTertiary,
                         )
                     }
                 }

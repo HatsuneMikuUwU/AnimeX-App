@@ -24,6 +24,10 @@ data class UserProfile(
     @SerializedName("token_refresh_at") val tokenRefreshAt: Long = 0L,
     @SerializedName("money") val money: Long? = null,
     @SerializedName("coin") val coin: Long? = null,
+    @SerializedName("views") val views: Long? = null,
+    @SerializedName("likes") val likes: Long? = null,
+    @SerializedName("contribs") val contribs: Long? = null,
+    @SerializedName("date_join") val dateJoin: String? = null,
     @SerializedName("default_account") val isDefaultAccount: Boolean = false,
 ) {
     val isAuthenticated: Boolean

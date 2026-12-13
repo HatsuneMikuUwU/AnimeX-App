@@ -67,6 +67,10 @@
     <string name="settings_profile_photo_cd">Foto profil</string>
     <string name="settings_anilist_login">Masuk AniList</string>
     <string name="settings_anilist_profile_subtitle">Ketuk buat lihat profil AniList</string>
+    <string name="settings_animein_connect_subtitle">Sinkronkan favorit &amp; komunitas</string>
+    <string name="settings_animein_login">Masuk ke Animein</string>
+    <string name="settings_animein_photo_cd">Foto profil Animein</string>
+    <string name="settings_animein_profile_subtitle">Ketuk buat lihat profil Animein</string>
     <string name="settings_anilist_connect_subtitle">Sambungin progres nonton ke daftar AniList kamu</string>
     <string name="settings_anilist_photo_cd">Foto profil AniList</string>
     <string name="settings_sync_local">Lokal</string>
@@ -145,6 +149,7 @@
     <string name="fmt_failed_to_load_servers">Gagal muat server: %1$s</string>
     <string name="fmt_failed_to_submit_skip_time">Gagal mengirim waktu skip (%1$s)</string>
     <string name="fmt_failed_to_submit_vote">Gagal mengirim vote (%1$s)</string>
+    <string name="fmt_failed_to_update_favorite">Gagal update favorit: %1$s</string>
     <string name="fmt_failed_to_update_favorite_on_anilist">Gagal update favorite di AniList: %1$s</string>
     <string name="fmt_favorites">%1$s favorit</string>
     <string name="fmt_for_tab_bar_toolbar_and_search">%1$s untuk tab bar, toolbar, dan search bar</string>
@@ -350,6 +355,18 @@
     <string name="str_completed">Selesai</string>
     <string name="str_concentric_rings_rippling_like_water">Cincin konsentris yang beriak seperti air</string>
     <string name="str_connect_anilist">Sambungin AniList</string>
+    <string name="str_connect_animein">Sambungin Animein</string>
+    <string name="str_connect_animein_desc">Akses profil Animein, daftar favorit yang tersinkron, komentar, dan fitur komunitas.</string>
+    <string name="str_animein_logout_desc">Kamu bakal keluar dari akun Animein di perangkat ini.</string>
+    <string name="str_log_out_of_animein">Keluar dari Animein?</string>
+    <string name="str_failed_to_load_animein_favorites">Gagal memuat favorit Animein</string>
+    <string name="str_no_animein_favorites">Belum ada favorit</string>
+    <string name="str_no_animein_favorites_desc">Ketuk ikon hati di halaman detail anime buat nyimpen ke favorit Animein.</string>
+    <string name="str_profile_views">Dilihat</string>
+    <string name="str_profile_likes">Suka</string>
+    <string name="str_profile_contribs">Kontribusi</string>
+    <string name="str_profile_coins">Koin</string>
+    <string name="str_profile_gems">Permata</string>
     <string name="str_connect_myanimelist">Sambungin MyAnimeList</string>
     <string name="str_connect_to_myanimelist_and_get_notified">Sambungin ke MyAnimeList, terus dapet notif begitu episode baru rilis.</string>
     <string name="str_connection_failed">Koneksi gagal</string>

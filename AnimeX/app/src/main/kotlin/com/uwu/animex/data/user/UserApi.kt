@@ -521,6 +521,10 @@ object UserApi {
             accessToken = accessToken,
             money = user.str("money_gem")?.toLongOrNull() ?: user.str("money")?.toLongOrNull(),
             coin = user.str("money_coin")?.toLongOrNull() ?: user.str("coin")?.toLongOrNull(),
+            views = user.str("views")?.toLongOrNull(),
+            likes = user.str("likes")?.toLongOrNull(),
+            contribs = user.str("contribs")?.toLongOrNull(),
+            dateJoin = user.str("date_join"),
         )
     }
 
@@ -543,6 +547,10 @@ object UserApi {
                     keyClient = fetched.keyClient ?: cur.keyClient,
                     money = fetched.money ?: cur.money,
                     coin = fetched.coin ?: cur.coin,
+                    views = fetched.views ?: cur.views,
+                    likes = fetched.likes ?: cur.likes,
+                    contribs = fetched.contribs ?: cur.contribs,
+                    dateJoin = fetched.dateJoin ?: cur.dateJoin,
                 ).also { updated = it }
         }
         return updated
@@ -590,6 +598,10 @@ object UserApi {
                     keyClient = fetched.keyClient ?: baseProfile.keyClient,
                     money = fetched.money ?: baseProfile.money,
                     coin = fetched.coin ?: baseProfile.coin,
+                    views = fetched.views ?: baseProfile.views,
+                    likes = fetched.likes ?: baseProfile.likes,
+                    contribs = fetched.contribs ?: baseProfile.contribs,
+                    dateJoin = fetched.dateJoin ?: baseProfile.dateJoin,
                 )
             }
             ?: baseProfile
@@ -800,6 +812,30 @@ object UserApi {
             form = mapOf("id_fyp" to clipId),
             authed = UserSession.isLoggedIn(),
         )
+    }
+
+    suspend fun setFavorite(
+        movieId: String,
+        favorite: Boolean,
+    ) {
+        request(
+            "POST",
+            NativeCore.path(if (favorite) NativeCore.USER_FAVORITE_DO else NativeCore.USER_FAVORITE_UN),
+            form = mapOf("id_movie" to movieId),
+            authed = true,
+        )
+        Api.invalidateDetail(movieId)
+    }
+
+    suspend fun favoriteMovies(page: Int = 0): List<Movie> {
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.USER_FAVORITE_MOVIE),
+                query = mapOf("page" to page.toString()),
+                authed = true,
+            )
+        return parseList(root, Movie::class.java)
     }
 
     suspend fun cuplixLike(
@@ -1183,6 +1219,7 @@ internal fun <T> parseUserApiList(
                     ?: o.safeArray("movie_discussion")
                     ?: o.safeArray("comment")
                     ?: o.safeArray("comment_replay")
+                    ?: o.safeArray("movie")
             }
             else -> null
         } ?: root.safeArray("list")

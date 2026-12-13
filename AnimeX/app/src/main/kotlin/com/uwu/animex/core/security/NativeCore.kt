@@ -58,6 +58,9 @@ object NativeCore {
     const val MOVIE_COVER_REPORT = 50
     const val MOVIE_COVER_DELETE = 51
     const val MOVIE_COVER_UPLOAD = 52
+    const val USER_FAVORITE_DO = 53
+    const val USER_FAVORITE_UN = 54
+    const val USER_FAVORITE_MOVIE = 55
 
     init {
         System.loadLibrary("animexcore")

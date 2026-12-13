@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Cake
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
@@ -104,6 +106,7 @@ internal fun ProfileScaffold(
     snackbar: SnackbarHostState,
     actions: (@Composable RowScope.() -> Unit)? = null,
     tabs: ProfileTabState? = null,
+    tabItems: List<ProfileTab> = profileTabs,
     refreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -142,7 +145,7 @@ internal fun ProfileScaffold(
             }
             if (tabs != null) {
                 FloatingTabBarOverlay(
-                    items = profileTabs,
+                    items = tabItems,
                     selectedIndex = { tabs.selected },
                     onSelected = tabs.onSelect,
                     backdrop = backdrop,
@@ -220,6 +223,7 @@ internal fun LoginPrompt(
 internal class ProfileInfo(
     val name: String?,
     val picture: String?,
+    val email: String? = null,
     val location: String? = null,
     val birthday: String? = null,
     val joined: String? = null,
@@ -248,10 +252,11 @@ internal fun ProfileActions(
 internal fun ProfileContent(
     info: ProfileInfo,
     tab: Int = 0,
+    scrollState: ScrollState = rememberScrollState(),
     historyContent: (@Composable () -> Unit)? = null,
     statsContent: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
         Spacer(Modifier.height(8.dp + LocalTopInset.current))
         ProfileHero(info)
         Spacer(Modifier.height(28.dp))
@@ -325,6 +330,7 @@ private fun ProfileHero(user: ProfileInfo) {
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            user.email?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Email, it) }
             user.location?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.LocationOn, it) }
             user.birthday?.let { InfoPill(Icons.Outlined.Cake, it) }
             InfoPill(

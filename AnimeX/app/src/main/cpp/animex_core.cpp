@@ -268,6 +268,13 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
   case MOVIE_COVER_UPLOAD:
     return OBFUSCATED_TEXT("3/2/movie_cover/do");
 
+  case USER_FAVORITE_DO:
+    return OBFUSCATED_TEXT("3/2/user/favorite/do");
+  case USER_FAVORITE_UN:
+    return OBFUSCATED_TEXT("3/2/user/favorite/un");
+  case USER_FAVORITE_MOVIE:
+    return OBFUSCATED_TEXT("3/2/user/favorite/movie");
+
   default:
     return "";
   }

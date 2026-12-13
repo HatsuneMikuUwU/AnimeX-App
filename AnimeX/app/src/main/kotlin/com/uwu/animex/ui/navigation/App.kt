@@ -35,6 +35,7 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.anilist.AniListProfileScreen
+import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.auth.GoogleWebLoginScreen
 import com.uwu.animex.ui.auth.LoginScreen
 import com.uwu.animex.ui.background.AnimatedBackground
@@ -207,7 +208,7 @@ fun App() {
         onboarding || top is Route.Cuplix || top is Route.Clips || top is Route.ClipsSaved || top is Route.ClipsHistory
     val hasFloatingBottomBar =
         !isLandscape &&
-            (top is Route.Main || top is Route.Detail || top is Route.Mal || top is Route.AniList)
+            (top is Route.Main || top is Route.Detail || top is Route.Mal || top is Route.AniList || top is Route.Animein)
 
     val miniPlayerInset =
         if (playerActive && !playerExpanded && !miniFloating && !hidePlayerOverlay) {
@@ -328,6 +329,15 @@ fun App() {
                             )
                         }
                     }
+                    entry<Route.Animein>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            AnimeinProfileScreen(
+                                onBack = { nav.pop() },
+                                onLogin = { nav.push(Route.Login()) },
+                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                            )
+                        }
+                    }
                     entry<Route.About>(swipeDismiss = NavSwipeDirection.None) { key ->
                         pages.Page(key) {
                             AboutScreen(
@@ -438,6 +448,7 @@ fun App() {
                                 onOpenCoverGallery = { movieId, title, image ->
                                     nav.push(Route.CoverGallery(movieId, title.orEmpty(), image.orEmpty()))
                                 },
+                                onNeedLogin = { nav.push(Route.Login()) },
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
@@ -577,6 +588,7 @@ fun App() {
                 onDismiss = { showSettings = false },
                 onOpenMal = { nav.push(Route.Mal()) },
                 onOpenAniList = { nav.push(Route.AniList()) },
+                onOpenAnimein = { nav.push(Route.Animein()) },
                 onOpenAbout = { nav.push(Route.About()) },
                 onOpenCrashLogs = { nav.push(Route.CrashLogs()) },
                 onOpenAdminNotify = { nav.push(Route.AdminNotify()) },
