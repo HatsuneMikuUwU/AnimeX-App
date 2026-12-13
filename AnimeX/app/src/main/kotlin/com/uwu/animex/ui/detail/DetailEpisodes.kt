@@ -56,9 +56,9 @@ import com.uwu.animex.core.notification.BatteryOptimization
 import com.uwu.animex.data.anilist.AniListTracker
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
-import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus

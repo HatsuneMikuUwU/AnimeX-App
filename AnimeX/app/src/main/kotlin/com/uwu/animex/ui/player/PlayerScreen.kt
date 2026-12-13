@@ -110,9 +110,9 @@ import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -1434,7 +1434,13 @@ fun PlayerScreen(
                                                 onSources = { showDialog = true },
                                                 onLock = { locked = it },
                                                 showLock = fullscreen,
-                                                onComment = if (fullscreen && animeinAccountEnabled) openComment else null,
+                                                onComment = if (fullscreen &&
+                                                    animeinAccountEnabled
+                                                ) {
+                                                    openComment
+                                                } else {
+                                                    null
+                                                },
                                                 compact = !fullscreen,
                                             )
                                         }

@@ -148,10 +148,10 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.ArtworkOverrides
-import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -189,7 +189,6 @@ import com.uwu.animex.ui.common.WaitingCardPlaceholder
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.coverOrPoster
-import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
@@ -197,6 +196,7 @@ import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.rememberSyncedWatched
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.detail.EpisodeMetaChip
 import com.uwu.animex.ui.detail.shareAnime
@@ -414,160 +414,159 @@ internal fun PlayerWatchPage(
                     )
                 }
                 LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = bottomPad),
-            ) {
-                item(key = "yt-header") {
-                    val curEpNum = epNumber?.toIntOrNull()
-                    YouTubeWatchHeader(
-                        title = headerTitle,
-                        viewsText = viewsDisplay,
-                        dateText = dateDisplay,
-                        ratingText = (
-                            epMeta?.rating?.takeIf {
-                                it.isNotBlank()
-                            } ?: movie?.score?.takeIf { it.isNotBlank() }
-                        )?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
-                        runtimeText = epMeta?.runtime?.let { "${it}m" },
-                        isFiller = episodeFlags.isFiller(curEpNum),
-                        isRecap = episodeFlags.isRecap(curEpNum),
-                        hashtags = genreTags,
-                        onClick = onOpenDescription,
-                    )
-                }
-
-                item(key = "yt-channel") {
-                    YouTubeChannelBar(
-                        poster = posterUrl,
-                        animeTitle = resolvedAnimeTitle,
-                        subtitle =
-                            listOfNotNull(
-                                movie?.studio?.takeIf { it.isNotBlank() }
-                                    ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
-                                movie
-                                    ?.favorites
-                                    ?.takeIf { it.isNotBlank() && !hideStats }
-                                    ?.let { AppStrings.get(R.string.fmt_favorites, fmtNum(it)) },
-                            ).joinToString(" • "),
-                        alertActive = alertActive,
-                        alertEnabled = movie != null && movieId != null,
-                        onToggleAlert = {
-                            val m = movie ?: return@YouTubeChannelBar
-                            val id = movieId ?: return@YouTubeChannelBar
-                            if (alertActive) {
-                                EpisodeAlerts.disable(id)
-                                snackbar.show(
-                                    snackScope,
-                                    AppStrings.get(R.string.str_new_episode_notifications_disabled),
-                                )
-                            } else {
-                                EpisodeAlerts.enable(m.copy(id = id), episodeList.episodes.size)
-                                if (needsNotificationSetup(ctx)) NotificationRouter.pendingOpenSetup.value = true
-                                snackbar.show(
-                                    snackScope,
-                                    AppStrings.get(R.string.str_new_episode_notifications_enabled),
-                                )
-                            }
-                        },
-                        onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
-                    )
-                }
-
-                item(key = "yt-actions") {
-                    YouTubeActionPillsRow(
-                        onPrev = onPrev,
-                        onNext = onNext,
-                        status = synced.status,
-                        rewatching = synced.rewatching,
-                        statusEnabled = movie != null && movieId != null,
-                        onStatusClick = { movie?.let { openStatus(it.copy(id = movieId)) } },
-                        onShare = {
-                            if (movieId != null) {
-                                shareEpisode(
-                                    ctx,
-                                    resolvedAnimeTitle,
-                                    movieId,
-                                    currentEpId,
-                                    currentIndex,
-                                )
-                            } else {
-                                shareAnime(ctx, Movie(id = movieId, title = animeTitle))
-                            }
-                        },
-                        currentDownload = currentDownload,
-                        onStartDownload = { download(curEpisodeObj) },
-                        chips = chips,
-                    )
-                }
-
-                if (animeinAccountEnabled) {
-                    item(key = "yt-comments-teaser") {
-                        CommentsPreviewCard(
-                            state = commentsState,
-                            onClick = onOpenComments,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = bottomPad),
+                ) {
+                    item(key = "yt-header") {
+                        val curEpNum = epNumber?.toIntOrNull()
+                        YouTubeWatchHeader(
+                            title = headerTitle,
+                            viewsText = viewsDisplay,
+                            dateText = dateDisplay,
+                            ratingText = (
+                                epMeta?.rating?.takeIf {
+                                    it.isNotBlank()
+                                } ?: movie?.score?.takeIf { it.isNotBlank() }
+                            )?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
+                            runtimeText = epMeta?.runtime?.let { "${it}m" },
+                            isFiller = episodeFlags.isFiller(curEpNum),
+                            isRecap = episodeFlags.isRecap(curEpNum),
+                            hashtags = genreTags,
+                            onClick = onOpenDescription,
                         )
                     }
-                }
 
-                item(key = "yt-filter-chips") {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        YouTubeFilterChipsRow(
-                            labels = WATCH_SECTIONS,
-                            selected = section,
-                            onSelect = { section = it },
-                            modifier = Modifier.weight(1f),
+                    item(key = "yt-channel") {
+                        YouTubeChannelBar(
+                            poster = posterUrl,
+                            animeTitle = resolvedAnimeTitle,
+                            subtitle =
+                                listOfNotNull(
+                                    movie?.studio?.takeIf { it.isNotBlank() }
+                                        ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
+                                    movie
+                                        ?.favorites
+                                        ?.takeIf { it.isNotBlank() && !hideStats }
+                                        ?.let { AppStrings.get(R.string.fmt_favorites, fmtNum(it)) },
+                                ).joinToString(" • "),
+                            alertActive = alertActive,
+                            alertEnabled = movie != null && movieId != null,
+                            onToggleAlert = {
+                                val m = movie ?: return@YouTubeChannelBar
+                                val id = movieId ?: return@YouTubeChannelBar
+                                if (alertActive) {
+                                    EpisodeAlerts.disable(id)
+                                    snackbar.show(
+                                        snackScope,
+                                        AppStrings.get(R.string.str_new_episode_notifications_disabled),
+                                    )
+                                } else {
+                                    EpisodeAlerts.enable(m.copy(id = id), episodeList.episodes.size)
+                                    if (needsNotificationSetup(ctx)) NotificationRouter.pendingOpenSetup.value = true
+                                    snackbar.show(
+                                        snackScope,
+                                        AppStrings.get(R.string.str_new_episode_notifications_enabled),
+                                    )
+                                }
+                            },
+                            onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
                         )
-                        if (section == 0 && movieId != null) {
-                            Spacer(Modifier.width(8.dp))
-                            WatchSortButton(
-                                newestFirst = episodeList.newestFirst,
-                                onClick = { playerViewModel.setEpisodeOrder(movieId, !episodeList.newestFirst) },
+                    }
+
+                    item(key = "yt-actions") {
+                        YouTubeActionPillsRow(
+                            onPrev = onPrev,
+                            onNext = onNext,
+                            status = synced.status,
+                            rewatching = synced.rewatching,
+                            statusEnabled = movie != null && movieId != null,
+                            onStatusClick = { movie?.let { openStatus(it.copy(id = movieId)) } },
+                            onShare = {
+                                if (movieId != null) {
+                                    shareEpisode(
+                                        ctx,
+                                        resolvedAnimeTitle,
+                                        movieId,
+                                        currentEpId,
+                                        currentIndex,
+                                    )
+                                } else {
+                                    shareAnime(ctx, Movie(id = movieId, title = animeTitle))
+                                }
+                            },
+                            currentDownload = currentDownload,
+                            onStartDownload = { download(curEpisodeObj) },
+                            chips = chips,
+                        )
+                    }
+
+                    if (animeinAccountEnabled) {
+                        item(key = "yt-comments-teaser") {
+                            CommentsPreviewCard(
+                                state = commentsState,
+                                onClick = onOpenComments,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+
+                    item(key = "yt-filter-chips") {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            YouTubeFilterChipsRow(
+                                labels = WATCH_SECTIONS,
+                                selected = section,
+                                onSelect = { section = it },
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (section == 0 && movieId != null) {
+                                Spacer(Modifier.width(8.dp))
+                                WatchSortButton(
+                                    newestFirst = episodeList.newestFirst,
+                                    onClick = { playerViewModel.setEpisodeOrder(movieId, !episodeList.newestFirst) },
+                                )
+                            }
+                        }
+                    }
+
+                    when (section) {
+                        0 -> {
+                            watchEpisodeItems(
+                                movieId = movieId,
+                                list = episodeList,
+                                currentEpId = currentEpId,
+                                fallbackImage = fallbackImage,
+                                malWatched = synced.watched,
+                                aniZip = aniZip,
+                                episodeFlags = episodeFlags,
+                                onRetry = {
+                                    movieId?.let {
+                                        playerViewModel.openEpisodeList(
+                                            it,
+                                            currentIndex,
+                                            force = true,
+                                        )
+                                    }
+                                },
+                                onLoadMore = playerViewModel::loadMoreEpisodes,
+                                onDownload = download,
+                                onPick = onPickEpisode,
+                            )
+                        }
+                        else -> {
+                            watchSimilarFeedItems(
+                                similar = similar,
+                                loading = similarLoading,
+                                onOpenAnime = onOpenAnime,
                             )
                         }
                     }
                 }
-
-                when (section) {
-                    0 -> {
-                        watchEpisodeItems(
-                            movieId = movieId,
-                            list = episodeList,
-                            currentEpId = currentEpId,
-                            fallbackImage = fallbackImage,
-                            malWatched = synced.watched,
-                            aniZip = aniZip,
-                            episodeFlags = episodeFlags,
-                            onRetry = {
-                                movieId?.let {
-                                    playerViewModel.openEpisodeList(
-                                        it,
-                                        currentIndex,
-                                        force = true,
-                                    )
-                                }
-                            },
-                            onLoadMore = playerViewModel::loadMoreEpisodes,
-                            onDownload = download,
-                            onPick = onPickEpisode,
-                        )
-                    }
-                    else -> {
-                        watchSimilarFeedItems(
-                            similar = similar,
-                            loading = similarLoading,
-                            onOpenAnime = onOpenAnime,
-                        )
-                    }
-                }
-            }
-
             }
 
             FloatingBulletinHost(

@@ -5,6 +5,7 @@
 
 package com.uwu.animex.ui.notifications
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -36,15 +36,15 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Visibility
@@ -260,7 +260,10 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                ShapedIconBadge(Icons.Outlined.Key, contentDescription = stringResource(R.string.admin_notify_code_label))
+                                ShapedIconBadge(
+                                    Icons.Outlined.Key,
+                                    contentDescription = stringResource(R.string.admin_notify_code_label),
+                                )
                                 OutlinedSecureTextField(
                                     state = codeState,
                                     label = { Text(stringResource(R.string.admin_notify_code_label)) },
@@ -331,16 +334,31 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
 
                     SectionHeader(stringResource(R.string.admin_notify_section_target))
                     SheetItemSurface(shape = SingleItemShape) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 val types =
                                     listOf(
-                                        Triple(AdminNotifyType.DEV_ANNOUNCEMENT, stringResource(R.string.admin_notify_type_announcement), 1.45f),
-                                        Triple(AdminNotifyType.APP_UPDATE_STABLE, stringResource(R.string.admin_notify_type_stable), 1f),
-                                        Triple(AdminNotifyType.APP_UPDATE_DEV, stringResource(R.string.admin_notify_type_dev), 0.85f),
+                                        Triple(
+                                            AdminNotifyType.DEV_ANNOUNCEMENT,
+                                            stringResource(R.string.admin_notify_type_announcement),
+                                            1.45f,
+                                        ),
+                                        Triple(
+                                            AdminNotifyType.APP_UPDATE_STABLE,
+                                            stringResource(R.string.admin_notify_type_stable),
+                                            1f,
+                                        ),
+                                        Triple(
+                                            AdminNotifyType.APP_UPDATE_DEV,
+                                            stringResource(R.string.admin_notify_type_dev),
+                                            0.85f,
+                                        ),
                                     )
                                 types.forEach { (type, label, weight) ->
                                     val active = selectedType == type
@@ -425,7 +443,10 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                             icon = Icons.Outlined.Link,
                             shape = groupedItemShape(2, 3),
                             enabled = !sending,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Uri,
+                                imeAction = ImeAction.Done,
+                            ),
                         )
                     } else {
                         AdminFieldRow(
@@ -461,9 +482,17 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                                                 urlState.text.toString(),
                                             )
                                         } else {
-                                            val v = versionState.text.toString().trim().removePrefix("v").removePrefix("V")
+                                            val v = versionState.text
+                                                .toString()
+                                                .trim()
+                                                .removePrefix(
+                                                    "v",
+                                                ).removePrefix("V")
                                             if (v.isEmpty()) {
-                                                snackbar.show(scope, ctx.getString(R.string.admin_notify_version_required))
+                                                snackbar.show(
+                                                    scope,
+                                                    ctx.getString(R.string.admin_notify_version_required),
+                                                )
                                                 return@hapticClick
                                             }
                                             AppNotifier.showAppUpdate(ctx, v)
@@ -540,7 +569,10 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
     if (showConfirmSend) {
         val summary =
             if (isAnnouncement) {
-                val t = titleState.text.toString().trim().ifEmpty { defaultTitle }
+                val t = titleState.text
+                    .toString()
+                    .trim()
+                    .ifEmpty { defaultTitle }
                 "$t\n${bodyState.text.toString().trim()}"
             } else {
                 "v${versionState.text.toString().trim().removePrefix("v").removePrefix("V")}"

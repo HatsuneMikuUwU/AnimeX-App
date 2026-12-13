@@ -33,7 +33,8 @@ class HostRateLimiterInterceptor : Interceptor {
             ".animein.net" to HostState(HostPolicy(minIntervalMs = 0L, maxCooldownMs = 20_000L)),
         )
 
-    private fun stateFor(host: String): HostState? = states[host] ?: suffixStates.firstOrNull { host.endsWith(it.first) }?.second
+    private fun stateFor(host: String): HostState? =
+        states[host] ?: suffixStates.firstOrNull { host.endsWith(it.first) }?.second
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()

@@ -21,10 +21,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Bookmarks
-import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.CuplixSaved
 import com.uwu.animex.data.local.CuplixWatched

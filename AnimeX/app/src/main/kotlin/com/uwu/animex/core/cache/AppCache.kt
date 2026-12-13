@@ -5,8 +5,6 @@ import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
-import com.uwu.animex.data.user.AnimeinProfileCache
-import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -15,6 +13,8 @@ import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
 import com.uwu.animex.data.update.AppUpdate
+import com.uwu.animex.data.user.AnimeinProfileCache
+import com.uwu.animex.data.user.ArtworkGalleryCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

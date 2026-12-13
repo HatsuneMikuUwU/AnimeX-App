@@ -92,7 +92,6 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
-import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.ProgressPosterCard
 import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -102,6 +101,7 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.invalidateTotalEpisodes
 import com.uwu.animex.ui.common.label
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.list.isGridScrollingUp
 import com.uwu.animex.ui.local.LocalBookmarkList
@@ -156,6 +156,7 @@ fun BookmarkScreen(
             }
             reverse
         }
+
     fun resolveTrackerPoster(item: LibraryItem): String? =
         remoteToMovieId[item.malId]
             ?.let { artworkOverrides[it]?.poster }
@@ -357,7 +358,12 @@ fun BookmarkScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(favItems, key = { "anifav${it.malId}" }, contentType = { "mal" }) { e ->
-                                MalCard(e, Modifier, posterOverride = resolveTrackerPoster(e), onLongClick = { statusMal(e) }) {
+                                MalCard(
+                                    e,
+                                    Modifier,
+                                    posterOverride = resolveTrackerPoster(e),
+                                    onLongClick = { statusMal(e) },
+                                ) {
                                     openMal(e)
                                 }
                             }
@@ -409,7 +415,12 @@ fun BookmarkScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items(rewatchList, key = { "rew${it.malId}" }, contentType = { "mal" }) { e ->
-                                    MalCard(e, Modifier, posterOverride = resolveTrackerPoster(e), onLongClick = { statusMal(e) }) {
+                                    MalCard(
+                                        e,
+                                        Modifier,
+                                        posterOverride = resolveTrackerPoster(e),
+                                        onLongClick = { statusMal(e) },
+                                    ) {
                                         openMal(e)
                                     }
                                 }
@@ -482,7 +493,12 @@ fun BookmarkScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items(malList, key = { "mal${it.malId}" }, contentType = { "mal" }) { e ->
-                                    MalCard(e, Modifier, posterOverride = resolveTrackerPoster(e), onLongClick = { statusMal(e) }) {
+                                    MalCard(
+                                        e,
+                                        Modifier,
+                                        posterOverride = resolveTrackerPoster(e),
+                                        onLongClick = { statusMal(e) },
+                                    ) {
                                         openMal(e)
                                     }
                                 }

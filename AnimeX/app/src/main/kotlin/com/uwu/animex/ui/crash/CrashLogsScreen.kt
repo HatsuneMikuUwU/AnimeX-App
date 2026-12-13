@@ -172,8 +172,14 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                 IconButton(
                                     onClick =
                                         hapticClick {
-                                            val share = CrashLogManager.createShareIntent(ctx, currentCrash.file, currentCrashText)
-                                            ctx.startActivity(Intent.createChooser(share, ctx.getString(R.string.crash_log_share)))
+                                            val share = CrashLogManager.createShareIntent(
+                                                ctx,
+                                                currentCrash.file,
+                                                currentCrashText,
+                                            )
+                                            ctx.startActivity(
+                                                Intent.createChooser(share, ctx.getString(R.string.crash_log_share)),
+                                            )
                                         },
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
@@ -206,7 +212,10 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     IconButton(
                                         onClick =
                                             hapticClick {
-                                                CrashLogManager.copyToClipboard(ctx, AppLogManager.exportText(filteredLive))
+                                                CrashLogManager.copyToClipboard(
+                                                    ctx,
+                                                    AppLogManager.exportText(filteredLive),
+                                                )
                                                 snackbar.show(snackScope, ctx.getString(R.string.live_log_copied))
                                             },
                                         shapes = IconButtonDefaults.shapes(),
@@ -226,7 +235,10 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                                         AppLogManager.exportText(filteredLive),
                                                     )
                                                 ctx.startActivity(
-                                                    Intent.createChooser(share, ctx.getString(R.string.crash_log_share)),
+                                                    Intent.createChooser(
+                                                        share,
+                                                        ctx.getString(R.string.crash_log_share),
+                                                    ),
                                                 )
                                             },
                                         shapes = IconButtonDefaults.shapes(),

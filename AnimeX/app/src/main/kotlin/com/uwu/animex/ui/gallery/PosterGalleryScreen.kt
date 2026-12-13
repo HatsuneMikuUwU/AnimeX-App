@@ -5,19 +5,21 @@ package com.uwu.animex.ui.gallery
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -27,15 +29,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.foundation.background
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,8 +46,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -70,8 +70,8 @@ import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
-import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
@@ -80,21 +80,20 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.fabClearance
-import com.uwu.animex.ui.common.defaultPlaceholder
-import androidx.compose.foundation.layout.width
-import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.defaultPlaceholder
+import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.async
@@ -230,8 +229,7 @@ fun PosterGalleryScreen(
                     if (reset || res.mine != null) mine = res.mine
                     page = targetPage
                     hasMore = res.items.isNotEmpty()
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     val msg = err.toUserMessage()
                     if (reset && items.isEmpty()) {
                         errorMsg = msg
@@ -268,8 +266,7 @@ fun PosterGalleryScreen(
                     .onSuccess {
                         snackbar.show(scope, ctx.getString(R.string.gallery_upload_success))
                         loadPage(targetPage = 0, reset = true, isRefresh = true)
-                    }
-                    .onFailure { err ->
+                    }.onFailure { err ->
                         snackbar.show(scope, err.toUserMessage())
                     }
                 uploading = false
@@ -290,12 +287,12 @@ fun PosterGalleryScreen(
         pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
-
-
     val nearEnd by remember {
         derivedStateOf {
             val total = gridState.layoutInfo.totalItemsCount
-            val last = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+            val last = gridState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: -1
             total > 0 && last >= total - 4
         }
     }
@@ -343,8 +340,7 @@ fun PosterGalleryScreen(
             runSuspendCatching { UserApi.moviePosterReport(posterId) }
                 .onSuccess {
                     snackbar.show(scope, ctx.getString(R.string.gallery_reported))
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     snackbar.show(scope, err.toUserMessage())
                 }
         }
@@ -363,8 +359,7 @@ fun PosterGalleryScreen(
                     if (mine?.id == posterId) mine = null
                     if (viewerItem?.second?.id == posterId) viewerItem = null
                     snackbar.show(scope, ctx.getString(R.string.gallery_deleted))
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     snackbar.show(scope, err.toUserMessage())
                 }
         }
@@ -536,7 +531,11 @@ fun PosterGalleryScreen(
                                             viewerItem = url to artwork
                                         }
                                     },
-                                    onVote = if (animeinAccountEnabled) { { handleVote(artwork, "Y") } } else null,
+                                    onVote = if (animeinAccountEnabled) {
+                                        { handleVote(artwork, "Y") }
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
 
@@ -586,7 +585,13 @@ fun PosterGalleryScreen(
                 }
             },
             onShare = { shareArtworkUrl(ctx, movieTitle, url) },
-            onVote = if (animeinAccountEnabled) art?.takeUnless { it.isExternal }?.let { a -> { target -> handleVote(a, target) } } else null,
+            onVote = if (animeinAccountEnabled) {
+                art?.takeUnless { it.isExternal }?.let { a ->
+                    { target -> handleVote(a, target) }
+                }
+            } else {
+                null
+            },
             onReport =
                 if (animeinAccountEnabled) {
                     art
@@ -702,7 +707,9 @@ private fun PosterArtworkCard(
                         modifier = Modifier.size(22.dp),
                     )
                     Text(
-                        text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
+                        text =
+                            artwork.username?.takeIf { it.isNotBlank() }
+                                ?: stringResource(R.string.gallery_unknown_user),
                         style = MaterialTheme.typography.labelMedium,
                         color = cs.onSurface,
                         maxLines = 1,
@@ -710,32 +717,32 @@ private fun PosterArtworkCard(
                         modifier = Modifier.weight(1f),
                     )
                     if (onVote != null) {
-                    Surface(
-                        shape = CircleShape,
-                        color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
-                        contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                        modifier =
-                            Modifier
-                                .clip(CircleShape)
-                                .clickable(onClick = hapticClick(block = onVote)),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        Surface(
+                            shape = CircleShape,
+                            color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
+                            contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                            modifier =
+                                Modifier
+                                    .clip(CircleShape)
+                                    .clickable(onClick = hapticClick(block = onVote)),
                         ) {
-                            Icon(
-                                if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                                contentDescription = stringResource(R.string.gallery_upvote),
-                                modifier = Modifier.size(13.dp),
-                            )
-                            Text(
-                                text = artwork.pointValue.toString(),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                    contentDescription = stringResource(R.string.gallery_upvote),
+                                    modifier = Modifier.size(13.dp),
+                                )
+                                Text(
+                                    text = artwork.pointValue.toString(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
-                    }
                     }
                 }
             }

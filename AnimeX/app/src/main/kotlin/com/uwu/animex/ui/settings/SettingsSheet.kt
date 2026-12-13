@@ -6,7 +6,6 @@
 
 package com.uwu.animex.ui.settings
 
-
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -96,8 +95,8 @@ import coil3.compose.AsyncImage
 import com.uwu.animex.BuildConfig
 import com.uwu.animex.R
 import com.uwu.animex.core.cache.AppCache
-import com.uwu.animex.core.network.DohProvider
 import com.uwu.animex.core.crash.CrashLogManager
+import com.uwu.animex.core.network.DohProvider
 import com.uwu.animex.core.network.DohSettings
 import com.uwu.animex.core.notification.AdminFcmSender
 import com.uwu.animex.core.notification.AppNotifier
@@ -105,9 +104,9 @@ import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.core.notification.NotificationSettings
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
-import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.DataBackup
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
@@ -406,9 +405,7 @@ private fun NetworkGroup() {
 }
 
 @Composable
-private fun AboutGroup(
-    onOpenAbout: () -> Unit,
-) {
+private fun AboutGroup(onOpenAbout: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
 

@@ -493,7 +493,8 @@ fun AnimeinProfileScreen(
                                     }
                                 },
                                 onRemoveItem = { item ->
-                                    val hid = item.id_history?.takeIf { it.isNotBlank() } ?: return@AnimeinHistoryListSection
+                                    val hid =
+                                        item.id_history?.takeIf { it.isNotBlank() } ?: return@AnimeinHistoryListSection
                                     if (hid in removingHistoryIds) return@AnimeinHistoryListSection
                                     val previous = history
                                     val updated = history.filterNot { it.id_history == hid }
@@ -798,7 +799,11 @@ private fun SingleFieldDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !busy && state.text.toString().trim().isNotEmpty(),
+                enabled = !busy &&
+                    state.text
+                        .toString()
+                        .trim()
+                        .isNotEmpty(),
                 onClick = hapticClick { onSubmit(state.text.toString().trim()) },
             ) {
                 Text(AppStrings.get(R.string.action_save), fontWeight = FontWeight.Bold)
@@ -1054,7 +1059,10 @@ private fun AnimeinHistoryListSection(
                         val epNum = item.index?.trim()?.toIntOrNull()
                         val aniZipEp =
                             if (epNum != null) {
-                                item.id_movie?.let { aniZipMap[it] }?.episodes?.get(epNum)
+                                item.id_movie
+                                    ?.let { aniZipMap[it] }
+                                    ?.episodes
+                                    ?.get(epNum)
                             } else {
                                 null
                             }

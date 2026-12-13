@@ -1,11 +1,9 @@
 package com.uwu.animex.data.model
 
 import com.google.gson.JsonElement
-
-import com.google.gson.annotations.SerializedName
-
 import com.google.gson.TypeAdapter
 import com.google.gson.annotations.JsonAdapter
+import com.google.gson.annotations.SerializedName
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter

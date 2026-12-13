@@ -1,5 +1,6 @@
 package com.uwu.animex.core.network
 
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -7,9 +8,8 @@ import kotlinx.coroutines.launch
 import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.Dispatcher
-import okhttp3.OkHttpClient
-import android.util.Log
 import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
@@ -26,7 +26,6 @@ object NetworkModule {
     private const val BROWSER_UA =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/126.0.0.0 Mobile Safari/537.36"
-
 
     private val redactedQueryKeys = setOf("token", "key", "api_key", "apikey", "secret", "auth", "code", "password")
 
@@ -64,7 +63,10 @@ object NetworkModule {
                 res
             } catch (e: Exception) {
                 val ms = (System.nanoTime() - startNs) / 1_000_000L
-                Log.e("Network", "[$tag] ${req.method} FAILED (${ms}ms) $target — ${e.javaClass.simpleName}: ${e.message.orEmpty()}")
+                Log.e(
+                    "Network",
+                    "[$tag] ${req.method} FAILED (${ms}ms) $target — ${e.javaClass.simpleName}: ${e.message.orEmpty()}",
+                )
                 throw e
             }
         }

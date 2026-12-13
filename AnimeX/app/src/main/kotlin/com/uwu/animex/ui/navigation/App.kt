@@ -22,20 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.CuplixFeed
 import com.uwu.animex.data.api.cuplixKey
-import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Onboarding
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.toEpisodeIndex
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.anilist.AniListProfileScreen
-import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.auth.GoogleWebLoginScreen
 import com.uwu.animex.ui.auth.LoginScreen
 import com.uwu.animex.ui.background.AnimatedBackground
@@ -45,6 +44,7 @@ import com.uwu.animex.ui.background.rememberActiveBackground
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.OfflineBanner
+import com.uwu.animex.ui.crash.CrashLogsScreen
 import com.uwu.animex.ui.cuplix.CuplixAllScreen
 import com.uwu.animex.ui.cuplix.CuplixHistoryScreen
 import com.uwu.animex.ui.cuplix.CuplixSavedScreen
@@ -66,8 +66,8 @@ import com.uwu.animex.ui.player.MiniPlayerController
 import com.uwu.animex.ui.player.MiniPlayerDockedSpace
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.player.PlayerHost
-import com.uwu.animex.ui.crash.CrashLogsScreen
 import com.uwu.animex.ui.profile.AboutScreen
+import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.StudioScreen
 import com.uwu.animex.ui.search.TypeScreen
@@ -208,7 +208,13 @@ fun App() {
         onboarding || top is Route.Cuplix || top is Route.Clips || top is Route.ClipsSaved || top is Route.ClipsHistory
     val hasFloatingBottomBar =
         !isLandscape &&
-            (top is Route.Main || top is Route.Detail || top is Route.Mal || top is Route.AniList || top is Route.Animein)
+            (
+                top is Route.Main ||
+                    top is Route.Detail ||
+                    top is Route.Mal ||
+                    top is Route.AniList ||
+                    top is Route.Animein
+            )
 
     val miniPlayerInset =
         if (playerActive && !playerExpanded && !miniFloating && !hidePlayerOverlay) {

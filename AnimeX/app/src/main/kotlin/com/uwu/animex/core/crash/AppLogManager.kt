@@ -182,7 +182,19 @@ object AppLogManager {
     ) {
         val commands =
             listOf(
-                listOf("logcat", "-b", "main,system,crash", "-v", "threadtime", "-v", "printable", "--pid=$pid", "-T", "100", "*:V"),
+                listOf(
+                    "logcat",
+                    "-b",
+                    "main,system,crash",
+                    "-v",
+                    "threadtime",
+                    "-v",
+                    "printable",
+                    "--pid=$pid",
+                    "-T",
+                    "100",
+                    "*:V",
+                ),
                 listOf("logcat", "-b", "default", "-v", "threadtime", "--pid=$pid", "*:V"),
                 listOf("logcat", "-v", "threadtime", "--pid=$pid"),
             )
@@ -299,8 +311,7 @@ object AppLogManager {
             buffer.take(limit).asReversed()
         }
 
-    fun formatLine(entry: AppLogEntry): String =
-        "${entry.timeText} ${entry.level.code}/${entry.tag}: ${entry.message}"
+    fun formatLine(entry: AppLogEntry): String = "${entry.timeText} ${entry.level.code}/${entry.tag}: ${entry.message}"
 
     fun exportText(list: List<AppLogEntry> = _entries.value): String =
         list.asReversed().joinToString("\n") { formatLine(it) }

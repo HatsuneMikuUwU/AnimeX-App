@@ -274,7 +274,10 @@ object AdminFcmSender {
             AdminNotifyType.APP_UPDATE_STABLE,
             AdminNotifyType.APP_UPDATE_DEV,
             -> {
-                val version = payload.version.trim().removePrefix("v").removePrefix("V")
+                val version = payload.version
+                    .trim()
+                    .removePrefix("v")
+                    .removePrefix("V")
                 if (version.isEmpty()) throw IllegalArgumentException("Versi aplikasi wajib diisi")
                 mapOf(
                     "type" to payload.type.fcmType,
@@ -313,7 +316,11 @@ object AdminFcmSender {
                 .add("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer")
                 .add("assertion", assertion)
                 .build()
-        val req = Request.Builder().url(sa.tokenUri).post(form).build()
+        val req = Request
+            .Builder()
+            .url(sa.tokenUri)
+            .post(form)
+            .build()
         NetworkModule.client.newCall(req).execute().use { resp ->
             val text = resp.body.string()
             if (!resp.isSuccessful) {
@@ -352,7 +359,11 @@ object AdminFcmSender {
             ?: throw IllegalArgumentException("Service Account JSON tidak memiliki field '$key'")
 
     private fun JsonObject.optionalString(key: String): String =
-        get(key)?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+        get(key)
+            ?.takeIf { !it.isJsonNull }
+            ?.asString
+            ?.trim()
+            .orEmpty()
 
     private fun extractFcmError(body: String): String? =
         runCatching {

@@ -109,7 +109,9 @@ object CrashLogManager {
         return buildString {
             appendLine("=== AnimeX Crash Report ===")
             appendLine("Time      : $dateStr")
-            appendLine("App       : ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) [${BuildConfig.BUILD_TYPE}]")
+            appendLine(
+                "App       : ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) [${BuildConfig.BUILD_TYPE}]",
+            )
             appendLine("Package   : ${BuildConfig.APPLICATION_ID}")
             appendLine("Android   : ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Device    : ${Build.MANUFACTURER} ${Build.MODEL} (${Build.BRAND})")

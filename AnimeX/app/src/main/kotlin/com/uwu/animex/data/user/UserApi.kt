@@ -13,18 +13,18 @@ import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.model.MovieArtworkPage
+import com.uwu.animex.ui.common.PokemonAvatar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -529,7 +529,9 @@ object UserApi {
                 ?: throw ApiException.Remote(AppStrings.get(R.string.str_profile_not_found))
         val resolvedId = user.str("id") ?: id
         var resolvedImage = avatarOf(user, data)
-        if ((resolvedImage == null || !resolvedImage.contains("/pokemon/", ignoreCase = true)) && !resolvedId.isNullOrBlank()) {
+        if ((resolvedImage == null || !resolvedImage.contains("/pokemon/", ignoreCase = true)) &&
+            !resolvedId.isNullOrBlank()
+        ) {
             fetchActivePokemonUrl(resolvedId, key ?: user.str("key_client"), accessToken)?.let {
                 resolvedImage = it
             }

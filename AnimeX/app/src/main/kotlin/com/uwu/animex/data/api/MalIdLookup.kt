@@ -273,5 +273,4 @@ object MalIdLookup {
     }
 
     suspend fun find(movieId: String?): Int? = findIds(movieId)?.malId
-
 }

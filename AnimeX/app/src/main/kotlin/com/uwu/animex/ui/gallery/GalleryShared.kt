@@ -6,10 +6,10 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -20,53 +20,48 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.uwu.animex.ui.common.AppModalBottomSheet
-import com.uwu.animex.ui.common.SheetOptionItem
-import com.uwu.animex.ui.util.WindowBlurEffect
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -77,6 +72,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -97,10 +93,13 @@ import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -259,14 +258,35 @@ internal fun GalleryMineCard(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    val status = mine.status?.trim()?.uppercase().orEmpty()
+    val status = mine.status
+        ?.trim()
+        ?.uppercase()
+        .orEmpty()
     val (statusLabel, badgeBg, badgeFg) =
         when (status) {
-            "ACTIVE" -> Triple(stringResource(R.string.gallery_status_active), cs.primaryContainer, cs.onPrimaryContainer)
-            "WAITING" -> Triple(stringResource(R.string.gallery_status_waiting), cs.tertiaryContainer, cs.onTertiaryContainer)
-            "REJECTED" -> Triple(stringResource(R.string.gallery_status_rejected), cs.errorContainer, cs.onErrorContainer)
+            "ACTIVE" -> Triple(
+                stringResource(R.string.gallery_status_active),
+                cs.primaryContainer,
+                cs.onPrimaryContainer,
+            )
+            "WAITING" -> Triple(
+                stringResource(R.string.gallery_status_waiting),
+                cs.tertiaryContainer,
+                cs.onTertiaryContainer,
+            )
+            "REJECTED" -> Triple(
+                stringResource(R.string.gallery_status_rejected),
+                cs.errorContainer,
+                cs.onErrorContainer,
+            )
             "BANNED" -> Triple(stringResource(R.string.gallery_status_banned), cs.errorContainer, cs.onErrorContainer)
-            else -> Triple(status.ifBlank { stringResource(R.string.gallery_status_waiting) }, cs.secondaryContainer, cs.onSecondaryContainer)
+            else -> Triple(
+                status.ifBlank {
+                    stringResource(R.string.gallery_status_waiting)
+                },
+                cs.secondaryContainer,
+                cs.onSecondaryContainer,
+            )
         }
     Surface(
         shape = RoundedCornerShape(22.dp),
@@ -513,8 +533,7 @@ internal fun ArtworkViewerDialog(
                                         Offset.Zero
                                     }
                             }
-                        }
-                        .graphicsLayer {
+                        }.graphicsLayer {
                             scaleX = scale
                             scaleY = scale
                             translationX = offset.x
@@ -532,8 +551,7 @@ internal fun ArtworkViewerDialog(
                             Brush.verticalGradient(
                                 listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent),
                             ),
-                        )
-                        .statusBarsPadding()
+                        ).statusBarsPadding()
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -587,8 +605,7 @@ internal fun ArtworkViewerDialog(
                             Brush.verticalGradient(
                                 listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
                             ),
-                        )
-                        .navigationBarsPadding()
+                        ).navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -602,7 +619,9 @@ internal fun ArtworkViewerDialog(
                             modifier = Modifier.size(30.dp),
                         )
                         Text(
-                            text = artwork.username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user),
+                            text =
+                                artwork.username?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.gallery_unknown_user),
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
@@ -832,7 +851,11 @@ internal suspend fun saveArtworkToGallery(
     withContext(Dispatchers.IO) {
         val resolved = Api.absUrl(imageUrl) ?: return@withContext false
         try {
-            val req = Request.Builder().url(resolved).get().build()
+            val req = Request
+                .Builder()
+                .url(resolved)
+                .get()
+                .build()
             val (bytes, contentType) =
                 NetworkModule.apiClient.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) return@withContext false
@@ -862,7 +885,8 @@ internal suspend fun saveArtworkToGallery(
                         put(MediaStore.Images.Media.IS_PENDING, 1)
                     }
                 val resolver = context.contentResolver
-                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@withContext false
+                val uri =
+                    resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@withContext false
                 resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return@withContext false
                 values.clear()
                 values.put(MediaStore.Images.Media.IS_PENDING, 0)
