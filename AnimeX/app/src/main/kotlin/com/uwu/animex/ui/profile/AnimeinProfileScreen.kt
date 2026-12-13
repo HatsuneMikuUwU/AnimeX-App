@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -69,7 +71,9 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.user.AnimeinHistoryItem
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.data.user.UserSession
@@ -106,6 +110,7 @@ fun AnimeinProfileScreen(
     onBack: () -> Unit,
     onLogin: () -> Unit,
     onOpenDetail: (String) -> Unit = {},
+    onPlay: (String, String, String?, String?) -> Unit = { _, _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     val snackbar = remember { SnackbarHostState() }
@@ -128,10 +133,11 @@ fun AnimeinProfileScreen(
     var favHasMore by remember { mutableStateOf(false) }
     var favLoadingMore by remember { mutableStateOf(false) }
 
-    var history by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var history by remember { mutableStateOf<List<AnimeinHistoryItem>>(emptyList()) }
     var histLoading by remember { mutableStateOf(false) }
     var histLoaded by remember { mutableStateOf(false) }
     var histError by remember { mutableStateOf<String?>(null) }
+    var removingHistoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     suspend fun loadFavorites(reset: Boolean) {
         if (!reset && (favLoading || favLoadingMore || !favHasMore)) return
@@ -173,7 +179,7 @@ fun AnimeinProfileScreen(
         histLoading = true
         histError = null
         try {
-            history = UserApi.historyMovies()
+            history = UserApi.historyEpisodes()
             histLoaded = true
             histError = null
         } catch (e: CancellationException) {
@@ -408,18 +414,56 @@ fun AnimeinProfileScreen(
                         label = "animein-subtab",
                     ) { showHistory ->
                         if (showHistory) {
-                            AnimeinMovieListSection(
+                            AnimeinHistoryListSection(
                                 items = history,
                                 loading = histLoading,
                                 loaded = histLoaded,
                                 error = histError,
-                                loadingMore = false,
-                                emptyIcon = Icons.Outlined.History,
-                                emptyTitle = AppStrings.get(R.string.str_no_animein_history),
-                                emptyDescription = AppStrings.get(R.string.str_no_animein_history_desc),
-                                errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_history),
+                                removingIds = removingHistoryIds,
                                 onRetry = { scope.launch { loadHistory() } },
-                                onOpenDetail = onOpenDetail,
+                                onOpenItem = { item ->
+                                    val epId = item.id?.takeIf { it.isNotBlank() }
+                                    val movieId = item.id_movie?.takeIf { it.isNotBlank() }
+                                    if (epId != null) {
+                                        val epIdx = item.index?.takeIf { it.isNotBlank() }
+                                        val movieTitle = item.movie?.takeIf { it.isNotBlank() }
+                                        val fullTitle =
+                                            when {
+                                                movieTitle != null && epIdx != null -> "$movieTitle - Ep $epIdx"
+                                                movieTitle != null -> movieTitle
+                                                else -> item.title.orEmpty()
+                                            }
+                                        if (movieId != null) {
+                                            History.stage(
+                                                Movie(id = movieId, title = movieTitle, image_poster = item.image),
+                                                epIdx,
+                                                epId,
+                                            )
+                                        }
+                                        onPlay(epId, fullTitle, movieId, epIdx)
+                                    } else if (movieId != null) {
+                                        onOpenDetail(movieId)
+                                    }
+                                },
+                                onRemoveItem = { item ->
+                                    val hid = item.id_history?.takeIf { it.isNotBlank() } ?: return@AnimeinHistoryListSection
+                                    if (hid in removingHistoryIds) return@AnimeinHistoryListSection
+                                    val previous = history
+                                    removingHistoryIds = removingHistoryIds + hid
+                                    history = history.filterNot { it.id_history == hid }
+                                    scope.launch {
+                                        try {
+                                            UserApi.removeHistory(hid)
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            history = previous
+                                            snackbar.show(scope, e.toUserMessage())
+                                        } finally {
+                                            removingHistoryIds = removingHistoryIds - hid
+                                        }
+                                    }
+                                },
                             )
                         } else {
                             AnimeinMovieListSection(
@@ -874,6 +918,135 @@ private fun AnimeinMovieListSection(
                         Spacer(Modifier.height(8.dp))
                         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                             AppLoadingIndicator()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimeinHistoryListSection(
+    items: List<AnimeinHistoryItem>,
+    loading: Boolean,
+    loaded: Boolean,
+    error: String?,
+    removingIds: Set<String>,
+    onRetry: () -> Unit,
+    onOpenItem: (AnimeinHistoryItem) -> Unit,
+    onRemoveItem: (AnimeinHistoryItem) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    AnimatedContent(
+        targetState = Triple(items.isEmpty(), loading || (!loaded && error == null), error),
+        transitionSpec = { AppMotion.fadeThrough() },
+        label = "animein-history-list",
+    ) { (empty, isLoading, err) ->
+        when {
+            empty && isLoading -> {
+                Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
+                    AppLoadingIndicator()
+                }
+            }
+            empty && err != null -> {
+                StatsPlaceholder(
+                    loading = false,
+                    onRetry = onRetry,
+                    message = AppStrings.get(R.string.str_failed_to_load_animein_history),
+                )
+            }
+            empty -> {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.History,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp),
+                        tint = cs.onSurfaceVariant,
+                    )
+                    Text(
+                        AppStrings.get(R.string.str_no_animein_history),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        AppStrings.get(R.string.str_no_animein_history_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            else -> {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items.forEachIndexed { index, item ->
+                        val hid = item.id_history.orEmpty()
+                        val epSubtitle =
+                            item.title?.takeIf { it.isNotBlank() }
+                                ?: item.index?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
+                                ?: ""
+                        val watchedAt = item.key_time_stream?.takeIf { it.isNotBlank() }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(groupedItemShape(index, items.size))
+                                .cardBackground()
+                                .clickable(onClick = hapticClick { onOpenItem(item) })
+                                .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Poster(item.image, Modifier.size(92.dp, 56.dp), 12.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    item.movie?.takeIf { it.isNotBlank() } ?: epSubtitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = cs.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (epSubtitle.isNotBlank() && epSubtitle != item.movie) {
+                                    Text(
+                                        epSubtitle,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                if (watchedAt != null) {
+                                    Text(
+                                        watchedAt,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = cs.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            if (hid.isNotBlank()) {
+                                IconButton(
+                                    onClick = hapticClick { onRemoveItem(item) },
+                                    enabled = hid !in removingIds,
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = AppStrings.get(R.string.str_remove_from_history),
+                                        modifier = Modifier.size(18.dp),
+                                        tint = cs.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

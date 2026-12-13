@@ -261,7 +261,7 @@ internal fun ExoView(
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isPlaying) {
-                        History.commit(epId)
+                        History.commit(epId, movieId)
                     } else if (player.playbackState == Player.STATE_READY && !player.playWhenReady) {
                         val _ = runCatching {
                             if (!latestIsFinished()) {

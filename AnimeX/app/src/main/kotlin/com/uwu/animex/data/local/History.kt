@@ -7,6 +7,8 @@ import com.uwu.animex.data.local.db.AnimeDao
 import com.uwu.animex.data.local.db.AnimeDatabase
 import com.uwu.animex.data.local.db.HistoryEntity
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,11 +72,42 @@ object History {
         staged = Triple(movie, episodeIndex, episodeId)
     }
 
-    fun commit(episodeId: String) {
-        val s = staged ?: return
-        if (s.third != episodeId) return
-        staged = null
-        record(s.first, s.second, s.third)
+    @Volatile
+    private var lastSyncedEpisodeId: String? = null
+
+    fun commit(
+        episodeId: String,
+        fallbackMovieId: String? = null,
+    ) {
+        val s = staged
+        val movieId =
+            if (s != null && s.third == episodeId) {
+                staged = null
+                record(s.first, s.second, s.third)
+                s.first.id ?: fallbackMovieId
+            } else {
+                fallbackMovieId
+            }
+        syncServerHistory(movieId, episodeId)
+    }
+
+    private fun syncServerHistory(
+        movieId: String?,
+        episodeId: String,
+    ) {
+        if (movieId.isNullOrBlank() || episodeId.isBlank()) return
+        if (!UserSession.isLoggedIn()) return
+        if (lastSyncedEpisodeId == episodeId) return
+        lastSyncedEpisodeId = episodeId
+        scope.launch {
+            runCatching {
+                UserApi.recordHistory(episodeId = episodeId, movieId = movieId)
+            }.onFailure {
+                if (lastSyncedEpisodeId == episodeId) {
+                    lastSyncedEpisodeId = null
+                }
+            }
+        }
     }
 
     fun record(

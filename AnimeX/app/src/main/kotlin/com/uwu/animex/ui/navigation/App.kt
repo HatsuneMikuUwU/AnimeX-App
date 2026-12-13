@@ -335,6 +335,9 @@ fun App() {
                                 onBack = { nav.pop() },
                                 onLogin = { nav.push(Route.Login()) },
                                 onOpenDetail = { nav.push(Route.Detail(it)) },
+                                onPlay = { epId, title, movieId, epIndex ->
+                                    openPlayer(epId, title, movieId, epIndex, null)
+                                },
                             )
                         }
                     }

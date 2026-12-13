@@ -852,6 +852,40 @@ object UserApi {
         return parseList(root, Movie::class.java)
     }
 
+    suspend fun historyEpisodes(): List<AnimeinHistoryItem> {
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.USER_HISTORY_EPISODE),
+                authed = true,
+            )
+        return parseList(root, AnimeinHistoryItem::class.java)
+    }
+
+    suspend fun removeHistory(historyId: String) {
+        if (historyId.isBlank()) return
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_HISTORY_REMOVE),
+            form = mapOf("id" to historyId),
+            authed = true,
+        )
+    }
+
+    suspend fun recordHistory(
+        episodeId: String,
+        movieId: String,
+    ) {
+        if (!UserSession.isLoggedIn()) return
+        if (episodeId.isBlank() || movieId.isBlank()) return
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_HISTORY_DO),
+            form = mapOf("id_episode" to episodeId, "id_movie" to movieId),
+            authed = true,
+        )
+    }
+
     suspend fun updateUsername(username: String) {
         val clean = username.trim()
         request(
@@ -1256,6 +1290,19 @@ object UserApi {
     ): List<T> = parseUserApiList(gson, root, clazz)
 }
 
+data class AnimeinHistoryItem(
+    val id_history: String? = null,
+    val movie: String? = null,
+    val key_time_stream: String? = null,
+    val id: String? = null,
+    val index: String? = null,
+    val title: String? = null,
+    val image: String? = null,
+    val views: String? = null,
+    val key_time: String? = null,
+    val id_movie: String? = null,
+)
+
 internal fun <T> parseUserApiList(
     gson: Gson,
     root: JsonObject,
@@ -1278,6 +1325,7 @@ internal fun <T> parseUserApiList(
                     ?: o.safeArray("comment")
                     ?: o.safeArray("comment_replay")
                     ?: o.safeArray("movie")
+                    ?: o.safeArray("episode")
             }
             else -> null
         } ?: root.safeArray("list")

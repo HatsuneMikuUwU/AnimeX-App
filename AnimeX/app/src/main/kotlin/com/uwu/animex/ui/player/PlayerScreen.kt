@@ -1414,6 +1414,9 @@ fun PlayerScreen(
                                             }
                                         }
                                     } else {
+                                        LaunchedEffect(activeEpId, curMovieId) {
+                                            History.commit(activeEpId, curMovieId)
+                                        }
                                         WebEmbed(server.link.orEmpty())
                                         if (locked && !isMinimizedVisual) {
                                             Box(
