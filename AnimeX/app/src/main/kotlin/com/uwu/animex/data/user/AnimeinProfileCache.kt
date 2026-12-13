@@ -57,6 +57,19 @@ object AnimeinProfileCache {
         return if (cur.userId == uid) cur else AnimeinProfileSnapshot(userId = uid)
     }
 
+    fun knownNotFavorite(
+        userId: String?,
+        movieId: String,
+    ): Boolean {
+        val uid = userId?.takeIf { it.isNotBlank() } ?: return false
+        if (movieId.isBlank()) return false
+        val cur = snapshot
+        return cur.userId == uid &&
+            cur.favLoaded &&
+            !cur.favHasMore &&
+            cur.favorites.none { it.id == movieId }
+    }
+
     @Synchronized
     fun saveFavorites(
         userId: String?,

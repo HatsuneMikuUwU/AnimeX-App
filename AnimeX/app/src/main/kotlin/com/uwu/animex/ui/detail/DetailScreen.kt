@@ -443,20 +443,15 @@ fun DetailScreen(
                             } else {
                                 null
                             }
-                        val knownAnimeinFav: Boolean? =
-                            animeinFavOverride
-                                ?: payload?.isFav
-                                ?: cachedAnimeinFav
-                                ?: if (!animeinLoggedIn) false else null
-                        val favKnown: Boolean? =
+                        val animeinFav = animeinFavOverride ?: payload?.isFav ?: (cachedAnimeinFav == true)
+                        val fav =
                             favOverride ?: when {
                                 source == SyncSource.ANILIST && aniFavId != null -> aniFav
-                                source == SyncSource.ANILIST && animeinAccountEnabled -> knownAnimeinFav
+                                source == SyncSource.ANILIST && animeinAccountEnabled -> animeinFav
                                 source == SyncSource.ANILIST -> aniFav
-                                else -> knownAnimeinFav
+                                else -> animeinFav
                             }
-                        val fav = favKnown == true
-                        if ((source == SyncSource.ANILIST || animeinAccountEnabled) && (favKnown != null || ready)) {
+                        if (source == SyncSource.ANILIST || animeinAccountEnabled) {
                         DetailActionButton(
                             enabled = ready && !favBusy,
                             onClick = hapticClick {
