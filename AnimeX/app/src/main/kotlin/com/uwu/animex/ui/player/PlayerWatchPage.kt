@@ -77,6 +77,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Error
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Pause
@@ -94,6 +95,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -172,6 +174,7 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BatteryOptimizationDialog
 import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
@@ -210,6 +213,7 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import kotlin.math.roundToInt
@@ -268,6 +272,10 @@ internal fun PlayerWatchPage(
     var movie by remember(movieId) { mutableStateOf<Movie?>(null) }
     var similar by remember(movieId) { mutableStateOf<List<com.uwu.animex.data.api.SimilarMovie>>(emptyList()) }
     var similarLoading by remember(movieId) { mutableStateOf(false) }
+    var reportEpisodeDialog by remember { mutableStateOf(false) }
+    var reportEpisodeReasonIndex by remember { mutableIntStateOf(0) }
+    var reportEpisodeCustomReason by remember { mutableStateOf("") }
+    var reportEpisodeBusy by remember { mutableStateOf(false) }
 
     LaunchedEffect(movieId) {
         if (movieId == null) return@LaunchedEffect
@@ -498,6 +506,20 @@ internal fun PlayerWatchPage(
                             currentDownload = currentDownload,
                             onStartDownload = { download(curEpisodeObj) },
                             chips = chips,
+                            onReportEpisode =
+                                if (animeinAccountEnabled && currentEpId.isNotBlank()) {
+                                    {
+                                        if (!UserSession.isLoggedIn()) {
+                                            onNeedLogin()
+                                        } else {
+                                            reportEpisodeReasonIndex = 0
+                                            reportEpisodeCustomReason = ""
+                                            reportEpisodeDialog = true
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
                         )
                     }
 
@@ -647,6 +669,70 @@ internal fun PlayerWatchPage(
                 }
             }
         }
+    }
+
+    if (reportEpisodeDialog) {
+        val reportReasons =
+            listOf(
+                AppStrings.get(R.string.str_report_episode_broken_video),
+                AppStrings.get(R.string.str_report_episode_audio_sub),
+                AppStrings.get(R.string.str_report_episode_wrong),
+                AppStrings.get(R.string.str_report_reason_other),
+            )
+        val isOther = reportEpisodeReasonIndex == reportReasons.lastIndex
+        AppDialog(
+            icon = Icons.Outlined.Flag,
+            title = AppStrings.get(R.string.str_report_episode_title),
+            onDismiss = { if (!reportEpisodeBusy) reportEpisodeDialog = false },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    reportReasons.forEachIndexed { index, label ->
+                        DialogOptionRow(
+                            label = label,
+                            selected = reportEpisodeReasonIndex == index,
+                            onClick = { if (!reportEpisodeBusy) reportEpisodeReasonIndex = index },
+                        )
+                    }
+                    if (isOther) {
+                        OutlinedTextField(
+                            value = reportEpisodeCustomReason,
+                            onValueChange = { reportEpisodeCustomReason = it },
+                            placeholder = { Text(AppStrings.get(R.string.str_report_episode_hint)) },
+                            singleLine = false,
+                            maxLines = 3,
+                            enabled = !reportEpisodeBusy,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                DialogDestructiveButton(AppStrings.get(R.string.str_report)) {
+                    if (reportEpisodeBusy) return@DialogDestructiveButton
+                    val message =
+                        if (isOther) {
+                            reportEpisodeCustomReason.trim().ifEmpty { reportReasons[reportEpisodeReasonIndex] }
+                        } else {
+                            reportReasons[reportEpisodeReasonIndex]
+                        }
+                    reportEpisodeBusy = true
+                    snackScope.launch {
+                        try {
+                            UserApi.reportEpisode(currentEpId, message)
+                            reportEpisodeDialog = false
+                            snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            snackbar.show(snackScope, e.toUserMessage())
+                        } finally {
+                            reportEpisodeBusy = false
+                        }
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!reportEpisodeBusy) reportEpisodeDialog = false } },
+        )
     }
 }
 
@@ -849,6 +935,7 @@ private fun YouTubeActionPillsRow(
     currentDownload: Downloads.Item?,
     onStartDownload: () -> Unit,
     chips: List<WatchChip>,
+    onReportEpisode: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val ctx = LocalContext.current
@@ -1116,6 +1203,14 @@ private fun YouTubeActionPillsRow(
                 )
                 chip.menu?.invoke()
             }
+        }
+
+        if (onReportEpisode != null) {
+            YouTubePillActionChip(
+                icon = Icons.Outlined.Flag,
+                label = AppStrings.get(R.string.str_report_episode),
+                onClick = onReportEpisode,
+            )
         }
     }
 }

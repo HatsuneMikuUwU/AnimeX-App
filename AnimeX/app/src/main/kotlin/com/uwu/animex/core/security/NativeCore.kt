@@ -74,6 +74,7 @@ object NativeCore {
     const val USER_PROFILE_LIKE = 66
     const val USER_PROFILE_VIEW = 67
     const val USER_REPORT_DO = 68
+    const val EPISODE_REPORT = 69
 
     init {
         System.loadLibrary("animexcore")

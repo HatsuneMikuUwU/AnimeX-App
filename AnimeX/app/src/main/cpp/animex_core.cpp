@@ -300,6 +300,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("3/2/user/profile/view");
   case USER_REPORT_DO:
     return OBFUSCATED_TEXT("data/user/report/do");
+  case EPISODE_REPORT:
+    return OBFUSCATED_TEXT("3/2/episode/report");
 
   default:
     return "";

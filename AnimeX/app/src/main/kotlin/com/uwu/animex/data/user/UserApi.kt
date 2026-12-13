@@ -659,6 +659,25 @@ object UserApi {
         )
     }
 
+    suspend fun reportEpisode(
+        episodeId: String,
+        message: String,
+    ) {
+        val targetId = episodeId.trim()
+        val cleanMessage = message.trim()
+        if (targetId.isEmpty() || cleanMessage.isEmpty()) return
+        request(
+            "POST",
+            NativeCore.path(NativeCore.EPISODE_REPORT),
+            form =
+                mapOf(
+                    "id_episode" to targetId,
+                    "message" to cleanMessage,
+                ),
+            authed = true,
+        )
+    }
+
     suspend fun refreshCurrentProfile(): UserProfile? {
         val current = UserSession.user.value ?: return null
         if (!current.isAuthenticated) return null

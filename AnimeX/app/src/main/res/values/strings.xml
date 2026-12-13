@@ -734,6 +734,12 @@
     <string name="str_report_comment">Report comment?</string>
     <string name="str_report_discussion">Report discussion?</string>
     <string name="str_report_profile">Report profile?</string>
+    <string name="str_report_episode">Report episode</string>
+    <string name="str_report_episode_title">Report episode issue?</string>
+    <string name="str_report_episode_broken_video">Video won\'t play or broken link</string>
+    <string name="str_report_episode_audio_sub">Audio or subtitle out of sync / missing</string>
+    <string name="str_report_episode_wrong">Wrong episode or video</string>
+    <string name="str_report_episode_hint">Describe the episode issue</string>
     <string name="str_report_reason_hint">Reason for report</string>
     <string name="str_report_reason_spam">Spam or scam</string>
     <string name="str_report_reason_inappropriate">Inappropriate profile or avatar</string>

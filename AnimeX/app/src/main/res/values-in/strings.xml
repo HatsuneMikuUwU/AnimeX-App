@@ -726,6 +726,12 @@
     <string name="str_report_comment">Laporkan komentar?</string>
     <string name="str_report_discussion">Laporkan diskusi?</string>
     <string name="str_report_profile">Laporkan profil?</string>
+    <string name="str_report_episode">Laporkan episode</string>
+    <string name="str_report_episode_title">Laporkan kendala episode?</string>
+    <string name="str_report_episode_broken_video">Video tidak bisa diputar / link rusak</string>
+    <string name="str_report_episode_audio_sub">Audio atau subtitle bermasalah / tidak sinkron</string>
+    <string name="str_report_episode_wrong">Episode atau video tertukar</string>
+    <string name="str_report_episode_hint">Jelaskan kendala episode</string>
     <string name="str_report_reason_hint">Alasan laporan</string>
     <string name="str_report_reason_spam">Spam atau penipuan</string>
     <string name="str_report_reason_inappropriate">Profil atau avatar tidak pantas</string>
