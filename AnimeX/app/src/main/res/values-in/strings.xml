@@ -1223,4 +1223,13 @@
     <string name="admin_notify_lock_body">Sesi kredensial admin di perangkat ini akan dihapus dan layar dikunci kembali.</string>
     <string name="admin_notify_locked_ok">Akses admin dikunci</string>
     <string name="admin_notify_manual_optional_hint">Opsional: impor atau tempel Service Account JSON lain jika ingin memakai project Firebase berbeda.</string>
+    <string name="admin_notify_section_presets">Preset Sapaan</string>
+    <string name="admin_notify_preset_subtitle">Gaya Hatsune Miku · %1$d preset per waktu</string>
+    <string name="admin_notify_preset_morning">Pagi</string>
+    <string name="admin_notify_preset_noon">Siang</string>
+    <string name="admin_notify_preset_afternoon">Sore</string>
+    <string name="admin_notify_preset_night">Malam</string>
+    <string name="admin_notify_preset_random">Acak</string>
+    <string name="admin_notify_preset_browse">Pilih Preset</string>
+    <string name="admin_notify_preset_applied">Preset sapaan %1$s diterapkan</string>
 </resources>

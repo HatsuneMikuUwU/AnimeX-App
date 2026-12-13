@@ -1240,4 +1240,13 @@
     <string name="admin_notify_lock_body">The unlocked admin credentials on this device will be cleared and the screen locked.</string>
     <string name="admin_notify_locked_ok">Admin access locked</string>
     <string name="admin_notify_manual_optional_hint">Optional: import or paste a different Firebase Service Account JSON.</string>
+    <string name="admin_notify_section_presets">Greeting Presets</string>
+    <string name="admin_notify_preset_subtitle">Hatsune Miku style · %1$d presets per time</string>
+    <string name="admin_notify_preset_morning">Morning</string>
+    <string name="admin_notify_preset_noon">Noon</string>
+    <string name="admin_notify_preset_afternoon">Afternoon</string>
+    <string name="admin_notify_preset_night">Night</string>
+    <string name="admin_notify_preset_random">Random</string>
+    <string name="admin_notify_preset_browse">Browse Presets</string>
+    <string name="admin_notify_preset_applied">Applied %1$s greeting preset</string>
 </resources>

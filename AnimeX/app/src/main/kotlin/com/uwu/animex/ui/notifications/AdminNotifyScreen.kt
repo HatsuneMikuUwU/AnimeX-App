@@ -15,8 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,8 +32,12 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Link
@@ -53,9 +61,11 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,6 +93,7 @@ import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -100,6 +111,7 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
 
 @Composable
@@ -126,6 +138,21 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
     var sending by remember { mutableStateOf(false) }
     var showLockDialog by remember { mutableStateOf(false) }
     var showConfirmSend by remember { mutableStateOf(false) }
+    var selectedGreetingSlot by remember { mutableStateOf(GreetingTimeSlot.forCurrentHour()) }
+    var showGreetingSheet by remember { mutableStateOf(false) }
+
+    fun applyGreetingPreset(
+        slot: GreetingTimeSlot,
+        message: String,
+    ) {
+        selectedGreetingSlot = slot
+        titleState.setTextAndPlaceCursorAtEnd(MIKU_GREETING_TITLE)
+        bodyState.setTextAndPlaceCursorAtEnd(message)
+        snackbar.show(
+            scope,
+            ctx.getString(R.string.admin_notify_preset_applied, ctx.getString(slot.labelRes)),
+        )
+    }
 
     fun tryUnlock() {
         val code = codeState.text.toString().trim()
@@ -356,6 +383,22 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                         }
                     }
 
+                    if (isAnnouncement) {
+                        Spacer(Modifier.height(14.dp))
+
+                        SectionHeader(stringResource(R.string.admin_notify_section_presets))
+                        GreetingPresetsCard(
+                            selectedSlot = selectedGreetingSlot,
+                            enabled = !sending,
+                            onSelectSlot = { selectedGreetingSlot = it },
+                            onRandom = {
+                                val next = selectedGreetingSlot.randomExcluding(bodyState.text.toString().trim())
+                                applyGreetingPreset(selectedGreetingSlot, next)
+                            },
+                            onBrowse = { showGreetingSheet = true },
+                        )
+                    }
+
                     Spacer(Modifier.height(14.dp))
 
                     SectionHeader(stringResource(R.string.admin_notify_section_content))
@@ -481,6 +524,19 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
         )
     }
 
+    if (showGreetingSheet) {
+        GreetingPresetSheet(
+            selectedSlot = selectedGreetingSlot,
+            currentBody = bodyState.text.toString().trim(),
+            onSelectSlot = { selectedGreetingSlot = it },
+            onPick = { slot, message ->
+                showGreetingSheet = false
+                applyGreetingPreset(slot, message)
+            },
+            onDismiss = { showGreetingSheet = false },
+        )
+    }
+
     if (showConfirmSend) {
         val summary =
             if (isAnnouncement) {
@@ -533,6 +589,200 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
             },
             dismissButton = { DialogCancelButton { showConfirmSend = false } },
         )
+    }
+}
+
+@Composable
+private fun GreetingPresetsCard(
+    selectedSlot: GreetingTimeSlot,
+    enabled: Boolean,
+    onSelectSlot: (GreetingTimeSlot) -> Unit,
+    onRandom: () -> Unit,
+    onBrowse: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    SheetItemSurface(shape = SingleItemShape) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ShapedIconBadge(Icons.Outlined.MusicNote, style = BadgeStyle.Selected)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = MIKU_GREETING_TITLE,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.admin_notify_preset_subtitle, selectedSlot.presets.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                GreetingTimeSlot.entries.forEach { slot ->
+                    val active = selectedSlot == slot
+                    ExpressiveChip(
+                        label = stringResource(slot.labelRes),
+                        onClick = { if (enabled) onSelectSlot(slot) },
+                        modifier = Modifier.weight(1f),
+                        containerColor = if (active) cs.primary else cs.surfaceContainerHighest,
+                        contentColor = if (active) cs.onPrimary else cs.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = hapticClick(onRandom),
+                    shapes = ButtonDefaults.shapes(),
+                    enabled = enabled,
+                    modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                ) {
+                    Icon(Icons.Outlined.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.admin_notify_preset_random),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = hapticClick(onBrowse),
+                    shapes = ButtonDefaults.shapes(),
+                    enabled = enabled,
+                    modifier = Modifier.weight(1.25f).heightIn(min = 44.dp),
+                ) {
+                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.admin_notify_preset_browse),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GreetingPresetSheet(
+    selectedSlot: GreetingTimeSlot,
+    currentBody: String,
+    onSelectSlot: (GreetingTimeSlot) -> Unit,
+    onPick: (GreetingTimeSlot, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+    val presets = selectedSlot.presets
+
+    AppModalBottomSheet(
+        modifier = Modifier.statusBarsPadding(),
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        WindowBlurEffect()
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ShapedIconBadge(selectedSlot.icon, style = BadgeStyle.Selected)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = MIKU_GREETING_TITLE,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.admin_notify_preset_subtitle, presets.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                GreetingTimeSlot.entries.forEach { slot ->
+                    val active = selectedSlot == slot
+                    ExpressiveChip(
+                        label = stringResource(slot.labelRes),
+                        onClick = { onSelectSlot(slot) },
+                        modifier = Modifier.weight(1f),
+                        containerColor = if (active) cs.primary else cs.surfaceContainerHighest,
+                        contentColor = if (active) cs.onPrimary else cs.onSurfaceVariant,
+                    )
+                }
+            }
+            LazyColumn(Modifier.weight(1f, fill = false)) {
+                itemsIndexed(presets, key = { idx, _ -> "${selectedSlot.name}:$idx" }) { index, message ->
+                    val isCurrent = currentBody == message
+                    SheetItemSurface(shape = groupedItemShape(index, presets.size)) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable(onClick = hapticClick { onPick(selectedSlot, message) })
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isCurrent) cs.primary else cs.secondaryContainer,
+                            ) {
+                                Text(
+                                    text = "${index + 1}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (isCurrent) cs.onPrimary else cs.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                            Text(
+                                text = message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = cs.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (isCurrent) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Check,
+                                    contentDescription = null,
+                                    tint = cs.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                item(key = "bottom") { Spacer(Modifier.height(24.dp)) }
+            }
+        }
     }
 }
 
