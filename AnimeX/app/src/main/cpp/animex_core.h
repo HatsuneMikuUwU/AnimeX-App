@@ -82,6 +82,10 @@ enum EndpointOperation {
   USER_PROFILE_VIEW = 67,
   USER_REPORT_DO = 68,
   EPISODE_REPORT = 69,
+  REPLY_ACTION = 70,
+  REPLY_EDIT = 71,
+  REPLY_DELETE = 72,
+  REPLY_REPORT = 73,
 };
 
 std::string decodeSecret(const char *maskedHexText);

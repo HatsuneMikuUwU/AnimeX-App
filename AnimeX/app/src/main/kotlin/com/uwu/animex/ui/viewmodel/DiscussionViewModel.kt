@@ -343,6 +343,66 @@ class DiscussionViewModel private constructor(
         }
     }
 
+    fun reactReply(
+        reply: UserApi.Discussion,
+        type: String,
+        onUpdate: (UserApi.Discussion) -> Unit,
+    ) {
+        if (scope != DiscussionScope.Episode) return
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        val key = "reply-$id"
+        if (!reactingIds.add(key)) return
+        onUpdate(reply.withReaction(type))
+        viewModelScope.launch {
+            try {
+                UserApi.episodeReplyAction(id, type)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onUpdate(reply)
+                _sendError.tryEmit(e.toUserMessage())
+            } finally {
+                reactingIds.remove(key)
+            }
+        }
+    }
+
+    fun editReply(
+        reply: UserApi.Discussion,
+        text: String,
+        onSuccess: () -> Unit,
+    ) {
+        if (scope != DiscussionScope.Episode) return
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        val cleanText = text.trim()
+        if (cleanText.isEmpty()) return
+        performAction(refreshAfter = false, onSuccess = onSuccess) {
+            UserApi.episodeReplyEdit(id, cleanText)
+        }
+    }
+
+    fun deleteReply(
+        reply: UserApi.Discussion,
+        onSuccess: () -> Unit,
+    ) {
+        if (scope != DiscussionScope.Episode) return
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        performAction(refreshAfter = true, onSuccess = onSuccess) {
+            UserApi.episodeReplyDelete(id)
+        }
+    }
+
+    fun reportReply(
+        reply: UserApi.Discussion,
+        onSuccess: () -> Unit,
+    ) {
+        if (scope != DiscussionScope.Episode) return
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        performAction(refreshAfter = false, onSuccess = onSuccess) {
+            UserApi.episodeReplyReport(id)
+        }
+    }
+
     fun retryLoadMore() {
         _loadMoreError.value = false
         loadMore()

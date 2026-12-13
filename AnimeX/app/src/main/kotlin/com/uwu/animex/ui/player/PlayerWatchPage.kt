@@ -2535,6 +2535,49 @@ private fun EpisodeCommentsPanel(
                                     }
                                 },
                                 onReact = { item, type -> viewModel.react(item, type) },
+                                onReplyEdit = { reply, text, onComplete ->
+                                    viewModel.editReply(reply, text) {
+                                        thread?.let { t ->
+                                            t.replies =
+                                                t.replies.map {
+                                                    if (it.id == reply.id) {
+                                                        it.copy(
+                                                            text = text,
+                                                            message = text,
+                                                            content = text,
+                                                            timeUpdated = "1",
+                                                        )
+                                                    } else {
+                                                        it
+                                                    }
+                                                }
+                                        }
+                                        onComplete()
+                                        snackbar.show(snackScope, AppStrings.get(R.string.str_comment_updated))
+                                    }
+                                },
+                                onReplyDelete = { reply, onComplete ->
+                                    viewModel.deleteReply(reply) {
+                                        thread?.let { t ->
+                                            t.replies = t.replies.filterNot { it.id == reply.id }
+                                        }
+                                        onComplete()
+                                        snackbar.show(snackScope, AppStrings.get(R.string.str_comment_deleted))
+                                    }
+                                },
+                                onReplyReport = { reply, onComplete ->
+                                    viewModel.reportReply(reply) {
+                                        onComplete()
+                                        snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                                    }
+                                },
+                                onReplyReact = { reply, type ->
+                                    viewModel.reactReply(reply, type) { updated ->
+                                        thread?.let { t ->
+                                            t.replies = t.replies.map { if (it.id == updated.id) updated else it }
+                                        }
+                                    }
+                                },
                                 modifier = animateItemExpressive(),
                             )
                         }

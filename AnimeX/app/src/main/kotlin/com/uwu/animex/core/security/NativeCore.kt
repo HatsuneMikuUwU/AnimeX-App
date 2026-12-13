@@ -75,6 +75,10 @@ object NativeCore {
     const val USER_PROFILE_VIEW = 67
     const val USER_REPORT_DO = 68
     const val EPISODE_REPORT = 69
+    const val REPLY_ACTION = 70
+    const val REPLY_EDIT = 71
+    const val REPLY_DELETE = 72
+    const val REPLY_REPORT = 73
 
     init {
         System.loadLibrary("animexcore")

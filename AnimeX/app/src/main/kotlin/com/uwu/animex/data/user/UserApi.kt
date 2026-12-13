@@ -1191,6 +1191,48 @@ object UserApi {
         )
     }
 
+    suspend fun episodeReplyAction(
+        replyId: String,
+        type: String,
+    ) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.REPLY_ACTION),
+            form = mapOf("id_comment_replay" to replyId, "type" to type),
+            authed = true,
+        )
+    }
+
+    suspend fun episodeReplyEdit(
+        replyId: String,
+        text: String,
+    ) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.REPLY_EDIT),
+            form = mapOf("id_comment_replay" to replyId, "text" to text),
+            authed = true,
+        )
+    }
+
+    suspend fun episodeReplyDelete(replyId: String) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.REPLY_DELETE),
+            form = mapOf("id_comment_replay" to replyId),
+            authed = true,
+        )
+    }
+
+    suspend fun episodeReplyReport(replyId: String) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.REPLY_REPORT),
+            form = mapOf("id_comment_replay" to replyId),
+            authed = true,
+        )
+    }
+
     suspend fun moviePosters(
         movieId: String,
         page: Int = 0,

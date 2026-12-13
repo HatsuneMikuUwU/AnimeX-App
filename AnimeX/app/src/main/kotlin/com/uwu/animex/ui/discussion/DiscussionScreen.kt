@@ -493,6 +493,49 @@ fun DiscussionScreen(
                                             }
                                         },
                                         onReact = { item, type -> viewModel.react(item, type) },
+                                        onReplyEdit = { reply, text, onComplete ->
+                                            viewModel.editReply(reply, text) {
+                                                thread?.let { t ->
+                                                    t.replies =
+                                                        t.replies.map {
+                                                            if (it.id == reply.id) {
+                                                                it.copy(
+                                                                    text = text,
+                                                                    message = text,
+                                                                    content = text,
+                                                                    timeUpdated = "1",
+                                                                )
+                                                            } else {
+                                                                it
+                                                            }
+                                                        }
+                                                }
+                                                onComplete()
+                                                snackbar.show(snackScope, AppStrings.get(R.string.str_comment_updated))
+                                            }
+                                        },
+                                        onReplyDelete = { reply, onComplete ->
+                                            viewModel.deleteReply(reply) {
+                                                thread?.let { t ->
+                                                    t.replies = t.replies.filterNot { it.id == reply.id }
+                                                }
+                                                onComplete()
+                                                snackbar.show(snackScope, AppStrings.get(R.string.str_comment_deleted))
+                                            }
+                                        },
+                                        onReplyReport = { reply, onComplete ->
+                                            viewModel.reportReply(reply) {
+                                                onComplete()
+                                                snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                                            }
+                                        },
+                                        onReplyReact = { reply, type ->
+                                            viewModel.reactReply(reply, type) { updated ->
+                                                thread?.let { t ->
+                                                    t.replies = t.replies.map { if (it.id == updated.id) updated else it }
+                                                }
+                                            }
+                                        },
                                         onOpenProfile = onOpenProfile,
                                         highlightedId = highlightedCommentId,
                                         modifier = animateItemExpressive(),
@@ -891,19 +934,48 @@ private fun ReplyItem(
     reply: UserApi.Discussion,
     canReply: Boolean,
     onReply: () -> Unit,
+    currentUserId: String? = null,
+    loggedIn: Boolean = false,
+    actionBusy: Boolean = false,
+    socialActions: Boolean = true,
+    onEdit: (UserApi.Discussion, String, () -> Unit) -> Unit = { _, _, _ -> },
+    onDelete: (UserApi.Discussion, () -> Unit) -> Unit = { _, _ -> },
+    onReport: (UserApi.Discussion, () -> Unit) -> Unit = { _, _ -> },
+    onReact: (UserApi.Discussion, String) -> Unit = { _, _ -> },
     highlighted: Boolean = false,
     readOnly: Boolean = false,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
+    val isMine = !currentUserId.isNullOrBlank() && reply.userId == currentUserId
+    val hasId = !reply.id.isNullOrBlank()
+    var actionsExpanded by remember(reply.id) { mutableStateOf(false) }
+    var editDialog by remember(reply.id) { mutableStateOf(false) }
+    var deleteDialog by remember(reply.id) { mutableStateOf(false) }
+    var reportDialog by remember(reply.id) { mutableStateOf(false) }
+    var editText by remember(reply.id, reply.body()) { mutableStateOf(reply.body()) }
+    val canOpenActions = !readOnly && loggedIn && hasId && !actionBusy
+    val reactEnabled = loggedIn && hasId
+    val liked = reply.reaction.equals("Y", true)
+    val disliked = reply.reaction.equals("N", true)
     val time = reply.time ?: reply.createdAt
+    val meta =
+        listOfNotNull(
+            time?.takeIf { it.isNotBlank() },
+            "diedit".takeIf { !reply.timeUpdated.isNullOrBlank() },
+        ).joinToString(" · ")
     val replyUserId = reply.userId?.takeIf { it.isNotBlank() }
     val openReplyProfile = {
         replyUserId?.let { onOpenProfile(it, reply.username, reply.pokemon ?: reply.image) }
         Unit
     }
     val bubbleColor by animateColorAsState(
-        targetValue = if (highlighted) cs.tertiaryContainer else cs.surfaceContainer,
+        targetValue =
+            when {
+                highlighted -> cs.tertiaryContainer
+                isMine -> cs.primaryContainer
+                else -> cs.surfaceContainer
+            },
         animationSpec = tween(durationMillis = 450),
         label = "reply-highlight",
     )
@@ -920,35 +992,78 @@ private fun ReplyItem(
             )
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Surface(
-                    color = bubbleColor,
-                    shape = RoundedCornerShape(18.dp),
-                    modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(18.dp))
-                            .then(if (replyUserId != null) Modifier.hapticClick(onClick = openReplyProfile) else Modifier),
-                ) {
-                    Column(
-                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                Box {
+                    Surface(
+                        color = bubbleColor,
+                        shape = RoundedCornerShape(18.dp),
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(18.dp))
+                                .then(
+                                    if (replyUserId != null || canOpenActions) {
+                                        Modifier.hapticClick(
+                                            onLongClick = { if (canOpenActions) actionsExpanded = true },
+                                            onClick = openReplyProfile,
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
                     ) {
-                        Text(
-                            reply.username ?: AppStrings.get(R.string.str_user),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = cs.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (reply.body().isNotBlank()) {
-                            Text(reply.body(), style = MaterialTheme.typography.bodyMedium)
+                        Column(
+                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                reply.username ?: AppStrings.get(R.string.str_user),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isMine) cs.onPrimaryContainer else cs.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (reply.body().isNotBlank()) {
+                                Text(reply.body(), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                    AppDropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
+                        if (isMine) {
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_edit)) },
+                                enabled = !actionBusy,
+                                onClick = {
+                                    actionsExpanded = false
+                                    editText = reply.body()
+                                    editDialog = true
+                                },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.action_delete)) },
+                                enabled = !actionBusy,
+                                isDestructive = true,
+                                onClick = {
+                                    actionsExpanded = false
+                                    deleteDialog = true
+                                },
+                            )
+                        } else {
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_report)) },
+                                enabled = !actionBusy,
+                                isDestructive = true,
+                                onClick = {
+                                    actionsExpanded = false
+                                    reportDialog = true
+                                },
+                            )
                         }
                     }
                 }
                 Row(Modifier.padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (!time.isNullOrBlank()) {
+                    if (meta.isNotEmpty()) {
                         Text(
-                            time,
+                            meta,
                             style = MaterialTheme.typography.labelSmall,
                             color = cs.onSurfaceVariant,
                             maxLines = 1,
@@ -963,9 +1078,85 @@ private fun ReplyItem(
                             onClick = onReply,
                         )
                     }
+                    if (socialActions) {
+                        ActionLabel(
+                            text = reply.likeCount ?: "0",
+                            icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                            active = liked,
+                            enabled = reactEnabled,
+                            readOnly = readOnly,
+                            onClick = { onReact(reply, if (liked) "-" else "Y") },
+                        )
+                        ActionLabel(
+                            text = reply.dislikeCount ?: "0",
+                            icon = if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                            active = disliked,
+                            enabled = reactEnabled,
+                            readOnly = readOnly,
+                            onClick = { onReact(reply, if (disliked) "-" else "N") },
+                        )
+                    }
                 }
             }
         }
+    }
+
+    if (editDialog) {
+        AppDialog(
+            icon = Icons.Outlined.Edit,
+            title = AppStrings.get(R.string.str_edit_comment),
+            onDismiss = { if (!actionBusy) editDialog = false },
+            text = {
+                val editState = rememberTextFieldState(initialText = editText)
+                LaunchedEffect(editState) {
+                    snapshotFlow { editState.text.toString() }.collect { editText = it }
+                }
+                OutlinedTextField(
+                    state = editState,
+                    label = { Text(AppStrings.get(R.string.str_text)) },
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 6),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_save)) {
+                    if (!actionBusy && editText.isNotBlank() && editText.trim() != reply.body().trim()) {
+                        onEdit(reply, editText.trim()) { editDialog = false }
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!actionBusy) editDialog = false } },
+        )
+    }
+
+    if (deleteDialog) {
+        AppDialog(
+            icon = Icons.Outlined.Delete,
+            title = AppStrings.get(R.string.str_delete_comment),
+            onDismiss = { if (!actionBusy) deleteDialog = false },
+            text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
+            confirmButton = {
+                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
+                    if (!actionBusy) onDelete(reply) { deleteDialog = false }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!actionBusy) deleteDialog = false } },
+        )
+    }
+
+    if (reportDialog) {
+        AppDialog(
+            icon = Icons.Outlined.Flag,
+            title = AppStrings.get(R.string.str_report_comment),
+            onDismiss = { if (!actionBusy) reportDialog = false },
+            text = { Text(AppStrings.get(R.string.str_your_report_will_be_sent_to)) },
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_report)) {
+                    if (!actionBusy) onReport(reply) { reportDialog = false }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!actionBusy) reportDialog = false } },
+        )
     }
 }
 
@@ -983,6 +1174,10 @@ internal fun DiscussionRow(
     onDelete: (UserApi.Discussion, () -> Unit) -> Unit,
     onReport: (UserApi.Discussion, () -> Unit) -> Unit,
     onReact: (UserApi.Discussion, String) -> Unit,
+    onReplyEdit: (UserApi.Discussion, String, () -> Unit) -> Unit = { _, _, _ -> },
+    onReplyDelete: (UserApi.Discussion, () -> Unit) -> Unit = { _, _ -> },
+    onReplyReport: (UserApi.Discussion, () -> Unit) -> Unit = { _, _ -> },
+    onReplyReact: (UserApi.Discussion, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     highlightedId: String? = null,
     readOnly: Boolean = false,
@@ -1217,6 +1412,14 @@ internal fun DiscussionRow(
                             thread.replies.forEach { reply ->
                                 ReplyItem(
                                     reply = reply,
+                                    currentUserId = currentUserId,
+                                    loggedIn = loggedIn,
+                                    actionBusy = actionBusy,
+                                    socialActions = socialActions,
+                                    onEdit = onReplyEdit,
+                                    onDelete = onReplyDelete,
+                                    onReport = onReplyReport,
+                                    onReact = onReplyReact,
                                     highlighted = !highlightedId.isNullOrBlank() && reply.id == highlightedId,
                                     readOnly = readOnly,
                                     canReply = canReply,
