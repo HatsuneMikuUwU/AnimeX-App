@@ -362,6 +362,8 @@
     <string name="str_failed_to_load_animein_favorites">Gagal memuat favorit Animein</string>
     <string name="str_no_animein_favorites">Belum ada favorit</string>
     <string name="str_no_animein_favorites_desc">Ketuk ikon hati di halaman detail anime buat nyimpen ke favorit Animein.</string>
+    <string name="str_no_public_favorites_desc">Pengguna ini belum membagikan daftar anime favorit.</string>
+    <string name="str_failed_to_load_profile">Gagal memuat profil</string>
     <string name="str_profile_views">Dilihat</string>
     <string name="str_profile_likes">Suka</string>
     <string name="str_profile_contribs">Kontribusi</string>

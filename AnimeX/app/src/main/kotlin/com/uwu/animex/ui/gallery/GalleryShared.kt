@@ -490,6 +490,7 @@ internal fun ArtworkViewerDialog(
     applyLabel: String? = null,
     onApply: (() -> Unit)? = null,
     onReset: (() -> Unit)? = null,
+    onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
 ) {
     val ctx = LocalPlatformContext.current
     val resolved = remember(imageUrl, Api.activeDomain) { Api.absUrl(imageUrl) ?: imageUrl }
@@ -610,9 +611,26 @@ internal fun ArtworkViewerDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (artwork != null && !artwork.isExternal) {
+                    val uploaderId = artwork.id_user?.takeIf { it.isNotBlank() }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .then(
+                                    if (uploaderId != null && onOpenProfile != null) {
+                                        Modifier.clickable(
+                                            onClick =
+                                                hapticClick {
+                                                    onDismiss()
+                                                    onOpenProfile(uploaderId, artwork.username, artwork.pokemon)
+                                                },
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
                     ) {
                         UploaderAvatar(
                             url = artwork.pokemon,

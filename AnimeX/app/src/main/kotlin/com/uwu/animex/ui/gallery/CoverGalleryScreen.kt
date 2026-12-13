@@ -102,6 +102,7 @@ fun CoverGalleryScreen(
     currentCoverUrl: String? = null,
     onBack: () -> Unit,
     onNeedLogin: () -> Unit = {},
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -495,6 +496,7 @@ fun CoverGalleryScreen(
                                             viewerItem = url to artwork
                                         }
                                     },
+                                    onOpenProfile = onOpenProfile,
                                     onVote = if (animeinAccountEnabled) {
                                         { target -> handleVote(artwork, target) }
                                     } else {
@@ -534,6 +536,7 @@ fun CoverGalleryScreen(
             artwork = art,
             saving = saving,
             onDismiss = { viewerItem = null },
+            onOpenProfile = onOpenProfile,
             onSave = {
                 scope.launch {
                     saving = true
@@ -598,6 +601,7 @@ private fun CoverArtworkCard(
     isActive: Boolean,
     onClick: () -> Unit,
     onVote: ((String) -> Unit)?,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     Surface(
@@ -684,15 +688,31 @@ private fun CoverArtworkCard(
                         }
                     }
                 } else {
-                    UploaderAvatar(
-                        url = artwork.pokemon,
-                        modifier = Modifier.size(26.dp),
-                    )
+                    val uploaderId = artwork.id_user?.takeIf { it.isNotBlank() }
                     Row(
-                        modifier = Modifier.weight(1f),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(50))
+                                .then(
+                                    if (uploaderId != null) {
+                                        Modifier.clickable(
+                                            onClick =
+                                                hapticClick {
+                                                    onOpenProfile(uploaderId, artwork.username, artwork.pokemon)
+                                                },
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        UploaderAvatar(
+                            url = artwork.pokemon,
+                            modifier = Modifier.size(26.dp),
+                        )
                         Text(
                             text =
                                 artwork.username?.takeIf { it.isNotBlank() }

@@ -290,6 +290,14 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("3/2/user/history/episode");
   case USER_HISTORY_REMOVE:
     return OBFUSCATED_TEXT("3/2/user/history/remove");
+  case PROFILE_OTHER:
+    return OBFUSCATED_TEXT("3/2/profile/other");
+  case PROFILE_MOVIE:
+    return OBFUSCATED_TEXT("3/2/profile/movie");
+  case USER_PROFILE_LIKE:
+    return OBFUSCATED_TEXT("3/2/user/profile/like");
+  case USER_PROFILE_VIEW:
+    return OBFUSCATED_TEXT("3/2/user/profile/view");
 
   default:
     return "";

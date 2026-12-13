@@ -182,6 +182,7 @@ fun DiscussionScreen(
     movieTitle: String?,
     onBack: () -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
     scope: DiscussionScope = DiscussionScope.Movie,
     targetCommentId: String? = null,
     targetParentId: String? = null,
@@ -492,6 +493,7 @@ fun DiscussionScreen(
                                             }
                                         },
                                         onReact = { item, type -> viewModel.react(item, type) },
+                                        onOpenProfile = onOpenProfile,
                                         highlightedId = highlightedCommentId,
                                         modifier = animateItemExpressive(),
                                     )
@@ -891,9 +893,15 @@ private fun ReplyItem(
     onReply: () -> Unit,
     highlighted: Boolean = false,
     readOnly: Boolean = false,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     val time = reply.time ?: reply.createdAt
+    val replyUserId = reply.userId?.takeIf { it.isNotBlank() }
+    val openReplyProfile = {
+        replyUserId?.let { onOpenProfile(it, reply.username, reply.pokemon ?: reply.image) }
+        Unit
+    }
     val bubbleColor by animateColorAsState(
         targetValue = if (highlighted) cs.tertiaryContainer else cs.surfaceContainer,
         animationSpec = tween(durationMillis = 450),
@@ -901,10 +909,25 @@ private fun ReplyItem(
     )
     SwipeToReply(enabled = canReply, onReply = onReply) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            UserAvatar(reply.username, size = ReplyAvatarSize, pokemon = reply.pokemon ?: reply.image)
+            UserAvatar(
+                reply.username,
+                size = ReplyAvatarSize,
+                modifier =
+                    Modifier
+                        .clip(CircleShape)
+                        .then(if (replyUserId != null) Modifier.hapticClick(onClick = openReplyProfile) else Modifier),
+                pokemon = reply.pokemon ?: reply.image,
+            )
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Surface(color = bubbleColor, shape = RoundedCornerShape(18.dp)) {
+                Surface(
+                    color = bubbleColor,
+                    shape = RoundedCornerShape(18.dp),
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .then(if (replyUserId != null) Modifier.hapticClick(onClick = openReplyProfile) else Modifier),
+                ) {
                     Column(
                         Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -964,6 +987,7 @@ internal fun DiscussionRow(
     highlightedId: String? = null,
     readOnly: Boolean = false,
     socialActions: Boolean = isEpisode,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     val isMine = !currentUserId.isNullOrBlank() && discussion.userId == currentUserId
@@ -1013,10 +1037,19 @@ internal fun DiscussionRow(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         SwipeToReply(enabled = canReply, onReply = replyToComment) {
+            val authorId = discussion.userId?.takeIf { it.isNotBlank() }
+            val openAuthorProfile = {
+                authorId?.let { onOpenProfile(it, discussion.username, discussion.pokemon ?: discussion.image) }
+                Unit
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 UserAvatar(
                     discussion.username,
                     size = AvatarSize,
+                    modifier =
+                        Modifier
+                            .clip(CircleShape)
+                            .then(if (authorId != null) Modifier.hapticClick(onClick = openAuthorProfile) else Modifier),
                     pokemon = discussion.pokemon ?: discussion.image,
                 )
                 Spacer(Modifier.width(8.dp))
@@ -1038,10 +1071,11 @@ internal fun DiscussionRow(
                             shape = BubbleShape,
                             modifier =
                                 Modifier
+                                    .clip(BubbleShape)
                                     .hapticClick(
                                         onLongClick = { if (canOpenActions) actionsExpanded = true },
-                                        onClick = {},
-                                    ).clip(BubbleShape),
+                                        onClick = openAuthorProfile,
+                                    ),
                         ) {
                             Column(
                                 Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -1196,6 +1230,7 @@ internal fun DiscussionRow(
                                             ),
                                         )
                                     },
+                                    onOpenProfile = onOpenProfile,
                                 )
                             }
                         }

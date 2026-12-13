@@ -263,6 +263,7 @@ internal fun CuplixClipPage(
     onPlayEpisode: () -> Unit,
     onNeedLogin: () -> Unit,
     onMessage: (String) -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -553,6 +554,7 @@ internal fun CuplixClipPage(
                 onToggleExpanded = { captionExpanded = !captionExpanded },
                 onOpenAnime = onOpenAnime,
                 onPlayEpisode = onPlayEpisode,
+                onOpenProfile = onOpenProfile,
                 modifier =
                     Modifier
                         .align(Alignment.BottomStart)
@@ -598,6 +600,10 @@ internal fun CuplixClipPage(
                     onNeedLogin = {
                         showComments = false
                         onNeedLogin()
+                    },
+                    onOpenProfile = { uid, uname, av ->
+                        showComments = false
+                        onOpenProfile(uid, uname, av)
                     },
                 )
             } else {
@@ -688,26 +694,44 @@ private fun ClipInfo(
     onToggleExpanded: () -> Unit,
     onOpenAnime: () -> Unit,
     onPlayEpisode: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val name = clip.username?.takeIf { it.isNotBlank() } ?: clip.anime?.takeIf { it.isNotBlank() }
+    val creatorId = clip.id_user?.takeIf { it.isNotBlank() }
     val caption = clip.caption?.takeIf { it.isNotBlank() }
     val pill = clip.anime?.takeIf { it.isNotBlank() }
     val episode = clip.episode?.takeIf { it.isNotBlank() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (name != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                UserAvatar(name, size = 32.dp, pokemon = clip.pokemon)
-                Text(
-                    "@$name",
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(shadow = OverlayShadow),
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier =
+                        Modifier
+                            .weight(1f, fill = false)
+                            .clip(RoundedCornerShape(50))
+                            .then(
+                                if (creatorId != null) {
+                                    Modifier.hapticClick { onOpenProfile(creatorId, clip.username, clip.pokemon) }
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                ) {
+                    UserAvatar(name, size = 32.dp, pokemon = clip.pokemon)
+                    Text(
+                        "@$name",
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(shadow = OverlayShadow),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
                 if (episode != null) {
                     Box(
                         Modifier

@@ -62,6 +62,7 @@ fun CuplixCommentSheet(
     clipId: String,
     onDismiss: () -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
     viewModel: DiscussionViewModel =
         viewModel(
             factory = DiscussionViewModel.factory(clipId, DiscussionScope.Cuplix),
@@ -168,6 +169,7 @@ fun CuplixCommentSheet(
                                         }
                                     },
                                     onReact = { _, _ -> },
+                                    onOpenProfile = onOpenProfile,
                                     modifier = animateItemExpressive(),
                                 )
                             }

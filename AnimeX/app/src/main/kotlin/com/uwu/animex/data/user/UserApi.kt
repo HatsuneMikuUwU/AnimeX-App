@@ -551,6 +551,95 @@ object UserApi {
         )
     }
 
+    suspend fun fetchOtherProfile(userId: String): OtherUserProfile {
+        val targetId = userId.trim()
+        require(targetId.isNotEmpty()) { AppStrings.get(R.string.str_profile_not_found) }
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.PROFILE_OTHER),
+                query =
+                    mapOf(
+                        "id_other" to targetId,
+                        "id_me" to (UserSession.userId() ?: "0"),
+                    ),
+                authed = UserSession.isLoggedIn(),
+            )
+        val data = dataOf(root) ?: root
+        val user =
+            data.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: throw ApiException.Remote(AppStrings.get(R.string.str_profile_not_found))
+        val proFlag = data.get("pro")?.takeIf { it.isJsonPrimitive }?.asBoolean == true ||
+            (user.str("data_pro")?.toIntOrNull() ?: 0) > 0
+        val likedFlag = data.get("like")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
+        val favCount = data.str("count_movie")?.toIntOrNull() ?: 0
+        val rankBattle = user.str("data_rank_battle")?.toIntOrNull() ?: 0
+        return OtherUserProfile(
+            id = user.str("id") ?: targetId,
+            username = user.str("username"),
+            image = avatarOf(user, data),
+            views = user.str("views")?.toLongOrNull() ?: 0L,
+            likes = user.str("likes")?.toLongOrNull() ?: 0L,
+            contribs = user.str("contribs")?.toLongOrNull() ?: 0L,
+            dateJoin = user.str("date_join"),
+            isPro = proFlag,
+            rankBattle = rankBattle,
+            likedByMe = likedFlag,
+            favoriteCount = favCount,
+        )
+    }
+
+    suspend fun otherProfileFavorites(
+        userId: String,
+        page: Int = 0,
+    ): List<Movie> {
+        val targetId = userId.trim()
+        if (targetId.isEmpty()) return emptyList()
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.PROFILE_MOVIE),
+                query =
+                    mapOf(
+                        "id_other" to targetId,
+                        "id_me" to (UserSession.userId() ?: "0"),
+                        "page" to page.toString(),
+                    ),
+                authed = UserSession.isLoggedIn(),
+            )
+        return parseList(root, Movie::class.java)
+    }
+
+    suspend fun likeOtherProfile(
+        userId: String,
+        like: Boolean,
+    ) {
+        val targetId = userId.trim()
+        if (targetId.isEmpty()) return
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_PROFILE_LIKE),
+            form =
+                mapOf(
+                    "id_user_like" to targetId,
+                    "action" to if (like) "1" else "-1",
+                ),
+            authed = true,
+        )
+    }
+
+    suspend fun viewOtherProfile(userId: String) {
+        val targetId = userId.trim()
+        val myId = UserSession.userId()
+        if (targetId.isEmpty() || !UserSession.isLoggedIn() || targetId == myId) return
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_PROFILE_VIEW),
+            form = mapOf("id_user_view" to targetId),
+            authed = true,
+        )
+    }
+
     suspend fun refreshCurrentProfile(): UserProfile? {
         val current = UserSession.user.value ?: return null
         if (!current.isAuthenticated) return null
@@ -1313,6 +1402,20 @@ object UserApi {
         clazz: Class<T>,
     ): List<T> = parseUserApiList(gson, root, clazz)
 }
+
+data class OtherUserProfile(
+    val id: String,
+    val username: String? = null,
+    val image: String? = null,
+    val views: Long = 0L,
+    val likes: Long = 0L,
+    val contribs: Long = 0L,
+    val dateJoin: String? = null,
+    val isPro: Boolean = false,
+    val rankBattle: Int = 0,
+    val likedByMe: Boolean = false,
+    val favoriteCount: Int = 0,
+)
 
 data class AnimeinHistoryItem(
     val id_history: String? = null,

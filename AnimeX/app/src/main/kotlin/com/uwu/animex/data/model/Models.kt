@@ -223,6 +223,7 @@ data class Cuplix(
     val time_start: String? = null,
     val time_end: String? = null,
     val id_movie: String? = null,
+    val id_user: String? = null,
     val username: String? = null,
     @SerializedName(value = "pokemon", alternate = ["user_pokemon"]) val pokemon: String? = null,
     val key_time: String? = null,

@@ -106,6 +106,7 @@ fun PosterGalleryScreen(
     currentPosterUrl: String? = null,
     onBack: () -> Unit,
     onNeedLogin: () -> Unit = {},
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -531,6 +532,7 @@ fun PosterGalleryScreen(
                                             viewerItem = url to artwork
                                         }
                                     },
+                                    onOpenProfile = onOpenProfile,
                                     onVote = if (animeinAccountEnabled) {
                                         { handleVote(artwork, "Y") }
                                     } else {
@@ -573,6 +575,7 @@ fun PosterGalleryScreen(
             artwork = art,
             saving = saving,
             onDismiss = { viewerItem = null },
+            onOpenProfile = onOpenProfile,
             onSave = {
                 scope.launch {
                     saving = true
@@ -637,6 +640,7 @@ private fun PosterArtworkCard(
     isActive: Boolean,
     onClick: () -> Unit,
     onVote: (() -> Unit)?,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     Surface(
@@ -702,20 +706,42 @@ private fun PosterArtworkCard(
                         modifier = Modifier.weight(1f),
                     )
                 } else {
-                    UploaderAvatar(
-                        url = artwork.pokemon,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    Text(
-                        text =
-                            artwork.username?.takeIf { it.isNotBlank() }
-                                ?: stringResource(R.string.gallery_unknown_user),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = cs.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
+                    val uploaderId = artwork.id_user?.takeIf { it.isNotBlank() }
+                    Row(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(50))
+                                .then(
+                                    if (uploaderId != null) {
+                                        Modifier.clickable(
+                                            onClick =
+                                                hapticClick {
+                                                    onOpenProfile(uploaderId, artwork.username, artwork.pokemon)
+                                                },
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        UploaderAvatar(
+                            url = artwork.pokemon,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Text(
+                            text =
+                                artwork.username?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.gallery_unknown_user),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                     if (onVote != null) {
                         Surface(
                             shape = CircleShape,

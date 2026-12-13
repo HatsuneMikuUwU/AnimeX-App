@@ -76,6 +76,10 @@ enum EndpointOperation {
   USER_HISTORY_DO = 61,
   USER_HISTORY_EPISODE = 62,
   USER_HISTORY_REMOVE = 63,
+  PROFILE_OTHER = 64,
+  PROFILE_MOVIE = 65,
+  USER_PROFILE_LIKE = 66,
+  USER_PROFILE_VIEW = 67,
 };
 
 std::string decodeSecret(const char *maskedHexText);

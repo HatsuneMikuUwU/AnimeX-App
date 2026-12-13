@@ -369,6 +369,8 @@
     <string name="str_failed_to_load_animein_favorites">Failed to load Animein favorites</string>
     <string name="str_no_animein_favorites">No favorites yet</string>
     <string name="str_no_animein_favorites_desc">Tap the heart icon on any anime detail page to save it to your Animein favorites.</string>
+    <string name="str_no_public_favorites_desc">This user hasn\'t shared any favorite anime yet.</string>
+    <string name="str_failed_to_load_profile">Failed to load profile</string>
     <string name="str_profile_views">Views</string>
     <string name="str_profile_likes">Likes</string>
     <string name="str_profile_contribs">Contributions</string>

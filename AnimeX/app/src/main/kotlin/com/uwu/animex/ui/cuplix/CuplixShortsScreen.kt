@@ -86,6 +86,7 @@ fun CuplixShortsScreen(
     onOpenAnime: (String) -> Unit,
     onPlayEpisode: (Cuplix) -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val feed by CuplixFeed.state.collectAsStateWithLifecycle()
     val clips = remember(feed.clips) { feed.clips.playable() }
@@ -246,6 +247,7 @@ fun CuplixShortsScreen(
                         onPlayEpisode = { onPlayEpisode(clip) },
                         onNeedLogin = onNeedLogin,
                         onMessage = showMessage,
+                        onOpenProfile = onOpenProfile,
                     )
                 }
             }

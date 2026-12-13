@@ -68,6 +68,7 @@ import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.player.PlayerHost
 import com.uwu.animex.ui.profile.AboutScreen
 import com.uwu.animex.ui.profile.AnimeinProfileScreen
+import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.StudioScreen
 import com.uwu.animex.ui.search.TypeScreen
@@ -347,6 +348,25 @@ fun App() {
                             )
                         }
                     }
+                    entry<Route.AnimeinUser>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            AnimeinUserProfileScreen(
+                                userId = key.userId,
+                                initialUsername = key.username.ifBlank { null },
+                                initialAvatar = key.avatar.ifBlank { null },
+                                onBack = { nav.pop() },
+                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                                onNeedLogin = { nav.push(Route.Login()) },
+                                onOpenProfile = { uid, uname, av ->
+                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                                        nav.push(Route.Animein())
+                                    } else {
+                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                                    }
+                                },
+                            )
+                        }
+                    }
                     entry<Route.About>(swipeDismiss = NavSwipeDirection.None) { key ->
                         pages.Page(key) {
                             AboutScreen(
@@ -472,6 +492,13 @@ fun App() {
                                 currentPosterUrl = key.currentImage.ifBlank { null },
                                 onBack = { nav.pop() },
                                 onNeedLogin = { nav.push(Route.Login()) },
+                                onOpenProfile = { uid, uname, av ->
+                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                                        nav.push(Route.Animein())
+                                    } else {
+                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                                    }
+                                },
                             )
                         }
                     }
@@ -483,6 +510,13 @@ fun App() {
                                 currentCoverUrl = key.currentImage.ifBlank { null },
                                 onBack = { nav.pop() },
                                 onNeedLogin = { nav.push(Route.Login()) },
+                                onOpenProfile = { uid, uname, av ->
+                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                                        nav.push(Route.Animein())
+                                    } else {
+                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                                    }
+                                },
                             )
                         }
                     }
@@ -496,6 +530,13 @@ fun App() {
                                     .ifBlank { null },
                                 onBack = { nav.pop() },
                                 onNeedLogin = { nav.push(Route.Login()) },
+                                onOpenProfile = { uid, uname, av ->
+                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                                        nav.push(Route.Animein())
+                                    } else {
+                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                                    }
+                                },
                             )
                         }
                     }
@@ -512,6 +553,13 @@ fun App() {
                                     .ifBlank { null },
                                 onBack = { nav.pop() },
                                 onNeedLogin = { nav.push(Route.Login()) },
+                                onOpenProfile = { uid, uname, av ->
+                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                                        nav.push(Route.Animein())
+                                    } else {
+                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                                    }
+                                },
                             )
                         }
                     }

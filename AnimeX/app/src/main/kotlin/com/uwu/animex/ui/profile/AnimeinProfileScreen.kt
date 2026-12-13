@@ -833,7 +833,7 @@ private fun PasswordChangeDialog(
 }
 
 @Composable
-private fun AnimeinMovieListSection(
+internal fun AnimeinMovieListSection(
     items: List<Movie>,
     artworkOverrides: Map<String, ArtworkOverride>,
     loading: Boolean,
@@ -1221,7 +1221,7 @@ private fun formatCount(value: Long): String =
     runCatching { NumberFormat.getIntegerInstance(Locale.getDefault()).format(value) }
         .getOrDefault(value.toString())
 
-private fun formatAnimeinJoinDate(raw: String): String {
+internal fun formatAnimeinJoinDate(raw: String): String {
     val trimmed = raw.trim()
     if (trimmed.isEmpty()) return trimmed
     val patterns = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "dd-MM-yyyy")
