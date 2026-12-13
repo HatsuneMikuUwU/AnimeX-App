@@ -67,6 +67,7 @@ import com.uwu.animex.ui.player.MiniPlayerDockedSpace
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.player.PlayerHost
 import com.uwu.animex.ui.profile.AboutScreen
+import com.uwu.animex.ui.community.AnimeinCommunityScreen
 import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.search.CategoryScreen
@@ -345,6 +346,23 @@ fun App() {
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
+                                onOpenCommunity = { tab -> nav.push(Route.Community(tab)) },
+                            )
+                        }
+                    }
+                    entry<Route.Community>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            AnimeinCommunityScreen(
+                                initialTab = key.initialTab,
+                                onBack = { nav.pop() },
+                                onOpenProfile = { uid, uname, av ->
+                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                                        nav.push(Route.Animein())
+                                    } else {
+                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                                    }
+                                },
+                                onNeedLogin = { nav.push(Route.Login()) },
                             )
                         }
                     }

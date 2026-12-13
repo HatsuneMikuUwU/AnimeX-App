@@ -82,7 +82,7 @@ object UserApi {
     private const val GUEST_APP_ID = "animein-apk"
     private const val GUEST_PACKAGE_NAME = "okeko.animein.stream"
 
-    private val gson = Gson()
+    internal val gson = Gson()
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val textMedia = "text/plain".toMediaType()
     private val http get() = NetworkModule.apiClient
@@ -260,7 +260,7 @@ object UserApi {
         }
     }
 
-    private suspend fun request(
+    internal suspend fun request(
         method: String,
         path: String,
         query: Map<String, String> = emptyMap(),

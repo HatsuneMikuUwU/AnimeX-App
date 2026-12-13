@@ -87,7 +87,16 @@ import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.user.UserApi
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.user.AnimeinExtraApi
+import com.uwu.animex.data.user.PosterQueueItem
+import com.uwu.animex.data.user.UserSearchResult
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.sync.SyncResult
 import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.ui.background.screenContainerColor
@@ -220,6 +229,12 @@ fun DetailScreen(
     }
     var showSortSheet by remember(id) { mutableStateOf(false) }
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
+    var contribDialog by remember(id) { mutableStateOf(false) }
+    var contribLoading by remember(id) { mutableStateOf(false) }
+    var contributors by remember(id) { mutableStateOf<List<UserSearchResult>>(emptyList()) }
+    var posterQueue by remember(id) { mutableStateOf<List<PosterQueueItem>>(emptyList()) }
+    var editSuggestion by remember(id) { mutableStateOf("") }
+    var editSubmitting by remember(id) { mutableStateOf(false) }
 
     LaunchedEffect(episodeCount, alerts) {
         val alert = alerts[movieId] ?: alerts[id] ?: return@LaunchedEffect
@@ -396,6 +411,26 @@ fun DetailScreen(
                                 Icon(
                                     Icons.Outlined.Forum,
                                     contentDescription = AppStrings.get(R.string.str_discussions),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                            DetailActionButton(
+                                enabled = ready,
+                                onClick = hapticClick {
+                                    if (movie != null) {
+                                        contribDialog = true
+                                        contribLoading = true
+                                        snackScope.launch {
+                                            contributors = runCatching { AnimeinExtraApi.movieContributors(movieId) }.getOrDefault(emptyList())
+                                            posterQueue = runCatching { AnimeinExtraApi.posterQueue(movieId) }.getOrDefault(emptyList())
+                                            contribLoading = false
+                                        }
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Group,
+                                    contentDescription = AppStrings.get(R.string.str_contributors),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
@@ -718,6 +753,59 @@ fun DetailScreen(
                 setSort(it)
                 showSortSheet = false
             },
+        )
+    }
+
+    if (contribDialog && movie != null) {
+        AppDialog(
+            icon = Icons.Outlined.Group,
+            title = AppStrings.get(R.string.str_contributors),
+            onDismiss = { contribDialog = false },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (contribLoading) {
+                        Text(AppStrings.get(R.string.settings_loading_wait))
+                    } else {
+                        if (contributors.isEmpty()) {
+                            Text("—")
+                        } else {
+                            contributors.take(6).forEach { c ->
+                                Text("• ${c.username}${if (!c.subtitle.isNullOrBlank()) " (${c.subtitle})" else ""}")
+                            }
+                        }
+                        Text("${AppStrings.get(R.string.str_poster_queue)}: ${posterQueue.size}", fontWeight = FontWeight.SemiBold)
+                        OutlinedTextField(
+                            value = editSuggestion,
+                            onValueChange = { editSuggestion = it },
+                            label = { Text(AppStrings.get(R.string.str_suggest_edit)) },
+                            maxLines = 3,
+                            enabled = !editSubmitting,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !editSubmitting && editSuggestion.isNotBlank() && UserSession.isLoggedIn(),
+                    onClick = hapticClick {
+                        editSubmitting = true
+                        snackScope.launch {
+                            runCatching {
+                                AnimeinExtraApi.submitMovieEdit(movieId, "sinopsis", editSuggestion)
+                            }.onSuccess {
+                                editSuggestion = ""
+                                contribDialog = false
+                                snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                            }.onFailure {
+                                snackbar.show(snackScope, it.toUserMessage())
+                            }
+                            editSubmitting = false
+                        }
+                    },
+                ) { Text(AppStrings.get(R.string.str_send)) }
+            },
+            dismissButton = { DialogCancelButton(AppStrings.get(R.string.str_close)) { contribDialog = false } },
         )
     }
 

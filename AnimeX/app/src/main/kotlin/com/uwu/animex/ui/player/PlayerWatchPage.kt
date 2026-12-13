@@ -160,7 +160,14 @@ import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.tracker.SyncSource
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material3.OutlinedTextField
+import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.user.AnimeinExtraApi
 import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
@@ -2380,12 +2387,60 @@ private fun EpisodeCommentsPanel(
                 .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            var epReportDialog by remember(viewModel.targetId) { mutableStateOf(false) }
+            var epReportMsg by remember(viewModel.targetId) { mutableStateOf("") }
+            var epReportBusy by remember(viewModel.targetId) { mutableStateOf(false) }
             Text(
                 AppStrings.get(R.string.str_comments),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
+            if (loggedIn) {
+                IconButton(onClick = hapticClick { epReportDialog = true }) {
+                    Icon(
+                        Icons.Outlined.Flag,
+                        contentDescription = AppStrings.get(R.string.str_report_episode),
+                        tint = cs.onSurfaceVariant,
+                    )
+                }
+            }
+            if (epReportDialog) {
+                AppDialog(
+                    icon = Icons.Outlined.Flag,
+                    title = AppStrings.get(R.string.str_report_episode),
+                    onDismiss = { if (!epReportBusy) epReportDialog = false },
+                    text = {
+                        OutlinedTextField(
+                            value = epReportMsg,
+                            onValueChange = { epReportMsg = it },
+                            placeholder = { Text(AppStrings.get(R.string.str_report_episode_hint)) },
+                            maxLines = 3,
+                            enabled = !epReportBusy,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
+                    confirmButton = {
+                        DialogDestructiveButton(AppStrings.get(R.string.str_report)) {
+                            if (!epReportBusy && epReportMsg.isNotBlank()) {
+                                epReportBusy = true
+                                snackScope.launch {
+                                    runCatching { AnimeinExtraApi.reportEpisode(viewModel.targetId, epReportMsg) }
+                                        .onSuccess {
+                                            epReportMsg = ""
+                                            epReportDialog = false
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                                        }.onFailure {
+                                            snackbar.show(snackScope, it.toUserMessage())
+                                        }
+                                    epReportBusy = false
+                                }
+                            }
+                        }
+                    },
+                    dismissButton = { DialogCancelButton { if (!epReportBusy) epReportDialog = false } },
+                )
+            }
             IconButton(onClick = hapticClick(block = onClose)) {
                 Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
             }

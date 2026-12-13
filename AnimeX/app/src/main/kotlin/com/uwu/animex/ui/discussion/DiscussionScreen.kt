@@ -493,6 +493,12 @@ fun DiscussionScreen(
                                             }
                                         },
                                         onReact = { item, type -> viewModel.react(item, type) },
+                                        onReactReply = { reply, type -> viewModel.reactReply(reply, type) },
+                                        onReportReply = { reply ->
+                                            viewModel.reportReply(reply) {
+                                                snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                                            }
+                                        },
                                         onOpenProfile = onOpenProfile,
                                         highlightedId = highlightedCommentId,
                                         modifier = animateItemExpressive(),
@@ -894,6 +900,8 @@ private fun ReplyItem(
     highlighted: Boolean = false,
     readOnly: Boolean = false,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
+    onReactReply: ((String) -> Unit)? = null,
+    onReportReply: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val time = reply.time ?: reply.createdAt
@@ -962,6 +970,20 @@ private fun ReplyItem(
                             enabled = canReply,
                             onClick = onReply,
                         )
+                        if (onReactReply != null) {
+                            ActionLabel(
+                                AppStrings.get(R.string.str_like),
+                                enabled = canReply,
+                                onClick = { onReactReply("1") },
+                            )
+                        }
+                        if (onReportReply != null) {
+                            ActionLabel(
+                                AppStrings.get(R.string.str_report),
+                                enabled = canReply,
+                                onClick = onReportReply,
+                            )
+                        }
                     }
                 }
             }
@@ -983,6 +1005,8 @@ internal fun DiscussionRow(
     onDelete: (UserApi.Discussion, () -> Unit) -> Unit,
     onReport: (UserApi.Discussion, () -> Unit) -> Unit,
     onReact: (UserApi.Discussion, String) -> Unit,
+    onReactReply: ((UserApi.Discussion, String) -> Unit)? = null,
+    onReportReply: ((UserApi.Discussion) -> Unit)? = null,
     modifier: Modifier = Modifier,
     highlightedId: String? = null,
     readOnly: Boolean = false,
@@ -1231,6 +1255,8 @@ internal fun DiscussionRow(
                                         )
                                     },
                                     onOpenProfile = onOpenProfile,
+                                    onReactReply = onReactReply?.let { fn -> { t -> fn(reply, t) } },
+                                    onReportReply = onReportReply?.let { fn -> { fn(reply) } },
                                 )
                             }
                         }

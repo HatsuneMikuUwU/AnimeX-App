@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.user.AnimeinExtraApi
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
@@ -340,6 +341,59 @@ class DiscussionViewModel private constructor(
                 DiscussionScope.Episode -> UserApi.episodeCommentReport(id)
                 DiscussionScope.Cuplix -> UserApi.cuplixCommentReport(id)
             }
+        }
+    }
+
+    fun reactReply(
+        reply: UserApi.Discussion,
+        type: String,
+    ) {
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        viewModelScope.launch {
+            runSuspendCatching { AnimeinExtraApi.replyAction(id, type) }
+                .onFailure { _events.tryEmit(it.toUserMessage()) }
+        }
+    }
+
+    fun editReply(
+        parent: UserApi.Discussion,
+        reply: UserApi.Discussion,
+        text: String,
+        onSuccess: () -> Unit,
+    ) {
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        val parentId = parent.id?.takeIf(String::isNotBlank) ?: return
+        if (text.isBlank()) return
+        performAction(refreshAfter = false, onSuccess = {
+            refreshReplies(parentId)
+            onSuccess()
+        }) {
+            AnimeinExtraApi.replyEdit(id, text)
+        }
+    }
+
+    fun deleteReply(
+        parent: UserApi.Discussion,
+        reply: UserApi.Discussion,
+        onSuccess: () -> Unit,
+    ) {
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        val parentId = parent.id?.takeIf(String::isNotBlank) ?: return
+        performAction(refreshAfter = false, onSuccess = {
+            refreshReplies(parentId)
+            onSuccess()
+        }) {
+            AnimeinExtraApi.replyDelete(id)
+        }
+    }
+
+    fun reportReply(
+        reply: UserApi.Discussion,
+        onSuccess: () -> Unit,
+    ) {
+        val id = reply.id?.takeIf(String::isNotBlank) ?: return
+        performAction(refreshAfter = false, onSuccess = onSuccess) {
+            AnimeinExtraApi.replyReport(id)
         }
     }
 

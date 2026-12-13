@@ -52,6 +52,14 @@ import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.OtherUserProfile
 import com.uwu.animex.data.user.UserApi
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import com.uwu.animex.data.user.AnimeinExtraApi
+import com.uwu.animex.data.user.CollectionCreatureItem
+import com.uwu.animex.data.user.MedalItem
+import com.uwu.animex.data.user.ProfileGalleryItem
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -93,6 +101,12 @@ fun AnimeinUserProfileScreen(
     var reportBusy by remember(userId) { mutableStateOf(false) }
     var reportReasonIndex by remember(userId) { mutableIntStateOf(0) }
     var reportCustomReason by remember(userId) { mutableStateOf("") }
+    var collectionDialog by remember(userId) { mutableStateOf(false) }
+    var colLoading by remember(userId) { mutableStateOf(false) }
+    var colMedals by remember(userId) { mutableStateOf<List<MedalItem>>(emptyList()) }
+    var colGallery by remember(userId) { mutableStateOf<List<ProfileGalleryItem>>(emptyList()) }
+    var colPokemon by remember(userId) { mutableStateOf<List<CollectionCreatureItem>>(emptyList()) }
+    var colWaifu by remember(userId) { mutableStateOf<List<CollectionCreatureItem>>(emptyList()) }
     var pullRefreshing by remember(userId) { mutableStateOf(false) }
 
     var favorites by remember(userId) { mutableStateOf<List<Movie>>(emptyList()) }
@@ -348,11 +362,33 @@ fun AnimeinUserProfileScreen(
                         message = AppStrings.get(R.string.str_failed_to_load_profile),
                     )
                 } else if (current != null) {
-                    OtherUserStatsSection(
-                        profile = current,
-                        loadedFavorites = if (favLoaded) favorites.size else null,
-                        hasMoreFavorites = favHasMore,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        OtherUserStatsSection(
+                            profile = current,
+                            loadedFavorites = if (favLoaded) favorites.size else null,
+                            hasMoreFavorites = favHasMore,
+                        )
+                        FilledTonalButton(
+                            onClick = hapticClick {
+                                collectionDialog = true
+                                colLoading = true
+                                scope.launch {
+                                    coroutineScope {
+                                        launch { colMedals = runCatching { AnimeinExtraApi.profileMedals(userId) }.getOrDefault(emptyList()) }
+                                        launch { colGallery = runCatching { AnimeinExtraApi.profileGallery(userId) }.getOrDefault(emptyList()) }
+                                        launch { colPokemon = runCatching { AnimeinExtraApi.profilePokemon(userId) }.getOrDefault(emptyList()) }
+                                        launch { colWaifu = runCatching { AnimeinExtraApi.profileWaifu(userId) }.getOrDefault(emptyList()) }
+                                    }
+                                    colLoading = false
+                                }
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        ) {
+                            Icon(Icons.Outlined.WorkspacePremium, contentDescription = null)
+                            Text("  ${AppStrings.get(R.string.str_collection)}")
+                        }
+                    }
                 }
             }
         }
@@ -411,7 +447,53 @@ fun AnimeinUserProfileScreen(
                     }
                 }
             },
-            dismissButton = { DialogCancelButton { if (!reportBusy) reportDialog = false } },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        enabled = !reportBusy,
+                        onClick = hapticClick {
+                            reportBusy = true
+                            scope.launch {
+                                try {
+                                    AnimeinExtraApi.unblockUser(userId)
+                                    reportDialog = false
+                                    snackbar.show(scope, AppStrings.get(R.string.str_unblocked))
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    snackbar.show(scope, e.toUserMessage())
+                                } finally {
+                                    reportBusy = false
+                                }
+                            }
+                        },
+                    ) { Text(AppStrings.get(R.string.str_unblock_user)) }
+                    DialogCancelButton { if (!reportBusy) reportDialog = false }
+                }
+            },
+        )
+    }
+}
+
+    if (collectionDialog) {
+        AppDialog(
+            icon = Icons.Outlined.WorkspacePremium,
+            title = AppStrings.get(R.string.str_collection),
+            onDismiss = { collectionDialog = false },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (colLoading) {
+                        Text(AppStrings.get(R.string.settings_loading_wait))
+                    } else {
+                        Text("${AppStrings.get(R.string.str_medals)}: ${colMedals.size}")
+                        Text("${AppStrings.get(R.string.str_gallery)}: ${colGallery.size}")
+                        Text("Pokemon: ${colPokemon.size} • Waifu: ${colWaifu.size}")
+                    }
+                }
+            },
+            confirmButton = {
+                DialogCancelButton(AppStrings.get(R.string.str_close)) { collectionDialog = false }
+            },
         )
     }
 }

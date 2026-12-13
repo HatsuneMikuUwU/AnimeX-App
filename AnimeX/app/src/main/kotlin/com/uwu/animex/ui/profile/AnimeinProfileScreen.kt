@@ -83,6 +83,19 @@ import com.uwu.animex.data.user.AnimeinHistoryItem
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserProfile
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.PersonSearch
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import com.uwu.animex.data.user.AnimeinExtraApi
+import com.uwu.animex.data.user.CollectionCreatureItem
+import com.uwu.animex.data.user.CuplixBookedItem
+import com.uwu.animex.data.user.DeviceSessionItem
+import com.uwu.animex.data.user.MedalItem
+import com.uwu.animex.data.user.ProfileGalleryItem
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppMotion
@@ -112,6 +125,9 @@ private enum class AccountDialog {
     USERNAME,
     EMAIL,
     PASSWORD,
+    DEVICES,
+    LOGOUT_ALL,
+    COLLECTION,
 }
 
 @Composable
@@ -120,6 +136,7 @@ fun AnimeinProfileScreen(
     onLogin: () -> Unit,
     onOpenDetail: (String) -> Unit = {},
     onPlay: (String, String, String?, String?) -> Unit = { _, _, _, _ -> },
+    onOpenCommunity: (Int) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val snackbar = remember { SnackbarHostState() }
@@ -290,7 +307,123 @@ fun AnimeinProfileScreen(
         )
     }
 
+    var devicesList by remember { mutableStateOf<List<DeviceSessionItem>>(emptyList()) }
+    var devicesLoading by remember { mutableStateOf(false) }
+    var medalsList by remember { mutableStateOf<List<MedalItem>>(emptyList()) }
+    var galleryList by remember { mutableStateOf<List<ProfileGalleryItem>>(emptyList()) }
+    var bookedCuplix by remember { mutableStateOf<List<CuplixBookedItem>>(emptyList()) }
+    var pokemonList by remember { mutableStateOf<List<CollectionCreatureItem>>(emptyList()) }
+    var waifuList by remember { mutableStateOf<List<CollectionCreatureItem>>(emptyList()) }
+    var collectionLoading by remember { mutableStateOf(false) }
+
     when (activeDialog) {
+        AccountDialog.DEVICES -> {
+            LaunchedEffect(Unit) {
+                devicesLoading = true
+                devicesList = runCatching { AnimeinExtraApi.userDevices() }.getOrDefault(emptyList())
+                devicesLoading = false
+            }
+            AppDialog(
+                icon = Icons.Outlined.Devices,
+                title = AppStrings.get(R.string.str_active_devices),
+                onDismiss = { activeDialog = null },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (devicesLoading) {
+                            Text(AppStrings.get(R.string.settings_loading_wait))
+                        } else if (devicesList.isEmpty()) {
+                            Text("—")
+                        } else {
+                            devicesList.take(8).forEach { d ->
+                                Text(
+                                    "${d.name}${if (d.isCurrent) " (Aktif)" else ""}${if (d.lastActive.isNotBlank()) " • ${d.lastActive}" else ""}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    DialogDestructiveButton(AppStrings.get(R.string.str_logout_all_devices)) {
+                        activeDialog = AccountDialog.LOGOUT_ALL
+                    }
+                },
+                dismissButton = { DialogCancelButton { activeDialog = null } },
+            )
+        }
+        AccountDialog.LOGOUT_ALL ->
+            AppDialog(
+                icon = Icons.AutoMirrored.Outlined.Logout,
+                title = AppStrings.get(R.string.str_logout_all_devices),
+                onDismiss = { if (!dialogBusy) activeDialog = null },
+                text = { Text(AppStrings.get(R.string.str_logout_all_confirm)) },
+                confirmButton = {
+                    DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
+                        dialogBusy = true
+                        scope.launch {
+                            try {
+                                AnimeinExtraApi.logoutAllDevices()
+                                UserSession.clear()
+                                activeDialog = null
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                snackbar.show(scope, e.toUserMessage())
+                            } finally {
+                                dialogBusy = false
+                            }
+                        }
+                    }
+                },
+                dismissButton = { DialogCancelButton { if (!dialogBusy) activeDialog = null } },
+            )
+        AccountDialog.COLLECTION -> {
+            val uid = user?.id.orEmpty()
+            LaunchedEffect(uid) {
+                if (uid.isNotBlank()) {
+                    collectionLoading = true
+                    coroutineScope {
+                        launch { medalsList = runCatching { AnimeinExtraApi.profileMedals(uid) }.getOrDefault(emptyList()) }
+                        launch { galleryList = runCatching { AnimeinExtraApi.profileGallery(uid) }.getOrDefault(emptyList()) }
+                        launch { bookedCuplix = runCatching { AnimeinExtraApi.cuplixBooked() }.getOrDefault(emptyList()) }
+                        launch { pokemonList = runCatching { AnimeinExtraApi.profilePokemon(uid) }.getOrDefault(emptyList()) }
+                        launch { waifuList = runCatching { AnimeinExtraApi.profileWaifu(uid) }.getOrDefault(emptyList()) }
+                    }
+                    collectionLoading = false
+                }
+            }
+            AppDialog(
+                icon = Icons.Outlined.WorkspacePremium,
+                title = AppStrings.get(R.string.str_collection),
+                onDismiss = { activeDialog = null },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (collectionLoading) {
+                            Text(AppStrings.get(R.string.settings_loading_wait))
+                        } else {
+                            Text("${AppStrings.get(R.string.str_medals)}: ${medalsList.size}", fontWeight = FontWeight.SemiBold)
+                            Text("${AppStrings.get(R.string.str_gallery)}: ${galleryList.size}", fontWeight = FontWeight.SemiBold)
+                            Text("${AppStrings.get(R.string.str_booked_cuplix)}: ${bookedCuplix.size}", fontWeight = FontWeight.SemiBold)
+                            Text("Pokemon: ${pokemonList.size} • Waifu: ${waifuList.size}", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = hapticClick {
+                            scope.launch {
+                                runCatching { AnimeinExtraApi.calculateMedals() }
+                                if (uid.isNotBlank()) {
+                                    medalsList = runCatching { AnimeinExtraApi.profileMedals(uid) }.getOrDefault(emptyList())
+                                }
+                                snackbar.show(scope, AppStrings.get(R.string.str_medals))
+                            }
+                        },
+                    ) { Text(AppStrings.get(R.string.str_recalculate_medals)) }
+                },
+                dismissButton = { DialogCancelButton(AppStrings.get(R.string.str_close)) { activeDialog = null } },
+            )
+        }
         AccountDialog.USERNAME -> {
             SingleFieldDialog(
                 icon = Icons.Outlined.Person,
@@ -540,6 +673,14 @@ fun AnimeinProfileScreen(
                         favoriteCount = if (favLoaded) favorites.size else null,
                         hasMoreFavorites = favHasMore,
                     )
+                    AnimeinCommunityHubSection(
+                        onOpenChat = { onOpenCommunity(0) },
+                        onOpenFindUser = { onOpenCommunity(1) },
+                        onOpenNotifTasks = { onOpenCommunity(2) },
+                        onOpenManraArena = { onOpenCommunity(3) },
+                        onOpenCollection = { activeDialog = AccountDialog.COLLECTION },
+                        onOpenDevices = { activeDialog = AccountDialog.DEVICES },
+                    )
                     AnimeinAccountSettingsSection(
                         user = u,
                         shareBusy = shareBusy,
@@ -631,6 +772,33 @@ private fun AnimeinStatsSection(
                 Modifier.weight(1f),
             )
         }
+    }
+}
+
+@Composable
+private fun AnimeinCommunityHubSection(
+    onOpenChat: () -> Unit,
+    onOpenFindUser: () -> Unit,
+    onOpenNotifTasks: () -> Unit,
+    onOpenManraArena: () -> Unit,
+    onOpenCollection: () -> Unit,
+    onOpenDevices: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            AppStrings.get(R.string.str_community_hub),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = cs.primary,
+            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
+        )
+        AccountActionRow(0, 6, Icons.Outlined.Forum, AppStrings.get(R.string.str_global_chat), "Chat komunitas Animein", onOpenChat)
+        AccountActionRow(1, 6, Icons.Outlined.PersonSearch, AppStrings.get(R.string.str_find_users), AppStrings.get(R.string.str_search_username_hint), onOpenFindUser)
+        AccountActionRow(2, 6, Icons.Outlined.Notifications, AppStrings.get(R.string.str_notif_and_tasks), AppStrings.get(R.string.str_daily_tasks), onOpenNotifTasks)
+        AccountActionRow(3, 6, Icons.Outlined.AutoStories, AppStrings.get(R.string.str_manra_and_arena), AppStrings.get(R.string.str_battle_leaderboard), onOpenManraArena)
+        AccountActionRow(4, 6, Icons.Outlined.CollectionsBookmark, AppStrings.get(R.string.str_collection), "${AppStrings.get(R.string.str_medals)}, ${AppStrings.get(R.string.str_gallery)}, Cuplix", onOpenCollection)
+        AccountActionRow(5, 6, Icons.Outlined.Devices, AppStrings.get(R.string.str_active_devices), AppStrings.get(R.string.str_logout_all_devices), onOpenDevices)
     }
 }
 
