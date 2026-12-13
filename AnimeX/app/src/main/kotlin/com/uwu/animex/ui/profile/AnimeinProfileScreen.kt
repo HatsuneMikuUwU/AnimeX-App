@@ -81,6 +81,7 @@ import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
+import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.data.user.UserSession
@@ -135,25 +136,30 @@ fun AnimeinProfileScreen(
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var pullRefreshing by remember { mutableStateOf(false) }
 
-    var favorites by remember { mutableStateOf<List<Movie>>(emptyList()) }
-    var favLoading by remember { mutableStateOf(false) }
-    var favLoaded by remember { mutableStateOf(false) }
-    var favError by remember { mutableStateOf<String?>(null) }
-    var favPage by remember { mutableIntStateOf(0) }
-    var favHasMore by remember { mutableStateOf(false) }
-    var favLoadingMore by remember { mutableStateOf(false) }
+    val initialSnapshot = remember(user?.id) { AnimeinProfileCache.peek(user?.id) }
+    var favorites by remember(user?.id) { mutableStateOf(initialSnapshot.favorites) }
+    var favLoading by remember(user?.id) { mutableStateOf(false) }
+    var favLoaded by remember(user?.id) { mutableStateOf(initialSnapshot.favLoaded) }
+    var favError by remember(user?.id) { mutableStateOf<String?>(null) }
+    var favPage by remember(user?.id) { mutableIntStateOf(initialSnapshot.favPage) }
+    var favHasMore by remember(user?.id) { mutableStateOf(initialSnapshot.favHasMore) }
+    var favLoadingMore by remember(user?.id) { mutableStateOf(false) }
 
-    var history by remember { mutableStateOf<List<AnimeinHistoryItem>>(emptyList()) }
-    var histLoading by remember { mutableStateOf(false) }
-    var histLoaded by remember { mutableStateOf(false) }
-    var histError by remember { mutableStateOf<String?>(null) }
-    var removingHistoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var historyAniZip by remember { mutableStateOf<Map<String, AniZipInfo>>(emptyMap()) }
+    var history by remember(user?.id) { mutableStateOf(initialSnapshot.history) }
+    var histLoading by remember(user?.id) { mutableStateOf(false) }
+    var histLoaded by remember(user?.id) { mutableStateOf(initialSnapshot.histLoaded) }
+    var histError by remember(user?.id) { mutableStateOf<String?>(null) }
+    var removingHistoryIds by remember(user?.id) { mutableStateOf<Set<String>>(emptySet()) }
+    var historyAniZip by remember(user?.id) { mutableStateOf<Map<String, AniZipInfo>>(emptyMap()) }
+    var histRefreshedSession by remember(user?.id) { mutableStateOf(false) }
 
-    suspend fun loadFavorites(reset: Boolean) {
+    suspend fun loadFavorites(
+        reset: Boolean,
+        silent: Boolean = false,
+    ) {
         if (!reset && (favLoading || favLoadingMore || !favHasMore)) return
         if (reset) {
-            favLoading = true
+            if (!silent) favLoading = true
             favError = null
         } else {
             favLoadingMore = true
@@ -161,22 +167,26 @@ fun AnimeinProfileScreen(
         try {
             val targetPage = if (reset) 0 else favPage + 1
             val pageItems = UserApi.favoriteMovies(targetPage)
-            if (reset) {
-                favorites = pageItems
-                favPage = 0
-            } else {
-                val seen = favorites.mapNotNull { it.id }.toHashSet()
-                favorites = favorites + pageItems.filter { it.id == null || it.id !in seen }
-                favPage = targetPage
-            }
-            favHasMore = pageItems.size >= FAVORITE_PAGE_MIN_SIZE
+            val nextList =
+                if (reset) {
+                    pageItems
+                } else {
+                    val seen = favorites.mapNotNull { it.id }.toHashSet()
+                    favorites + pageItems.filter { it.id == null || it.id !in seen }
+                }
+            val nextPage = if (reset) 0 else targetPage
+            val nextHasMore = pageItems.size >= FAVORITE_PAGE_MIN_SIZE
+            favorites = nextList
+            favPage = nextPage
+            favHasMore = nextHasMore
             favLoaded = true
             favError = null
+            AnimeinProfileCache.saveFavorites(UserSession.userId(), nextList, nextPage, nextHasMore)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (reset) {
-                favError = e.toUserMessage()
+                if (!favLoaded) favError = e.toUserMessage()
             } else {
                 snackbar.show(scope, AppStrings.get(R.string.str_failed_to_load_animein_favorites))
             }
@@ -186,17 +196,20 @@ fun AnimeinProfileScreen(
         }
     }
 
-    suspend fun loadHistory() {
-        histLoading = true
+    suspend fun loadHistory(silent: Boolean = false) {
+        if (!silent) histLoading = true
         histError = null
         try {
-            history = UserApi.historyEpisodes()
+            val items = UserApi.historyEpisodes()
+            history = items
             histLoaded = true
+            histRefreshedSession = true
             histError = null
+            AnimeinProfileCache.saveHistory(UserSession.userId(), items)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            histError = e.toUserMessage()
+            if (!histLoaded) histError = e.toUserMessage()
         } finally {
             histLoading = false
         }
@@ -206,9 +219,10 @@ fun AnimeinProfileScreen(
         if (loggedIn) {
             coroutineScope {
                 launch { val _ = runSuspendCatching { UserApi.refreshCurrentProfile() } }
-                launch { loadFavorites(reset = true) }
+                launch { loadFavorites(reset = true, silent = favLoaded) }
             }
         } else {
+            AnimeinProfileCache.clear()
             favorites = emptyList()
             favLoaded = false
             favError = null
@@ -216,14 +230,15 @@ fun AnimeinProfileScreen(
             favHasMore = false
             history = emptyList()
             histLoaded = false
+            histRefreshedSession = false
             histError = null
             historyAniZip = emptyMap()
         }
     }
 
     LaunchedEffect(loggedIn, tab) {
-        if (loggedIn && tab == 2 && !histLoaded && !histLoading) {
-            loadHistory()
+        if (loggedIn && tab == 2 && !histRefreshedSession && !histLoading) {
+            loadHistory(silent = histLoaded)
         }
     }
 
@@ -403,9 +418,9 @@ fun AnimeinProfileScreen(
                         try {
                             coroutineScope {
                                 launch { val _ = runSuspendCatching { UserApi.refreshCurrentProfile() } }
-                                launch { loadFavorites(reset = true) }
+                                launch { loadFavorites(reset = true, silent = favLoaded) }
                                 if (histLoaded || tab == 2) {
-                                    launch { loadHistory() }
+                                    launch { loadHistory(silent = histLoaded) }
                                 }
                             }
                         } finally {
@@ -481,8 +496,10 @@ fun AnimeinProfileScreen(
                                     val hid = item.id_history?.takeIf { it.isNotBlank() } ?: return@AnimeinHistoryListSection
                                     if (hid in removingHistoryIds) return@AnimeinHistoryListSection
                                     val previous = history
+                                    val updated = history.filterNot { it.id_history == hid }
                                     removingHistoryIds = removingHistoryIds + hid
-                                    history = history.filterNot { it.id_history == hid }
+                                    history = updated
+                                    AnimeinProfileCache.saveHistory(UserSession.userId(), updated)
                                     scope.launch {
                                         try {
                                             UserApi.removeHistory(hid)
@@ -490,6 +507,7 @@ fun AnimeinProfileScreen(
                                             throw e
                                         } catch (e: Exception) {
                                             history = previous
+                                            AnimeinProfileCache.saveHistory(UserSession.userId(), previous)
                                             snackbar.show(scope, e.toUserMessage())
                                         } finally {
                                             removingHistoryIds = removingHistoryIds - hid

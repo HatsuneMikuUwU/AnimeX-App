@@ -103,6 +103,7 @@ object UserApi {
 
     fun clearFavoriteCache() {
         _favoriteCache.value = emptyMap()
+        AnimeinProfileCache.clear()
     }
 
     @Volatile
@@ -849,6 +850,7 @@ object UserApi {
             authed = true,
         )
         rememberFavorite(movieId, favorite)
+        AnimeinProfileCache.onFavoriteChanged(movieId, favorite)
         Api.invalidateDetail(movieId)
     }
 

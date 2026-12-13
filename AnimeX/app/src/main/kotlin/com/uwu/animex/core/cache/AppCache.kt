@@ -5,6 +5,7 @@ import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
@@ -45,6 +46,7 @@ object AppCache {
             Api.clearCache()
             AniZip.clearCache()
             ArtworkGalleryCache.clearCache()
+            AnimeinProfileCache.clear()
             Translator.clearCache()
             SimilarRepo.clearCache()
             TenraiApi.clearCache()

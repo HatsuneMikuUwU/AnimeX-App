@@ -30,6 +30,7 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.tracker.TrackerOutbox
+import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
@@ -66,6 +67,7 @@ class AnimeXApp :
         MalIdLookup.init(this)
         AniZip.init(this)
         ArtworkGalleryCache.init(this)
+        AnimeinProfileCache.init(this)
         Translator.init(this)
 
         NotificationPrefs.init(this)
