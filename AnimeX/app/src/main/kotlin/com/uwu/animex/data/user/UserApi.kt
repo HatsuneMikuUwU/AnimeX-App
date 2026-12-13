@@ -526,6 +526,7 @@ object UserApi {
             likes = user.str("likes")?.toLongOrNull(),
             contribs = user.str("contribs")?.toLongOrNull(),
             dateJoin = user.str("date_join"),
+            shareFavorites = user.str("flag_movie").equals("Y", ignoreCase = true),
         )
     }
 
@@ -552,6 +553,7 @@ object UserApi {
                     likes = fetched.likes ?: cur.likes,
                     contribs = fetched.contribs ?: cur.contribs,
                     dateJoin = fetched.dateJoin ?: cur.dateJoin,
+                    shareFavorites = fetched.shareFavorites,
                 ).also { updated = it }
         }
         return updated
@@ -603,6 +605,7 @@ object UserApi {
                     likes = fetched.likes ?: baseProfile.likes,
                     contribs = fetched.contribs ?: baseProfile.contribs,
                     dateJoin = fetched.dateJoin ?: baseProfile.dateJoin,
+                    shareFavorites = fetched.shareFavorites,
                 )
             }
             ?: baseProfile
@@ -837,6 +840,60 @@ object UserApi {
                 authed = true,
             )
         return parseList(root, Movie::class.java)
+    }
+
+    suspend fun historyMovies(): List<Movie> {
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.USER_HISTORY_MOVIE),
+                authed = true,
+            )
+        return parseList(root, Movie::class.java)
+    }
+
+    suspend fun updateUsername(username: String) {
+        val clean = username.trim()
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_PROFILE_USERNAME),
+            form = mapOf("username" to clean),
+            authed = true,
+        )
+        UserSession.update { it.copy(username = clean) }
+    }
+
+    suspend fun updateEmail(email: String) {
+        val clean = email.trim()
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_PROFILE_EMAIL),
+            form = mapOf("email" to clean),
+            authed = true,
+        )
+        UserSession.update { it.copy(email = clean) }
+    }
+
+    suspend fun updatePassword(
+        oldPassword: String,
+        newPassword: String,
+    ) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_PROFILE_PASSWORD),
+            form = mapOf("pass_old" to oldPassword, "pass_new" to newPassword),
+            authed = true,
+        )
+    }
+
+    suspend fun setFavoriteShare(shared: Boolean) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_FAVORITE_SHARE),
+            form = mapOf("flag" to if (shared) "Y" else "N"),
+            authed = true,
+        )
+        UserSession.update { it.copy(shareFavorites = shared) }
     }
 
     suspend fun cuplixLike(

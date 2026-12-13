@@ -28,6 +28,7 @@ data class UserProfile(
     @SerializedName("likes") val likes: Long? = null,
     @SerializedName("contribs") val contribs: Long? = null,
     @SerializedName("date_join") val dateJoin: String? = null,
+    @SerializedName("flag_movie") val shareFavorites: Boolean = false,
     @SerializedName("default_account") val isDefaultAccount: Boolean = false,
 ) {
     val isAuthenticated: Boolean

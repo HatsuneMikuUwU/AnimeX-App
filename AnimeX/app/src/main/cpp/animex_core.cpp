@@ -274,6 +274,16 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("3/2/user/favorite/un");
   case USER_FAVORITE_MOVIE:
     return OBFUSCATED_TEXT("3/2/user/favorite/movie");
+  case USER_PROFILE_USERNAME:
+    return OBFUSCATED_TEXT("3/2/user/profile/username");
+  case USER_PROFILE_EMAIL:
+    return OBFUSCATED_TEXT("3/2/user/profile/email");
+  case USER_PROFILE_PASSWORD:
+    return OBFUSCATED_TEXT("3/2/user/profile/password");
+  case USER_FAVORITE_SHARE:
+    return OBFUSCATED_TEXT("3/2/user/favorite/share");
+  case USER_HISTORY_MOVIE:
+    return OBFUSCATED_TEXT("3/2/user/history/movie");
 
   default:
     return "";

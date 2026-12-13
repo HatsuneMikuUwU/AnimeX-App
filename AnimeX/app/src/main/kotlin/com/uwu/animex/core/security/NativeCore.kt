@@ -61,6 +61,11 @@ object NativeCore {
     const val USER_FAVORITE_DO = 53
     const val USER_FAVORITE_UN = 54
     const val USER_FAVORITE_MOVIE = 55
+    const val USER_PROFILE_USERNAME = 56
+    const val USER_PROFILE_EMAIL = 57
+    const val USER_PROFILE_PASSWORD = 58
+    const val USER_FAVORITE_SHARE = 59
+    const val USER_HISTORY_MOVIE = 60
 
     init {
         System.loadLibrary("animexcore")

@@ -22,6 +22,7 @@
     <!-- Common actions -->
     <string name="action_ok" translatable="false">OK</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
     <string name="action_restore">Restore</string>
     <string name="action_expand">Expand</string>
@@ -373,6 +374,21 @@
     <string name="str_profile_contribs">Contributions</string>
     <string name="str_profile_coins">Coins</string>
     <string name="str_profile_gems">Gems</string>
+    <string name="str_animein_account_settings">Account Settings</string>
+    <string name="str_change_username">Change username</string>
+    <string name="str_change_email">Change email</string>
+    <string name="str_change_password">Change password</string>
+    <string name="str_change_password_subtitle">Update your Animein account password</string>
+    <string name="str_current_password">Current password</string>
+    <string name="str_new_password">New password</string>
+    <string name="str_share_favorites">Public favorites</string>
+    <string name="str_share_favorites_subtitle">Allow others to view your Animein favorites list</string>
+    <string name="str_username_updated">Username updated</string>
+    <string name="str_email_updated">Email updated</string>
+    <string name="str_password_updated">Password updated</string>
+    <string name="str_failed_to_load_animein_history">Failed to load Animein history</string>
+    <string name="str_no_animein_history">No watch history yet</string>
+    <string name="str_no_animein_history_desc">Anime you watch while signed in to Animein will appear here.</string>
     <string name="str_connect_myanimelist">Connect MyAnimeList</string>
     <string name="str_connect_to_myanimelist_and_get_notified">Connect to MyAnimeList and get notified as soon as new episodes release.</string>
     <string name="str_connection_failed">Connection failed</string>

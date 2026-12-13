@@ -18,22 +18,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MonetizationOn
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,7 +57,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,6 +79,7 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
@@ -81,6 +95,12 @@ import java.util.Locale
 private const val FAVORITE_PAGE_MIN_SIZE = 10
 private const val LOAD_MORE_THRESHOLD_PX = 400
 
+private enum class AccountDialog {
+    USERNAME,
+    EMAIL,
+    PASSWORD,
+}
+
 @Composable
 fun AnimeinProfileScreen(
     onBack: () -> Unit,
@@ -94,8 +114,12 @@ fun AnimeinProfileScreen(
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val user by UserSession.user.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
+    var activeDialog by remember { mutableStateOf<AccountDialog?>(null) }
+    var accountBusy by remember { mutableStateOf(false) }
+    var shareBusy by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var pullRefreshing by remember { mutableStateOf(false) }
+
     var favorites by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var favLoading by remember { mutableStateOf(false) }
     var favLoaded by remember { mutableStateOf(false) }
@@ -103,6 +127,11 @@ fun AnimeinProfileScreen(
     var favPage by remember { mutableIntStateOf(0) }
     var favHasMore by remember { mutableStateOf(false) }
     var favLoadingMore by remember { mutableStateOf(false) }
+
+    var history by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var histLoading by remember { mutableStateOf(false) }
+    var histLoaded by remember { mutableStateOf(false) }
+    var histError by remember { mutableStateOf<String?>(null) }
 
     suspend fun loadFavorites(reset: Boolean) {
         if (!reset && (favLoading || favLoadingMore || !favHasMore)) return
@@ -140,6 +169,22 @@ fun AnimeinProfileScreen(
         }
     }
 
+    suspend fun loadHistory() {
+        histLoading = true
+        histError = null
+        try {
+            history = UserApi.historyMovies()
+            histLoaded = true
+            histError = null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            histError = e.toUserMessage()
+        } finally {
+            histLoading = false
+        }
+    }
+
     LaunchedEffect(loggedIn) {
         if (loggedIn) {
             coroutineScope {
@@ -152,6 +197,15 @@ fun AnimeinProfileScreen(
             favError = null
             favPage = 0
             favHasMore = false
+            history = emptyList()
+            histLoaded = false
+            histError = null
+        }
+    }
+
+    LaunchedEffect(loggedIn, tab) {
+        if (loggedIn && tab == 2 && !histLoaded && !histLoading) {
+            loadHistory()
         }
     }
 
@@ -186,6 +240,83 @@ fun AnimeinProfileScreen(
         )
     }
 
+    when (activeDialog) {
+        AccountDialog.USERNAME -> {
+            SingleFieldDialog(
+                icon = Icons.Outlined.Person,
+                title = AppStrings.get(R.string.str_change_username),
+                initial = user?.username.orEmpty(),
+                busy = accountBusy,
+                onDismiss = { if (!accountBusy) activeDialog = null },
+                onSubmit = { value ->
+                    scope.launch {
+                        accountBusy = true
+                        try {
+                            UserApi.updateUsername(value)
+                            activeDialog = null
+                            snackbar.show(scope, AppStrings.get(R.string.str_username_updated))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            snackbar.show(scope, e.toUserMessage())
+                        } finally {
+                            accountBusy = false
+                        }
+                    }
+                },
+            )
+        }
+        AccountDialog.EMAIL -> {
+            SingleFieldDialog(
+                icon = Icons.Outlined.Email,
+                title = AppStrings.get(R.string.str_change_email),
+                initial = user?.email.orEmpty(),
+                keyboardType = KeyboardType.Email,
+                busy = accountBusy,
+                onDismiss = { if (!accountBusy) activeDialog = null },
+                onSubmit = { value ->
+                    scope.launch {
+                        accountBusy = true
+                        try {
+                            UserApi.updateEmail(value)
+                            activeDialog = null
+                            snackbar.show(scope, AppStrings.get(R.string.str_email_updated))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            snackbar.show(scope, e.toUserMessage())
+                        } finally {
+                            accountBusy = false
+                        }
+                    }
+                },
+            )
+        }
+        AccountDialog.PASSWORD -> {
+            PasswordChangeDialog(
+                busy = accountBusy,
+                onDismiss = { if (!accountBusy) activeDialog = null },
+                onSubmit = { oldPass, newPass ->
+                    scope.launch {
+                        accountBusy = true
+                        try {
+                            UserApi.updatePassword(oldPass, newPass)
+                            activeDialog = null
+                            snackbar.show(scope, AppStrings.get(R.string.str_password_updated))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            snackbar.show(scope, e.toUserMessage())
+                        } finally {
+                            accountBusy = false
+                        }
+                    }
+                },
+            )
+        }
+        null -> Unit
+    }
+
     val animeinTabs =
         remember {
             listOf(
@@ -198,6 +329,11 @@ fun AnimeinProfileScreen(
                     AppStrings.get(R.string.str_favorites),
                     Icons.Outlined.FavoriteBorder,
                     Icons.Filled.Favorite,
+                ),
+                ProfileTab(
+                    AppStrings.get(R.string.str_history),
+                    Icons.Outlined.History,
+                    Icons.Filled.History,
                 ),
             )
         }
@@ -232,6 +368,9 @@ fun AnimeinProfileScreen(
                             coroutineScope {
                                 launch { val _ = runSuspendCatching { UserApi.refreshCurrentProfile() } }
                                 launch { loadFavorites(reset = true) }
+                                if (histLoaded || tab == 2) {
+                                    launch { loadHistory() }
+                                }
                             }
                         } finally {
                             pullRefreshing = false
@@ -260,25 +399,76 @@ fun AnimeinProfileScreen(
                         email = u?.email,
                         joined = u?.dateJoin?.let(::formatAnimeinJoinDate),
                     ),
-                tab = tab,
+                tab = if (tab == 0) 0 else 1,
                 scrollState = scrollState,
                 historyContent = {
-                    AnimeinFavoritesSection(
-                        items = favorites,
-                        loading = favLoading,
-                        loaded = favLoaded,
-                        error = favError,
-                        loadingMore = favLoadingMore,
-                        onRetry = { scope.launch { loadFavorites(reset = true) } },
-                        onOpenDetail = onOpenDetail,
-                    )
+                    AnimatedContent(
+                        targetState = tab == 2,
+                        transitionSpec = { AppMotion.fadeThrough() },
+                        label = "animein-subtab",
+                    ) { showHistory ->
+                        if (showHistory) {
+                            AnimeinMovieListSection(
+                                items = history,
+                                loading = histLoading,
+                                loaded = histLoaded,
+                                error = histError,
+                                loadingMore = false,
+                                emptyIcon = Icons.Outlined.History,
+                                emptyTitle = AppStrings.get(R.string.str_no_animein_history),
+                                emptyDescription = AppStrings.get(R.string.str_no_animein_history_desc),
+                                errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_history),
+                                onRetry = { scope.launch { loadHistory() } },
+                                onOpenDetail = onOpenDetail,
+                            )
+                        } else {
+                            AnimeinMovieListSection(
+                                items = favorites,
+                                loading = favLoading,
+                                loaded = favLoaded,
+                                error = favError,
+                                loadingMore = favLoadingMore,
+                                emptyIcon = Icons.Outlined.FavoriteBorder,
+                                emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
+                                emptyDescription = AppStrings.get(R.string.str_no_animein_favorites_desc),
+                                errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
+                                onRetry = { scope.launch { loadFavorites(reset = true) } },
+                                onOpenDetail = onOpenDetail,
+                            )
+                        }
+                    }
                 },
             ) {
-                AnimeinStatsSection(
-                    user = u,
-                    favoriteCount = if (favLoaded) favorites.size else null,
-                    hasMoreFavorites = favHasMore,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    AnimeinStatsSection(
+                        user = u,
+                        favoriteCount = if (favLoaded) favorites.size else null,
+                        hasMoreFavorites = favHasMore,
+                    )
+                    AnimeinAccountSettingsSection(
+                        user = u,
+                        shareBusy = shareBusy,
+                        onEditUsername = { activeDialog = AccountDialog.USERNAME },
+                        onEditEmail = { activeDialog = AccountDialog.EMAIL },
+                        onEditPassword = { activeDialog = AccountDialog.PASSWORD },
+                        onToggleShareFavorites = { next ->
+                            if (!shareBusy) {
+                                scope.launch {
+                                    shareBusy = true
+                                    try {
+                                        UserApi.setFavoriteShare(next)
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        snackbar.show(scope, e.toUserMessage())
+                                    } finally {
+                                        shareBusy = false
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
             }
         }
     }
@@ -372,12 +562,217 @@ private fun AnimeinStatsSection(
 }
 
 @Composable
-private fun AnimeinFavoritesSection(
+private fun AnimeinAccountSettingsSection(
+    user: UserProfile?,
+    shareBusy: Boolean,
+    onEditUsername: () -> Unit,
+    onEditEmail: () -> Unit,
+    onEditPassword: () -> Unit,
+    onToggleShareFavorites: (Boolean) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            AppStrings.get(R.string.str_animein_account_settings),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = cs.primary,
+            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
+        )
+        AccountActionRow(
+            index = 0,
+            count = 4,
+            icon = Icons.Outlined.Person,
+            title = AppStrings.get(R.string.str_change_username),
+            subtitle = user?.username.orEmpty().ifBlank { "—" },
+            onClick = onEditUsername,
+        )
+        AccountActionRow(
+            index = 1,
+            count = 4,
+            icon = Icons.Outlined.Email,
+            title = AppStrings.get(R.string.str_change_email),
+            subtitle = user?.email.orEmpty().ifBlank { "—" },
+            onClick = onEditEmail,
+        )
+        AccountActionRow(
+            index = 2,
+            count = 4,
+            icon = Icons.Outlined.Lock,
+            title = AppStrings.get(R.string.str_change_password),
+            subtitle = AppStrings.get(R.string.str_change_password_subtitle),
+            onClick = onEditPassword,
+        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(groupedItemShape(3, 4))
+                .cardBackground()
+                .clickable(
+                    enabled = !shareBusy,
+                    onClick = hapticClick { onToggleShareFavorites(!(user?.shareFavorites == true)) },
+                ).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            ShapedIconBadge(icon = Icons.Outlined.Public)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    AppStrings.get(R.string.str_share_favorites),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                )
+                Text(
+                    AppStrings.get(R.string.str_share_favorites_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = user?.shareFavorites == true,
+                enabled = !shareBusy,
+                onCheckedChange = onToggleShareFavorites,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountActionRow(
+    index: Int,
+    count: Int,
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(groupedItemShape(index, count))
+            .cardBackground()
+            .clickable(onClick = hapticClick(block = onClick))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        ShapedIconBadge(icon = icon)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = cs.onSurface,
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SingleFieldDialog(
+    icon: ImageVector,
+    title: String,
+    initial: String,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    busy: Boolean,
+    onDismiss: () -> Unit,
+    onSubmit: (String) -> Unit,
+) {
+    var value by remember(initial) { mutableStateOf(initial) }
+    AppDialog(
+        icon = icon,
+        onDismiss = onDismiss,
+        title = title,
+        text = {
+            OutlinedTextField(
+                value = value,
+                onValueChange = { value = it },
+                singleLine = true,
+                enabled = !busy,
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !busy && value.trim().isNotEmpty(),
+                onClick = hapticClick { onSubmit(value.trim()) },
+            ) {
+                Text(AppStrings.get(R.string.action_save), fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { DialogCancelButton(onClick = onDismiss) },
+    )
+}
+
+@Composable
+private fun PasswordChangeDialog(
+    busy: Boolean,
+    onDismiss: () -> Unit,
+    onSubmit: (oldPassword: String, newPassword: String) -> Unit,
+) {
+    var oldPass by remember { mutableStateOf("") }
+    var newPass by remember { mutableStateOf("") }
+    AppDialog(
+        icon = Icons.Outlined.Lock,
+        onDismiss = onDismiss,
+        title = AppStrings.get(R.string.str_change_password),
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = oldPass,
+                    onValueChange = { oldPass = it },
+                    label = { Text(AppStrings.get(R.string.str_current_password)) },
+                    singleLine = true,
+                    enabled = !busy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = newPass,
+                    onValueChange = { newPass = it },
+                    label = { Text(AppStrings.get(R.string.str_new_password)) },
+                    singleLine = true,
+                    enabled = !busy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !busy && oldPass.isNotEmpty() && newPass.isNotEmpty(),
+                onClick = hapticClick { onSubmit(oldPass, newPass) },
+            ) {
+                Text(AppStrings.get(R.string.action_save), fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { DialogCancelButton(onClick = onDismiss) },
+    )
+}
+
+@Composable
+private fun AnimeinMovieListSection(
     items: List<Movie>,
     loading: Boolean,
     loaded: Boolean,
     error: String?,
     loadingMore: Boolean,
+    emptyIcon: ImageVector,
+    emptyTitle: String,
+    emptyDescription: String,
+    errorMessage: String,
     onRetry: () -> Unit,
     onOpenDetail: (String) -> Unit,
 ) {
@@ -385,7 +780,7 @@ private fun AnimeinFavoritesSection(
     AnimatedContent(
         targetState = Triple(items.isEmpty(), loading || (!loaded && error == null), error),
         transitionSpec = { AppMotion.fadeThrough() },
-        label = "animein-favs",
+        label = "animein-movie-list",
     ) { (empty, isLoading, err) ->
         when {
             empty && isLoading -> {
@@ -397,7 +792,7 @@ private fun AnimeinFavoritesSection(
                 StatsPlaceholder(
                     loading = false,
                     onRetry = onRetry,
-                    message = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
+                    message = errorMessage,
                 )
             }
             empty -> {
@@ -407,20 +802,20 @@ private fun AnimeinFavoritesSection(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
-                        Icons.Outlined.FavoriteBorder,
+                        emptyIcon,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp),
                         tint = cs.onSurfaceVariant,
                     )
                     Text(
-                        AppStrings.get(R.string.str_no_animein_favorites),
+                        emptyTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = cs.onSurface,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        AppStrings.get(R.string.str_no_animein_favorites_desc),
+                        emptyDescription,
                         style = MaterialTheme.typography.bodyMedium,
                         color = cs.onSurfaceVariant,
                         textAlign = TextAlign.Center,

@@ -68,6 +68,11 @@ enum EndpointOperation {
   USER_FAVORITE_DO = 53,
   USER_FAVORITE_UN = 54,
   USER_FAVORITE_MOVIE = 55,
+  USER_PROFILE_USERNAME = 56,
+  USER_PROFILE_EMAIL = 57,
+  USER_PROFILE_PASSWORD = 58,
+  USER_FAVORITE_SHARE = 59,
+  USER_HISTORY_MOVIE = 60,
 };
 
 std::string decodeSecret(const char *maskedHexText);
