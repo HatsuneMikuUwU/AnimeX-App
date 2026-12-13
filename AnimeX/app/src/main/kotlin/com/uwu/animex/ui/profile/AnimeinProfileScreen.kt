@@ -1,6 +1,7 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
 )
 
 package com.uwu.animex.ui.profile
@@ -10,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.BarChart
@@ -41,6 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -62,7 +68,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -70,7 +75,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.ArtworkOverride
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
@@ -87,8 +96,10 @@ import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.detail.DetailActionButton
+import com.uwu.animex.ui.detail.EpisodeMetaChip
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -118,6 +129,7 @@ fun AnimeinProfileScreen(
     val scrollState = rememberScrollState()
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val user by UserSession.user.collectAsStateWithLifecycle()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
     var activeDialog by remember { mutableStateOf<AccountDialog?>(null) }
     var accountBusy by remember { mutableStateOf(false) }
@@ -138,6 +150,7 @@ fun AnimeinProfileScreen(
     var histLoaded by remember { mutableStateOf(false) }
     var histError by remember { mutableStateOf<String?>(null) }
     var removingHistoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var historyAniZip by remember { mutableStateOf<Map<String, AniZipInfo>>(emptyMap()) }
 
     suspend fun loadFavorites(reset: Boolean) {
         if (!reset && (favLoading || favLoadingMore || !favHasMore)) return
@@ -206,12 +219,31 @@ fun AnimeinProfileScreen(
             history = emptyList()
             histLoaded = false
             histError = null
+            historyAniZip = emptyMap()
         }
     }
 
     LaunchedEffect(loggedIn, tab) {
         if (loggedIn && tab == 2 && !histLoaded && !histLoading) {
             loadHistory()
+        }
+    }
+
+    LaunchedEffect(loggedIn, tab, history) {
+        if (!loggedIn || tab != 2 || history.isEmpty()) return@LaunchedEffect
+        val movieIds =
+            history
+                .mapNotNull { it.id_movie?.takeIf { id -> id.isNotBlank() } }
+                .distinct()
+                .filterNot { it in historyAniZip }
+        if (movieIds.isEmpty()) return@LaunchedEffect
+        coroutineScope {
+            movieIds.forEach { mId ->
+                launch {
+                    val info = runSuspendCatching { AniZip.load(mId) }.getOrNull() ?: return@launch
+                    historyAniZip = historyAniZip + (mId to info)
+                }
+            }
         }
     }
 
@@ -416,6 +448,8 @@ fun AnimeinProfileScreen(
                         if (showHistory) {
                             AnimeinHistoryListSection(
                                 items = history,
+                                aniZipMap = historyAniZip,
+                                artworkOverrides = artworkOverrides,
                                 loading = histLoading,
                                 loaded = histLoaded,
                                 error = histError,
@@ -468,6 +502,7 @@ fun AnimeinProfileScreen(
                         } else {
                             AnimeinMovieListSection(
                                 items = favorites,
+                                artworkOverrides = artworkOverrides,
                                 loading = favLoading,
                                 loaded = favLoaded,
                                 error = favError,
@@ -731,16 +766,15 @@ private fun SingleFieldDialog(
     onDismiss: () -> Unit,
     onSubmit: (String) -> Unit,
 ) {
-    var value by remember(initial) { mutableStateOf(initial) }
+    val state = rememberTextFieldState(initialText = initial)
     AppDialog(
         icon = icon,
         onDismiss = onDismiss,
         title = title,
         text = {
             OutlinedTextField(
-                value = value,
-                onValueChange = { value = it },
-                singleLine = true,
+                state = state,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !busy,
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                 modifier = Modifier.fillMaxWidth(),
@@ -748,8 +782,8 @@ private fun SingleFieldDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !busy && value.trim().isNotEmpty(),
-                onClick = hapticClick { onSubmit(value.trim()) },
+                enabled = !busy && state.text.toString().trim().isNotEmpty(),
+                onClick = hapticClick { onSubmit(state.text.toString().trim()) },
             ) {
                 Text(AppStrings.get(R.string.action_save), fontWeight = FontWeight.Bold)
             }
@@ -764,31 +798,25 @@ private fun PasswordChangeDialog(
     onDismiss: () -> Unit,
     onSubmit: (oldPassword: String, newPassword: String) -> Unit,
 ) {
-    var oldPass by remember { mutableStateOf("") }
-    var newPass by remember { mutableStateOf("") }
+    val oldPass = rememberTextFieldState()
+    val newPass = rememberTextFieldState()
     AppDialog(
         icon = Icons.Outlined.Lock,
         onDismiss = onDismiss,
         title = AppStrings.get(R.string.str_change_password),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = oldPass,
-                    onValueChange = { oldPass = it },
+                OutlinedSecureTextField(
+                    state = oldPass,
                     label = { Text(AppStrings.get(R.string.str_current_password)) },
-                    singleLine = true,
                     enabled = !busy,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
-                    value = newPass,
-                    onValueChange = { newPass = it },
+                OutlinedSecureTextField(
+                    state = newPass,
                     label = { Text(AppStrings.get(R.string.str_new_password)) },
-                    singleLine = true,
                     enabled = !busy,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -796,8 +824,8 @@ private fun PasswordChangeDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !busy && oldPass.isNotEmpty() && newPass.isNotEmpty(),
-                onClick = hapticClick { onSubmit(oldPass, newPass) },
+                enabled = !busy && oldPass.text.isNotEmpty() && newPass.text.isNotEmpty(),
+                onClick = hapticClick { onSubmit(oldPass.text.toString(), newPass.text.toString()) },
             ) {
                 Text(AppStrings.get(R.string.action_save), fontWeight = FontWeight.Bold)
             }
@@ -809,6 +837,7 @@ private fun PasswordChangeDialog(
 @Composable
 private fun AnimeinMovieListSection(
     items: List<Movie>,
+    artworkOverrides: Map<String, ArtworkOverride>,
     loading: Boolean,
     loaded: Boolean,
     error: String?,
@@ -872,12 +901,20 @@ private fun AnimeinMovieListSection(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     items.forEachIndexed { index, movie ->
-                        val meta =
+                        val metaChips =
                             listOfNotNull(
-                                movie.type?.takeIf { it.isNotBlank() },
-                                movie.status?.takeIf { it.isNotBlank() },
-                                movie.year?.takeIf { it.isNotBlank() },
-                            ).joinToString(" • ")
+                                movie.type
+                                    ?.trim()
+                                    ?.takeIf { it.isNotEmpty() && !it.equals("null", true) && it != "-" }
+                                    ?.let(AppStrings::animeType),
+                                movie.status
+                                    ?.trim()
+                                    ?.takeIf { it.isNotEmpty() && !it.equals("null", true) && it != "-" }
+                                    ?.let(AppStrings::airingStatus),
+                                movie.year
+                                    ?.trim()
+                                    ?.takeIf { it.isNotEmpty() && !it.equals("null", true) && it != "-" },
+                            )
                         Row(
                             Modifier
                                 .fillMaxWidth()
@@ -892,7 +929,12 @@ private fun AnimeinMovieListSection(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Poster(movie.image_poster, Modifier.size(48.dp, 68.dp), 12.dp)
+                            Poster(
+                                movie.resolvedPoster(artworkOverrides),
+                                Modifier.size(48.dp, 68.dp),
+                                12.dp,
+                                keepPrevious = true,
+                            )
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     movie.title.orEmpty(),
@@ -902,14 +944,20 @@ private fun AnimeinMovieListSection(
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                if (meta.isNotBlank()) {
-                                    Text(
-                                        meta,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = cs.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                                if (metaChips.isNotEmpty()) {
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.padding(top = 2.dp),
+                                    ) {
+                                        metaChips.forEach { info ->
+                                            EpisodeMetaChip(
+                                                label = info,
+                                                containerColor = cs.surfaceContainerHighest,
+                                                contentColor = cs.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -929,6 +977,8 @@ private fun AnimeinMovieListSection(
 @Composable
 private fun AnimeinHistoryListSection(
     items: List<AnimeinHistoryItem>,
+    aniZipMap: Map<String, AniZipInfo>,
+    artworkOverrides: Map<String, ArtworkOverride>,
     loading: Boolean,
     loaded: Boolean,
     error: String?,
@@ -990,11 +1040,37 @@ private fun AnimeinHistoryListSection(
                 ) {
                     items.forEachIndexed { index, item ->
                         val hid = item.id_history.orEmpty()
+                        val epNum = item.index?.trim()?.toIntOrNull()
+                        val aniZipEp =
+                            if (epNum != null) {
+                                item.id_movie?.let { aniZipMap[it] }?.episodes?.get(epNum)
+                            } else {
+                                null
+                            }
+                        val overrideArt = item.id_movie?.let { artworkOverrides[it] }
+                        val thumbUrl =
+                            aniZipEp?.image?.takeIf { it.isNotBlank() }
+                                ?: item.image?.takeIf { it.isNotBlank() }
+                                ?: overrideArt?.cover?.takeIf { it.isNotBlank() }
+                                ?: overrideArt?.poster?.takeIf { it.isNotBlank() }
+                        val epIdx = item.index?.trim()?.takeIf { it.isNotBlank() }
+                        val zipTitle = aniZipEp?.title?.trim()?.takeIf { it.isNotBlank() }
                         val epSubtitle =
-                            item.title?.takeIf { it.isNotBlank() }
-                                ?: item.index?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
-                                ?: ""
-                        val watchedAt = item.key_time_stream?.takeIf { it.isNotBlank() }
+                            when {
+                                zipTitle != null && epIdx != null -> "Ep $epIdx • $zipTitle"
+                                zipTitle != null -> zipTitle
+                                else ->
+                                    item.title?.takeIf { it.isNotBlank() }
+                                        ?: epIdx?.let { "Episode $it" }
+                                        ?: ""
+                            }
+                        val metaChips =
+                            listOfNotNull(
+                                aniZipEp?.rating?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
+                                aniZipEp?.runtime?.let { "${it}m" },
+                                item.key_time_stream?.takeIf { it.isNotBlank() }
+                                    ?: AniZip.formatDate(aniZipEp?.airDate),
+                            )
                         Row(
                             Modifier
                                 .fillMaxWidth()
@@ -1005,7 +1081,7 @@ private fun AnimeinHistoryListSection(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Poster(item.image, Modifier.size(92.dp, 56.dp), 12.dp)
+                            Poster(thumbUrl, Modifier.size(92.dp, 56.dp), 12.dp, keepPrevious = true)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     item.movie?.takeIf { it.isNotBlank() } ?: epSubtitle,
@@ -1024,14 +1100,20 @@ private fun AnimeinHistoryListSection(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
-                                if (watchedAt != null) {
-                                    Text(
-                                        watchedAt,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = cs.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                                if (metaChips.isNotEmpty()) {
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    ) {
+                                        metaChips.forEach { info ->
+                                            EpisodeMetaChip(
+                                                label = info,
+                                                containerColor = cs.surfaceContainerHighest,
+                                                contentColor = cs.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
                                 }
                             }
                             if (hid.isNotBlank()) {
