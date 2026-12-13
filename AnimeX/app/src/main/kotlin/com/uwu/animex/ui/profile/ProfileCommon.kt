@@ -101,7 +101,7 @@ import kotlin.math.min
 
 @Composable
 internal fun ProfileScaffold(
-    title: String,
+    title: String? = null,
     onBack: () -> Unit,
     snackbar: SnackbarHostState,
     actions: (@Composable RowScope.() -> Unit)? = null,
@@ -118,7 +118,12 @@ internal fun ProfileScaffold(
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = onBack,
-                title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title =
+                    title
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { text ->
+                            { Text(text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        },
                 actions = actions,
             )
         },

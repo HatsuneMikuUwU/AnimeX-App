@@ -640,6 +640,25 @@ object UserApi {
         )
     }
 
+    suspend fun reportOtherProfile(
+        userId: String,
+        reason: String,
+    ) {
+        val targetId = userId.trim()
+        val cleanReason = reason.trim()
+        if (targetId.isEmpty() || cleanReason.isEmpty()) return
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_REPORT_DO),
+            form =
+                mapOf(
+                    "id_user_report" to targetId,
+                    "reason" to cleanReason,
+                ),
+            authed = true,
+        )
+    }
+
     suspend fun refreshCurrentProfile(): UserProfile? {
         val current = UserSession.user.value ?: return null
         if (!current.isAuthenticated) return null

@@ -725,6 +725,12 @@
     <string name="str_report_an_issue">Laporkan kendala</string>
     <string name="str_report_comment">Laporkan komentar?</string>
     <string name="str_report_discussion">Laporkan diskusi?</string>
+    <string name="str_report_profile">Laporkan profil?</string>
+    <string name="str_report_reason_hint">Alasan laporan</string>
+    <string name="str_report_reason_spam">Spam atau penipuan</string>
+    <string name="str_report_reason_inappropriate">Profil atau avatar tidak pantas</string>
+    <string name="str_report_reason_harassment">Pelecehan atau ujaran kebencian</string>
+    <string name="str_report_reason_other">Lainnya</string>
     <string name="str_request_cancelled">Request dibatalkan</string>
     <string name="str_requires_android_12_or_higher">Butuh Android 12 ke atas</string>
     <string name="str_requires_android_13_or_higher">Butuh Android 13 ke atas</string>

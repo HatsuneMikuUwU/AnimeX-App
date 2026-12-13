@@ -733,6 +733,12 @@
     <string name="str_report_an_issue">Report an issue</string>
     <string name="str_report_comment">Report comment?</string>
     <string name="str_report_discussion">Report discussion?</string>
+    <string name="str_report_profile">Report profile?</string>
+    <string name="str_report_reason_hint">Reason for report</string>
+    <string name="str_report_reason_spam">Spam or scam</string>
+    <string name="str_report_reason_inappropriate">Inappropriate profile or avatar</string>
+    <string name="str_report_reason_harassment">Harassment or hate speech</string>
+    <string name="str_report_reason_other">Other</string>
     <string name="str_request_cancelled">Request cancelled</string>
     <string name="str_requires_android_12_or_higher">Requires Android 12 or higher</string>
     <string name="str_requires_android_13_or_higher">Requires Android 13 or higher</string>

@@ -20,13 +20,16 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +53,10 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.OtherUserProfile
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogDestructiveButton
+import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
@@ -82,6 +89,10 @@ fun AnimeinUserProfileScreen(
     var profileLoading by remember(userId) { mutableStateOf(true) }
     var profileError by remember(userId) { mutableStateOf<String?>(null) }
     var likeBusy by remember(userId) { mutableStateOf(false) }
+    var reportDialog by remember(userId) { mutableStateOf(false) }
+    var reportBusy by remember(userId) { mutableStateOf(false) }
+    var reportReasonIndex by remember(userId) { mutableIntStateOf(0) }
+    var reportCustomReason by remember(userId) { mutableStateOf("") }
     var pullRefreshing by remember(userId) { mutableStateOf(false) }
 
     var favorites by remember(userId) { mutableStateOf<List<Movie>>(emptyList()) }
@@ -205,8 +216,18 @@ fun AnimeinUserProfileScreen(
             )
         }
 
+    val reportReasons =
+        remember {
+            listOf(
+                AppStrings.get(R.string.str_report_reason_spam),
+                AppStrings.get(R.string.str_report_reason_inappropriate),
+                AppStrings.get(R.string.str_report_reason_harassment),
+                AppStrings.get(R.string.str_report_reason_other),
+            )
+        }
+
     ProfileScaffold(
-        title = resolvedTitle,
+        title = null,
         onBack = onBack,
         snackbar = snackbar,
         actions =
@@ -244,6 +265,25 @@ fun AnimeinUserProfileScreen(
                             if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = AppStrings.get(R.string.str_like),
                             tint = if (liked) cs.primary else cs.onSurface,
+                        )
+                    }
+                    DetailActionButton(
+                        enabled = !reportBusy,
+                        onClick =
+                            hapticClick {
+                                if (!loggedIn) {
+                                    onNeedLogin()
+                                    return@hapticClick
+                                }
+                                reportReasonIndex = 0
+                                reportCustomReason = ""
+                                reportDialog = true
+                            },
+                    ) {
+                        Icon(
+                            Icons.Outlined.Flag,
+                            contentDescription = AppStrings.get(R.string.str_report),
+                            tint = cs.onSurface,
                         )
                     }
                 }
@@ -316,6 +356,63 @@ fun AnimeinUserProfileScreen(
                 }
             }
         }
+    }
+
+    if (reportDialog) {
+        val isOther = reportReasonIndex == reportReasons.lastIndex
+        AppDialog(
+            icon = Icons.Outlined.Flag,
+            title = AppStrings.get(R.string.str_report_profile),
+            onDismiss = { if (!reportBusy) reportDialog = false },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    reportReasons.forEachIndexed { index, label ->
+                        DialogOptionRow(
+                            label = label,
+                            selected = reportReasonIndex == index,
+                            onClick = { if (!reportBusy) reportReasonIndex = index },
+                        )
+                    }
+                    if (isOther) {
+                        OutlinedTextField(
+                            value = reportCustomReason,
+                            onValueChange = { reportCustomReason = it },
+                            placeholder = { Text(AppStrings.get(R.string.str_report_reason_hint)) },
+                            singleLine = false,
+                            maxLines = 3,
+                            enabled = !reportBusy,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                DialogDestructiveButton(AppStrings.get(R.string.str_report)) {
+                    if (reportBusy) return@DialogDestructiveButton
+                    val reason =
+                        if (isOther) {
+                            reportCustomReason.trim().ifEmpty { reportReasons[reportReasonIndex] }
+                        } else {
+                            reportReasons[reportReasonIndex]
+                        }
+                    reportBusy = true
+                    scope.launch {
+                        try {
+                            UserApi.reportOtherProfile(userId, reason)
+                            reportDialog = false
+                            snackbar.show(scope, AppStrings.get(R.string.str_report_sent))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            snackbar.show(scope, e.toUserMessage())
+                        } finally {
+                            reportBusy = false
+                        }
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!reportBusy) reportDialog = false } },
+        )
     }
 }
 
