@@ -372,8 +372,6 @@
     <string name="str_profile_views">Views</string>
     <string name="str_profile_likes">Likes</string>
     <string name="str_profile_contribs">Contributions</string>
-    <string name="str_profile_coins">Coins</string>
-    <string name="str_profile_gems">Gems</string>
     <string name="str_animein_account_settings">Account Settings</string>
     <string name="str_change_username">Change username</string>
     <string name="str_change_email">Change email</string>

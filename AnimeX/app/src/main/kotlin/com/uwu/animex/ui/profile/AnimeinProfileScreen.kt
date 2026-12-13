@@ -34,7 +34,6 @@ import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MonetizationOn
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Stars
@@ -581,8 +580,6 @@ private fun AnimeinStatsSection(
     val small = 12.dp
     val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
     val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val midLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = big, bottomStart = small)
-    val midMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = small, bottomStart = big)
     val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
     val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
 
@@ -621,7 +618,7 @@ private fun AnimeinStatsSection(
                 AppStrings.get(R.string.str_profile_likes),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
-                midLeaning,
+                botLeaning,
                 Modifier.weight(1f),
             )
             HighlightTile(
@@ -630,26 +627,6 @@ private fun AnimeinStatsSection(
                 AppStrings.get(R.string.str_profile_contribs),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                midMirrored,
-                Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HighlightTile(
-                Icons.Outlined.MonetizationOn,
-                formatCount(user?.coin ?: 0L),
-                AppStrings.get(R.string.str_profile_coins),
-                cs.secondaryContainer,
-                cs.onSecondaryContainer,
-                botLeaning,
-                Modifier.weight(1f),
-            )
-            HighlightTile(
-                Icons.Outlined.Stars,
-                formatCount(user?.money ?: 0L),
-                AppStrings.get(R.string.str_profile_gems),
-                cs.tertiaryContainer,
-                cs.onTertiaryContainer,
                 botMirrored,
                 Modifier.weight(1f),
             )

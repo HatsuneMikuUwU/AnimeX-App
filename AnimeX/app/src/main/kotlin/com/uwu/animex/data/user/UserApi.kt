@@ -543,8 +543,6 @@ object UserApi {
             image = resolvedImage,
             keyClient = key ?: user.str("key_client"),
             accessToken = accessToken,
-            money = user.str("money_gem")?.toLongOrNull() ?: user.str("money")?.toLongOrNull(),
-            coin = user.str("money_coin")?.toLongOrNull() ?: user.str("coin")?.toLongOrNull(),
             views = user.str("views")?.toLongOrNull(),
             likes = user.str("likes")?.toLongOrNull(),
             contribs = user.str("contribs")?.toLongOrNull(),
@@ -570,8 +568,6 @@ object UserApi {
                     email = fetched.email ?: cur.email,
                     image = fetched.image ?: cur.image,
                     keyClient = fetched.keyClient ?: cur.keyClient,
-                    money = fetched.money ?: cur.money,
-                    coin = fetched.coin ?: cur.coin,
                     views = fetched.views ?: cur.views,
                     likes = fetched.likes ?: cur.likes,
                     contribs = fetched.contribs ?: cur.contribs,
@@ -609,8 +605,6 @@ object UserApi {
                 refreshToken = tokens.refreshToken,
                 tokenExpiresAt = tokens.expiresAtMs,
                 tokenRefreshAt = tokens.refreshAtMs,
-                money = user?.str("money_gem")?.toLongOrNull() ?: user?.str("money")?.toLongOrNull(),
-                coin = user?.str("money_coin")?.toLongOrNull() ?: user?.str("coin")?.toLongOrNull(),
             )
 
         return runSuspendCatching { fetchProfile(id, key, accessToken) }
@@ -622,8 +616,6 @@ object UserApi {
                     email = fetched.email ?: baseProfile.email,
                     image = fetched.image ?: baseProfile.image,
                     keyClient = fetched.keyClient ?: baseProfile.keyClient,
-                    money = fetched.money ?: baseProfile.money,
-                    coin = fetched.coin ?: baseProfile.coin,
                     views = fetched.views ?: baseProfile.views,
                     likes = fetched.likes ?: baseProfile.likes,
                     contribs = fetched.contribs ?: baseProfile.contribs,

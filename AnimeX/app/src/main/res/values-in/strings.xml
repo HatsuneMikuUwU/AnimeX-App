@@ -365,8 +365,6 @@
     <string name="str_profile_views">Dilihat</string>
     <string name="str_profile_likes">Suka</string>
     <string name="str_profile_contribs">Kontribusi</string>
-    <string name="str_profile_coins">Koin</string>
-    <string name="str_profile_gems">Permata</string>
     <string name="action_save">Simpan</string>
     <string name="str_animein_account_settings">Pengaturan Akun</string>
     <string name="str_change_username">Ubah username</string>
