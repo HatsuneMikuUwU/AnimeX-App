@@ -13,7 +13,6 @@ import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
-import com.uwu.animex.data.api.TenraiEpisodes
 import com.uwu.animex.data.api.mergeWithTenrai
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
@@ -31,7 +30,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 data class DetailPayload(
     val movie: Movie?,
@@ -71,67 +69,12 @@ class DetailViewModel(
             coroutineScope {
                 val m = async { Api.detailFull(animeId, force) }
                 val e = async { Api.episodes(animeId, force = force) }
-                val z =
-                    async {
-                        try {
-                            if (force) AniZip.refresh(animeId, true) ?: AniZip.load(animeId) else AniZip.load(animeId)
-                        } catch (ce: CancellationException) {
-                            throw ce
-                        } catch (_: Exception) {
-                            null
-                        }
-                    }
-                val t =
-                    async {
-                        try {
-                            val malId = Mal.malIdFor(animeId) ?: MalIdLookup.find(animeId)
-                            if (malId != null) {
-                                val epRes = TenraiApi.episodes(malId, forceRefresh = force)
-                                val flags =
-                                    if (epRes.complete) {
-                                        epRes.flags
-                                    } else {
-                                        TenraiApi.episodeFlags(malId)
-                                    }
-                                epRes.copy(flags = flags)
-                            } else {
-                                TenraiEpisodes()
-                            }
-                        } catch (ce: CancellationException) {
-                            throw ce
-                        } catch (_: Exception) {
-                            TenraiEpisodes()
-                        }
-                    }
                 val detail = m.await()
                 UserApi.rememberFavorite(animeId, detail.isFav)
                 val episodes = e.await()
-                val extraDeadline = System.currentTimeMillis() + EXTRA_SYNC_TIMEOUT_MS
-                var aniZipResolved = false
-                val aniZipRaw =
-                    withTimeoutOrNull((extraDeadline - System.currentTimeMillis()).coerceAtLeast(1L)) {
-                        z.await().also { aniZipResolved = true }
-                    }
-                if (!aniZipResolved) z.cancel()
-                var tenraiResolved = false
-                val tenraiRem = extraDeadline - System.currentTimeMillis()
-                val tenrai =
-                    if (tenraiRem > 0L) {
-                        withTimeoutOrNull(tenraiRem) {
-                            t.await().also { tenraiResolved = true }
-                        } ?: TenraiEpisodes()
-                    } else {
-                        TenraiEpisodes()
-                    }
-                if (!tenraiResolved) t.cancel()
-                val mergedAniZip = aniZipRaw.mergeWithTenrai(tenrai.episodes)
                 buildPayload(
                     full = detail,
                     episodes = episodes,
-                    aniZip = mergedAniZip,
-                    aniZipResolved = aniZipResolved && tenraiResolved,
-                    episodeFlags = tenrai.flags,
-                    episodeFlagsResolved = tenraiResolved,
                 )
             }
         },
@@ -180,6 +123,8 @@ class DetailViewModel(
     private var trailersJob: Job? = null
 
     init {
+        loadAniZip(animeId)
+        loadEpisodeFlags(animeId)
         viewModelScope.launch {
             var lastReady: DetailPayload? = null
             state.collect { s ->
@@ -536,7 +481,6 @@ class DetailViewModel(
 
     companion object {
         private const val MIN_FULL_PAGE = 20
-        private const val EXTRA_SYNC_TIMEOUT_MS = 1_500L
 
         private fun buildPayload(
             full: Api.DetailResult,
