@@ -6,7 +6,6 @@
 package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -438,13 +437,13 @@ private fun AnimeinFavoritesSection(
                             listOfNotNull(
                                 movie.type?.takeIf { it.isNotBlank() },
                                 movie.status?.takeIf { it.isNotBlank() },
-                                movie.aired?.takeIf { it.isNotBlank() },
+                                movie.year?.takeIf { it.isNotBlank() },
                             ).joinToString(" • ")
                         Row(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(groupedItemShape(index, items.size))
-                                .background(cardBackground())
+                                .cardBackground()
                                 .clickable(
                                     onClick =
                                         hapticClick {

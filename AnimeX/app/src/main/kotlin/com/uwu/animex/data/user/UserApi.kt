@@ -14,6 +14,7 @@ import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.PokemonAvatar
+import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.model.MovieArtworkPage
