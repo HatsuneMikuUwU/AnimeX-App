@@ -75,7 +75,7 @@ fun AnimeinUserProfileScreen(
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     val isSelf = loggedIn && !session?.id.isNullOrBlank() && session?.id == userId
-    val artworkOverrides by ArtworkOverrides.map.collectAsStateWithLifecycle()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
 
     var tab by rememberSaveable(userId) { mutableIntStateOf(0) }
     var profile by remember(userId) { mutableStateOf<OtherUserProfile?>(null) }
@@ -302,7 +302,11 @@ fun AnimeinUserProfileScreen(
                 },
             ) {
                 if (current == null && profileLoading) {
-                    StatsPlaceholder(loading = true, onRetry = {})
+                    StatsPlaceholder(
+                        loading = true,
+                        onRetry = {},
+                        message = AppStrings.get(R.string.str_failed_to_load_profile),
+                    )
                 } else if (current != null) {
                     OtherUserStatsSection(
                         profile = current,

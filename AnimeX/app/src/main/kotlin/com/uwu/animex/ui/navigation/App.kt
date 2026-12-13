@@ -357,13 +357,6 @@ fun App() {
                                 onBack = { nav.pop() },
                                 onOpenDetail = { nav.push(Route.Detail(it)) },
                                 onNeedLogin = { nav.push(Route.Login()) },
-                                onOpenProfile = { uid, uname, av ->
-                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
-                                        nav.push(Route.Animein())
-                                    } else {
-                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
-                                    }
-                                },
                             )
                         }
                     }

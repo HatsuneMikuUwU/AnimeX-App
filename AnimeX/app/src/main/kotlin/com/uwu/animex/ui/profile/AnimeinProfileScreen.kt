@@ -1217,7 +1217,7 @@ private fun AnimeinHistoryListPlaceholder(count: Int = 6) {
     }
 }
 
-private fun formatCount(value: Long): String =
+internal fun formatCount(value: Long): String =
     runCatching { NumberFormat.getIntegerInstance(Locale.getDefault()).format(value) }
         .getOrDefault(value.toString())
 
