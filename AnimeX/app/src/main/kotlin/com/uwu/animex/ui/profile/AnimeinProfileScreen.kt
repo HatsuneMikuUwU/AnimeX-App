@@ -1442,7 +1442,7 @@ private fun AnimeinMyCuplixSection(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(shape)
-                                .cardBackground(shape)
+                                .cardBackground()
                                 .clickable(enabled = !deleting, onClick = hapticClick { onPlay(clip) })
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -1450,8 +1450,9 @@ private fun AnimeinMyCuplixSection(
                         ) {
                             Poster(
                                 url = thumb,
-                                title = clip.caption ?: clip.anime.orEmpty(),
-                                modifier = Modifier.width(64.dp).aspectRatio(0.75f).clip(RoundedCornerShape(10.dp)),
+                                modifier = Modifier.width(64.dp).aspectRatio(0.75f),
+                                radius = 10.dp,
+                                keepPrevious = true,
                             )
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(

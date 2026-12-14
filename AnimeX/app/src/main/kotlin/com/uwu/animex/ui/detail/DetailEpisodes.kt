@@ -835,20 +835,11 @@ internal fun EpisodeListContent(
                             histIdx = histIdx,
                             onPlay = play,
                             isWaiting = isWaitingStatus,
-                        )
-                    }
-                    item(key = "gallery", contentType = "gallery") {
-                        GalleryEntryRow(
                             onOpenPosters = onOpenPosterGallery,
                             onOpenCovers = onOpenCoverGallery,
+                            cuplixEnabled = cuplixEnabled,
+                            onOpenMovieCuplix = onOpenMovieCuplix,
                         )
-                    }
-                    if (cuplixEnabled) {
-                        item(key = "movie-cuplix-entry", contentType = "cuplix-entry") {
-                            CuplixEntryRow(
-                                onOpenCuplix = onOpenMovieCuplix,
-                            )
-                        }
                     }
                     item(key = "trailers", contentType = "trailers") {
                         TrailerRow(trailers = trailers, loading = trailersLoading)

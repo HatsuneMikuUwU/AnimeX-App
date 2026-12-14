@@ -102,11 +102,29 @@ internal fun Header(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean = false,
+    onOpenPosters: () -> Unit = {},
+    onOpenCovers: () -> Unit = {},
+    cuplixEnabled: Boolean = true,
+    onOpenMovieCuplix: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
     if (isLandscape()) {
-        HeaderLandscape(m, eps, playTarget, isResume, isContinueNext, resolving, histIdx, onPlay, isWaiting)
+        HeaderLandscape(
+            m = m,
+            eps = eps,
+            playTarget = playTarget,
+            isResume = isResume,
+            isContinueNext = isContinueNext,
+            resolving = resolving,
+            histIdx = histIdx,
+            onPlay = onPlay,
+            isWaiting = isWaiting,
+            onOpenPosters = onOpenPosters,
+            onOpenCovers = onOpenCovers,
+            cuplixEnabled = cuplixEnabled,
+            onOpenMovieCuplix = onOpenMovieCuplix,
+        )
         return
     }
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
@@ -202,6 +220,15 @@ internal fun Header(
             }
         }
         StatStrip(m, isWaiting, modifier = Modifier.padding(top = 4.dp))
+        GalleryEntryRow(
+            onOpenPosters = onOpenPosters,
+            onOpenCovers = onOpenCovers,
+        )
+        if (cuplixEnabled) {
+            CuplixEntryRow(
+                onOpenCuplix = onOpenMovieCuplix,
+            )
+        }
         if (!m.synopsis.isNullOrBlank()) {
             ExpandableSynopsis(
                 m.synopsis,
@@ -596,13 +623,14 @@ internal fun GalleryEntryRow(
     onOpenPosters: () -> Unit,
     onOpenCovers: () -> Unit,
     modifier: Modifier = Modifier,
+    inset: androidx.compose.ui.unit.Dp = 16.dp,
 ) {
     val label = stringResource(R.string.gallery_section_label)
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = inset)
                 .padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -627,6 +655,7 @@ internal fun GalleryEntryRow(
 internal fun CuplixEntryRow(
     onOpenCuplix: () -> Unit,
     modifier: Modifier = Modifier,
+    inset: androidx.compose.ui.unit.Dp = 16.dp,
 ) {
     GalleryEntryCard(
         label = stringResource(R.string.str_cuplix),
@@ -636,7 +665,7 @@ internal fun CuplixEntryRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = inset)
                 .padding(top = 8.dp),
     )
 }
@@ -694,6 +723,10 @@ internal fun HeaderLandscape(
     histIdx: String?,
     onPlay: (Episode) -> Unit,
     isWaiting: Boolean,
+    onOpenPosters: () -> Unit = {},
+    onOpenCovers: () -> Unit = {},
+    cuplixEnabled: Boolean = true,
+    onOpenMovieCuplix: () -> Unit = {},
 ) {
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -772,6 +805,17 @@ internal fun HeaderLandscape(
                 }
             }
             StatStrip(m, isWaiting, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
+            GalleryEntryRow(
+                onOpenPosters = onOpenPosters,
+                onOpenCovers = onOpenCovers,
+                inset = 0.dp,
+            )
+            if (cuplixEnabled) {
+                CuplixEntryRow(
+                    onOpenCuplix = onOpenMovieCuplix,
+                    inset = 0.dp,
+                )
+            }
             if (!m.synopsis.isNullOrBlank()) {
                 ExpandableSynopsis(
                     m.synopsis,
