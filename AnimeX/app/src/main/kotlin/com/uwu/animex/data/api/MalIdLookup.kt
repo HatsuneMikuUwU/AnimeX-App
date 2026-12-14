@@ -3,7 +3,6 @@ package com.uwu.animex.data.api
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
@@ -11,68 +10,68 @@ import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.sync.mal.MALApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 object MalIdLookup {
-    private data class Titles(
-        val romaji: String? = null,
-        val english: String? = null,
-        val native: String? = null,
-    )
-
     data class Ids(
         val malId: Int? = null,
         val aniId: Int? = null,
     )
 
-    private data class StartDate(
+    private data class AltTitles(
+        val en: String? = null,
+        val ja: String? = null,
+        val synonyms: List<String>? = null,
+    )
+
+    private data class StartSeason(
         val year: Int? = null,
     )
 
-    private data class Media(
+    private data class MalNode(
         val id: Int? = null,
-        val idMal: Int? = null,
-        val format: String? = null,
-        val episodes: Int? = null,
-        val seasonYear: Int? = null,
-        val startDate: StartDate? = null,
-        val title: Titles? = null,
-        val synonyms: List<String>? = null,
+        val title: String? = null,
+        @SerializedName("alternative_titles") val alternativeTitles: AltTitles? = null,
+        @SerializedName("media_type") val mediaType: String? = null,
+        @SerializedName("num_episodes") val numEpisodes: Int? = null,
+        @SerializedName("start_date") val startDate: String? = null,
+        @SerializedName("start_season") val startSeason: StartSeason? = null,
     ) {
-        val year: Int? get() = seasonYear?.takeIf { it > 0 } ?: startDate?.year?.takeIf { it > 0 }
+        val year: Int?
+            get() =
+                startSeason?.year?.takeIf { it > 0 }
+                    ?: startDate
+                        ?.take(4)
+                        ?.toIntOrNull()
+                        ?.takeIf { it > 0 }
     }
 
-    private data class PageData(
-        val media: List<Media>? = null,
+    private data class MalItem(
+        val node: MalNode? = null,
     )
 
-    private data class DataNode(
-        @SerializedName("Page") val page: PageData? = null,
-    )
-
-    private data class Envelope(
-        val data: DataNode? = null,
+    private data class MalSearchResponse(
+        val data: List<MalItem>? = null,
     )
 
     private const val PREF_NAME = "animex_id_map_cache"
     private const val ID_CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
-    private const val ENDPOINT = "https://graphql.anilist.co"
-    private const val QUERY =
-        "query(${'$'}s: String) { Page(page: 1, perPage: 10) { " +
-            "media(search: ${'$'}s, type: ANIME, sort: [SEARCH_MATCH]) " +
-            "{ id idMal format episodes seasonYear startDate { year } title { romaji english native } synonyms } } }"
+    private const val ENDPOINT = "https://api.myanimelist.net/v2/anime"
+    private const val FIELDS = "alternative_titles,media_type,num_episodes,start_date,start_season"
+    private const val SEARCH_LIMIT = "10"
+    private const val MIN_QUERY_LEN = 3
+    private const val MAX_QUERY_LEN = 64
     private const val MAX_SEARCH_ATTEMPTS = 3
 
-    private val JSON = "application/json".toMediaType()
     private val gson = Gson()
     private val idsCache = TtlCache<String, Ids>(maxEntries = 512, ttlMs = { ID_CACHE_TTL_MS })
     private val missCache = TtlCache<String, Boolean>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
@@ -145,28 +144,38 @@ object MalIdLookup {
             .readTimeout(15, TimeUnit.SECONDS)
             .build()
 
-    private suspend fun search(query: String): List<Media> =
+    private suspend fun search(query: String): List<MalNode> =
         withContext(Dispatchers.IO) {
-            val payload =
-                JsonObject()
-                    .apply {
-                        addProperty("query", QUERY)
-                        add("variables", JsonObject().apply { addProperty("s", query) })
-                    }.toString()
+            val cleaned = query.trim().take(MAX_QUERY_LEN).trim()
+            if (cleaned.length < MIN_QUERY_LEN) return@withContext emptyList()
+            val clientId = MALApi.CLIENT_ID.trim()
+            if (clientId.isEmpty()) return@withContext emptyList()
+
+            val url =
+                ENDPOINT
+                    .toHttpUrl()
+                    .newBuilder()
+                    .addQueryParameter("q", cleaned)
+                    .addQueryParameter("limit", SEARCH_LIMIT)
+                    .addQueryParameter("fields", FIELDS)
+                    .addQueryParameter("nsfw", "true")
+                    .build()
             val req =
                 Request
                     .Builder()
-                    .url(ENDPOINT)
+                    .url(url)
                     .header("Accept", "application/json")
-                    .post(payload.toRequestBody(JSON))
+                    .header("X-MAL-CLIENT-ID", clientId)
+                    .get()
                     .build()
+
             for (attempt in 1..MAX_SEARCH_ATTEMPTS) {
                 var retryAfterMs = 0L
                 var retryable = false
                 val result =
                     http.newCall(req).execute().use { r ->
                         when {
-                            r.code == 404 -> emptyList()
+                            r.code == 400 || r.code == 404 -> emptyList()
                             r.code == 429 -> {
                                 retryable = true
                                 retryAfterMs = r.header("Retry-After")?.toLongOrNull()?.times(1000L) ?: 0L
@@ -176,35 +185,34 @@ object MalIdLookup {
                                 retryable = true
                                 null
                             }
-                            !r.isSuccessful -> error("AniList HTTP ${r.code}")
+                            !r.isSuccessful -> error("MAL HTTP ${r.code}")
                             else ->
                                 gson
-                                    .fromJson(r.body.string(), Envelope::class.java)
+                                    .fromJson(r.body.string(), MalSearchResponse::class.java)
                                     ?.data
-                                    ?.page
-                                    ?.media
+                                    ?.mapNotNull { it.node }
                                     .orEmpty()
                         }
                     }
                 if (result != null) return@withContext result
-                if (!retryable || attempt == MAX_SEARCH_ATTEMPTS) error("AniList search failed")
+                if (!retryable || attempt == MAX_SEARCH_ATTEMPTS) error("MAL search failed")
                 delay(if (retryAfterMs > 0L) retryAfterMs.coerceAtMost(5_000L) else 400L * attempt)
             }
             emptyList()
         }
 
-    private suspend fun lookupMedia(movie: Movie): Media? {
+    private suspend fun lookupMedia(movie: Movie): MalNode? {
         val knownEps = TitleMatcher.knownEpisodes(movie.id)
         return TitleMatcher
             .match(
                 titles = TitleMatcher.titlesOf(movie),
                 fetch = { q -> search(q) },
-                idOf = { (it.id ?: it.idMal)?.toString() },
-                titlesOf = { m -> listOfNotNull(m.title?.romaji, m.title?.english, m.title?.native) },
-                synonymsOf = { it.synonyms.orEmpty() },
-                typeOf = { it.format },
+                idOf = { it.id?.toString() },
+                titlesOf = { m -> listOfNotNull(m.title, m.alternativeTitles?.en, m.alternativeTitles?.ja) },
+                synonymsOf = { it.alternativeTitles?.synonyms.orEmpty() },
+                typeOf = { it.mediaType },
                 yearOf = { it.year },
-                episodesOf = { it.episodes },
+                episodesOf = { it.numEpisodes?.takeIf { ep -> ep > 0 } },
                 wantedType = movie.type,
                 wantedYear = TitleMatcher.yearOf(movie),
                 wantedEpisodes = knownEps,
@@ -251,12 +259,10 @@ object MalIdLookup {
                         } catch (e: Exception) {
                             return@run null
                         }
-                    val mediaMalId = media?.idMal?.takeIf { it > 0 }
-                    val mediaAniId = media?.id?.takeIf { it > 0 }
-                    val ids = Ids(mediaMalId, mediaAniId)
-                    if (mediaMalId != null || mediaAniId != null) {
-                        rememberIds(movieId, mediaMalId, mediaAniId)
-                        ids
+                    val mediaMalId = media?.id?.takeIf { it > 0 }
+                    if (mediaMalId != null) {
+                        rememberIds(movieId, malId = mediaMalId)
+                        cachedIds(movieId) ?: Ids(malId = mediaMalId)
                     } else {
                         missCache.put(movieId, true)
                         null
