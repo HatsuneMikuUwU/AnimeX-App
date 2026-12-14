@@ -245,13 +245,14 @@ object UserApi {
                 null
             } catch (e: ApiException.Remote) {
                 val msg = e.message.orEmpty()
-                if (msg.contains("token", ignoreCase = true) ||
-                    msg.contains("sesi", ignoreCase = true) ||
-                    msg.contains("session", ignoreCase = true) ||
-                    msg.contains("expired", ignoreCase = true) ||
+                if (msg.contains("refresh_token", ignoreCase = true) ||
+                    msg.contains("refresh token", ignoreCase = true) ||
+                    msg.contains("sesi tidak valid", ignoreCase = true) ||
+                    msg.contains("invalid session", ignoreCase = true) ||
+                    msg.contains("invalid token", ignoreCase = true) ||
                     msg.contains("kedaluwarsa", ignoreCase = true) ||
-                    msg.contains("invalid", ignoreCase = true) ||
-                    msg.contains("login", ignoreCase = true) ||
+                    msg.contains("expired", ignoreCase = true) ||
+                    msg.contains("revoked", ignoreCase = true) ||
                     msg.contains("unauthorized", ignoreCase = true)
                 ) {
                     UserSession.clear()

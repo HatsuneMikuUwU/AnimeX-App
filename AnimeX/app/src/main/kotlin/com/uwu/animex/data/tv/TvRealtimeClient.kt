@@ -96,9 +96,19 @@ class TvRealtimeClient(
     @Volatile
     private var lastStateVersion: Long = -1L
 
+    @Volatile
+    private var sentAccessToken: String? = null
+
+    @Volatile
+    private var authPending = false
+
+    @Volatile
+    private var authRecoveryUsed = false
+
     private var reconnectAttempt = 0
     private var reconnectJob: Job? = null
     private var timeSyncJob: Job? = null
+    private var authJob: Job? = null
 
     fun connect() {
         closedByUser = false
@@ -110,10 +120,15 @@ class TvRealtimeClient(
         closedByUser = true
         reconnectJob?.cancel()
         timeSyncJob?.cancel()
+        authJob?.cancel()
+        authJob = null
         if (joined) {
             sendJson(baseEnvelope("tv.leave"))
         }
         joined = false
+        sentAccessToken = null
+        authPending = false
+        authRecoveryUsed = false
         val _ = runCatching { socket?.close(1000, "bye") }
         socket = null
         _connectionState.value = TvConnectionState.DISCONNECTED
@@ -169,9 +184,14 @@ class TvRealtimeClient(
     }
 
     private fun openSocket() {
+        authJob?.cancel()
+        authJob = null
         val _ = runCatching { socket?.cancel() }
         socket = null
         joined = false
+        sentAccessToken = null
+        authPending = false
+        authRecoveryUsed = false
         _connectionState.value =
             if (reconnectAttempt == 0) TvConnectionState.CONNECTING else TvConnectionState.RECONNECTING
 
@@ -197,7 +217,10 @@ class TvRealtimeClient(
                             return
                         }
                         reconnectAttempt = 0
-                        scope.launch { authenticate(webSocket, forceRefresh = false) }
+                        sentAccessToken = null
+                        authPending = false
+                        authRecoveryUsed = false
+                        triggerAuthenticate(webSocket, forceRefresh = false)
                     }
 
                     override fun onMessage(
@@ -239,16 +262,38 @@ class TvRealtimeClient(
             )
     }
 
+    private fun triggerAuthenticate(
+        webSocket: WebSocket,
+        forceRefresh: Boolean,
+    ) {
+        if (closedByUser || socket !== webSocket) return
+        if (authPending) return
+        authPending = true
+        authJob?.cancel()
+        authJob =
+            scope.launch {
+                try {
+                    authenticate(webSocket, forceRefresh = forceRefresh)
+                } finally {
+                    authPending = false
+                }
+            }
+    }
+
     private suspend fun authenticate(
         webSocket: WebSocket,
         forceRefresh: Boolean,
     ) {
+        if (closedByUser || socket !== webSocket) return
         _connectionState.value = TvConnectionState.AUTHENTICATING
         val token = UserApi.ensureAccessToken(forceRefresh = forceRefresh)
+        if (closedByUser || socket !== webSocket) return
         if (token.isNullOrBlank()) {
+            sentAccessToken = null
             _connectionState.value = TvConnectionState.AUTH_REQUIRED
             return
         }
+        sentAccessToken = token
         val authPayload =
             JsonObject().apply {
                 addProperty("event", "auth")
@@ -272,6 +317,8 @@ class TvRealtimeClient(
 
         when (event) {
             "auth_ok" -> {
+                authPending = false
+                authRecoveryUsed = false
                 _connectionState.value = TvConnectionState.CONNECTED
                 joined = true
                 sendJson(baseEnvelope("tv.join"))
@@ -280,12 +327,28 @@ class TvRealtimeClient(
             }
 
             "auth_expiring" -> {
-                scope.launch { authenticate(webSocket, forceRefresh = true) }
+                if (!authPending && UserSession.isLoggedIn()) {
+                    triggerAuthenticate(webSocket, forceRefresh = true)
+                }
             }
 
-            "auth_required", "auth_error" -> {
-                if (UserSession.isLoggedIn()) {
-                    scope.launch { authenticate(webSocket, forceRefresh = true) }
+            "auth_required" -> {
+                // Server sends auth_required immediately on connect; only authenticate if not already sent
+                if (sentAccessToken == null && !authPending) {
+                    if (UserSession.isLoggedIn()) {
+                        triggerAuthenticate(webSocket, forceRefresh = false)
+                    } else {
+                        _connectionState.value = TvConnectionState.AUTH_REQUIRED
+                    }
+                }
+            }
+
+            "auth_error" -> {
+                joined = false
+                authPending = false
+                if (!authRecoveryUsed && UserSession.isLoggedIn()) {
+                    authRecoveryUsed = true
+                    triggerAuthenticate(webSocket, forceRefresh = true)
                 } else {
                     _connectionState.value = TvConnectionState.AUTH_REQUIRED
                 }
