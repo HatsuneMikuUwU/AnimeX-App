@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
+import android.media.audiofx.LoudnessEnhancer
+import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -34,6 +36,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -42,6 +45,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -50,6 +54,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Login
@@ -59,16 +64,21 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Brightness6
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.LiveTv
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.RemoveRedEye
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.ScreenRotation
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,6 +103,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -138,6 +149,8 @@ import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.PlayerButton
+import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.tv.TvClock
 import com.uwu.animex.data.tv.TvComment
 import com.uwu.animex.data.tv.TvConnectionState
@@ -156,6 +169,10 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.player.PipHelper
+import com.uwu.animex.ui.player.VideoEffectApplier
+import com.uwu.animex.ui.player.VideoEffectPreset
+import com.uwu.animex.ui.player.VideoEffectsSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -163,9 +180,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
-private const val CONTROLS_AUTO_HIDE_MS = 5_000L
 private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
 private const val MAX_FLOATING_COMMENTS = 40
+private const val MAX_VOLUME_BOOST_MB = 1_200
 private const val TV_PREFS_NAME = "animex_tv_prefs"
 private const val KEY_TV_QUALITY_HEIGHT = "tv_quality_height"
 private const val KEY_TV_SCREEN_SCALE = "tv_screen_scale"
@@ -175,6 +192,7 @@ private const val BROWSER_UA =
 
 private val GlassFill = Color(0x78000000)
 private val GlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+private val SleepTimerOptionsMin = listOf(0, 15, 30, 45, 60)
 
 private enum class GestureHudKind { BRIGHTNESS, VOLUME }
 
@@ -203,8 +221,23 @@ fun NobarScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
+    // User & PlayerPrefs state
     val accountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+    val hiddenButtons by PlayerPrefs.hiddenButtons.collectAsStateWithLifecycle()
+    val gesturesEnabled by PlayerPrefs.gesturesEnabled.collectAsStateWithLifecycle()
+    val swapVolumeBrightness by PlayerPrefs.swapVolumeBrightness.collectAsStateWithLifecycle()
+    val volumeBoostEnabled by PlayerPrefs.volumeBoost.collectAsStateWithLifecycle()
+    val displayVolPer by PlayerPrefs.displayVolPer.collectAsStateWithLifecycle()
+    val controlsTimeoutMs by PlayerPrefs.controlsTimeoutMs.collectAsStateWithLifecycle()
+    val showLoadingCircle by PlayerPrefs.showLoadingCircle.collectAsStateWithLifecycle()
+    val audioFocus by PlayerPrefs.audioFocus.collectAsStateWithLifecycle()
+    val pauseOnNoisy by PlayerPrefs.pauseOnNoisy.collectAsStateWithLifecycle()
+    val playerFullscreen by PlayerPrefs.playerFullscreen.collectAsStateWithLifecycle()
+    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
+    val inPip by PipHelper.inPip.collectAsStateWithLifecycle()
+
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
 
     val clock = remember { TvClock() }
@@ -219,11 +252,19 @@ fun NobarScreen(
 
     var controlsVisible by remember { mutableStateOf(true) }
     var controlsTouchTick by remember { mutableIntStateOf(0) }
+    var locked by remember { mutableStateOf(false) }
+    var lockIconVisible by remember { mutableStateOf(false) }
+    var lockTapKey by remember { mutableIntStateOf(0) }
+    var landscapeLocked by remember { mutableStateOf(true) }
+
     var commentsEnabled by remember { mutableStateOf(true) }
     var muted by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(false) }
     var isBuffering by remember { mutableStateOf(true) }
     var showQualityDialog by remember { mutableStateOf(false) }
+    var showEffectDialog by remember { mutableStateOf(false) }
+    var showSleepDialog by remember { mutableStateOf(false) }
+    var sleepRemainingSec by remember { mutableIntStateOf(0) }
 
     var preferredQuality by remember { mutableIntStateOf(tvPrefs.getInt(KEY_TV_QUALITY_HEIGHT, 0)) }
     var resizeMode by remember {
@@ -232,6 +273,11 @@ fun NobarScreen(
 
     var gestureHudKind by remember { mutableStateOf<GestureHudKind?>(null) }
     var gestureHudValue by remember { mutableFloatStateOf(0f) }
+    var boostExtra by remember { mutableFloatStateOf(0f) }
+    var loudness by remember { mutableStateOf<LoudnessEnhancer?>(null) }
+
+    var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
+    val effectApplier = remember { VideoEffectApplier() }
 
     var loadedSlotId by remember { mutableStateOf<String?>(null) }
     var loadedRevision by remember { mutableStateOf<String?>(null) }
@@ -252,18 +298,32 @@ fun NobarScreen(
     // Pause any active anime playback session so audio doesn't overlap
     DisposableEffect(Unit) {
         val _ = runCatching { PlaybackSessions.current?.player?.pause() }
-        onDispose { }
+        PipHelper.playerActive = true
+        PipHelper.updateParams(activity)
+        onDispose {
+            PipHelper.playerActive = false
+            PipHelper.isPlaying = false
+        }
     }
 
-    // Lock to immersive fullscreen landscape matching AnimeinTvActivity
-    DisposableEffect(activity) {
+    // Orientation & immersive system bars
+    DisposableEffect(activity, landscapeLocked, playerFullscreen) {
         val window = activity?.window
         if (activity != null && window != null) {
-            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            activity.requestedOrientation =
+                if (landscapeLocked) {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                }
             val controller = WindowCompat.getInsetsController(window, view)
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            controller.hide(WindowInsetsCompat.Type.systemBars())
+            if (playerFullscreen) {
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+            }
         }
         onDispose {
             if (activity != null) {
@@ -282,7 +342,14 @@ fun NobarScreen(
         onDispose { view.keepScreenOn = prev }
     }
 
-    BackHandler(onBack = onBack)
+    BackHandler {
+        if (locked) {
+            lockIconVisible = true
+            lockTapKey++
+        } else {
+            onBack()
+        }
+    }
 
     // Dedicated Media3 ExoPlayer for synchronized live playback
     val player =
@@ -305,19 +372,144 @@ fun NobarScreen(
                 .setLoadControl(loadControl)
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build()
-                .apply {
-                    setAudioAttributes(
-                        AudioAttributes
-                            .Builder()
-                            .setUsage(C.USAGE_MEDIA)
-                            .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-                            .build(),
-                        true,
-                    )
-                    setHandleAudioBecomingNoisy(true)
-                    playWhenReady = true
-                }
+                .apply { playWhenReady = true }
         }
+
+    LaunchedEffect(player, audioFocus) {
+        player.setAudioAttributes(
+            AudioAttributes
+                .Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                .build(),
+            audioFocus,
+        )
+    }
+
+    LaunchedEffect(player, pauseOnNoisy) {
+        player.setHandleAudioBecomingNoisy(pauseOnNoisy)
+    }
+
+    LaunchedEffect(isPlaying) {
+        PipHelper.isPlaying = isPlaying
+    }
+
+    fun applyBoost(extra: Float) {
+        val clamped = extra.coerceIn(0f, 1f)
+        boostExtra = clamped
+        if (clamped > 0.01f) {
+            val gain = (clamped * MAX_VOLUME_BOOST_MB).roundToInt()
+            val existing = loudness
+            if (existing != null) {
+                val _ = runCatching { existing.setTargetGain(gain) }
+            } else {
+                val sessionId = player.audioSessionId
+                if (sessionId != AudioManager.ERROR && sessionId != 0) {
+                    val _ =
+                        runCatching {
+                            loudness =
+                                LoudnessEnhancer(sessionId).apply {
+                                    setTargetGain(gain)
+                                    enabled = true
+                                }
+                        }
+                }
+            }
+        } else {
+            loudness?.release()
+            loudness = null
+        }
+    }
+
+    fun applyBrightness(value: Float) {
+        val clamped = value.coerceIn(0.01f, 1f)
+        activity?.window?.let { w ->
+            w.attributes = w.attributes.apply { screenBrightness = clamped }
+        }
+        if (PlayerPrefs.rememberLevels.value) {
+            PlayerPrefs.setBrightnessValue(clamped)
+        }
+    }
+
+    fun applyVolume(value: Float) {
+        val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        val level = (value.coerceAtMost(1f) * maxVol).roundToInt().coerceIn(0, maxVol)
+        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
+        applyBoost(if (volumeBoostEnabled) (value - 1f).coerceIn(0f, 1f) else 0f)
+        if (PlayerPrefs.rememberLevels.value) {
+            PlayerPrefs.setVolumeValue(level)
+        }
+    }
+
+    // Restore remembered brightness / volume if enabled in PlayerPrefs
+    LaunchedEffect(Unit) {
+        if (PlayerPrefs.rememberLevels.value) {
+            val savedB = PlayerPrefs.brightnessValue.value
+            if (savedB >= 0f) applyBrightness(savedB)
+            val savedV = PlayerPrefs.volumeValue.value
+            if (savedV >= 0) {
+                val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, savedV.coerceIn(0, maxVol), 0)
+            }
+        }
+    }
+
+    LaunchedEffect(volumeBoostEnabled) {
+        if (!volumeBoostEnabled && boostExtra > 0f) {
+            applyBoost(0f)
+        }
+    }
+
+    DisposableEffect(player) {
+        onDispose {
+            loudness?.release()
+            loudness = null
+        }
+    }
+
+    // Apply VideoEffectPreset (static & animated shaders) to PlayerView
+    LaunchedEffect(playerViewRef, videoEffect) {
+        val target: View = playerViewRef ?: return@LaunchedEffect
+        if (!VideoEffectsSupported || videoEffect == VideoEffectPreset.OFF) {
+            effectApplier.apply(target, VideoEffectPreset.OFF, 0f)
+            return@LaunchedEffect
+        }
+        if (videoEffect.animated) {
+            val startNs = System.nanoTime()
+            while (isActive) {
+                withFrameNanos { now ->
+                    val elapsedSec = (now - startNs) / 1_000_000_000f
+                    effectApplier.apply(target, videoEffect, elapsedSec)
+                }
+            }
+        } else {
+            delay(60L)
+            effectApplier.apply(target, videoEffect, 0f)
+        }
+    }
+
+    // Sleep timer countdown
+    LaunchedEffect(sleepRemainingSec) {
+        if (sleepRemainingSec <= 0) return@LaunchedEffect
+        delay(1_000L)
+        val next = sleepRemainingSec - 1
+        sleepRemainingSec = next
+        if (next == 0) {
+            player.pause()
+            onBack()
+        }
+    }
+
+    // Lock icon auto-hide
+    LaunchedEffect(locked, lockTapKey) {
+        if (!locked) {
+            lockIconVisible = false
+            return@LaunchedEffect
+        }
+        lockIconVisible = true
+        delay(2_500L)
+        lockIconVisible = false
+    }
 
     fun applyState(newState: TvState) {
         if (newState.serverTimeMs > 0L) clock.seedFromServerTime(newState.serverTimeMs)
@@ -438,13 +630,15 @@ fun NobarScreen(
         }
     }
 
-    // Lifecycle pause/resume handling
+    // Lifecycle pause/resume handling (keep playing when in PiP!)
     DisposableEffect(lifecycleOwner, player) {
         val observer =
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_PAUSE -> player.playWhenReady = false
-                    Lifecycle.Event.ON_RESUME -> {
+                    Lifecycle.Event.ON_STOP -> {
+                        if (!PipHelper.inPip.value) player.playWhenReady = false
+                    }
+                    Lifecycle.Event.ON_START -> {
                         val st = tvState
                         if (st != null && st.isPlayable(clock.nowServerMs())) {
                             player.playWhenReady = true
@@ -597,10 +791,10 @@ fun NobarScreen(
         }
     }
 
-    // Auto-hide controls after 5s while playing (kept open while typing)
-    LaunchedEffect(controlsVisible, controlsTouchTick, isPlaying, imeVisible) {
-        if (controlsVisible && isPlaying && !imeVisible) {
-            delay(CONTROLS_AUTO_HIDE_MS)
+    // Auto-hide controls following PlayerPrefs.controlsTimeoutMs
+    LaunchedEffect(controlsVisible, controlsTouchTick, isPlaying, imeVisible, locked, controlsTimeoutMs) {
+        if (controlsVisible && isPlaying && !imeVisible && !locked) {
+            delay(controlsTimeoutMs.coerceAtLeast(1_500).toLong())
             controlsVisible = false
         }
     }
@@ -670,6 +864,7 @@ fun NobarScreen(
             currentSources.firstOrNull { it.url == loadedUrl } ?: tvState?.pickSource(preferredQuality)
         }
 
+    // Quality Picker Dialog
     if (showQualityDialog && currentSources.isNotEmpty()) {
         AppDialog(
             icon = Icons.Outlined.HighQuality,
@@ -699,6 +894,66 @@ fun NobarScreen(
         )
     }
 
+    // Video Effect Picker Dialog
+    if (showEffectDialog && VideoEffectsSupported) {
+        AppDialog(
+            icon = Icons.Outlined.AutoAwesome,
+            title = stringResource(R.string.str_video_effects),
+            onDismiss = { showEffectDialog = false },
+            confirmButton = { DialogCancelButton(onClick = { showEffectDialog = false }) },
+            text = {
+                Column(
+                    modifier =
+                        Modifier
+                            .heightIn(max = 320.dp)
+                            .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    VideoEffectPreset.entries.forEach { preset ->
+                        DialogOptionRow(
+                            label = preset.label,
+                            selected = preset == videoEffect,
+                            onClick = {
+                                PlayerPrefs.setVideoEffect(preset.id)
+                                showEffectDialog = false
+                                controlsTouchTick++
+                            },
+                        )
+                    }
+                }
+            },
+        )
+    }
+
+    // Sleep Timer Dialog
+    if (showSleepDialog) {
+        AppDialog(
+            icon = Icons.Outlined.Bedtime,
+            title = stringResource(R.string.str_sleep_timer),
+            onDismiss = { showSleepDialog = false },
+            confirmButton = { DialogCancelButton(onClick = { showSleepDialog = false }) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SleepTimerOptionsMin.forEach { mins ->
+                        val label = if (mins == 0) stringResource(R.string.str_video_effect_off) else "${mins}m"
+                        val selected =
+                            (mins == 0 && sleepRemainingSec <= 0) ||
+                                (mins > 0 && sleepRemainingSec in ((mins - 1) * 60 + 1)..(mins * 60))
+                        DialogOptionRow(
+                            label = label,
+                            selected = selected,
+                            onClick = {
+                                sleepRemainingSec = mins * 60
+                                showSleepDialog = false
+                                controlsTouchTick++
+                            },
+                        )
+                    }
+                }
+            },
+        )
+    }
+
     Scaffold(
         containerColor = Color.Black,
         snackbarHost = { FloatingBulletinHost(snackbar) },
@@ -711,9 +966,9 @@ fun NobarScreen(
         val st = tvState
         val onAir = st != null && st.isPlayable(clock.nowServerMs())
         val isMaintenance = st?.status.equals("maintenance", ignoreCase = true)
-        val showControls = controlsVisible || !onAir || imeVisible
+        val showControls = !inPip && !locked && (controlsVisible || !onAir || imeVisible)
         val chatBottomInset by animateDpAsState(
-            targetValue = if (showControls) 82.dp else 18.dp,
+            targetValue = if (showControls) 86.dp else 18.dp,
             animationSpec = tween(durationMillis = 220),
             label = "nobarChatBottomInset",
         )
@@ -724,22 +979,37 @@ fun NobarScreen(
                     .fillMaxSize()
                     .background(Color.Black)
                     .imePadding()
-                    .pointerInput(Unit) {
+                    .pointerInput(locked) {
                         detectTapGestures(
                             onTap = {
-                                controlsVisible = !controlsVisible
-                                controlsTouchTick++
+                                if (locked) {
+                                    lockIconVisible = !lockIconVisible
+                                    lockTapKey++
+                                } else {
+                                    controlsVisible = !controlsVisible
+                                    controlsTouchTick++
+                                }
                             },
                         )
                     }
-                    .pointerInput(activity, audioManager) {
+                    .pointerInput(
+                        activity,
+                        audioManager,
+                        locked,
+                        gesturesEnabled,
+                        swapVolumeBrightness,
+                        volumeBoostEnabled,
+                    ) {
                         var activeKind: GestureHudKind? = null
                         var startValue = 0f
                         var dragAccumPx = 0f
                         detectVerticalDragGestures(
                             onDragStart = { offset ->
+                                if (locked || !gesturesEnabled) return@detectVerticalDragGestures
                                 dragAccumPx = 0f
-                                if (offset.x < size.width / 2f) {
+                                val leftSide = offset.x < size.width / 2f
+                                val isBrightness = if (swapVolumeBrightness) !leftSide else leftSide
+                                if (isBrightness) {
                                     activeKind = GestureHudKind.BRIGHTNESS
                                     val cur = activity?.window?.attributes?.screenBrightness ?: -1f
                                     startValue = if (cur in 0f..1f) cur else 0.5f
@@ -747,8 +1017,9 @@ fun NobarScreen(
                                     activeKind = GestureHudKind.VOLUME
                                     val maxVol =
                                         audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-                                    startValue =
+                                    val base =
                                         audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / maxVol
+                                    startValue = base + (if (volumeBoostEnabled) boostExtra else 0f)
                                 }
                                 gestureHudKind = activeKind
                                 gestureHudValue = startValue
@@ -757,22 +1028,17 @@ fun NobarScreen(
                                 val kind = activeKind ?: return@detectVerticalDragGestures
                                 val h = size.height.coerceAtLeast(1).toFloat()
                                 dragAccumPx -= dragAmount
-                                val updated = (startValue + dragAccumPx / (h * 0.65f)).coerceIn(0f, 1f)
-                                gestureHudValue = updated
                                 when (kind) {
                                     GestureHudKind.BRIGHTNESS -> {
-                                        activity?.window?.let { w ->
-                                            w.attributes =
-                                                w.attributes.apply {
-                                                    screenBrightness = updated.coerceIn(0.01f, 1f)
-                                                }
-                                        }
+                                        val updated = (startValue + dragAccumPx / (h * 0.65f)).coerceIn(0.01f, 1f)
+                                        gestureHudValue = updated
+                                        applyBrightness(updated)
                                     }
                                     GestureHudKind.VOLUME -> {
-                                        val maxVol =
-                                            audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-                                        val targetVol = (updated * maxVol).roundToInt().coerceIn(0, maxVol)
-                                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0)
+                                        val cap = if (volumeBoostEnabled) 2f else 1f
+                                        val updated = (startValue + dragAccumPx / (h * 0.65f) * cap).coerceIn(0f, cap)
+                                        gestureHudValue = updated
+                                        applyVolume(updated)
                                     }
                                 }
                             },
@@ -802,9 +1068,11 @@ fun NobarScreen(
                             this.player = player
                             this.resizeMode = resizeMode
                             setShutterBackgroundColor(android.graphics.Color.BLACK)
+                            playerViewRef = this
                         }
                     },
                     update = { pv ->
+                        if (playerViewRef !== pv) playerViewRef = pv
                         if (pv.player !== player) pv.player = player
                         if (pv.resizeMode != resizeMode) pv.resizeMode = resizeMode
                     },
@@ -823,15 +1091,17 @@ fun NobarScreen(
                 )
             }
 
-            // Floating Love Reactions directly over video
-            NobarReactionOverlay(
-                state = reactionState,
-                modifier = Modifier.fillMaxSize(),
-            )
+            // Floating Love Reactions directly over video (hidden in PiP)
+            if (!inPip) {
+                NobarReactionOverlay(
+                    state = reactionState,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
 
-            // Floating Live Comments over bottom-left of video (matching TvReactionOverlay safe bounds)
+            // Floating Live Comments over bottom-left of video (hidden in PiP)
             AnimatedVisibility(
-                visible = commentsEnabled && comments.isNotEmpty(),
+                visible = !inPip && commentsEnabled && comments.isNotEmpty(),
                 enter = fadeIn(tween(180)),
                 exit = fadeOut(tween(180)),
                 modifier =
@@ -840,7 +1110,7 @@ fun NobarScreen(
                         .displayCutoutPadding()
                         .padding(start = 16.dp, bottom = chatBottomInset)
                         .widthIn(max = 340.dp)
-                        .fillMaxHeight(0.48f),
+                        .fillMaxHeight(0.46f),
             ) {
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
@@ -856,8 +1126,8 @@ fun NobarScreen(
                 }
             }
 
-            // Buffering indicator
-            if (onAir && isBuffering) {
+            // Buffering indicator (respects PlayerPrefs.showLoadingCircle)
+            if (onAir && isBuffering && showLoadingCircle) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
@@ -866,14 +1136,61 @@ fun NobarScreen(
                 }
             }
 
-            // Gesture HUD (Brightness / Volume)
+            // Unlock Screen floating pill when locked
             AnimatedVisibility(
-                visible = gestureHudKind != null,
+                visible = !inPip && locked && lockIconVisible,
+                enter = fadeIn(tween(160)),
+                exit = fadeOut(tween(160)),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .displayCutoutPadding()
+                        .padding(start = 20.dp),
+            ) {
+                Surface(
+                    onClick =
+                        hapticClick {
+                            locked = false
+                            controlsVisible = true
+                            controlsTouchTick++
+                        },
+                    shape = CircleShape,
+                    color = Color(0xB3000000),
+                    border = GlassBorder,
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Outlined.Lock,
+                            contentDescription = stringResource(R.string.str_unlock),
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+
+            // Gesture HUD (Brightness / Volume with Boost support)
+            AnimatedVisibility(
+                visible = !inPip && gestureHudKind != null,
                 enter = fadeIn(tween(120)),
                 exit = fadeOut(tween(160)),
                 modifier = Modifier.align(Alignment.Center),
             ) {
                 val kind = gestureHudKind ?: GestureHudKind.VOLUME
+                val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                val hudText =
+                    when {
+                        kind == GestureHudKind.BRIGHTNESS -> "${(gestureHudValue * 100f).roundToInt()}%"
+                        displayVolPer -> "${(gestureHudValue * 100f).roundToInt()}%"
+                        else -> "${(gestureHudValue * maxVol).roundToInt()}"
+                    }
+                val barFraction =
+                    if (kind == GestureHudKind.VOLUME && volumeBoostEnabled) {
+                        (gestureHudValue / 2f).coerceIn(0f, 1f)
+                    } else {
+                        gestureHudValue.coerceIn(0f, 1f)
+                    }
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = Color(0xB8000000),
@@ -894,21 +1211,26 @@ fun NobarScreen(
                                     Icons.AutoMirrored.Outlined.VolumeUp
                                 },
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (kind == GestureHudKind.VOLUME && gestureHudValue > 1f) Color(0xFFFFB74D) else Color.White,
                             modifier = Modifier.size(20.dp),
                         )
                         LinearProgressIndicator(
-                            progress = { gestureHudValue },
+                            progress = { barFraction },
                             modifier =
                                 Modifier
                                     .width(108.dp)
                                     .height(5.dp)
                                     .clip(CircleShape),
-                            color = MaterialTheme.colorScheme.primary,
+                            color =
+                                if (kind == GestureHudKind.VOLUME && gestureHudValue > 1f) {
+                                    Color(0xFFFFB74D)
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                             trackColor = Color.White.copy(alpha = 0.24f),
                         )
                         Text(
-                            text = "${(gestureHudValue * 100f).roundToInt()}%",
+                            text = hudText,
                             style = MaterialTheme.typography.labelMedium,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
@@ -949,10 +1271,11 @@ fun NobarScreen(
 
                         // LIVE / OFF AIR pill (tap to resync live)
                         Surface(
-                            onClick = hapticClick {
-                                controlsTouchTick++
-                                resyncLive(forceReload = false)
-                            },
+                            onClick =
+                                hapticClick {
+                                    controlsTouchTick++
+                                    resyncLive(forceReload = false)
+                                },
                             shape = CircleShape,
                             color = if (onAir) Color(0xFFE53935) else GlassFill,
                             border = if (onAir) null else GlassBorder,
@@ -1081,8 +1404,81 @@ fun NobarScreen(
                             },
                         )
 
-                        // Quality selector glass pill
-                        if (currentSources.size > 1) {
+                        // Lock screen button (respects PlayerPrefs.hiddenButtons)
+                        if (PlayerButton.LOCK !in hiddenButtons) {
+                            NobarGlassCircleButton(
+                                icon = Icons.Outlined.Lock,
+                                contentDescription = stringResource(R.string.str_lock),
+                                onClick = {
+                                    locked = true
+                                    controlsVisible = false
+                                    lockTapKey++
+                                },
+                            )
+                        }
+
+                        // Rotate button (respects PlayerPrefs.hiddenButtons)
+                        if (PlayerButton.ROTATE !in hiddenButtons) {
+                            NobarGlassCircleButton(
+                                icon = Icons.Outlined.ScreenRotation,
+                                contentDescription = null,
+                                onClick = {
+                                    landscapeLocked = !landscapeLocked
+                                    controlsTouchTick++
+                                },
+                            )
+                        }
+
+                        // Sleep timer button (respects PlayerPrefs.hiddenButtons)
+                        if (PlayerButton.SLEEP !in hiddenButtons) {
+                            NobarGlassPillButton(
+                                icon = Icons.Outlined.Bedtime,
+                                label =
+                                    if (sleepRemainingSec > 0) {
+                                        "${(sleepRemainingSec + 59) / 60}m"
+                                    } else {
+                                        stringResource(R.string.str_sleep_timer)
+                                    },
+                                active = sleepRemainingSec > 0,
+                                onClick = {
+                                    controlsTouchTick++
+                                    showSleepDialog = true
+                                },
+                            )
+                        }
+
+                        // Video Effect button (respects PlayerPrefs.hiddenButtons)
+                        if (VideoEffectsSupported && PlayerButton.VIDEO_EFFECT !in hiddenButtons) {
+                            NobarGlassCircleButton(
+                                icon = Icons.Outlined.AutoAwesome,
+                                contentDescription = stringResource(R.string.str_video_effects),
+                                tint =
+                                    if (videoEffect != VideoEffectPreset.OFF) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        Color.White
+                                    },
+                                onClick = {
+                                    controlsTouchTick++
+                                    showEffectDialog = true
+                                },
+                            )
+                        }
+
+                        // PiP button (respects PlayerPrefs.enablePip)
+                        if (PipHelper.isSupported(activity)) {
+                            NobarGlassCircleButton(
+                                icon = Icons.Outlined.PictureInPictureAlt,
+                                contentDescription = null,
+                                onClick = {
+                                    controlsVisible = false
+                                    PipHelper.enter(activity)
+                                },
+                            )
+                        }
+
+                        // Quality selector glass pill (respects PlayerPrefs.hiddenButtons)
+                        if (PlayerButton.QUALITY !in hiddenButtons && currentSources.size > 1) {
                             NobarGlassPillButton(
                                 icon = Icons.Outlined.HighQuality,
                                 label = activeSource?.label() ?: "Auto",
@@ -1093,12 +1489,14 @@ fun NobarScreen(
                             )
                         }
 
-                        // Screen scale glass pill
-                        NobarGlassPillButton(
-                            icon = Icons.Outlined.AspectRatio,
-                            label = resizeModeLabel(resizeMode),
-                            onClick = ::cycleResizeMode,
-                        )
+                        // Screen scale glass pill (respects PlayerPrefs.hiddenButtons)
+                        if (PlayerButton.RESIZE !in hiddenButtons) {
+                            NobarGlassPillButton(
+                                icon = Icons.Outlined.AspectRatio,
+                                label = resizeModeLabel(resizeMode),
+                                onClick = ::cycleResizeMode,
+                            )
+                        }
 
                         // Refresh
                         NobarGlassCircleButton(
@@ -1254,12 +1652,13 @@ private fun NobarGlassCircleButton(
 private fun NobarGlassPillButton(
     icon: ImageVector,
     label: String,
+    active: Boolean = false,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = hapticClick(block = onClick),
         shape = RoundedCornerShape(50),
-        color = GlassFill,
+        color = if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f) else GlassFill,
         border = GlassBorder,
     ) {
         Row(
@@ -1270,13 +1669,13 @@ private fun NobarGlassPillButton(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = Color.White,
+                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
                 modifier = Modifier.size(16.dp),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
+                color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
