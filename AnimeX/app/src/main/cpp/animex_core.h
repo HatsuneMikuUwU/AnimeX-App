@@ -86,6 +86,10 @@ enum EndpointOperation {
   REPLY_EDIT = 71,
   REPLY_DELETE = 72,
   REPLY_REPORT = 73,
+  MOVIE_FYP_LIST = 74,
+  USER_FYP_BOOKED = 75,
+  USER_FYP_SAVE = 76,
+  USER_FYP_DELETE = 77,
 };
 
 std::string decodeSecret(const char *maskedHexText);

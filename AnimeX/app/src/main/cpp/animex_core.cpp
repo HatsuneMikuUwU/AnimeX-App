@@ -310,6 +310,14 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/comment_replay/delete");
   case REPLY_REPORT:
     return OBFUSCATED_TEXT("data/comment_replay/report");
+  case MOVIE_FYP_LIST:
+    return OBFUSCATED_TEXT("data/movie/fyp/list_new");
+  case USER_FYP_BOOKED:
+    return OBFUSCATED_TEXT("data/user/fyp/booked");
+  case USER_FYP_SAVE:
+    return OBFUSCATED_TEXT("data/user/fyp/save");
+  case USER_FYP_DELETE:
+    return OBFUSCATED_TEXT("data/user/fyp/delete");
 
   default:
     return "";

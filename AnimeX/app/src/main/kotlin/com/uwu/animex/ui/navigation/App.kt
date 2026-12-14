@@ -345,6 +345,10 @@ fun App() {
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
+                                onPlayCuplix = { clip ->
+                                    CuplixFeed.start(clip)
+                                    nav.push(Route.Cuplix(cuplixKey(clip)))
+                                },
                             )
                         }
                     }
@@ -471,6 +475,10 @@ fun App() {
                                     nav.push(Route.CoverGallery(movieId, title.orEmpty(), image.orEmpty()))
                                 },
                                 onNeedLogin = { nav.push(Route.Login()) },
+                                onPlayCuplix = { clip ->
+                                    CuplixFeed.start(clip)
+                                    nav.push(Route.Cuplix(cuplixKey(clip)))
+                                },
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },

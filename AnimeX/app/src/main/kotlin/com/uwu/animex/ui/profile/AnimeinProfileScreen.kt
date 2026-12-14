@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,13 +30,16 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Stars
@@ -73,11 +79,13 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverride
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.History
+import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
 import com.uwu.animex.data.user.AnimeinProfileCache
@@ -120,6 +128,7 @@ fun AnimeinProfileScreen(
     onLogin: () -> Unit,
     onOpenDetail: (String) -> Unit = {},
     onPlay: (String, String, String?, String?) -> Unit = { _, _, _, _ -> },
+    onPlayCuplix: (Cuplix) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val snackbar = remember { SnackbarHostState() }
@@ -151,6 +160,16 @@ fun AnimeinProfileScreen(
     var removingHistoryIds by remember(user?.id) { mutableStateOf<Set<String>>(emptySet()) }
     var historyAniZip by remember(user?.id) { mutableStateOf<Map<String, AniZipInfo>>(emptyMap()) }
     var histRefreshedSession by remember(user?.id) { mutableStateOf(false) }
+
+    var myCuplix by remember(user?.id) { mutableStateOf<List<Cuplix>>(emptyList()) }
+    var myCuplixLoading by remember(user?.id) { mutableStateOf(false) }
+    var myCuplixLoaded by remember(user?.id) { mutableStateOf(false) }
+    var myCuplixError by remember(user?.id) { mutableStateOf<String?>(null) }
+    var myCuplixCursor by remember(user?.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var myCuplixHasMore by remember(user?.id) { mutableStateOf(false) }
+    var myCuplixLoadingMore by remember(user?.id) { mutableStateOf(false) }
+    var deletingCuplixIds by remember(user?.id) { mutableStateOf<Set<String>>(emptySet()) }
+    var deleteCuplixTarget by remember { mutableStateOf<Cuplix?>(null) }
 
     suspend fun loadFavorites(
         reset: Boolean,
@@ -214,6 +233,54 @@ fun AnimeinProfileScreen(
         }
     }
 
+    suspend fun loadMyCuplix(
+        reset: Boolean,
+        silent: Boolean = false,
+    ) {
+        val uid = UserSession.userId().orEmpty()
+        if (uid.isBlank()) return
+        if (!reset && (myCuplixLoading || myCuplixLoadingMore || !myCuplixHasMore)) return
+        if (reset) {
+            if (!silent) myCuplixLoading = true
+            myCuplixError = null
+        } else {
+            myCuplixLoadingMore = true
+        }
+        try {
+            val page =
+                Api.cuplixScroll(
+                    sort = "new",
+                    cursor = if (reset) emptyMap() else myCuplixCursor,
+                    keyIdFyp = "",
+                    idUserFyp = uid,
+                    force = true,
+                )
+            val nextList =
+                if (reset) {
+                    page.clips
+                } else {
+                    val seen = myCuplix.mapNotNull { it.id }.toHashSet()
+                    myCuplix + page.clips.filter { it.id == null || it.id !in seen }
+                }
+            myCuplix = nextList
+            myCuplixCursor = page.cursor
+            myCuplixHasMore = page.clips.isNotEmpty() && page.cursor.isNotEmpty()
+            myCuplixLoaded = true
+            myCuplixError = null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (reset) {
+                if (!myCuplixLoaded) myCuplixError = e.toUserMessage()
+            } else {
+                snackbar.show(scope, AppStrings.get(R.string.str_failed_to_load_cuplix))
+            }
+        } finally {
+            myCuplixLoading = false
+            myCuplixLoadingMore = false
+        }
+    }
+
     LaunchedEffect(loggedIn) {
         if (loggedIn) {
             coroutineScope {
@@ -232,12 +299,31 @@ fun AnimeinProfileScreen(
             histRefreshedSession = false
             histError = null
             historyAniZip = emptyMap()
+            myCuplix = emptyList()
+            myCuplixLoaded = false
+            myCuplixError = null
+            myCuplixCursor = emptyMap()
+            myCuplixHasMore = false
         }
     }
 
     LaunchedEffect(loggedIn, tab) {
         if (loggedIn && tab == 2 && !histRefreshedSession && !histLoading) {
             loadHistory(silent = histLoaded)
+        }
+        if (loggedIn && tab == 3 && !myCuplixLoaded && !myCuplixLoading) {
+            loadMyCuplix(reset = true, silent = myCuplixLoaded)
+        }
+    }
+
+    LaunchedEffect(loggedIn, tab, myCuplixHasMore, myCuplixLoading, myCuplixLoadingMore, scrollState) {
+        if (!loggedIn || tab != 3 || !myCuplixHasMore || myCuplixLoading || myCuplixLoadingMore) return@LaunchedEffect
+        snapshotFlow {
+            scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - LOAD_MORE_THRESHOLD_PX
+        }.distinctUntilChanged().collect { nearEnd ->
+            if (nearEnd) {
+                loadMyCuplix(reset = false)
+            }
         }
     }
 
@@ -367,6 +453,38 @@ fun AnimeinProfileScreen(
         null -> Unit
     }
 
+    deleteCuplixTarget?.let { target ->
+        val clipId = target.id.orEmpty()
+        val busy = clipId in deletingCuplixIds
+        AppDialog(
+            icon = Icons.Outlined.Delete,
+            onDismiss = { if (!busy) deleteCuplixTarget = null },
+            title = AppStrings.get(R.string.str_delete_cuplix_confirm),
+            text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
+            confirmButton = {
+                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
+                    if (clipId.isBlank() || busy) return@DialogDestructiveButton
+                    deletingCuplixIds = deletingCuplixIds + clipId
+                    scope.launch {
+                        try {
+                            UserApi.userCuplixDelete(clipId)
+                            myCuplix = myCuplix.filterNot { it.id == clipId }
+                            deleteCuplixTarget = null
+                            snackbar.show(scope, AppStrings.get(R.string.str_cuplix_deleted_server))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            snackbar.show(scope, e.toUserMessage())
+                        } finally {
+                            deletingCuplixIds = deletingCuplixIds - clipId
+                        }
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!busy) deleteCuplixTarget = null } },
+        )
+    }
+
     val animeinTabs =
         remember {
             listOf(
@@ -384,6 +502,11 @@ fun AnimeinProfileScreen(
                     AppStrings.get(R.string.str_history),
                     Icons.Outlined.History,
                     Icons.Filled.History,
+                ),
+                ProfileTab(
+                    AppStrings.get(R.string.str_cuplix),
+                    Icons.Outlined.Movie,
+                    Icons.Filled.Movie,
                 ),
             )
         }
@@ -421,6 +544,9 @@ fun AnimeinProfileScreen(
                                 if (histLoaded || tab == 2) {
                                     launch { loadHistory(silent = histLoaded) }
                                 }
+                                if (myCuplixLoaded || tab == 3) {
+                                    launch { loadMyCuplix(reset = true, silent = myCuplixLoaded) }
+                                }
                             }
                         } finally {
                             pullRefreshing = false
@@ -453,11 +579,23 @@ fun AnimeinProfileScreen(
                 scrollState = scrollState,
                 historyContent = {
                     AnimatedContent(
-                        targetState = tab == 2,
+                        targetState = tab,
                         transitionSpec = { AppMotion.fadeThrough() },
                         label = "animein-subtab",
-                    ) { showHistory ->
-                        if (showHistory) {
+                    ) { currentTab ->
+                        if (currentTab == 3) {
+                            AnimeinMyCuplixSection(
+                                items = myCuplix,
+                                loading = myCuplixLoading,
+                                loaded = myCuplixLoaded,
+                                loadingMore = myCuplixLoadingMore,
+                                error = myCuplixError,
+                                deletingIds = deletingCuplixIds,
+                                onRetry = { scope.launch { loadMyCuplix(reset = true) } },
+                                onPlay = onPlayCuplix,
+                                onDelete = { clip -> deleteCuplixTarget = clip },
+                            )
+                        } else if (currentTab == 2) {
                             AnimeinHistoryListSection(
                                 items = history,
                                 aniZipMap = historyAniZip,
@@ -1230,4 +1368,134 @@ internal fun formatAnimeinJoinDate(raw: String): String {
         if (parsed != trimmed) return parsed
     }
     return trimmed
+}
+
+
+@Composable
+private fun AnimeinMyCuplixSection(
+    items: List<Cuplix>,
+    loading: Boolean,
+    loaded: Boolean,
+    loadingMore: Boolean,
+    error: String?,
+    deletingIds: Set<String>,
+    onRetry: () -> Unit,
+    onPlay: (Cuplix) -> Unit,
+    onDelete: (Cuplix) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    AnimatedContent(
+        targetState = Triple(items.isEmpty(), loading || (!loaded && error == null), error),
+        transitionSpec = { AppMotion.fadeThrough() },
+        label = "animein-my-cuplix-list",
+    ) { (empty, isLoading, err) ->
+        when {
+            empty && isLoading -> AnimeinHistoryListPlaceholder()
+            empty && err != null ->
+                StatsPlaceholder(
+                    loading = false,
+                    onRetry = onRetry,
+                    message = AppStrings.get(R.string.str_failed_to_load_cuplix),
+                )
+            empty ->
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Movie,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp),
+                        tint = cs.onSurfaceVariant,
+                    )
+                    Text(
+                        AppStrings.get(R.string.str_no_my_cuplix),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        AppStrings.get(R.string.str_no_my_cuplix_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            else ->
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items.forEachIndexed { index, clip ->
+                        val cid = clip.id.orEmpty()
+                        val deleting = cid in deletingIds
+                        val shape = groupedItemShape(index, items.size)
+                        val thumb = clip.url_thumbnail?.takeIf { it.isNotBlank() } ?: clip.poster
+                        val sub =
+                            listOfNotNull(
+                                clip.anime?.takeIf { it.isNotBlank() },
+                                clip.episode?.takeIf { it.isNotBlank() }?.let { "Ep $it" },
+                            ).joinToString(" • ")
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(shape)
+                                .cardBackground(shape)
+                                .clickable(enabled = !deleting, onClick = hapticClick { onPlay(clip) })
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Poster(
+                                url = thumb,
+                                title = clip.caption ?: clip.anime.orEmpty(),
+                                modifier = Modifier.width(64.dp).aspectRatio(0.75f).clip(RoundedCornerShape(10.dp)),
+                            )
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    text = clip.caption?.takeIf { it.isNotBlank() } ?: clip.anime.orEmpty(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (sub.isNotBlank()) {
+                                    Text(
+                                        text = sub,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = cs.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                clip.count_likes?.takeIf { it.isNotBlank() }?.let { likes ->
+                                    Text(
+                                        text = "♥ $likes",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = cs.primary,
+                                    )
+                                }
+                            }
+                            if (cid.isNotBlank()) {
+                                IconButton(
+                                    enabled = !deleting,
+                                    onClick = hapticClick { onDelete(clip) },
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Delete,
+                                        contentDescription = AppStrings.get(R.string.action_delete),
+                                        tint = cs.error,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (loadingMore) {
+                        AnimeinHistoryListPlaceholder()
+                    }
+                }
+        }
+    }
 }

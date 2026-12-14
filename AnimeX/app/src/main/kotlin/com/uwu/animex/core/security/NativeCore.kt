@@ -79,6 +79,10 @@ object NativeCore {
     const val REPLY_EDIT = 71
     const val REPLY_DELETE = 72
     const val REPLY_REPORT = 73
+    const val MOVIE_FYP_LIST = 74
+    const val USER_FYP_BOOKED = 75
+    const val USER_FYP_SAVE = 76
+    const val USER_FYP_DELETE = 77
 
     init {
         System.loadLibrary("animexcore")

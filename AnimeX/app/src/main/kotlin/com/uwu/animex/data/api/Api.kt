@@ -967,6 +967,28 @@ object Api {
         return data?.fyp.orEmpty()
     }
 
+    suspend fun movieCuplix(
+        movieId: String,
+        page: Int = 1,
+        type: String = "NEW",
+        force: Boolean = false,
+    ): List<Cuplix> {
+        val cleanId = movieId.trim()
+        if (cleanId.isEmpty()) return emptyList()
+        val data =
+            get<CuplixListData>(
+                NativeCore.path(NativeCore.MOVIE_FYP_LIST),
+                CuplixListData::class.java,
+                mapOf(
+                    "id_movie" to cleanId,
+                    "page" to page.coerceAtLeast(1).toString(),
+                    "type" to type,
+                ),
+                force,
+            )
+        return data?.fyp.orEmpty()
+    }
+
     data class CuplixPage(
         val clips: List<Cuplix>,
         val cursor: Map<String, String>,

@@ -1245,6 +1245,8 @@ fun PlayerScreen(
                             onPickEpisode = { switchTo(it, false) },
                             onOpenAnime = onOpenAnime,
                             onNeedLogin = onNeedLogin,
+                            currentPositionMs = { playerRef?.currentPosition?.coerceAtLeast(0L) ?: 0L },
+                            durationMs = { playerRef?.duration?.coerceAtLeast(0L) ?: 0L },
                             onMetadataResolved = { epLbl, animeLbl, poster ->
                                 MiniPlayerController.syncMetadata(
                                     epId = activeEpId,

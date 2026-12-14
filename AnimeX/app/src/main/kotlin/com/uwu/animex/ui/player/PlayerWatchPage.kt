@@ -75,11 +75,13 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Error
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Repeat
@@ -107,6 +109,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -153,11 +156,13 @@ import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.mal.Mal
+import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
@@ -174,6 +179,7 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BatteryOptimizationDialog
 import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
@@ -214,6 +220,8 @@ import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import kotlin.math.roundToInt
@@ -250,6 +258,8 @@ internal fun PlayerWatchPage(
     onPickEpisode: (Episode) -> Unit,
     onOpenAnime: (String) -> Unit,
     onNeedLogin: () -> Unit,
+    currentPositionMs: () -> Long = { 0L },
+    durationMs: () -> Long = { 0L },
     onMetadataResolved: (episodeTitle: String, animeTitle: String, poster: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) {
@@ -276,6 +286,30 @@ internal fun PlayerWatchPage(
     var reportEpisodeReasonIndex by remember { mutableIntStateOf(0) }
     var reportEpisodeCustomReason by remember { mutableStateOf("") }
     var reportEpisodeBusy by remember { mutableStateOf(false) }
+    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    var cuplixDialog by remember { mutableStateOf(false) }
+    var cuplixStartMs by remember { mutableLongStateOf(0L) }
+    var cuplixEndMs by remember { mutableLongStateOf(15_000L) }
+    var cuplixCaption by remember { mutableStateOf("") }
+    var cuplixSaving by remember { mutableStateOf(false) }
+    var bookedClips by remember(currentEpId) { mutableStateOf<List<Cuplix>>(emptyList()) }
+    var bookedLoading by remember(currentEpId) { mutableStateOf(false) }
+    var deletingFypId by remember { mutableStateOf<String?>(null) }
+
+    fun reloadBookedClips() {
+        if (!UserSession.isLoggedIn() || currentEpId.isBlank()) {
+            bookedClips = emptyList()
+            return
+        }
+        bookedLoading = true
+        snackScope.launch {
+            try {
+                bookedClips = runSuspendCatching { UserApi.userCuplixBooked(currentEpId) }.getOrDefault(emptyList())
+            } finally {
+                bookedLoading = false
+            }
+        }
+    }
 
     LaunchedEffect(movieId) {
         if (movieId == null) return@LaunchedEffect
@@ -520,6 +554,29 @@ internal fun PlayerWatchPage(
                                 } else {
                                     null
                                 },
+                            onCreateCuplix =
+                                if (animeinAccountEnabled && cuplixEnabled && currentEpId.isNotBlank()) {
+                                    {
+                                        if (!UserSession.isLoggedIn()) {
+                                            onNeedLogin()
+                                        } else {
+                                            val pos = currentPositionMs().coerceAtLeast(0L)
+                                            val dur = durationMs().coerceAtLeast(0L)
+                                            cuplixStartMs = pos
+                                            cuplixEndMs =
+                                                if (dur > 0L) {
+                                                    (pos + 15_000L).coerceAtMost(dur).coerceAtLeast((pos + 1_000L).coerceAtMost(dur))
+                                                } else {
+                                                    pos + 15_000L
+                                                }
+                                            cuplixCaption = ""
+                                            cuplixDialog = true
+                                            reloadBookedClips()
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
                         )
                     }
 
@@ -734,6 +791,175 @@ internal fun PlayerWatchPage(
             dismissButton = { DialogCancelButton { if (!reportEpisodeBusy) reportEpisodeDialog = false } },
         )
     }
+
+    if (cuplixDialog) {
+        val dur = durationMs().coerceAtLeast(0L)
+        AppDialog(
+            icon = Icons.Outlined.Movie,
+            title = AppStrings.get(R.string.str_cuplix_create_title),
+            onDismiss = { if (!cuplixSaving) cuplixDialog = false },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    OutlinedTextField(
+                        value = cuplixCaption,
+                        onValueChange = { cuplixCaption = it },
+                        label = { Text(AppStrings.get(R.string.str_cuplix_caption)) },
+                        placeholder = { Text(AppStrings.get(R.string.str_cuplix_caption_hint)) },
+                        singleLine = false,
+                        maxLines = 3,
+                        enabled = !cuplixSaving,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    CuplixTimeAdjustRow(
+                        label = AppStrings.get(R.string.str_cuplix_start),
+                        timeMs = cuplixStartMs,
+                        enabled = !cuplixSaving,
+                        onMinus = {
+                            cuplixStartMs = (cuplixStartMs - 5_000L).coerceAtLeast(0L)
+                            if (cuplixEndMs <= cuplixStartMs) cuplixEndMs = cuplixStartMs + 5_000L
+                        },
+                        onPlus = {
+                            val next = cuplixStartMs + 5_000L
+                            cuplixStartMs = if (dur > 0L) next.coerceAtMost((dur - 1_000L).coerceAtLeast(0L)) else next
+                            if (cuplixEndMs <= cuplixStartMs) cuplixEndMs = cuplixStartMs + 5_000L
+                        },
+                        onSnapCurrent = {
+                            val pos = currentPositionMs().coerceAtLeast(0L)
+                            cuplixStartMs = pos
+                            if (cuplixEndMs <= pos) cuplixEndMs = pos + 15_000L
+                        },
+                    )
+                    CuplixTimeAdjustRow(
+                        label = AppStrings.get(R.string.str_cuplix_end),
+                        timeMs = cuplixEndMs,
+                        enabled = !cuplixSaving,
+                        onMinus = {
+                            cuplixEndMs = (cuplixEndMs - 5_000L).coerceAtLeast(cuplixStartMs + 1_000L)
+                        },
+                        onPlus = {
+                            val next = cuplixEndMs + 5_000L
+                            cuplixEndMs = if (dur > 0L) next.coerceAtMost(dur).coerceAtLeast(cuplixStartMs + 1_000L) else next
+                        },
+                        onSnapCurrent = {
+                            val pos = currentPositionMs().coerceAtLeast(cuplixStartMs + 1_000L)
+                            cuplixEndMs = pos
+                        },
+                    )
+                    HorizontalDivider(color = cs.outlineVariant)
+                    Text(
+                        text = AppStrings.get(R.string.str_cuplix_my_episode_clips),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    when {
+                        bookedLoading -> AppLoadingIndicator(Modifier.size(20.dp))
+                        bookedClips.isEmpty() ->
+                            Text(
+                                text = AppStrings.get(R.string.str_cuplix_no_episode_clips),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
+                        else ->
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                bookedClips.forEach { clip ->
+                                    val clipId = clip.id.orEmpty()
+                                    Row(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(cs.surfaceContainerHigh)
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                text = clip.caption?.takeIf { it.isNotBlank() } ?: "-",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontWeight = FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text =
+                                                    "${formatCuplixTimeMs(clip.time_start?.toLongOrNull() ?: 0L)} - " +
+                                                        formatCuplixTimeMs(clip.time_end?.toLongOrNull() ?: 0L),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = cs.onSurfaceVariant,
+                                            )
+                                        }
+                                        if (clipId.isNotBlank()) {
+                                            IconButton(
+                                                enabled = deletingFypId != clipId && !cuplixSaving,
+                                                onClick = {
+                                                    deletingFypId = clipId
+                                                    snackScope.launch {
+                                                        try {
+                                                            UserApi.userCuplixDelete(clipId)
+                                                            bookedClips = bookedClips.filterNot { it.id == clipId }
+                                                            snackbar.show(
+                                                                snackScope,
+                                                                AppStrings.get(R.string.str_cuplix_deleted_server),
+                                                            )
+                                                        } catch (e: CancellationException) {
+                                                            throw e
+                                                        } catch (e: Exception) {
+                                                            snackbar.show(snackScope, e.toUserMessage())
+                                                        } finally {
+                                                            deletingFypId = null
+                                                        }
+                                                    }
+                                                },
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.Delete,
+                                                    contentDescription = AppStrings.get(R.string.action_delete),
+                                                    tint = cs.error,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                    }
+                }
+            },
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_save)) {
+                    if (cuplixSaving || cuplixCaption.isBlank()) return@DialogConfirmButton
+                    cuplixSaving = true
+                    snackScope.launch {
+                        try {
+                            val thumbUrl = curEpisodeObj?.image?.takeIf { it.isNotBlank() } ?: movie?.image_poster
+                            val thumbBytes = loadCuplixThumbnailBytes(thumbUrl)
+                            UserApi.userCuplixSave(
+                                episodeId = currentEpId,
+                                startMs = cuplixStartMs,
+                                endMs = cuplixEndMs,
+                                caption = cuplixCaption,
+                                thumbnailBytes = thumbBytes,
+                            )
+                            cuplixCaption = ""
+                            reloadBookedClips()
+                            snackbar.show(snackScope, AppStrings.get(R.string.str_cuplix_saved_server))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            snackbar.show(snackScope, e.toUserMessage())
+                        } finally {
+                            cuplixSaving = false
+                        }
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!cuplixSaving) cuplixDialog = false } },
+        )
+    }
 }
 
 @Composable
@@ -936,6 +1162,7 @@ private fun YouTubeActionPillsRow(
     onStartDownload: () -> Unit,
     chips: List<WatchChip>,
     onReportEpisode: (() -> Unit)? = null,
+    onCreateCuplix: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val ctx = LocalContext.current
@@ -1193,6 +1420,22 @@ private fun YouTubeActionPillsRow(
             }
         }
 
+        if (onCreateCuplix != null) {
+            YouTubePillActionChip(
+                icon = Icons.Outlined.Movie,
+                label = AppStrings.get(R.string.str_cuplix_create),
+                onClick = onCreateCuplix,
+            )
+        }
+
+        if (onReportEpisode != null) {
+            YouTubePillActionChip(
+                icon = Icons.Outlined.Flag,
+                label = AppStrings.get(R.string.str_report_episode),
+                onClick = onReportEpisode,
+            )
+        }
+
         chips.forEach { chip ->
             Box {
                 YouTubePillActionChip(
@@ -1203,14 +1446,6 @@ private fun YouTubeActionPillsRow(
                 )
                 chip.menu?.invoke()
             }
-        }
-
-        if (onReportEpisode != null) {
-            YouTubePillActionChip(
-                icon = Icons.Outlined.Flag,
-                label = AppStrings.get(R.string.str_report_episode),
-                onClick = onReportEpisode,
-            )
         }
     }
 }
@@ -2818,3 +3053,76 @@ internal fun CommentInputBar(
         }
     }
 }
+
+
+@Composable
+private fun CuplixTimeAdjustRow(
+    label: String,
+    timeMs: Long,
+    enabled: Boolean,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+    onSnapCurrent: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+            Text(
+                formatCuplixTimeMs(timeMs),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onMinus, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text("-5s")
+            }
+            TextButton(onClick = onPlus, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text("+5s")
+            }
+            TextButton(onClick = onSnapCurrent, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text(AppStrings.get(R.string.str_cuplix_use_current))
+            }
+        }
+    }
+}
+
+private fun formatCuplixTimeMs(ms: Long): String {
+    val totalSec = (ms.coerceAtLeast(0L) / 1_000L).toInt()
+    val mins = totalSec / 60
+    val secs = totalSec % 60
+    return "%02d:%02d".format(mins, secs)
+}
+
+private suspend fun loadCuplixThumbnailBytes(url: String?): ByteArray =
+    withContext(Dispatchers.IO) {
+        val fallbackPng =
+            byteArrayOf(
+                0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+                0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+                0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4.toByte(),
+                0x89.toByte(), 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
+                0x54, 0x78, 0x9C.toByte(), 0x63, 0x00, 0x01, 0x00, 0x00,
+                0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4.toByte(),
+                0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44,
+                0xAE.toByte(), 0x42, 0x60, 0x82.toByte(),
+            )
+        val cleanUrl = url?.trim()?.takeIf { it.startsWith("http") } ?: return@withContext fallbackPng
+        runCatching {
+            val conn = java.net.URL(cleanUrl).openConnection()
+            conn.connectTimeout = 5000
+            conn.readTimeout = 5000
+            val raw = conn.getInputStream().use { it.readBytes() }
+            val bmp = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size) ?: return@runCatching fallbackPng
+            val out = java.io.ByteArrayOutputStream()
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, out)
+            bmp.recycle()
+            out.toByteArray().takeIf { it.isNotEmpty() } ?: fallbackPng
+        }.getOrDefault(fallbackPng)
+    }

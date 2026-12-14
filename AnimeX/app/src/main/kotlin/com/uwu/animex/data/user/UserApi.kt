@@ -13,6 +13,7 @@ import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
@@ -1152,6 +1153,55 @@ object UserApi {
         )
     }
 
+    suspend fun userCuplixBooked(episodeId: String): List<Cuplix> {
+        val cleanId = episodeId.trim()
+        if (cleanId.isEmpty()) return emptyList()
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.USER_FYP_BOOKED),
+                query = mapOf("id_episode" to cleanId),
+                authed = true,
+            )
+        return parseList(root, Cuplix::class.java)
+    }
+
+    suspend fun userCuplixSave(
+        episodeId: String,
+        startMs: Long,
+        endMs: Long,
+        caption: String,
+        thumbnailBytes: ByteArray,
+    ) {
+        val cleanId = episodeId.trim()
+        val cleanCaption = caption.trim()
+        if (cleanId.isEmpty() || cleanCaption.isEmpty()) return
+        uploadMultipart(
+            path = NativeCore.path(NativeCore.USER_FYP_SAVE),
+            fields =
+                mapOf(
+                    "id_episode" to cleanId,
+                    "time_start" to startMs.coerceAtLeast(0L).toString(),
+                    "time_end" to endMs.coerceAtLeast(startMs + 1_000L).toString(),
+                    "caption" to cleanCaption,
+                ),
+            fileField = "thumbnail",
+            fileName = "temp_bitmap.png",
+            bytes = thumbnailBytes,
+        )
+    }
+
+    suspend fun userCuplixDelete(fypId: String) {
+        val cleanId = fypId.trim()
+        if (cleanId.isEmpty()) return
+        request(
+            "POST",
+            NativeCore.path(NativeCore.USER_FYP_DELETE),
+            form = mapOf("id_fyp" to cleanId),
+            authed = true,
+        )
+    }
+
     suspend fun episodeCommentAction(
         commentId: String,
         type: String,
@@ -1533,6 +1583,7 @@ internal fun <T> parseUserApiList(
                     ?: o.safeArray("comment_replay")
                     ?: o.safeArray("movie")
                     ?: o.safeArray("episode")
+                    ?: o.safeArray("fyp")
             }
             else -> null
         } ?: root.safeArray("list")
