@@ -588,6 +588,7 @@ private fun MovieEditFieldEditor(
             )
         AppDatePickerDialog(
             onDismissRequest = { showDatePicker = false },
+            shape = MaterialTheme.shapes.extraLarge,
             confirmButton = {
                 TextButton(
                     onClick =

@@ -126,8 +126,9 @@ import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.rememberBlurBackdrop
-import com.uwu.animex.ui.common.screenContainerColor
+import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.resolvedPoster
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
