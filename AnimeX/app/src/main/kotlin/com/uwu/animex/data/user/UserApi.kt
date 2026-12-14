@@ -274,6 +274,7 @@ object UserApi {
         includeGuestToken: Boolean = true,
         allowAuthRetry: Boolean = true,
         extraHeaders: Map<String, String> = emptyMap(),
+        allowNonJsonSuccess: Boolean = false,
     ): JsonObject =
         withContext(Dispatchers.IO) {
             val readOnly = method == "GET" || method == "DELETE"
@@ -344,10 +345,7 @@ object UserApi {
                 return try {
                     call.execute().use { r ->
                         val text = r.body.string()
-                        val obj =
-                            runCatching {
-                                JsonParser.parseString(text).takeIf { it.isJsonObject }?.asJsonObject
-                            }.getOrNull()
+                        val obj = parseJsonObject(text)
                         r.code to obj
                     }
                 } catch (e: IOException) {
@@ -422,7 +420,7 @@ object UserApi {
                     !isSuccessful && message == null -> throw ApiException.Http(code)
                     !isSuccessful || flagged -> throw ApiException.Remote(message ?: "API error")
                 }
-                return obj ?: throw ApiException.Parse()
+                return obj ?: if (allowNonJsonSuccess) JsonObject() else throw ApiException.Parse()
             }
 
             val current = domain()
@@ -1461,6 +1459,7 @@ object UserApi {
         fileField: String,
         fileName: String,
         bytes: ByteArray,
+        allowNonJsonSuccess: Boolean = false,
     ): JsonObject =
         withContext(Dispatchers.IO) {
             val d = domain()
@@ -1494,10 +1493,7 @@ object UserApi {
                 return try {
                     call.execute().use { r ->
                         val text = r.body.string()
-                        val obj =
-                            runCatching {
-                                JsonParser.parseString(text).takeIf { it.isJsonObject }?.asJsonObject
-                            }.getOrNull()
+                        val obj = parseJsonObject(text)
                         r.code to obj
                     }
                 } catch (e: IOException) {
@@ -1546,7 +1542,7 @@ object UserApi {
                 !isSuccessful && message == null -> throw ApiException.Http(code)
                 !isSuccessful || flagged -> throw ApiException.Remote(message ?: "API error")
             }
-            obj ?: throw ApiException.Parse()
+            obj ?: if (allowNonJsonSuccess) JsonObject() else throw ApiException.Parse()
         }
 
     suspend fun chatData(
@@ -1629,6 +1625,7 @@ object UserApi {
                 fileField = "image",
                 fileName = imageFileName?.takeIf { it.isNotBlank() } ?: "chat.jpg",
                 bytes = imageBytes,
+                allowNonJsonSuccess = true,
             )
         } else {
             request(
@@ -1637,6 +1634,7 @@ object UserApi {
                 form = fields,
                 multipartForm = true,
                 authed = true,
+                allowNonJsonSuccess = true,
             )
         }
     }
@@ -1650,6 +1648,7 @@ object UserApi {
             NativeCore.path(NativeCore.CHAT_EDIT),
             form = mapOf("id_chat" to chatId, "text" to text),
             authed = true,
+            allowNonJsonSuccess = true,
         )
     }
 
@@ -1659,6 +1658,7 @@ object UserApi {
             NativeCore.path(NativeCore.CHAT_DELETE),
             form = mapOf("id_chat" to chatId),
             authed = true,
+            allowNonJsonSuccess = true,
         )
     }
 
@@ -1668,6 +1668,7 @@ object UserApi {
             NativeCore.path(NativeCore.CHAT_REPORT),
             form = mapOf("id_chat" to chatId),
             authed = true,
+            allowNonJsonSuccess = true,
         )
     }
 
@@ -1683,6 +1684,22 @@ object UserApi {
         val arr = data?.get("notification")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
         val type = TypeToken.getParameterized(List::class.java, AnimeinNotification::class.java).type
         return runCatching { gson.fromJson<List<AnimeinNotification>>(arr, type) }.getOrNull().orEmpty()
+    }
+
+    private fun parseJsonObject(text: String): JsonObject? {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return null
+        runCatching {
+            JsonParser.parseString(trimmed).takeIf { it.isJsonObject }?.asJsonObject
+        }.getOrNull()?.let { return it }
+        val start = trimmed.indexOf('{')
+        val end = trimmed.lastIndexOf('}')
+        if (start >= 0 && end > start) {
+            return runCatching {
+                JsonParser.parseString(trimmed.substring(start, end + 1)).takeIf { it.isJsonObject }?.asJsonObject
+            }.getOrNull()
+        }
+        return null
     }
 
     private fun <T> parseList(
