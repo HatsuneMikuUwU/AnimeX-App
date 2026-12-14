@@ -115,6 +115,7 @@ fun MovieCuplixScreen(
     movieTitle: String? = null,
     onBack: () -> Unit,
     onPlay: (Cuplix) -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     var sort by rememberSaveable(movieId) { mutableStateOf(MovieCuplixSort.Newest) }
     var showSortSheet by remember { mutableStateOf(false) }
@@ -277,7 +278,13 @@ fun MovieCuplixScreen(
                         }
                     } else {
                         items(clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
-                            CuplixCard(clip = clip, onPlay = onPlay, modifier = Modifier.fillMaxWidth())
+                            CuplixCard(
+                                clip = clip,
+                                onPlay = onPlay,
+                                modifier = Modifier.fillMaxWidth(),
+                                showUploader = true,
+                                onOpenProfile = onOpenProfile,
+                            )
                         }
                         if (loadingMore && !loadFailed) {
                             items(2) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }

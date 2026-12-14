@@ -531,6 +531,13 @@ fun App() {
                                     CuplixFeed.start(clip)
                                     nav.push(Route.Cuplix(cuplixKey(clip)))
                                 },
+                                onOpenProfile = { uid, uname, av ->
+                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                                        nav.push(Route.Animein())
+                                    } else {
+                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                                    }
+                                },
                             )
                         }
                     }

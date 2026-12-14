@@ -1,6 +1,7 @@
 package com.uwu.animex.ui.common
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,11 +38,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
+import com.uwu.animex.ui.gallery.UploaderAvatar
 
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
 
@@ -103,6 +106,8 @@ fun CuplixCard(
     clip: Cuplix,
     onPlay: (Cuplix) -> Unit,
     modifier: Modifier = Modifier,
+    showUploader: Boolean = false,
+    onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
 ) {
     Column(
         modifier
@@ -184,15 +189,56 @@ fun CuplixCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Text(
-            clip.anime.orEmpty(),
-            Modifier.padding(start = 3.dp, top = 8.dp),
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (showUploader) {
+            val uploaderId = clip.id_user?.takeIf { it.isNotBlank() }
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 2.dp, end = 2.dp, top = 8.dp)
+                        .clip(RoundedCornerShape(50))
+                        .then(
+                            if (uploaderId != null && onOpenProfile != null) {
+                                Modifier.clickable(
+                                    onClick =
+                                        hapticClick {
+                                            onOpenProfile(uploaderId, clip.username, clip.pokemon)
+                                        },
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                UploaderAvatar(
+                    url = clip.pokemon,
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    text =
+                        clip.username?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.gallery_unknown_user),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            Text(
+                clip.anime.orEmpty(),
+                Modifier.padding(start = 3.dp, top = 8.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
