@@ -96,6 +96,9 @@ object NativeCore {
     const val TV_STATE = 88
     const val TV_PLAYBACK = 89
     const val TV_REALTIME_URL = 90
+    const val AUTH_REGISTER = 91
+    const val AUTH_FORGET = 92
+    const val AUTH_LOGOUT_ALL = 93
 
     init {
         System.loadLibrary("animexcore")

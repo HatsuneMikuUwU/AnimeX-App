@@ -269,16 +269,72 @@ object UserApi {
         UserSession.clear()
         clearFavoriteCache()
         if (token.isNullOrBlank()) return
-        runSuspendCatching {
+        val _ =
+            runSuspendCatching {
+                request(
+                    method = "POST",
+                    path = NativeCore.path(NativeCore.AUTH_LOGOUT),
+                    authed = false,
+                    includeGuestToken = false,
+                    allowAuthRetry = false,
+                    extraHeaders = mapOf("Authorization" to "Bearer $token"),
+                )
+            }
+    }
+
+    suspend fun logoutAll() {
+        val token = UserSession.accessToken()
+        UserSession.clear()
+        clearFavoriteCache()
+        if (token.isNullOrBlank()) return
+        val _ =
+            runSuspendCatching {
+                request(
+                    method = "POST",
+                    path = NativeCore.path(NativeCore.AUTH_LOGOUT_ALL),
+                    authed = false,
+                    includeGuestToken = false,
+                    allowAuthRetry = false,
+                    extraHeaders = mapOf("Authorization" to "Bearer $token"),
+                )
+            }
+    }
+
+    suspend fun register(
+        username: String,
+        email: String,
+        password: String,
+        pokemon: String = "152",
+    ): String {
+        val root =
             request(
                 method = "POST",
-                path = NativeCore.path(NativeCore.AUTH_LOGOUT),
+                path = NativeCore.path(NativeCore.AUTH_REGISTER),
+                form =
+                    mapOf(
+                        "username" to username.trim(),
+                        "email" to email.trim(),
+                        "password" to password,
+                        "pokemon" to pokemon.ifBlank { "152" },
+                    ),
                 authed = false,
                 includeGuestToken = false,
                 allowAuthRetry = false,
-                extraHeaders = mapOf("Authorization" to "Bearer $token"),
             )
-        }
+        return messageOf(root) ?: AppStrings.get(R.string.str_register_success)
+    }
+
+    suspend fun forgetPassword(email: String): String {
+        val root =
+            request(
+                method = "POST",
+                path = NativeCore.path(NativeCore.AUTH_FORGET),
+                form = mapOf("email" to email.trim()),
+                authed = false,
+                includeGuestToken = false,
+                allowAuthRetry = false,
+            )
+        return messageOf(root) ?: AppStrings.get(R.string.str_forget_password_sent)
     }
 
     private suspend fun request(

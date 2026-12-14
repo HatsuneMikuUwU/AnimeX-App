@@ -103,6 +103,9 @@ enum EndpointOperation {
   TV_STATE = 88,
   TV_PLAYBACK = 89,
   TV_REALTIME_URL = 90,
+  AUTH_REGISTER = 91,
+  AUTH_FORGET = 92,
+  AUTH_LOGOUT_ALL = 93,
 };
 
 std::string decodeSecret(const char *maskedHexText);

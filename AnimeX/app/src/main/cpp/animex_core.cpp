@@ -344,6 +344,12 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/tv/playback");
   case TV_REALTIME_URL:
     return OBFUSCATED_TEXT("wss://alpha-realtime.animein.net/");
+  case AUTH_REGISTER:
+    return OBFUSCATED_TEXT("auth/register");
+  case AUTH_FORGET:
+    return OBFUSCATED_TEXT("auth/forget");
+  case AUTH_LOGOUT_ALL:
+    return OBFUSCATED_TEXT("auth/logout_all");
 
   default:
     return "";

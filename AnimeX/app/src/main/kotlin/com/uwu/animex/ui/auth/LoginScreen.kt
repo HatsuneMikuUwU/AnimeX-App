@@ -1,7 +1,10 @@
 package com.uwu.animex.ui.auth
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +23,15 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.CheckCircleOutline
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.LockReset
+import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Visibility
@@ -32,6 +40,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -66,7 +74,9 @@ import com.uwu.animex.data.user.DefaultAccount
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -81,8 +91,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private const val REGISTER_URL = "https://animeinweb.com"
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoginScreen(
@@ -90,12 +98,14 @@ fun LoginScreen(
     onLoggedIn: () -> Unit,
     onGoogleLogin: () -> Unit = {},
 ) {
-    val uriHandler = LocalUriHandler.current
     val identityState = rememberTextFieldState()
     val passwordState = rememberTextFieldState()
     var showPass by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var showRegisterDialog by remember { mutableStateOf(false) }
+    var showForgetDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
@@ -256,6 +266,28 @@ fun LoginScreen(
                     }
                 }
 
+                AnimatedVisibility(
+                    visible = notice != null,
+                    enter = AppMotion.expandEnter(),
+                    exit = AppMotion.expandExit(),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(19.dp),
+                        color = cs.primaryContainer,
+                        contentColor = cs.onPrimaryContainer,
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Outlined.CheckCircleOutline, contentDescription = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(notice.orEmpty(), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+
                 Spacer(Modifier.height(24.dp))
                 Button(
                     onClick = hapticClick { doLogin() },
@@ -282,7 +314,7 @@ fun LoginScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
-                    onClick = hapticClick { val _ = runCatching { uriHandler.openUri(REGISTER_URL) } },
+                    onClick = hapticClick { showRegisterDialog = true },
                     shapes = ButtonDefaults.shapes(),
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
@@ -301,13 +333,274 @@ fun LoginScreen(
                     }
                 }
                 Spacer(Modifier.height(4.dp))
-                TextButton(onClick = hapticClick(block = onBack), enabled = !busy) {
-                    Text(AppStrings.get(R.string.str_later))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = hapticClick { showForgetDialog = true }, enabled = !busy) {
+                        Text(AppStrings.get(R.string.str_forget_password))
+                    }
+                    TextButton(onClick = hapticClick(block = onBack), enabled = !busy) {
+                        Text(AppStrings.get(R.string.str_later))
+                    }
                 }
                 Spacer(Modifier.height(16.dp + LocalBottomInset.current))
             }
         }
     }
+
+    if (showRegisterDialog) {
+        RegisterDialog(
+            onDismiss = { showRegisterDialog = false },
+            onRegistered = { createdUsername, msg ->
+                showRegisterDialog = false
+                error = null
+                notice = msg
+                if (createdUsername.isNotBlank()) {
+                    identityState.setTextAndPlaceCursorAtEnd(createdUsername)
+                }
+            },
+        )
+    }
+
+    if (showForgetDialog) {
+        ForgetPasswordDialog(
+            initialEmail = identityState.text.toString().takeIf { it.contains("@") }.orEmpty(),
+            onDismiss = { showForgetDialog = false },
+            onSent = { msg ->
+                showForgetDialog = false
+                error = null
+                notice = msg
+            },
+        )
+    }
+}
+
+private val STARTER_POKEMONS =
+    listOf(
+        "152" to "Chikorita",
+        "155" to "Cyndaquil",
+        "158" to "Totodile",
+        "025" to "Pikachu",
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@Composable
+private fun RegisterDialog(
+    onDismiss: () -> Unit,
+    onRegistered: (username: String, message: String) -> Unit,
+) {
+    val usernameState = rememberTextFieldState()
+    val emailState = rememberTextFieldState()
+    val passState = rememberTextFieldState()
+    val confirmState = rememberTextFieldState()
+    var selectedPokemon by remember { mutableStateOf("152") }
+    var showPass by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun submit() {
+        val u = usernameState.text.toString().trim()
+        val em = emailState.text.toString().trim()
+        val p = passState.text.toString()
+        val c = confirmState.text.toString()
+        if (u.isBlank() || em.isBlank() || p.isBlank()) {
+            err = AppStrings.get(R.string.str_register_fields_required)
+            return
+        }
+        if (p != c) {
+            err = AppStrings.get(R.string.str_register_password_mismatch)
+            return
+        }
+        busy = true
+        err = null
+        scope.launch {
+            try {
+                val msg = UserApi.register(u, em, p, selectedPokemon)
+                onRegistered(u, msg)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                err = e.toUserMessage()
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    AppDialog(
+        icon = Icons.Outlined.PersonAdd,
+        title = AppStrings.get(R.string.str_register_title),
+        onDismiss = { if (!busy) onDismiss() },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedTextField(
+                    state = usernameState,
+                    label = { Text(AppStrings.get(R.string.str_register_username)) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    enabled = !busy,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    state = emailState,
+                    label = { Text(AppStrings.get(R.string.str_register_email)) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    enabled = !busy,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedSecureTextField(
+                    state = passState,
+                    label = { Text(AppStrings.get(R.string.str_password)) },
+                    enabled = !busy,
+                    textObfuscationMode =
+                        if (showPass) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                    trailingIcon = {
+                        IconButton(onClick = hapticClick { showPass = !showPass }) {
+                            Icon(
+                                if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedSecureTextField(
+                    state = confirmState,
+                    label = { Text(AppStrings.get(R.string.str_register_confirm_password)) },
+                    enabled = !busy,
+                    textObfuscationMode =
+                        if (showPass) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    onKeyboardAction = KeyboardActionHandler { submit() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    text = AppStrings.get(R.string.str_register_starter_pokemon),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    STARTER_POKEMONS.forEach { (id, name) ->
+                        FilterChip(
+                            selected = selectedPokemon == id,
+                            onClick = hapticClick { selectedPokemon = id },
+                            enabled = !busy,
+                            label = { Text(name) },
+                        )
+                    }
+                }
+                if (err != null) {
+                    Text(
+                        text = err.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = hapticClick { submit() },
+                shapes = ButtonDefaults.shapes(),
+                enabled = !busy,
+            ) {
+                if (busy) {
+                    AppLoadingIndicator(Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary)
+                } else {
+                    Text(AppStrings.get(R.string.str_register_action))
+                }
+            }
+        },
+        dismissButton = { DialogCancelButton { if (!busy) onDismiss() } },
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ForgetPasswordDialog(
+    initialEmail: String,
+    onDismiss: () -> Unit,
+    onSent: (message: String) -> Unit,
+) {
+    val emailState = rememberTextFieldState(initialText = initialEmail)
+    var busy by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun submit() {
+        val em = emailState.text.toString().trim()
+        if (em.isBlank()) {
+            err = AppStrings.get(R.string.str_forget_password_email_required)
+            return
+        }
+        busy = true
+        err = null
+        scope.launch {
+            try {
+                val msg = UserApi.forgetPassword(em)
+                onSent(msg)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                err = e.toUserMessage()
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    AppDialog(
+        icon = Icons.Outlined.LockReset,
+        title = AppStrings.get(R.string.str_forget_password_title),
+        onDismiss = { if (!busy) onDismiss() },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = AppStrings.get(R.string.str_forget_password_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    state = emailState,
+                    label = { Text(AppStrings.get(R.string.str_register_email)) },
+                    leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    enabled = !busy,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
+                    onKeyboardAction = KeyboardActionHandler { submit() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (err != null) {
+                    Text(
+                        text = err.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = hapticClick { submit() },
+                shapes = ButtonDefaults.shapes(),
+                enabled = !busy,
+            ) {
+                if (busy) {
+                    AppLoadingIndicator(Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary)
+                } else {
+                    Text(AppStrings.get(R.string.str_forget_password_action))
+                }
+            }
+        },
+        dismissButton = { DialogCancelButton { if (!busy) onDismiss() } },
+    )
 }
 
 @Composable

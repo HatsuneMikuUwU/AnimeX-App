@@ -1376,4 +1376,20 @@
     <string name="nobar_login_required_title">Masuk untuk menonton Nobar</string>
     <string name="nobar_login_required_desc">Masuk ke akun AnimeIN terlebih dahulu untuk bergabung ke siaran langsung.</string>
     <string name="nobar_login_action">Masuk</string>
+    <string name="str_register_title">Buat akun baru</string>
+    <string name="str_register_action">Daftar</string>
+    <string name="str_register_username">Username</string>
+    <string name="str_register_email">Email</string>
+    <string name="str_register_confirm_password">Konfirmasi kata sandi</string>
+    <string name="str_register_password_mismatch">Kata sandi tidak cocok.</string>
+    <string name="str_register_fields_required">Username, email, dan kata sandi wajib diisi.</string>
+    <string name="str_register_starter_pokemon">Pokémon awal</string>
+    <string name="str_register_success">Akun berhasil dibuat. Silakan masuk sekarang.</string>
+    <string name="str_forget_password">Lupa kata sandi?</string>
+    <string name="str_forget_password_title">Atur ulang kata sandi</string>
+    <string name="str_forget_password_desc">Masukkan email akun AnimeIN untuk menerima panduan atur ulang kata sandi.</string>
+    <string name="str_forget_password_email_required">Masukkan alamat email terlebih dahulu.</string>
+    <string name="str_forget_password_action">Kirim</string>
+    <string name="str_forget_password_sent">Panduan atur ulang kata sandi telah dikirim ke email Anda.</string>
+    <string name="str_log_out_all_devices">Keluar dari semua perangkat</string>
 </resources>

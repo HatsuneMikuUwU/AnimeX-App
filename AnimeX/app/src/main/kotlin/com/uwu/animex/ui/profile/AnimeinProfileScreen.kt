@@ -377,18 +377,47 @@ fun AnimeinProfileScreen(
     }
 
     if (confirmLogout) {
+        var logoutAllDevices by remember { mutableStateOf(false) }
         AppDialog(
             icon = Icons.AutoMirrored.Outlined.Logout,
             onDismiss = { confirmLogout = false },
             title = AppStrings.get(R.string.str_log_out_of_animein),
             text = {
-                Text(AppStrings.get(R.string.str_animein_logout_desc))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(AppStrings.get(R.string.str_animein_logout_desc))
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { logoutAllDevices = !logoutAllDevices }
+                                .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        androidx.compose.material3.Checkbox(
+                            checked = logoutAllDevices,
+                            onCheckedChange = { logoutAllDevices = it },
+                        )
+                        Text(
+                            text = AppStrings.get(R.string.str_log_out_all_devices),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
             },
             confirmButton = {
-                DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
+                DialogDestructiveButton(
+                    if (logoutAllDevices) {
+                        AppStrings.get(R.string.str_log_out_all_devices)
+                    } else {
+                        AppStrings.get(R.string.str_log_out)
+                    },
+                ) {
                     confirmLogout = false
+                    val all = logoutAllDevices
                     scope.launch {
-                        UserApi.logout()
+                        if (all) UserApi.logoutAll() else UserApi.logout()
                     }
                 }
             },

@@ -1393,4 +1393,20 @@
     <string name="nobar_login_required_title">Sign in to watch Nobar</string>
     <string name="nobar_login_required_desc">Sign in to your AnimeIN account to join the live watch party.</string>
     <string name="nobar_login_action">Sign in</string>
+    <string name="str_register_title">Create account</string>
+    <string name="str_register_action">Register</string>
+    <string name="str_register_username">Username</string>
+    <string name="str_register_email">Email</string>
+    <string name="str_register_confirm_password">Confirm password</string>
+    <string name="str_register_password_mismatch">Passwords do not match.</string>
+    <string name="str_register_fields_required">Username, email, and password are required.</string>
+    <string name="str_register_starter_pokemon">Starter Pokémon</string>
+    <string name="str_register_success">Account created. You can now log in.</string>
+    <string name="str_forget_password">Forgot password?</string>
+    <string name="str_forget_password_title">Reset password</string>
+    <string name="str_forget_password_desc">Enter your AnimeIN account email to receive password reset instructions.</string>
+    <string name="str_forget_password_email_required">Please enter your email address.</string>
+    <string name="str_forget_password_action">Send reset link</string>
+    <string name="str_forget_password_sent">Password reset instructions have been sent to your email.</string>
+    <string name="str_log_out_all_devices">Log out of all devices</string>
 </resources>
