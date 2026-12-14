@@ -61,7 +61,7 @@ import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.detail.DetailActionButton
+import com.uwu.animex.ui.common.DetailActionButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged

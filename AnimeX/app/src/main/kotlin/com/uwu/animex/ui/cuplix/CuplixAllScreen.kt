@@ -58,7 +58,7 @@ import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.detail.DetailActionButton
+import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
 

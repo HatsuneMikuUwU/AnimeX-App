@@ -1,5 +1,8 @@
 package com.uwu.animex.core.notification
 
+
+import com.uwu.animex.notifications.AlarmManagerScheduler
+
 import android.content.Context
 import android.content.SharedPreferences
 import com.uwu.animex.BuildConfig
@@ -51,3 +54,8 @@ object NotificationPrefs {
             ?.apply()
     }
 }
+
+fun needsNotificationSetup(context: Context): Boolean =
+    !AppNotifier.canPost(context) ||
+        !AlarmManagerScheduler.canScheduleExact(context) ||
+        BatteryOptimization.isRestricted(context)

@@ -47,7 +47,6 @@ import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
-import com.uwu.animex.ui.gallery.UploaderAvatar
 
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
 

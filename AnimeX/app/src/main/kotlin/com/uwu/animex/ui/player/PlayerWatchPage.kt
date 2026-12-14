@@ -208,15 +208,16 @@ import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.download.rememberEpisodeDownload
-import com.uwu.animex.ui.detail.EpisodeMetaChip
+import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.detail.shareAnime
 import com.uwu.animex.ui.detail.shareEpisode
 import com.uwu.animex.ui.discussion.DiscussionRow
+import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.discussion.DiscussionThreadController
 import com.uwu.animex.ui.discussion.ReplyTarget
 import com.uwu.animex.ui.discussion.ThreadState
 import com.uwu.animex.ui.navigation.NotificationRouter
-import com.uwu.animex.ui.onboarding.needsNotificationSetup
+import com.uwu.animex.core.notification.needsNotificationSetup
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
@@ -2652,185 +2653,6 @@ private fun EpisodeCommentsPanel(
         )
     }
 }
-
-@Composable
-internal fun CommentInputBar(
-    draft: String,
-    onDraftChange: (String) -> Unit,
-    loggedIn: Boolean,
-    sending: Boolean,
-    username: String?,
-    placeholder: String,
-    replyTo: ReplyTarget?,
-    onCancelReply: () -> Unit,
-    focusRequester: FocusRequester,
-    onNeedLogin: () -> Unit,
-    onSend: (String) -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val canSend = loggedIn && !sending && draft.isNotBlank()
-    if (!loggedIn) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(cs.surfaceContainer)
-                .navigationBarsPadding()
-                .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                AppStrings.get(R.string.str_want_to_join_the_comments),
-                style = MaterialTheme.typography.bodyMedium,
-                color = cs.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = hapticClick(block = onNeedLogin), shapes = ButtonDefaults.shapes()) {
-                Text(AppStrings.get(R.string.str_log_in))
-            }
-        }
-        return
-    }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(cs.surfaceContainer)
-            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
-    ) {
-        if (replyTo != null) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .width(3.dp)
-                        .height(28.dp)
-                        .clip(CircleShape)
-                        .background(cs.primary),
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        AppStrings.get(R.string.fmt_replying_to, replyTo.username),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        replyTo.snippet.replace('\n', ' '),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                IconButton(onClick = hapticClick(block = onCancelReply)) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = AppStrings.get(R.string.str_cancel_reply),
-                        tint = cs.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val currentSession by UserSession.user.collectAsStateWithLifecycle()
-            UserAvatar(
-                username,
-                size = 36.dp,
-                modifier = Modifier.padding(bottom = 4.dp),
-                pokemon = currentSession?.image,
-            )
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 44.dp)
-                    .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(cs.surfaceContainerHighest)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (loggedIn) {
-                    val draftState = rememberTextFieldState(initialText = draft)
-                    val latestDraft by rememberUpdatedState(draft)
-                    val latestOnDraftChange by rememberUpdatedState(onDraftChange)
-                    LaunchedEffect(draft) {
-                        if (draftState.text.toString() != draft) {
-                            draftState.setTextAndPlaceCursorAtEnd(draft)
-                        }
-                    }
-                    LaunchedEffect(draftState) {
-                        snapshotFlow { draftState.text.toString() }.collect { current ->
-                            if (current != latestDraft) latestOnDraftChange(current)
-                        }
-                    }
-                    BasicTextField(
-                        state = draftState,
-                        enabled = !sending,
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
-                        cursorBrush = SolidColor(cs.primary),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                        decorator = { inner ->
-                            if (draftState.text.isEmpty()) {
-                                Text(
-                                    placeholder,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = cs.onSurfaceVariant,
-                                )
-                            }
-                            inner()
-                        },
-                    )
-                } else {
-                    Text(
-                        AppStrings.get(R.string.str_log_in_first_to_comment),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = cs.onSurfaceVariant,
-                    )
-                }
-            }
-            IconButton(
-                onClick =
-                    hapticClick {
-                        if (!loggedIn) {
-                            onNeedLogin()
-                        } else if (canSend) {
-                            onSend(draft.trim())
-                        }
-                    },
-                modifier = Modifier.size(44.dp),
-            ) {
-                when {
-                    sending -> AppLoadingIndicator(Modifier.size(24.dp))
-                    !loggedIn -> Icon(
-                        Icons.AutoMirrored.Outlined.Login,
-                        contentDescription = AppStrings.get(R.string.str_log_in),
-                        tint = cs.onSurface,
-                    )
-                    else ->
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Send,
-                            contentDescription = AppStrings.get(R.string.str_send),
-                            tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
-                        )
-                }
-            }
-        }
-    }
-}
-
 
 private fun parseCuplixTimeMs(raw: String): Long? {
     val clean = raw.trim()

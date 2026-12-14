@@ -52,7 +52,7 @@ import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.discussion.DiscussionRow
-import com.uwu.animex.ui.player.CommentInputBar
+import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 

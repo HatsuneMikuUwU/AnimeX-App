@@ -509,10 +509,6 @@ private fun PageIndicator(
     }
 }
 
-fun needsNotificationSetup(context: Context): Boolean =
-    !AppNotifier.canPost(context) ||
-        !AlarmManagerScheduler.canScheduleExact(context) ||
-        BatteryOptimization.isRestricted(context)
 
 private data class SetupItem(
     val icon: ImageVector,

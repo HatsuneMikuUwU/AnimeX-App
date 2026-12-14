@@ -110,8 +110,8 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.detail.DetailActionButton
-import com.uwu.animex.ui.detail.EpisodeMetaChip
+import com.uwu.animex.ui.common.DetailActionButton
+import com.uwu.animex.ui.common.EpisodeMetaChip
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

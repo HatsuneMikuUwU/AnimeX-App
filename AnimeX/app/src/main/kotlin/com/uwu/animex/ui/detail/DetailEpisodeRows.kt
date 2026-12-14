@@ -67,6 +67,7 @@ import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
+import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.hapticClick
 
 @Composable
@@ -272,27 +273,6 @@ internal fun EpisodeRow(
     }
 }
 
-@Composable
-internal fun EpisodeMetaChip(
-    label: String,
-    containerColor: Color,
-    contentColor: Color,
-    emphasized: Boolean = false,
-) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Medium,
-        color = contentColor,
-        maxLines = 1,
-        softWrap = false,
-        modifier =
-            Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(containerColor)
-                .padding(horizontal = 7.dp, vertical = 2.dp),
-    )
-}
 
 @Composable
 internal fun DownloadButton(

@@ -84,6 +84,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.OptionSelectionSheet
 import com.uwu.animex.ui.common.SortFloatingActionButton
 import com.uwu.animex.ui.common.isListScrollingUp

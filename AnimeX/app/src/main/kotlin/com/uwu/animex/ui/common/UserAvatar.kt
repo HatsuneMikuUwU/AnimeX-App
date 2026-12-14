@@ -8,6 +8,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.uwu.animex.data.user.PokemonAvatar
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,5 +126,49 @@ private fun avatarColors(
         Color.hsl(hue, 0.35f, 0.28f) to Color.hsl(hue, 0.6f, 0.85f)
     } else {
         Color.hsl(hue, 0.55f, 0.86f) to Color.hsl(hue, 0.6f, 0.25f)
+    }
+}
+
+@Composable
+fun UploaderAvatar(
+    url: String?,
+    modifier: Modifier = Modifier,
+) {
+    val ctx = LocalPlatformContext.current
+    val resolved = remember(url, Api.activeDomain) { PokemonAvatar.resolveUrl(url) }
+    var failed by remember(resolved) { mutableStateOf(false) }
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        if (resolved != null && !failed) {
+            AsyncImage(
+                model =
+                    ImageRequest
+                        .Builder(ctx)
+                        .data(resolved)
+                        .build(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+                onError = { failed = true },
+            )
+        } else {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Outlined.Person,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
     }
 }

@@ -100,7 +100,7 @@ import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
-import com.uwu.animex.ui.detail.DetailActionButton
+import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Locale
