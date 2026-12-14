@@ -14,6 +14,7 @@ import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
+import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
@@ -1547,11 +1548,140 @@ object UserApi {
             obj ?: throw ApiException.Parse()
         }
 
+    suspend fun chatData(
+        highestId: String? = null,
+        lowestId: String? = null,
+    ): GlobalChatFeed {
+        val query =
+            buildMap {
+                highestId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("highest_id", it) }
+                lowestId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("lowest_id", it) }
+            }
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.CHAT_DATA),
+                query = query,
+                authed = UserSession.isLoggedIn(),
+            )
+        val dataObj = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+        val listType = TypeToken.getParameterized(List::class.java, GlobalChatMessage::class.java).type
+
+        fun parseArray(key: String): List<GlobalChatMessage> {
+            val arr =
+                dataObj?.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
+                    ?: root.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
+                    ?: return emptyList()
+            return runCatching { gson.fromJson<List<GlobalChatMessage>>(arr, listType) }.getOrNull().orEmpty()
+        }
+
+        val newsEl = dataObj?.get("news") ?: root.get("news")
+        val newsText =
+            when {
+                newsEl == null || newsEl.isJsonNull -> null
+                newsEl.isJsonPrimitive -> newsEl.asString.trim().takeIf { it.isNotEmpty() && !it.equals("null", true) }
+                newsEl.isJsonObject ->
+                    newsEl.asJsonObject
+                        .get("value")
+                        ?.takeIf { it.isJsonPrimitive }
+                        ?.asString
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() && !it.equals("null", true) }
+                else -> null
+            }
+        val refreshRaw =
+            dataObj?.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
+                ?: root.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
+        val refreshMs =
+            when {
+                refreshRaw == null || refreshRaw <= 0L -> 5_000L
+                refreshRaw < 1_000L -> refreshRaw * 1_000L
+                else -> refreshRaw
+            }.coerceIn(4_000L, 30_000L)
+
+        return GlobalChatFeed(
+            messages = parseArray("chat"),
+            updates = parseArray("chat_update"),
+            news = newsText,
+            refreshMs = refreshMs,
+        )
+    }
+
+    suspend fun chatSend(
+        text: String,
+        replyToId: String? = null,
+        movieId: String? = null,
+        imageFileName: String? = null,
+        imageBytes: ByteArray? = null,
+    ) {
+        val fields =
+            buildMap {
+                put("text", text)
+                replyToId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("id_chat_replay", it) }
+                movieId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("id_movie", it) }
+            }
+        val path = NativeCore.path(NativeCore.CHAT_SEND)
+        if (imageBytes != null && imageBytes.isNotEmpty()) {
+            uploadMultipart(
+                path = path,
+                fields = fields,
+                fileField = "image",
+                fileName = imageFileName?.takeIf { it.isNotBlank() } ?: "chat.jpg",
+                bytes = imageBytes,
+            )
+        } else {
+            request(
+                "POST",
+                path,
+                form = fields,
+                multipartForm = true,
+                authed = true,
+            )
+        }
+    }
+
+    suspend fun chatEdit(
+        chatId: String,
+        text: String,
+    ) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.CHAT_EDIT),
+            form = mapOf("id_chat" to chatId, "text" to text),
+            authed = true,
+        )
+    }
+
+    suspend fun chatDelete(chatId: String) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.CHAT_DELETE),
+            form = mapOf("id_chat" to chatId),
+            authed = true,
+        )
+    }
+
+    suspend fun chatReport(chatId: String) {
+        request(
+            "POST",
+            NativeCore.path(NativeCore.CHAT_REPORT),
+            form = mapOf("id_chat" to chatId),
+            authed = true,
+        )
+    }
+
     private fun <T> parseList(
         root: JsonObject,
         clazz: Class<T>,
     ): List<T> = parseUserApiList(gson, root, clazz)
 }
+
+data class GlobalChatFeed(
+    val messages: List<GlobalChatMessage> = emptyList(),
+    val updates: List<GlobalChatMessage> = emptyList(),
+    val news: String? = null,
+    val refreshMs: Long = 5_000L,
+)
 
 data class OtherUserProfile(
     val id: String,

@@ -356,3 +356,23 @@ data class MovieContributor(
 data class MovieContributorListData(
     val contributor: List<MovieContributor>? = null,
 )
+
+data class GlobalChatMessage(
+    val id: String? = null,
+    val id_user: String? = null,
+    val username: String? = null,
+    val pokemon: String? = null,
+    val rank: String? = null,
+    val text: String? = null,
+    val image_url: String? = null,
+    val type: String? = null,
+    val time: String? = null,
+    val time_hour: String? = null,
+    val time_iso: String? = null,
+    val time_updated: String? = null,
+    val id_chat_replay: String? = null,
+    val user_name_replay: String? = null,
+    val text_replay: String? = null,
+    val image_url_replay: String? = null,
+    val movie: Movie? = null,
+)

@@ -322,6 +322,16 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/movie/contributor/list");
   case USER_MOVIE_EDIT:
     return OBFUSCATED_TEXT("data/user/movie_user_edit");
+  case CHAT_DATA:
+    return OBFUSCATED_TEXT("3/2/chat/data");
+  case CHAT_SEND:
+    return OBFUSCATED_TEXT("3/2/chat/do");
+  case CHAT_EDIT:
+    return OBFUSCATED_TEXT("3/2/chat/edit_do");
+  case CHAT_DELETE:
+    return OBFUSCATED_TEXT("3/2/chat/delete");
+  case CHAT_REPORT:
+    return OBFUSCATED_TEXT("3/2/chat/report");
 
   default:
     return "";

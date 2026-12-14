@@ -41,6 +41,7 @@ import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.background.rememberActiveBackground
+import com.uwu.animex.ui.chat.GlobalChatScreen
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.OfflineBanner
@@ -308,6 +309,16 @@ fun App() {
                             )
                         }
                     }
+                    entry<Route.GlobalChat>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            GlobalChatScreen(
+                                onBack = { nav.pop() },
+                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                                onOpenProfile = openAnimeinProfile,
+                                onNeedLogin = openAnimeinLogin,
+                            )
+                        }
+                    }
                     entry<Route.NotificationSetup>(swipeDismiss = NavSwipeDirection.None) { key ->
                         pages.Page(key) {
                             OnboardingScreen(onFinish = { nav.pop() }, permissionsOnly = true)
@@ -338,6 +349,7 @@ fun App() {
                                 },
                                 onOpenProfile = { showSettings = true },
                                 onOpenNotifications = { nav.push(Route.Notifications()) },
+                                onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
                             )
                         }
                     }

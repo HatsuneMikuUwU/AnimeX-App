@@ -92,6 +92,11 @@ enum EndpointOperation {
   USER_FYP_DELETE = 77,
   MOVIE_CONTRIBUTOR_LIST = 78,
   USER_MOVIE_EDIT = 79,
+  CHAT_DATA = 80,
+  CHAT_SEND = 81,
+  CHAT_EDIT = 82,
+  CHAT_DELETE = 83,
+  CHAT_REPORT = 84,
 };
 
 std::string decodeSecret(const char *maskedHexText);

@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -98,6 +99,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.mal.Mal
@@ -236,6 +238,7 @@ fun MainScreen(
     onPlayCuplix: (Cuplix) -> Unit = {},
     onOpenProfile: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
+    onOpenGlobalChat: () -> Unit = {},
     onOpenUpdate: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -247,6 +250,7 @@ fun MainScreen(
     val syncSource = SyncSourcePref.effective(syncPref, malLoggedIn, aniListLoggedIn)
 
     val newReleases = PreloadTabData(syncSource)
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val historyCount = NotificationHistory.items
         .collectAsStateWithLifecycle()
         .value.size
@@ -437,6 +441,16 @@ fun MainScreen(
                                 onClick = hapticClick { selectTab(i) },
                                 icon = { NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
                                 label = { Text(item.label) },
+                            )
+                        }
+                        if (animeinAccountEnabled) {
+                            NavigationRailItem(
+                                selected = false,
+                                onClick = hapticClick(block = onOpenGlobalChat),
+                                icon = {
+                                    Icon(Icons.Outlined.Forum, contentDescription = null)
+                                },
+                                label = { Text(stringResource(R.string.nav_global_chat)) },
                             )
                         }
                         NavigationRailItem(
@@ -696,6 +710,18 @@ fun MainScreen(
                                         contentDescription = stringResource(R.string.search_action),
                                         tint = MaterialTheme.colorScheme.onSurface,
                                     )
+                                }
+                                if (animeinAccountEnabled) {
+                                    IconButton(
+                                        onClick = hapticClick(block = onOpenGlobalChat),
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Forum,
+                                            contentDescription = stringResource(R.string.global_chat_title),
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
                                 }
                                 IconButton(
                                     onClick = hapticClick(block = onOpenNotifications),
