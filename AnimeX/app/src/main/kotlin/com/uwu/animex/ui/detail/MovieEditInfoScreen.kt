@@ -480,28 +480,7 @@ private fun MovieEditFieldMenu(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 12.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(cs.tertiaryContainer)
-                .padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.Outlined.Info,
-                contentDescription = null,
-                tint = cs.onTertiaryContainer,
-            )
-            Text(
-                text = AppStrings.get(R.string.str_edit_anime_info_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = cs.onTertiaryContainer,
-            )
-        }
+        EditInfoBanner(AppStrings.get(R.string.str_edit_anime_info_desc))
 
         val fields = MovieEditField.entries
         fields.forEachIndexed { index, field ->
@@ -719,12 +698,7 @@ private fun MovieEditFieldEditor(
     }
 
     Column(Modifier.fillMaxWidth()) {
-        Text(
-            text = AppStrings.get(field.hintRes),
-            style = MaterialTheme.typography.bodySmall,
-            color = cs.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 10.dp),
-        )
+        EditInfoBanner(AppStrings.get(field.hintRes))
 
         val borderlessColors =
             OutlinedTextFieldDefaults.colors(
@@ -1020,5 +994,32 @@ private fun MovieEditFieldEditor(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EditInfoBanner(text: String) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 12.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(cs.tertiaryContainer)
+            .padding(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.Info,
+            contentDescription = null,
+            tint = cs.onTertiaryContainer,
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = cs.onTertiaryContainer,
+        )
     }
 }
