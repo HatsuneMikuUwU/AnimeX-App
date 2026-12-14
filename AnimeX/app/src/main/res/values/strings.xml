@@ -1284,4 +1284,9 @@
     <string name="str_cuplix_anime_empty_desc">No Cuplix clips have been created for this anime yet.</string>
     <string name="str_cuplix">Cuplix</string>
     <string name="str_cuplix_invalid_time">Invalid time range (use mm:ss, end &gt; start)</string>
+    <string name="str_contributors_anime_entry">Contributors</string>
+    <string name="str_contributors_empty_title">No contributors yet</string>
+    <string name="str_contributors_empty_desc">No users have contributed to this anime yet.</string>
+    <string name="str_contributors_load_failed">Failed to load contributors. Tap to try again.</string>
+    <string name="str_contributor_points_fmt">%1$s pts</string>
 </resources>

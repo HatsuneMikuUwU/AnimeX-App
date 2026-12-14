@@ -1267,4 +1267,9 @@
     <string name="str_cuplix_anime_empty_desc">Belum ada klip Cuplix yang dibuat untuk anime ini.</string>
     <string name="str_cuplix">Cuplix</string>
     <string name="str_cuplix_invalid_time">Format waktu tidak valid (gunakan mm:ss, selesai &gt; mulai)</string>
+    <string name="str_contributors_anime_entry">Kontributor</string>
+    <string name="str_contributors_empty_title">Belum ada kontributor</string>
+    <string name="str_contributors_empty_desc">Belum ada pengguna yang berkontribusi untuk anime ini.</string>
+    <string name="str_contributors_load_failed">Gagal memuat kontributor. Ketuk untuk coba lagi.</string>
+    <string name="str_contributor_points_fmt">%1$s poin</string>
 </resources>

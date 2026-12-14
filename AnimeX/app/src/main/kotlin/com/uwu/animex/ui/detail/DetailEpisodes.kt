@@ -150,6 +150,7 @@ internal fun EpisodeListContent(
     onOpenPosterGallery: () -> Unit = {},
     onOpenCoverGallery: () -> Unit = {},
     onOpenMovieCuplix: () -> Unit = {},
+    onOpenMovieContributors: () -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
 ) {
     val title = movie?.title.orEmpty()
@@ -676,6 +677,7 @@ internal fun EpisodeListContent(
                             onOpenCovers = onOpenCoverGallery,
                             cuplixEnabled = cuplixEnabled,
                             onOpenMovieCuplix = onOpenMovieCuplix,
+                            onOpenMovieContributors = onOpenMovieContributors,
                         )
                     }
                     item(key = "trailers", contentType = "trailers") {

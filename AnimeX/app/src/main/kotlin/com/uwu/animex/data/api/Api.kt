@@ -28,6 +28,8 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.CuplixListData
+import com.uwu.animex.data.model.MovieContributor
+import com.uwu.animex.data.model.MovieContributorListData
 import com.uwu.animex.data.model.CuplixNext
 import com.uwu.animex.data.model.Envelope
 import com.uwu.animex.data.model.Episode
@@ -987,6 +989,26 @@ object Api {
                 force,
             )
         return data?.fyp.orEmpty()
+    }
+
+    suspend fun movieContributors(
+        movieId: String,
+        page: Int = 1,
+        force: Boolean = false,
+    ): List<MovieContributor> {
+        val cleanId = movieId.trim()
+        if (cleanId.isEmpty()) return emptyList()
+        val data =
+            get<MovieContributorListData>(
+                NativeCore.path(NativeCore.MOVIE_CONTRIBUTOR_LIST),
+                MovieContributorListData::class.java,
+                mapOf(
+                    "id_movie" to cleanId,
+                    "page" to page.coerceAtLeast(1).toString(),
+                ),
+                force,
+            )
+        return data?.contributor.orEmpty()
     }
 
     data class CuplixPage(

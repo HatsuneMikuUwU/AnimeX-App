@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -106,6 +107,7 @@ internal fun Header(
     onOpenCovers: () -> Unit = {},
     cuplixEnabled: Boolean = true,
     onOpenMovieCuplix: () -> Unit = {},
+    onOpenMovieContributors: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
@@ -124,6 +126,7 @@ internal fun Header(
             onOpenCovers = onOpenCovers,
             cuplixEnabled = cuplixEnabled,
             onOpenMovieCuplix = onOpenMovieCuplix,
+            onOpenMovieContributors = onOpenMovieContributors,
         )
         return
     }
@@ -224,11 +227,11 @@ internal fun Header(
             onOpenPosters = onOpenPosters,
             onOpenCovers = onOpenCovers,
         )
-        if (cuplixEnabled) {
-            CuplixEntryRow(
-                onOpenCuplix = onOpenMovieCuplix,
-            )
-        }
+        CuplixEntryRow(
+            cuplixEnabled = cuplixEnabled,
+            onOpenCuplix = onOpenMovieCuplix,
+            onOpenContributors = onOpenMovieContributors,
+        )
         if (!m.synopsis.isNullOrBlank()) {
             ExpandableSynopsis(
                 m.synopsis,
@@ -653,21 +656,37 @@ internal fun GalleryEntryRow(
 
 @Composable
 internal fun CuplixEntryRow(
+    cuplixEnabled: Boolean,
     onOpenCuplix: () -> Unit,
+    onOpenContributors: () -> Unit,
     modifier: Modifier = Modifier,
     inset: androidx.compose.ui.unit.Dp = 16.dp,
 ) {
-    GalleryEntryCard(
-        label = stringResource(R.string.str_cuplix),
-        value = stringResource(R.string.str_cuplix_anime_entry),
-        icon = Icons.Outlined.Movie,
-        onClick = onOpenCuplix,
+    Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = inset)
                 .padding(top = 8.dp),
-    )
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (cuplixEnabled) {
+            GalleryEntryCard(
+                label = stringResource(R.string.str_cuplix),
+                value = stringResource(R.string.str_cuplix_anime_entry),
+                icon = Icons.Outlined.Movie,
+                onClick = onOpenCuplix,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        GalleryEntryCard(
+            label = stringResource(R.string.str_profile_contribs),
+            value = stringResource(R.string.str_contributors_anime_entry),
+            icon = Icons.Outlined.EmojiEvents,
+            onClick = onOpenContributors,
+            modifier = Modifier.weight(1f),
+        )
+    }
 }
 
 @Composable
@@ -727,6 +746,7 @@ internal fun HeaderLandscape(
     onOpenCovers: () -> Unit = {},
     cuplixEnabled: Boolean = true,
     onOpenMovieCuplix: () -> Unit = {},
+    onOpenMovieContributors: () -> Unit = {},
 ) {
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -810,12 +830,12 @@ internal fun HeaderLandscape(
                 onOpenCovers = onOpenCovers,
                 inset = 0.dp,
             )
-            if (cuplixEnabled) {
-                CuplixEntryRow(
-                    onOpenCuplix = onOpenMovieCuplix,
-                    inset = 0.dp,
-                )
-            }
+            CuplixEntryRow(
+                cuplixEnabled = cuplixEnabled,
+                onOpenCuplix = onOpenMovieCuplix,
+                onOpenContributors = onOpenMovieContributors,
+                inset = 0.dp,
+            )
             if (!m.synopsis.isNullOrBlank()) {
                 ExpandableSynopsis(
                     m.synopsis,

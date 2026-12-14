@@ -333,3 +333,30 @@ data class MovieArtworkPage(
     val items: List<MovieArtwork> = emptyList(),
     val mine: MovieArtworkMine? = null,
 )
+
+data class ContributorMedal(
+    val id: String? = null,
+    val name: String? = null,
+    val desc: String? = null,
+    val image: String? = null,
+)
+
+data class MovieContributor(
+    val id: String? = null,
+    val id_user: String? = null,
+    val username: String? = null,
+    val pokemon: String? = null,
+    val views: String? = null,
+    val likes: String? = null,
+    val pro: String? = null,
+    val rank: String? = null,
+    val point: String? = null,
+    val data_medal: List<ContributorMedal>? = null,
+) {
+    val rankValue: Int get() = rank?.trim()?.toIntOrNull() ?: 0
+    val isPro: Boolean get() = !pro.isNullOrBlank() && pro.trim() != "0"
+}
+
+data class MovieContributorListData(
+    val contributor: List<MovieContributor>? = null,
+)

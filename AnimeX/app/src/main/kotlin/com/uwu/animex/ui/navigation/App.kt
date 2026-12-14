@@ -52,6 +52,7 @@ import com.uwu.animex.ui.cuplix.CuplixShortsScreen
 import com.uwu.animex.ui.cuplix.MovieCuplixScreen
 import com.uwu.animex.ui.cuplix.clipStartTimeMs
 import com.uwu.animex.ui.detail.DetailScreen
+import com.uwu.animex.ui.detail.MovieContributorScreen
 import com.uwu.animex.ui.discussion.DiscussionScreen
 import com.uwu.animex.ui.download.DownloadsPage
 import com.uwu.animex.ui.gallery.CoverGalleryScreen
@@ -496,6 +497,9 @@ fun App() {
                                 onOpenMovieCuplix = { movieId, title ->
                                     nav.push(Route.MovieCuplix(movieId, title.orEmpty()))
                                 },
+                                onOpenMovieContributors = { movieId, title ->
+                                    nav.push(Route.MovieContributors(movieId, title.orEmpty()))
+                                },
                                 onNeedLogin = openAnimeinLogin,
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
@@ -537,6 +541,16 @@ fun App() {
                                     CuplixFeed.start(clip)
                                     nav.push(Route.Cuplix(cuplixKey(clip)))
                                 },
+                                onOpenProfile = openAnimeinProfile,
+                            )
+                        }
+                    }
+                    entry<Route.MovieContributors>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            MovieContributorScreen(
+                                movieId = key.id,
+                                movieTitle = key.title.ifBlank { null },
+                                onBack = { nav.pop() },
                                 onOpenProfile = openAnimeinProfile,
                             )
                         }
