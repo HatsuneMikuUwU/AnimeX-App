@@ -359,8 +359,11 @@ data class MovieContributorListData(
 
 data class GlobalChatMessage(
     val id: String? = null,
+    @SerializedName(value = "user_id", alternate = ["id_user"])
     val id_user: String? = null,
+    @SerializedName(value = "user_name", alternate = ["username"])
     val username: String? = null,
+    @SerializedName(value = "user_pokemon", alternate = ["pokemon", "image"])
     val pokemon: String? = null,
     val rank: String? = null,
     val text: String? = null,
