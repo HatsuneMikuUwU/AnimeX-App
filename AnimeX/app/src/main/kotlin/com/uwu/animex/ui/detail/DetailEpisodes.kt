@@ -683,7 +683,14 @@ internal fun EpisodeListContent(
                     item(key = "trailers", contentType = "trailers") {
                         TrailerRow(trailers = trailers, loading = trailersLoading)
                     }
-                    item(key = "header-spacer") { Spacer(Modifier.height(fabClearance())) }
+                    item(key = "header-spacer") {
+                        val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+                        Spacer(
+                            Modifier.height(
+                                fabClearance(stacked = if (animeinAccountEnabled) 52.dp else 0.dp) - 4.dp,
+                            ),
+                        )
+                    }
                 }
             1 ->
                 if (isWaitingStatus) {
