@@ -143,6 +143,7 @@ fun DetailScreen(
     onOpenCoverGallery: (movieId: String, title: String?, image: String?) -> Unit = { _, _, _ -> },
     onOpenMovieCuplix: (movieId: String, title: String?) -> Unit = { _, _ -> },
     onOpenMovieContributors: (movieId: String, title: String?) -> Unit = { _, _ -> },
+    onOpenMovieEditInfo: (movieId: String, title: String?) -> Unit = { _, _ -> },
     onNeedLogin: () -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.factory(id), key = id),
@@ -157,7 +158,6 @@ fun DetailScreen(
     val aniLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
     val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    var showEditInfoSheet by remember(id) { mutableStateOf(false) }
     val sourcePref by SyncSourcePref.source.collectAsStateWithLifecycle()
     val source = SyncSourcePref.effective(sourcePref, malLoggedIn, aniLoggedIn)
     val loggedIn = source != SyncSource.LOCAL
@@ -608,7 +608,7 @@ fun DetailScreen(
                                     onClick =
                                         hapticClick {
                                             if (animeinLoggedIn) {
-                                                showEditInfoSheet = true
+                                                onOpenMovieEditInfo(movieId, movie.title)
                                             } else {
                                                 snackbar.show(
                                                     snackScope,
@@ -618,8 +618,6 @@ fun DetailScreen(
                                             }
                                         },
                                     shape = RoundedCornerShape(12.dp),
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.padding(end = 4.dp),
                                 ) {
                                     Icon(
@@ -776,16 +774,6 @@ fun DetailScreen(
         )
     }
 
-    if (showEditInfoSheet && movie != null && animeinAccountEnabled) {
-        MovieEditInfoSheet(
-            movieId = movieId,
-            movie = movie,
-            onDismiss = { showEditInfoSheet = false },
-            onSubmitted = { message ->
-                snackbar.show(snackScope, message)
-            },
-        )
-    }
 }
 
 @Composable
