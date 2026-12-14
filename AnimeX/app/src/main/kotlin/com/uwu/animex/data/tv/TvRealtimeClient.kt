@@ -61,11 +61,14 @@ class TvRealtimeClient(
             .Builder()
             .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
             .dns(DohDns)
-            .connectTimeout(20, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(false)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
-            .writeTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
             .callTimeout(0, TimeUnit.MILLISECONDS)
-            .pingInterval(25, TimeUnit.SECONDS)
+            .pingInterval(10, TimeUnit.SECONDS)
             .build()
     }
 
@@ -177,10 +180,8 @@ class TvRealtimeClient(
             Request
                 .Builder()
                 .url(url)
-                .header(
-                    "User-Agent",
-                    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
-                )
+                .header("User-Agent", ANIMEIN_WS_UA)
+                .header("X-Animein-Client", "android")
                 .build()
 
         socket =
@@ -438,5 +439,7 @@ class TvRealtimeClient(
 
     companion object {
         private const val TAG = "TvRealtimeClient"
+        private const val ANIMEIN_WS_UA =
+            "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 ANIMEIN/${UserApi.APK_VER}"
     }
 }

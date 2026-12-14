@@ -1114,7 +1114,6 @@ fun NobarScreen(
                 // Now Playing & Next Program Header
                 NobarProgramCard(
                     state = tvState,
-                    connectionState = connectionState,
                     countdownMs = nextCountdownMs,
                     onOpenDetail = onOpenDetail,
                 )
@@ -1189,7 +1188,6 @@ fun NobarScreen(
 @Composable
 private fun NobarProgramCard(
     state: TvState?,
-    connectionState: TvConnectionState,
     countdownMs: Long,
     onOpenDetail: (String) -> Unit,
 ) {
@@ -1233,54 +1231,17 @@ private fun NobarProgramCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(2.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        val epText =
-                            current?.episodeNumber?.takeIf { it.isNotBlank() }?.let {
-                                stringResource(R.string.nobar_episode_label, it)
-                            } ?: channelTitle
-                        Text(
-                            text = epText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        val connLabel =
-                            when (connectionState) {
-                                TvConnectionState.CONNECTED -> stringResource(R.string.nobar_status_connected)
-                                TvConnectionState.RECONNECTING,
-                                TvConnectionState.CONNECTING,
-                                TvConnectionState.AUTHENTICATING,
-                                -> stringResource(R.string.nobar_status_connecting)
-                                else -> null
-                            }
-                        if (connLabel != null) {
-                            Surface(
-                                shape = CircleShape,
-                                color =
-                                    if (connectionState == TvConnectionState.CONNECTED) {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHighest
-                                    },
-                            ) {
-                                Text(
-                                    text = connLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color =
-                                        if (connectionState == TvConnectionState.CONNECTED) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
-                    }
+                    val epText =
+                        current?.episodeNumber?.takeIf { it.isNotBlank() }?.let {
+                            stringResource(R.string.nobar_episode_label, it)
+                        } ?: channelTitle
+                    Text(
+                        text = epText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 val movieId = current?.movieId?.takeIf { it.isNotBlank() }
