@@ -1,3 +1,9 @@
+@file:OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+)
+
 package com.uwu.animex.ui.detail
 
 import androidx.compose.animation.AnimatedContent
@@ -39,6 +45,8 @@ import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -75,7 +83,7 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.theme.AppMotion
+import com.uwu.animex.ui.common.AppMotion
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -170,7 +178,6 @@ private val DigitsOnlyTransformation =
         }
     }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MovieEditInfoSheet(
     movieId: String,
@@ -391,7 +398,6 @@ private fun MovieEditFieldMenu(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MovieEditFieldEditor(
     field: MovieEditField,
