@@ -12,6 +12,7 @@ import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.view.View
+import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -1066,7 +1067,7 @@ fun NobarScreen(
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context ->
-                        PlayerView(context).apply {
+                        (LayoutInflater.from(context).inflate(R.layout.player_texture_view, null, false) as PlayerView).apply {
                             layoutParams =
                                 ViewGroup.LayoutParams(
                                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1083,6 +1084,10 @@ fun NobarScreen(
                         if (playerViewRef !== pv) playerViewRef = pv
                         if (pv.player !== player) pv.player = player
                         if (pv.resizeMode != resizeMode) pv.resizeMode = resizeMode
+                        pv.keepScreenOn = isPlaying || isBuffering
+                        if (!videoEffect.animated) {
+                            effectApplier.apply(pv.videoSurfaceView ?: pv, videoEffect, 0f)
+                        }
                     },
                 )
             } else {
