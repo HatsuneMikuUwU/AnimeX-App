@@ -26,4 +26,5 @@ object NotificationRouter {
     val pendingOpenUpdate = MutableStateFlow(false)
     val pendingOpenCenter = MutableStateFlow(false)
     val pendingOpenSetup = MutableStateFlow(false)
+    val pendingOpenGlobalChat = MutableStateFlow(false)
 }

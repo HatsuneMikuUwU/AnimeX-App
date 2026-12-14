@@ -179,6 +179,11 @@ class MainActivity : ComponentActivity() {
             NotificationRouter.pendingOpenCenter.value = true
             return
         }
+        if (intent.getBooleanExtra(AppNotifier.EXTRA_OPEN_GLOBAL_CHAT, false)) {
+            intent.removeExtra(AppNotifier.EXTRA_OPEN_GLOBAL_CHAT)
+            NotificationRouter.pendingOpenGlobalChat.value = true
+            return
+        }
         val discussionTargetId = intent.getStringExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_TARGET_ID)
         if (!discussionTargetId.isNullOrBlank()) {
             val scopeName = intent.getStringExtra(AppNotifier.EXTRA_OPEN_DISCUSSION_SCOPE)

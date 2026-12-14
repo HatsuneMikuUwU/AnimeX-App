@@ -191,6 +191,16 @@ fun App() {
         nav.push(Route.NotificationSetup())
     }
 
+    val pendingGlobalChat by NotificationRouter.pendingOpenGlobalChat.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingGlobalChat) {
+        if (!pendingGlobalChat) return@LaunchedEffect
+        NotificationRouter.pendingOpenGlobalChat.value = false
+        if (!AnimeinAccountPrefs.enabled.value) return@LaunchedEffect
+        showSettings = false
+        if (MiniPlayerController.expanded) MiniPlayerController.minimize()
+        nav.push(Route.GlobalChat())
+    }
+
     val pendingDiscussion by NotificationRouter.pendingDiscussion.collectAsStateWithLifecycle()
     LaunchedEffect(pendingDiscussion) {
         val link = pendingDiscussion ?: return@LaunchedEffect

@@ -43,6 +43,7 @@ object AppNotifier {
     const val EXTRA_OPEN_DISCUSSION_TITLE = "open_discussion_title"
     const val EXTRA_OPEN_DISCUSSION_COMMENT_ID = "open_discussion_comment_id"
     const val EXTRA_OPEN_DISCUSSION_PARENT_ID = "open_discussion_parent_id"
+    const val EXTRA_OPEN_GLOBAL_CHAT = "open_global_chat"
     private const val REQUEST_APP_UPDATE = 7101
     private const val REQUEST_APP_UPDATE_ACTION = 7102
 
@@ -397,6 +398,68 @@ object AppNotifier {
             notifKey = "reply:$parentCommentId:$replyId",
             actionLabel = AppStrings.get(R.string.str_view_replies),
         )
+    }
+
+    fun showGlobalChatReply(
+        context: Context,
+        messageId: String,
+        author: String?,
+        message: String,
+        newCount: Int = 1,
+    ): Boolean {
+        val s = NotificationPrefs.state.value
+        if (!s.enabled || !s.discussions || !canPost(context)) return false
+        createChannels(context)
+
+        val sender = author?.takeIf(String::isNotBlank) ?: AppStrings.get(R.string.str_someone)
+        val chatTitle = AppStrings.get(R.string.global_chat_title)
+        val notifTitle =
+            if (newCount > 1) {
+                AppStrings.get(R.string.fmt_new_replies_in, newCount, chatTitle)
+            } else {
+                AppStrings.get(R.string.fmt_replied_to_your_comment, sender)
+            }
+        val notifBody =
+            when {
+                message.isNotBlank() && newCount > 1 -> "$sender: $message"
+                message.isNotBlank() -> message
+                else -> AppStrings.get(R.string.fmt_tap_to_view_replies_in, chatTitle)
+            }
+        val notifKey = "global_chat_reply:$messageId"
+        val open =
+            PendingIntent.getActivity(
+                context,
+                notifKey.hashCode(),
+                Intent(context, MainActivity::class.java)
+                    .addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                    ).putExtra(EXTRA_OPEN_GLOBAL_CHAT, true),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+
+        val notif =
+            NotificationCompat
+                .Builder(context, CHANNEL_DISCUSSIONS)
+                .setSmallIcon(R.drawable.ic_stat_episode)
+                .setContentTitle(notifTitle)
+                .setContentText(notifBody)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(notifBody))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_SOCIAL)
+                .setWhen(System.currentTimeMillis())
+                .setShowWhen(true)
+                .setGroup(GROUP_DISCUSSIONS)
+                .setContentIntent(open)
+                .addAction(0, AppStrings.get(R.string.str_view_replies), open)
+                .setAutoCancel(true)
+                .build()
+
+        val nm = NotificationManagerCompat.from(context)
+        nm.notify(TAG_DISCUSSIONS, notifKey.hashCode(), notif)
+        nm.notify(ID_DISCUSSIONS_SUMMARY, discussionsSummary(context, open))
+        return true
     }
 
     private fun showDiscussion(

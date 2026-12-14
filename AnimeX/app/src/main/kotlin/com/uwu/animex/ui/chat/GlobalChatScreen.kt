@@ -56,6 +56,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Campaign
@@ -65,7 +66,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -131,6 +131,7 @@ import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.notifications.discussion.DiscussionNotificationService
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
@@ -220,6 +221,7 @@ fun GlobalChatScreen(
     var attachedImageName by remember { mutableStateOf<String?>(null) }
     var attachedImageBytes by remember { mutableStateOf<ByteArray?>(null) }
     var previewImageUrl by remember { mutableStateOf<String?>(null) }
+    var logoutDialog by remember { mutableStateOf(false) }
     var barHeightPx by remember { mutableIntStateOf(0) }
     val barHeight = with(density) { barHeightPx.toDp() }
     val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
@@ -302,6 +304,12 @@ fun GlobalChatScreen(
                 listState.scrollToItem(merged.lastIndex)
                 initialScrollDone = true
             }
+            if (loggedIn) {
+                DiscussionNotificationService.markGlobalChatRead(
+                    highestId = highestIdOf(merged),
+                    ownMessageIds = merged.filter { myUserId != null && it.id_user == myUserId }.mapNotNull { it.id },
+                )
+            }
         }.onFailure { err ->
             errorMsg = err.message ?: AppStrings.get(R.string.global_chat_load_failed)
         }
@@ -326,6 +334,12 @@ fun GlobalChatScreen(
                 messages = merged
                 if (wasNearBottom && merged.size > prevCount && merged.isNotEmpty()) {
                     listState.animateScrollToItem(merged.lastIndex)
+                }
+                if (loggedIn) {
+                    DiscussionNotificationService.markGlobalChatRead(
+                        highestId = highestIdOf(merged),
+                        ownMessageIds = merged.filter { myUserId != null && it.id_user == myUserId }.mapNotNull { it.id },
+                    )
                 }
             }
         }
@@ -401,6 +415,11 @@ fun GlobalChatScreen(
                 attachedImageName = null
                 attachedImageBytes = null
                 pollNew()
+                DiscussionNotificationService.markGlobalChatRead(
+                    highestId = highestIdOf(messages),
+                    ownMessageIds = messages.filter { myUserId != null && it.id_user == myUserId }.mapNotNull { it.id },
+                    hasSentMessage = true,
+                )
                 if (messages.isNotEmpty()) {
                     listState.animateScrollToItem(messages.lastIndex)
                 }
@@ -417,9 +436,10 @@ fun GlobalChatScreen(
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = onBack,
-                trailingIcon = if (animeinAccountEnabled) Icons.Outlined.Refresh else null,
-                trailingDescription = AppStrings.get(R.string.global_chat_refresh),
-                onTrailingClick = { scope.launch { loadInitial(showRefresh = true) } },
+                trailingIcon = if (animeinAccountEnabled && loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
+                trailingDescription = AppStrings.get(R.string.str_log_out),
+                trailingTint = cs.error,
+                onTrailingClick = { logoutDialog = true },
                 title = {
                     Column {
                         Text(
@@ -653,6 +673,22 @@ fun GlobalChatScreen(
                 )
             }
         }
+    }
+
+    if (logoutDialog) {
+        AppDialog(
+            icon = Icons.AutoMirrored.Outlined.Logout,
+            title = AppStrings.get(R.string.str_log_out_of_account),
+            onDismiss = { logoutDialog = false },
+            text = { Text(AppStrings.get(R.string.str_you_need_to_log_in_again)) },
+            confirmButton = {
+                DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
+                    logoutDialog = false
+                    scope.launch { UserApi.logout() }
+                }
+            },
+            dismissButton = { DialogCancelButton { logoutDialog = false } },
+        )
     }
 
     previewImageUrl?.let { url ->
