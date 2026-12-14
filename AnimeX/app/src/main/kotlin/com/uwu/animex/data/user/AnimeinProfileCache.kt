@@ -17,6 +17,7 @@ data class AnimeinProfileSnapshot(
     val favHasMore: Boolean = false,
     val favPage: Int = 0,
     val history: List<AnimeinHistoryItem> = emptyList(),
+    val historyMovies: List<Movie> = emptyList(),
     val histLoaded: Boolean = false,
 )
 
@@ -95,6 +96,7 @@ object AnimeinProfileCache {
     fun saveHistory(
         userId: String?,
         items: List<AnimeinHistoryItem>,
+        movies: List<Movie> = snapshot.historyMovies,
     ) {
         val uid = userId?.takeIf { it.isNotBlank() } ?: return
         val base = if (snapshot.userId == uid) snapshot else AnimeinProfileSnapshot(userId = uid)
@@ -102,6 +104,7 @@ object AnimeinProfileCache {
             base.copy(
                 userId = uid,
                 history = items,
+                historyMovies = movies,
                 histLoaded = true,
             )
         snapshot = next

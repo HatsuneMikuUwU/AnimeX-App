@@ -7,12 +7,15 @@
 package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,7 +23,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -41,7 +47,9 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +76,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -88,7 +97,6 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
-import com.uwu.animex.data.user.dedupeAnimeinHistory
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserProfile
@@ -108,6 +116,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.detail.DetailActionButton
 import com.uwu.animex.ui.detail.EpisodeMetaChip
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -154,7 +163,8 @@ fun AnimeinProfileScreen(
     var favHasMore by remember(user?.id) { mutableStateOf(initialSnapshot.favHasMore) }
     var favLoadingMore by remember(user?.id) { mutableStateOf(false) }
 
-    var history by remember(user?.id) { mutableStateOf(dedupeAnimeinHistory(initialSnapshot.history).first) }
+    var history by remember(user?.id) { mutableStateOf(initialSnapshot.history) }
+    var historyMovies by remember(user?.id) { mutableStateOf(initialSnapshot.historyMovies) }
     var histLoading by remember(user?.id) { mutableStateOf(false) }
     var histLoaded by remember(user?.id) { mutableStateOf(initialSnapshot.histLoaded) }
     var histError by remember(user?.id) { mutableStateOf<String?>(null) }
@@ -219,19 +229,23 @@ fun AnimeinProfileScreen(
         if (!silent) histLoading = true
         histError = null
         try {
-            val (items, staleIds) = dedupeAnimeinHistory(UserApi.historyEpisodes())
-            history = items
+            val (episodes, movies) =
+                coroutineScope {
+                    val epDeferred = async { runSuspendCatching { UserApi.historyEpisodes() } }
+                    val movDeferred = async { runSuspendCatching { UserApi.historyMovies() } }
+                    val epRes = epDeferred.await()
+                    val movRes = movDeferred.await()
+                    if (epRes.isFailure && movRes.isFailure) {
+                        throw (movRes.exceptionOrNull() ?: epRes.exceptionOrNull()!!)
+                    }
+                    epRes.getOrDefault(emptyList()) to movRes.getOrDefault(emptyList())
+                }
+            history = episodes
+            historyMovies = movies
             histLoaded = true
             histRefreshedSession = true
             histError = null
-            AnimeinProfileCache.saveHistory(UserSession.userId(), items)
-            if (staleIds.isNotEmpty()) {
-                scope.launch {
-                    staleIds.forEach { hid ->
-                        runCatching { UserApi.removeHistory(hid) }
-                    }
-                }
-            }
+            AnimeinProfileCache.saveHistory(UserSession.userId(), episodes, movies)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -303,6 +317,7 @@ fun AnimeinProfileScreen(
             favPage = 0
             favHasMore = false
             history = emptyList()
+            historyMovies = emptyList()
             histLoaded = false
             histRefreshedSession = false
             histError = null
@@ -606,6 +621,7 @@ fun AnimeinProfileScreen(
                         } else if (currentTab == 2) {
                             AnimeinHistoryListSection(
                                 items = history,
+                                movies = historyMovies,
                                 aniZipMap = historyAniZip,
                                 artworkOverrides = artworkOverrides,
                                 loading = histLoading,
@@ -613,6 +629,7 @@ fun AnimeinProfileScreen(
                                 error = histError,
                                 removingIds = removingHistoryIds,
                                 onRetry = { scope.launch { loadHistory() } },
+                                onOpenMovie = onOpenDetail,
                                 onOpenItem = { item ->
                                     val epId = item.id?.takeIf { it.isNotBlank() }
                                     val movieId = item.id_movie?.takeIf { it.isNotBlank() }
@@ -645,7 +662,7 @@ fun AnimeinProfileScreen(
                                     val updated = history.filterNot { it.id_history == hid }
                                     removingHistoryIds = removingHistoryIds + hid
                                     history = updated
-                                    AnimeinProfileCache.saveHistory(UserSession.userId(), updated)
+                                    AnimeinProfileCache.saveHistory(UserSession.userId(), updated, historyMovies)
                                     scope.launch {
                                         try {
                                             UserApi.removeHistory(hid)
@@ -653,7 +670,7 @@ fun AnimeinProfileScreen(
                                             throw e
                                         } catch (e: Exception) {
                                             history = previous
-                                            AnimeinProfileCache.saveHistory(UserSession.userId(), previous)
+                                            AnimeinProfileCache.saveHistory(UserSession.userId(), previous, historyMovies)
                                             snackbar.show(scope, e.toUserMessage())
                                         } finally {
                                             removingHistoryIds = removingHistoryIds - hid
@@ -1118,6 +1135,7 @@ internal fun AnimeinMovieListSection(
 @Composable
 private fun AnimeinHistoryListSection(
     items: List<AnimeinHistoryItem>,
+    movies: List<Movie>,
     aniZipMap: Map<String, AniZipInfo>,
     artworkOverrides: Map<String, ArtworkOverride>,
     loading: Boolean,
@@ -1125,12 +1143,24 @@ private fun AnimeinHistoryListSection(
     error: String?,
     removingIds: Set<String>,
     onRetry: () -> Unit,
+    onOpenMovie: (String) -> Unit,
     onOpenItem: (AnimeinHistoryItem) -> Unit,
     onRemoveItem: (AnimeinHistoryItem) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val isEmpty = items.isEmpty() && movies.isEmpty()
+    val latestEpisodeByMovie =
+        remember(items) {
+            buildMap<String, String> {
+                items.forEach { ep ->
+                    val mid = ep.id_movie?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
+                    val idx = ep.index?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
+                    putIfAbsent(mid, idx)
+                }
+            }
+        }
     AnimatedContent(
-        targetState = Triple(items.isEmpty(), loading || (!loaded && error == null), error),
+        targetState = Triple(isEmpty, loading || (!loaded && error == null), error),
         transitionSpec = { AppMotion.fadeThrough() },
         label = "animein-history-list",
     ) { (empty, isLoading, err) ->
@@ -1174,101 +1204,195 @@ private fun AnimeinHistoryListSection(
             }
             else -> {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    items.forEachIndexed { index, item ->
-                        val hid = item.id_history.orEmpty()
-                        val epNum = item.index?.trim()?.toIntOrNull()
-                        val aniZipEp =
-                            if (epNum != null) {
-                                item.id_movie
-                                    ?.let { aniZipMap[it] }
-                                    ?.episodes
-                                    ?.get(epNum)
-                            } else {
-                                null
-                            }
-                        val overrideArt = item.id_movie?.let { artworkOverrides[it] }
-                        val thumbUrl =
-                            aniZipEp?.image?.takeIf { it.isNotBlank() }
-                                ?: item.image?.takeIf { it.isNotBlank() }
-                                ?: overrideArt?.cover?.takeIf { it.isNotBlank() }
-                                ?: overrideArt?.poster?.takeIf { it.isNotBlank() }
-                        val epIdx = item.index?.trim()?.takeIf { it.isNotBlank() }
-                        val zipTitle = aniZipEp?.title?.trim()?.takeIf { it.isNotBlank() }
-                        val epSubtitle =
-                            when {
-                                zipTitle != null && epIdx != null -> "Ep $epIdx • $zipTitle"
-                                zipTitle != null -> zipTitle
-                                else ->
-                                    item.title?.takeIf { it.isNotBlank() }
-                                        ?: epIdx?.let { "Episode $it" }
-                                        ?: ""
-                            }
-                        val metaChips =
-                            listOfNotNull(
-                                aniZipEp?.rating?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
-                                aniZipEp?.runtime?.let { "${it}m" },
-                                item.key_time_stream?.takeIf { it.isNotBlank() }
-                                    ?: AniZip.formatDate(aniZipEp?.airDate),
-                            )
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(groupedItemShape(index, items.size))
-                                .cardBackground()
-                                .clickable(onClick = hapticClick { onOpenItem(item) })
-                                .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    if (items.isNotEmpty()) {
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Poster(thumbUrl, Modifier.size(92.dp, 56.dp), 12.dp, keepPrevious = true)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    item.movie?.takeIf { it.isNotBlank() } ?: epSubtitle,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = cs.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (epSubtitle.isNotBlank() && epSubtitle != item.movie) {
-                                    Text(
-                                        epSubtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = cs.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                            items(
+                                items = items,
+                                key = { it.id_history ?: "${it.id_movie}-${it.id}-${it.key_time_stream}" },
+                            ) { item ->
+                                val hid = item.id_history.orEmpty()
+                                val epNum = item.index?.trim()?.toIntOrNull()
+                                val aniZipEp =
+                                    if (epNum != null) {
+                                        item.id_movie
+                                            ?.let { aniZipMap[it] }
+                                            ?.episodes
+                                            ?.get(epNum)
+                                    } else {
+                                        null
+                                    }
+                                val overrideArt = item.id_movie?.let { artworkOverrides[it] }
+                                val thumbUrl =
+                                    aniZipEp?.image?.takeIf { it.isNotBlank() }
+                                        ?: item.image?.takeIf { it.isNotBlank() }
+                                        ?: overrideArt?.cover?.takeIf { it.isNotBlank() }
+                                        ?: overrideArt?.poster?.takeIf { it.isNotBlank() }
+                                val epIdx = item.index?.trim()?.takeIf { it.isNotBlank() }
+                                val removing = hid in removingIds
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(68.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .clickable(enabled = !removing, onClick = hapticClick { onOpenItem(item) }),
+                                ) {
+                                    Poster(
+                                        url = thumbUrl,
+                                        modifier = Modifier.size(68.dp),
+                                        radius = 16.dp,
+                                        keepPrevious = true,
                                     )
-                                }
-                                if (metaChips.isNotEmpty()) {
-                                    FlowRow(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                                        modifier = Modifier.padding(top = 4.dp),
-                                    ) {
-                                        metaChips.forEach { info ->
-                                            EpisodeMetaChip(
-                                                label = info,
-                                                containerColor = cs.surfaceContainerHighest,
-                                                contentColor = cs.onSurfaceVariant,
+                                    if (epIdx != null) {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .align(Alignment.BottomStart)
+                                                    .padding(4.dp)
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .background(Color.Black.copy(alpha = 0.68f))
+                                                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                                        ) {
+                                            Text(
+                                                text = "Ep $epIdx",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color.White,
+                                                maxLines = 1,
+                                            )
+                                        }
+                                    }
+                                    if (hid.isNotBlank()) {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .padding(4.dp)
+                                                    .size(20.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color.Black.copy(alpha = 0.62f))
+                                                    .clickable(
+                                                        enabled = !removing,
+                                                        onClick = hapticClick { onRemoveItem(item) },
+                                                    ),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.Close,
+                                                contentDescription = AppStrings.get(R.string.str_remove_from_history),
+                                                modifier = Modifier.size(12.dp),
+                                                tint = Color.White,
                                             )
                                         }
                                     }
                                 }
                             }
-                            if (hid.isNotBlank()) {
-                                IconButton(
-                                    onClick = hapticClick { onRemoveItem(item) },
-                                    enabled = hid !in removingIds,
+                        }
+                    }
+
+                    if (movies.isNotEmpty()) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            movies.chunked(3).forEach { rowMovies ->
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    Icon(
-                                        Icons.Outlined.Close,
-                                        contentDescription = AppStrings.get(R.string.str_remove_from_history),
-                                        modifier = Modifier.size(18.dp),
-                                        tint = cs.onSurfaceVariant,
-                                    )
+                                    rowMovies.forEach { movie ->
+                                        val mid = movie.id?.takeIf { it.isNotBlank() }
+                                        val epIdx =
+                                            movie.episode_index?.trim()?.takeIf { it.isNotEmpty() }
+                                                ?: mid?.let { latestEpisodeByMovie[it] }
+                                        val viewsLabel = movie.views?.trim()?.takeIf { it.isNotEmpty() }
+                                        val favsLabel = movie.favorites?.trim()?.takeIf { it.isNotEmpty() }
+                                        Column(
+                                            modifier =
+                                                Modifier
+                                                    .weight(1f)
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .clickable(
+                                                        enabled = mid != null,
+                                                        onClick = hapticClick { mid?.let(onOpenMovie) },
+                                                    ),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Poster(
+                                                url = movie.resolvedPoster(artworkOverrides),
+                                                modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f),
+                                                radius = 14.dp,
+                                                keepPrevious = true,
+                                            )
+                                            if (epIdx != null) {
+                                                Text(
+                                                    text = "Episode $epIdx",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = cs.primary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            Text(
+                                                text = movie.title.orEmpty(),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = cs.onSurface,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            if (viewsLabel != null) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                ) {
+                                                    Icon(
+                                                        Icons.Outlined.PlayCircle,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(13.dp),
+                                                        tint = cs.error,
+                                                    )
+                                                    Text(
+                                                        text = viewsLabel,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = cs.onSurfaceVariant,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                            }
+                                            if (favsLabel != null) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                ) {
+                                                    Icon(
+                                                        Icons.Outlined.Star,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(13.dp),
+                                                        tint = cs.tertiary,
+                                                    )
+                                                    Text(
+                                                        text = favsLabel,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = cs.onSurfaceVariant,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                    repeat(3 - rowMovies.size) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }
