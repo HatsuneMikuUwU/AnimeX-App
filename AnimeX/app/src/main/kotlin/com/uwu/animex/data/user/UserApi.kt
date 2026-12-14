@@ -570,8 +570,6 @@ object UserApi {
         val user =
             data.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
                 ?: throw ApiException.Remote(AppStrings.get(R.string.str_profile_not_found))
-        val proFlag = data.get("pro")?.takeIf { it.isJsonPrimitive }?.asBoolean == true ||
-            (user.str("data_pro")?.toIntOrNull() ?: 0) > 0
         val likedFlag = data.get("like")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
         val favCount = data.str("count_movie")?.toIntOrNull() ?: 0
         val rankBattle = user.str("data_rank_battle")?.toIntOrNull() ?: 0
@@ -583,7 +581,6 @@ object UserApi {
             likes = user.str("likes")?.toLongOrNull() ?: 0L,
             contribs = user.str("contribs")?.toLongOrNull() ?: 0L,
             dateJoin = user.str("date_join"),
-            isPro = proFlag,
             rankBattle = rankBattle,
             likedByMe = likedFlag,
             favoriteCount = favCount,
@@ -837,7 +834,6 @@ object UserApi {
         ) val time: String? = null,
         @com.google.gson.annotations.SerializedName("time_updated") val timeUpdated: String? = null,
         @com.google.gson.annotations.SerializedName("type") val type: String? = null,
-        @com.google.gson.annotations.SerializedName("pro") val pro: String? = null,
         @com.google.gson.annotations.SerializedName("rank") val rank: String? = null,
         @com.google.gson.annotations.SerializedName("like") val likeCount: String? = null,
         @com.google.gson.annotations.SerializedName("dislike") val dislikeCount: String? = null,
@@ -1565,7 +1561,6 @@ data class OtherUserProfile(
     val likes: Long = 0L,
     val contribs: Long = 0L,
     val dateJoin: String? = null,
-    val isPro: Boolean = false,
     val rankBattle: Int = 0,
     val likedByMe: Boolean = false,
     val favoriteCount: Int = 0,

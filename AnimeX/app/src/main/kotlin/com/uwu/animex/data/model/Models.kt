@@ -303,7 +303,6 @@ data class MovieArtwork(
     val point: String? = null,
     val username: String? = null,
     @SerializedName(value = "pokemon", alternate = ["user_pokemon"]) val pokemon: String? = null,
-    val is_pro: String? = null,
     val action: String? = null,
     val id_user: String? = null,
     val id_movie: String? = null,
@@ -314,7 +313,6 @@ data class MovieArtwork(
 ) {
     val pointValue: Int get() = point?.trim()?.toIntOrNull() ?: 0
     val isAdminChoice: Boolean get() = admin_choice.equals("Y", ignoreCase = true)
-    val isPro: Boolean get() = is_pro?.trim() == "1"
     val isLiked: Boolean get() = action.equals("Y", ignoreCase = true)
     val isDisliked: Boolean get() = action.equals("N", ignoreCase = true)
     val isAniZip: Boolean get() = source.equals("anizip", ignoreCase = true)
@@ -348,13 +346,11 @@ data class MovieContributor(
     val pokemon: String? = null,
     val views: String? = null,
     val likes: String? = null,
-    val pro: String? = null,
     val rank: String? = null,
     val point: String? = null,
     val data_medal: List<ContributorMedal>? = null,
 ) {
     val rankValue: Int get() = rank?.trim()?.toIntOrNull() ?: 0
-    val isPro: Boolean get() = !pro.isNullOrBlank() && pro.trim() != "0"
 }
 
 data class MovieContributorListData(

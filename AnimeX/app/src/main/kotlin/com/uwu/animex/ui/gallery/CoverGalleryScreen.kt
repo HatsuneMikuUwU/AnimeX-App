@@ -682,20 +682,6 @@ private fun CoverArtworkCard(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        if (artwork.isPro) {
-                            Surface(
-                                shape = CircleShape,
-                                color = cs.primaryContainer,
-                                contentColor = cs.onPrimaryContainer,
-                            ) {
-                                Text(
-                                    text = "PRO",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
                     }
                     if (onVote != null) {
                         Surface(

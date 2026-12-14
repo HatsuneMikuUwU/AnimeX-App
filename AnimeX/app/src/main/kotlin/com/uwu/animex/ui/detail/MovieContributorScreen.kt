@@ -362,20 +362,6 @@ private fun ContributorCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (contributor.isPro) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = cs.tertiaryContainer,
-                        ) {
-                            Text(
-                                text = "PRO",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = cs.onTertiaryContainer,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                            )
-                        }
-                    }
                 }
 
                 Row(

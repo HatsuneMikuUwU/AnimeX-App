@@ -1249,9 +1249,6 @@ internal fun DiscussionRow(
                                     if (discussion.type.equals("A", true)) {
                                         Text("Admin", style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
                                     }
-                                    if (!discussion.pro.isNullOrBlank() && discussion.pro != "0") {
-                                        Text("PRO", style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
-                                    }
                                     discussion.rank?.toIntOrNull()?.takeIf { it in 1..10 }?.let { rank ->
                                         Text(
                                             "R$rank",
