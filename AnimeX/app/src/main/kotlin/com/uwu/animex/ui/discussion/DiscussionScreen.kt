@@ -1249,6 +1249,24 @@ internal fun DiscussionRow(
                                     if (discussion.type.equals("A", true)) {
                                         Text("Admin", style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
                                     }
+                                    discussion.rank?.trim()?.toIntOrNull()?.takeIf { it in 1..10 }?.let { rank ->
+                                        val (rankBg, rankFg) =
+                                            when (rank) {
+                                                1 -> cs.primaryContainer to cs.onPrimaryContainer
+                                                2 -> cs.secondaryContainer to cs.onSecondaryContainer
+                                                else -> cs.tertiaryContainer to cs.onTertiaryContainer
+                                            }
+                                        Surface(shape = CircleShape, color = rankBg) {
+                                            Text(
+                                                "#$rank",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = rankFg,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                                maxLines = 1,
+                                            )
+                                        }
+                                    }
                                 }
                                 if (discussion.body().isNotBlank()) {
                                     Text(discussion.body(), style = MaterialTheme.typography.bodyMedium)
