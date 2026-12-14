@@ -2519,7 +2519,7 @@ private fun EpisodeCommentsPanel(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         itemsIndexed(items, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
-                            val thread = d.id?.takeIf(String::isNotBlank)?.let(::threadOf)
+                            val thread = d.id?.takeIf(String::isNotBlank)?.let(threadCtrl::threadOf)
                             DiscussionRow(
                                 discussion = d,
                                 currentUserId = session?.id,
@@ -2528,7 +2528,7 @@ private fun EpisodeCommentsPanel(
                                 actionBusy = actionBusy || sending,
                                 thread = thread,
                                 onToggleReplies = { threadCtrl.toggleThread(d) },
-                                onStartReply = ::startReply,
+                                onStartReply = threadCtrl::startReply,
                                 onEdit = { item, text, onComplete ->
                                     viewModel.edit(item, text) {
                                         onComplete()

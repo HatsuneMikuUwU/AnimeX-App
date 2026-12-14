@@ -401,7 +401,7 @@ fun DiscussionScreen(
                                 }
                                 itemsIndexed(chronologicalItems, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
                                     val thread =
-                                        if (isEpisode) d.id?.takeIf(String::isNotBlank)?.let(::threadOf) else null
+                                        if (isEpisode) d.id?.takeIf(String::isNotBlank)?.let(threadCtrl::threadOf) else null
                                     DiscussionRow(
                                         discussion = d,
                                         currentUserId = session?.id,
@@ -410,7 +410,7 @@ fun DiscussionScreen(
                                         actionBusy = actionBusy || sending,
                                         thread = thread,
                                         onToggleReplies = { threadCtrl.toggleThread(d) },
-                                        onStartReply = ::startReply,
+                                        onStartReply = threadCtrl::startReply,
                                         onEdit = { item, text, onComplete ->
                                             viewModel.edit(item, text) {
                                                 onComplete()

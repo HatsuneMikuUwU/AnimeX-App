@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.uwu.animex.data.user.PokemonAvatar
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.Icons
