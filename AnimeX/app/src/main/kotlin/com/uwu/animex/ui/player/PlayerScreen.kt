@@ -104,7 +104,9 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniSkipActionResult
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
@@ -671,6 +673,20 @@ fun PlayerScreen(
             miniDur = p.duration.coerceAtLeast(0L)
             delay(400)
         }
+    }
+
+    val activeServerId = servers.getOrNull(sel)?.id?.trim()?.takeIf { it.isNotEmpty() }
+    LaunchedEffect(playerRef, activeEpId, activeServerId) {
+        val p = playerRef ?: return@LaunchedEffect
+        val serverId = activeServerId ?: return@LaunchedEffect
+        var elapsedPlayingMs = 0L
+        while (elapsedPlayingMs < 60_000L) {
+            delay(1_000L)
+            if (p.isPlaying) {
+                elapsedPlayingMs += 1_000L
+            }
+        }
+        runSuspendCatching { UserApi.reportUseServerUser(serverId) }
     }
 
     fun toggleMiniPlayback() {

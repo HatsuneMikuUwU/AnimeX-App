@@ -99,6 +99,7 @@ object NativeCore {
     const val AUTH_REGISTER = 91
     const val AUTH_FORGET = 92
     const val AUTH_LOGOUT_ALL = 93
+    const val MOVIE_STREAM_USE_SERVER_USER = 94
 
     init {
         System.loadLibrary("animexcore")

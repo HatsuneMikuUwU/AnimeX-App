@@ -106,6 +106,7 @@ enum EndpointOperation {
   AUTH_REGISTER = 91,
   AUTH_FORGET = 92,
   AUTH_LOGOUT_ALL = 93,
+  MOVIE_STREAM_USE_SERVER_USER = 94,
 };
 
 std::string decodeSecret(const char *maskedHexText);

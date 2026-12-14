@@ -1818,6 +1818,18 @@ object UserApi {
         return runCatching { gson.fromJson(playbackObj, TvPlayback::class.java) }.getOrNull()
     }
 
+    suspend fun reportUseServerUser(episodeServerId: String) {
+        val serverId = episodeServerId.trim()
+        if (serverId.isEmpty()) return
+        request(
+            method = "GET",
+            path = NativeCore.path(NativeCore.MOVIE_STREAM_USE_SERVER_USER),
+            query = mapOf("id_episode_server" to serverId),
+            authed = UserSession.isLoggedIn(),
+            extraHeaders = mapOf("Cache-Control" to "no-store"),
+        )
+    }
+
     private fun <T> parseList(
         root: JsonObject,
         clazz: Class<T>,

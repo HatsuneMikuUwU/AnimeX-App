@@ -350,6 +350,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("auth/forget");
   case AUTH_LOGOUT_ALL:
     return OBFUSCATED_TEXT("auth/logout_all");
+  case MOVIE_STREAM_USE_SERVER_USER:
+    return OBFUSCATED_TEXT("data/movie/stream/use_server_user");
 
   default:
     return "";
@@ -358,7 +360,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
 
 bool isVolatilePath(const std::string &path) {
   return path.find(OBFUSCATED_TEXT("streamnew")) != std::string::npos ||
-         path.find(OBFUSCATED_TEXT("data/tv/")) != std::string::npos;
+         path.find(OBFUSCATED_TEXT("data/tv/")) != std::string::npos ||
+         path.find(OBFUSCATED_TEXT("data/movie/stream/use_server_user")) != std::string::npos;
 }
 
 namespace {
