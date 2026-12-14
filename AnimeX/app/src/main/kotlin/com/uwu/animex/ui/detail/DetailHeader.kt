@@ -624,6 +624,24 @@ internal fun GalleryEntryRow(
 }
 
 @Composable
+internal fun CuplixEntryRow(
+    onOpenCuplix: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    GalleryEntryCard(
+        label = stringResource(R.string.str_cuplix),
+        value = stringResource(R.string.str_cuplix_anime_entry),
+        icon = Icons.Outlined.Movie,
+        onClick = onOpenCuplix,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp),
+    )
+}
+
+@Composable
 private fun GalleryEntryCard(
     label: String,
     value: String,

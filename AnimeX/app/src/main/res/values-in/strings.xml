@@ -1259,4 +1259,11 @@
     <string name="admin_notify_preset_random">Acak</string>
     <string name="admin_notify_preset_browse">Pilih Preset</string>
     <string name="admin_notify_preset_applied">Preset sapaan %1$s diterapkan</string>
+    <string name="str_cuplix_anime_entry">Cuplix Anime</string>
+    <string name="str_cuplix_sort_likes">Paling disukai</string>
+    <string name="str_cuplix_sort_views">Paling banyak ditonton</string>
+    <string name="str_cuplix_sort_episode">Episode</string>
+    <string name="str_cuplix_anime_empty_title">Belum ada Cuplix</string>
+    <string name="str_cuplix_anime_empty_desc">Belum ada klip Cuplix yang dibuat untuk anime ini.</string>
+    <string name="str_cuplix">Cuplix</string>
 </resources>

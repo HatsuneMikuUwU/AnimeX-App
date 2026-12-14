@@ -1276,4 +1276,11 @@
     <string name="admin_notify_preset_random">Random</string>
     <string name="admin_notify_preset_browse">Browse Presets</string>
     <string name="admin_notify_preset_applied">Applied %1$s greeting preset</string>
+    <string name="str_cuplix_anime_entry">Anime Cuplix</string>
+    <string name="str_cuplix_sort_likes">Most liked</string>
+    <string name="str_cuplix_sort_views">Most viewed</string>
+    <string name="str_cuplix_sort_episode">Episode</string>
+    <string name="str_cuplix_anime_empty_title">No Cuplix yet</string>
+    <string name="str_cuplix_anime_empty_desc">No Cuplix clips have been created for this anime yet.</string>
+    <string name="str_cuplix">Cuplix</string>
 </resources>

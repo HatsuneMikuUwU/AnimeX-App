@@ -134,6 +134,13 @@ sealed interface Route : NavKey {
     ) : Route
 
     @Serializable
+    data class MovieCuplix(
+        val id: String,
+        val title: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable
     data class Filter(
         val kind: String,
         val id: String,

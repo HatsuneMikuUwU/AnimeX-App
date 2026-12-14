@@ -71,7 +71,6 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.mal.MalTracker
-import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
@@ -81,8 +80,6 @@ import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BatteryOptimizationDialog
-import com.uwu.animex.ui.common.CuplixCardPlaceholder
-import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
@@ -203,7 +200,7 @@ internal fun EpisodeListContent(
     onOpenEpisodeComment: (episodeId: String, title: String?) -> Unit = { _, _ -> },
     onOpenPosterGallery: () -> Unit = {},
     onOpenCoverGallery: () -> Unit = {},
-    onPlayCuplix: (Cuplix) -> Unit = {},
+    onOpenMovieCuplix: () -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
 ) {
     val title = movie?.title.orEmpty()
@@ -216,22 +213,6 @@ internal fun EpisodeListContent(
         viewModel.loadEpisodeFlags(movie?.id)
     }
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
-    var cuplixSort by rememberSaveable(id) { mutableStateOf("NEW") }
-    var movieCuplix by remember(id) { mutableStateOf<List<Cuplix>>(emptyList()) }
-    var movieCuplixLoading by remember(id) { mutableStateOf(false) }
-    var movieCuplixLoaded by remember(id) { mutableStateOf(false) }
-    val resolvedMovieId = movie?.id?.takeIf { it.isNotBlank() } ?: id
-    LaunchedEffect(resolvedMovieId, cuplixSort, cuplixEnabled) {
-        if (!cuplixEnabled) {
-            movieCuplix = emptyList()
-            movieCuplixLoading = false
-            return@LaunchedEffect
-        }
-        movieCuplixLoading = true
-        movieCuplix = runSuspendCatching { Api.movieCuplix(resolvedMovieId, page = 1, type = cuplixSort) }.getOrDefault(emptyList())
-        movieCuplixLoading = false
-        movieCuplixLoaded = true
-    }
     val episodes = episodeUi.episodes.ifEmpty { initialEpisodes }
     val loadingMore = episodeUi.loadingMore
     val hasMore = episodeUi.hasMore
@@ -862,19 +843,15 @@ internal fun EpisodeListContent(
                             onOpenCovers = onOpenCoverGallery,
                         )
                     }
-                    item(key = "trailers", contentType = "trailers") {
-                        TrailerRow(trailers = trailers, loading = trailersLoading)
-                    }
-                    if (cuplixEnabled && (movieCuplixLoading || movieCuplix.isNotEmpty())) {
-                        item(key = "movie-cuplix", contentType = "cuplix") {
-                            MovieCuplixSection(
-                                clips = movieCuplix,
-                                loading = movieCuplixLoading && !movieCuplixLoaded,
-                                sort = cuplixSort,
-                                onSortChange = { cuplixSort = it },
-                                onPlay = onPlayCuplix,
+                    if (cuplixEnabled) {
+                        item(key = "movie-cuplix-entry", contentType = "cuplix-entry") {
+                            CuplixEntryRow(
+                                onOpenCuplix = onOpenMovieCuplix,
                             )
                         }
+                    }
+                    item(key = "trailers", contentType = "trailers") {
+                        TrailerRow(trailers = trailers, loading = trailersLoading)
                     }
                     item(key = "header-spacer") { Spacer(Modifier.height(fabClearance())) }
                 }
@@ -940,55 +917,3 @@ internal fun EpisodeListContent(
     }
 }
 
-
-@Composable
-private fun MovieCuplixSection(
-    clips: List<Cuplix>,
-    loading: Boolean,
-    sort: String,
-    onSortChange: (String) -> Unit,
-    onPlay: (Cuplix) -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Text(
-                text = AppStrings.get(R.string.str_cuplix),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = sort == "NEW",
-                    onClick = { onSortChange("NEW") },
-                    label = { Text(AppStrings.get(R.string.str_latest)) },
-                )
-                FilterChip(
-                    selected = sort == "likes",
-                    onClick = { onSortChange("likes") },
-                    label = { Text(AppStrings.get(R.string.str_cuplix_popular)) },
-                )
-            }
-        }
-        if (loading) {
-            val scale = rememberHomeCardScale()
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                userScrollEnabled = false,
-            ) {
-                items(4) {
-                    CuplixCardPlaceholder(Modifier.width(154.dp * scale))
-                }
-            }
-        } else if (clips.isNotEmpty()) {
-            CuplixRow(clips = clips, onPlay = onPlay)
-        }
-    }
-}

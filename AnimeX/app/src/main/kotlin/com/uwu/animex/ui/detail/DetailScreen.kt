@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
@@ -138,8 +137,8 @@ fun DetailScreen(
     onOpenEpisodeComment: (episodeId: String, title: String?) -> Unit = { _, _ -> },
     onOpenPosterGallery: (movieId: String, title: String?, image: String?) -> Unit = { _, _, _ -> },
     onOpenCoverGallery: (movieId: String, title: String?, image: String?) -> Unit = { _, _, _ -> },
+    onOpenMovieCuplix: (movieId: String, title: String?) -> Unit = { _, _ -> },
     onNeedLogin: () -> Unit = {},
-    onPlayCuplix: (Cuplix) -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.factory(id), key = id),
 ) {
@@ -689,7 +688,10 @@ fun DetailScreen(
                                     val m = payload.movie
                                     onOpenCoverGallery(m?.id ?: id, m?.title, m?.image_cover ?: m?.image_poster)
                                 },
-                                onPlayCuplix = onPlayCuplix,
+                                onOpenMovieCuplix = {
+                                    val m = payload.movie
+                                    onOpenMovieCuplix(m?.id ?: id, m?.title)
+                                },
                                 onPlay = onPlay,
                             )
                         }

@@ -49,6 +49,7 @@ import com.uwu.animex.ui.cuplix.CuplixAllScreen
 import com.uwu.animex.ui.cuplix.CuplixHistoryScreen
 import com.uwu.animex.ui.cuplix.CuplixSavedScreen
 import com.uwu.animex.ui.cuplix.CuplixShortsScreen
+import com.uwu.animex.ui.cuplix.MovieCuplixScreen
 import com.uwu.animex.ui.cuplix.clipStartTimeMs
 import com.uwu.animex.ui.detail.DetailScreen
 import com.uwu.animex.ui.discussion.DiscussionScreen
@@ -102,7 +103,7 @@ fun App() {
         snapshotFlow { backStack.toList() }.collect { stack ->
             val inCuplix =
                 stack.any {
-                    it is Route.Cuplix || it is Route.Clips || it is Route.ClipsSaved || it is Route.ClipsHistory
+                    it is Route.Cuplix || it is Route.Clips || it is Route.ClipsSaved || it is Route.ClipsHistory || it is Route.MovieCuplix
                 }
             if (!inCuplix && !MiniPlayerController.isActive && PlaybackSessions.current != null) {
                 PlaybackSessions.stop()
@@ -206,7 +207,7 @@ fun App() {
 
     val onboarding = top is Route.Onboarding
     val hidePlayerOverlay =
-        onboarding || top is Route.Cuplix || top is Route.Clips || top is Route.ClipsSaved || top is Route.ClipsHistory
+        onboarding || top is Route.Cuplix || top is Route.Clips || top is Route.ClipsSaved || top is Route.ClipsHistory || top is Route.MovieCuplix
     val hasFloatingBottomBar =
         !isLandscape &&
             (
@@ -474,11 +475,10 @@ fun App() {
                                 onOpenCoverGallery = { movieId, title, image ->
                                     nav.push(Route.CoverGallery(movieId, title.orEmpty(), image.orEmpty()))
                                 },
-                                onNeedLogin = { nav.push(Route.Login()) },
-                                onPlayCuplix = { clip ->
-                                    CuplixFeed.start(clip)
-                                    nav.push(Route.Cuplix(cuplixKey(clip)))
+                                onOpenMovieCuplix = { movieId, title ->
+                                    nav.push(Route.MovieCuplix(movieId, title.orEmpty()))
                                 },
+                                onNeedLogin = { nav.push(Route.Login()) },
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
@@ -517,6 +517,19 @@ fun App() {
                                     } else {
                                         nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
                                     }
+                                },
+                            )
+                        }
+                    }
+                    entry<Route.MovieCuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            MovieCuplixScreen(
+                                movieId = key.id,
+                                movieTitle = key.title.ifBlank { null },
+                                onBack = { nav.pop() },
+                                onPlay = { clip ->
+                                    CuplixFeed.start(clip)
+                                    nav.push(Route.Cuplix(cuplixKey(clip)))
                                 },
                             )
                         }
