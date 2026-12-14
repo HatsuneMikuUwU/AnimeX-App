@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
@@ -47,9 +46,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -1205,13 +1202,13 @@ private fun AnimeinHistoryListSection(
             else -> {
                 Column(
                     Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (items.isNotEmpty()) {
                         LazyRow(
                             modifier = Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(
                                 items = items,
@@ -1236,35 +1233,67 @@ private fun AnimeinHistoryListSection(
                                         ?: overrideArt?.poster?.takeIf { it.isNotBlank() }
                                 val epIdx = item.index?.trim()?.takeIf { it.isNotBlank() }
                                 val removing = hid in removingIds
-                                Box(
+                                Row(
                                     modifier =
                                         Modifier
-                                            .size(68.dp)
+                                            .width(220.dp)
                                             .clip(RoundedCornerShape(16.dp))
-                                            .clickable(enabled = !removing, onClick = hapticClick { onOpenItem(item) }),
+                                            .cardBackground()
+                                            .clickable(enabled = !removing, onClick = hapticClick { onOpenItem(item) })
+                                            .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    Poster(
-                                        url = thumbUrl,
-                                        modifier = Modifier.size(68.dp),
-                                        radius = 16.dp,
-                                        keepPrevious = true,
-                                    )
-                                    if (epIdx != null) {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .align(Alignment.BottomStart)
-                                                    .padding(4.dp)
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(Color.Black.copy(alpha = 0.68f))
-                                                    .padding(horizontal = 5.dp, vertical = 1.dp),
-                                        ) {
+                                    Box(Modifier.size(72.dp, 48.dp)) {
+                                        Poster(
+                                            url = thumbUrl,
+                                            modifier = Modifier.size(72.dp, 48.dp),
+                                            radius = 10.dp,
+                                            keepPrevious = true,
+                                        )
+                                        if (epIdx != null) {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .align(Alignment.BottomStart)
+                                                        .padding(3.dp)
+                                                        .clip(RoundedCornerShape(6.dp))
+                                                        .background(Color.Black.copy(alpha = 0.72f))
+                                                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                                            ) {
+                                                Text(
+                                                    text = "Ep $epIdx",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Color.White,
+                                                    maxLines = 1,
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = item.movie?.takeIf { it.isNotBlank() } ?: item.title.orEmpty(),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = cs.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        val sub =
+                                            item.key_time_stream?.takeIf { it.isNotBlank() }
+                                                ?: epIdx?.let { "Episode $it" }
+                                                ?: ""
+                                        if (sub.isNotBlank()) {
                                             Text(
-                                                text = "Ep $epIdx",
+                                                text = sub,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = Color.White,
+                                                color = cs.onSurfaceVariant,
                                                 maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                             )
                                         }
                                     }
@@ -1272,11 +1301,8 @@ private fun AnimeinHistoryListSection(
                                         Box(
                                             modifier =
                                                 Modifier
-                                                    .align(Alignment.TopEnd)
-                                                    .padding(4.dp)
-                                                    .size(20.dp)
+                                                    .size(28.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color.Black.copy(alpha = 0.62f))
                                                     .clickable(
                                                         enabled = !removing,
                                                         onClick = hapticClick { onRemoveItem(item) },
@@ -1286,8 +1312,8 @@ private fun AnimeinHistoryListSection(
                                             Icon(
                                                 Icons.Outlined.Close,
                                                 contentDescription = AppStrings.get(R.string.str_remove_from_history),
-                                                modifier = Modifier.size(12.dp),
-                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp),
+                                                tint = cs.onSurfaceVariant,
                                             )
                                         }
                                     }
@@ -1299,99 +1325,79 @@ private fun AnimeinHistoryListSection(
                     if (movies.isNotEmpty()) {
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            movies.chunked(3).forEach { rowMovies ->
+                            movies.forEachIndexed { index, movie ->
+                                val mid = movie.id?.takeIf { it.isNotBlank() }
+                                val epIdx =
+                                    movie.episode_index?.trim()?.takeIf { it.isNotEmpty() }
+                                        ?: mid?.let { latestEpisodeByMovie[it] }
+                                val metaChips =
+                                    listOfNotNull(
+                                        movie.type
+                                            ?.trim()
+                                            ?.takeIf { it.isNotEmpty() && !it.equals("null", true) && it != "-" }
+                                            ?.let(AppStrings::animeType),
+                                        movie.status
+                                            ?.trim()
+                                            ?.takeIf { it.isNotEmpty() && !it.equals("null", true) && it != "-" }
+                                            ?.let(AppStrings::airingStatus),
+                                        movie.year
+                                            ?.trim()
+                                            ?.takeIf { it.isNotEmpty() && !it.equals("null", true) && it != "-" },
+                                        movie.views
+                                            ?.trim()
+                                            ?.takeIf { it.isNotEmpty() && !it.equals("null", true) && it != "-" },
+                                    )
                                 Row(
-                                    Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(groupedItemShape(index, movies.size))
+                                        .cardBackground()
+                                        .clickable(
+                                            enabled = mid != null,
+                                            onClick = hapticClick { mid?.let(onOpenMovie) },
+                                        ).padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    rowMovies.forEach { movie ->
-                                        val mid = movie.id?.takeIf { it.isNotBlank() }
-                                        val epIdx =
-                                            movie.episode_index?.trim()?.takeIf { it.isNotEmpty() }
-                                                ?: mid?.let { latestEpisodeByMovie[it] }
-                                        val viewsLabel = movie.views?.trim()?.takeIf { it.isNotEmpty() }
-                                        val favsLabel = movie.favorites?.trim()?.takeIf { it.isNotEmpty() }
-                                        Column(
-                                            modifier =
-                                                Modifier
-                                                    .weight(1f)
-                                                    .clip(RoundedCornerShape(14.dp))
-                                                    .clickable(
-                                                        enabled = mid != null,
-                                                        onClick = hapticClick { mid?.let(onOpenMovie) },
-                                                    ),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        ) {
-                                            Poster(
-                                                url = movie.resolvedPoster(artworkOverrides),
-                                                modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f),
-                                                radius = 14.dp,
-                                                keepPrevious = true,
-                                            )
-                                            if (epIdx != null) {
-                                                Text(
-                                                    text = "Episode $epIdx",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = cs.primary,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                )
-                                            }
-                                            Text(
-                                                text = movie.title.orEmpty(),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = cs.onSurface,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            if (viewsLabel != null) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                ) {
-                                                    Icon(
-                                                        Icons.Outlined.PlayCircle,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(13.dp),
-                                                        tint = cs.error,
-                                                    )
-                                                    Text(
-                                                        text = viewsLabel,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = cs.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
+                                    Poster(
+                                        movie.resolvedPoster(artworkOverrides),
+                                        Modifier.size(48.dp, 68.dp),
+                                        12.dp,
+                                        keepPrevious = true,
+                                    )
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(
+                                            movie.title.orEmpty(),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = cs.onSurface,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        if (epIdx != null || metaChips.isNotEmpty()) {
+                                            FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                                modifier = Modifier.padding(top = 2.dp),
+                                            ) {
+                                                if (epIdx != null) {
+                                                    EpisodeMetaChip(
+                                                        label = "Episode $epIdx",
+                                                        containerColor = cs.primaryContainer,
+                                                        contentColor = cs.onPrimaryContainer,
                                                     )
                                                 }
-                                            }
-                                            if (favsLabel != null) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                ) {
-                                                    Icon(
-                                                        Icons.Outlined.Star,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(13.dp),
-                                                        tint = cs.tertiary,
-                                                    )
-                                                    Text(
-                                                        text = favsLabel,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = cs.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
+                                                metaChips.forEach { info ->
+                                                    EpisodeMetaChip(
+                                                        label = info,
+                                                        containerColor = cs.surfaceContainerHighest,
+                                                        contentColor = cs.onSurfaceVariant,
                                                     )
                                                 }
                                             }
                                         }
-                                    }
-                                    repeat(3 - rowMovies.size) {
-                                        Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }
