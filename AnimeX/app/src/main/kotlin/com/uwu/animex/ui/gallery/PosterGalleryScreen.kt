@@ -460,13 +460,10 @@ fun PosterGalleryScreen(
                                             modifier =
                                                 Modifier
                                                     .size(160.dp, 240.dp)
-                                                    .clip(RoundedCornerShape(20.dp))
-                                                    .clickable(
-                                                        onClick =
-                                                            hapticClick {
-                                                                viewerItem = activePosterUrl to null
-                                                            },
-                                                    ),
+                                                    .hapticClick {
+                                                        viewerItem = activePosterUrl to null
+                                                    }
+                                                    .clip(RoundedCornerShape(20.dp)),
                                             radius = 20.dp,
                                         )
                                     }
@@ -607,8 +604,7 @@ private fun PosterArtworkCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .clickable(onClick = hapticClick(block = onClick)),
+                .hapticClick(onClick = onClick),
     ) {
         Column {
             Box(

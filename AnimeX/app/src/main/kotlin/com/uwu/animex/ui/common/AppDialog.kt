@@ -3,7 +3,6 @@
 package com.uwu.animex.ui.common
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -65,13 +64,12 @@ fun DialogOptionRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val onHapticClick = hapticClick(block = onClick)
     Row(
         Modifier
             .fillMaxWidth()
+            .hapticClick(onClick = onClick)
             .clip(RoundedCornerShape(16.dp))
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .clickable(onClick = onHapticClick)
             .padding(horizontal = 16.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -86,13 +84,12 @@ fun DialogCheckRow(
     checked: Boolean,
     onClick: () -> Unit,
 ) {
-    val onHapticClick = hapticToggle(checked = checked, block = onClick)
     Row(
         Modifier
             .fillMaxWidth()
+            .hapticClick(hapticType = toggleHaptic(checked), onClick = onClick)
             .clip(RoundedCornerShape(16.dp))
             .background(if (checked) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .clickable(onClick = onHapticClick)
             .padding(horizontal = 16.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

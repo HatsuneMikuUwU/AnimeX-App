@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.detail
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -307,13 +306,11 @@ private fun ContributorCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(shape)
                 .then(
                     if (userId != null) {
-                        Modifier.clickable(
-                            role = Role.Button,
-                            onClick = hapticClick { onOpenProfile(userId, contributor.username, contributor.pokemon) },
-                        )
+                        Modifier.hapticClick(role = Role.Button) {
+                            onOpenProfile(userId, contributor.username, contributor.pokemon)
+                        }
                     } else {
                         Modifier
                     },

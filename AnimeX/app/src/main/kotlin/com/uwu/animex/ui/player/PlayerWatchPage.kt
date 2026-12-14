@@ -2176,9 +2176,9 @@ private fun YouTubeEpisodeListItem(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
+            .hapticClick(onClick = onClick)
             .clip(RoundedCornerShape(20.dp))
             .background(if (current) cs.primaryContainer else cs.surfaceContainer)
-            .clickable(onClick = hapticClick(block = onClick))
             .padding(8.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -2351,9 +2351,9 @@ private fun CommentsPreviewCard(
         modifier
             .fillMaxWidth()
             .animateContentSize(motion.defaultSpatialSpec())
+            .hapticClick(onClick = onClick)
             .clip(shape)
             .background(cs.surfaceContainer)
-            .clickable(onClick = hapticClick(block = onClick))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

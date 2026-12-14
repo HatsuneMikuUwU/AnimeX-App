@@ -9,7 +9,6 @@ package com.uwu.animex.ui.settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,8 +196,8 @@ internal fun SettingGroup(
         Row(
             Modifier
                 .fillMaxWidth()
+                .hapticClick { expanded = !expanded }
                 .clip(RoundedCornerShape(GroupCorner))
-                .clickable(onClick = toggle)
                 .padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -296,21 +295,20 @@ internal fun PrefItem(
             bottom?.invoke(this)
         }
     }
-    if (effectiveClick != null) {
-        val onHapticClick = hapticClick(type = hapticType, block = effectiveClick)
-        Surface(
-            onClick = onHapticClick,
-            shape = shape,
-            color = container,
-            contentColor = content,
-            modifier = Modifier.fillMaxWidth().alpha(alpha),
-        ) { body() }
-    } else {
-        Surface(
-            shape = shape,
-            color = container,
-            contentColor = content,
-            modifier = Modifier.fillMaxWidth().alpha(alpha),
-        ) { body() }
-    }
+    Surface(
+        shape = shape,
+        color = container,
+        contentColor = content,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .alpha(alpha)
+                .then(
+                    if (effectiveClick != null) {
+                        Modifier.hapticClick(hapticType = hapticType, onClick = effectiveClick)
+                    } else {
+                        Modifier
+                    },
+                ),
+    ) { body() }
 }

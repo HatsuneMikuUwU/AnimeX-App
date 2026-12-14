@@ -352,10 +352,13 @@ private fun DownloadCard(
 ) {
     val ctx = LocalContext.current
     Card(
-        onClick = hapticClick(block = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp)
+                .hapticClick(onClick = onClick),
     ) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Poster(d.meta.image, Modifier.size(60.dp, 86.dp), 12.dp)
@@ -405,10 +408,13 @@ private fun DownloadGroupCard(
         }
     val total = Formatter.formatShortFileSize(ctx, group.items.sumOf { it.bytes })
     Card(
-        onClick = hapticClick { expanded = !expanded },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp)
+                .hapticClick { expanded = !expanded },
     ) {
         Column {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -455,13 +461,16 @@ private fun DownloadGroupCard(
                 Column(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
                     group.items.forEach { d ->
                         Card(
-                            onClick = hapticClick { onItemClick(d) },
                             shape = RoundedCornerShape(14.dp),
                             colors =
                                 CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 ),
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 6.dp)
+                                    .hapticClick { onItemClick(d) },
                         ) {
                             Row(
                                 Modifier.padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),

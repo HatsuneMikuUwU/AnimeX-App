@@ -839,12 +839,12 @@ private fun AnimeinAccountSettingsSection(
         Row(
             Modifier
                 .fillMaxWidth()
+                .hapticClick(enabled = !shareBusy) {
+                    onToggleShareFavorites(!(user?.shareFavorites == true))
+                }
                 .clip(groupedItemShape(3, 4))
                 .cardBackground()
-                .clickable(
-                    enabled = !shareBusy,
-                    onClick = hapticClick { onToggleShareFavorites(!(user?.shareFavorites == true)) },
-                ).padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -884,9 +884,9 @@ private fun AccountActionRow(
     Row(
         Modifier
             .fillMaxWidth()
+            .hapticClick(onClick = onClick)
             .clip(groupedItemShape(index, count))
             .cardBackground()
-            .clickable(onClick = hapticClick(block = onClick))
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -1074,14 +1074,12 @@ internal fun AnimeinMovieListSection(
                         Row(
                             Modifier
                                 .fillMaxWidth()
+                                .hapticClick {
+                                    movie.id?.takeIf { it.isNotBlank() }?.let(onOpenDetail)
+                                }
                                 .clip(groupedItemShape(index, items.size))
                                 .cardBackground()
-                                .clickable(
-                                    onClick =
-                                        hapticClick {
-                                            movie.id?.takeIf { it.isNotBlank() }?.let(onOpenDetail)
-                                        },
-                                ).padding(12.dp),
+                                .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
@@ -1237,9 +1235,9 @@ private fun AnimeinHistoryListSection(
                                     modifier =
                                         Modifier
                                             .width(220.dp)
+                                            .hapticClick(enabled = !removing) { onOpenItem(item) }
                                             .clip(RoundedCornerShape(16.dp))
                                             .cardBackground()
-                                            .clickable(enabled = !removing, onClick = hapticClick { onOpenItem(item) })
                                             .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1352,12 +1350,10 @@ private fun AnimeinHistoryListSection(
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
+                                        .hapticClick(enabled = mid != null) { mid?.let(onOpenMovie) }
                                         .clip(groupedItemShape(index, movies.size))
                                         .cardBackground()
-                                        .clickable(
-                                            enabled = mid != null,
-                                            onClick = hapticClick { mid?.let(onOpenMovie) },
-                                        ).padding(12.dp),
+                                        .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
@@ -1579,9 +1575,9 @@ private fun AnimeinMyCuplixSection(
                         Row(
                             Modifier
                                 .fillMaxWidth()
+                                .hapticClick(enabled = !deleting) { onPlay(clip) }
                                 .clip(shape)
                                 .cardBackground()
-                                .clickable(enabled = !deleting, onClick = hapticClick { onPlay(clip) })
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),

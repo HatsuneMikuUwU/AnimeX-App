@@ -5,7 +5,6 @@ package com.uwu.animex.ui.detail
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,7 +60,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -700,10 +698,7 @@ private fun GalleryEntryCard(
     Surface(
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier =
-            modifier
-                .clip(InfoCardShape)
-                .clickable(role = Role.Button, onClick = hapticClick(block = onClick)),
+        modifier = modifier.hapticClick(role = Role.Button, onClick = onClick),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
             CardLabel(label, icon)

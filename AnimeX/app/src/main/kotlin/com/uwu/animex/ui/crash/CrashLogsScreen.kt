@@ -501,8 +501,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
-                                                .clip(shape)
-                                                .clickable(onClick = hapticClick { selectedCrash = entry }),
+                                                .hapticClick { selectedCrash = entry },
                                     ) {
                                         Row(
                                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -629,8 +628,7 @@ private fun LiveLogRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(shape)
-                .clickable(onClick = hapticClick(block = onCopy)),
+                .hapticClick(onClick = onCopy),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(

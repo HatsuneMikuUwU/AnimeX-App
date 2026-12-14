@@ -376,9 +376,9 @@ private fun LinkGroup(links: List<AboutLink>) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         links.forEachIndexed { i, link ->
             Surface(
-                onClick = hapticClick(block = link.onClick),
                 shape = groupedShape(i, links.size),
                 color = cs.surfaceContainer,
+                modifier = Modifier.fillMaxWidth().hapticClick(onClick = link.onClick),
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),

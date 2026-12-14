@@ -4,7 +4,6 @@ package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -128,14 +127,13 @@ internal fun ProfileHistorySection(
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable(
-                                    onClick = hapticClick {
-                                        val id = m.id ?: return@hapticClick
-                                        item.mediaId?.let { link(id, it) }
-                                        picking = null
-                                        onOpenDetail(id)
-                                    },
-                                ).padding(vertical = 6.dp),
+                                .hapticClick {
+                                    val id = m.id ?: return@hapticClick
+                                    item.mediaId?.let { link(id, it) }
+                                    picking = null
+                                    onOpenDetail(id)
+                                }
+                                .padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Poster(m.image_poster, Modifier.size(40.dp, 56.dp), 8.dp)

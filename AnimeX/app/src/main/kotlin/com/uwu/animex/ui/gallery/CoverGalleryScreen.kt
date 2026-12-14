@@ -424,13 +424,10 @@ fun CoverGalleryScreen(
                                                 Modifier
                                                     .fillMaxWidth()
                                                     .aspectRatio(16f / 9f)
-                                                    .clip(RoundedCornerShape(24.dp))
-                                                    .clickable(
-                                                        onClick =
-                                                            hapticClick {
-                                                                viewerItem = activeCoverUrl to null
-                                                            },
-                                                    ),
+                                                    .hapticClick {
+                                                        viewerItem = activeCoverUrl to null
+                                                    }
+                                                    .clip(RoundedCornerShape(24.dp)),
                                             radius = 24.dp,
                                         )
                                     }
@@ -568,8 +565,7 @@ private fun CoverArtworkCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .clickable(onClick = hapticClick(block = onClick)),
+                .hapticClick(onClick = onClick),
     ) {
         Column {
             Box(

@@ -93,19 +93,17 @@ fun SheetItemSurface(
     content: @Composable () -> Unit,
 ) {
     val outer = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)
-    if (onClick != null) {
-        val hapticOnClick = hapticClick(type = hapticType, block = onClick)
-        Surface(
-            onClick = hapticOnClick,
-            enabled = enabled,
-            shape = shape,
-            color = container,
-            modifier = outer,
-            content = content,
-        )
-    } else {
-        Surface(shape = shape, color = container, modifier = outer, content = content)
-    }
+    Surface(
+        shape = shape,
+        color = container,
+        modifier =
+            if (onClick != null) {
+                outer.hapticClick(enabled = enabled, hapticType = hapticType, onClick = onClick)
+            } else {
+                outer
+            },
+        content = content,
+    )
 }
 
 @Composable

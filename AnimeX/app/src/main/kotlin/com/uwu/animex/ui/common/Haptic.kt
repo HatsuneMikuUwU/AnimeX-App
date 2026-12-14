@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import top.yukonga.miuix.kmp.utils.SinkFeedback
@@ -59,10 +60,13 @@ fun rememberStableHapticAction(type: HapticFeedbackType = HapticFeedbackType.Con
 fun Modifier.hapticClick(
     onLongClick: (() -> Unit)? = null,
     pressFeedback: Boolean = true,
+    enabled: Boolean = true,
+    role: Role? = null,
+    hapticType: HapticFeedbackType = HapticFeedbackType.ContextClick,
     onClick: () -> Unit,
 ): Modifier =
     composed {
-        val click = hapticClick(type = HapticFeedbackType.ContextClick, block = onClick)
+        val click = hapticClick(type = hapticType, block = onClick)
         val perform = rememberHapticAction(HapticFeedbackType.LongPress)
         val latestLong by rememberUpdatedState(onLongClick)
         val interactionSource = remember { MutableInteractionSource() }
@@ -70,6 +74,8 @@ fun Modifier.hapticClick(
         combinedClickable(
             interactionSource = interactionSource,
             indication = indication,
+            enabled = enabled,
+            role = role,
             onLongClick =
                 if (onLongClick != null) {
                     {

@@ -136,11 +136,11 @@ fun UpdateBanner(
             }
 
         Card(
-            onClick = hapticClick(block = onOpenDetails),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .hapticClick(onClick = onOpenDetails),
             colors = CardDefaults.cardColors(containerColor = container),
             elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
             shape = RoundedCornerShape(20.dp),
