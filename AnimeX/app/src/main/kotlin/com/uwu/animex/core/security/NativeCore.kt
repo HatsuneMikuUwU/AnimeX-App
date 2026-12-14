@@ -90,6 +90,9 @@ object NativeCore {
     const val CHAT_EDIT = 82
     const val CHAT_DELETE = 83
     const val CHAT_REPORT = 84
+    const val USER_NOTIFICATION_LIST = 85
+    const val USER_NOTIFICATION_CLAIM = 86
+    const val USER_NOTIFICATION_CLAIM_ALL = 87
 
     init {
         System.loadLibrary("animexcore")

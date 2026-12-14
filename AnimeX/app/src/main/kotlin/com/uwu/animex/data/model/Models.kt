@@ -376,3 +376,12 @@ data class GlobalChatMessage(
     val image_url_replay: String? = null,
     val movie: Movie? = null,
 )
+
+data class AnimeinNotification(
+    val id: String? = null,
+    val code: String? = null,
+    val date: String? = null,
+    val message: String? = null,
+    val flag_claim: String? = null,
+    val flag_read: String? = null,
+)

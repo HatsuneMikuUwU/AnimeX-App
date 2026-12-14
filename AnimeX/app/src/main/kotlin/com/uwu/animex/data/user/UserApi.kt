@@ -14,6 +14,7 @@ import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
+import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtwork
@@ -1668,6 +1669,20 @@ object UserApi {
             form = mapOf("id_chat" to chatId),
             authed = true,
         )
+    }
+
+    suspend fun userNotifications(page: Int = 1): List<AnimeinNotification> {
+        val root =
+            request(
+                "GET",
+                NativeCore.path(NativeCore.USER_NOTIFICATION_LIST),
+                query = mapOf("page" to page.toString()),
+                authed = true,
+            )
+        val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+        val arr = data?.get("notification")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
+        val type = TypeToken.getParameterized(List::class.java, AnimeinNotification::class.java).type
+        return runCatching { gson.fromJson<List<AnimeinNotification>>(arr, type) }.getOrNull().orEmpty()
     }
 
     private fun <T> parseList(

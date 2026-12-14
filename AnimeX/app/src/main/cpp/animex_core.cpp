@@ -332,6 +332,12 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("3/2/chat/delete");
   case CHAT_REPORT:
     return OBFUSCATED_TEXT("3/2/chat/report");
+  case USER_NOTIFICATION_LIST:
+    return OBFUSCATED_TEXT("data/user/notification/list");
+  case USER_NOTIFICATION_CLAIM:
+    return OBFUSCATED_TEXT("data/user/notification/claim");
+  case USER_NOTIFICATION_CLAIM_ALL:
+    return OBFUSCATED_TEXT("data/user/notification/claim_all");
 
   default:
     return "";

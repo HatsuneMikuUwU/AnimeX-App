@@ -316,6 +316,7 @@ fun App() {
                             NotificationCenterScreen(
                                 onBack = { nav.pop() },
                                 onOpen = { nav.push(Route.Detail(it)) },
+                                onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
                             )
                         }
                     }

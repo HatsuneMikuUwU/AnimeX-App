@@ -1327,4 +1327,15 @@
     <string name="global_chat_refresh">Muat ulang</string>
     <string name="global_chat_load_failed">Gagal memuat pesan.</string>
     <string name="global_chat_send_failed">Gagal mengirim pesan.</string>
+    <string name="str_animein_inbox">Kotak Masuk AnimeIN</string>
+    <string name="str_animein_inbox_empty">Belum ada notifikasi AnimeIN</string>
+    <string name="str_animein_inbox_empty_desc">Notifikasi akun AnimeIN seperti balasan komentar, chat, dan update episode akan muncul di sini.</string>
+    <string name="str_animein_inbox_login">Masuk ke akun AnimeIN untuk melihat kotak masuk notifikasi.</string>
+    <string name="str_animein_inbox_load_more">Muat lagi</string>
+    <string name="str_notif_type_chat">Chat Global</string>
+    <string name="str_notif_type_comment">Komentar</string>
+    <string name="str_notif_type_episode">Episode</string>
+    <string name="str_notif_type_info">Info</string>
+    <string name="str_notif_type_poster">Poster</string>
+    <string name="str_notif_type_cover">Cover</string>
 </resources>

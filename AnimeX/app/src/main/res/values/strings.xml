@@ -1344,4 +1344,15 @@
     <string name="global_chat_refresh">Refresh</string>
     <string name="global_chat_load_failed">Failed to load messages.</string>
     <string name="global_chat_send_failed">Failed to send message.</string>
+    <string name="str_animein_inbox">AnimeIN Inbox</string>
+    <string name="str_animein_inbox_empty">No AnimeIN notifications yet</string>
+    <string name="str_animein_inbox_empty_desc">Account notifications from AnimeIN such as replies, chats, and episode updates will appear here.</string>
+    <string name="str_animein_inbox_login">Log in to your AnimeIN account to view your inbox notifications.</string>
+    <string name="str_animein_inbox_load_more">Load more</string>
+    <string name="str_notif_type_chat">Global Chat</string>
+    <string name="str_notif_type_comment">Comment</string>
+    <string name="str_notif_type_episode">Episode</string>
+    <string name="str_notif_type_info">Info</string>
+    <string name="str_notif_type_poster">Poster</string>
+    <string name="str_notif_type_cover">Cover</string>
 </resources>

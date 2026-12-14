@@ -97,6 +97,9 @@ enum EndpointOperation {
   CHAT_EDIT = 82,
   CHAT_DELETE = 83,
   CHAT_REPORT = 84,
+  USER_NOTIFICATION_LIST = 85,
+  USER_NOTIFICATION_CLAIM = 86,
+  USER_NOTIFICATION_CLAIM_ALL = 87,
 };
 
 std::string decodeSecret(const char *maskedHexText);
