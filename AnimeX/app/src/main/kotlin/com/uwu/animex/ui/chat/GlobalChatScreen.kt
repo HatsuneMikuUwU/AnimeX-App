@@ -11,34 +11,42 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,17 +55,16 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,35 +73,50 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -104,37 +126,60 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppModalBottomSheet
-import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import com.uwu.animex.ui.common.DiscussionListPlaceholder
+import com.uwu.animex.ui.common.DiscussionRowPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
+import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
-import com.uwu.animex.ui.common.ShapedIconBadge
-import com.uwu.animex.ui.common.SheetItemSurface
-import com.uwu.animex.ui.common.UploaderAvatar
+import com.uwu.animex.ui.common.UserAvatar
+import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
-import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.common.resolvedPoster
+import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.bottomScrim
+import com.uwu.animex.ui.theme.isProgressiveBlurActive
+import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.ui.util.WindowBlurEffect
+import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import kotlin.math.roundToInt
+
+private val InputBarHeight = 56.dp
+
+private val InputBarFade = 24.dp
+
+private val AvatarSize = 36.dp
+
+private val SwipeTrigger = 64.dp
+
+private val BubbleShape = RoundedCornerShape(20.dp)
 
 @Composable
 fun GlobalChatScreen(
@@ -150,11 +195,12 @@ fun GlobalChatScreen(
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
     val focusRequester = remember { FocusRequester() }
+    val density = LocalDensity.current
 
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    val currentUser by UserSession.user.collectAsStateWithLifecycle()
-    val loggedIn = currentUser != null
-    val myUserId = currentUser?.id?.takeIf { it.isNotBlank() }
+    val session by UserSession.user.collectAsStateWithLifecycle()
+    val loggedIn = session?.isAuthenticated == true
+    val myUserId = session?.id?.takeIf { it.isNotBlank() }
 
     var messages by remember { mutableStateOf<List<GlobalChatMessage>>(emptyList()) }
     var newsBanner by remember { mutableStateOf<String?>(null) }
@@ -162,20 +208,29 @@ fun GlobalChatScreen(
     var loading by remember { mutableStateOf(true) }
     var refreshing by remember { mutableStateOf(false) }
     var loadingOlder by remember { mutableStateOf(false) }
+    var loadOlderError by remember { mutableStateOf(false) }
     var hasMoreOlder by remember { mutableStateOf(true) }
+    var initialScrollDone by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
-    var draft by remember { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
+    var actionBusy by remember { mutableStateOf(false) }
     var replyTarget by remember { mutableStateOf<GlobalChatMessage?>(null) }
-    var editTarget by remember { mutableStateOf<GlobalChatMessage?>(null) }
     var attachedImageName by remember { mutableStateOf<String?>(null) }
     var attachedImageBytes by remember { mutableStateOf<ByteArray?>(null) }
-
-    var menuMessage by remember { mutableStateOf<GlobalChatMessage?>(null) }
-    var deleteMessage by remember { mutableStateOf<GlobalChatMessage?>(null) }
-    var reportMessage by remember { mutableStateOf<GlobalChatMessage?>(null) }
     var previewImageUrl by remember { mutableStateOf<String?>(null) }
+    var barHeightPx by remember { mutableIntStateOf(0) }
+    val barHeight = with(density) { barHeightPx.toDp() }
+    val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
+
+    BackHandler(enabled = replyTarget != null) { replyTarget = null }
+
+    LaunchedEffect(replyTarget) {
+        if (replyTarget != null) {
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
 
     val imagePicker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -235,6 +290,7 @@ fun GlobalChatScreen(
         }
         if (showRefresh) refreshing = true else if (messages.isEmpty()) loading = true
         errorMsg = null
+        loadOlderError = false
         val res = runSuspendCatching { UserApi.chatData() }
         res.onSuccess { feed ->
             val merged = mergeMessages(emptyList(), feed.messages, feed.updates)
@@ -244,6 +300,7 @@ fun GlobalChatScreen(
             hasMoreOlder = feed.messages.isNotEmpty()
             if (merged.isNotEmpty()) {
                 listState.scrollToItem(merged.lastIndex)
+                initialScrollDone = true
             }
         }.onFailure { err ->
             errorMsg = err.message ?: AppStrings.get(R.string.global_chat_load_failed)
@@ -279,6 +336,7 @@ fun GlobalChatScreen(
         val low = lowestIdOf(messages) ?: return
         scope.launch {
             loadingOlder = true
+            loadOlderError = false
             val res = runSuspendCatching { UserApi.chatData(lowestId = low) }
             res.onSuccess { feed ->
                 if (feed.messages.isEmpty()) {
@@ -292,6 +350,8 @@ fun GlobalChatScreen(
                         messages = merged
                     }
                 }
+            }.onFailure {
+                loadOlderError = true
             }
             loadingOlder = false
         }
@@ -313,31 +373,16 @@ fun GlobalChatScreen(
         }
     }
 
-    fun submitMessage() {
-        val text = draft.trim()
+    LaunchedEffect(shouldLoadOlder, hasMoreOlder, loadingOlder, loadOlderError, initialScrollDone) {
+        if (initialScrollDone && shouldLoadOlder && hasMoreOlder && !loadingOlder && !loadOlderError && messages.isNotEmpty()) {
+            loadOlder()
+        }
+    }
+
+    fun submitMessage(text: String) {
         val imgBytes = attachedImageBytes
         val imgName = attachedImageName
-        val editing = editTarget
-        if (sending) return
-        if (editing != null) {
-            val chatId = editing.id?.takeIf { it.isNotBlank() } ?: return
-            if (text.isBlank()) return
-            scope.launch {
-                sending = true
-                val res = runSuspendCatching { UserApi.chatEdit(chatId = chatId, text = text) }
-                res.onSuccess {
-                    messages = messages.map { if (it.id == chatId) it.copy(text = text, time_updated = "1") else it }
-                    draft = ""
-                    editTarget = null
-                    snackbar.showSnackbar(AppStrings.get(R.string.global_chat_updated))
-                }.onFailure { err ->
-                    snackbar.showSnackbar(err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-                }
-                sending = false
-            }
-            return
-        }
-        if (text.isBlank() && imgBytes == null) return
+        if (sending || (text.isBlank() && imgBytes == null)) return
         val replyId = replyTarget?.id?.takeIf { it.isNotBlank() }
         scope.launch {
             sending = true
@@ -360,7 +405,7 @@ fun GlobalChatScreen(
                     listState.animateScrollToItem(messages.lastIndex)
                 }
             }.onFailure { err ->
-                snackbar.showSnackbar(err.message ?: AppStrings.get(R.string.global_chat_send_failed))
+                snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
             }
             sending = false
         }
@@ -368,75 +413,50 @@ fun GlobalChatScreen(
 
     Scaffold(
         containerColor = screenContainerColor(),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
-        bottomBar = {
-            if (animeinAccountEnabled) {
-                GlobalChatInputBar(
-                    draft = draft,
-                    onDraftChange = { draft = it },
-                    loggedIn = loggedIn,
-                    sending = sending,
-                    replyTarget = replyTarget,
-                    editTarget = editTarget,
-                    attachedImageName = attachedImageName,
-                    onCancelReplyOrEdit = {
-                        replyTarget = null
-                        if (editTarget != null) {
-                            editTarget = null
-                            draft = ""
-                        }
-                    },
-                    onClearImage = {
-                        attachedImageName = null
-                        attachedImageBytes = null
-                    },
-                    onPickImage = {
-                        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    focusRequester = focusRequester,
-                    onNeedLogin = onNeedLogin,
-                    onSend = { submitMessage() },
-                )
-            }
+        topBar = {
+            FloatingTopBar(
+                backdrop = backdrop,
+                onBack = onBack,
+                trailingIcon = if (animeinAccountEnabled) Icons.Outlined.Refresh else null,
+                trailingDescription = AppStrings.get(R.string.global_chat_refresh),
+                onTrailingClick = { scope.launch { loadInitial(showRefresh = true) } },
+                title = {
+                    Column {
+                        Text(
+                            AppStrings.get(R.string.global_chat_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            AppStrings.get(R.string.global_chat_subtitle),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                },
+            )
         },
     ) { pad ->
-        Box(Modifier.fillMaxSize()) {
-            BlurContentBox(pad = pad, backdrop = backdrop) {
+        Box(Modifier.fillMaxSize().imePadding()) {
+            BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
                 if (!animeinAccountEnabled) {
-                    Box(
-                        Modifier.fillMaxSize().padding(horizontal = 24.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Icon(
-                                Icons.Outlined.Forum,
-                                contentDescription = null,
-                                tint = cs.onSurfaceVariant,
-                                modifier = Modifier.size(44.dp),
-                            )
-                            Text(
-                                stringResource(R.string.global_chat_disabled),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = cs.onSurfaceVariant,
-                            )
-                        }
-                    }
+                    AnimatedEmptyState(
+                        icon = Icons.Outlined.Forum,
+                        title = AppStrings.get(R.string.global_chat_title),
+                        message = AppStrings.get(R.string.global_chat_disabled),
+                    )
                 } else {
                     ExpressivePullToRefreshBox(
                         isRefreshing = refreshing,
                         onRefresh = { scope.launch { loadInitial(showRefresh = true) } },
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
                     ) {
                         when {
-                            loading && messages.isEmpty() -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    AppLoadingIndicator()
-                                }
-                            }
+                            loading && messages.isEmpty() -> DiscussionListPlaceholder()
                             errorMsg != null && messages.isEmpty() -> {
                                 Box(
                                     Modifier.fillMaxSize().padding(horizontal = 24.dp),
@@ -461,50 +481,29 @@ fun GlobalChatScreen(
                                 }
                             }
                             messages.isEmpty() -> {
-                                Box(
-                                    Modifier.fillMaxSize().padding(horizontal = 24.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Forum,
-                                            contentDescription = null,
-                                            tint = cs.primary,
-                                            modifier = Modifier.size(44.dp),
-                                        )
-                                        Text(
-                                            stringResource(R.string.global_chat_empty),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                        Text(
-                                            stringResource(R.string.global_chat_empty_desc),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = cs.onSurfaceVariant,
-                                        )
-                                    }
-                                }
+                                AnimatedEmptyState(
+                                    icon = Icons.Outlined.Forum,
+                                    title = AppStrings.get(R.string.global_chat_empty),
+                                    message = AppStrings.get(R.string.global_chat_empty_desc),
+                                )
                             }
                             else -> {
                                 LazyColumn(
                                     state = listState,
-                                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
                                     contentPadding =
                                         PaddingValues(
                                             start = 16.dp,
                                             end = 16.dp,
                                             top = 16.dp + LocalTopInset.current,
-                                            bottom = 16.dp,
+                                            bottom = barHeight + 8.dp,
                                         ),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
                                 ) {
                                     newsBanner?.let { notice ->
                                         item(key = "chat-news") {
                                             Surface(
-                                                shape = RoundedCornerShape(18.dp),
+                                                shape = BubbleShape,
                                                 color = cs.tertiaryContainer,
                                                 contentColor = cs.onTertiaryContainer,
                                                 modifier = Modifier.fillMaxWidth(),
@@ -528,50 +527,91 @@ fun GlobalChatScreen(
                                             }
                                         }
                                     }
-                                    if (hasMoreOlder) {
-                                        item(key = "chat-load-older") {
-                                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                                Surface(
-                                                    shape = CircleShape,
-                                                    color = cs.surfaceContainer,
-                                                    modifier =
-                                                        Modifier.hapticClick(enabled = !loadingOlder) {
-                                                            loadOlder()
-                                                        },
-                                                ) {
-                                                    Row(
-                                                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                    ) {
-                                                        if (loadingOlder) {
-                                                            AppLoadingIndicator(Modifier.size(16.dp))
-                                                        }
-                                                        Text(
-                                                            stringResource(R.string.global_chat_load_older),
-                                                            style = MaterialTheme.typography.labelLarge,
-                                                            color = cs.primary,
-                                                        )
-                                                    }
-                                                }
-                                            }
+                                    if (loadOlderError) {
+                                        item(key = "chat-load-older-retry") {
+                                            TextButton(
+                                                onClick = hapticClick { loadOlder() },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shapes = ButtonDefaults.shapes(),
+                                            ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
+                                        }
+                                    } else if (loadingOlder) {
+                                        items(
+                                            count = 3,
+                                            key = { "chat-older-placeholder-$it" },
+                                            contentType = { "discussionPlaceholder" },
+                                        ) { index ->
+                                            DiscussionRowPlaceholder(
+                                                fraction = listOf(0.7f, 0.5f, 0.8f)[index % 3],
+                                            )
                                         }
                                     }
-                                    items(
+                                    itemsIndexed(
                                         items = messages,
-                                        key = { it.id ?: "${it.id_user}_${it.time}_${it.text.hashCode()}" },
-                                    ) { msg ->
-                                        val isMine = myUserId != null && msg.id_user == myUserId
-                                        GlobalChatBubble(
+                                        key = { index, m -> m.id ?: "chat-$index-${m.id_user}-${m.time}" },
+                                    ) { _, msg ->
+                                        GlobalChatRow(
                                             message = msg,
-                                            isMine = isMine,
-                                            onOpenProfile = {
-                                                val uid = msg.id_user?.takeIf { it.isNotBlank() } ?: return@GlobalChatBubble
-                                                onOpenProfile(uid, msg.username, msg.pokemon)
+                                            currentUserId = myUserId,
+                                            loggedIn = loggedIn,
+                                            actionBusy = actionBusy || sending,
+                                            onStartReply = { replyTarget = msg },
+                                            onCopy = { text ->
+                                                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                                cm?.setPrimaryClip(ClipData.newPlainText("chat", text))
+                                                snackbar.show(scope, AppStrings.get(R.string.global_chat_copied))
                                             },
-                                            onOpenMovie = { movieId -> onOpenDetail(movieId) },
-                                            onOpenImage = { url -> previewImageUrl = url },
-                                            onOpenMenu = { menuMessage = msg },
+                                            onEdit = { item, newText, onComplete ->
+                                                val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
+                                                scope.launch {
+                                                    actionBusy = true
+                                                    val res = runSuspendCatching { UserApi.chatEdit(chatId = chatId, text = newText) }
+                                                    res.onSuccess {
+                                                        messages =
+                                                            messages.map {
+                                                                if (it.id == chatId) it.copy(text = newText, time_updated = "1") else it
+                                                            }
+                                                        onComplete()
+                                                        snackbar.show(scope, AppStrings.get(R.string.global_chat_updated))
+                                                    }.onFailure { err ->
+                                                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
+                                                    }
+                                                    actionBusy = false
+                                                }
+                                            },
+                                            onDelete = { item, onComplete ->
+                                                val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
+                                                scope.launch {
+                                                    actionBusy = true
+                                                    val res = runSuspendCatching { UserApi.chatDelete(chatId) }
+                                                    res.onSuccess {
+                                                        messages = messages.filterNot { it.id == chatId }
+                                                        onComplete()
+                                                        snackbar.show(scope, AppStrings.get(R.string.global_chat_deleted))
+                                                    }.onFailure { err ->
+                                                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
+                                                    }
+                                                    actionBusy = false
+                                                }
+                                            },
+                                            onReport = { item, onComplete ->
+                                                val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
+                                                scope.launch {
+                                                    actionBusy = true
+                                                    val res = runSuspendCatching { UserApi.chatReport(chatId) }
+                                                    res.onSuccess {
+                                                        onComplete()
+                                                        snackbar.show(scope, AppStrings.get(R.string.global_chat_reported))
+                                                    }.onFailure { err ->
+                                                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
+                                                    }
+                                                    actionBusy = false
+                                                }
+                                            },
+                                            onOpenProfile = onOpenProfile,
+                                            onOpenMovie = onOpenDetail,
+                                            onOpenImage = { previewImageUrl = it },
+                                            modifier = animateItemExpressive(),
                                         )
                                     }
                                 }
@@ -580,171 +620,41 @@ fun GlobalChatScreen(
                     }
                 }
             }
-
-            FloatingTopBar(
+            FloatingBulletinHost(
+                hostState = snackbar,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
                 backdrop = backdrop,
-                onBack = onBack,
-                title = {
-                    Column(Modifier.padding(horizontal = 4.dp)) {
-                        Text(
-                            stringResource(R.string.global_chat_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            stringResource(R.string.global_chat_subtitle),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cs.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                },
-                trailingIcon = if (animeinAccountEnabled) Icons.Outlined.Refresh else null,
-                trailingDescription = stringResource(R.string.global_chat_refresh),
-                onTrailingClick = { scope.launch { loadInitial(showRefresh = true) } },
             )
-
-        }
-    }
-
-    // Action sheet for a selected chat message
-    menuMessage?.let { target ->
-        val isMine = myUserId != null && target.id_user == myUserId
-        val sheetState =
-            rememberBottomSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            )
-        val actions =
-            buildList {
-                if (loggedIn) {
-                    add(Triple(Icons.AutoMirrored.Outlined.Reply, AppStrings.get(R.string.str_reply), "reply"))
-                }
-                if (!target.text.isNullOrBlank()) {
-                    add(Triple(Icons.Outlined.ContentCopy, AppStrings.get(R.string.global_chat_copy), "copy"))
-                }
-                if (isMine && !target.id.isNullOrBlank()) {
-                    add(Triple(Icons.Outlined.Edit, AppStrings.get(R.string.str_edit), "edit"))
-                    add(Triple(Icons.Outlined.DeleteOutline, AppStrings.get(R.string.action_delete), "delete"))
-                } else if (loggedIn && !target.id.isNullOrBlank()) {
-                    add(Triple(Icons.Outlined.Flag, AppStrings.get(R.string.str_report), "report"))
-                }
-            }
-        AppModalBottomSheet(
-            modifier = Modifier.statusBarsPadding(),
-            onDismissRequest = { menuMessage = null },
-            sheetState = sheetState,
-        ) {
-            WindowBlurEffect()
-            Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-                actions.forEachIndexed { index, (icon, label, actionKey) ->
-                    val isDestructive = actionKey == "delete" || actionKey == "report"
-                    SheetItemSurface(
-                        shape = groupedItemShape(index, actions.size),
-                        onClick = {
-                            menuMessage = null
-                            when (actionKey) {
-                                "reply" -> {
-                                    editTarget = null
-                                    replyTarget = target
-                                    runCatching { focusRequester.requestFocus() }
-                                }
-                                "copy" -> {
-                                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    cm?.setPrimaryClip(ClipData.newPlainText("chat", target.text.orEmpty()))
-                                    scope.launch { snackbar.showSnackbar(AppStrings.get(R.string.global_chat_copied)) }
-                                }
-                                "edit" -> {
-                                    replyTarget = null
-                                    attachedImageBytes = null
-                                    attachedImageName = null
-                                    editTarget = target
-                                    draft = target.text.orEmpty()
-                                    runCatching { focusRequester.requestFocus() }
-                                }
-                                "delete" -> deleteMessage = target
-                                "report" -> reportMessage = target
-                            }
-                        },
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            ShapedIconBadge(
-                                icon = icon,
-                                style = if (isDestructive) BadgeStyle.Error else BadgeStyle.Default,
-                            )
-                            Text(
-                                label,
-                                modifier = Modifier.weight(1f).padding(start = 16.dp),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (isDestructive) cs.error else cs.onSurface,
-                            )
-                        }
-                    }
-                }
+            if (animeinAccountEnabled) {
+                GlobalChatInputBar(
+                    draft = draft,
+                    onDraftChange = { draft = it },
+                    loggedIn = loggedIn,
+                    sending = sending,
+                    backdrop = backdrop,
+                    replyTarget = replyTarget,
+                    attachedImageName = attachedImageName,
+                    hasAttachedImage = attachedImageBytes != null,
+                    onCancelReply = { replyTarget = null },
+                    onClearImage = {
+                        attachedImageName = null
+                        attachedImageBytes = null
+                    },
+                    onPickImage = {
+                        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    focusRequester = focusRequester,
+                    onSend = { text -> submitMessage(text) },
+                    onNeedLogin = onNeedLogin,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { barHeightPx = it.height },
+                )
             }
         }
     }
 
-    // Delete confirmation dialog
-    deleteMessage?.let { target ->
-        AppDialog(
-            icon = Icons.Outlined.DeleteOutline,
-            title = stringResource(R.string.action_delete),
-            onDismiss = { deleteMessage = null },
-            confirmButton = {
-                DialogDestructiveButton(label = stringResource(R.string.action_delete)) {
-                    val chatId = target.id?.takeIf { it.isNotBlank() } ?: return@DialogDestructiveButton
-                    deleteMessage = null
-                    scope.launch {
-                        val res = runSuspendCatching { UserApi.chatDelete(chatId) }
-                        res.onSuccess {
-                            messages = messages.filterNot { it.id == chatId }
-                            snackbar.showSnackbar(AppStrings.get(R.string.global_chat_deleted))
-                        }.onFailure { err ->
-                            snackbar.showSnackbar(err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-                        }
-                    }
-                }
-            },
-            dismissButton = { DialogCancelButton { deleteMessage = null } },
-        ) {
-            Text(stringResource(R.string.global_chat_delete_confirm))
-        }
-    }
-
-    // Report confirmation dialog
-    reportMessage?.let { target ->
-        AppDialog(
-            icon = Icons.Outlined.Flag,
-            title = stringResource(R.string.str_report),
-            onDismiss = { reportMessage = null },
-            confirmButton = {
-                DialogDestructiveButton(label = stringResource(R.string.str_report)) {
-                    val chatId = target.id?.takeIf { it.isNotBlank() } ?: return@DialogDestructiveButton
-                    reportMessage = null
-                    scope.launch {
-                        val res = runSuspendCatching { UserApi.chatReport(chatId) }
-                        res.onSuccess {
-                            snackbar.showSnackbar(AppStrings.get(R.string.global_chat_reported))
-                        }.onFailure { err ->
-                            snackbar.showSnackbar(err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-                        }
-                    }
-                }
-            },
-            dismissButton = { DialogCancelButton { reportMessage = null } },
-        ) {
-            Text(stringResource(R.string.global_chat_report_confirm))
-        }
-    }
-
-    // Fullscreen image preview dialog
     previewImageUrl?.let { url ->
         Dialog(
             onDismissRequest = { previewImageUrl = null },
@@ -776,187 +686,686 @@ fun GlobalChatScreen(
 }
 
 @Composable
-private fun GlobalChatBubble(
-    message: GlobalChatMessage,
-    isMine: Boolean,
-    onOpenProfile: () -> Unit,
-    onOpenMovie: (String) -> Unit,
-    onOpenImage: (String) -> Unit,
-    onOpenMenu: () -> Unit,
+private fun GlobalChatInputBar(
+    draft: String,
+    onDraftChange: (String) -> Unit,
+    loggedIn: Boolean,
+    sending: Boolean,
+    backdrop: LayerBackdrop?,
+    replyTarget: GlobalChatMessage?,
+    attachedImageName: String?,
+    hasAttachedImage: Boolean,
+    onCancelReply: () -> Unit,
+    onClearImage: () -> Unit,
+    onPickImage: () -> Unit,
+    focusRequester: FocusRequester,
+    onSend: (String) -> Unit,
+    onNeedLogin: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    val bubbleBg = if (isMine) cs.primaryContainer else cs.surfaceContainer
-    val bubbleFg = if (isMine) cs.onPrimaryContainer else cs.onSurface
-    val subFg = if (isMine) cs.onPrimaryContainer.copy(alpha = 0.72f) else cs.onSurfaceVariant
-    val bubbleShape =
-        RoundedCornerShape(
-            topStart = if (isMine) 20.dp else 6.dp,
-            topEnd = if (isMine) 6.dp else 20.dp,
-            bottomStart = 20.dp,
-            bottomEnd = 20.dp,
-        )
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
-        verticalAlignment = Alignment.Top,
-    ) {
-        if (!isMine) {
-            Box(
-                Modifier
-                    .padding(top = 2.dp, end = 8.dp)
-                    .hapticClick(role = Role.Button, onClick = onOpenProfile),
-            ) {
-                UploaderAvatar(
-                    url = message.pokemon,
-                    modifier = Modifier.size(34.dp),
-                )
-            }
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
+    val brush = remember(cs.background) { bottomScrim(cs.background) }
+    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
+    val shape = RoundedCornerShape(InputBarHeight / 2)
+    val previewShape = CircleShape
+    val canSend = loggedIn && !sending && (draft.isNotBlank() || hasAttachedImage)
+    val placeholder =
+        if (replyTarget != null) {
+            AppStrings.get(R.string.str_write_a_reply)
+        } else {
+            AppStrings.get(R.string.global_chat_placeholder)
         }
 
-        Surface(
-            shape = bubbleShape,
-            color = bubbleBg,
-            contentColor = bubbleFg,
-            modifier =
-                Modifier
-                    .widthIn(max = 310.dp)
-                    .hapticClick(
-                        onLongClick = onOpenMenu,
-                        onClick = onOpenMenu,
-                    ),
-        ) {
-            Column(
-                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                // Header: username + time + menu icon
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (!isMine) {
-                        Text(
-                            text =
-                                message.username?.takeIf { it.isNotBlank() }
-                                    ?: stringResource(R.string.gallery_unknown_user),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = cs.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
+    Box(
+        modifier
+            .fillMaxWidth()
+            .then(
+                if (useProgressiveBlur) {
+                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
+                } else {
+                    Modifier.drawBehind {
+                        val extra = InputBarFade.toPx()
+                        drawRect(brush, topLeft = Offset(0f, -extra), size = Size(size.width, size.height + extra))
                     }
-                    val timeLabel =
-                        message.time_hour?.takeIf { it.isNotBlank() }
-                            ?: message.time?.takeIf { it.isNotBlank() }
-                    if (timeLabel != null) {
-                        Text(
-                            text =
-                                if (!message.time_updated.isNullOrBlank() && message.time_updated != "null") {
-                                    "$timeLabel · ${stringResource(R.string.global_chat_edited)}"
-                                } else {
-                                    timeLabel
-                                },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = subFg,
-                            maxLines = 1,
-                        )
-                    }
-                    Icon(
-                        Icons.Outlined.MoreVert,
-                        contentDescription = null,
-                        tint = subFg,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-
-                // Reply preview strip
-                if (!message.id_chat_replay.isNullOrBlank() &&
-                    (!message.text_replay.isNullOrBlank() || !message.user_name_replay.isNullOrBlank())
-                ) {
+                },
+            ).navigationBarsPadding()
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = 8.dp),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+            AnimatedContent(
+                targetState = replyTarget,
+                transitionSpec = {
+                    (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
+                },
+                label = "chat-reply-preview",
+            ) { target ->
+                if (target != null) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(bubbleFg.copy(alpha = 0.08f))
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                            .padding(bottom = 8.dp)
+                            .barGlass(glassStyle, backdrop, previewShape, cs.surfaceContainer)
+                            .clip(previewShape)
+                            .padding(start = 20.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Box(
                             Modifier
                                 .width(3.dp)
-                                .height(26.dp)
+                                .height(32.dp)
                                 .clip(CircleShape)
                                 .background(cs.primary),
                         )
+                        Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            message.user_name_replay?.takeIf { it.isNotBlank() }?.let { ru ->
-                                Text(
-                                    text = ru,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = cs.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
                             Text(
-                                text =
-                                    message.text_replay?.takeIf { it.isNotBlank() }
-                                        ?: stringResource(R.string.global_chat_image_attached),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = subFg,
-                                maxLines = 2,
+                                AppStrings.get(
+                                    R.string.fmt_replying_to,
+                                    target.username?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_user),
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = cs.primary,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                (target.text?.takeIf { it.isNotBlank() }
+                                    ?: AppStrings.get(R.string.global_chat_image_attached)).replace('\n', ' '),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        IconButton(onClick = hapticClick(block = onCancelReply)) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = AppStrings.get(R.string.str_cancel_reply),
+                                tint = cs.onSurfaceVariant,
                             )
                         }
                     }
                 }
-
-                // Attached image
-                val imgUrl = message.image_url?.takeIf { it.isNotBlank() && !it.equals("null", true) }
-                if (imgUrl != null) {
-                    Box(
+            }
+            AnimatedContent(
+                targetState = attachedImageName,
+                transitionSpec = {
+                    (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
+                },
+                label = "chat-image-preview",
+            ) { imgName ->
+                if (imgName != null) {
+                    Row(
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 120.dp, max = 220.dp)
-                            .hapticClick { onOpenImage(imgUrl) }
-                            .clip(RoundedCornerShape(12.dp)),
+                            .padding(bottom = 8.dp)
+                            .barGlass(glassStyle, backdrop, previewShape, cs.surfaceContainer)
+                            .clip(previewShape)
+                            .padding(start = 18.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        AsyncImage(
-                            model = imgUrl,
+                        Icon(
+                            Icons.Outlined.Image,
                             contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
+                            tint = cs.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            imgName,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = hapticClick(block = onClearImage)) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = AppStrings.get(R.string.str_close),
+                                tint = cs.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = InputBarHeight)
+                        .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
+                        .barGlass(
+                            glassStyle,
+                            backdrop,
+                            shape,
+                            cs.surfaceContainer,
+                            strokeCornerRadius = InputBarHeight / 2,
+                        ).clip(shape)
+                        .padding(
+                            start = 20.dp,
+                            end = if (loggedIn) 6.dp else 20.dp,
+                            top = if (loggedIn) 6.dp else 16.dp,
+                            bottom = if (loggedIn) 6.dp else 16.dp,
+                        ),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (loggedIn) {
+                        val draftState = rememberTextFieldState(initialText = draft)
+                        val latestDraft by rememberUpdatedState(draft)
+                        val latestOnDraftChange by rememberUpdatedState(onDraftChange)
+                        LaunchedEffect(draft) {
+                            if (draftState.text.toString() != draft) {
+                                draftState.setTextAndPlaceCursorAtEnd(draft)
+                            }
+                        }
+                        LaunchedEffect(draftState) {
+                            snapshotFlow { draftState.text.toString() }.collect { current ->
+                                if (current != latestDraft) latestOnDraftChange(current)
+                            }
+                        }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            BasicTextField(
+                                state = draftState,
+                                enabled = !sending,
+                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                                cursorBrush = SolidColor(cs.primary),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .padding(vertical = 10.dp)
+                                        .focusRequester(focusRequester),
+                                decorator = { inner ->
+                                    if (draftState.text.isEmpty()) {
+                                        Text(
+                                            placeholder,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = cs.onSurfaceVariant,
+                                        )
+                                    }
+                                    inner()
+                                },
+                            )
+                            IconButton(
+                                onClick = hapticClick(block = onPickImage),
+                                enabled = !sending,
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Image,
+                                    contentDescription = AppStrings.get(R.string.global_chat_attach_image),
+                                    tint = if (hasAttachedImage) cs.primary else cs.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    } else {
+                        Text(
+                            AppStrings.get(R.string.global_chat_login_prompt),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = cs.onSurfaceVariant,
                         )
                     }
                 }
-
-                // Message text
-                val bodyText = message.text?.takeIf { it.isNotBlank() && !it.equals("null", true) }
-                if (bodyText != null) {
-                    Text(
-                        text = bodyText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = bubbleFg,
-                    )
+                FloatingGlassButton(
+                    contentDescription =
+                        if (loggedIn) {
+                            AppStrings.get(R.string.str_send)
+                        } else {
+                            AppStrings.get(R.string.str_log_in)
+                        },
+                    onClick =
+                        hapticClick {
+                            if (!loggedIn) {
+                                onNeedLogin()
+                            } else if (canSend) {
+                                onSend(draft.trim())
+                            }
+                        },
+                    backdrop = backdrop,
+                    size = InputBarHeight,
+                ) {
+                    when {
+                        sending -> AppLoadingIndicator(Modifier.size(24.dp))
+                        !loggedIn ->
+                            Icon(
+                                Icons.AutoMirrored.Outlined.Login,
+                                contentDescription = null,
+                                tint = cs.onSurface,
+                            )
+                        else ->
+                            Icon(
+                                Icons.AutoMirrored.Outlined.Send,
+                                contentDescription = null,
+                                tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
+                            )
+                    }
                 }
+            }
+        }
+    }
+}
 
-                // Attached anime card
-                message.movie?.let { m ->
-                    val mid = m.id?.takeIf { it.isNotBlank() }
-                    if (mid != null && !m.title.isNullOrBlank()) {
-                        AttachedMovieCard(
-                            movie = m,
-                            onClick = { onOpenMovie(mid) },
+@Composable
+private fun ChatSwipeToReply(
+    enabled: Boolean,
+    onReply: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val triggerPx = with(LocalDensity.current) { SwipeTrigger.toPx() }
+    val maxPx = triggerPx * 1.35f
+    val scope = rememberCoroutineScope()
+    var offset by remember { mutableFloatStateOf(0f) }
+    val passed by remember(triggerPx) { derivedStateOf { offset <= -triggerPx } }
+    val tick = rememberStableHapticAction(HapticFeedbackType.SegmentTick)
+    val latestReply by rememberUpdatedState(onReply)
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                var crossed = false
+                val settle: () -> Unit = {
+                    scope.launch {
+                        animate(
+                            initialValue = offset,
+                            targetValue = 0f,
+                            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
+                        ) { value, _ -> offset = value }
+                    }
+                }
+                detectHorizontalDragGestures(
+                    onDragStart = { crossed = false },
+                    onDragEnd = {
+                        val triggered = offset <= -triggerPx
+                        settle()
+                        if (triggered) latestReply()
+                    },
+                    onDragCancel = { settle() },
+                    onHorizontalDrag = { change, dragAmount ->
+                        change.consume()
+                        val step = if (offset <= -triggerPx) dragAmount * 0.4f else dragAmount
+                        offset = (offset + step).coerceIn(-maxPx, 0f)
+                        val nowCrossed = offset <= -triggerPx
+                        if (nowCrossed && !crossed) tick()
+                        crossed = nowCrossed
+                    },
+                )
+            },
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 8.dp)
+                .size(36.dp)
+                .graphicsLayer {
+                    val progress = (-offset / triggerPx).coerceIn(0f, 1f)
+                    alpha = progress
+                    scaleX = 0.6f + 0.4f * progress
+                    scaleY = scaleX
+                }.background(if (passed) cs.primary else cs.surfaceContainerHighest, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.AutoMirrored.Outlined.Reply,
+                contentDescription = null,
+                tint = if (passed) cs.onPrimary else cs.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Box(Modifier.offset { IntOffset(offset.roundToInt(), 0) }) { content() }
+    }
+}
+
+@Composable
+private fun ChatActionLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    active: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val color = if (active) cs.primary else cs.onSurfaceVariant
+    Row(
+        modifier
+            .then(if (enabled) Modifier.hapticClick(onClick = onClick) else Modifier)
+            .clip(RoundedCornerShape(12.dp))
+            .alpha(if (enabled) 1f else 0.38f)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+        if (text.isNotEmpty()) {
+            Text(
+                text,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                color = color,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GlobalChatRow(
+    message: GlobalChatMessage,
+    currentUserId: String?,
+    loggedIn: Boolean,
+    actionBusy: Boolean,
+    onStartReply: () -> Unit,
+    onCopy: (String) -> Unit,
+    onEdit: (GlobalChatMessage, String, () -> Unit) -> Unit,
+    onDelete: (GlobalChatMessage, () -> Unit) -> Unit,
+    onReport: (GlobalChatMessage, () -> Unit) -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit,
+    onOpenMovie: (String) -> Unit,
+    onOpenImage: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    val isMine = !currentUserId.isNullOrBlank() && message.id_user == currentUserId
+    val hasId = !message.id.isNullOrBlank()
+    val bodyText = message.text?.takeIf { it.isNotBlank() && !it.equals("null", true) }.orEmpty()
+    val imgUrl = message.image_url?.takeIf { it.isNotBlank() && !it.equals("null", true) }
+    var actionsExpanded by remember(message.id) { mutableStateOf(false) }
+    var editDialog by remember(message.id) { mutableStateOf(false) }
+    var deleteDialog by remember(message.id) { mutableStateOf(false) }
+    var reportDialog by remember(message.id) { mutableStateOf(false) }
+    var editText by remember(message.id, bodyText) { mutableStateOf(bodyText) }
+    val canOpenActions = (loggedIn && hasId && !actionBusy) || bodyText.isNotBlank()
+    val canReply = loggedIn && hasId && !actionBusy
+    val timeLabel =
+        message.time_hour?.takeIf { it.isNotBlank() }
+            ?: message.time?.takeIf { it.isNotBlank() }
+    val isEdited = !message.time_updated.isNullOrBlank() && !message.time_updated.equals("null", true)
+    val meta =
+        listOfNotNull(
+            timeLabel,
+            AppStrings.get(R.string.global_chat_edited).takeIf { isEdited },
+        ).joinToString(" · ")
+    val bubbleColor = if (isMine) cs.primaryContainer else cs.surfaceContainer
+    val bubbleFg = if (isMine) cs.onPrimaryContainer else cs.onSurface
+    val subFg = if (isMine) cs.onPrimaryContainer.copy(alpha = 0.72f) else cs.onSurfaceVariant
+
+    Column(
+        modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        ChatSwipeToReply(enabled = canReply, onReply = onStartReply) {
+            val authorId = message.id_user?.takeIf { it.isNotBlank() }
+            val openAuthorProfile = {
+                authorId?.let { onOpenProfile(it, message.username, message.pokemon) }
+                Unit
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                UserAvatar(
+                    message.username,
+                    size = AvatarSize,
+                    modifier =
+                        Modifier
+                            .clip(CircleShape)
+                            .then(if (authorId != null) Modifier.hapticClick(onClick = openAuthorProfile) else Modifier),
+                    pokemon = message.pokemon,
+                )
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Box {
+                        Surface(
+                            color = bubbleColor,
+                            contentColor = bubbleFg,
+                            shape = BubbleShape,
+                            modifier =
+                                Modifier
+                                    .clip(BubbleShape)
+                                    .hapticClick(
+                                        onLongClick = { if (canOpenActions) actionsExpanded = true },
+                                        onClick = openAuthorProfile,
+                                    ),
+                        ) {
+                            Column(
+                                Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Text(
+                                        message.username?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_user),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (isMine) cs.onPrimaryContainer else cs.primary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                    )
+                                    if (message.type.equals("A", true)) {
+                                        Text("Admin", style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
+                                    }
+                                    message.rank?.toIntOrNull()?.takeIf { it in 1..10 }?.let { rank ->
+                                        Text(
+                                            "R$rank",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = cs.secondary,
+                                        )
+                                    }
+                                }
+
+                                if (!message.id_chat_replay.isNullOrBlank() &&
+                                    (!message.text_replay.isNullOrBlank() || !message.user_name_replay.isNullOrBlank())
+                                ) {
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(bubbleFg.copy(alpha = 0.08f))
+                                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .width(3.dp)
+                                                .height(26.dp)
+                                                .clip(CircleShape)
+                                                .background(if (isMine) cs.onPrimaryContainer else cs.primary),
+                                        )
+                                        Column(Modifier.weight(1f)) {
+                                            message.user_name_replay?.takeIf { it.isNotBlank() }?.let { ru ->
+                                                Text(
+                                                    text = ru,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (isMine) cs.onPrimaryContainer else cs.primary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            Text(
+                                                text =
+                                                    message.text_replay?.takeIf { it.isNotBlank() }
+                                                        ?: AppStrings.get(R.string.global_chat_image_attached),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = subFg,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+
+                                if (imgUrl != null) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 120.dp, max = 220.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .hapticClick { onOpenImage(imgUrl) },
+                                    ) {
+                                        AsyncImage(
+                                            model = imgUrl,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    }
+                                }
+
+                                if (bodyText.isNotBlank()) {
+                                    Text(bodyText, style = MaterialTheme.typography.bodyMedium)
+                                }
+
+                                message.movie?.let { m ->
+                                    val mid = m.id?.takeIf { it.isNotBlank() }
+                                    if (mid != null && !m.title.isNullOrBlank()) {
+                                        AttachedMovieCard(
+                                            movie = m,
+                                            onClick = { onOpenMovie(mid) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        AppDropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
+                            if (bodyText.isNotBlank()) {
+                                FloatingGlassMenuItem(
+                                    text = { Text(AppStrings.get(R.string.global_chat_copy)) },
+                                    onClick = {
+                                        actionsExpanded = false
+                                        onCopy(bodyText)
+                                    },
+                                )
+                            }
+                            if (loggedIn && hasId) {
+                                if (isMine) {
+                                    FloatingGlassMenuItem(
+                                        text = { Text(AppStrings.get(R.string.str_edit)) },
+                                        enabled = !actionBusy,
+                                        onClick = {
+                                            actionsExpanded = false
+                                            editText = bodyText
+                                            editDialog = true
+                                        },
+                                    )
+                                    FloatingGlassMenuItem(
+                                        text = { Text(AppStrings.get(R.string.action_delete)) },
+                                        enabled = !actionBusy,
+                                        isDestructive = true,
+                                        onClick = {
+                                            actionsExpanded = false
+                                            deleteDialog = true
+                                        },
+                                    )
+                                } else {
+                                    FloatingGlassMenuItem(
+                                        text = { Text(AppStrings.get(R.string.str_report)) },
+                                        enabled = !actionBusy,
+                                        isDestructive = true,
+                                        onClick = {
+                                            actionsExpanded = false
+                                            reportDialog = true
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Row(Modifier.padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (meta.isNotEmpty()) {
+                            Text(
+                                meta,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
+                            )
+                        }
+                        ChatActionLabel(
+                            AppStrings.get(R.string.str_reply),
+                            enabled = canReply,
+                            onClick = onStartReply,
                         )
                     }
                 }
             }
         }
+    }
+
+    if (editDialog) {
+        AppDialog(
+            icon = Icons.Outlined.Edit,
+            title = AppStrings.get(R.string.global_chat_editing),
+            onDismiss = { if (!actionBusy) editDialog = false },
+            text = {
+                val editState = rememberTextFieldState(initialText = editText)
+                LaunchedEffect(editState) {
+                    snapshotFlow { editState.text.toString() }.collect { editText = it }
+                }
+                OutlinedTextField(
+                    state = editState,
+                    label = { Text(AppStrings.get(R.string.str_text)) },
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 6),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_save)) {
+                    if (!actionBusy && editText.isNotBlank() && editText.trim() != bodyText.trim()) {
+                        onEdit(message, editText.trim()) { editDialog = false }
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!actionBusy) editDialog = false } },
+        )
+    }
+
+    if (deleteDialog) {
+        AppDialog(
+            icon = Icons.Outlined.Delete,
+            title = AppStrings.get(R.string.action_delete),
+            onDismiss = { if (!actionBusy) deleteDialog = false },
+            text = { Text(AppStrings.get(R.string.global_chat_delete_confirm)) },
+            confirmButton = {
+                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
+                    if (!actionBusy) onDelete(message) { deleteDialog = false }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!actionBusy) deleteDialog = false } },
+        )
+    }
+
+    if (reportDialog) {
+        AppDialog(
+            icon = Icons.Outlined.Flag,
+            title = AppStrings.get(R.string.str_report),
+            onDismiss = { if (!actionBusy) reportDialog = false },
+            text = { Text(AppStrings.get(R.string.global_chat_report_confirm)) },
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_report)) {
+                    if (!actionBusy) onReport(message) { reportDialog = false }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!actionBusy) reportDialog = false } },
+        )
     }
 }
 
@@ -1001,220 +1410,6 @@ private fun AttachedMovieCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = cs.onSurfaceVariant,
                         maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GlobalChatInputBar(
-    draft: String,
-    onDraftChange: (String) -> Unit,
-    loggedIn: Boolean,
-    sending: Boolean,
-    replyTarget: GlobalChatMessage?,
-    editTarget: GlobalChatMessage?,
-    attachedImageName: String?,
-    onCancelReplyOrEdit: () -> Unit,
-    onClearImage: () -> Unit,
-    onPickImage: () -> Unit,
-    focusRequester: FocusRequester,
-    onNeedLogin: () -> Unit,
-    onSend: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    if (!loggedIn) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(cs.surfaceContainer)
-                .navigationBarsPadding()
-                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.global_chat_login_prompt),
-                style = MaterialTheme.typography.bodyMedium,
-                color = cs.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = hapticClick(block = onNeedLogin), shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(R.string.str_log_in))
-            }
-        }
-        return
-    }
-
-    val textFieldState = rememberTextFieldState(initialText = draft)
-    LaunchedEffect(draft) {
-        if (textFieldState.text.toString() != draft) {
-            textFieldState.setTextAndPlaceCursorAtEnd(draft)
-        }
-    }
-    LaunchedEffect(textFieldState) {
-        snapshotFlow { textFieldState.text.toString() }.collect { current ->
-            if (current != draft) onDraftChange(current)
-        }
-    }
-
-    val canSend = !sending && (draft.isNotBlank() || (editTarget == null && attachedImageName != null))
-
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(cs.surfaceContainer)
-            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
-    ) {
-        if (replyTarget != null || editTarget != null) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .width(3.dp)
-                        .height(28.dp)
-                        .clip(CircleShape)
-                        .background(cs.primary),
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text =
-                            if (editTarget != null) {
-                                stringResource(R.string.global_chat_editing)
-                            } else {
-                                stringResource(
-                                    R.string.global_chat_replying_to,
-                                    replyTarget?.username?.takeIf { it.isNotBlank() }
-                                        ?: stringResource(R.string.gallery_unknown_user),
-                                )
-                            },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = (editTarget?.text ?: replyTarget?.text).orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                IconButton(
-                    onClick = hapticClick(block = onCancelReplyOrEdit),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.action_cancel),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-
-        if (attachedImageName != null && editTarget == null) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp, top = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(
-                    Icons.Outlined.Image,
-                    contentDescription = null,
-                    tint = cs.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    attachedImageName,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(
-                    onClick = hapticClick(block = onClearImage),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.action_cancel),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (editTarget == null) {
-                IconButton(
-                    onClick = hapticClick(block = onPickImage),
-                    enabled = !sending,
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        Icons.Outlined.Image,
-                        contentDescription = stringResource(R.string.global_chat_attach_image),
-                        tint = cs.onSurfaceVariant,
-                    )
-                }
-            }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 42.dp, max = 120.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(cs.surfaceContainerHighest)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                BasicTextField(
-                    state = textFieldState,
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
-                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
-                    cursorBrush = SolidColor(cs.primary),
-                    decorator = { inner ->
-                        if (textFieldState.text.isEmpty()) {
-                            Text(
-                                stringResource(R.string.global_chat_placeholder),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = cs.onSurfaceVariant,
-                            )
-                        }
-                        inner()
-                    },
-                )
-            }
-            IconButton(
-                onClick = hapticClick(block = onSend),
-                enabled = canSend,
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                if (sending) {
-                    AppLoadingIndicator(Modifier.size(20.dp))
-                } else {
-                    Icon(
-                        Icons.AutoMirrored.Outlined.Send,
-                        contentDescription = stringResource(R.string.str_send),
-                        tint = if (canSend) cs.primary else cs.onSurfaceVariant.copy(alpha = 0.4f),
                     )
                 }
             }
