@@ -76,7 +76,7 @@ fun CuplixRow(
     LazyRow(
         state = listState,
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(clips, key = { cuplixKey(it) }) { clip ->
             CuplixCard(

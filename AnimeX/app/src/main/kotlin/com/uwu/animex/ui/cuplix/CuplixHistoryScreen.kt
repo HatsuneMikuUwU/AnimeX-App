@@ -89,8 +89,8 @@ fun CuplixHistoryScreen(
                             top = 16.dp + LocalTopInset.current,
                             bottom = 8.dp + LocalBottomInset.current,
                         ),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(history, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
                         CuplixCard(clip = clip, onPlay = onPlay, modifier = Modifier.fillMaxWidth())

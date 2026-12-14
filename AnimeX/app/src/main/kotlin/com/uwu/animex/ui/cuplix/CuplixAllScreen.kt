@@ -184,8 +184,8 @@ fun CuplixAllScreen(
                             top = 16.dp + LocalTopInset.current,
                             bottom = LocalBottomInset.current + fabClearance() + 8.dp,
                         ),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
                         CuplixCard(

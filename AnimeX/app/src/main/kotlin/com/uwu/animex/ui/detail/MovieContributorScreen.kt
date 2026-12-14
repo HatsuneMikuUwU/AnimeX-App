@@ -213,7 +213,7 @@ fun MovieContributorScreen(
                             top = 16.dp + topInset,
                             bottom = bottomInset + 24.dp,
                         ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (loading && items.isEmpty()) {
                         items(6) { ContributorPlaceholderCard() }

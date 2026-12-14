@@ -211,8 +211,8 @@ fun MovieCuplixScreen(
                             top = 16.dp + topInset,
                             bottom = bottomInset + fabClearance() + 8.dp,
                         ),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (loading && clips.isEmpty()) {
                         items(6) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
