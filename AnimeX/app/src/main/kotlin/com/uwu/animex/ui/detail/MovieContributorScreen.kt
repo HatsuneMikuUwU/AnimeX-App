@@ -19,6 +19,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Visibility
@@ -283,7 +286,7 @@ private fun ContributorCard(
     val displayName =
         contributor.username?.trim()?.takeIf { it.isNotEmpty() }
             ?: stringResource(R.string.gallery_unknown_user)
-    val rank = contributor.rankValue.takeIf { it > 0 }
+    val rank = contributor.rankValue.takeIf { it in 1..10 }
     val views = contributor.views?.trim()?.toLongOrNull() ?: 0L
     val likes = contributor.likes?.trim()?.toLongOrNull() ?: 0L
     val points = contributor.point?.trim()?.toLongOrNull() ?: 0L
@@ -334,24 +337,21 @@ private fun ContributorCard(
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (rank != null) {
-                        val (rankBg, rankFg) =
+                        val (rankIcon, rankBg, rankFg) =
                             when (rank) {
-                                1 -> cs.primaryContainer to cs.onPrimaryContainer
-                                2 -> cs.secondaryContainer to cs.onSecondaryContainer
-                                in 3..10 -> cs.tertiaryContainer to cs.onTertiaryContainer
-                                else -> cs.surfaceContainerHighest to cs.onSurfaceVariant
+                                1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
+                                2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
+                                else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
                             }
                         Surface(
                             shape = CircleShape,
                             color = rankBg,
                         ) {
-                            Text(
-                                text = "#$rank",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = rankFg,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                maxLines = 1,
+                            Icon(
+                                imageVector = rankIcon,
+                                contentDescription = "#$rank",
+                                tint = rankFg,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
                             )
                         }
                     }

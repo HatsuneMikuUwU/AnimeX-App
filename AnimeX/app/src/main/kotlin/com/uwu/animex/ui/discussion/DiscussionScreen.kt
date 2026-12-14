@@ -43,6 +43,9 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.Reply
@@ -1250,20 +1253,18 @@ internal fun DiscussionRow(
                                         Text("Admin", style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
                                     }
                                     discussion.rank?.trim()?.toIntOrNull()?.takeIf { it in 1..10 }?.let { rank ->
-                                        val (rankBg, rankFg) =
+                                        val (rankIcon, rankBg, rankFg) =
                                             when (rank) {
-                                                1 -> cs.primaryContainer to cs.onPrimaryContainer
-                                                2 -> cs.secondaryContainer to cs.onSecondaryContainer
-                                                else -> cs.tertiaryContainer to cs.onTertiaryContainer
+                                                1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
+                                                2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
+                                                else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
                                             }
                                         Surface(shape = CircleShape, color = rankBg) {
-                                            Text(
-                                                "#$rank",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = rankFg,
-                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                                maxLines = 1,
+                                            Icon(
+                                                imageVector = rankIcon,
+                                                contentDescription = "#$rank",
+                                                tint = rankFg,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
                                             )
                                         }
                                     }
