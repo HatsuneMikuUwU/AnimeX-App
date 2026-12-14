@@ -742,7 +742,7 @@
     <string name="str_cuplix_use_current">Posisi</string>
     <string name="str_cuplix_saved_server">Klip Cuplix disimpan</string>
     <string name="str_cuplix_deleted_server">Klip Cuplix dihapus</string>
-    <string name="str_cuplix_my_episode_clips">Klip saya di episode ini</string>
+    <string name="str_cuplix_my_episode_clips">Klip di episode ini</string>
     <string name="str_cuplix_no_episode_clips">Belum ada klip di episode ini</string>
     <string name="str_no_my_cuplix">Belum ada klip Cuplix</string>
     <string name="str_no_my_cuplix_desc">Buat klip Cuplix dari pemutar episode untuk melihat dan mengelolanya di sini.</string>
@@ -1266,4 +1266,5 @@
     <string name="str_cuplix_anime_empty_title">Belum ada Cuplix</string>
     <string name="str_cuplix_anime_empty_desc">Belum ada klip Cuplix yang dibuat untuk anime ini.</string>
     <string name="str_cuplix">Cuplix</string>
+    <string name="str_cuplix_invalid_time">Format waktu tidak valid (gunakan mm:ss, selesai &gt; mulai)</string>
 </resources>

@@ -750,8 +750,8 @@
     <string name="str_cuplix_use_current">Current</string>
     <string name="str_cuplix_saved_server">Cuplix clip saved</string>
     <string name="str_cuplix_deleted_server">Cuplix clip deleted</string>
-    <string name="str_cuplix_my_episode_clips">My clips in this episode</string>
-    <string name="str_cuplix_no_episode_clips">No clips created in this episode yet</string>
+    <string name="str_cuplix_my_episode_clips">Clips in this episode</string>
+    <string name="str_cuplix_no_episode_clips">No clips in this episode yet</string>
     <string name="str_no_my_cuplix">No Cuplix clips yet</string>
     <string name="str_no_my_cuplix_desc">Create Cuplix clips from any episode player to see and manage them here.</string>
     <string name="str_delete_cuplix_confirm">Delete this Cuplix clip?</string>
@@ -1283,4 +1283,5 @@
     <string name="str_cuplix_anime_empty_title">No Cuplix yet</string>
     <string name="str_cuplix_anime_empty_desc">No Cuplix clips have been created for this anime yet.</string>
     <string name="str_cuplix">Cuplix</string>
+    <string name="str_cuplix_invalid_time">Invalid time range (use mm:ss, end &gt; start)</string>
 </resources>

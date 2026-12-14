@@ -288,27 +288,24 @@ internal fun PlayerWatchPage(
     var reportEpisodeBusy by remember { mutableStateOf(false) }
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     var cuplixDialog by remember { mutableStateOf(false) }
-    var cuplixStartMs by remember { mutableLongStateOf(0L) }
-    var cuplixEndMs by remember { mutableLongStateOf(15_000L) }
+    var cuplixStartText by remember { mutableStateOf("00:00") }
+    var cuplixEndText by remember { mutableStateOf("00:15") }
     var cuplixCaption by remember { mutableStateOf("") }
+    var cuplixTimeError by remember { mutableStateOf(false) }
     var cuplixSaving by remember { mutableStateOf(false) }
-    var bookedClips by remember(currentEpId) { mutableStateOf<List<Cuplix>>(emptyList()) }
-    var bookedLoading by remember(currentEpId) { mutableStateOf(false) }
-    var deletingFypId by remember { mutableStateOf<String?>(null) }
 
-    fun reloadBookedClips() {
-        if (!UserSession.isLoggedIn() || currentEpId.isBlank()) {
-            bookedClips = emptyList()
-            return
-        }
-        bookedLoading = true
-        snackScope.launch {
-            try {
-                bookedClips = runSuspendCatching { UserApi.userCuplixBooked(currentEpId) }.getOrDefault(emptyList())
-            } finally {
-                bookedLoading = false
+    fun resetCuplixTimes() {
+        val pos = currentPositionMs().coerceAtLeast(0L)
+        val dur = durationMs().coerceAtLeast(0L)
+        val end =
+            if (dur > 0L) {
+                (pos + 15_000L).coerceAtMost(dur).coerceAtLeast((pos + 1_000L).coerceAtMost(dur))
+            } else {
+                pos + 15_000L
             }
-        }
+        cuplixStartText = formatCuplixTimeMs(pos)
+        cuplixEndText = formatCuplixTimeMs(end)
+        cuplixTimeError = false
     }
 
     LaunchedEffect(movieId) {
@@ -560,18 +557,9 @@ internal fun PlayerWatchPage(
                                         if (!UserSession.isLoggedIn()) {
                                             onNeedLogin()
                                         } else {
-                                            val pos = currentPositionMs().coerceAtLeast(0L)
-                                            val dur = durationMs().coerceAtLeast(0L)
-                                            cuplixStartMs = pos
-                                            cuplixEndMs =
-                                                if (dur > 0L) {
-                                                    (pos + 15_000L).coerceAtMost(dur).coerceAtLeast((pos + 1_000L).coerceAtMost(dur))
-                                                } else {
-                                                    pos + 15_000L
-                                                }
+                                            resetCuplixTimes()
                                             cuplixCaption = ""
                                             cuplixDialog = true
-                                            reloadBookedClips()
                                         }
                                     }
                                 } else {
@@ -813,125 +801,77 @@ internal fun PlayerWatchPage(
                         enabled = !cuplixSaving,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    CuplixTimeAdjustRow(
-                        label = AppStrings.get(R.string.str_cuplix_start),
-                        timeMs = cuplixStartMs,
-                        enabled = !cuplixSaving,
-                        onMinus = {
-                            cuplixStartMs = (cuplixStartMs - 5_000L).coerceAtLeast(0L)
-                            if (cuplixEndMs <= cuplixStartMs) cuplixEndMs = cuplixStartMs + 5_000L
-                        },
-                        onPlus = {
-                            val next = cuplixStartMs + 5_000L
-                            cuplixStartMs = if (dur > 0L) next.coerceAtMost((dur - 1_000L).coerceAtLeast(0L)) else next
-                            if (cuplixEndMs <= cuplixStartMs) cuplixEndMs = cuplixStartMs + 5_000L
-                        },
-                        onSnapCurrent = {
-                            val pos = currentPositionMs().coerceAtLeast(0L)
-                            cuplixStartMs = pos
-                            if (cuplixEndMs <= pos) cuplixEndMs = pos + 15_000L
-                        },
-                    )
-                    CuplixTimeAdjustRow(
-                        label = AppStrings.get(R.string.str_cuplix_end),
-                        timeMs = cuplixEndMs,
-                        enabled = !cuplixSaving,
-                        onMinus = {
-                            cuplixEndMs = (cuplixEndMs - 5_000L).coerceAtLeast(cuplixStartMs + 1_000L)
-                        },
-                        onPlus = {
-                            val next = cuplixEndMs + 5_000L
-                            cuplixEndMs = if (dur > 0L) next.coerceAtMost(dur).coerceAtLeast(cuplixStartMs + 1_000L) else next
-                        },
-                        onSnapCurrent = {
-                            val pos = currentPositionMs().coerceAtLeast(cuplixStartMs + 1_000L)
-                            cuplixEndMs = pos
-                        },
-                    )
-                    HorizontalDivider(color = cs.outlineVariant)
-                    Text(
-                        text = AppStrings.get(R.string.str_cuplix_my_episode_clips),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    when {
-                        bookedLoading -> AppLoadingIndicator(Modifier.size(20.dp))
-                        bookedClips.isEmpty() ->
-                            Text(
-                                text = AppStrings.get(R.string.str_cuplix_no_episode_clips),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = cs.onSurfaceVariant,
-                            )
-                        else ->
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                bookedClips.forEach { clip ->
-                                    val clipId = clip.id.orEmpty()
-                                    Row(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(cs.surfaceContainerHigh)
-                                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                    ) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text(
-                                                text = clip.caption?.takeIf { it.isNotBlank() } ?: "-",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight = FontWeight.Medium,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(
-                                                text =
-                                                    "${formatCuplixTimeMs(clip.time_start?.toLongOrNull() ?: 0L)} - " +
-                                                        formatCuplixTimeMs(clip.time_end?.toLongOrNull() ?: 0L),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = cs.onSurfaceVariant,
-                                            )
-                                        }
-                                        if (clipId.isNotBlank()) {
-                                            IconButton(
-                                                enabled = deletingFypId != clipId && !cuplixSaving,
-                                                onClick = {
-                                                    deletingFypId = clipId
-                                                    snackScope.launch {
-                                                        try {
-                                                            UserApi.userCuplixDelete(clipId)
-                                                            bookedClips = bookedClips.filterNot { it.id == clipId }
-                                                            snackbar.show(
-                                                                snackScope,
-                                                                AppStrings.get(R.string.str_cuplix_deleted_server),
-                                                            )
-                                                        } catch (e: CancellationException) {
-                                                            throw e
-                                                        } catch (e: Exception) {
-                                                            snackbar.show(snackScope, e.toUserMessage())
-                                                        } finally {
-                                                            deletingFypId = null
-                                                        }
-                                                    }
-                                                },
-                                            ) {
-                                                Icon(
-                                                    Icons.Outlined.Delete,
-                                                    contentDescription = AppStrings.get(R.string.action_delete),
-                                                    tint = cs.error,
-                                                    modifier = Modifier.size(18.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = cuplixStartText,
+                            onValueChange = {
+                                cuplixStartText = it
+                                cuplixTimeError = false
+                            },
+                            label = { Text(AppStrings.get(R.string.str_cuplix_start)) },
+                            placeholder = { Text("00:00") },
+                            singleLine = true,
+                            isError = cuplixTimeError,
+                            enabled = !cuplixSaving,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = cuplixEndText,
+                            onValueChange = {
+                                cuplixEndText = it
+                                cuplixTimeError = false
+                            },
+                            label = { Text(AppStrings.get(R.string.str_cuplix_end)) },
+                            placeholder = { Text("00:15") },
+                            singleLine = true,
+                            isError = cuplixTimeError,
+                            enabled = !cuplixSaving,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text =
+                                if (cuplixTimeError) {
+                                    AppStrings.get(R.string.str_cuplix_invalid_time)
+                                } else {
+                                    "mm:ss"
+                                },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (cuplixTimeError) cs.error else cs.onSurfaceVariant,
+                        )
+                        TextButton(
+                            onClick = { resetCuplixTimes() },
+                            enabled = !cuplixSaving,
+                            contentPadding = PaddingValues(horizontal = 10.dp),
+                        ) {
+                            Text(AppStrings.get(R.string.action_reset))
+                        }
                     }
                 }
             },
             confirmButton = {
                 DialogConfirmButton(AppStrings.get(R.string.str_save)) {
                     if (cuplixSaving || cuplixCaption.isBlank()) return@DialogConfirmButton
+                    val startMs = parseCuplixTimeMs(cuplixStartText)
+                    val rawEndMs = parseCuplixTimeMs(cuplixEndText)
+                    val endMs =
+                        if (rawEndMs != null && dur > 0L) {
+                            rawEndMs.coerceAtMost(dur)
+                        } else {
+                            rawEndMs
+                        }
+                    if (startMs == null || endMs == null || endMs <= startMs || (dur > 0L && startMs >= dur)) {
+                        cuplixTimeError = true
+                        return@DialogConfirmButton
+                    }
                     cuplixSaving = true
                     snackScope.launch {
                         try {
@@ -939,13 +879,13 @@ internal fun PlayerWatchPage(
                             val thumbBytes = loadCuplixThumbnailBytes(thumbUrl)
                             UserApi.userCuplixSave(
                                 episodeId = currentEpId,
-                                startMs = cuplixStartMs,
-                                endMs = cuplixEndMs,
+                                startMs = startMs,
+                                endMs = endMs,
                                 caption = cuplixCaption,
                                 thumbnailBytes = thumbBytes,
                             )
                             cuplixCaption = ""
-                            reloadBookedClips()
+                            cuplixDialog = false
                             snackbar.show(snackScope, AppStrings.get(R.string.str_cuplix_saved_server))
                         } catch (e: CancellationException) {
                             throw e
@@ -3055,41 +2995,29 @@ internal fun CommentInputBar(
 }
 
 
-@Composable
-private fun CuplixTimeAdjustRow(
-    label: String,
-    timeMs: Long,
-    enabled: Boolean,
-    onMinus: () -> Unit,
-    onPlus: () -> Unit,
-    onSnapCurrent: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
-            Text(
-                formatCuplixTimeMs(timeMs),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onMinus, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text("-5s")
+private fun parseCuplixTimeMs(raw: String): Long? {
+    val clean = raw.trim()
+    if (clean.isEmpty()) return null
+    val parts = clean.split(":")
+    val totalSeconds =
+        when (parts.size) {
+            1 -> parts[0].toLongOrNull()
+            2 -> {
+                val mins = parts[0].toLongOrNull() ?: return null
+                val secs = parts[1].toLongOrNull() ?: return null
+                if (mins < 0L || secs !in 0L..59L) return null
+                mins * 60L + secs
             }
-            TextButton(onClick = onPlus, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text("+5s")
+            3 -> {
+                val hrs = parts[0].toLongOrNull() ?: return null
+                val mins = parts[1].toLongOrNull() ?: return null
+                val secs = parts[2].toLongOrNull() ?: return null
+                if (hrs < 0L || mins !in 0L..59L || secs !in 0L..59L) return null
+                hrs * 3600L + mins * 60L + secs
             }
-            TextButton(onClick = onSnapCurrent, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Text(AppStrings.get(R.string.str_cuplix_use_current))
-            }
-        }
-    }
+            else -> return null
+        } ?: return null
+    return if (totalSeconds < 0L) null else totalSeconds * 1_000L
 }
 
 private fun formatCuplixTimeMs(ms: Long): String {
