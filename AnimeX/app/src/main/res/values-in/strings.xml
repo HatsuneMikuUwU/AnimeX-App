@@ -744,7 +744,6 @@
     <string name="str_cuplix_deleted_server">Klip Cuplix dihapus</string>
     <string name="str_cuplix_my_episode_clips">Klip saya di episode ini</string>
     <string name="str_cuplix_no_episode_clips">Belum ada klip di episode ini</string>
-    <string name="str_failed_to_load_cuplix">Gagal memuat Cuplix</string>
     <string name="str_no_my_cuplix">Belum ada klip Cuplix</string>
     <string name="str_no_my_cuplix_desc">Buat klip Cuplix dari pemutar episode untuk melihat dan mengelolanya di sini.</string>
     <string name="str_delete_cuplix_confirm">Hapus klip Cuplix ini?</string>

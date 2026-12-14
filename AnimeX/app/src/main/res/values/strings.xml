@@ -752,7 +752,6 @@
     <string name="str_cuplix_deleted_server">Cuplix clip deleted</string>
     <string name="str_cuplix_my_episode_clips">My clips in this episode</string>
     <string name="str_cuplix_no_episode_clips">No clips created in this episode yet</string>
-    <string name="str_failed_to_load_cuplix">Failed to load Cuplix</string>
     <string name="str_no_my_cuplix">No Cuplix clips yet</string>
     <string name="str_no_my_cuplix_desc">Create Cuplix clips from any episode player to see and manage them here.</string>
     <string name="str_delete_cuplix_confirm">Delete this Cuplix clip?</string>
