@@ -320,6 +320,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/user/fyp/delete");
   case MOVIE_CONTRIBUTOR_LIST:
     return OBFUSCATED_TEXT("data/movie/contributor/list");
+  case USER_MOVIE_EDIT:
+    return OBFUSCATED_TEXT("data/user/movie_user_edit");
 
   default:
     return "";

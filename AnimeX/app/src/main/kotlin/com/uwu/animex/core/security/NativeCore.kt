@@ -84,6 +84,7 @@ object NativeCore {
     const val USER_FYP_SAVE = 76
     const val USER_FYP_DELETE = 77
     const val MOVIE_CONTRIBUTOR_LIST = 78
+    const val USER_MOVIE_EDIT = 79
 
     init {
         System.loadLibrary("animexcore")

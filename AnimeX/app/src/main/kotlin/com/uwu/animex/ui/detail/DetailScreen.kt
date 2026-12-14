@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
@@ -155,6 +156,8 @@ fun DetailScreen(
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val aniLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
     val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    var showEditInfoSheet by remember(id) { mutableStateOf(false) }
     val sourcePref by SyncSourcePref.source.collectAsStateWithLifecycle()
     val source = SyncSourcePref.effective(sourcePref, malLoggedIn, aniLoggedIn)
     val loggedIn = source != SyncSource.LOCAL
@@ -380,7 +383,6 @@ fun DetailScreen(
                                 else -> null
                             }
                         val alertOn = alertKey != null
-                        val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
                         DetailActionButton(
                             enabled = ready,
                             onClick = hapticClick { if (movie != null) shareAnime(ctx, movie) },
@@ -601,6 +603,31 @@ fun DetailScreen(
                                     )
                                 }
                             }
+                            if (animeinAccountEnabled && tab == 0) {
+                                SmallFloatingActionButton(
+                                    onClick =
+                                        hapticClick {
+                                            if (animeinLoggedIn) {
+                                                showEditInfoSheet = true
+                                            } else {
+                                                snackbar.show(
+                                                    snackScope,
+                                                    AppStrings.get(R.string.str_login_required_to_edit_info),
+                                                )
+                                                onNeedLogin()
+                                            }
+                                        },
+                                    shape = RoundedCornerShape(12.dp),
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(end = 4.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Edit,
+                                        contentDescription = AppStrings.get(R.string.str_edit_anime_info),
+                                    )
+                                }
+                            }
                             ExtendedFloatingActionButton(
                                 onClick = hapticClick { showStatusSheet = true },
                                 expanded = fabExpanded,
@@ -745,6 +772,17 @@ fun DetailScreen(
                 statusRefreshing = loggedIn
                 malPreloaded = null
                 preloadTick++
+            },
+        )
+    }
+
+    if (showEditInfoSheet && movie != null && animeinAccountEnabled) {
+        MovieEditInfoSheet(
+            movieId = movieId,
+            movie = movie,
+            onDismiss = { showEditInfoSheet = false },
+            onSubmitted = { message ->
+                snackbar.show(snackScope, message)
             },
         )
     }

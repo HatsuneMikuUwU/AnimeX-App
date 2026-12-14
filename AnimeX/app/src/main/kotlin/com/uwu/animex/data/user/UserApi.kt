@@ -679,6 +679,30 @@ object UserApi {
         )
     }
 
+    suspend fun editMovieInfo(
+        movieId: String,
+        type: String,
+        value: String,
+    ): String? {
+        val cleanMovieId = movieId.trim()
+        val cleanType = type.trim()
+        val cleanValue = value.trim()
+        if (cleanMovieId.isEmpty() || cleanType.isEmpty() || cleanValue.isEmpty()) return null
+        val root =
+            request(
+                "POST",
+                NativeCore.path(NativeCore.USER_MOVIE_EDIT),
+                form =
+                    mapOf(
+                        "id_movie" to cleanMovieId,
+                        "type" to cleanType,
+                        "value" to cleanValue,
+                    ),
+                authed = true,
+            )
+        return messageOf(root)
+    }
+
     suspend fun refreshCurrentProfile(): UserProfile? {
         val current = UserSession.user.value ?: return null
         if (!current.isAuthenticated) return null
