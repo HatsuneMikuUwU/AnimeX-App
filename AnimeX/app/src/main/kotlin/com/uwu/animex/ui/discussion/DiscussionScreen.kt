@@ -1252,20 +1252,33 @@ internal fun DiscussionRow(
                                     if (discussion.type.equals("A", true)) {
                                         Text("Admin", style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
                                     }
-                                    discussion.rank?.trim()?.toIntOrNull()?.takeIf { it in 1..10 }?.let { rank ->
-                                        val (rankIcon, rankBg, rankFg) =
-                                            when (rank) {
-                                                1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
-                                                2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
-                                                else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
+                                    discussion.rank?.trim()?.toIntOrNull()?.takeIf { it > 0 }?.let { rank ->
+                                        if (rank in 1..10) {
+                                            val (rankIcon, rankBg, rankFg) =
+                                                when (rank) {
+                                                    1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
+                                                    2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
+                                                    else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
+                                                }
+                                            Surface(shape = CircleShape, color = rankBg) {
+                                                Icon(
+                                                    imageVector = rankIcon,
+                                                    contentDescription = "#$rank",
+                                                    tint = rankFg,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
+                                                )
                                             }
-                                        Surface(shape = CircleShape, color = rankBg) {
-                                            Icon(
-                                                imageVector = rankIcon,
-                                                contentDescription = "#$rank",
-                                                tint = rankFg,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
-                                            )
+                                        } else {
+                                            Surface(shape = CircleShape, color = cs.surfaceContainerHighest) {
+                                                Text(
+                                                    "#$rank",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = cs.onSurfaceVariant,
+                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                                    maxLines = 1,
+                                                )
+                                            }
                                         }
                                     }
                                 }

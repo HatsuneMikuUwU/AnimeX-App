@@ -286,7 +286,7 @@ private fun ContributorCard(
     val displayName =
         contributor.username?.trim()?.takeIf { it.isNotEmpty() }
             ?: stringResource(R.string.gallery_unknown_user)
-    val rank = contributor.rankValue.takeIf { it in 1..10 }
+    val rank = contributor.rankValue.takeIf { it > 0 }
     val views = contributor.views?.trim()?.toLongOrNull() ?: 0L
     val likes = contributor.likes?.trim()?.toLongOrNull() ?: 0L
     val points = contributor.point?.trim()?.toLongOrNull() ?: 0L
@@ -337,22 +337,41 @@ private fun ContributorCard(
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (rank != null) {
-                        val (rankIcon, rankBg, rankFg) =
-                            when (rank) {
-                                1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
-                                2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
-                                else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
+                        when (rank) {
+                            1, 2, in 3..10 -> {
+                                val (rankIcon, rankBg, rankFg) =
+                                    when (rank) {
+                                        1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
+                                        2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
+                                        else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
+                                    }
+                                Surface(
+                                    shape = CircleShape,
+                                    color = rankBg,
+                                ) {
+                                    Icon(
+                                        imageVector = rankIcon,
+                                        contentDescription = "#$rank",
+                                        tint = rankFg,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
+                                    )
+                                }
                             }
-                        Surface(
-                            shape = CircleShape,
-                            color = rankBg,
-                        ) {
-                            Icon(
-                                imageVector = rankIcon,
-                                contentDescription = "#$rank",
-                                tint = rankFg,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
-                            )
+                            else -> {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = cs.surfaceContainerHighest,
+                                ) {
+                                    Text(
+                                        text = "#$rank",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = cs.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
