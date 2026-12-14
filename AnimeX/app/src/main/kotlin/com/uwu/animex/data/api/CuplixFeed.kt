@@ -67,7 +67,18 @@ class CuplixPager(
     private var scrollFailures = 0
 
     @Volatile
+    private var activeSort: String? = fixedSort
+
+    @Volatile
     private var replaceOnNextSeed = false
+
+    fun currentSort(): String? = activeSort
+
+    suspend fun setSort(sort: String?) {
+        if (activeSort == sort) return
+        activeSort = sort
+        reload()
+    }
 
     fun markStale() {
         replaceOnNextSeed = true
@@ -163,7 +174,7 @@ class CuplixPager(
     }
 
     private fun randomSort(): String {
-        fixedSort?.let { return it }
+        activeSort?.let { return it }
         val roll = Random.nextInt(100)
         return when {
             roll < 50 -> "scroll_likes"
