@@ -7,8 +7,10 @@ import com.uwu.animex.data.local.db.AnimeDao
 import com.uwu.animex.data.local.db.AnimeDatabase
 import com.uwu.animex.data.local.db.HistoryEntity
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.data.user.dedupeAnimeinHistory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -102,6 +104,19 @@ object History {
         scope.launch {
             runCatching {
                 UserApi.recordHistory(episodeId = episodeId, movieId = movieId)
+                val serverItems = runCatching { UserApi.historyEpisodes() }.getOrNull()
+                if (serverItems != null) {
+                    val (kept, staleIds) =
+                        dedupeAnimeinHistory(
+                            items = serverItems,
+                            preferredMovieId = movieId,
+                            preferredEpisodeId = episodeId,
+                        )
+                    staleIds.forEach { hid ->
+                        runCatching { UserApi.removeHistory(hid) }
+                    }
+                    AnimeinProfileCache.saveHistory(UserSession.userId(), kept)
+                }
             }.onFailure {
                 if (lastSyncedEpisodeId == episodeId) {
                     lastSyncedEpisodeId = null

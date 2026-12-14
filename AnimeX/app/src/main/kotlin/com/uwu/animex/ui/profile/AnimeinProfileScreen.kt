@@ -88,6 +88,7 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
+import com.uwu.animex.data.user.dedupeAnimeinHistory
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserProfile
@@ -153,7 +154,7 @@ fun AnimeinProfileScreen(
     var favHasMore by remember(user?.id) { mutableStateOf(initialSnapshot.favHasMore) }
     var favLoadingMore by remember(user?.id) { mutableStateOf(false) }
 
-    var history by remember(user?.id) { mutableStateOf(initialSnapshot.history) }
+    var history by remember(user?.id) { mutableStateOf(dedupeAnimeinHistory(initialSnapshot.history).first) }
     var histLoading by remember(user?.id) { mutableStateOf(false) }
     var histLoaded by remember(user?.id) { mutableStateOf(initialSnapshot.histLoaded) }
     var histError by remember(user?.id) { mutableStateOf<String?>(null) }
@@ -218,12 +219,19 @@ fun AnimeinProfileScreen(
         if (!silent) histLoading = true
         histError = null
         try {
-            val items = UserApi.historyEpisodes()
+            val (items, staleIds) = dedupeAnimeinHistory(UserApi.historyEpisodes())
             history = items
             histLoaded = true
             histRefreshedSession = true
             histError = null
             AnimeinProfileCache.saveHistory(UserSession.userId(), items)
+            if (staleIds.isNotEmpty()) {
+                scope.launch {
+                    staleIds.forEach { hid ->
+                        runCatching { UserApi.removeHistory(hid) }
+                    }
+                }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
