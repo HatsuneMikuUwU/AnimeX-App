@@ -1614,7 +1614,7 @@ object UserApi {
         val fields =
             buildMap {
                 put("text", text)
-                replyToId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("id_chat_replay", it) }
+                put("id_chat_replay", replyToId?.trim()?.takeIf { it.isNotEmpty() } ?: "0")
                 movieId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("id_movie", it) }
             }
         val path = NativeCore.path(NativeCore.CHAT_SEND)
@@ -1625,7 +1625,6 @@ object UserApi {
                 fileField = "image",
                 fileName = imageFileName?.takeIf { it.isNotBlank() } ?: "chat.jpg",
                 bytes = imageBytes,
-                allowNonJsonSuccess = true,
             )
         } else {
             request(
@@ -1634,7 +1633,6 @@ object UserApi {
                 form = fields,
                 multipartForm = true,
                 authed = true,
-                allowNonJsonSuccess = true,
             )
         }
     }
