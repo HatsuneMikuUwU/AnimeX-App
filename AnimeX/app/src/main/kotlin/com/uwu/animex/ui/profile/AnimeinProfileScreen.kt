@@ -59,7 +59,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -101,6 +100,7 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.ShapedIconBadge
@@ -964,16 +964,16 @@ private fun SingleFieldDialog(
             )
         },
         confirmButton = {
-            TextButton(
-                enabled = !busy &&
-                    state.text
-                        .toString()
-                        .trim()
-                        .isNotEmpty(),
-                onClick = hapticClick { onSubmit(state.text.toString().trim()) },
-            ) {
-                Text(AppStrings.get(R.string.action_save), fontWeight = FontWeight.Bold)
-            }
+            DialogConfirmButton(
+                label = AppStrings.get(R.string.action_save),
+                enabled =
+                    !busy &&
+                        state.text
+                            .toString()
+                            .trim()
+                            .isNotEmpty(),
+                onClick = { onSubmit(state.text.toString().trim()) },
+            )
         },
         dismissButton = { DialogCancelButton(onClick = onDismiss) },
     )
@@ -1010,12 +1010,11 @@ private fun PasswordChangeDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                label = AppStrings.get(R.string.action_save),
                 enabled = !busy && oldPass.text.isNotEmpty() && newPass.text.isNotEmpty(),
-                onClick = hapticClick { onSubmit(oldPass.text.toString(), newPass.text.toString()) },
-            ) {
-                Text(AppStrings.get(R.string.action_save), fontWeight = FontWeight.Bold)
-            }
+                onClick = { onSubmit(oldPass.text.toString(), newPass.text.toString()) },
+            )
         },
         dismissButton = { DialogCancelButton(onClick = onDismiss) },
     )
