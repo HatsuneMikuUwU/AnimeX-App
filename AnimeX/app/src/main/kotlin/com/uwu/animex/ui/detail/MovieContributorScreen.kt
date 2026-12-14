@@ -211,7 +211,7 @@ fun MovieContributorScreen(
                         PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
-                            top = 12.dp + topInset,
+                            top = 16.dp + topInset,
                             bottom = bottomInset + 24.dp,
                         ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),

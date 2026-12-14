@@ -86,7 +86,7 @@ fun CuplixHistoryScreen(
                         PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
-                            top = 12.dp + LocalTopInset.current,
+                            top = 16.dp + LocalTopInset.current,
                             bottom = 8.dp + LocalBottomInset.current,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),

@@ -208,7 +208,7 @@ fun MovieCuplixScreen(
                         PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
-                            top = 12.dp + topInset,
+                            top = 16.dp + topInset,
                             bottom = bottomInset + fabClearance() + 8.dp,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
