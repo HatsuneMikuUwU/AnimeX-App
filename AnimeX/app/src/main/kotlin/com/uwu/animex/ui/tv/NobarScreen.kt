@@ -1262,7 +1262,8 @@ fun NobarScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Top Bar
+                    // Top Bar (hidden while IME keyboard is open to avoid overlapping in landscape)
+                    if (!imeVisible) {
                     Row(
                         modifier =
                             Modifier
@@ -1524,6 +1525,7 @@ fun NobarScreen(
                             },
                         )
                     }
+                    }
 
                     // Bottom Glass Bar: live timeline + inline comment composer + love button
                     Column(
@@ -1540,7 +1542,7 @@ fun NobarScreen(
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        if (onAir && liveDurationMs > 0L) {
+                        if (onAir && liveDurationMs > 0L && !imeVisible) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1571,7 +1573,7 @@ fun NobarScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            if (onAir) {
+                            if (onAir && !imeVisible) {
                                 NobarGlassCircleButton(
                                     icon = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                                     contentDescription = null,
