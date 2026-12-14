@@ -78,7 +78,6 @@ import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.RemoveRedEye
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.ScreenRotation
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -122,6 +121,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -977,7 +977,12 @@ fun NobarScreen(
         val isMaintenance = st?.status.equals("maintenance", ignoreCase = true)
         val showControls = !inPip && !locked && (controlsVisible || !onAir || imeVisible)
         val chatBottomInset by animateDpAsState(
-            targetValue = if (showControls) 86.dp else 18.dp,
+            targetValue =
+                when {
+                    showControls && onAir && !imeVisible -> 182.dp
+                    showControls -> 72.dp
+                    else -> 18.dp
+                },
             animationSpec = tween(durationMillis = 220),
             label = "nobarChatBottomInset",
         )
@@ -1348,56 +1353,16 @@ fun NobarScreen(
                             }
                         }
 
-                        // Current Program + Next Up info
-                        Column(
+                        // Channel label in Top Bar (current anime info lives above bottom bar)
+                        Text(
+                            text = st?.channelTitle?.takeIf { it.isNotBlank() } ?: stringResource(R.string.nobar_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp),
-                        ) {
-                            val titleText =
-                                st?.current?.movieTitle?.takeIf { it.isNotBlank() }
-                                    ?: st?.channelTitle?.takeIf { it.isNotBlank() }
-                                    ?: stringResource(R.string.nobar_title)
-                            val epSuffix =
-                                st?.current?.episodeNumber?.takeIf { it.isNotBlank() }?.let { " • Ep $it" }.orEmpty()
-                            Text(
-                                text = titleText + epSuffix,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            val nextProg = st?.next
-                            if (nextProg != null && !nextProg.movieTitle.isNullOrBlank()) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Schedule,
-                                        contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.72f),
-                                        modifier = Modifier.size(12.dp),
-                                    )
-                                    Text(
-                                        text =
-                                            buildString {
-                                                append(stringResource(R.string.nobar_next_up))
-                                                append(": ")
-                                                append(nextProg.movieTitle)
-                                                nextProg.episodeNumber?.takeIf { it.isNotBlank() }?.let {
-                                                    append(" Ep ")
-                                                    append(it)
-                                                }
-                                            },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White.copy(alpha = 0.78f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
+                        )
 
                         // Open anime detail pill
                         val movieId = st?.current?.movieId?.takeIf { it.isNotBlank() }
@@ -1542,28 +1507,135 @@ fun NobarScreen(
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        if (onAir && liveDurationMs > 0L && !imeVisible) {
+                        if (onAir && !imeVisible) {
+                            val currentProg = st?.current
+                            val currentMovieId = currentProg?.movieId?.takeIf { it.isNotBlank() }
+                            val currentEp = currentProg?.episodeNumber?.takeIf { it.isNotBlank() }
+                            val currentTitle =
+                                currentProg?.movieTitle?.takeIf { it.isNotBlank() }
+                                    ?: st?.channelTitle?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.nobar_title)
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .then(
+                                            if (currentMovieId != null) {
+                                                Modifier.clickable { onOpenDetail(currentMovieId) }
+                                            } else {
+                                                Modifier
+                                            },
+                                        ),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
+                                val posterUrl = currentProg?.imagePoster?.takeIf { it.isNotBlank() }
+                                if (posterUrl != null) {
+                                    AsyncImage(
+                                        model = posterUrl,
+                                        contentDescription = currentTitle,
+                                        contentScale = ContentScale.Crop,
+                                        modifier =
+                                            Modifier
+                                                .size(width = 44.dp, height = 60.dp)
+                                                .clip(RoundedCornerShape(10.dp)),
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.nobar_now_playing),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 0.8.sp,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1,
+                                    )
+                                    if (currentEp != null) {
+                                        Text(
+                                            text = stringResource(R.string.nobar_episode_label, currentEp),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = currentTitle,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = Color.White.copy(alpha = 0.9f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    } else {
+                                        Text(
+                                            text = currentTitle,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+
+                            val nextProg = st?.next
+                            val remainingMs =
+                                if (liveDurationMs > 0L) (liveDurationMs - liveElapsedMs).coerceAtLeast(0L) else 0L
+                            if ((nextProg != null && !nextProg.movieTitle.isNullOrBlank()) || remainingMs > 0L) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    if (nextProg != null && !nextProg.movieTitle.isNullOrBlank()) {
+                                        val nextLine =
+                                            buildString {
+                                                append(stringResource(R.string.nobar_next_up))
+                                                nextProg.episodeNumber?.takeIf { it.isNotBlank() }?.let {
+                                                    append(" · ")
+                                                    append(stringResource(R.string.nobar_episode_label, it))
+                                                }
+                                                append(" · ")
+                                                append(nextProg.movieTitle)
+                                            }
+                                        Text(
+                                            text = nextLine,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White.copy(alpha = 0.78f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    } else {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                    if (remainingMs > 0L) {
+                                        Text(
+                                            text = stringResource(R.string.nobar_changes_in, formatTimeMs(remainingMs)),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White.copy(alpha = 0.82f),
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (liveDurationMs > 0L) {
                                 val progress =
                                     (liveElapsedMs.toFloat() / liveDurationMs.toFloat()).coerceIn(0f, 1f)
                                 LinearProgressIndicator(
                                     progress = { progress },
                                     modifier =
                                         Modifier
-                                            .weight(1f)
+                                            .fillMaxWidth()
                                             .height(3.dp)
                                             .clip(CircleShape),
                                     color = Color(0xFFE53935),
                                     trackColor = Color.White.copy(alpha = 0.24f),
-                                )
-                                Text(
-                                    text = "${formatTimeMs(liveElapsedMs)} / ${formatTimeMs(liveDurationMs)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.88f),
                                 )
                             }
                         }

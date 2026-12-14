@@ -1350,6 +1350,8 @@
     <string name="nobar_off_air_desc">Cek lagi nanti untuk jadwal nobar berikutnya.</string>
     <string name="nobar_starts_in">Berikutnya: %1$s dalam %2$s</string>
     <string name="nobar_next_up">Berikutnya</string>
+    <string name="nobar_now_playing">SEDANG TAYANG</string>
+    <string name="nobar_changes_in">Berganti dalam %1$s</string>
     <string name="nobar_episode_label">Episode %1$s</string>
     <string name="nobar_status_connected">Tersinkron</string>
     <string name="nobar_status_connecting">Menyinkronkan…</string>

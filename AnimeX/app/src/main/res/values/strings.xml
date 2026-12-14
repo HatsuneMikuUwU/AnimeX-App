@@ -1367,6 +1367,8 @@
     <string name="nobar_off_air_desc">Check back soon for the next watch party.</string>
     <string name="nobar_starts_in">Up next: %1$s in %2$s</string>
     <string name="nobar_next_up">Up next</string>
+    <string name="nobar_now_playing">NOW PLAYING</string>
+    <string name="nobar_changes_in">Changes in %1$s</string>
     <string name="nobar_episode_label">Episode %1$s</string>
     <string name="nobar_status_connected">Synced</string>
     <string name="nobar_status_connecting">Syncing…</string>
