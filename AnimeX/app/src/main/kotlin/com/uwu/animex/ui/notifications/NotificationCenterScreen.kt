@@ -15,10 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -37,17 +37,14 @@ import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -79,19 +76,16 @@ import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
-import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
 
 private enum class CenterTab(
@@ -123,8 +117,10 @@ fun NotificationCenterScreen(
     val loggedIn = animeinAccountEnabled && session?.isAuthenticated == true
 
     var tab by rememberSaveable { mutableStateOf(CenterTab.History.name) }
-    var showSheet by rememberSaveable { mutableStateOf(false) }
-    val current = CenterTab.valueOf(tab)
+    val current =
+        CenterTab.valueOf(tab).let {
+            if (!animeinAccountEnabled && it == CenterTab.Inbox) CenterTab.History else it
+        }
     val watching = remember(alerts) { alerts.values.sortedByDescending { it.createdAt } }
 
     var inboxItems by remember { mutableStateOf<List<AnimeinNotification>>(emptyList()) }
@@ -181,13 +177,6 @@ fun NotificationCenterScreen(
     val historyState = rememberLazyListState()
     val watchingState = rememberLazyListState()
     val inboxState = rememberLazyListState()
-    val activeListState =
-        when (current) {
-            CenterTab.History -> historyState
-            CenterTab.Watching -> watchingState
-            CenterTab.Inbox -> inboxState
-        }
-    val fabExpanded = isListScrollingUp(activeListState)
     val availableTabs =
         remember(animeinAccountEnabled) {
             if (animeinAccountEnabled) CenterTab.entries else listOf(CenterTab.History, CenterTab.Watching)
@@ -223,15 +212,6 @@ fun NotificationCenterScreen(
                 onTrailingClick = { NotificationHistory.clear() },
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = hapticClick { showSheet = true },
-                expanded = fabExpanded,
-                shape = RoundedCornerShape(16.dp),
-                icon = { Icon(current.icon, contentDescription = AppStrings.get(R.string.str_select_list)) },
-                text = { Text("${current.label} (${counts.getValue(current)})") },
-            )
-        },
         containerColor = screenContainerColor(),
     ) { pad ->
         BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
@@ -240,12 +220,32 @@ fun NotificationCenterScreen(
                     .widthIn(max = 640.dp)
                     .fillMaxSize(),
             ) {
+                LazyRow(
+                    contentPadding =
+                        PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 12.dp + LocalTopInset.current,
+                            bottom = 8.dp,
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(availableTabs, key = { it.name }) { t ->
+                        ExpressiveToggleChip(
+                            selected = t == current,
+                            onClick = { tab = t.name },
+                            label = t.label,
+                            count = counts.getValue(t),
+                        )
+                    }
+                }
+
                 val contentPadding =
                     PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
-                        top = 16.dp + LocalTopInset.current,
-                        bottom = 88.dp + LocalBottomInset.current,
+                        top = 4.dp,
+                        bottom = 24.dp + LocalBottomInset.current,
                     )
                 when (current) {
                     CenterTab.History ->
@@ -260,6 +260,7 @@ fun NotificationCenterScreen(
                                 state = historyState,
                                 contentPadding = contentPadding,
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
                                 items(history, key = { "${it.mediaId}-${it.time}" }) { item ->
                                     NotificationCard(
@@ -298,6 +299,7 @@ fun NotificationCenterScreen(
                                 state = watchingState,
                                 contentPadding = contentPadding,
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
                                 items(watching, key = { it.movieId }) { item ->
                                     NotificationCard(
@@ -334,7 +336,7 @@ fun NotificationCenterScreen(
                             ExpressivePullToRefreshBox(
                                 isRefreshing = inboxRefreshing,
                                 onRefresh = { scope.launch { loadInbox(reset = true) } },
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
                                 when {
                                     inboxLoading && inboxItems.isEmpty() -> {
@@ -414,53 +416,6 @@ fun NotificationCenterScreen(
                             }
                         }
                 }
-            }
-        }
-    }
-
-    if (showSheet) {
-        CenterTabSheet(
-            tabs = availableTabs,
-            current = current,
-            counts = counts,
-            onDismiss = { showSheet = false },
-            onSelect = {
-                tab = it.name
-                showSheet = false
-            },
-        )
-    }
-}
-
-@Composable
-private fun CenterTabSheet(
-    tabs: List<CenterTab>,
-    current: CenterTab,
-    counts: Map<CenterTab, Int>,
-    onDismiss: () -> Unit,
-    onSelect: (CenterTab) -> Unit,
-) {
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
-    AppModalBottomSheet(
-        modifier = Modifier.statusBarsPadding(),
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
-        WindowBlurEffect()
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            tabs.forEachIndexed { index, t ->
-                SheetOptionItem(
-                    index = index,
-                    count = tabs.size,
-                    icon = t.icon,
-                    label = "${t.label} (${counts.getValue(t)})",
-                    selected = t == current,
-                    onClick = { onSelect(t) },
-                )
             }
         }
     }
