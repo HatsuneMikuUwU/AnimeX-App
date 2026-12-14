@@ -338,6 +338,12 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/user/notification/claim");
   case USER_NOTIFICATION_CLAIM_ALL:
     return OBFUSCATED_TEXT("data/user/notification/claim_all");
+  case TV_STATE:
+    return OBFUSCATED_TEXT("data/tv/state");
+  case TV_PLAYBACK:
+    return OBFUSCATED_TEXT("data/tv/playback");
+  case TV_REALTIME_URL:
+    return OBFUSCATED_TEXT("wss://alpha-realtime.animein.net/");
 
   default:
     return "";
@@ -345,7 +351,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
 }
 
 bool isVolatilePath(const std::string &path) {
-  return path.find(OBFUSCATED_TEXT("streamnew")) != std::string::npos;
+  return path.find(OBFUSCATED_TEXT("streamnew")) != std::string::npos ||
+         path.find(OBFUSCATED_TEXT("data/tv/")) != std::string::npos;
 }
 
 namespace {

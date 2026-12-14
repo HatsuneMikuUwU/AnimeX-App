@@ -93,6 +93,9 @@ object NativeCore {
     const val USER_NOTIFICATION_LIST = 85
     const val USER_NOTIFICATION_CLAIM = 86
     const val USER_NOTIFICATION_CLAIM_ALL = 87
+    const val TV_STATE = 88
+    const val TV_PLAYBACK = 89
+    const val TV_REALTIME_URL = 90
 
     init {
         System.loadLibrary("animexcore")

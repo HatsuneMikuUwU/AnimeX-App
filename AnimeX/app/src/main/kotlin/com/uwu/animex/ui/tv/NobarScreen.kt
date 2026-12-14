@@ -1,0 +1,1673 @@
+@file:OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package com.uwu.animex.ui.tv
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
+import android.view.ViewGroup
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.FullscreenExit
+import androidx.compose.material.icons.outlined.HighQuality
+import androidx.compose.material.icons.outlined.LiveTv
+import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.RemoveRedEye
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import coil3.compose.AsyncImage
+import com.uwu.animex.R
+import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.tv.TvClock
+import com.uwu.animex.data.tv.TvComment
+import com.uwu.animex.data.tv.TvConnectionState
+import com.uwu.animex.data.tv.TvRealtimeClient
+import com.uwu.animex.data.tv.TvRealtimeEvent
+import com.uwu.animex.data.tv.TvSource
+import com.uwu.animex.data.tv.TvState
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.service.PlaybackSessions
+import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.FloatingBulletinHost
+import com.uwu.animex.ui.common.UserAvatar
+import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.show
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
+private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
+private const val CONTROLS_AUTO_HIDE_MS = 4_500L
+private const val MAX_COMMENTS_IN_MEMORY = 150
+private const val BROWSER_UA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+
+private tailrec fun Context.findHostActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findHostActivity()
+        else -> null
+    }
+
+@androidx.annotation.OptIn(UnstableApi::class)
+@Composable
+fun NobarScreen(
+    onBack: () -> Unit,
+    onOpenDetail: (String) -> Unit,
+    onOpenProfile: (userId: String, username: String, avatar: String) -> Unit,
+    onNeedLogin: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    val view = LocalView.current
+    val activity = remember(ctx) { ctx.findHostActivity() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+
+    val accountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+
+    val clock = remember { TvClock() }
+    val realtimeClient = remember { TvRealtimeClient(scope = scope, clock = clock) }
+    val connectionState by realtimeClient.connectionState.collectAsStateWithLifecycle()
+    val reactionState = rememberNobarReactionState()
+
+    var tvState by remember { mutableStateOf<TvState?>(null) }
+    var initialLoading by remember { mutableStateOf(true) }
+    var loadError by remember { mutableStateOf<String?>(null) }
+    var viewerCount by remember { mutableIntStateOf(0) }
+
+    var fullscreen by remember { mutableStateOf(false) }
+    var controlsVisible by remember { mutableStateOf(true) }
+    var controlsTouchTick by remember { mutableIntStateOf(0) }
+    var showLandscapeChat by remember { mutableStateOf(true) }
+    var muted by remember { mutableStateOf(false) }
+    var isPlaying by remember { mutableStateOf(false) }
+    var isBuffering by remember { mutableStateOf(true) }
+    var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    var preferredQuality by remember { mutableIntStateOf(0) }
+    var showQualityDialog by remember { mutableStateOf(false) }
+
+    var loadedSlotId by remember { mutableStateOf<String?>(null) }
+    var loadedRevision by remember { mutableStateOf<String?>(null) }
+    var loadedUrl by remember { mutableStateOf<String?>(null) }
+    val failedUrls = remember { mutableStateListOf<String>() }
+
+    var liveElapsedMs by remember { mutableLongStateOf(0L) }
+    var liveDurationMs by remember { mutableLongStateOf(0L) }
+    var nextCountdownMs by remember { mutableLongStateOf(0L) }
+
+    val comments = remember { mutableStateListOf<TvComment>() }
+    val seenCommentIds = remember { LinkedHashSet<String>() }
+    var commentDraft by remember { mutableStateOf("") }
+    var lastCommentSentAt by remember { mutableLongStateOf(0L) }
+    var pendingLoveCount by remember { mutableIntStateOf(0) }
+
+    val listState = rememberLazyListState()
+
+    // Pause any active anime playback session so audio doesn't overlap
+    DisposableEffect(Unit) {
+        runCatching { PlaybackSessions.current?.player?.pause() }
+        onDispose { }
+    }
+
+    // Build dedicated Media3 ExoPlayer for live watch-party playback
+    val player =
+        remember {
+            val dataSource =
+                OkHttpDataSource
+                    .Factory(NetworkModule.streamClient)
+                    .setUserAgent(BROWSER_UA)
+            val defaultDs = DefaultDataSource.Factory(ctx, dataSource)
+            val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+            val loadControl =
+                DefaultLoadControl
+                    .Builder()
+                    .setBufferDurationsMs(15_000, 45_000, 1_200, 2_500)
+                    .setPrioritizeTimeOverSizeThresholds(true)
+                    .build()
+            ExoPlayer
+                .Builder(ctx, renderers)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(defaultDs))
+                .setLoadControl(loadControl)
+                .setWakeMode(C.WAKE_MODE_NETWORK)
+                .build()
+                .apply {
+                    setAudioAttributes(
+                        AudioAttributes
+                            .Builder()
+                            .setUsage(C.USAGE_MEDIA)
+                            .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                            .build(),
+                        true,
+                    )
+                    setHandleAudioBecomingNoisy(true)
+                    playWhenReady = true
+                }
+        }
+
+    fun applyState(newState: TvState) {
+        if (newState.serverTimeMs > 0L) clock.seedFromServerTime(newState.serverTimeMs)
+        val oldSlot = tvState?.slotId()
+        if (oldSlot != null && oldSlot != newState.slotId()) {
+            failedUrls.clear()
+        }
+        tvState = newState
+        newState.viewerCount?.let { viewerCount = it.coerceAtLeast(0) }
+        initialLoading = false
+        loadError = null
+    }
+
+    fun fetchHttpState(silent: Boolean = false) {
+        scope.launch {
+            if (!silent) {
+                initialLoading = tvState == null
+                loadError = null
+            }
+            val res = runSuspendCatching { UserApi.tvState() }
+            res.onSuccess { applyState(it) }
+                .onFailure { err ->
+                    initialLoading = false
+                    if (tvState == null) {
+                        loadError = err.message ?: AppStrings.get(R.string.nobar_load_failed)
+                    }
+                }
+        }
+    }
+
+    fun tuneToSource(
+        state: TvState,
+        source: TvSource,
+        forceReload: Boolean = false,
+    ) {
+        val url = source.url?.takeIf { TvState.isSafeHttpsUrl(it) } ?: return
+        val slot = state.slotId()
+        val rev = source.mediaRevision ?: state.mediaRevision()
+        val targetPos = state.computePositionMs(clock.nowServerMs()).coerceAtLeast(0L)
+
+        if (!forceReload && loadedUrl == url && loadedSlotId == slot && loadedRevision == rev) {
+            if (abs(player.currentPosition - targetPos) > LIVE_DRIFT_TOLERANCE_MS) {
+                player.seekTo(targetPos)
+            }
+            return
+        }
+
+        loadedUrl = url
+        loadedSlotId = slot
+        loadedRevision = rev
+        isBuffering = true
+        player.setMediaItem(MediaItem.fromUri(url), targetPos)
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    fun resyncLive(forceReload: Boolean = false) {
+        val st = tvState ?: return
+        val now = clock.nowServerMs()
+        if (!st.isPlayable(now)) {
+            fetchHttpState(silent = true)
+            realtimeClient.requestState()
+            return
+        }
+        val source = st.pickSource(preferredQuality, failedUrls.toSet()) ?: return
+        tuneToSource(st, source, forceReload = forceReload)
+    }
+
+    // Attach ExoPlayer listener
+    DisposableEffect(player) {
+        val listener =
+            object : Player.Listener {
+                override fun onIsPlayingChanged(playing: Boolean) {
+                    isPlaying = playing
+                }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    isBuffering = playbackState == Player.STATE_BUFFERING
+                    if (playbackState == Player.STATE_ENDED) {
+                        fetchHttpState(silent = true)
+                        realtimeClient.requestState()
+                    }
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    val badUrl = loadedUrl
+                    if (!badUrl.isNullOrBlank() && badUrl !in failedUrls) {
+                        failedUrls.add(badUrl)
+                    }
+                    val st = tvState
+                    val fallback = st?.pickSource(preferredQuality, failedUrls.toSet())
+                    if (st != null && fallback != null && fallback.url != badUrl) {
+                        tuneToSource(st, fallback, forceReload = true)
+                    } else {
+                        scope.launch {
+                            val slot = st?.slotId()
+                            if (!slot.isNullOrBlank()) {
+                                val refreshed = runSuspendCatching { UserApi.tvPlayback(slotId = slot) }.getOrNull()
+                                if (refreshed != null && st != null) {
+                                    failedUrls.clear()
+                                    val updated = st.copy(playback = refreshed)
+                                    tvState = updated
+                                    updated.pickSource(preferredQuality)?.let {
+                                        tuneToSource(updated, it, forceReload = true)
+                                    }
+                                    return@launch
+                                }
+                            }
+                            fetchHttpState(silent = true)
+                        }
+                    }
+                }
+            }
+        player.addListener(listener)
+        onDispose {
+            player.removeListener(listener)
+            player.release()
+        }
+    }
+
+    // Lifecycle pause/resume handling
+    DisposableEffect(lifecycleOwner, player) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_PAUSE -> player.playWhenReady = false
+                    Lifecycle.Event.ON_RESUME -> {
+                        val st = tvState
+                        if (st != null && st.isPlayable(clock.nowServerMs())) {
+                            player.playWhenReady = true
+                            resyncLive(forceReload = false)
+                        }
+                    }
+                    else -> Unit
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Keep screen on while Nobar is open
+    DisposableEffect(view) {
+        val prev = view.keepScreenOn
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = prev }
+    }
+
+    // Orientation & immersive system bars for fullscreen
+    DisposableEffect(fullscreen, activity) {
+        val window = activity?.window
+        if (window != null) {
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (fullscreen) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                controller.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+        onDispose {
+            if (fullscreen && activity != null) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                val w = activity.window
+                if (w != null) {
+                    WindowCompat.getInsetsController(w, view).show(WindowInsetsCompat.Type.systemBars())
+                }
+            }
+        }
+    }
+
+    BackHandler {
+        if (fullscreen) {
+            fullscreen = false
+        } else {
+            onBack()
+        }
+    }
+
+    // Initial HTTP load + WebSocket connect
+    LaunchedEffect(accountEnabled, loggedIn) {
+        if (!accountEnabled) return@LaunchedEffect
+        fetchHttpState(silent = false)
+        if (loggedIn) {
+            realtimeClient.connect()
+        }
+    }
+
+    DisposableEffect(realtimeClient) {
+        onDispose { realtimeClient.disconnect() }
+    }
+
+    // Collect realtime WebSocket events
+    LaunchedEffect(realtimeClient) {
+        realtimeClient.events.collect { event ->
+            when (event) {
+                is TvRealtimeEvent.Snapshot -> {
+                    applyState(event.state)
+                }
+
+                is TvRealtimeEvent.Presence -> {
+                    viewerCount = event.viewerCount
+                }
+
+                is TvRealtimeEvent.CommentCreated -> {
+                    if (seenCommentIds.add(event.comment.id)) {
+                        comments.add(event.comment)
+                        if (comments.size > MAX_COMMENTS_IN_MEMORY) {
+                            val removed = comments.removeAt(0)
+                            seenCommentIds.remove(removed.id)
+                        }
+                        if (comments.size <= 3 || listState.firstVisibleItemIndex >= comments.lastIndex - 3) {
+                            listState.animateScrollToItem(comments.lastIndex)
+                        }
+                    }
+                }
+
+                is TvRealtimeEvent.LoveBatch -> {
+                    reactionState.burst(event.count)
+                }
+
+                is TvRealtimeEvent.TimeSynced -> {
+                    val st = tvState
+                    if (st != null && st.isPlayable(event.serverNowMs) && isPlaying) {
+                        val target = st.computePositionMs(event.serverNowMs)
+                        if (target >= 0L && abs(player.currentPosition - target) > LIVE_DRIFT_TOLERANCE_MS) {
+                            player.seekTo(target)
+                        }
+                    }
+                }
+
+                is TvRealtimeEvent.StateVersionChanged -> {
+                    fetchHttpState(silent = true)
+                }
+
+                is TvRealtimeEvent.Error -> {
+                    if (event.message.isNotBlank()) {
+                        snackbar.show(event.message)
+                    }
+                }
+
+                is TvRealtimeEvent.Ack -> Unit
+            }
+        }
+    }
+
+    // Tune player whenever tvState or preferredQuality updates
+    LaunchedEffect(tvState, preferredQuality) {
+        val st = tvState ?: return@LaunchedEffect
+        val now = clock.nowServerMs()
+        if (st.isPlayable(now)) {
+            st.pickSource(preferredQuality, failedUrls.toSet())?.let { src ->
+                tuneToSource(st, src, forceReload = false)
+            }
+        } else if (loadedUrl != null) {
+            player.stop()
+            loadedUrl = null
+            loadedSlotId = null
+        }
+    }
+
+    // 1-second live sync ticker (drift check, progress bar, upcoming countdown, slot end refresh)
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            delay(1_000L)
+            val st = tvState ?: continue
+            val now = clock.nowServerMs()
+            if (st.isPlayable(now)) {
+                val targetPos = st.computePositionMs(now)
+                val dur =
+                    st.current?.durationMs()?.takeIf { it > 0L }
+                        ?: st.playback?.durationMs?.takeIf { it > 0L }
+                        ?: player.duration.takeIf { it > 0L }
+                        ?: 0L
+                val startOffset = st.current?.sourceStartMs ?: 0L
+                liveElapsedMs = (targetPos - startOffset).coerceAtLeast(0L)
+                liveDurationMs = dur
+                nextCountdownMs = 0L
+
+                if (isPlaying && targetPos >= 0L && abs(player.currentPosition - targetPos) > LIVE_DRIFT_TOLERANCE_MS) {
+                    player.seekTo(targetPos)
+                }
+            } else {
+                liveElapsedMs = 0L
+                liveDurationMs = 0L
+                val nextStart = st.next?.startsAtMs
+                nextCountdownMs = if (nextStart != null && nextStart > now) nextStart - now else 0L
+                if (st.isOnAir) {
+                    // Current slot ended — refresh state
+                    fetchHttpState(silent = true)
+                    realtimeClient.requestState()
+                }
+            }
+        }
+    }
+
+    // Batch rapid love taps before sending over WebSocket
+    LaunchedEffect(pendingLoveCount) {
+        if (pendingLoveCount <= 0) return@LaunchedEffect
+        delay(350L)
+        val slot = tvState?.slotId()
+        val maxBatch = tvState?.limits?.loveBatchMax ?: 20
+        val toSend = pendingLoveCount.coerceAtMost(maxBatch)
+        pendingLoveCount = (pendingLoveCount - toSend).coerceAtLeast(0)
+        if (!slot.isNullOrBlank() && toSend > 0) {
+            realtimeClient.sendLove(slotId = slot, count = toSend)
+        }
+    }
+
+    // Auto-hide controls while playing
+    LaunchedEffect(controlsVisible, controlsTouchTick, isPlaying) {
+        if (controlsVisible && isPlaying) {
+            delay(CONTROLS_AUTO_HIDE_MS)
+            controlsVisible = false
+        }
+    }
+
+    fun handleSendComment() {
+        val st = tvState
+        val slot = st?.slotId()
+        val text = commentDraft.trim()
+        if (text.isEmpty()) return
+        if (!loggedIn) {
+            onNeedLogin()
+            return
+        }
+        if (slot.isNullOrBlank() || connectionState != TvConnectionState.CONNECTED) {
+            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_not_ready)) }
+            return
+        }
+        val maxLen = st.limits?.commentMaxUtf16Units ?: 200
+        if (text.length > maxLen) {
+            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_too_long, maxLen)) }
+            return
+        }
+        val intervalMs = st.limits?.commentIntervalMs ?: 3_000L
+        val now = System.currentTimeMillis()
+        if (now - lastCommentSentAt < intervalMs) {
+            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_cooldown)) }
+            return
+        }
+        val sentId = realtimeClient.sendComment(slotId = slot, text = text)
+        if (sentId != null) {
+            lastCommentSentAt = now
+            commentDraft = ""
+        } else {
+            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_not_ready)) }
+        }
+    }
+
+    fun handleTapLove() {
+        reactionState.burst(1)
+        if (!loggedIn) return
+        if (tvState?.permissions?.canLove == false) return
+        pendingLoveCount = (pendingLoveCount + 1).coerceAtMost(50)
+    }
+
+    fun cycleResizeMode() {
+        resizeMode =
+            when (resizeMode) {
+                AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+            }
+        controlsTouchTick++
+    }
+
+    val currentSources = remember(tvState) { tvState?.availableSources().orEmpty() }
+    val activeSource = remember(tvState, preferredQuality, loadedUrl) {
+        currentSources.firstOrNull { it.url == loadedUrl } ?: tvState?.pickSource(preferredQuality)
+    }
+
+    if (showQualityDialog && currentSources.isNotEmpty()) {
+        AppDialog(
+            onDismissRequest = { showQualityDialog = false },
+            title = { Text(stringResource(R.string.nobar_quality_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    currentSources.forEach { src ->
+                        val qNum = src.qualityNumber()
+                        val selected =
+                            (preferredQuality > 0 && qNum == preferredQuality) ||
+                                (preferredQuality == 0 && src.url == activeSource?.url)
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        preferredQuality = qNum
+                                        showQualityDialog = false
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = src.label(),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        }
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton(onClick = { showQualityDialog = false }) },
+        )
+    }
+
+    val containerColor = if (fullscreen) Color.Black else screenContainerColor()
+
+    Scaffold(
+        containerColor = containerColor,
+        snackbarHost = { FloatingBulletinHost(snackbar) },
+    ) { _ ->
+        if (!accountEnabled) {
+            NobarDisabledView(onBack = onBack)
+            return@Scaffold
+        }
+
+        val playerBlock: @Composable (Modifier) -> Unit = { boxModifier ->
+            Box(
+                modifier =
+                    boxModifier
+                        .background(Color.Black)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) {
+                            controlsVisible = !controlsVisible
+                            controlsTouchTick++
+                        },
+            ) {
+                val st = tvState
+                val onAir = st != null && st.isPlayable(clock.nowServerMs())
+
+                if (onAir) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { context ->
+                            PlayerView(context).apply {
+                                layoutParams =
+                                    ViewGroup.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                    )
+                                useController = false
+                                this.player = player
+                                this.resizeMode = resizeMode
+                                setShutterBackgroundColor(android.graphics.Color.BLACK)
+                            }
+                        },
+                        update = { pv ->
+                            if (pv.player !== player) pv.player = player
+                            if (pv.resizeMode != resizeMode) pv.resizeMode = resizeMode
+                        },
+                    )
+                } else {
+                    NobarOffAirBackdrop(
+                        state = st,
+                        loading = initialLoading,
+                        error = loadError,
+                        countdownMs = nextCountdownMs,
+                        onRetry = {
+                            fetchHttpState(silent = false)
+                            if (loggedIn) realtimeClient.requestState()
+                        },
+                    )
+                }
+
+                // Floating love reaction overlay
+                NobarReactionOverlay(
+                    state = reactionState,
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                // Buffering indicator
+                if (onAir && isBuffering) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppLoadingIndicator(modifier = Modifier.size(44.dp))
+                    }
+                }
+
+                // Translucent chat overlay in landscape fullscreen
+                if (fullscreen && showLandscapeChat && comments.isNotEmpty()) {
+                    LazyColumn(
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(start = 16.dp, bottom = 68.dp)
+                                .widthIn(max = 320.dp)
+                                .fillMaxHeight(0.45f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        reverseLayout = true,
+                    ) {
+                        items(comments.takeLast(12).reversed(), key = { it.id }) { msg ->
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color.Black.copy(alpha = 0.48f),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    UserAvatar(
+                                        username = msg.userName,
+                                        size = 20.dp,
+                                        pokemon = msg.userPokemon,
+                                    )
+                                    Text(
+                                        text = "${msg.userName}: ${msg.text}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Player controls overlay
+                AnimatedVisibility(
+                    visible = controlsVisible || !onAir,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        // Top gradient & bar
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.TopCenter)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent),
+                                        ),
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            IconButton(
+                                onClick =
+                                    hapticClick {
+                                        if (fullscreen) fullscreen = false else onBack()
+                                    },
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = stringResource(R.string.str_back),
+                                    tint = Color.White,
+                                )
+                            }
+
+                            // LIVE status pill (click to resync)
+                            Surface(
+                                onClick = hapticClick { resyncLive(forceReload = false) },
+                                shape = CircleShape,
+                                color =
+                                    if (onAir) {
+                                        Color(0xFFE53935)
+                                    } else {
+                                        Color.White.copy(alpha = 0.2f)
+                                    },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(6.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.White),
+                                    )
+                                    Text(
+                                        text =
+                                            if (onAir) {
+                                                stringResource(R.string.nobar_live_badge)
+                                            } else {
+                                                stringResource(R.string.nobar_off_air_badge)
+                                            },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.width(8.dp))
+
+                            // Viewer count pill
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.45f),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.RemoveRedEye,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = formatViewerCount(viewerCount),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                    )
+                                }
+                            }
+
+                            if (fullscreen && st?.current?.movieTitle != null) {
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text =
+                                        buildString {
+                                            append(st.current.movieTitle)
+                                            st.current.episodeNumber?.takeIf { it.isNotBlank() }?.let {
+                                                append(" • Ep ")
+                                                append(it)
+                                            }
+                                        },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            } else {
+                                Spacer(Modifier.weight(1f))
+                            }
+
+                            if (currentSources.size > 1) {
+                                Surface(
+                                    onClick =
+                                        hapticClick {
+                                            controlsTouchTick++
+                                            showQualityDialog = true
+                                        },
+                                    shape = CircleShape,
+                                    color = Color.Black.copy(alpha = 0.45f),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.HighQuality,
+                                            contentDescription = stringResource(R.string.nobar_quality_title),
+                                            tint = Color.White,
+                                            modifier = Modifier.size(15.dp),
+                                        )
+                                        Text(
+                                            text = activeSource?.label() ?: "Auto",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                        )
+                                    }
+                                }
+                            }
+
+                            IconButton(
+                                onClick =
+                                    hapticClick {
+                                        controlsTouchTick++
+                                        fetchHttpState(silent = true)
+                                        realtimeClient.requestState()
+                                    },
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Refresh,
+                                    contentDescription = stringResource(R.string.nobar_refresh),
+                                    tint = Color.White,
+                                )
+                            }
+                        }
+
+                        // Bottom gradient & controls
+                        if (onAir) {
+                            Column(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .align(Alignment.BottomCenter)
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+                                            ),
+                                        )
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                            ) {
+                                if (liveDurationMs > 0L) {
+                                    val progress =
+                                        (liveElapsedMs.toFloat() / liveDurationMs.toFloat()).coerceIn(0f, 1f)
+                                    LinearProgressIndicator(
+                                        progress = { progress },
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(3.dp)
+                                                .clip(CircleShape),
+                                        color = Color(0xFFE53935),
+                                        trackColor = Color.White.copy(alpha = 0.25f),
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    IconButton(
+                                        onClick =
+                                            hapticClick {
+                                                controlsTouchTick++
+                                                if (player.isPlaying) {
+                                                    player.pause()
+                                                } else {
+                                                    resyncLive(forceReload = false)
+                                                    player.play()
+                                                }
+                                            },
+                                    ) {
+                                        Icon(
+                                            if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                        )
+                                    }
+
+                                    IconButton(
+                                        onClick =
+                                            hapticClick {
+                                                controlsTouchTick++
+                                                muted = !muted
+                                                player.volume = if (muted) 0f else 1f
+                                            },
+                                    ) {
+                                        Icon(
+                                            if (muted) {
+                                                Icons.AutoMirrored.Outlined.VolumeOff
+                                            } else {
+                                                Icons.AutoMirrored.Outlined.VolumeUp
+                                            },
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                        )
+                                    }
+
+                                    if (liveDurationMs > 0L) {
+                                        Text(
+                                            text = "${formatTimeMs(liveElapsedMs)} / ${formatTimeMs(liveDurationMs)}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White.copy(alpha = 0.88f),
+                                        )
+                                    }
+
+                                    Spacer(Modifier.weight(1f))
+
+                                    if (fullscreen) {
+                                        IconButton(
+                                            onClick =
+                                                hapticClick {
+                                                    controlsTouchTick++
+                                                    showLandscapeChat = !showLandscapeChat
+                                                },
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.ChatBubbleOutline,
+                                                contentDescription = null,
+                                                tint =
+                                                    if (showLandscapeChat) {
+                                                        Color.White
+                                                    } else {
+                                                        Color.White.copy(alpha = 0.45f)
+                                                    },
+                                            )
+                                        }
+                                        IconButton(onClick = hapticClick { handleTapLove() }) {
+                                            Icon(
+                                                Icons.Filled.Favorite,
+                                                contentDescription = stringResource(R.string.nobar_love),
+                                                tint = Color(0xFFFF4D6D),
+                                            )
+                                        }
+                                    }
+
+                                    IconButton(onClick = hapticClick { cycleResizeMode() }) {
+                                        Icon(
+                                            Icons.Outlined.AspectRatio,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                        )
+                                    }
+
+                                    IconButton(
+                                        onClick =
+                                            hapticClick {
+                                                controlsTouchTick++
+                                                fullscreen = !fullscreen
+                                            },
+                                    ) {
+                                        Icon(
+                                            if (fullscreen) {
+                                                Icons.Outlined.FullscreenExit
+                                            } else {
+                                                Icons.Outlined.Fullscreen
+                                            },
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (fullscreen) {
+            playerBlock(Modifier.fillMaxSize())
+        } else {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .imePadding(),
+            ) {
+                // 16:9 Live Video Player
+                playerBlock(
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f),
+                )
+
+                // Now Playing & Next Program Header
+                NobarProgramCard(
+                    state = tvState,
+                    connectionState = connectionState,
+                    countdownMs = nextCountdownMs,
+                    onOpenDetail = onOpenDetail,
+                )
+
+                // Live Comments List
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                ) {
+                    if (comments.isEmpty()) {
+                        Column(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .padding(24.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Icon(
+                                Icons.Outlined.LiveTv,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.size(40.dp),
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = stringResource(R.string.nobar_comments_empty),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.nobar_comments_empty_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(comments, key = { it.id }) { comment ->
+                                NobarCommentRow(
+                                    comment = comment,
+                                    onOpenProfile = onOpenProfile,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Bottom Comment Input & Love Reaction Bar
+                NobarInputBar(
+                    loggedIn = loggedIn,
+                    canComment = tvState?.permissions?.canComment != false,
+                    canLove = tvState?.permissions?.canLove != false,
+                    draft = commentDraft,
+                    onDraftChange = { commentDraft = it },
+                    onSend = ::handleSendComment,
+                    onLove = ::handleTapLove,
+                    onNeedLogin = onNeedLogin,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NobarProgramCard(
+    state: TvState?,
+    connectionState: TvConnectionState,
+    countdownMs: Long,
+    onOpenDetail: (String) -> Unit,
+) {
+    val current = state?.current
+    val next = state?.next
+    val channelTitle = state?.channelTitle?.takeIf { it.isNotBlank() } ?: stringResource(R.string.nobar_title)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (!current?.imagePoster.isNullOrBlank()) {
+                    AsyncImage(
+                        model = current?.imagePoster,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier =
+                            Modifier
+                                .size(width = 42.dp, height = 56.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    )
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = current?.movieTitle?.takeIf { it.isNotBlank() } ?: channelTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val epText =
+                            current?.episodeNumber?.takeIf { it.isNotBlank() }?.let {
+                                stringResource(R.string.nobar_episode_label, it)
+                            } ?: channelTitle
+                        Text(
+                            text = epText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val connLabel =
+                            when (connectionState) {
+                                TvConnectionState.CONNECTED -> stringResource(R.string.nobar_status_connected)
+                                TvConnectionState.RECONNECTING,
+                                TvConnectionState.CONNECTING,
+                                TvConnectionState.AUTHENTICATING,
+                                -> stringResource(R.string.nobar_status_connecting)
+                                else -> null
+                            }
+                        if (connLabel != null) {
+                            Surface(
+                                shape = CircleShape,
+                                color =
+                                    if (connectionState == TvConnectionState.CONNECTED) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                    },
+                            ) {
+                                Text(
+                                    text = connLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color =
+                                        if (connectionState == TvConnectionState.CONNECTED) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                val movieId = current?.movieId?.takeIf { it.isNotBlank() }
+                if (movieId != null) {
+                    FilledTonalIconButton(
+                        onClick = hapticClick { onOpenDetail(movieId) },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Outlined.OpenInNew,
+                            contentDescription = stringResource(R.string.nobar_open_anime),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+
+            if (next != null && !next.movieTitle.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text =
+                                buildString {
+                                    append(stringResource(R.string.nobar_next_up))
+                                    append(": ")
+                                    append(next.movieTitle)
+                                    next.episodeNumber?.takeIf { it.isNotBlank() }?.let {
+                                        append(" Ep ")
+                                        append(it)
+                                    }
+                                    if (countdownMs > 0L) {
+                                        append(" (")
+                                        append(formatTimeMs(countdownMs))
+                                        append(")")
+                                    }
+                                },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NobarCommentRow(
+    comment: TvComment,
+    onOpenProfile: (userId: String, username: String, avatar: String) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        UserAvatar(
+            username = comment.userName,
+            size = 32.dp,
+            pokemon = comment.userPokemon,
+            modifier =
+                if (!comment.userId.isNullOrBlank()) {
+                    Modifier.clickable {
+                        onOpenProfile(comment.userId, comment.userName, comment.userPokemon.orEmpty())
+                    }
+                } else {
+                    Modifier
+                },
+        )
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color =
+                if (comment.isMine) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+            modifier = Modifier.weight(1f),
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = comment.userName,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color =
+                        if (comment.isMine) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = comment.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color =
+                        if (comment.isMine) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NobarInputBar(
+    loggedIn: Boolean,
+    canComment: Boolean,
+    canLove: Boolean,
+    draft: String,
+    onDraftChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onLove: () -> Unit,
+    onNeedLogin: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 2.dp,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (!loggedIn) {
+                FilledTonalButton(
+                    onClick = hapticClick(block = onNeedLogin),
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.Login,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.nobar_login_to_chat))
+                }
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 11.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (draft.isEmpty()) {
+                            Text(
+                                text =
+                                    if (canComment) {
+                                        stringResource(R.string.nobar_comment_placeholder)
+                                    } else {
+                                        stringResource(R.string.nobar_comment_disabled)
+                                    },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        BasicTextField(
+                            value = draft,
+                            onValueChange = onDraftChange,
+                            enabled = canComment,
+                            singleLine = true,
+                            textStyle =
+                                MaterialTheme.typography.bodyMedium.copy(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = { onSend() }),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+
+                FilledTonalIconButton(
+                    onClick = hapticClick(block = onSend),
+                    enabled = canComment && draft.isNotBlank(),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.Send,
+                        contentDescription = stringResource(R.string.nobar_send),
+                    )
+                }
+            }
+
+            FilledTonalIconButton(
+                onClick = hapticClick(block = onLove),
+                enabled = canLove,
+                shapes = IconButtonDefaults.shapes(),
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = Color(0xFFFF4D6D).copy(alpha = 0.16f),
+                        contentColor = Color(0xFFFF4D6D),
+                    ),
+            ) {
+                Icon(
+                    if (loggedIn) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = stringResource(R.string.nobar_love),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NobarOffAirBackdrop(
+    state: TvState?,
+    loading: Boolean,
+    error: String?,
+    countdownMs: Long,
+    onRetry: () -> Unit,
+) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color(0xFF101216)),
+        contentAlignment = Alignment.Center,
+    ) {
+        val poster = state?.next?.imagePoster ?: state?.current?.imagePoster
+        if (!poster.isNullOrBlank()) {
+            AsyncImage(
+                model = poster,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alpha = 0.25f,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Column(
+            modifier = Modifier.padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when {
+                loading -> {
+                    AppLoadingIndicator(modifier = Modifier.size(40.dp))
+                    Text(
+                        text = stringResource(R.string.nobar_loading),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.85f),
+                    )
+                }
+
+                error != null -> {
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.9f),
+                    )
+                    Button(
+                        onClick = hapticClick(block = onRetry),
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(R.string.nobar_retry))
+                    }
+                }
+
+                else -> {
+                    Icon(
+                        Icons.Outlined.LiveTv,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.8f),
+                        modifier = Modifier.size(34.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.nobar_off_air_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                    )
+                    val subtitle =
+                        if (countdownMs > 0L && !state?.next?.movieTitle.isNullOrBlank()) {
+                            stringResource(
+                                R.string.nobar_starts_in,
+                                state?.next?.movieTitle.orEmpty(),
+                                formatTimeMs(countdownMs),
+                            )
+                        } else {
+                            stringResource(R.string.nobar_off_air_desc)
+                        }
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.78f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NobarDisabledView(onBack: () -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            Icons.Outlined.LiveTv,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.nobar_disabled),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(16.dp))
+        FilledTonalButton(
+            onClick = hapticClick(block = onBack),
+            shapes = ButtonDefaults.shapes(),
+        ) {
+            Text(stringResource(R.string.str_back))
+        }
+    }
+}
+
+private fun formatViewerCount(count: Int): String =
+    when {
+        count >= 1_000_000 -> String.format("%.1fM", count / 1_000_000f)
+        count >= 1_000 -> String.format("%.1fK", count / 1_000f)
+        else -> count.toString()
+    }
+
+private fun formatTimeMs(ms: Long): String {
+    val totalSec = (ms / 1_000L).coerceAtLeast(0L)
+    val h = totalSec / 3_600L
+    val m = (totalSec % 3_600L) / 60L
+    val s = totalSec % 60L
+    return if (h > 0L) {
+        String.format("%d:%02d:%02d", h, m, s)
+    } else {
+        String.format("%02d:%02d", m, s)
+    }
+}

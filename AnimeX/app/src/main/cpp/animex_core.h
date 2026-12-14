@@ -100,6 +100,9 @@ enum EndpointOperation {
   USER_NOTIFICATION_LIST = 85,
   USER_NOTIFICATION_CLAIM = 86,
   USER_NOTIFICATION_CLAIM_ALL = 87,
+  TV_STATE = 88,
+  TV_PLAYBACK = 89,
+  TV_REALTIME_URL = 90,
 };
 
 std::string decodeSecret(const char *maskedHexText);

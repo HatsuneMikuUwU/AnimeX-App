@@ -1,0 +1,427 @@
+package com.uwu.animex.data.tv
+
+import android.os.SystemClock
+import android.util.Log
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.security.NativeCore
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserSession
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+enum class TvConnectionState {
+    IDLE,
+    CONNECTING,
+    AUTHENTICATING,
+    CONNECTED,
+    RECONNECTING,
+    AUTH_REQUIRED,
+    DISCONNECTED,
+}
+
+sealed interface TvRealtimeEvent {
+    data class Snapshot(val state: TvState) : TvRealtimeEvent
+    data class Presence(val viewerCount: Int) : TvRealtimeEvent
+    data class CommentCreated(val comment: TvComment) : TvRealtimeEvent
+    data class LoveBatch(val count: Int, val batchId: String? = null) : TvRealtimeEvent
+    data class TimeSynced(val serverNowMs: Long) : TvRealtimeEvent
+    data class Ack(val operation: String, val status: String, val requestId: String?) : TvRealtimeEvent
+    data class Error(val code: String, val message: String, val retryAfterMs: Long = 0L) : TvRealtimeEvent
+    data class StateVersionChanged(val newVersion: Long) : TvRealtimeEvent
+}
+
+class TvRealtimeClient(
+    private val scope: CoroutineScope,
+    private val clock: TvClock,
+    private val channelId: String = TvState.DEFAULT_CHANNEL_ID,
+) {
+    private val gson = Gson()
+    private val wsClient by lazy {
+        NetworkModule.apiClient
+            .newBuilder()
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .pingInterval(25, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val _connectionState = MutableStateFlow(TvConnectionState.IDLE)
+    val connectionState: StateFlow<TvConnectionState> = _connectionState.asStateFlow()
+
+    private val _events = MutableSharedFlow<TvRealtimeEvent>(extraBufferCapacity = 64)
+    val events: SharedFlow<TvRealtimeEvent> = _events.asSharedFlow()
+
+    @Volatile
+    private var socket: WebSocket? = null
+
+    @Volatile
+    private var closedByUser = false
+
+    @Volatile
+    private var joined = false
+
+    @Volatile
+    private var pendingTimeRequestId: String? = null
+
+    @Volatile
+    private var pendingTimeSentMono: Long = 0L
+
+    @Volatile
+    private var lastStateVersion: Long = -1L
+
+    private var reconnectAttempt = 0
+    private var reconnectJob: Job? = null
+    private var timeSyncJob: Job? = null
+
+    fun connect() {
+        closedByUser = false
+        reconnectJob?.cancel()
+        openSocket()
+    }
+
+    fun disconnect() {
+        closedByUser = true
+        reconnectJob?.cancel()
+        timeSyncJob?.cancel()
+        if (joined) {
+            sendJson(baseEnvelope("tv.leave"))
+        }
+        joined = false
+        runCatching { socket?.close(1000, "bye") }
+        socket = null
+        _connectionState.value = TvConnectionState.DISCONNECTED
+    }
+
+    fun requestState() {
+        if (!joined) {
+            sendJson(baseEnvelope("tv.join"))
+        } else {
+            sendJson(baseEnvelope("tv.get_state"))
+        }
+    }
+
+    fun sendTimeSync() {
+        val reqId = newRequestId()
+        val mono = SystemClock.elapsedRealtime()
+        pendingTimeRequestId = reqId
+        pendingTimeSentMono = mono
+        val obj =
+            JsonObject().apply {
+                addProperty("event", "tv.time")
+                addProperty("request_id", reqId)
+                addProperty("client_sent_monotonic_ms", mono)
+            }
+        sendJson(obj)
+    }
+
+    fun sendComment(
+        slotId: String,
+        text: String,
+    ): String? {
+        if (!joined || slotId.isBlank() || text.isBlank()) return null
+        val reqId = newRequestId()
+        val obj =
+            baseEnvelope("tv.comment.send", reqId).apply {
+                addProperty("slot_id", slotId)
+                addProperty("text", text)
+            }
+        return if (sendJson(obj)) reqId else null
+    }
+
+    fun sendLove(
+        slotId: String,
+        count: Int,
+    ): Boolean {
+        if (!joined || slotId.isBlank() || count <= 0) return false
+        val obj =
+            baseEnvelope("tv.love.send").apply {
+                addProperty("slot_id", slotId)
+                addProperty("count", count)
+            }
+        return sendJson(obj)
+    }
+
+    private fun openSocket() {
+        runCatching { socket?.cancel() }
+        socket = null
+        joined = false
+        _connectionState.value =
+            if (reconnectAttempt == 0) TvConnectionState.CONNECTING else TvConnectionState.RECONNECTING
+
+        val url = NativeCore.path(NativeCore.TV_REALTIME_URL).ifBlank { "wss://alpha-realtime.animein.net/" }
+        val request = Request.Builder().url(url).build()
+
+        socket =
+            wsClient.newWebSocket(
+                request,
+                object : WebSocketListener() {
+                    override fun onOpen(
+                        webSocket: WebSocket,
+                        response: Response,
+                    ) {
+                        if (closedByUser) {
+                            webSocket.close(1000, "closed")
+                            return
+                        }
+                        reconnectAttempt = 0
+                        scope.launch { authenticate(webSocket, forceRefresh = false) }
+                    }
+
+                    override fun onMessage(
+                        webSocket: WebSocket,
+                        text: String,
+                    ) {
+                        handleIncoming(webSocket, text)
+                    }
+
+                    override fun onClosing(
+                        webSocket: WebSocket,
+                        code: Int,
+                        reason: String,
+                    ) {
+                        webSocket.close(code, reason)
+                    }
+
+                    override fun onClosed(
+                        webSocket: WebSocket,
+                        code: Int,
+                        reason: String,
+                    ) {
+                        joined = false
+                        timeSyncJob?.cancel()
+                        if (!closedByUser) scheduleReconnect()
+                    }
+
+                    override fun onFailure(
+                        webSocket: WebSocket,
+                        t: Throwable,
+                        response: Response?,
+                    ) {
+                        Log.w(TAG, "WS failure: ${t.message}")
+                        joined = false
+                        timeSyncJob?.cancel()
+                        if (!closedByUser) scheduleReconnect()
+                    }
+                },
+            )
+    }
+
+    private suspend fun authenticate(
+        webSocket: WebSocket,
+        forceRefresh: Boolean,
+    ) {
+        _connectionState.value = TvConnectionState.AUTHENTICATING
+        val token = UserApi.ensureAccessToken(forceRefresh = forceRefresh)
+        if (token.isNullOrBlank()) {
+            _connectionState.value = TvConnectionState.AUTH_REQUIRED
+            return
+        }
+        val authPayload =
+            JsonObject().apply {
+                addProperty("event", "auth")
+                addProperty("access_token", token)
+            }
+        webSocket.send(authPayload.toString())
+    }
+
+    private fun handleIncoming(
+        webSocket: WebSocket,
+        raw: String,
+    ) {
+        val root =
+            runCatching { JsonParser.parseString(raw) }
+                .getOrNull()
+                ?.takeIf { it.isJsonObject }
+                ?.asJsonObject ?: return
+
+        val event = root.str("event").orEmpty()
+        val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject ?: JsonObject()
+
+        when (event) {
+            "auth_ok" -> {
+                _connectionState.value = TvConnectionState.CONNECTED
+                joined = true
+                sendJson(baseEnvelope("tv.join"))
+                sendTimeSync()
+                startPeriodicTimeSync()
+            }
+
+            "auth_expiring" -> {
+                scope.launch { authenticate(webSocket, forceRefresh = true) }
+            }
+
+            "auth_required", "auth_error" -> {
+                if (UserSession.isLoggedIn()) {
+                    scope.launch { authenticate(webSocket, forceRefresh = true) }
+                } else {
+                    _connectionState.value = TvConnectionState.AUTH_REQUIRED
+                }
+            }
+
+            "tv.snapshot" -> {
+                val state = runCatching { gson.fromJson(data, TvState::class.java) }.getOrNull() ?: return
+                if (state.serverTimeMs > 0L) clock.seedFromServerTime(state.serverTimeMs)
+                lastStateVersion = state.stateVersion
+                _events.tryEmit(TvRealtimeEvent.Snapshot(state))
+            }
+
+            "tv.sync" -> {
+                val eventChannel = data.str("channel_id")
+                if (!eventChannel.isNullOrBlank() && eventChannel != channelId) return
+                val serverTime = data.longVal("server_time_ms")
+                if (serverTime > 0L) clock.seedFromServerTime(serverTime)
+                val ver = data.longVal("state_version")
+                if (ver > 0L && lastStateVersion >= 0L && ver != lastStateVersion) {
+                    lastStateVersion = ver
+                    sendJson(baseEnvelope("tv.get_state"))
+                    _events.tryEmit(TvRealtimeEvent.StateVersionChanged(ver))
+                } else if (serverTime > 0L) {
+                    _events.tryEmit(TvRealtimeEvent.TimeSynced(clock.nowServerMs()))
+                }
+            }
+
+            "tv.presence" -> {
+                val eventChannel = data.str("channel_id")
+                if (!eventChannel.isNullOrBlank() && eventChannel != channelId) return
+                val count = data.intVal("viewer_count").coerceAtLeast(0)
+                _events.tryEmit(TvRealtimeEvent.Presence(count))
+            }
+
+            "tv.comment.created" -> {
+                val text = data.str("text").orEmpty()
+                if (text.isBlank()) return
+                val id = data.str("id") ?: UUID.randomUUID().toString()
+                val userId = data.str("user_id")
+                val userName = data.str("user_name").orEmpty().ifBlank { "Viewer" }
+                val userPokemon = data.str("user_pokemon")
+                val createdAt = data.longVal("created_at_ms").takeIf { it > 0L } ?: System.currentTimeMillis()
+                val clientReqId = data.str("client_request_id")
+                val isMine = !userId.isNullOrBlank() && userId == UserSession.userId()
+                _events.tryEmit(
+                    TvRealtimeEvent.CommentCreated(
+                        TvComment(
+                            id = id,
+                            text = text,
+                            userId = userId,
+                            userName = userName,
+                            userPokemon = userPokemon,
+                            createdAtMs = createdAt,
+                            clientRequestId = clientReqId,
+                            isMine = isMine,
+                        ),
+                    ),
+                )
+            }
+
+            "tv.love.batch" -> {
+                val count = data.intVal("count").coerceAtLeast(1)
+                val batchId = data.str("batch_id")
+                _events.tryEmit(TvRealtimeEvent.LoveBatch(count = count, batchId = batchId))
+            }
+
+            "tv.time" -> {
+                val reqId = root.str("request_id")
+                val sentMono = root.longVal("client_sent_monotonic_ms")
+                if (reqId != null && reqId == pendingTimeRequestId && sentMono == pendingTimeSentMono) {
+                    val serverRecv = root.longVal("server_received_at_ms")
+                    val serverSent = root.longVal("server_sent_at_ms")
+                    pendingTimeRequestId = null
+                    if (clock.applyTimeSample(sentMono, serverRecv, serverSent)) {
+                        _events.tryEmit(TvRealtimeEvent.TimeSynced(clock.nowServerMs()))
+                    }
+                }
+            }
+
+            "tv.ack" -> {
+                val op = data.str("operation").orEmpty()
+                val status = data.str("status").orEmpty()
+                val reqId = root.str("request_id") ?: data.str("request_id")
+                _events.tryEmit(TvRealtimeEvent.Ack(op, status, reqId))
+            }
+
+            "tv.error" -> {
+                val code = data.str("code").orEmpty()
+                val msg = data.str("message").orEmpty()
+                val retryAfter = data.longVal("retry_after_ms").coerceAtLeast(0L)
+                if (code == "NOT_JOINED") {
+                    sendJson(baseEnvelope("tv.join"))
+                } else if (code == "STALE_SLOT" || code == "CHANNEL_OFF_AIR") {
+                    sendJson(baseEnvelope("tv.get_state"))
+                }
+                _events.tryEmit(TvRealtimeEvent.Error(code, msg, retryAfter))
+            }
+        }
+    }
+
+    private fun startPeriodicTimeSync() {
+        timeSyncJob?.cancel()
+        timeSyncJob =
+            scope.launch {
+                while (isActive && !closedByUser) {
+                    delay(30_000L)
+                    if (joined) sendTimeSync()
+                }
+            }
+    }
+
+    private fun scheduleReconnect() {
+        reconnectJob?.cancel()
+        reconnectJob =
+            scope.launch {
+                reconnectAttempt++
+                val backoffMs = (1_500L shl (reconnectAttempt - 1).coerceAtMost(3)).coerceAtMost(15_000L)
+                _connectionState.value = TvConnectionState.RECONNECTING
+                delay(backoffMs)
+                if (!closedByUser) openSocket()
+            }
+    }
+
+    private fun baseEnvelope(
+        event: String,
+        requestId: String = newRequestId(),
+    ): JsonObject =
+        JsonObject().apply {
+            addProperty("event", event)
+            addProperty("request_id", requestId)
+            addProperty("channel_id", channelId)
+        }
+
+    private fun sendJson(obj: JsonObject): Boolean =
+        runCatching { socket?.send(obj.toString()) == true }.getOrDefault(false)
+
+    private fun newRequestId(): String = UUID.randomUUID().toString()
+
+    private fun JsonObject.str(key: String): String? =
+        get(key)?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+
+    private fun JsonObject.longVal(key: String): Long =
+        get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->
+            runCatching { prim.asLong }.getOrNull() ?: prim.asString.trim().toLongOrNull()
+        } ?: 0L
+
+    private fun JsonObject.intVal(key: String): Int =
+        get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->
+            runCatching { prim.asInt }.getOrNull() ?: prim.asString.trim().toIntOrNull()
+        } ?: 0
+
+    companion object {
+        private const val TAG = "TvRealtimeClient"
+    }
+}

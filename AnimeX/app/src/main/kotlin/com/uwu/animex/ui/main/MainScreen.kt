@@ -53,6 +53,7 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -239,6 +240,7 @@ fun MainScreen(
     onOpenProfile: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     onOpenGlobalChat: () -> Unit = {},
+    onOpenNobar: () -> Unit = {},
     onOpenUpdate: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -451,6 +453,14 @@ fun MainScreen(
                                     Icon(Icons.Outlined.Forum, contentDescription = null)
                                 },
                                 label = { Text(stringResource(R.string.nav_global_chat)) },
+                            )
+                            NavigationRailItem(
+                                selected = false,
+                                onClick = hapticClick(block = onOpenNobar),
+                                icon = {
+                                    Icon(Icons.Outlined.LiveTv, contentDescription = null)
+                                },
+                                label = { Text(stringResource(R.string.nav_nobar)) },
                             )
                         }
                         NavigationRailItem(
@@ -719,6 +729,16 @@ fun MainScreen(
                                         Icon(
                                             Icons.Outlined.Forum,
                                             contentDescription = stringResource(R.string.global_chat_title),
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = hapticClick(block = onOpenNobar),
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.LiveTv,
+                                            contentDescription = stringResource(R.string.nobar_title),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
                                     }

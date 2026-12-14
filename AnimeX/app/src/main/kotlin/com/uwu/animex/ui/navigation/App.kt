@@ -42,6 +42,7 @@ import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.background.rememberActiveBackground
 import com.uwu.animex.ui.chat.GlobalChatScreen
+import com.uwu.animex.ui.tv.NobarScreen
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.OfflineBanner
@@ -330,6 +331,16 @@ fun App() {
                             )
                         }
                     }
+                    entry<Route.Nobar>(swipeDismiss = NavSwipeDirection.None) { key ->
+                        pages.Page(key) {
+                            NobarScreen(
+                                onBack = { nav.pop() },
+                                onOpenDetail = { nav.push(Route.Detail(it)) },
+                                onOpenProfile = openAnimeinProfile,
+                                onNeedLogin = openAnimeinLogin,
+                            )
+                        }
+                    }
                     entry<Route.NotificationSetup>(swipeDismiss = NavSwipeDirection.None) { key ->
                         pages.Page(key) {
                             OnboardingScreen(onFinish = { nav.pop() }, permissionsOnly = true)
@@ -361,6 +372,10 @@ fun App() {
                                 onOpenProfile = { showSettings = true },
                                 onOpenNotifications = { nav.push(Route.Notifications()) },
                                 onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
+                                onOpenNobar = {
+                                    if (MiniPlayerController.expanded) MiniPlayerController.minimize()
+                                    nav.push(Route.Nobar())
+                                },
                             )
                         }
                     }

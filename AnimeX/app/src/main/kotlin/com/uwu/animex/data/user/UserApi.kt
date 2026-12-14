@@ -20,6 +20,8 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.model.MovieArtworkPage
+import com.uwu.animex.data.tv.TvPlayback
+import com.uwu.animex.data.tv.TvState
 import com.uwu.animex.ui.common.PokemonAvatar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -1698,6 +1700,42 @@ object UserApi {
             }.getOrNull()
         }
         return null
+    }
+
+    suspend fun tvState(channelId: String = TvState.DEFAULT_CHANNEL_ID): TvState {
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.TV_STATE),
+                query = mapOf("channel_id" to channelId),
+                authed = UserSession.isLoggedIn(),
+                extraHeaders = mapOf("Cache-Control" to "no-store"),
+            )
+        val data =
+            root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: root
+        return gson.fromJson(data, TvState::class.java) ?: TvState(channelId = channelId)
+    }
+
+    suspend fun tvPlayback(
+        channelId: String = TvState.DEFAULT_CHANNEL_ID,
+        slotId: String,
+    ): TvPlayback? {
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.TV_PLAYBACK),
+                query = mapOf("channel_id" to channelId, "slot_id" to slotId),
+                authed = UserSession.isLoggedIn(),
+                extraHeaders = mapOf("Cache-Control" to "no-store"),
+            )
+        val data =
+            root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: root
+        val playbackObj =
+            data.get("playback")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: data
+        return runCatching { gson.fromJson(playbackObj, TvPlayback::class.java) }.getOrNull()
     }
 
     private fun <T> parseList(
