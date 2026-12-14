@@ -1188,13 +1188,6 @@ private fun GlobalChatRow(
                                     if (message.type.equals("A", true)) {
                                         Text("Admin", style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
                                     }
-                                    message.rank?.toIntOrNull()?.takeIf { it in 1..10 }?.let { rank ->
-                                        Text(
-                                            "R$rank",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = cs.secondary,
-                                        )
-                                    }
                                 }
 
                                 if (!message.id_chat_replay.isNullOrBlank() &&
