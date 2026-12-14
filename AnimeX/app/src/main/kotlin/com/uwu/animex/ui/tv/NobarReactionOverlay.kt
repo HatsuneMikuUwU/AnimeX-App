@@ -29,7 +29,7 @@ private val HeartPalette =
         Color(0xFFFFB3C1),
     )
 
-private data class FloatingHeart(
+internal data class FloatingHeart(
     val bornNanos: Long,
     val durationNanos: Long,
     val startXFraction: Float,

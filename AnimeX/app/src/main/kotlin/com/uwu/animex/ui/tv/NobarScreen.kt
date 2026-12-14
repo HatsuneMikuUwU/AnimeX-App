@@ -146,6 +146,7 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
@@ -504,7 +505,7 @@ fun NobarScreen(
 
                 is TvRealtimeEvent.Error -> {
                     if (event.message.isNotBlank()) {
-                        snackbar.show(event.message)
+                        snackbar.show(scope, event.message)
                     }
                 }
 
@@ -594,18 +595,18 @@ fun NobarScreen(
             return
         }
         if (slot.isNullOrBlank() || connectionState != TvConnectionState.CONNECTED) {
-            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_not_ready)) }
+            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_not_ready))
             return
         }
         val maxLen = st.limits?.commentMaxUtf16Units ?: 200
         if (text.length > maxLen) {
-            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_too_long, maxLen)) }
+            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_too_long, maxLen))
             return
         }
         val intervalMs = st.limits?.commentIntervalMs ?: 3_000L
         val now = System.currentTimeMillis()
         if (now - lastCommentSentAt < intervalMs) {
-            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_cooldown)) }
+            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_cooldown))
             return
         }
         val sentId = realtimeClient.sendComment(slotId = slot, text = text)
@@ -613,7 +614,7 @@ fun NobarScreen(
             lastCommentSentAt = now
             commentDraft = ""
         } else {
-            scope.launch { snackbar.show(AppStrings.get(R.string.nobar_comment_not_ready)) }
+            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_not_ready))
         }
     }
 
@@ -641,8 +642,10 @@ fun NobarScreen(
 
     if (showQualityDialog && currentSources.isNotEmpty()) {
         AppDialog(
-            onDismissRequest = { showQualityDialog = false },
-            title = { Text(stringResource(R.string.nobar_quality_title)) },
+            icon = Icons.Outlined.HighQuality,
+            title = stringResource(R.string.nobar_quality_title),
+            onDismiss = { showQualityDialog = false },
+            confirmButton = { DialogCancelButton(onClick = { showQualityDialog = false }) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     currentSources.forEach { src ->
@@ -650,30 +653,17 @@ fun NobarScreen(
                         val selected =
                             (preferredQuality > 0 && qNum == preferredQuality) ||
                                 (preferredQuality == 0 && src.url == activeSource?.url)
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .clickable {
-                                        preferredQuality = qNum
-                                        showQualityDialog = false
-                                    }
-                                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = selected, onClick = null)
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                text = src.label(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            )
-                        }
+                        DialogOptionRow(
+                            label = src.label(),
+                            selected = selected,
+                            onClick = {
+                                preferredQuality = qNum
+                                showQualityDialog = false
+                            },
+                        )
                     }
                 }
             },
-            dismissButton = { DialogCancelButton(onClick = { showQualityDialog = false }) },
         )
     }
 
