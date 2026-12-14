@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Refresh
@@ -29,7 +31,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -209,3 +215,41 @@ fun contentTopPadding(): Dp {
 
 @Composable
 fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+@Composable
+fun isListScrollingUp(listState: LazyListState): Boolean {
+    var previousIndex by remember(listState) { mutableIntStateOf(listState.firstVisibleItemIndex) }
+    var previousOffset by remember(listState) { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
+    return remember(listState) {
+        derivedStateOf {
+            val up =
+                if (previousIndex != listState.firstVisibleItemIndex) {
+                    previousIndex > listState.firstVisibleItemIndex
+                } else {
+                    previousOffset >= listState.firstVisibleItemScrollOffset
+                }
+            previousIndex = listState.firstVisibleItemIndex
+            previousOffset = listState.firstVisibleItemScrollOffset
+            up
+        }
+    }.value
+}
+
+@Composable
+fun isGridScrollingUp(gridState: LazyGridState): Boolean {
+    var previousIndex by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemIndex) }
+    var previousOffset by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemScrollOffset) }
+    return remember(gridState) {
+        derivedStateOf {
+            val up =
+                if (previousIndex != gridState.firstVisibleItemIndex) {
+                    previousIndex > gridState.firstVisibleItemIndex
+                } else {
+                    previousOffset >= gridState.firstVisibleItemScrollOffset
+                }
+            previousIndex = gridState.firstVisibleItemIndex
+            previousOffset = gridState.firstVisibleItemScrollOffset
+            up
+        }
+    }.value
+}

@@ -116,58 +116,6 @@ internal enum class EpisodeSort(
         get() = labelProvider()
 }
 
-@Composable
-internal fun EpisodeSortSheet(
-    current: EpisodeSort,
-    onDismiss: () -> Unit,
-    onSelect: (EpisodeSort) -> Unit,
-) {
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
-    AppModalBottomSheet(
-        modifier = Modifier.statusBarsPadding(),
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
-        WindowBlurEffect()
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            val entries = EpisodeSort.entries
-            entries.forEachIndexed { index, sort ->
-                SheetOptionItem(
-                    index = index,
-                    count = entries.size,
-                    icon = sort.icon,
-                    label = sort.label,
-                    selected = sort == current,
-                    onClick = { onSelect(sort) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun isScrollingUp(listState: LazyListState): Boolean {
-    var previousIndex by remember(listState) { mutableIntStateOf(listState.firstVisibleItemIndex) }
-    var previousOffset by remember(listState) { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
-    return remember(listState) {
-        derivedStateOf {
-            val up =
-                if (previousIndex != listState.firstVisibleItemIndex) {
-                    previousIndex > listState.firstVisibleItemIndex
-                } else {
-                    previousOffset >= listState.firstVisibleItemScrollOffset
-                }
-            previousIndex = listState.firstVisibleItemIndex
-            previousOffset = listState.firstVisibleItemScrollOffset
-            up
-        }
-    }.value
-}
-
 internal enum class PlayKind { Play, Resume, ContinueNext }
 
 internal data class PlayTarget(

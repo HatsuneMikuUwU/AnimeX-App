@@ -1,21 +1,28 @@
 package com.uwu.animex.ui.common
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +35,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.ui.util.WindowBlurEffect
 
 private val ItemOuter = 19.dp
 
@@ -153,4 +161,78 @@ fun SheetOptionItem(
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun <T> OptionSelectionSheet(
+    options: List<T>,
+    current: T,
+    iconOf: (T) -> ImageVector,
+    labelOf: @Composable (T) -> String,
+    onDismiss: () -> Unit,
+    onSelect: (T) -> Unit,
+) {
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+    AppModalBottomSheet(
+        modifier = Modifier.statusBarsPadding(),
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        WindowBlurEffect()
+        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            options.forEachIndexed { index, option ->
+                SheetOptionItem(
+                    index = index,
+                    count = options.size,
+                    icon = iconOf(option),
+                    label = labelOf(option),
+                    selected = option == current,
+                    onClick = { onSelect(option) },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun <T> SortFloatingActionButton(
+    current: T,
+    expanded: Boolean,
+    iconOf: (T) -> ImageVector,
+    labelOf: @Composable (T) -> String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    animationLabel: String = "sort-fab",
+) {
+    val motion = MaterialTheme.motionScheme
+    ExtendedFloatingActionButton(
+        onClick = hapticClick(block = onClick),
+        expanded = expanded,
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.padding(bottom = LocalMiniPlayerInset.current),
+        icon = {
+            AnimatedContent(
+                targetState = current,
+                transitionSpec = { AppMotion.crossfade(motion) },
+                label = "$animationLabel-icon",
+            ) { s ->
+                Icon(iconOf(s), contentDescription = null)
+            }
+        },
+        text = {
+            AnimatedContent(
+                targetState = current,
+                transitionSpec = { AppMotion.crossfade(motion) },
+                label = "$animationLabel-text",
+            ) { s ->
+                Text(labelOf(s))
+            }
+        },
+    )
 }

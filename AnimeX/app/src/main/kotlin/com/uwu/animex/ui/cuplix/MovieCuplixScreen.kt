@@ -2,22 +2,17 @@
 
 package com.uwu.animex.ui.cuplix
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Movie
@@ -26,14 +21,9 @@ import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -59,8 +49,6 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
-import com.uwu.animex.ui.common.AppModalBottomSheet
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
 import com.uwu.animex.ui.common.CuplixCardBadge
@@ -68,14 +56,13 @@ import com.uwu.animex.ui.common.CuplixCardPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
-import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.SheetOptionItem
+import com.uwu.animex.ui.common.OptionSelectionSheet
+import com.uwu.animex.ui.common.SortFloatingActionButton
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
-import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
 
 private const val MOVIE_CUPLIX_LOAD_MORE_THRESHOLD = 4
@@ -90,25 +77,6 @@ private enum class MovieCuplixSort(
     Likes("likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp, CuplixCardBadge.Likes),
     Views("views", R.string.str_cuplix_sort_views, Icons.Outlined.Visibility, CuplixCardBadge.Views),
     Episode("episode", R.string.str_cuplix_sort_episode, Icons.Outlined.FormatListNumbered, CuplixCardBadge.Episode),
-}
-
-@Composable
-private fun isCuplixGridScrollingUp(gridState: LazyGridState): Boolean {
-    var previousIndex by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemIndex) }
-    var previousOffset by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemScrollOffset) }
-    return remember(gridState) {
-        derivedStateOf {
-            val up =
-                if (previousIndex != gridState.firstVisibleItemIndex) {
-                    previousIndex > gridState.firstVisibleItemIndex
-                } else {
-                    previousOffset >= gridState.firstVisibleItemScrollOffset
-                }
-            previousIndex = gridState.firstVisibleItemIndex
-            previousOffset = gridState.firstVisibleItemScrollOffset
-            up
-        }
-    }.value
 }
 
 @Composable
@@ -131,7 +99,7 @@ fun MovieCuplixScreen(
     var loadFailed by remember(movieId, sort) { mutableStateOf(false) }
 
     val gridState = rememberLazyGridState()
-    val fabExpanded = isCuplixGridScrollingUp(gridState)
+    val fabExpanded = isGridScrollingUp(gridState)
     val scope = rememberCoroutineScope()
 
     fun loadPage(
@@ -211,30 +179,13 @@ fun MovieCuplixScreen(
             )
         },
         floatingActionButton = {
-            val motion = MaterialTheme.motionScheme
-            ExtendedFloatingActionButton(
-                onClick = hapticClick { showSortSheet = true },
+            SortFloatingActionButton(
+                current = sort,
                 expanded = fabExpanded,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.padding(bottom = LocalMiniPlayerInset.current),
-                icon = {
-                    AnimatedContent(
-                        targetState = sort,
-                        transitionSpec = { AppMotion.crossfade(motion) },
-                        label = "movie-cuplix-sort-icon",
-                    ) { s ->
-                        Icon(s.icon, contentDescription = null)
-                    }
-                },
-                text = {
-                    AnimatedContent(
-                        targetState = sort,
-                        transitionSpec = { AppMotion.crossfade(motion) },
-                        label = "movie-cuplix-sort-text",
-                    ) { s ->
-                        Text(stringResource(s.labelRes))
-                    }
-                },
+                iconOf = { it.icon },
+                labelOf = { stringResource(it.labelRes) },
+                onClick = { showSortSheet = true },
+                animationLabel = "movie-cuplix-sort",
             )
         },
         containerColor = screenContainerColor(),
@@ -321,8 +272,11 @@ fun MovieCuplixScreen(
     }
 
     if (showSortSheet) {
-        MovieCuplixSortSheet(
+        OptionSelectionSheet(
+            options = MovieCuplixSort.entries,
             current = sort,
+            iconOf = { it.icon },
+            labelOf = { stringResource(it.labelRes) },
             onDismiss = { showSortSheet = false },
             onSelect = { selected ->
                 showSortSheet = false
@@ -332,38 +286,5 @@ fun MovieCuplixScreen(
                 }
             },
         )
-    }
-}
-
-@Composable
-private fun MovieCuplixSortSheet(
-    current: MovieCuplixSort,
-    onDismiss: () -> Unit,
-    onSelect: (MovieCuplixSort) -> Unit,
-) {
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
-    AppModalBottomSheet(
-        modifier = Modifier.statusBarsPadding(),
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
-        WindowBlurEffect()
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            val entries = MovieCuplixSort.entries
-            entries.forEachIndexed { index, sort ->
-                SheetOptionItem(
-                    index = index,
-                    count = entries.size,
-                    icon = sort.icon,
-                    label = stringResource(sort.labelRes),
-                    selected = sort == current,
-                    onClick = { onSelect(sort) },
-                )
-            }
-        }
     }
 }

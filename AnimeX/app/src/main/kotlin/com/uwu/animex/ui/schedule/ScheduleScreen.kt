@@ -57,7 +57,7 @@ import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.list.isGridScrollingUp
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import java.util.Calendar

@@ -2,21 +2,15 @@
 
 package com.uwu.animex.ui.cuplix
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.History
@@ -24,19 +18,15 @@ import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,8 +44,6 @@ import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.ui.background.screenContainerColor
-import com.uwu.animex.ui.common.AppModalBottomSheet
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
 import com.uwu.animex.ui.common.CuplixCardBadge
@@ -63,15 +51,15 @@ import com.uwu.animex.ui.common.CuplixCardPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
-import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.SheetOptionItem
+import com.uwu.animex.ui.common.OptionSelectionSheet
+import com.uwu.animex.ui.common.SortFloatingActionButton
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.detail.DetailActionButton
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
 
 private const val LOAD_MORE_THRESHOLD = 4
@@ -94,25 +82,6 @@ private enum class CuplixAllSort(
 }
 
 @Composable
-private fun isAllCuplixGridScrollingUp(gridState: LazyGridState): Boolean {
-    var previousIndex by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemIndex) }
-    var previousOffset by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemScrollOffset) }
-    return remember(gridState) {
-        derivedStateOf {
-            val up =
-                if (previousIndex != gridState.firstVisibleItemIndex) {
-                    previousIndex > gridState.firstVisibleItemIndex
-                } else {
-                    previousOffset >= gridState.firstVisibleItemScrollOffset
-                }
-            previousIndex = gridState.firstVisibleItemIndex
-            previousOffset = gridState.firstVisibleItemScrollOffset
-            up
-        }
-    }.value
-}
-
-@Composable
 fun CuplixAllScreen(
     onBack: () -> Unit,
     onPlay: (Cuplix) -> Unit,
@@ -122,7 +91,7 @@ fun CuplixAllScreen(
     val feed by CuplixAllFeed.state.collectAsStateWithLifecycle()
     val clips = feed.clips
     val gridState = rememberLazyGridState()
-    val fabExpanded = isAllCuplixGridScrollingUp(gridState)
+    val fabExpanded = isGridScrollingUp(gridState)
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     var sort by remember { mutableStateOf(CuplixAllSort.fromApi(CuplixAllFeed.currentSort())) }
@@ -176,30 +145,13 @@ fun CuplixAllScreen(
             )
         },
         floatingActionButton = {
-            val motion = MaterialTheme.motionScheme
-            ExtendedFloatingActionButton(
-                onClick = hapticClick { showSortSheet = true },
+            SortFloatingActionButton(
+                current = sort,
                 expanded = fabExpanded,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.padding(bottom = LocalMiniPlayerInset.current),
-                icon = {
-                    AnimatedContent(
-                        targetState = sort,
-                        transitionSpec = { AppMotion.crossfade(motion) },
-                        label = "cuplix-all-sort-icon",
-                    ) { s ->
-                        Icon(s.icon, contentDescription = null)
-                    }
-                },
-                text = {
-                    AnimatedContent(
-                        targetState = sort,
-                        transitionSpec = { AppMotion.crossfade(motion) },
-                        label = "cuplix-all-sort-text",
-                    ) { s ->
-                        Text(stringResource(s.labelRes))
-                    }
-                },
+                iconOf = { it.icon },
+                labelOf = { stringResource(it.labelRes) },
+                onClick = { showSortSheet = true },
+                animationLabel = "cuplix-all-sort",
             )
         },
         containerColor = screenContainerColor(),
@@ -273,8 +225,11 @@ fun CuplixAllScreen(
     }
 
     if (showSortSheet) {
-        CuplixAllSortSheet(
+        OptionSelectionSheet(
+            options = CuplixAllSort.entries,
             current = sort,
+            iconOf = { it.icon },
+            labelOf = { stringResource(it.labelRes) },
             onDismiss = { showSortSheet = false },
             onSelect = { selected ->
                 showSortSheet = false
@@ -287,38 +242,5 @@ fun CuplixAllScreen(
                 }
             },
         )
-    }
-}
-
-@Composable
-private fun CuplixAllSortSheet(
-    current: CuplixAllSort,
-    onDismiss: () -> Unit,
-    onSelect: (CuplixAllSort) -> Unit,
-) {
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
-    AppModalBottomSheet(
-        modifier = Modifier.statusBarsPadding(),
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
-        WindowBlurEffect()
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            val entries = CuplixAllSort.entries
-            entries.forEachIndexed { index, sort ->
-                SheetOptionItem(
-                    index = index,
-                    count = entries.size,
-                    icon = sort.icon,
-                    label = stringResource(sort.labelRes),
-                    selected = sort == current,
-                    onClick = { onSelect(sort) },
-                )
-            }
-        }
     }
 }

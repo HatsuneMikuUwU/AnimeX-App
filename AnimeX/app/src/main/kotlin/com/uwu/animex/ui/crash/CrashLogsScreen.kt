@@ -86,7 +86,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.detail.isScrollingUp
+import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -116,7 +116,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
     var selectedLevel by remember { mutableStateOf<LogLevel?>(null) }
     val paused by AppLogManager.paused.collectAsStateWithLifecycle()
     val liveListState = rememberLazyListState()
-    val fabExpanded = isScrollingUp(liveListState)
+    val fabExpanded = isListScrollingUp(liveListState)
 
     val liveEntries by AppLogManager.entries.collectAsStateWithLifecycle()
     val filteredLive =

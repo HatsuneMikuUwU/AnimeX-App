@@ -363,21 +363,3 @@ private fun ResultRowCard(
     }
 }
 
-@Composable
-internal fun isListScrollingUp(listState: LazyListState): Boolean {
-    var previousIndex by remember(listState) { mutableIntStateOf(listState.firstVisibleItemIndex) }
-    var previousOffset by remember(listState) { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
-    return remember(listState) {
-        derivedStateOf {
-            val up =
-                if (previousIndex != listState.firstVisibleItemIndex) {
-                    previousIndex > listState.firstVisibleItemIndex
-                } else {
-                    previousOffset >= listState.firstVisibleItemScrollOffset
-                }
-            previousIndex = listState.firstVisibleItemIndex
-            previousOffset = listState.firstVisibleItemScrollOffset
-            up
-        }
-    }.value
-}

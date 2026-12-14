@@ -103,7 +103,7 @@ import com.uwu.animex.ui.common.invalidateTotalEpisodes
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.list.isGridScrollingUp
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.local.LocalBookmarkList
 import com.uwu.animex.ui.local.LocalProgressCard
 import com.uwu.animex.ui.util.WindowBlurEffect

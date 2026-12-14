@@ -115,44 +115,6 @@ internal enum class GallerySort(
     Newest("new", R.string.gallery_sort_new, Icons.Outlined.Update),
 }
 
-@Composable
-internal fun isListScrollingUp(listState: LazyListState): Boolean {
-    var previousIndex by remember(listState) { mutableIntStateOf(listState.firstVisibleItemIndex) }
-    var previousOffset by remember(listState) { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
-    return remember(listState) {
-        derivedStateOf {
-            val up =
-                if (previousIndex != listState.firstVisibleItemIndex) {
-                    previousIndex > listState.firstVisibleItemIndex
-                } else {
-                    previousOffset >= listState.firstVisibleItemScrollOffset
-                }
-            previousIndex = listState.firstVisibleItemIndex
-            previousOffset = listState.firstVisibleItemScrollOffset
-            up
-        }
-    }.value
-}
-
-@Composable
-internal fun isGridScrollingUp(gridState: LazyGridState): Boolean {
-    var previousIndex by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemIndex) }
-    var previousOffset by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemScrollOffset) }
-    return remember(gridState) {
-        derivedStateOf {
-            val up =
-                if (previousIndex != gridState.firstVisibleItemIndex) {
-                    previousIndex > gridState.firstVisibleItemIndex
-                } else {
-                    previousOffset >= gridState.firstVisibleItemScrollOffset
-                }
-            previousIndex = gridState.firstVisibleItemIndex
-            previousOffset = gridState.firstVisibleItemScrollOffset
-            up
-        }
-    }.value
-}
-
 internal fun MovieArtwork.withToggledVote(target: String): Pair<MovieArtwork, String> {
     val current = action?.trim()?.uppercase().orEmpty()
     val nextAction = if (current == target) "-" else target
@@ -215,39 +177,6 @@ internal fun MovieArtwork.externalSourceLabel(): String =
         isAniZip -> stringResource(R.string.gallery_source_anizip)
         else -> username?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_unknown_user)
     }
-
-@Composable
-internal fun GallerySortSheet(
-    current: GallerySort,
-    onDismiss: () -> Unit,
-    onSelect: (GallerySort) -> Unit,
-) {
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
-    AppModalBottomSheet(
-        modifier = Modifier.statusBarsPadding(),
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
-        WindowBlurEffect()
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            val entries = GallerySort.entries
-            entries.forEachIndexed { index, sort ->
-                SheetOptionItem(
-                    index = index,
-                    count = entries.size,
-                    icon = sort.icon,
-                    label = stringResource(sort.labelRes),
-                    selected = sort == current,
-                    onClick = { onSelect(sort) },
-                )
-            }
-        }
-    }
-}
 
 @Composable
 internal fun GalleryMineCard(

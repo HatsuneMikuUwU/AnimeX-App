@@ -103,6 +103,8 @@ import com.uwu.animex.ui.common.FloatingTabBarMargin
 import com.uwu.animex.ui.common.FloatingTabBarOverlay
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
+import com.uwu.animex.ui.common.OptionSelectionSheet
+import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.floatingTabBarSpace
@@ -234,10 +236,10 @@ fun DetailScreen(
     val episodeState = rememberLazyListState()
     val seasonState = rememberLazyListState()
     val characterState = rememberLazyListState()
-    val infoUp = isScrollingUp(infoState)
-    val episodeUp = isScrollingUp(episodeState)
-    val seasonUp = isScrollingUp(seasonState)
-    val characterUp = isScrollingUp(characterState)
+    val infoUp = isListScrollingUp(infoState)
+    val episodeUp = isListScrollingUp(episodeState)
+    val seasonUp = isListScrollingUp(seasonState)
+    val characterUp = isListScrollingUp(characterState)
 
     val isWaitingStatus =
         remember(movie?.status) {
@@ -716,8 +718,11 @@ fun DetailScreen(
     }
 
     if (showSortSheet) {
-        EpisodeSortSheet(
+        OptionSelectionSheet(
+            options = EpisodeSort.entries,
             current = episodeSort,
+            iconOf = { it.icon },
+            labelOf = { it.label },
             onDismiss = { showSortSheet = false },
             onSelect = {
                 setSort(it)

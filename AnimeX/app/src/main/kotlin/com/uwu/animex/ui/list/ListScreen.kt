@@ -83,6 +83,7 @@ import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.rememberContinueWatching
 import com.uwu.animex.ui.cuplix.CuplixClearDialog
 import com.uwu.animex.ui.detail.DetailActionButton
@@ -487,25 +488,6 @@ private fun GenreFilterButton(
             }
         }
     }
-}
-
-@Composable
-internal fun isGridScrollingUp(gridState: LazyGridState): Boolean {
-    var previousIndex by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemIndex) }
-    var previousOffset by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemScrollOffset) }
-    return remember(gridState) {
-        derivedStateOf {
-            val up =
-                if (previousIndex != gridState.firstVisibleItemIndex) {
-                    previousIndex > gridState.firstVisibleItemIndex
-                } else {
-                    previousOffset >= gridState.firstVisibleItemScrollOffset
-                }
-            previousIndex = gridState.firstVisibleItemIndex
-            previousOffset = gridState.firstVisibleItemScrollOffset
-            up
-        }
-    }.value
 }
 
 @Composable

@@ -92,6 +92,7 @@ import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels

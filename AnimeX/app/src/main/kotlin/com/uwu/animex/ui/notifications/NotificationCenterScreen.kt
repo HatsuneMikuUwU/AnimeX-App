@@ -68,7 +68,7 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.detail.isScrollingUp
+import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.util.WindowBlurEffect
 
@@ -99,7 +99,7 @@ fun NotificationCenterScreen(
     val watching = remember(alerts) { alerts.values.sortedByDescending { it.createdAt } }
     val historyState = rememberLazyListState()
     val watchingState = rememberLazyListState()
-    val fabExpanded = isScrollingUp(if (current == CenterTab.History) historyState else watchingState)
+    val fabExpanded = isListScrollingUp(if (current == CenterTab.History) historyState else watchingState)
     val counts = mapOf(CenterTab.History to history.size, CenterTab.Watching to watching.size)
 
     val backdrop = rememberBlurBackdrop()

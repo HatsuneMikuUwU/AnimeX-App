@@ -84,6 +84,9 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.OptionSelectionSheet
+import com.uwu.animex.ui.common.SortFloatingActionButton
+import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -382,30 +385,13 @@ fun CoverGalleryScreen(
             )
         },
         floatingActionButton = {
-            val motion = MaterialTheme.motionScheme
-            ExtendedFloatingActionButton(
-                onClick = hapticClick { showSortSheet = true },
+            SortFloatingActionButton(
+                current = sort,
                 expanded = fabExpanded,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.padding(bottom = LocalMiniPlayerInset.current),
-                icon = {
-                    AnimatedContent(
-                        targetState = sort,
-                        transitionSpec = { AppMotion.crossfade(motion) },
-                        label = "cover-sort-icon",
-                    ) { s ->
-                        Icon(s.icon, contentDescription = null)
-                    }
-                },
-                text = {
-                    AnimatedContent(
-                        targetState = sort,
-                        transitionSpec = { AppMotion.crossfade(motion) },
-                        label = "cover-sort-text",
-                    ) { s ->
-                        Text(stringResource(s.labelRes))
-                    }
-                },
+                iconOf = { it.icon },
+                labelOf = { stringResource(it.labelRes) },
+                onClick = { showSortSheet = true },
+                animationLabel = "cover-sort",
             )
         },
     ) { pad ->
@@ -518,8 +504,11 @@ fun CoverGalleryScreen(
     }
 
     if (showSortSheet) {
-        GallerySortSheet(
+        OptionSelectionSheet(
+            options = GallerySort.entries,
             current = sort,
+            iconOf = { it.icon },
+            labelOf = { stringResource(it.labelRes) },
             onDismiss = { showSortSheet = false },
             onSelect = { selected ->
                 sort = selected
