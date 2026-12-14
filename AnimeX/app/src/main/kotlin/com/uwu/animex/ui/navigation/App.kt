@@ -239,7 +239,7 @@ fun App() {
 
     val onboarding = top is Route.Onboarding
     val hidePlayerOverlay =
-        onboarding || top is Route.Cuplix || top is Route.Clips || top is Route.ClipsSaved || top is Route.ClipsHistory || top is Route.MovieCuplix
+        onboarding || top is Route.Cuplix || top is Route.Nobar
     val hasFloatingBottomBar =
         !isLandscape &&
             (
@@ -247,7 +247,8 @@ fun App() {
                     top is Route.Detail ||
                     top is Route.Mal ||
                     top is Route.AniList ||
-                    top is Route.Animein
+                    top is Route.Animein ||
+                    top is Route.AnimeinUser
             )
 
     val miniPlayerInset =
