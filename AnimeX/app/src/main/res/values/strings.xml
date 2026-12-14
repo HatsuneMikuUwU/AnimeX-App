@@ -1383,4 +1383,11 @@
     <string name="nobar_send">Send</string>
     <string name="nobar_love">Send love</string>
     <string name="nobar_disabled">AnimeIN account features are disabled in Settings.</string>
+    <string name="nobar_maintenance_title">Broadcast is under maintenance</string>
+    <string name="nobar_maintenance_desc">Please check back shortly.</string>
+    <string name="nobar_comment_pending">Waiting for previous comment confirmation.</string>
+    <string name="nobar_comments_toggle">Toggle live comments</string>
+    <string name="nobar_scale_fit">Fit</string>
+    <string name="nobar_scale_zoom">Zoom</string>
+    <string name="nobar_scale_fill">Fill</string>
 </resources>

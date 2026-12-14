@@ -1366,4 +1366,11 @@
     <string name="nobar_send">Kirim</string>
     <string name="nobar_love">Kirim love</string>
     <string name="nobar_disabled">Fitur akun AnimeIN sedang dinonaktifkan di Pengaturan.</string>
+    <string name="nobar_maintenance_title">Siaran sedang dalam pemeliharaan</string>
+    <string name="nobar_maintenance_desc">Silakan cek kembali beberapa saat lagi.</string>
+    <string name="nobar_comment_pending">Menunggu konfirmasi komentar sebelumnya.</string>
+    <string name="nobar_comments_toggle">Tampilkan komentar live</string>
+    <string name="nobar_scale_fit">Pas</string>
+    <string name="nobar_scale_zoom">Zoom</string>
+    <string name="nobar_scale_fill">Penuh</string>
 </resources>
