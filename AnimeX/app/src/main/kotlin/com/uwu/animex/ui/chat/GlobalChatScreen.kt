@@ -233,7 +233,7 @@ fun GlobalChatScreen(
 
     LaunchedEffect(replyTarget) {
         if (replyTarget != null) {
-            runCatching { focusRequester.requestFocus() }
+            val _ = runCatching { focusRequester.requestFocus() }
         }
     }
 

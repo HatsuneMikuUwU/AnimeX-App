@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.input.then
@@ -843,7 +843,7 @@ private fun MovieEditFieldEditor(
                             },
                             placeholder = { Text("DD") },
                             lineLimits = TextFieldLineLimits.SingleLine,
-                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLength(2)),
+                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             enabled = !busy,
                             colors = borderlessColors,
@@ -861,7 +861,7 @@ private fun MovieEditFieldEditor(
                             },
                             placeholder = { Text("MM") },
                             lineLimits = TextFieldLineLimits.SingleLine,
-                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLength(2)),
+                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             enabled = !busy,
                             colors = borderlessColors,
@@ -879,7 +879,7 @@ private fun MovieEditFieldEditor(
                             },
                             placeholder = { Text("YYYY") },
                             lineLimits = TextFieldLineLimits.SingleLine,
-                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLength(4)),
+                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(4)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             enabled = !busy,
                             colors = borderlessColors,

@@ -83,7 +83,7 @@ internal fun parseAuthTokens(
 }
 
 object UserApi {
-    const val APK_VER = "5.2.7"
+    const val APK_VER = "5.3.0"
     private const val GUEST_APP_ID = "animein-apk"
     private const val GUEST_PACKAGE_NAME = "okeko.animein.stream"
 

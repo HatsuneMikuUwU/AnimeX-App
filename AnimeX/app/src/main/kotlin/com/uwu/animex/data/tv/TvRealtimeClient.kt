@@ -5,7 +5,7 @@ import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import okhttp3.ConnectionSpec
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -55,9 +57,14 @@ class TvRealtimeClient(
 ) {
     private val gson = Gson()
     private val wsClient by lazy {
-        NetworkModule.apiClient
-            .newBuilder()
+        OkHttpClient
+            .Builder()
+            .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
+            .dns(DohDns)
+            .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(0, TimeUnit.MILLISECONDS)
             .pingInterval(25, TimeUnit.SECONDS)
             .build()
     }
@@ -104,7 +111,7 @@ class TvRealtimeClient(
             sendJson(baseEnvelope("tv.leave"))
         }
         joined = false
-        runCatching { socket?.close(1000, "bye") }
+        val _ = runCatching { socket?.close(1000, "bye") }
         socket = null
         _connectionState.value = TvConnectionState.DISCONNECTED
     }
@@ -159,14 +166,22 @@ class TvRealtimeClient(
     }
 
     private fun openSocket() {
-        runCatching { socket?.cancel() }
+        val _ = runCatching { socket?.cancel() }
         socket = null
         joined = false
         _connectionState.value =
             if (reconnectAttempt == 0) TvConnectionState.CONNECTING else TvConnectionState.RECONNECTING
 
         val url = NativeCore.path(NativeCore.TV_REALTIME_URL).ifBlank { "wss://alpha-realtime.animein.net/" }
-        val request = Request.Builder().url(url).build()
+        val request =
+            Request
+                .Builder()
+                .url(url)
+                .header(
+                    "User-Agent",
+                    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+                )
+                .build()
 
         socket =
             wsClient.newWebSocket(

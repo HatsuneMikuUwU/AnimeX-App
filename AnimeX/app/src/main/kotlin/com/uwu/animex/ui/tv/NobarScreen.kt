@@ -41,7 +41,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -57,7 +60,7 @@ import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.LiveTv
-import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
@@ -74,7 +77,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -220,7 +222,7 @@ fun NobarScreen(
 
     val comments = remember { mutableStateListOf<TvComment>() }
     val seenCommentIds = remember { LinkedHashSet<String>() }
-    var commentDraft by remember { mutableStateOf("") }
+    val commentState = rememberTextFieldState()
     var lastCommentSentAt by remember { mutableLongStateOf(0L) }
     var pendingLoveCount by remember { mutableIntStateOf(0) }
 
@@ -228,7 +230,7 @@ fun NobarScreen(
 
     // Pause any active anime playback session so audio doesn't overlap
     DisposableEffect(Unit) {
-        runCatching { PlaybackSessions.current?.player?.pause() }
+        val _ = runCatching { PlaybackSessions.current?.player?.pause() }
         onDispose { }
     }
 
@@ -364,7 +366,7 @@ fun NobarScreen(
                             val slot = st?.slotId()
                             if (!slot.isNullOrBlank()) {
                                 val refreshed = runSuspendCatching { UserApi.tvPlayback(slotId = slot) }.getOrNull()
-                                if (refreshed != null && st != null) {
+                                if (refreshed != null) {
                                     failedUrls.clear()
                                     val updated = st.copy(playback = refreshed)
                                     tvState = updated
@@ -588,7 +590,7 @@ fun NobarScreen(
     fun handleSendComment() {
         val st = tvState
         val slot = st?.slotId()
-        val text = commentDraft.trim()
+        val text = commentState.text.toString().trim()
         if (text.isEmpty()) return
         if (!loggedIn) {
             onNeedLogin()
@@ -612,7 +614,7 @@ fun NobarScreen(
         val sentId = realtimeClient.sendComment(slotId = slot, text = text)
         if (sentId != null) {
             lastCommentSentAt = now
-            commentDraft = ""
+            commentState.clearText()
         } else {
             snackbar.show(scope, AppStrings.get(R.string.nobar_comment_not_ready))
         }
@@ -1174,8 +1176,7 @@ fun NobarScreen(
                     loggedIn = loggedIn,
                     canComment = tvState?.permissions?.canComment != false,
                     canLove = tvState?.permissions?.canLove != false,
-                    draft = commentDraft,
-                    onDraftChange = { commentDraft = it },
+                    textState = commentState,
                     onSend = ::handleSendComment,
                     onLove = ::handleTapLove,
                     onNeedLogin = onNeedLogin,
@@ -1212,7 +1213,7 @@ private fun NobarProgramCard(
             ) {
                 if (!current?.imagePoster.isNullOrBlank()) {
                     AsyncImage(
-                        model = current?.imagePoster,
+                        model = current.imagePoster,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier =
@@ -1289,7 +1290,7 @@ private fun NobarProgramCard(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            Icons.Outlined.OpenInNew,
+                            Icons.AutoMirrored.Outlined.OpenInNew,
                             contentDescription = stringResource(R.string.nobar_open_anime),
                             modifier = Modifier.size(18.dp),
                         )
@@ -1414,8 +1415,7 @@ private fun NobarInputBar(
     loggedIn: Boolean,
     canComment: Boolean,
     canLove: Boolean,
-    draft: String,
-    onDraftChange: (String) -> Unit,
+    textState: TextFieldState,
     onSend: () -> Unit,
     onLove: () -> Unit,
     onNeedLogin: () -> Unit,
@@ -1460,7 +1460,7 @@ private fun NobarInputBar(
                                 .padding(horizontal = 16.dp, vertical = 11.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        if (draft.isEmpty()) {
+                        if (textState.text.isEmpty()) {
                             Text(
                                 text =
                                     if (canComment) {
@@ -1475,17 +1475,16 @@ private fun NobarInputBar(
                             )
                         }
                         BasicTextField(
-                            value = draft,
-                            onValueChange = onDraftChange,
+                            state = textState,
                             enabled = canComment,
-                            singleLine = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             textStyle =
                                 MaterialTheme.typography.bodyMedium.copy(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 ),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                            keyboardActions = KeyboardActions(onSend = { onSend() }),
+                            onKeyboardAction = { onSend() },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -1493,7 +1492,7 @@ private fun NobarInputBar(
 
                 FilledTonalIconButton(
                     onClick = hapticClick(block = onSend),
-                    enabled = canComment && draft.isNotBlank(),
+                    enabled = canComment && textState.text.isNotBlank(),
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
@@ -1593,7 +1592,7 @@ private fun NobarOffAirBackdrop(
                         if (countdownMs > 0L && !state?.next?.movieTitle.isNullOrBlank()) {
                             stringResource(
                                 R.string.nobar_starts_in,
-                                state?.next?.movieTitle.orEmpty(),
+                                state.next?.movieTitle.orEmpty(),
                                 formatTimeMs(countdownMs),
                             )
                         } else {
