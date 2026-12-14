@@ -243,6 +243,21 @@ object UserApi {
                     clearFavoriteCache()
                 }
                 null
+            } catch (e: ApiException.Remote) {
+                val msg = e.message.orEmpty()
+                if (msg.contains("token", ignoreCase = true) ||
+                    msg.contains("sesi", ignoreCase = true) ||
+                    msg.contains("session", ignoreCase = true) ||
+                    msg.contains("expired", ignoreCase = true) ||
+                    msg.contains("kedaluwarsa", ignoreCase = true) ||
+                    msg.contains("invalid", ignoreCase = true) ||
+                    msg.contains("login", ignoreCase = true) ||
+                    msg.contains("unauthorized", ignoreCase = true)
+                ) {
+                    UserSession.clear()
+                    clearFavoriteCache()
+                }
+                null
             } catch (_: Exception) {
                 null
             }
@@ -386,10 +401,18 @@ object UserApi {
 
                 if (authRequired && allowAuthRetry) {
                     var retried = false
-                    if (authed && !UserSession.refreshToken().isNullOrBlank()) {
-                        val refreshed = refreshAccessToken(expectedToken = bearer)
+                    if (authed) {
+                        val refreshed =
+                            if (!UserSession.refreshToken().isNullOrBlank()) {
+                                refreshAccessToken(expectedToken = bearer)
+                            } else {
+                                null
+                            }
                         if (!refreshed.isNullOrBlank()) {
                             bearer = refreshed
+                            retried = true
+                        } else if (sendGuestToken && !bearer.isNullOrBlank()) {
+                            bearer = null
                             retried = true
                         }
                     }
