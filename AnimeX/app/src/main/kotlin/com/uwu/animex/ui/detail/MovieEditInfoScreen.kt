@@ -9,6 +9,7 @@ package com.uwu.animex.ui.detail
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.EventAvailable
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Title
@@ -71,6 +73,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -477,12 +480,28 @@ private fun MovieEditFieldMenu(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth()) {
-        Text(
-            text = AppStrings.get(R.string.str_edit_anime_info_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = cs.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 10.dp),
-        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 12.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(cs.tertiaryContainer)
+                .padding(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Outlined.Info,
+                contentDescription = null,
+                tint = cs.onTertiaryContainer,
+            )
+            Text(
+                text = AppStrings.get(R.string.str_edit_anime_info_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onTertiaryContainer,
+            )
+        }
 
         val fields = MovieEditField.entries
         fields.forEachIndexed { index, field ->
@@ -835,23 +854,37 @@ private fun MovieEditFieldEditor(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         OutlinedTextField(
                             state = dayState,
-                            label = { Text(AppStrings.get(R.string.str_edit_info_day)) },
+                            label = {
+                                Text(
+                                    AppStrings.get(R.string.str_edit_info_day),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                             placeholder = { Text("DD") },
                             lineLimits = TextFieldLineLimits.SingleLine,
                             inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLength(2)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             enabled = !busy,
                             colors = borderlessColors,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1.15f),
                         )
                         OutlinedTextField(
                             state = monthState,
-                            label = { Text(AppStrings.get(R.string.str_edit_info_month)) },
+                            label = {
+                                Text(
+                                    AppStrings.get(R.string.str_edit_info_month),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                             placeholder = { Text("MM") },
                             lineLimits = TextFieldLineLimits.SingleLine,
                             inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLength(2)),
@@ -862,14 +895,21 @@ private fun MovieEditFieldEditor(
                         )
                         OutlinedTextField(
                             state = yearState,
-                            label = { Text(AppStrings.get(R.string.str_edit_info_year)) },
+                            label = {
+                                Text(
+                                    AppStrings.get(R.string.str_edit_info_year),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                             placeholder = { Text("YYYY") },
                             lineLimits = TextFieldLineLimits.SingleLine,
                             inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLength(4)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             enabled = !busy,
                             colors = borderlessColors,
-                            modifier = Modifier.weight(1.3f),
+                            modifier = Modifier.weight(1.15f),
                         )
                     }
                 }
