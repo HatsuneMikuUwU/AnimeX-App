@@ -742,12 +742,14 @@ internal fun PlayerWatchPage(
                         )
                     }
                     if (isOther) {
+                        val reasonState = rememberTextFieldState(initialText = reportEpisodeCustomReason)
+                        LaunchedEffect(reasonState) {
+                            snapshotFlow { reasonState.text.toString() }.collect { reportEpisodeCustomReason = it }
+                        }
                         OutlinedTextField(
-                            value = reportEpisodeCustomReason,
-                            onValueChange = { reportEpisodeCustomReason = it },
+                            state = reasonState,
                             placeholder = { Text(AppStrings.get(R.string.str_report_episode_hint)) },
-                            singleLine = false,
-                            maxLines = 3,
+                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
                             enabled = !reportEpisodeBusy,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                         )
@@ -794,13 +796,43 @@ internal fun PlayerWatchPage(
                     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    val captionState = rememberTextFieldState(initialText = cuplixCaption)
+                    val startState = rememberTextFieldState(initialText = cuplixStartText)
+                    val endState = rememberTextFieldState(initialText = cuplixEndText)
+                    LaunchedEffect(captionState) {
+                        snapshotFlow { captionState.text.toString() }.collect { cuplixCaption = it }
+                    }
+                    LaunchedEffect(cuplixStartText) {
+                        if (startState.text.toString() != cuplixStartText) {
+                            startState.setTextAndPlaceCursorAtEnd(cuplixStartText)
+                        }
+                    }
+                    LaunchedEffect(startState) {
+                        snapshotFlow { startState.text.toString() }.collect { current ->
+                            if (current != cuplixStartText) {
+                                cuplixStartText = current
+                                cuplixTimeError = false
+                            }
+                        }
+                    }
+                    LaunchedEffect(cuplixEndText) {
+                        if (endState.text.toString() != cuplixEndText) {
+                            endState.setTextAndPlaceCursorAtEnd(cuplixEndText)
+                        }
+                    }
+                    LaunchedEffect(endState) {
+                        snapshotFlow { endState.text.toString() }.collect { current ->
+                            if (current != cuplixEndText) {
+                                cuplixEndText = current
+                                cuplixTimeError = false
+                            }
+                        }
+                    }
                     OutlinedTextField(
-                        value = cuplixCaption,
-                        onValueChange = { cuplixCaption = it },
+                        state = captionState,
                         label = { Text(AppStrings.get(R.string.str_cuplix_caption)) },
                         placeholder = { Text(AppStrings.get(R.string.str_cuplix_caption_hint)) },
-                        singleLine = false,
-                        maxLines = 3,
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
                         enabled = !cuplixSaving,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -809,27 +841,19 @@ internal fun PlayerWatchPage(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         OutlinedTextField(
-                            value = cuplixStartText,
-                            onValueChange = {
-                                cuplixStartText = it
-                                cuplixTimeError = false
-                            },
+                            state = startState,
                             label = { Text(AppStrings.get(R.string.str_cuplix_start)) },
                             placeholder = { Text("00:00") },
-                            singleLine = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             isError = cuplixTimeError,
                             enabled = !cuplixSaving,
                             modifier = Modifier.weight(1f),
                         )
                         OutlinedTextField(
-                            value = cuplixEndText,
-                            onValueChange = {
-                                cuplixEndText = it
-                                cuplixTimeError = false
-                            },
+                            state = endState,
                             label = { Text(AppStrings.get(R.string.str_cuplix_end)) },
                             placeholder = { Text("00:15") },
-                            singleLine = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             isError = cuplixTimeError,
                             enabled = !cuplixSaving,
                             modifier = Modifier.weight(1f),
@@ -878,7 +902,7 @@ internal fun PlayerWatchPage(
                     cuplixSaving = true
                     snackScope.launch {
                         try {
-                            val thumbUrl = curEpisodeObj?.image?.takeIf { it.isNotBlank() } ?: movie?.image_poster
+                            val thumbUrl = curEpisodeObj.image?.takeIf { it.isNotBlank() } ?: movie?.image_poster
                             val thumbBytes = loadCuplixThumbnailBytes(thumbUrl)
                             UserApi.userCuplixSave(
                                 episodeId = currentEpId,

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
@@ -376,12 +378,14 @@ fun AnimeinUserProfileScreen(
                         )
                     }
                     if (isOther) {
+                        val reasonState = rememberTextFieldState(initialText = reportCustomReason)
+                        LaunchedEffect(reasonState) {
+                            snapshotFlow { reasonState.text.toString() }.collect { reportCustomReason = it }
+                        }
                         OutlinedTextField(
-                            value = reportCustomReason,
-                            onValueChange = { reportCustomReason = it },
+                            state = reasonState,
                             placeholder = { Text(AppStrings.get(R.string.str_report_reason_hint)) },
-                            singleLine = false,
-                            maxLines = 3,
+                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
                             enabled = !reportBusy,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                         )

@@ -48,7 +48,10 @@ object AnimeinProfileCache {
                 UserApi.rememberFavorite(id, true)
             }
         } else {
-            runCatching { f.delete() }
+            try {
+                f.delete()
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -130,14 +133,19 @@ object AnimeinProfileCache {
     fun clear() {
         snapshot = AnimeinProfileSnapshot()
         val f = cacheFile ?: return
-        ioScope.launch { runCatching { f.delete() } }
+        ioScope.launch {
+            try {
+                f.delete()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun persistAsync(value: AnimeinProfileSnapshot) {
         val f = cacheFile ?: return
         val json = runCatching { gson.toJson(value) }.getOrNull() ?: return
         ioScope.launch {
-            runCatching {
+            try {
                 val parent = f.parentFile
                 val tmp = File(parent, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
                 tmp.writeText(json)
@@ -145,6 +153,7 @@ object AnimeinProfileCache {
                     f.delete()
                     if (!tmp.renameTo(f)) tmp.delete()
                 }
+            } catch (_: Exception) {
             }
         }
     }
