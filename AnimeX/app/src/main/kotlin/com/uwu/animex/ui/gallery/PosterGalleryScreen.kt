@@ -640,7 +640,7 @@ private fun PosterArtworkCard(
     isActive: Boolean,
     onClick: () -> Unit,
     onVote: (() -> Unit)?,
-    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
+    onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     Surface(
@@ -713,7 +713,7 @@ private fun PosterArtworkCard(
                                 .weight(1f)
                                 .clip(RoundedCornerShape(50))
                                 .then(
-                                    if (uploaderId != null) {
+                                    if (uploaderId != null && onOpenProfile != null) {
                                         Modifier.clickable(
                                             onClick =
                                                 hapticClick {

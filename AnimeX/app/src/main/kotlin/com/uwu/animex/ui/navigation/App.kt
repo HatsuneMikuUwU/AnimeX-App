@@ -110,6 +110,24 @@ fun App() {
             }
         }
     }
+    val openAnimeinLogin: () -> Unit =
+        remember {
+            {
+                if (AnimeinAccountPrefs.enabled.value) {
+                    nav.push(Route.Login())
+                }
+            }
+        }
+    val openAnimeinProfile: (String, String?, String?) -> Unit =
+        remember {
+            { uid, uname, av ->
+                if (AnimeinAccountPrefs.enabled.value && UserSession.isLoggedIn() && uid == UserSession.userId()) {
+                    nav.push(Route.Animein())
+                } else {
+                    nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
+                }
+            }
+        }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var statusTarget by remember { mutableStateOf<Movie?>(null) }
     val openStatusSheet = remember { { m: Movie -> statusTarget = m } }
@@ -341,7 +359,7 @@ fun App() {
                         pages.Page(key) {
                             AnimeinProfileScreen(
                                 onBack = { nav.pop() },
-                                onLogin = { nav.push(Route.Login()) },
+                                onLogin = openAnimeinLogin,
                                 onOpenDetail = { nav.push(Route.Detail(it)) },
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
@@ -361,7 +379,7 @@ fun App() {
                                 initialAvatar = key.avatar.ifBlank { null },
                                 onBack = { nav.pop() },
                                 onOpenDetail = { nav.push(Route.Detail(it)) },
-                                onNeedLogin = { nav.push(Route.Login()) },
+                                onNeedLogin = openAnimeinLogin,
                             )
                         }
                     }
@@ -478,7 +496,7 @@ fun App() {
                                 onOpenMovieCuplix = { movieId, title ->
                                     nav.push(Route.MovieCuplix(movieId, title.orEmpty()))
                                 },
-                                onNeedLogin = { nav.push(Route.Login()) },
+                                onNeedLogin = openAnimeinLogin,
                                 onPlay = { epId, title, movieId, epIndex ->
                                     openPlayer(epId, title, movieId, epIndex, null)
                                 },
@@ -492,14 +510,8 @@ fun App() {
                                 movieTitle = key.title.ifBlank { null },
                                 currentPosterUrl = key.currentImage.ifBlank { null },
                                 onBack = { nav.pop() },
-                                onNeedLogin = { nav.push(Route.Login()) },
-                                onOpenProfile = { uid, uname, av ->
-                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
-                                        nav.push(Route.Animein())
-                                    } else {
-                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
-                                    }
-                                },
+                                onNeedLogin = openAnimeinLogin,
+                                onOpenProfile = openAnimeinProfile,
                             )
                         }
                     }
@@ -510,14 +522,8 @@ fun App() {
                                 movieTitle = key.title.ifBlank { null },
                                 currentCoverUrl = key.currentImage.ifBlank { null },
                                 onBack = { nav.pop() },
-                                onNeedLogin = { nav.push(Route.Login()) },
-                                onOpenProfile = { uid, uname, av ->
-                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
-                                        nav.push(Route.Animein())
-                                    } else {
-                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
-                                    }
-                                },
+                                onNeedLogin = openAnimeinLogin,
+                                onOpenProfile = openAnimeinProfile,
                             )
                         }
                     }
@@ -531,13 +537,7 @@ fun App() {
                                     CuplixFeed.start(clip)
                                     nav.push(Route.Cuplix(cuplixKey(clip)))
                                 },
-                                onOpenProfile = { uid, uname, av ->
-                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
-                                        nav.push(Route.Animein())
-                                    } else {
-                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
-                                    }
-                                },
+                                onOpenProfile = openAnimeinProfile,
                             )
                         }
                     }
@@ -550,14 +550,8 @@ fun App() {
                                 targetCommentId = key.commentId
                                     .ifBlank { null },
                                 onBack = { nav.pop() },
-                                onNeedLogin = { nav.push(Route.Login()) },
-                                onOpenProfile = { uid, uname, av ->
-                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
-                                        nav.push(Route.Animein())
-                                    } else {
-                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
-                                    }
-                                },
+                                onNeedLogin = openAnimeinLogin,
+                                onOpenProfile = openAnimeinProfile,
                             )
                         }
                     }
@@ -573,14 +567,8 @@ fun App() {
                                 targetParentId = key.parentId
                                     .ifBlank { null },
                                 onBack = { nav.pop() },
-                                onNeedLogin = { nav.push(Route.Login()) },
-                                onOpenProfile = { uid, uname, av ->
-                                    if (UserSession.isLoggedIn() && uid == UserSession.userId()) {
-                                        nav.push(Route.Animein())
-                                    } else {
-                                        nav.push(Route.AnimeinUser(uid, uname.orEmpty(), av.orEmpty()))
-                                    }
-                                },
+                                onNeedLogin = openAnimeinLogin,
+                                onOpenProfile = openAnimeinProfile,
                             )
                         }
                     }
@@ -654,7 +642,7 @@ fun App() {
                                         clip.clipStartTimeMs(),
                                     )
                                 },
-                                onNeedLogin = { nav.push(Route.Login()) },
+                                onNeedLogin = openAnimeinLogin,
                             )
                         }
                     }

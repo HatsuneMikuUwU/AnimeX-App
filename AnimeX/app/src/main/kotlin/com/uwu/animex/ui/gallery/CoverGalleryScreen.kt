@@ -601,7 +601,7 @@ private fun CoverArtworkCard(
     isActive: Boolean,
     onClick: () -> Unit,
     onVote: ((String) -> Unit)?,
-    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
+    onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     Surface(
@@ -695,7 +695,7 @@ private fun CoverArtworkCard(
                                 .weight(1f)
                                 .clip(RoundedCornerShape(50))
                                 .then(
-                                    if (uploaderId != null) {
+                                    if (uploaderId != null && onOpenProfile != null) {
                                         Modifier.clickable(
                                             onClick =
                                                 hapticClick {

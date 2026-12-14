@@ -105,6 +105,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.UserApi
@@ -201,6 +202,7 @@ fun DiscussionScreen(
     val loadingMore by viewModel.loadingMore.collectAsStateWithLifecycle()
     val hasMore by viewModel.hasMore.collectAsStateWithLifecycle()
     val loadMoreError by viewModel.loadMoreError.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     var draft by rememberSaveable { mutableStateOf("") }
@@ -551,7 +553,8 @@ fun DiscussionScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
                 backdrop = backdrop,
             )
-            DiscussionInputBar(
+            if (animeinAccountEnabled) {
+                DiscussionInputBar(
                 draft = draft,
                 onDraftChange = { draft = it },
                 loggedIn = loggedIn,
@@ -585,6 +588,7 @@ fun DiscussionScreen(
                         .align(Alignment.BottomCenter)
                         .onSizeChanged { barHeightPx = it.height },
             )
+            }
         }
     }
 

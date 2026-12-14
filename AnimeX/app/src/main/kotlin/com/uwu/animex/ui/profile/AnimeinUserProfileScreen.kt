@@ -47,6 +47,7 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
@@ -79,6 +80,7 @@ fun AnimeinUserProfileScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val scrollState = rememberScrollState()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     val isSelf = loggedIn && !session?.id.isNullOrBlank() && session?.id == userId
@@ -231,7 +233,7 @@ fun AnimeinUserProfileScreen(
         onBack = onBack,
         snackbar = snackbar,
         actions =
-            if (!isSelf && profile != null) {
+            if (animeinAccountEnabled && !isSelf && profile != null) {
                 {
                     val liked = profile?.likedByMe == true
                     DetailActionButton(
