@@ -19,7 +19,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -101,6 +104,12 @@ fun CuplixRow(
     }
 }
 
+enum class CuplixCardBadge {
+    Views,
+    Likes,
+    Episode,
+}
+
 @Composable
 fun CuplixCard(
     clip: Cuplix,
@@ -108,6 +117,7 @@ fun CuplixCard(
     modifier: Modifier = Modifier,
     showUploader: Boolean = false,
     onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
+    badge: CuplixCardBadge = CuplixCardBadge.Views,
 ) {
     Column(
         modifier
@@ -149,8 +159,24 @@ fun CuplixCard(
                     modifier = Modifier.size(30.dp),
                 )
             }
-            val views = if (rememberHideStats()) null else cuplixCountText(clip.count_views)
-            if (views != null) {
+            val hideStats = rememberHideStats()
+            val badgeContent: Pair<ImageVector, String>? =
+                when (badge) {
+                    CuplixCardBadge.Views ->
+                        if (hideStats) null else cuplixCountText(clip.count_views)?.let { Icons.Outlined.Visibility to it }
+                    CuplixCardBadge.Likes ->
+                        if (hideStats) null else cuplixCountText(clip.count_likes)?.let { Icons.Outlined.ThumbUp to it }
+                    CuplixCardBadge.Episode ->
+                        clip.episode
+                            ?.trim()
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { ep ->
+                                val label = if (ep.startsWith("Ep", ignoreCase = true)) ep else "Ep $ep"
+                                Icons.Outlined.FormatListNumbered to label
+                            }
+                }
+            if (badgeContent != null) {
+                val (badgeIcon, badgeText) = badgeContent
                 Row(
                     Modifier
                         .align(Alignment.TopStart)
@@ -161,13 +187,13 @@ fun CuplixCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Outlined.Visibility,
+                        badgeIcon,
                         null,
                         Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                     Text(
-                        views,
+                        badgeText,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,

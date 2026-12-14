@@ -63,6 +63,7 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
+import com.uwu.animex.ui.common.CuplixCardBadge
 import com.uwu.animex.ui.common.CuplixCardPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -83,11 +84,12 @@ private enum class MovieCuplixSort(
     val apiValue: String,
     val labelRes: Int,
     val icon: ImageVector,
+    val cardBadge: CuplixCardBadge,
 ) {
-    Newest("NEW", R.string.str_latest, Icons.Outlined.Update),
-    Likes("likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp),
-    Views("views", R.string.str_cuplix_sort_views, Icons.Outlined.Visibility),
-    Episode("episode", R.string.str_cuplix_sort_episode, Icons.Outlined.FormatListNumbered),
+    Newest("NEW", R.string.str_latest, Icons.Outlined.Update, CuplixCardBadge.Views),
+    Likes("likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp, CuplixCardBadge.Likes),
+    Views("views", R.string.str_cuplix_sort_views, Icons.Outlined.Visibility, CuplixCardBadge.Views),
+    Episode("episode", R.string.str_cuplix_sort_episode, Icons.Outlined.FormatListNumbered, CuplixCardBadge.Episode),
 }
 
 @Composable
@@ -284,6 +286,7 @@ fun MovieCuplixScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 showUploader = true,
                                 onOpenProfile = onOpenProfile,
+                                badge = sort.cardBadge,
                             )
                         }
                         if (loadingMore && !loadFailed) {
