@@ -235,10 +235,9 @@ fun MovieContributorScreen(
                             items = items,
                             key = { index, item -> contributorKey(item, index) },
                             contentType = { _, _ -> "contributor-card" },
-                        ) { index, item ->
+                        ) { _, item ->
                             ContributorCard(
                                 contributor = item,
-                                fallbackRank = index + 1,
                                 onOpenProfile = onOpenProfile,
                             )
                         }
@@ -277,7 +276,6 @@ fun MovieContributorScreen(
 @Composable
 private fun ContributorCard(
     contributor: MovieContributor,
-    fallbackRank: Int,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -285,19 +283,11 @@ private fun ContributorCard(
     val displayName =
         contributor.username?.trim()?.takeIf { it.isNotEmpty() }
             ?: stringResource(R.string.gallery_unknown_user)
-    val rank = contributor.rankValue.takeIf { it > 0 } ?: fallbackRank
+    val rank = contributor.rankValue.takeIf { it > 0 }
     val views = contributor.views?.trim()?.toLongOrNull() ?: 0L
     val likes = contributor.likes?.trim()?.toLongOrNull() ?: 0L
     val points = contributor.point?.trim()?.toLongOrNull() ?: 0L
     val medals = contributor.data_medal.orEmpty().filter { !it.image.isNullOrBlank() }
-
-    val (rankBg, rankFg) =
-        when (rank) {
-            1 -> cs.primaryContainer to cs.onPrimaryContainer
-            2 -> cs.secondaryContainer to cs.onSecondaryContainer
-            in 3..10 -> cs.tertiaryContainer to cs.onTertiaryContainer
-            else -> cs.surfaceContainerHighest to cs.onSurfaceVariant
-        }
 
     val shape = RoundedCornerShape(20.dp)
     Surface(
@@ -321,22 +311,6 @@ private fun ContributorCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = CircleShape,
-                color = rankBg,
-                modifier = Modifier.size(32.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = "#$rank",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = rankFg,
-                        maxLines = 1,
-                    )
-                }
-            }
-
             UploaderAvatar(
                 url = contributor.pokemon,
                 modifier = Modifier.size(42.dp),
@@ -359,6 +333,28 @@ private fun ContributorCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
+                    if (rank != null) {
+                        val (rankBg, rankFg) =
+                            when (rank) {
+                                1 -> cs.primaryContainer to cs.onPrimaryContainer
+                                2 -> cs.secondaryContainer to cs.onSecondaryContainer
+                                in 3..10 -> cs.tertiaryContainer to cs.onTertiaryContainer
+                                else -> cs.surfaceContainerHighest to cs.onSurfaceVariant
+                            }
+                        Surface(
+                            shape = CircleShape,
+                            color = rankBg,
+                        ) {
+                            Text(
+                                text = "#$rank",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = rankFg,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
 
                 Row(
@@ -453,7 +449,6 @@ private fun ContributorPlaceholderCard() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.size(32.dp).clip(CircleShape).defaultPlaceholder())
             Box(Modifier.size(42.dp).clip(CircleShape).defaultPlaceholder())
             Column(
                 modifier = Modifier.weight(1f),
