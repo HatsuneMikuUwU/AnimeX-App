@@ -1373,4 +1373,7 @@
     <string name="nobar_scale_fit">Pas</string>
     <string name="nobar_scale_zoom">Zoom</string>
     <string name="nobar_scale_fill">Penuh</string>
+    <string name="nobar_login_required_title">Masuk untuk menonton Nobar</string>
+    <string name="nobar_login_required_desc">Masuk ke akun AnimeIN terlebih dahulu untuk bergabung ke siaran langsung.</string>
+    <string name="nobar_login_action">Masuk</string>
 </resources>

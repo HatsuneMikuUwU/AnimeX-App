@@ -652,13 +652,21 @@ fun NobarScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // Initial HTTP load + WebSocket connect
+    // Initial HTTP load + WebSocket connect (data/tv/* requires authenticated session)
     LaunchedEffect(accountEnabled, loggedIn) {
         if (!accountEnabled) return@LaunchedEffect
-        fetchHttpState(silent = false)
-        if (loggedIn) {
-            realtimeClient.connect()
+        if (!loggedIn) {
+            realtimeClient.disconnect()
+            player.stop()
+            loadedUrl = null
+            loadedSlotId = null
+            tvState = null
+            loadError = null
+            initialLoading = false
+            return@LaunchedEffect
         }
+        fetchHttpState(silent = false)
+        realtimeClient.connect()
     }
 
     DisposableEffect(realtimeClient) {
@@ -1080,10 +1088,12 @@ fun NobarScreen(
             } else {
                 NobarOffAirBackdrop(
                     state = st,
+                    loggedIn = loggedIn,
                     loading = initialLoading,
                     error = loadError,
                     isMaintenance = isMaintenance,
                     countdownMs = nextCountdownMs,
+                    onNeedLogin = onNeedLogin,
                     onRetry = {
                         fetchHttpState(silent = false)
                         if (loggedIn) realtimeClient.requestState()
@@ -1856,10 +1866,12 @@ private fun NobarOverlayInputBar(
 @Composable
 private fun NobarOffAirBackdrop(
     state: TvState?,
+    loggedIn: Boolean,
     loading: Boolean,
     error: String?,
     isMaintenance: Boolean,
     countdownMs: Long,
+    onNeedLogin: () -> Unit,
     onRetry: () -> Unit,
 ) {
     Box(
@@ -1885,6 +1897,32 @@ private fun NobarOffAirBackdrop(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             when {
+                !loggedIn -> {
+                    Icon(
+                        Icons.Outlined.LiveTv,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.82f),
+                        modifier = Modifier.size(38.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.nobar_login_required_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                    )
+                    Text(
+                        text = stringResource(R.string.nobar_login_required_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.78f),
+                    )
+                    Button(
+                        onClick = hapticClick(block = onNeedLogin),
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(R.string.nobar_login_action))
+                    }
+                }
+
                 loading -> {
                     AppLoadingIndicator(modifier = Modifier.size(42.dp))
                     Text(

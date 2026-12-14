@@ -281,8 +281,12 @@ object Api {
                 (domain + path)
                     .toHttpUrl()
                     .newBuilder()
-                    .apply { params.forEach { (k, v) -> addQueryParameter(k, v) } }
-                    .build()
+                    .apply {
+                        params.forEach { (k, v) -> addQueryParameter(k, v) }
+                        if (!params.containsKey("apk_ver")) {
+                            addQueryParameter("apk_ver", UserApi.APK_VER)
+                        }
+                    }.build()
 
             suspend fun executeOnce(
                 guestToken: String?,
@@ -314,12 +318,18 @@ object Api {
 
             if (code == 401 && includeAuth) {
                 var retried = false
-                if (!UserSession.refreshToken().isNullOrBlank()) {
-                    val refreshed = UserApi.refreshAccessToken(expectedToken = bearer)
-                    if (!refreshed.isNullOrBlank()) {
-                        bearer = refreshed
-                        retried = true
+                val refreshed =
+                    if (!UserSession.refreshToken().isNullOrBlank()) {
+                        UserApi.refreshAccessToken(expectedToken = bearer)
+                    } else {
+                        null
                     }
+                if (!refreshed.isNullOrBlank()) {
+                    bearer = refreshed
+                    retried = true
+                } else if (!bearer.isNullOrBlank()) {
+                    bearer = null
+                    retried = true
                 }
                 if (!headers.containsKey("X-Guest-Token")) {
                     val refreshedGuest = UserApi.ensureGuestToken(forceRefresh = true)

@@ -1390,4 +1390,7 @@
     <string name="nobar_scale_fit">Fit</string>
     <string name="nobar_scale_zoom">Zoom</string>
     <string name="nobar_scale_fill">Fill</string>
+    <string name="nobar_login_required_title">Sign in to watch Nobar</string>
+    <string name="nobar_login_required_desc">Sign in to your AnimeIN account to join the live watch party.</string>
+    <string name="nobar_login_action">Sign in</string>
 </resources>

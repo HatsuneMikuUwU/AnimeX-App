@@ -384,7 +384,8 @@ bool isAuthPath(const std::string &path) {
 
 bool isPrivatePath(const std::string &path) {
   const std::string trimmed = stripLeadingSlashes(path);
-  return startsWithText(trimmed, OBFUSCATED_TEXT("3/2/user/")) ||
+  return startsWithText(trimmed, OBFUSCATED_TEXT("data/tv/")) ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("3/2/user/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("data/user/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("3/2/admin/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("data/admin/")) ||
