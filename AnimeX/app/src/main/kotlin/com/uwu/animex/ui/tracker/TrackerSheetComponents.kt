@@ -39,6 +39,16 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import kotlinx.coroutines.launch
+import com.uwu.animex.ui.common.rememberHapticAction
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.rememberTooltipState
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -411,3 +421,49 @@ internal fun DeleteRow(
 }
 
 internal val SheetGroupGap = 12.dp
+
+@Composable
+internal fun TrackerStatusToggleRow(
+    isSelected: (WatchStatus?) -> Boolean,
+    onSelect: (WatchStatus?) -> Unit,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+) {
+    val scope = rememberCoroutineScope()
+    val doHaptic = rememberHapticAction(HapticFeedbackType.ToggleOn)
+    Row(
+        Modifier.fillMaxWidth().padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        STATUS_ORDER.forEach { (option, icon) ->
+            val label = option?.label ?: AppStrings.get(R.string.str_empty)
+            val tooltipState = rememberTooltipState()
+            TooltipBox(
+                positionProvider =
+                    TooltipDefaults.rememberTooltipPositionProvider(
+                        positioning = TooltipAnchorPosition.Above,
+                    ),
+                tooltip = { PlainTooltip { Text(label) } },
+                focusable = false,
+                state = tooltipState,
+            ) {
+                FilledIconToggleButton(
+                    checked = isSelected(option),
+                    onCheckedChange = {
+                        doHaptic()
+                        scope.launch { tooltipState.show() }
+                        onSelect(option)
+                    },
+                    shapes = IconButtonDefaults.toggleableShapes(),
+                    colors =
+                        IconButtonDefaults.filledIconToggleButtonColors(
+                            containerColor = containerColor,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            checkedContainerColor = MaterialTheme.colorScheme.primary,
+                            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                ) { Icon(icon, contentDescription = label) }
+            }
+        }
+    }
+}

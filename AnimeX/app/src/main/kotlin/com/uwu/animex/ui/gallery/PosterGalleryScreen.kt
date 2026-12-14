@@ -279,11 +279,7 @@ fun PosterGalleryScreen(
 
     fun handleUploadClick() {
         if (uploading) return
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
+        if (!requireGalleryLogin(ctx, snackbar, scope, onNeedLogin)) return
         if (mine != null) {
             snackbar.show(scope, ctx.getString(R.string.gallery_upload_exists))
             return
@@ -309,65 +305,37 @@ fun PosterGalleryScreen(
     fun handleVote(
         artwork: MovieArtwork,
         target: String,
-    ) {
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
-        val posterId = artwork.id?.takeIf { it.isNotBlank() } ?: return
-        val (updated, nextAction) = artwork.withToggledVote(target)
-        val prev = items
-        items = items.map { if (it.id == posterId) updated else it }
-        if (viewerItem?.second?.id == posterId) {
-            viewerItem = viewerItem?.first?.let { it to updated }
-        }
-        scope.launch {
-            runSuspendCatching { UserApi.moviePosterAction(posterId, nextAction) }
-                .onFailure { err ->
-                    items = prev
-                    if (viewerItem?.second?.id == posterId) {
-                        viewerItem = viewerItem?.first?.let { it to artwork }
-                    }
-                    snackbar.show(scope, err.toUserMessage())
-                }
-        }
-    }
+    ) = executeGalleryVote(
+        ctx = ctx,
+        snackbar = snackbar,
+        scope = scope,
+        onNeedLogin = onNeedLogin,
+        artwork = artwork,
+        target = target,
+        getItems = { items },
+        setItems = { items = it },
+        getViewerItem = { viewerItem },
+        setViewerItem = { viewerItem = it },
+        voteApi = UserApi::moviePosterAction,
+    )
 
-    fun handleReport(posterId: String) {
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
-        scope.launch {
-            runSuspendCatching { UserApi.moviePosterReport(posterId) }
-                .onSuccess {
-                    snackbar.show(scope, ctx.getString(R.string.gallery_reported))
-                }.onFailure { err ->
-                    snackbar.show(scope, err.toUserMessage())
-                }
-        }
-    }
+    fun handleReport(posterId: String) =
+        executeGalleryReport(ctx, snackbar, scope, onNeedLogin, posterId, UserApi::moviePosterReport)
 
-    fun handleDelete(posterId: String) {
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
-        scope.launch {
-            runSuspendCatching { UserApi.moviePosterDelete(posterId) }
-                .onSuccess {
-                    items = items.filterNot { it.id == posterId }
-                    if (mine?.id == posterId) mine = null
-                    if (viewerItem?.second?.id == posterId) viewerItem = null
-                    snackbar.show(scope, ctx.getString(R.string.gallery_deleted))
-                }.onFailure { err ->
-                    snackbar.show(scope, err.toUserMessage())
-                }
-        }
-    }
+    fun handleDelete(posterId: String) =
+        executeGalleryDelete(
+            ctx = ctx,
+            snackbar = snackbar,
+            scope = scope,
+            onNeedLogin = onNeedLogin,
+            artworkId = posterId,
+            onDeleted = {
+                items = items.filterNot { it.id == posterId }
+                if (mine?.id == posterId) mine = null
+                if (viewerItem?.second?.id == posterId) viewerItem = null
+            },
+            deleteApi = UserApi::moviePosterDelete,
+        )
 
     Scaffold(
         containerColor = screenContainerColor(),

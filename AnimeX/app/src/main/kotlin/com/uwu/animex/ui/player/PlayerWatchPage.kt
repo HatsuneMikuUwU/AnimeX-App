@@ -207,10 +207,12 @@ import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.download.rememberEpisodeDownload
 import com.uwu.animex.ui.detail.EpisodeMetaChip
 import com.uwu.animex.ui.detail.shareAnime
 import com.uwu.animex.ui.detail.shareEpisode
 import com.uwu.animex.ui.discussion.DiscussionRow
+import com.uwu.animex.ui.discussion.DiscussionThreadController
 import com.uwu.animex.ui.discussion.ReplyTarget
 import com.uwu.animex.ui.discussion.ThreadState
 import com.uwu.animex.ui.navigation.NotificationRouter
@@ -2306,140 +2308,6 @@ private fun WatchMessage(
 }
 
 @Composable
-private fun rememberEpisodeDownload(
-    animeTitle: String,
-    movieId: String?,
-    movie: Movie?,
-    snackbar: SnackbarHostState,
-): (Episode) -> Unit {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var pendingEp by remember { mutableStateOf<Episode?>(null) }
-    var pick by remember { mutableStateOf<Pair<Episode, List<Server>>?>(null) }
-    var showBatteryDialog by remember { mutableStateOf(false) }
-    var asked by rememberSaveable { mutableStateOf(false) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-
-    fun startDownload(
-        ep: Episode,
-        server: Server,
-    ) {
-        val epId = ep.id ?: return
-        val link = server.link ?: return
-        Downloads.enqueue(
-            ctx,
-            epId,
-            link,
-            Downloads.Meta(
-                movieId = movie?.id ?: movieId.orEmpty(),
-                movieTitle = movie?.title ?: animeTitle,
-                epIndex = ep.index,
-                epTitle = ep.title,
-                image = ArtworkOverrides.posterFor(movie?.id ?: movieId) ?: movie?.image_poster,
-                quality = server.quality,
-                views = movie?.views,
-                favorites = movie?.favorites,
-            ),
-        )
-        snackbar.show(scope, AppStrings.get(R.string.fmt_downloading_episode, ep.index.orEmpty()))
-        if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
-    }
-
-    fun loadServers(ep: Episode) {
-        val epId = ep.id ?: return
-        scope.launch {
-            runSuspendCatching { Api.servers(epId) }
-                .onSuccess { all ->
-                    val direct =
-                        all
-                            .filter { it.isDirect && !it.link.isNullOrBlank() }
-                            .sortedByDescending { it.qualityValue }
-                    when {
-                        direct.isEmpty() ->
-                            snackbar.show(scope, AppStrings.get(R.string.str_no_server_available_for_download))
-                        direct.size == 1 -> startDownload(ep, direct.first())
-                        else -> pick = ep to direct
-                    }
-                }.onFailure {
-                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers, it.toUserMessage()))
-                }
-        }
-    }
-
-    fun proceedDownload(ep: Episode) {
-        if (!asked &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            asked = true
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        loadServers(ep)
-    }
-
-    val folderPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-            val ep = pendingEp
-            pendingEp = null
-            if (uri == null) return@rememberLauncherForActivityResult
-            Downloads.setFolder(ctx, uri)
-            if (ep != null) proceedDownload(ep)
-        }
-
-    val download: (Episode) -> Unit = { ep ->
-        val folderOk =
-            Downloads.folderUri.value?.let { u ->
-                runCatching {
-                    DocumentFile.fromTreeUri(ctx, Uri.parse(u))?.canWrite() == true
-                }.getOrDefault(false)
-            } == true
-        if (folderOk) {
-            proceedDownload(ep)
-        } else {
-            pendingEp = ep
-            folderPicker.launch(Downloads.folderUri.value?.let(Uri::parse))
-        }
-    }
-
-    if (showBatteryDialog) {
-        BatteryOptimizationDialog(
-            onDismiss = { showBatteryDialog = false },
-            title = AppStrings.get(R.string.str_keep_downloads_running_smoothly),
-            message =
-                AppStrings.get(R.string.str_battery_saver_may_interrupt_animex_downloads) +
-                    AppStrings.get(R.string.str_disable_battery_restrictions_for_animex_so_2),
-        )
-    }
-
-    pick?.let { (ep, servers) ->
-        AppDialog(
-            icon = Icons.Outlined.Download,
-            onDismiss = { pick = null },
-            title = AppStrings.get(R.string.str_which_quality_do_you_prefer),
-            text = {
-                Column {
-                    servers.forEach { sv ->
-                        DialogOptionRow(
-                            label =
-                                sv.quality?.takeIf { it.isNotBlank() } ?: sv.name?.takeIf { it.isNotBlank() }
-                                    ?: AppStrings.get(R.string.str_default),
-                            selected = false,
-                        ) {
-                            pick = null
-                            startDownload(ep, sv)
-                        }
-                    }
-                }
-            },
-            confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { pick = null } },
-        )
-    }
-
-    return download
-}
-
-@Composable
 private fun CommentsPreviewCard(
     state: UiState<List<UserApi.Discussion>>,
     onClick: () -> Unit,
@@ -2578,8 +2446,8 @@ private fun EpisodeCommentsPanel(
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     var draft by rememberSaveable { mutableStateOf("") }
-    var replyTarget by remember { mutableStateOf<ReplyTarget?>(null) }
-    val threads = remember { HashMap<String, ThreadState>() }
+    val threadCtrl = remember(viewModel) { DiscussionThreadController(viewModel, { draft }, { draft = it }) }
+    val replyTarget = threadCtrl.replyTarget
     val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val items =
@@ -2588,38 +2456,7 @@ private fun EpisodeCommentsPanel(
             else -> emptyList()
         }
 
-    fun threadOf(id: String): ThreadState = threads.getOrPut(id) { ThreadState() }
-
-    fun loadThread(
-        parent: UserApi.Discussion,
-        thread: ThreadState,
-    ) {
-        thread.expanded = true
-        thread.loading = true
-        viewModel.loadReplies(parent) { loaded ->
-            thread.replies = loaded
-            thread.loading = false
-        }
-    }
-
-    fun toggleThread(parent: UserApi.Discussion) {
-        val id = parent.id?.takeIf(String::isNotBlank) ?: return
-        val thread = threadOf(id)
-        if (thread.expanded) thread.expanded = false else loadThread(parent, thread)
-    }
-
-    fun startReply(target: ReplyTarget) {
-        replyTarget = target
-        if (target.mention && draft.isBlank()) draft = "@${target.username} "
-    }
-
-    fun cancelReply() {
-        val target = replyTarget ?: return
-        if (draft.trim() == "@${target.username}") draft = ""
-        replyTarget = null
-    }
-
-    BackHandler(enabled = replyTarget != null) { cancelReply() }
+    BackHandler(enabled = replyTarget != null) { threadCtrl.cancelReply() }
 
     LaunchedEffect(viewModel) {
         viewModel.sendError.collect { snackbar.show(snackScope, it) }
@@ -2689,7 +2526,7 @@ private fun EpisodeCommentsPanel(
                                 isEpisode = true,
                                 actionBusy = actionBusy || sending,
                                 thread = thread,
-                                onToggleReplies = { toggleThread(d) },
+                                onToggleReplies = { threadCtrl.toggleThread(d) },
                                 onStartReply = ::startReply,
                                 onEdit = { item, text, onComplete ->
                                     viewModel.edit(item, text) {
@@ -2791,7 +2628,7 @@ private fun EpisodeCommentsPanel(
                 AppStrings.get(R.string.str_write_a_comment)
             },
             replyTo = replyTarget,
-            onCancelReply = ::cancelReply,
+            onCancelReply = threadCtrl::cancelReply,
             focusRequester = focusRequester,
             onNeedLogin = onNeedLogin,
             onSend = { text ->
@@ -2804,10 +2641,10 @@ private fun EpisodeCommentsPanel(
                 } else {
                     viewModel.reply(target.parent, text) {
                         draft = ""
-                        replyTarget = null
+                        threadCtrl.replyTarget = null
                         snackbar.show(snackScope, AppStrings.get(R.string.str_reply_sent))
                         target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
-                            loadThread(target.parent, threadOf(id))
+                            threadCtrl.loadThread(target.parent, threadCtrl.threadOf(id))
                         }
                     }
                 }

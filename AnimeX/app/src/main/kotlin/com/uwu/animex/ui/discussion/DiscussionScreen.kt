@@ -177,6 +177,48 @@ internal data class ReplyTarget(
     val mention: Boolean,
 )
 
+internal class DiscussionThreadController(
+    private val viewModel: DiscussionViewModel,
+    private val getDraft: () -> String,
+    private val setDraft: (String) -> Unit,
+) {
+    private val threads = HashMap<String, ThreadState>()
+    var replyTarget by mutableStateOf<ReplyTarget?>(null)
+
+    fun threadOf(id: String): ThreadState = threads.getOrPut(id) { ThreadState() }
+
+    fun loadThread(
+        parent: UserApi.Discussion,
+        thread: ThreadState,
+        onLoaded: (() -> Unit)? = null,
+    ) {
+        thread.expanded = true
+        thread.loading = true
+        viewModel.loadReplies(parent) { loaded ->
+            thread.replies = loaded
+            thread.loading = false
+            onLoaded?.invoke()
+        }
+    }
+
+    fun toggleThread(parent: UserApi.Discussion) {
+        val id = parent.id?.takeIf(String::isNotBlank) ?: return
+        val thread = threadOf(id)
+        if (thread.expanded) thread.expanded = false else loadThread(parent, thread)
+    }
+
+    fun startReply(target: ReplyTarget) {
+        replyTarget = target
+        if (target.mention && getDraft().isBlank()) setDraft("@${target.username} ")
+    }
+
+    fun cancelReply() {
+        val target = replyTarget ?: return
+        if (getDraft().trim() == "@${target.username}") setDraft("")
+        replyTarget = null
+    }
+}
+
 @Composable
 fun DiscussionScreen(
     movieId: String,
@@ -213,8 +255,8 @@ fun DiscussionScreen(
     var deepLinkLoadAttempts by remember(targetCommentId, targetParentId) { mutableIntStateOf(0) }
     var highlightedCommentId by remember(targetCommentId) { mutableStateOf<String?>(null) }
     var barHeightPx by remember { mutableIntStateOf(0) }
-    var replyTarget by remember { mutableStateOf<ReplyTarget?>(null) }
-    val threads = remember { HashMap<String, ThreadState>() }
+    val threadCtrl = remember(viewModel) { DiscussionThreadController(viewModel, { draft }, { draft = it }) }
+    val replyTarget = threadCtrl.replyTarget
     val focusRequester = remember { FocusRequester() }
     val density = LocalDensity.current
     val barHeight = with(density) { barHeightPx.toDp() }
@@ -244,40 +286,7 @@ fun DiscussionScreen(
         }
     val chronologicalItems = remember(items) { items.asReversed() }
 
-    fun threadOf(id: String): ThreadState = threads.getOrPut(id) { ThreadState() }
-
-    fun loadThread(
-        parent: UserApi.Discussion,
-        thread: ThreadState,
-        onLoaded: (() -> Unit)? = null,
-    ) {
-        thread.expanded = true
-        thread.loading = true
-        viewModel.loadReplies(parent) { loaded ->
-            thread.replies = loaded
-            thread.loading = false
-            onLoaded?.invoke()
-        }
-    }
-
-    fun toggleThread(parent: UserApi.Discussion) {
-        val id = parent.id?.takeIf(String::isNotBlank) ?: return
-        val thread = threadOf(id)
-        if (thread.expanded) thread.expanded = false else loadThread(parent, thread)
-    }
-
-    fun startReply(target: ReplyTarget) {
-        replyTarget = target
-        if (target.mention && draft.isBlank()) draft = "@${target.username} "
-    }
-
-    fun cancelReply() {
-        val target = replyTarget ?: return
-        if (draft.trim() == "@${target.username}") draft = ""
-        replyTarget = null
-    }
-
-    BackHandler(enabled = replyTarget != null) { cancelReply() }
+    BackHandler(enabled = replyTarget != null) { threadCtrl.cancelReply() }
 
     LaunchedEffect(viewModel) {
         viewModel.sendError.collect { snackbar.show(snackScope, it) }
@@ -321,8 +330,8 @@ fun DiscussionScreen(
                 val scrollIndex = (matchIndex + headerOffset).coerceAtLeast(0)
                 listState.scrollToItem(scrollIndex)
                 if (!targetParentId.isNullOrBlank() && isEpisode) {
-                    val thread = threadOf(deepLinkAnchorId)
-                    loadThread(targetItem, thread) {
+                    val thread = threadCtrl.threadOf(deepLinkAnchorId)
+                    threadCtrl.loadThread(targetItem, thread) {
                         highlightedCommentId = targetCommentId?.takeIf(String::isNotBlank) ?: deepLinkAnchorId
                         snackScope.launch {
                             val updatedIndex = chronologicalItems.indexOfFirst { it.id == deepLinkAnchorId }
@@ -456,7 +465,7 @@ fun DiscussionScreen(
                                         isEpisode = isEpisode,
                                         actionBusy = actionBusy || sending,
                                         thread = thread,
-                                        onToggleReplies = { toggleThread(d) },
+                                        onToggleReplies = { threadCtrl.toggleThread(d) },
                                         onStartReply = ::startReply,
                                         onEdit = { item, text, onComplete ->
                                             viewModel.edit(item, text) {
@@ -562,7 +571,7 @@ fun DiscussionScreen(
                 backdrop = backdrop,
                 placeholder = if (replyTarget != null) AppStrings.get(R.string.str_write_a_reply) else inputHint,
                 replyTo = replyTarget,
-                onCancelReply = ::cancelReply,
+                onCancelReply = threadCtrl::cancelReply,
                 focusRequester = focusRequester,
                 onSend = { text ->
                     val target = replyTarget
@@ -574,10 +583,10 @@ fun DiscussionScreen(
                     } else {
                         viewModel.reply(target.parent, text) {
                             draft = ""
-                            replyTarget = null
+                            threadCtrl.replyTarget = null
                             snackbar.show(snackScope, AppStrings.get(R.string.str_reply_sent))
                             target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
-                                loadThread(target.parent, threadOf(id))
+                                threadCtrl.loadThread(target.parent, threadCtrl.threadOf(id))
                             }
                         }
                     }

@@ -244,11 +244,7 @@ fun CoverGalleryScreen(
 
     fun handleUploadClick() {
         if (uploading) return
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
+        if (!requireGalleryLogin(ctx, snackbar, scope, onNeedLogin)) return
         if (mine != null) {
             snackbar.show(scope, ctx.getString(R.string.gallery_upload_exists))
             return
@@ -274,65 +270,37 @@ fun CoverGalleryScreen(
     fun handleVote(
         artwork: MovieArtwork,
         target: String,
-    ) {
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
-        val coverId = artwork.id?.takeIf { it.isNotBlank() } ?: return
-        val (updated, nextAction) = artwork.withToggledVote(target)
-        val prev = items
-        items = items.map { if (it.id == coverId) updated else it }
-        if (viewerItem?.second?.id == coverId) {
-            viewerItem = viewerItem?.first?.let { it to updated }
-        }
-        scope.launch {
-            runSuspendCatching { UserApi.movieCoverAction(coverId, nextAction) }
-                .onFailure { err ->
-                    items = prev
-                    if (viewerItem?.second?.id == coverId) {
-                        viewerItem = viewerItem?.first?.let { it to artwork }
-                    }
-                    snackbar.show(scope, err.toUserMessage())
-                }
-        }
-    }
+    ) = executeGalleryVote(
+        ctx = ctx,
+        snackbar = snackbar,
+        scope = scope,
+        onNeedLogin = onNeedLogin,
+        artwork = artwork,
+        target = target,
+        getItems = { items },
+        setItems = { items = it },
+        getViewerItem = { viewerItem },
+        setViewerItem = { viewerItem = it },
+        voteApi = UserApi::movieCoverAction,
+    )
 
-    fun handleReport(coverId: String) {
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
-        scope.launch {
-            runSuspendCatching { UserApi.movieCoverReport(coverId) }
-                .onSuccess {
-                    snackbar.show(scope, ctx.getString(R.string.gallery_reported))
-                }.onFailure { err ->
-                    snackbar.show(scope, err.toUserMessage())
-                }
-        }
-    }
+    fun handleReport(coverId: String) =
+        executeGalleryReport(ctx, snackbar, scope, onNeedLogin, coverId, UserApi::movieCoverReport)
 
-    fun handleDelete(coverId: String) {
-        if (!UserSession.isLoggedIn()) {
-            snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
-            onNeedLogin()
-            return
-        }
-        scope.launch {
-            runSuspendCatching { UserApi.movieCoverDelete(coverId) }
-                .onSuccess {
-                    items = items.filterNot { it.id == coverId }
-                    if (mine?.id == coverId) mine = null
-                    if (viewerItem?.second?.id == coverId) viewerItem = null
-                    snackbar.show(scope, ctx.getString(R.string.gallery_deleted))
-                }.onFailure { err ->
-                    snackbar.show(scope, err.toUserMessage())
-                }
-        }
-    }
+    fun handleDelete(coverId: String) =
+        executeGalleryDelete(
+            ctx = ctx,
+            snackbar = snackbar,
+            scope = scope,
+            onNeedLogin = onNeedLogin,
+            artworkId = coverId,
+            onDeleted = {
+                items = items.filterNot { it.id == coverId }
+                if (mine?.id == coverId) mine = null
+                if (viewerItem?.second?.id == coverId) viewerItem = null
+            },
+            deleteApi = UserApi::movieCoverDelete,
+        )
 
     Scaffold(
         containerColor = screenContainerColor(),

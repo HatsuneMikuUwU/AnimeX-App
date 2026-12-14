@@ -86,6 +86,12 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.uwu.animex.R
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
+import com.uwu.animex.ui.common.show
+import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.core.network.runSuspendCatching
+import androidx.compose.material3.SnackbarHostState
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.data.api.AniZipImage
 import com.uwu.animex.data.api.Api
@@ -882,3 +888,87 @@ internal suspend fun readArtworkUploadBytes(
             null
         }
     }
+
+internal fun requireGalleryLogin(
+    ctx: Context,
+    snackbar: SnackbarHostState,
+    scope: CoroutineScope,
+    onNeedLogin: () -> Unit,
+): Boolean {
+    if (UserSession.isLoggedIn()) return true
+    snackbar.show(scope, ctx.getString(R.string.gallery_login_required))
+    onNeedLogin()
+    return false
+}
+
+internal fun executeGalleryVote(
+    ctx: Context,
+    snackbar: SnackbarHostState,
+    scope: CoroutineScope,
+    onNeedLogin: () -> Unit,
+    artwork: MovieArtwork,
+    target: String,
+    getItems: () -> List<MovieArtwork>,
+    setItems: (List<MovieArtwork>) -> Unit,
+    getViewerItem: () -> Pair<String, MovieArtwork?>?,
+    setViewerItem: (Pair<String, MovieArtwork?>?) -> Unit,
+    voteApi: suspend (String, String) -> Any?,
+) {
+    if (!requireGalleryLogin(ctx, snackbar, scope, onNeedLogin)) return
+    val id = artwork.id?.takeIf { it.isNotBlank() } ?: return
+    val (updated, nextAction) = artwork.withToggledVote(target)
+    val prev = getItems()
+    setItems(prev.map { if (it.id == id) updated else it })
+    val curViewer = getViewerItem()
+    if (curViewer?.second?.id == id) {
+        setViewerItem(curViewer.first to updated)
+    }
+    scope.launch {
+        runSuspendCatching { voteApi(id, nextAction) }
+            .onFailure { err ->
+                setItems(prev)
+                val v = getViewerItem()
+                if (v?.second?.id == id) {
+                    setViewerItem(v.first to artwork)
+                }
+                snackbar.show(scope, err.toUserMessage())
+            }
+    }
+}
+
+internal fun executeGalleryReport(
+    ctx: Context,
+    snackbar: SnackbarHostState,
+    scope: CoroutineScope,
+    onNeedLogin: () -> Unit,
+    artworkId: String,
+    reportApi: suspend (String) -> Any?,
+) {
+    if (!requireGalleryLogin(ctx, snackbar, scope, onNeedLogin)) return
+    scope.launch {
+        runSuspendCatching { reportApi(artworkId) }
+            .onSuccess { snackbar.show(scope, ctx.getString(R.string.gallery_reported)) }
+            .onFailure { err -> snackbar.show(scope, err.toUserMessage()) }
+    }
+}
+
+internal fun executeGalleryDelete(
+    ctx: Context,
+    snackbar: SnackbarHostState,
+    scope: CoroutineScope,
+    onNeedLogin: () -> Unit,
+    artworkId: String,
+    onDeleted: () -> Unit,
+    deleteApi: suspend (String) -> Any?,
+) {
+    if (!requireGalleryLogin(ctx, snackbar, scope, onNeedLogin)) return
+    scope.launch {
+        runSuspendCatching { deleteApi(artworkId) }
+            .onSuccess {
+                onDeleted()
+                snackbar.show(scope, ctx.getString(R.string.gallery_deleted))
+            }.onFailure { err ->
+                snackbar.show(scope, err.toUserMessage())
+            }
+    }
+}

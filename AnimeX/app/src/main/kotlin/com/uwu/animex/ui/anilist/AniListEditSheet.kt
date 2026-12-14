@@ -92,7 +92,7 @@ import com.uwu.animex.ui.tracker.DeleteRow
 import com.uwu.animex.ui.tracker.Notice
 import com.uwu.animex.ui.tracker.PRIORITY_LABELS
 import com.uwu.animex.ui.tracker.ProgressRow
-import com.uwu.animex.ui.tracker.STATUS_ORDER
+import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
 import com.uwu.animex.ui.tracker.SheetGroupGap
 import com.uwu.animex.ui.tracker.SwitchRow
 import com.uwu.animex.ui.tracker.TextRow
@@ -537,22 +537,14 @@ fun AniListEditSheet(
                 }
             }
 
-            Row(
-                Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                STATUS_ORDER.forEach { (option, icon) ->
-                    ToggleIcon(
-                        icon = icon,
-                        label = option?.label ?: AppStrings.get(R.string.str_empty),
-                        checked = status != AniStatus.REPEATING && status?.watch == option,
-                    ) {
-                        val target = AniStatus.fromWatch(option)
-                        if (target == null) status = null else changeStatus(target)
-                    }
-                }
-            }
+            TrackerStatusToggleRow(
+                isSelected = { status != AniStatus.REPEATING && status?.watch == it },
+                onSelect = { option ->
+                    val target = AniStatus.fromWatch(option)
+                    if (target == null) status = null else changeStatus(target)
+                },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
 
             when (val s = state) {
                 is AniState.Failed -> Notice(AppStrings.get(R.string.fmt_anilist_only_local_status_will_be, s.msg))

@@ -94,6 +94,7 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberHomeCardScale
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.download.rememberEpisodeDownload
 import com.uwu.animex.ui.player.ExternalPlayer
 import com.uwu.animex.ui.player.rememberExternalLauncher
 import com.uwu.animex.ui.util.WindowBlurEffect
@@ -217,11 +218,7 @@ internal fun EpisodeListContent(
 
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
-    var pendingEp by remember { mutableStateOf<Episode?>(null) }
-    var pick by remember { mutableStateOf<Pair<Episode, List<Server>>?>(null) }
-    var showBatteryDialog by remember { mutableStateOf(false) }
-    var asked by rememberSaveable { mutableStateOf(false) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
 
     fun episodeByIndex(
         list: List<Episode>,
@@ -372,64 +369,6 @@ internal fun EpisodeListContent(
 
     val hasProgress = histIdx != null || malWatched != null
     val playResolving = playTarget == null && hasProgress && (enriching || !enrichDone)
-
-    fun startDownload(
-        ep: Episode,
-        server: Server,
-    ) {
-        val epId = ep.id ?: return
-        val link = server.link ?: return
-        Downloads.enqueue(
-            ctx,
-            epId,
-            link,
-            Downloads.Meta(
-                movieId = movie?.id ?: id,
-                movieTitle = title,
-                epIndex = ep.index,
-                epTitle = ep.title,
-                image = movie?.image_poster,
-                quality = server.quality,
-                views = movie?.views,
-                favorites = movie?.favorites,
-            ),
-        )
-        snackbar.show(scope, AppStrings.get(R.string.fmt_downloading_episode, ep.index.orEmpty()))
-        if (BatteryOptimization.shouldPrompt(ctx)) showBatteryDialog = true
-    }
-
-    fun loadServers(ep: Episode) {
-        val epId = ep.id ?: return
-        scope.launch {
-            runSuspendCatching { Api.servers(epId) }
-                .onSuccess { all ->
-                    val direct =
-                        all
-                            .filter { it.isDirect && !it.link.isNullOrBlank() }
-                            .sortedByDescending { it.qualityValue }
-                    when {
-                        direct.isEmpty() ->
-                            snackbar.show(scope, AppStrings.get(R.string.str_no_server_available_for_download))
-                        direct.size == 1 -> startDownload(ep, direct.first())
-                        else -> pick = ep to direct
-                    }
-                }.onFailure {
-                    snackbar.show(scope, AppStrings.get(R.string.fmt_failed_to_load_servers, it.toUserMessage()))
-                }
-        }
-    }
-
-    fun proceedDownload(ep: Episode) {
-        if (!asked &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            asked = true
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        loadServers(ep)
-    }
 
     var actionEp by remember { mutableStateOf<Episode?>(null) }
     var externalEpId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -622,63 +561,13 @@ internal fun EpisodeListContent(
         )
     }
 
-    val folderPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-            val ep = pendingEp
-            pendingEp = null
-            if (uri == null) return@rememberLauncherForActivityResult
-            Downloads.setFolder(ctx, uri)
-            if (ep != null) proceedDownload(ep)
-        }
-
-    if (showBatteryDialog) {
-        BatteryOptimizationDialog(
-            onDismiss = { showBatteryDialog = false },
-            title = AppStrings.get(R.string.str_keep_downloads_running_smoothly),
-            message =
-                AppStrings.get(R.string.str_battery_saver_may_interrupt_animex_downloads) +
-                    AppStrings.get(R.string.str_disable_battery_restrictions_for_animex_so_2),
+    val download =
+        rememberEpisodeDownload(
+            animeTitle = title,
+            movieId = id,
+            movie = movie,
+            snackbar = snackbar,
         )
-    }
-
-    pick?.let { (ep, servers) ->
-        AppDialog(
-            icon = Icons.Outlined.Download,
-            onDismiss = { pick = null },
-            title = AppStrings.get(R.string.str_which_quality_do_you_prefer),
-            text = {
-                Column {
-                    servers.forEach { sv ->
-                        DialogOptionRow(
-                            label =
-                                sv.quality?.takeIf { it.isNotBlank() } ?: sv.name?.takeIf { it.isNotBlank() }
-                                    ?: AppStrings.get(R.string.str_default),
-                            selected = false,
-                        ) {
-                            pick = null
-                            startDownload(ep, sv)
-                        }
-                    }
-                }
-            },
-            confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { pick = null } },
-        )
-    }
-
-    val download: (Episode) -> Unit = { ep ->
-        val folderOk =
-            Downloads.folderUri.value?.let { u ->
-                runCatching {
-                    DocumentFile.fromTreeUri(ctx, Uri.parse(u))?.canWrite() == true
-                }.getOrDefault(false)
-            } == true
-        if (folderOk) {
-            proceedDownload(ep)
-        } else {
-            pendingEp = ep
-            folderPicker.launch(Downloads.folderUri.value?.let(Uri::parse))
-        }
-    }
 
     val play: (Episode) -> Unit = { ep ->
         ep.id?.let { epId ->

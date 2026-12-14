@@ -31,7 +31,7 @@ import com.uwu.animex.data.tracker.ListStats
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.profile.BarCard
 import com.uwu.animex.ui.profile.DonutCard
-import com.uwu.animex.ui.profile.HighlightTile
+import com.uwu.animex.ui.profile.TrackerHighlightGrid
 import com.uwu.animex.ui.profile.RankCard
 import com.uwu.animex.ui.profile.StatMode
 import com.uwu.animex.ui.profile.StatSlice
@@ -107,98 +107,16 @@ private fun MalHighlightGrid(
     malStats: MalStats?,
     s: ListStats,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val big = 36.dp
-    val small = 12.dp
-    val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-    val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val midLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = big, bottomStart = small)
-    val midMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = small, bottomStart = big)
-    val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HighlightTile(
-                Icons.Outlined.Star,
-                fmt(malStats?.mean_score ?: s.meanScore),
-                AppStrings.get(R.string.str_mean_score),
-                cs.primaryContainer,
-                cs.onPrimaryContainer,
-                topLeaning,
-                Modifier.weight(1f),
-            )
-            HighlightTile(
-                Icons.AutoMirrored.Outlined.List,
-                (malStats?.num_items ?: s.count).toString(),
-                "Total anime",
-                cs.secondaryContainer,
-                cs.onSecondaryContainer,
-                topMirrored,
-                Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HighlightTile(
-                Icons.Outlined.PlayCircleOutline,
-                (malStats?.num_episodes ?: s.episodes).toString(),
-                AppStrings.get(R.string.str_episode),
-                cs.tertiaryContainer,
-                cs.onTertiaryContainer,
-                midLeaning,
-                Modifier.weight(1f),
-            )
-            HighlightTile(
-                Icons.Outlined.Event,
-                "%.2f".format(Locale.US, malStats?.num_days ?: s.minutes / 1440.0),
-                AppStrings.get(R.string.str_days_watched),
-                cs.primaryContainer,
-                cs.onPrimaryContainer,
-                midMirrored,
-                Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HighlightTile(
-                Icons.Outlined.Schedule,
-                "%.2f".format(Locale.US, s.plannedMinutes / 1440.0),
-                AppStrings.get(R.string.str_days_planned),
-                cs.secondaryContainer,
-                cs.onSecondaryContainer,
-                midLeaning,
-                Modifier.weight(1f),
-            )
-            HighlightTile(
-                Icons.Outlined.Info,
-                fmt(s.standardDeviation),
-                AppStrings.get(R.string.str_standard_deviation),
-                cs.tertiaryContainer,
-                cs.onTertiaryContainer,
-                midMirrored,
-                Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HighlightTile(
-                Icons.Outlined.StarBorder,
-                s.scores.sumOf { it.count }.toString(),
-                AppStrings.get(R.string.str_rated_anime),
-                cs.primaryContainer,
-                cs.onPrimaryContainer,
-                botLeaning,
-                Modifier.weight(1f),
-            )
-            HighlightTile(
-                Icons.Outlined.Repeat,
-                malStats?.num_times_rewatched?.toString() ?: "—",
-                AppStrings.get(R.string.str_rewatch),
-                cs.secondaryContainer,
-                cs.onSecondaryContainer,
-                botMirrored,
-                Modifier.weight(1f),
-            )
-        }
-    }
+    TrackerHighlightGrid(
+        meanScore = fmt(malStats?.mean_score ?: s.meanScore),
+        totalAnime = (malStats?.num_items ?: s.count).toString(),
+        episodes = (malStats?.num_episodes ?: s.episodes).toString(),
+        daysWatched = "%.2f".format(Locale.US, malStats?.num_days ?: s.minutes / 1440.0),
+        daysPlanned = "%.2f".format(Locale.US, s.plannedMinutes / 1440.0),
+        standardDeviation = fmt(s.standardDeviation),
+        ratedAnime = s.scores.sumOf { it.count }.toString(),
+        rewatches = malStats?.num_times_rewatched?.toString() ?: "—",
+    )
 }
 
 @Composable

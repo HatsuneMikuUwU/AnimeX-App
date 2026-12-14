@@ -275,40 +275,7 @@ class PlayerViewModel(
         aniZipJob?.cancel()
         aniZipJob =
             viewModelScope.launch {
-                val (loadedZip, tenraiEps) =
-                    coroutineScope {
-                        val z =
-                            async {
-                                try {
-                                    AniZip.load(movieId)
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
-                                    null
-                                }
-                            }
-                        val t =
-                            async {
-                                try {
-                                    val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
-                                    if (malId != null) TenraiApi.episodes(malId).episodes else emptyMap()
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
-                                    emptyMap()
-                                }
-                            }
-                        z.await() to t.await()
-                    }
-                _aniZip.value = loadedZip.mergeWithTenrai(tenraiEps)
-                try {
-                    AniZip.refresh(movieId, false)?.let { refreshed ->
-                        _aniZip.value = refreshed.mergeWithTenrai(tenraiEps)
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                }
+                loadAniZipWithTenrai(movieId, force = false) { _aniZip.value = it }
             }
     }
 
@@ -325,16 +292,7 @@ class PlayerViewModel(
         episodeFlagsJob?.cancel()
         episodeFlagsJob =
             viewModelScope.launch {
-                val flags =
-                    try {
-                        val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
-                        if (malId != null) TenraiApi.episodeFlags(malId) else TenraiEpisodeFlags()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        TenraiEpisodeFlags()
-                    }
-                _episodeFlags.value = flags
+                _episodeFlags.value = fetchTenraiEpisodeFlags(movieId)
             }
     }
 

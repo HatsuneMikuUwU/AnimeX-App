@@ -89,7 +89,7 @@ import com.uwu.animex.ui.tracker.Notice
 import com.uwu.animex.ui.tracker.PRIORITY_LABELS
 import com.uwu.animex.ui.tracker.ProgressRow
 import com.uwu.animex.ui.tracker.SCORE_LABELS
-import com.uwu.animex.ui.tracker.STATUS_ORDER
+import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
 import com.uwu.animex.ui.tracker.SheetGroupGap
 import com.uwu.animex.ui.tracker.SwitchRow
 import com.uwu.animex.ui.tracker.TextRow
@@ -420,46 +420,15 @@ fun MalEditSheet(
                 }
             }
 
-            val doHaptic = rememberHapticAction(HapticFeedbackType.ToggleOn)
-            Row(
-                Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                STATUS_ORDER.forEach { (option, icon) ->
-                    val label = option?.label ?: AppStrings.get(R.string.str_empty)
-                    val tooltipState = rememberTooltipState()
-                    TooltipBox(
-                        positionProvider =
-                            TooltipDefaults.rememberTooltipPositionProvider(
-                                positioning = TooltipAnchorPosition.Above,
-                            ),
-                        tooltip = { PlainTooltip { Text(label) } },
-                        focusable = false,
-                        state = tooltipState,
-                    ) {
-                        FilledIconToggleButton(
-                            checked = status == option && !rewatching,
-                            onCheckedChange = {
-                                doHaptic()
-                                scope.launch { tooltipState.show() }
-                                status = option
-                                rewatching = false
-                                val t = total
-                                if (option == WatchStatus.COMPLETED && t != null) changeProgress(t)
-                            },
-                            shapes = IconButtonDefaults.toggleableShapes(),
-                            colors =
-                                IconButtonDefaults.filledIconToggleButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                    checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                        ) { Icon(icon, contentDescription = label) }
-                    }
-                }
-            }
+            TrackerStatusToggleRow(
+                isSelected = { status == it && !rewatching },
+                onSelect = { option ->
+                    status = option
+                    rewatching = false
+                    val t = total
+                    if (option == WatchStatus.COMPLETED && t != null) changeProgress(t)
+                },
+            )
 
             when (val s = state) {
                 null -> Unit

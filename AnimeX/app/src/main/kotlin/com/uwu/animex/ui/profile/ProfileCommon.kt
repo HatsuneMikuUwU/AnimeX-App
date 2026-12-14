@@ -32,6 +32,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.PlayCircleOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -543,5 +550,109 @@ private fun DonutChart(
             }
         }
         center()
+    }
+}
+
+@Composable
+internal fun TrackerHighlightGrid(
+    meanScore: String,
+    totalAnime: String,
+    episodes: String,
+    daysWatched: String,
+    daysPlanned: String,
+    standardDeviation: String,
+    ratedAnime: String,
+    rewatches: String,
+) {
+    val cs = MaterialTheme.colorScheme
+    val big = 36.dp
+    val small = 12.dp
+    val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
+    val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
+    val midLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = big, bottomStart = small)
+    val midMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = small, bottomStart = big)
+    val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
+    val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HighlightTile(
+                Icons.Outlined.Star,
+                meanScore,
+                AppStrings.get(R.string.str_mean_score),
+                cs.primaryContainer,
+                cs.onPrimaryContainer,
+                topLeaning,
+                Modifier.weight(1f),
+            )
+            HighlightTile(
+                Icons.AutoMirrored.Outlined.List,
+                totalAnime,
+                "Total anime",
+                cs.secondaryContainer,
+                cs.onSecondaryContainer,
+                topMirrored,
+                Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HighlightTile(
+                Icons.Outlined.PlayCircleOutline,
+                episodes,
+                AppStrings.get(R.string.str_episode),
+                cs.tertiaryContainer,
+                cs.onTertiaryContainer,
+                midLeaning,
+                Modifier.weight(1f),
+            )
+            HighlightTile(
+                Icons.Outlined.Event,
+                daysWatched,
+                AppStrings.get(R.string.str_days_watched),
+                cs.primaryContainer,
+                cs.onPrimaryContainer,
+                midMirrored,
+                Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HighlightTile(
+                Icons.Outlined.Schedule,
+                daysPlanned,
+                AppStrings.get(R.string.str_days_planned),
+                cs.secondaryContainer,
+                cs.onSecondaryContainer,
+                midLeaning,
+                Modifier.weight(1f),
+            )
+            HighlightTile(
+                Icons.Outlined.Info,
+                standardDeviation,
+                AppStrings.get(R.string.str_standard_deviation),
+                cs.tertiaryContainer,
+                cs.onTertiaryContainer,
+                midMirrored,
+                Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HighlightTile(
+                Icons.Outlined.StarBorder,
+                ratedAnime,
+                AppStrings.get(R.string.str_rated_anime),
+                cs.primaryContainer,
+                cs.onPrimaryContainer,
+                botLeaning,
+                Modifier.weight(1f),
+            )
+            HighlightTile(
+                Icons.Outlined.Repeat,
+                rewatches,
+                AppStrings.get(R.string.str_rewatch),
+                cs.secondaryContainer,
+                cs.onSecondaryContainer,
+                botMirrored,
+                Modifier.weight(1f),
+            )
+        }
     }
 }

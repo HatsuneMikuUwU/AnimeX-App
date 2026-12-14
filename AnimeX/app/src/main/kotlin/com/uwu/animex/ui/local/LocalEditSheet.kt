@@ -44,7 +44,7 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberHapticAction
-import com.uwu.animex.ui.tracker.STATUS_ORDER
+import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
 import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.launch
 
@@ -89,43 +89,10 @@ fun LocalEditSheet(
                 }
             }
 
-            val doHaptic = rememberHapticAction(HapticFeedbackType.ToggleOn)
-            Row(
-                Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                STATUS_ORDER.forEach { (option, icon) ->
-                    val label = option?.label ?: AppStrings.get(R.string.str_empty)
-                    val tooltipState = rememberTooltipState()
-                    TooltipBox(
-                        positionProvider =
-                            TooltipDefaults.rememberTooltipPositionProvider(
-                                positioning = TooltipAnchorPosition.Above,
-                            ),
-                        tooltip = { PlainTooltip { Text(label) } },
-                        focusable = false,
-                        state = tooltipState,
-                    ) {
-                        FilledIconToggleButton(
-                            checked = status == option,
-                            onCheckedChange = {
-                                doHaptic()
-                                scope.launch { tooltipState.show() }
-                                status = option
-                            },
-                            shapes = IconButtonDefaults.toggleableShapes(),
-                            colors =
-                                IconButtonDefaults.filledIconToggleButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                    checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                        ) { Icon(icon, contentDescription = label) }
-                    }
-                }
-            }
+            TrackerStatusToggleRow(
+                isSelected = { status == it },
+                onSelect = { status = it },
+            )
         }
     }
 }
