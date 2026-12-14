@@ -53,7 +53,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.uwu.animex.R
-import com.uwu.animex.core.coroutines.runSuspendCatching
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.MovieContributor
@@ -63,12 +63,12 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.Ph
+import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.rememberBlurBackdrop
-import com.uwu.animex.ui.common.screenContainerColor
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.profile.formatCount
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -341,7 +341,7 @@ private fun ContributorCard(
             }
 
             UploaderAvatar(
-                pokemon = contributor.pokemon,
+                url = contributor.pokemon,
                 modifier = Modifier.size(42.dp),
             )
 
@@ -470,16 +470,16 @@ private fun ContributorPlaceholderCard() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Ph(Modifier.size(32.dp), CircleShape)
-            Ph(Modifier.size(42.dp), CircleShape)
+            Box(Modifier.size(32.dp).clip(CircleShape).defaultPlaceholder())
+            Box(Modifier.size(42.dp).clip(CircleShape).defaultPlaceholder())
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Ph(Modifier.width(120.dp).height(14.dp), RoundedCornerShape(6.dp))
-                Ph(Modifier.width(88.dp).height(11.dp), RoundedCornerShape(6.dp))
+                Box(Modifier.width(120.dp).height(14.dp).clip(RoundedCornerShape(6.dp)).defaultPlaceholder())
+                Box(Modifier.width(88.dp).height(11.dp).clip(RoundedCornerShape(6.dp)).defaultPlaceholder())
             }
-            Ph(Modifier.width(56.dp).height(26.dp), RoundedCornerShape(12.dp))
+            Box(Modifier.width(56.dp).height(26.dp).clip(RoundedCornerShape(12.dp)).defaultPlaceholder())
         }
     }
 }
