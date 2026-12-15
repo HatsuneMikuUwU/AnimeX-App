@@ -1,11 +1,16 @@
 package com.uwu.animex.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
@@ -28,6 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.ui.theme.UiScaled
@@ -188,6 +195,7 @@ fun AppDatePickerDialog(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val _ = shape
+    val _ = modifier
     val backdrop = LocalSheetBackdrop.current
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
@@ -195,6 +203,14 @@ fun AppDatePickerDialog(
     val material = rememberAppGlassMaterial(cs, isDark)
     val stroke = appGlassEdgeStroke(isDark)
     val dialogColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
+    val pickerColorScheme =
+        remember(dialogColorScheme, glassActive) {
+            if (glassActive) {
+                dialogColorScheme.copy(surfaceContainerHigh = Color.Transparent)
+            } else {
+                dialogColorScheme
+            }
+        }
     var visible by remember { mutableStateOf(false) }
     val latestOnDismiss by rememberUpdatedState(onDismissRequest)
     LaunchedEffect(Unit) { visible = true }
@@ -203,10 +219,10 @@ fun AppDatePickerDialog(
         onDismissRequest = { visible = false },
         show = visible,
         backdrop = backdrop,
-        modifier = modifier,
+        modifier = Modifier.widthIn(max = 560.dp),
         largeScreen = true,
         cornerRadius = 28.dp,
-        outsideMargin = DpSize(16.dp, 24.dp),
+        outsideMargin = DpSize(24.dp, 24.dp),
         insideMargin = DpSize(0.dp, 12.dp),
         material = material,
         stroke = stroke,
@@ -219,13 +235,41 @@ fun AppDatePickerDialog(
                 LocalContentColor provides cs.onSurface,
             ) {
                 Column(Modifier.fillMaxWidth()) {
-                    val scope = this
-                    UiScaled { scope.content() }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        UiScaled {
+                            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                val currentDensity = LocalDensity.current
+                                val minPickerWidth = 360.dp
+                                val fitDensity =
+                                    if (maxWidth > 0.dp && maxWidth < minPickerWidth) {
+                                        val scale = maxWidth / minPickerWidth
+                                        Density(
+                                            density = currentDensity.density * scale,
+                                            fontScale = currentDensity.fontScale,
+                                        )
+                                    } else {
+                                        currentDensity
+                                    }
+                                CompositionLocalProvider(LocalDensity provides fitDensity) {
+                                    MaterialTheme(colorScheme = pickerColorScheme) {
+                                        Column(Modifier.fillMaxWidth()) {
+                                            content()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                                .padding(horizontal = 24.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
