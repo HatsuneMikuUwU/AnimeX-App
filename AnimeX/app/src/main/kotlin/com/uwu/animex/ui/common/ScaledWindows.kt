@@ -49,7 +49,6 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.theme.UiScaled
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
-import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.material.EdgeStroke
 import top.yukonga.miuix.kmp.material.GlassColorBlendMode
@@ -358,42 +357,23 @@ fun AppDatePickerDialog(
 ) {
     val _ = shape
     val _ = modifier
-    RegisterDialogOverlay()
-    val backdrop = LocalDialogBackdrop.current ?: LocalSheetBackdrop.current
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
-    val glassActive = backdrop != null && isRuntimeShaderSupported()
-    val material = rememberAppGlassMaterial(cs, isDark)
-    val stroke = appGlassEdgeStroke(isDark)
-    val dialogColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
-    val pickerColorScheme =
-        remember(dialogColorScheme, glassActive) {
-            if (glassActive) {
-                dialogColorScheme.copy(surfaceContainerHigh = Color.Transparent)
-            } else {
-                dialogColorScheme
-            }
-        }
-    var visible by remember { mutableStateOf(false) }
-    val latestOnDismiss by rememberUpdatedState(onDismissRequest)
-    LaunchedEffect(Unit) { visible = true }
 
-    GlassDialog(
-        onDismissRequest = { visible = false },
-        show = visible,
-        backdrop = backdrop,
+    FloatingDialogContainer(
+        onDismiss = onDismissRequest,
         modifier = Modifier.widthIn(max = 560.dp),
-        renderInRootScaffold = true,
-        largeScreen = true,
-        cornerRadius = 32.dp,
-        maxWidth = 560.dp,
-        outsideMargin = DpSize(24.dp, 24.dp),
-        insideMargin = DpSize(0.dp, 12.dp),
-        material = material,
-        stroke = stroke,
-        containerColor = cs.background,
-        onDismissFinished = { latestOnDismiss() },
-    ) {
+        contentPadding = PaddingValues(vertical = 12.dp),
+    ) { glassActive ->
+        val dialogColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
+        val pickerColorScheme =
+            remember(dialogColorScheme, glassActive) {
+                if (glassActive) {
+                    dialogColorScheme.copy(surfaceContainerHigh = Color.Transparent)
+                } else {
+                    dialogColorScheme
+                }
+            }
         MaterialTheme(colorScheme = dialogColorScheme) {
             CompositionLocalProvider(
                 LocalSheetBaseColorScheme provides cs,
