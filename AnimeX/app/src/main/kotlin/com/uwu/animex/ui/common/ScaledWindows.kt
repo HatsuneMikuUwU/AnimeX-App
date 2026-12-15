@@ -31,6 +31,7 @@ import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassMaterial
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 
@@ -46,13 +47,14 @@ fun AppModalBottomSheet(
     val backdrop = LocalSheetBackdrop.current
     val cs = MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
+    val glassActive = backdrop != null && isRuntimeShaderSupported()
     val material =
         remember(cs.background, isDark) {
             GlassMaterial(
-                blurRadius = 60.dp,
+                blurRadius = 36.dp,
                 first =
                     GlassColorLayer(
-                        color = cs.background.copy(alpha = if (isDark) 0.78f else 0.76f),
+                        color = cs.background.copy(alpha = if (isDark) 0.50f else 0.46f),
                         mode = GlassColorBlendMode.SrcOver,
                     ),
             )
@@ -63,6 +65,27 @@ fun AppModalBottomSheet(
             light = GlassEdgeStrokes.MiddleLight,
             dark = GlassEdgeStrokes.MiddleDark,
         )
+    val sheetColorScheme =
+        remember(cs, glassActive, isDark) {
+            if (!glassActive) {
+                cs
+            } else {
+                val cardAlpha = if (isDark) 0.42f else 0.54f
+                val highAlpha = if (isDark) 0.52f else 0.64f
+                val buttonAlpha = if (isDark) 0.58f else 0.68f
+                cs.copy(
+                    surfaceContainerLowest = cs.surfaceContainerLowest.copy(alpha = cardAlpha),
+                    surfaceContainerLow = cs.surfaceContainerLow.copy(alpha = cardAlpha),
+                    surfaceContainer = cs.surfaceContainer.copy(alpha = cardAlpha),
+                    surfaceContainerHigh = cs.surfaceContainerHigh.copy(alpha = highAlpha),
+                    surfaceContainerHighest = cs.surfaceContainerHighest.copy(alpha = highAlpha),
+                    surfaceVariant = cs.surfaceVariant.copy(alpha = cardAlpha),
+                    primaryContainer = cs.primaryContainer.copy(alpha = buttonAlpha),
+                    secondaryContainer = cs.secondaryContainer.copy(alpha = buttonAlpha),
+                    tertiaryContainer = cs.tertiaryContainer.copy(alpha = buttonAlpha),
+                )
+            }
+        }
     var visible by remember { mutableStateOf(false) }
     val latestOnDismiss by rememberUpdatedState(onDismissRequest)
     LaunchedEffect(Unit) { visible = true }
@@ -79,12 +102,14 @@ fun AppModalBottomSheet(
         containerColor = cs.background,
         onDismissFinished = { latestOnDismiss() },
     ) {
-        CompositionLocalProvider(
-            LocalContentColor provides cs.onSurface,
-        ) {
-            Column(Modifier.fillMaxWidth()) {
-                val scope = this
-                UiScaled { scope.content() }
+        MaterialTheme(colorScheme = sheetColorScheme) {
+            CompositionLocalProvider(
+                LocalContentColor provides cs.onSurface,
+            ) {
+                Column(Modifier.fillMaxWidth()) {
+                    val scope = this
+                    UiScaled { scope.content() }
+                }
             }
         }
     }
