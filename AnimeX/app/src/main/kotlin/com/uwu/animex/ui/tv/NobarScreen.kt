@@ -1508,12 +1508,12 @@ fun NobarScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (onAir && !imeVisible) {
-                            val currentProg = st?.current
+                            val currentProg = st.current
                             val currentMovieId = currentProg?.movieId?.takeIf { it.isNotBlank() }
                             val currentEp = currentProg?.episodeNumber?.takeIf { it.isNotBlank() }
                             val currentTitle =
                                 currentProg?.movieTitle?.takeIf { it.isNotBlank() }
-                                    ?: st?.channelTitle?.takeIf { it.isNotBlank() }
+                                    ?: st.channelTitle?.takeIf { it.isNotBlank() }
                                     ?: stringResource(R.string.nobar_title)
                             Row(
                                 modifier =
@@ -1582,7 +1582,7 @@ fun NobarScreen(
                                 }
                             }
 
-                            val nextProg = st?.next
+                            val nextProg = st.next
                             val remainingMs =
                                 if (liveDurationMs > 0L) (liveDurationMs - liveElapsedMs).coerceAtLeast(0L) else 0L
                             if ((nextProg != null && !nextProg.movieTitle.isNullOrBlank()) || remainingMs > 0L) {
@@ -2062,7 +2062,7 @@ private fun NobarOffAirBackdrop(
                         if (countdownMs > 0L && !state?.next?.movieTitle.isNullOrBlank()) {
                             stringResource(
                                 R.string.nobar_starts_in,
-                                state.next?.movieTitle.orEmpty(),
+                                state.next.movieTitle.orEmpty(),
                                 formatTimeMs(countdownMs),
                             )
                         } else {
