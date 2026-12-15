@@ -83,7 +83,6 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
-import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.tracker.DateField
 import com.uwu.animex.ui.tracker.DeleteRow
@@ -103,7 +102,8 @@ import com.uwu.animex.ui.tracker.todayStr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.uwu.animex.ui.common.LocalSheetHeaderPadding
-import com.uwu.animex.ui.common.DialogCheckRow
+import androidx.compose.material3.Checkbox
+import com.uwu.animex.ui.common.hapticToggle
 
 private sealed interface AniState {
     data object Loading : AniState
@@ -452,18 +452,26 @@ fun AniListEditSheet(
                 if (options.customLists.isEmpty()) {
                     Text(AppStrings.get(R.string.str_your_anilist_account_has_no_custom))
                 } else {
-                    Column(
-                        Modifier.verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        options.customLists.forEachIndexed { index, name ->
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        options.customLists.forEach { name ->
                             val checked = name in draft
-                            DialogCheckRow(
-                                label = name,
-                                checked = checked,
-                                onClick = { draft = if (checked) draft - name else draft + name },
-                                shape = groupedItemShape(index, options.customLists.size),
-                            )
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        onClick = hapticToggle(checked) {
+                                            draft =
+                                                if (checked) draft - name else draft + name
+                                        },
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(
+                                    checked = checked,
+                                    onCheckedChange = null,
+                                )
+                                Text(name)
+                            }
                         }
                     }
                 }

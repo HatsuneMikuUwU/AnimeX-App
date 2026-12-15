@@ -58,7 +58,6 @@ import com.uwu.animex.ui.common.DialogCheckRow
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
-import com.uwu.animex.ui.common.groupedItemShape
 
 @Composable
 internal fun PlayerGroup() {
@@ -570,12 +569,11 @@ internal fun PlayerGroup() {
                     Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    PlayerButton.entries.forEachIndexed { index, button ->
+                    PlayerButton.entries.forEach { button ->
                         DialogCheckRow(
                             label = button.label,
                             checked = button in draft,
                             onClick = { draft = if (button in draft) draft - button else draft + button },
-                            shape = groupedItemShape(index, PlayerButton.entries.size),
                         )
                     }
                 }

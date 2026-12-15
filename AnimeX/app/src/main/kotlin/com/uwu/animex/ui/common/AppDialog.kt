@@ -2,10 +2,12 @@
 
 package com.uwu.animex.ui.common
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -14,13 +16,12 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -60,35 +61,18 @@ fun DialogOptionRow(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    shape: Shape = SingleItemShape,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val container = if (selected) cs.secondaryContainer else cs.surfaceContainerLow
-    val contentColor = if (selected) cs.onSecondaryContainer else cs.onSurface
-    Surface(
-        shape = shape,
-        color = container,
-        contentColor = contentColor,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .hapticClick(onClick = onClick),
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .hapticClick(onClick = onClick)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .padding(horizontal = 16.dp, vertical = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RadioButton(selected = selected, onClick = null)
-            Text(
-                label,
-                modifier = Modifier.padding(start = 16.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                color = contentColor,
-            )
-        }
+        RadioButton(selected = selected, onClick = null)
+        Text(label, modifier = Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -97,35 +81,18 @@ fun DialogCheckRow(
     label: String,
     checked: Boolean,
     onClick: () -> Unit,
-    shape: Shape = SingleItemShape,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val container = if (checked) cs.secondaryContainer else cs.surfaceContainerLow
-    val contentColor = if (checked) cs.onSecondaryContainer else cs.onSurface
-    Surface(
-        shape = shape,
-        color = container,
-        contentColor = contentColor,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .hapticClick(hapticType = toggleHaptic(checked), onClick = onClick),
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .hapticClick(hapticType = toggleHaptic(checked), onClick = onClick)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (checked) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .padding(horizontal = 16.dp, vertical = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked = checked, onCheckedChange = null)
-            Text(
-                label,
-                modifier = Modifier.padding(start = 16.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                color = contentColor,
-            )
-        }
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(label, modifier = Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

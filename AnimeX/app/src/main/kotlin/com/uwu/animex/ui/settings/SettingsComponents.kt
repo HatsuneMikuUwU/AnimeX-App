@@ -66,7 +66,6 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.toggleHaptic
-import com.uwu.animex.ui.common.groupedItemShape
 
 private val ItemOuter = 19.dp
 
@@ -120,12 +119,11 @@ internal fun <T> OptionDialog(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                options.forEachIndexed { index, option ->
+                options.forEach { option ->
                     DialogOptionRow(
                         label = label(option),
                         selected = option == selected,
                         onClick = { onSelect(option) },
-                        shape = groupedItemShape(index, options.size),
                     )
                 }
             }

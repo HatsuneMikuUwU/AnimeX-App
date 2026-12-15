@@ -69,7 +69,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.verticalScroll
-import com.uwu.animex.ui.common.groupedItemShape
 
 @Composable
 fun AnimeinUserProfileScreen(
@@ -380,7 +379,6 @@ fun AnimeinUserProfileScreen(
                             label = label,
                             selected = reportReasonIndex == index,
                             onClick = { if (!reportBusy) reportReasonIndex = index },
-                            shape = groupedItemShape(index, reportReasons.size),
                         )
                     }
                     if (isOther) {
