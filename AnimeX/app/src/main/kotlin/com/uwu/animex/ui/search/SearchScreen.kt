@@ -101,6 +101,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 private val ExploreFabClearance = 96.dp
 
@@ -236,8 +237,7 @@ fun SearchHistoryList(
                         modifier =
                             Modifier
                                 .size(width = 42.dp, height = 58.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(cs.surfaceContainerHighest),
+                                .squircleSurface(color = cs.surfaceContainerHighest, cornerRadius = 12.dp),
                     )
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {

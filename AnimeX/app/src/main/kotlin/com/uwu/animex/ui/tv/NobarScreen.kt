@@ -179,6 +179,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
 private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
@@ -1538,7 +1539,7 @@ fun NobarScreen(
                                         modifier =
                                             Modifier
                                                 .size(width = 44.dp, height = 60.dp)
-                                                .clip(RoundedCornerShape(10.dp)),
+                                                .squircleClip(10.dp),
                                     )
                                 }
                                 Column(

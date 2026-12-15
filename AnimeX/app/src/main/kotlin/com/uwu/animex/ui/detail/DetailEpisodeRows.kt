@@ -69,6 +69,7 @@ import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.hapticClick
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
 internal fun EpisodeRow(
@@ -161,7 +162,7 @@ internal fun EpisodeRow(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
                 .hapticClick(onLongClick = onLongClick, onClick = onClick)
-                .clip(RoundedCornerShape(20.dp)),
+                .squircleClip(20.dp),
     ) {
         Column {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Top) {

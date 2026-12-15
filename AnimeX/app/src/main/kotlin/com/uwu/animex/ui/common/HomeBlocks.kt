@@ -62,6 +62,7 @@ import com.uwu.animex.ui.common.hapticClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -80,11 +81,11 @@ fun HotBlock(
                     .hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
-                    ).clip(RoundedCornerShape(24.dp))
+                    ).squircleClip(24.dp)
                     .cardBackground()
                     .padding(8.dp),
             ) {
-                Box(Modifier.clip(RoundedCornerShape(16.dp))) {
+                Box(Modifier.squircleClip(16.dp)) {
                     Poster(
                         m.coverOrPoster(),
                         Modifier.fillMaxWidth().height(150.dp * scale),
@@ -194,7 +195,7 @@ fun PopularBlock(
             Column(
                 Modifier
                     .width(308.dp * scale)
-                    .clip(RoundedCornerShape(24.dp))
+                    .squircleClip(24.dp)
                     .cardBackground()
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -209,7 +210,7 @@ fun PopularBlock(
                             .hapticClick(
                                 onLongClick = statusLongClick,
                                 onClick = { m.id?.let(onOpen) },
-                            ).clip(RoundedCornerShape(16.dp))
+                            ).squircleClip(16.dp)
                             .background(
                                 if (rank == 1) {
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
@@ -342,7 +343,7 @@ fun RandomPreviewPager(
                     }.hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
-                    ).clip(RoundedCornerShape(32.dp)),
+                    ).squircleClip(32.dp),
             ) {
                 Poster(
                     m.coverOrPoster(),

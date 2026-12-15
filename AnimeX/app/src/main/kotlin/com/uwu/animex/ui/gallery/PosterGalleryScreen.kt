@@ -97,6 +97,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
 fun PosterGalleryScreen(
@@ -458,7 +459,7 @@ fun PosterGalleryScreen(
                                                     .hapticClick {
                                                         viewerItem = activePosterUrl to null
                                                     }
-                                                    .clip(RoundedCornerShape(20.dp)),
+                                                    .squircleClip(20.dp),
                                             radius = 20.dp,
                                         )
                                     }
@@ -739,7 +740,7 @@ private fun PosterArtworkCardPlaceholder() {
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(2f / 3f)
-                        .clip(RoundedCornerShape(22.dp))
+                        .squircleClip(22.dp)
                         .defaultPlaceholder(),
             )
             Row(

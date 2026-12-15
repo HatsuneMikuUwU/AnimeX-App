@@ -93,6 +93,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
 fun CoverGalleryScreen(
@@ -422,7 +423,7 @@ fun CoverGalleryScreen(
                                                     .hapticClick {
                                                         viewerItem = activeCoverUrl to null
                                                     }
-                                                    .clip(RoundedCornerShape(24.dp)),
+                                                    .squircleClip(24.dp),
                                             radius = 24.dp,
                                         )
                                     }
@@ -722,7 +723,7 @@ private fun CoverArtworkCardPlaceholder() {
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)
-                        .clip(RoundedCornerShape(24.dp))
+                        .squircleClip(24.dp)
                         .defaultPlaceholder(),
             )
             Row(

@@ -103,6 +103,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 internal enum class GallerySort(
     val apiValue: String,
@@ -242,7 +243,7 @@ internal fun GalleryMineCard(
                 url = mine.image,
                 modifier =
                     thumbModifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .squircleClip(12.dp)
                         .clickable(
                             enabled = !mine.image.isNullOrBlank(),
                             onClick = hapticClick { mine.image?.let(onView) },

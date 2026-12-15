@@ -55,6 +55,7 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 private const val PREVIEW_LIMIT = 3
 
@@ -231,8 +232,7 @@ private fun TopResultCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(32.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .squircleSurface(color = MaterialTheme.colorScheme.primaryContainer, cornerRadius = 32.dp)
             .clickable(enabled = enabled, onClick = hapticClick(block = onClick), role = Role.Button)
             .padding(10.dp),
     ) {
@@ -240,8 +240,7 @@ private fun TopResultCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer),
+                .squircleSurface(color = MaterialTheme.colorScheme.surfaceContainer, cornerRadius = 24.dp),
         ) {
             AsyncImage(
                 model = hit.image,
@@ -308,8 +307,7 @@ private fun ResultRowCard(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .squircleSurface(color = MaterialTheme.colorScheme.surfaceContainer, cornerRadius = 28.dp)
             .clickable(enabled = enabled, onClick = hapticClick(block = onClick), role = Role.Button)
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -322,8 +320,7 @@ private fun ResultRowCard(
             modifier =
                 Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .squircleSurface(color = MaterialTheme.colorScheme.surfaceContainerHighest, cornerRadius = 18.dp),
         )
         Column(Modifier.weight(1f)) {
             Text(

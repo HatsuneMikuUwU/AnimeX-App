@@ -118,6 +118,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private const val FAVORITE_PAGE_MIN_SIZE = 10
 private const val LOAD_MORE_THRESHOLD_PX = 400
@@ -1263,7 +1264,7 @@ private fun AnimeinHistoryListSection(
                                         Modifier
                                             .width(220.dp)
                                             .hapticClick(enabled = !removing) { onOpenItem(item) }
-                                            .clip(RoundedCornerShape(16.dp))
+                                            .squircleClip(16.dp)
                                             .cardBackground()
                                             .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,

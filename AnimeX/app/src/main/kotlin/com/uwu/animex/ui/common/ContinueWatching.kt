@@ -60,6 +60,7 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
 fun rememberTotalEpisodes(
@@ -254,7 +255,7 @@ private fun ContinueWatchingCard(
     Row(
         modifier
             .hapticClick(onLongClick = onLongClick, onClick = click)
-            .clip(RoundedCornerShape(20.dp))
+            .squircleClip(20.dp)
             .cardBackground()
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,

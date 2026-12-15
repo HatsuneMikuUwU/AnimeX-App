@@ -174,6 +174,7 @@ import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private val InputBarHeight = 56.dp
 
@@ -1270,7 +1271,7 @@ private fun GlobalChatRow(
                                         Modifier
                                             .fillMaxWidth()
                                             .heightIn(min = 120.dp, max = 220.dp)
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .squircleClip(12.dp)
                                             .hapticClick { onOpenImage(imgUrl) },
                                     ) {
                                         AsyncImage(

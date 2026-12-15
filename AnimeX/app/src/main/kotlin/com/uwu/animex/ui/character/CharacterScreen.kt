@@ -42,6 +42,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 private enum class CharacterPhase { Loading, Empty, Content }
 
@@ -120,8 +121,7 @@ private fun CharacterListRow(
             modifier =
                 Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(placeholder),
+                    .squircleSurface(color = placeholder, cornerRadius = 10.dp),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

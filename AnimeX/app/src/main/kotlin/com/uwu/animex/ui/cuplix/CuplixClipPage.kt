@@ -136,6 +136,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.squircle.squircleBorder
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private const val HOLD_MS = 250L
 private const val BUFFER_MIN_MS = 5_000
@@ -869,8 +871,8 @@ private fun ClipRail(
                 .padding(top = 10.dp)
                 .size(width = 42.dp, height = 58.dp)
                 .hapticClick(onClick = onOpenAnime)
-                .clip(RoundedCornerShape(10.dp))
-                .border(2.dp, Color.White, RoundedCornerShape(10.dp)),
+                .squircleClip(10.dp)
+                .squircleBorder(2.dp, Color.White, 10.dp),
         ) {
             Poster(posterUrl?.takeIf { it.isNotBlank() } ?: clip.url_thumbnail, Modifier.fillMaxSize(), radius = 10.dp)
         }

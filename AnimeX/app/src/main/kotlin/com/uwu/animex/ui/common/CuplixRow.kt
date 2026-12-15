@@ -47,6 +47,7 @@ import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
 
@@ -122,7 +123,7 @@ fun CuplixCard(
         modifier
             .hapticClick {
                 if (!clip.id_episode.isNullOrBlank()) onPlay(clip)
-            }.clip(RoundedCornerShape(22.dp))
+            }.squircleClip(22.dp)
             .cardBackground()
             .padding(8.dp),
     ) {
@@ -130,7 +131,7 @@ fun CuplixCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(CUPLIX_POSTER_RATIO)
-                .clip(RoundedCornerShape(16.dp)),
+                .squircleClip(16.dp),
         ) {
             Poster(clip.url_thumbnail, Modifier.fillMaxSize(), radius = 16.dp)
             Box(

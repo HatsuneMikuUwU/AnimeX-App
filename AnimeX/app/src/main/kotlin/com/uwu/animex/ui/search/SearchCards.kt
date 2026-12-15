@@ -51,6 +51,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.common.hapticClick
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -204,8 +205,7 @@ fun GenreCard(
         modifier
             .height(92.dp)
             .hapticClick(onClick = onClick)
-            .clip(RoundedCornerShape(26.dp))
-            .background(bg),
+            .squircleSurface(color = bg, cornerRadius = 26.dp),
     ) {
         if (!item.imageUrl.isNullOrBlank()) {
             AsyncImage(
@@ -267,8 +267,7 @@ fun YearCard(
         modifier
             .height(92.dp)
             .hapticClick(onClick = onClick)
-            .clip(RoundedCornerShape(26.dp))
-            .background(bg),
+            .squircleSurface(color = bg, cornerRadius = 26.dp),
     ) {
         val widthPx = remember(maxWidth, density) { with(density) { maxWidth.toPx() } }
         if (!item.imageUrl.isNullOrBlank()) {

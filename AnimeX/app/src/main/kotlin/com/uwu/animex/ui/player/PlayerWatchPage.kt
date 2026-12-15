@@ -203,6 +203,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -1918,16 +1919,14 @@ private fun YouTubeRecommendationCard(
             .hapticClick(
                 onLongClick = statusLongClick,
                 onClick = { movie.id?.let(onOpen) },
-            ).clip(RoundedCornerShape(20.dp))
-            .background(cs.surfaceContainer)
+            ).squircleSurface(color = cs.surfaceContainer, cornerRadius = 20.dp)
             .padding(8.dp),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(14.dp))
-                .background(cs.surfaceContainerHigh),
+                .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 14.dp),
         ) {
             Poster(
                 movie.coverOrPoster(),
@@ -1976,8 +1975,7 @@ private fun YouTubeRecommendationCard(
             Box(
                 Modifier
                     .size(42.dp, 58.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(cs.surfaceContainerHigh),
+                    .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 10.dp),
             ) {
                 Poster(
                     movie.resolvedPoster() ?: movie.coverOrPoster(),
@@ -2152,16 +2150,17 @@ private fun YouTubeEpisodeListItem(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .hapticClick(onClick = onClick)
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (current) cs.primaryContainer else cs.surfaceContainer)
+            .squircleSurface(
+                color = if (current) cs.primaryContainer else cs.surfaceContainer,
+                cornerRadius = 20.dp,
+            )
             .padding(8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
             Modifier
                 .size(126.dp, 72.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(cs.surfaceContainerHighest),
+                .squircleSurface(color = cs.surfaceContainerHighest, cornerRadius = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             Poster(
