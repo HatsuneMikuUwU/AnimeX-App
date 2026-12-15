@@ -1229,7 +1229,7 @@ fun PlayerScreen(
         val miniGlassActive =
             !fullscreen && expandFrac < 0.05f && miniGlassStyle != GlassStyle.Flat && miniBackdrop != null
         val miniTonalBtnContainer =
-            if (miniGlassActive) cs.surfaceContainerHighest.copy(alpha = 0.72f) else cs.surfaceContainerHighest
+            if (miniGlassActive) cs.onSurface.copy(alpha = 0.12f) else cs.surfaceContainerHighest
         Surface(
             color =
                 when {
@@ -1238,7 +1238,7 @@ fun PlayerScreen(
                     else -> lerpColor(cs.surfaceContainerHigh, cs.background, expandFrac)
                 },
             shape = shape,
-            shadowElevation = containerElevation,
+            shadowElevation = if (miniGlassActive) 0.dp else containerElevation,
             modifier =
                 Modifier
                     .offset {
@@ -1761,7 +1761,7 @@ fun PlayerScreen(
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurfaceVariant,
+                                                contentColor = cs.onSurface,
                                             ),
                                     ) {
                                         Icon(
@@ -1822,7 +1822,7 @@ fun PlayerScreen(
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurfaceVariant,
+                                                contentColor = cs.onSurface,
                                             ),
                                     ) {
                                         Icon(
@@ -1959,7 +1959,7 @@ fun PlayerScreen(
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurfaceVariant,
+                                                contentColor = cs.onSurface,
                                             ),
                                     ) {
                                         Icon(
@@ -2020,7 +2020,7 @@ fun PlayerScreen(
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurfaceVariant,
+                                                contentColor = cs.onSurface,
                                             ),
                                     ) {
                                         Icon(
