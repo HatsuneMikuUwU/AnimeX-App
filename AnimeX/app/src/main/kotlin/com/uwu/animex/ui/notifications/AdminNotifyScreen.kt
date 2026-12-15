@@ -113,6 +113,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
 import com.uwu.animex.ui.common.LocalSheetHeaderPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 
 @Composable
 fun AdminNotifyScreen(onBack: () -> Unit) {
@@ -729,13 +730,18 @@ private fun GreetingPresetSheet(
         )
     val presets = selectedSlot.presets
 
+    val listState = rememberLazyListState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         title = MIKU_GREETING_TITLE,
+        scrollOffset = {
+            if (listState.firstVisibleItemIndex > 0) 1000f else listState.firstVisibleItemScrollOffset.toFloat()
+        },
         sheetState = sheetState,
     ) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
             contentPadding = LocalSheetHeaderPadding.current,
         ) {

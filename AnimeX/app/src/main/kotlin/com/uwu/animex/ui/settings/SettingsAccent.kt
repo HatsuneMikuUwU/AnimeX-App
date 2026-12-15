@@ -118,15 +118,17 @@ internal fun AccentSheet(
     onSelect: (AccentPalette) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         title = AppStrings.get(R.string.str_base_color),
+        scrollOffset = { scrollState.value.toFloat() },
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp)
                 .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
         ) {

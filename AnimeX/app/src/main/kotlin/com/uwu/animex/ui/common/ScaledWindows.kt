@@ -143,6 +143,7 @@ fun AppModalBottomSheet(
     startAction: (@Composable () -> Unit)? = null,
     endAction: (@Composable () -> Unit)? = null,
     progressiveBlur: Boolean = true,
+    scrollOffset: (() -> Float)? = null,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -160,12 +161,26 @@ fun AppModalBottomSheet(
     val latestConfirmEnabled by rememberUpdatedState(confirmEnabled)
     LaunchedEffect(Unit) { visible = true }
 
+    val buttonMaterial =
+        remember(cs.surfaceContainer, isDark) {
+            GlassMaterial(
+                blurRadius = 24.dp,
+                first =
+                    GlassColorLayer(
+                        color = cs.surfaceContainer.copy(alpha = if (isDark) 0.58f else 0.62f),
+                        mode = GlassColorBlendMode.SrcOver,
+                    ),
+            )
+        }
+
     val resolvedStartAction: (@Composable () -> Unit)? =
         startAction
             ?: if (showCloseButton) {
                 {
                     GlassIconButton(
                         onClick = hapticClick { visible = false },
+                        material = buttonMaterial,
+                        fill = cs.surfaceContainerHigh,
                         modifier = Modifier.padding(start = 16.dp),
                     ) {
                         Icon(
@@ -188,6 +203,8 @@ fun AppModalBottomSheet(
                             hapticClick {
                                 if (latestConfirmEnabled) latestOnConfirm?.invoke()
                             },
+                        material = buttonMaterial,
+                        fill = cs.surfaceContainerHigh,
                         modifier =
                             Modifier
                                 .padding(end = 16.dp)
@@ -219,6 +236,7 @@ fun AppModalBottomSheet(
         stroke = stroke,
         containerColor = cs.background,
         onDismissFinished = { latestOnDismiss() },
+        scrollOffset = scrollOffset,
     ) { headerPadding ->
         val hostDensity = LocalDensity.current
         MaterialTheme(colorScheme = sheetColorScheme) {

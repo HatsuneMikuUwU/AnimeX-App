@@ -213,17 +213,19 @@ private fun ColorSheetScaffold(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
+    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         title = title,
         onConfirm = onConfirm,
+        scrollOffset = { scrollState.value.toFloat() },
         sheetState = sheetState,
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .imePadding()
                 .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
         ) {

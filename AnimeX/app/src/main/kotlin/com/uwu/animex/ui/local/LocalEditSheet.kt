@@ -43,6 +43,7 @@ fun LocalEditSheet(
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(Bookmarks.status(movie.id)) }
 
+    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
@@ -51,11 +52,12 @@ fun LocalEditSheet(
             Bookmarks.setStatus(movie, status)
             onDismiss()
         },
+        scrollOffset = { scrollState.value.toFloat() },
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .imePadding()
                 .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
         ) {

@@ -378,17 +378,19 @@ fun MalEditSheet(
         )
     }
 
+    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         title = "MyAnimeList",
         onConfirm = { apply() },
         confirmEnabled = !saving && state != MalState.Loading,
+        scrollOffset = { scrollState.value.toFloat() },
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .imePadding()
                 .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
         ) {

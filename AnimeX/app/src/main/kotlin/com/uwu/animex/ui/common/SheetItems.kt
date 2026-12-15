@@ -180,16 +180,18 @@ fun <T> OptionSelectionSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
+    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         title = title,
+        scrollOffset = { scrollState.value.toFloat() },
         sheetState = sheetState,
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
         ) {
             options.forEachIndexed { index, option ->

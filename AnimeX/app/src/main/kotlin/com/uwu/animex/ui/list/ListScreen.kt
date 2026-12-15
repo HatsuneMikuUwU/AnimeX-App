@@ -500,16 +500,18 @@ private fun SeasonBottomSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
+    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         title = AppStrings.get(R.string.str_select_season),
+        scrollOffset = { scrollState.value.toFloat() },
         sheetState = sheetState,
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
         ) {
             YEAR_SEASONS.forEachIndexed { index, (value, label) ->

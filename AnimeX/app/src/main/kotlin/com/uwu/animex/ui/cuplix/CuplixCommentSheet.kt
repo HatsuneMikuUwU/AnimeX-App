@@ -102,6 +102,9 @@ fun CuplixCommentSheet(
     AppModalBottomSheet(
         onDismissRequest = onDismiss,
         title = AppStrings.get(R.string.str_comments),
+        scrollOffset = {
+            if (listState.firstVisibleItemIndex > 0) 1000f else listState.firstVisibleItemScrollOffset.toFloat()
+        },
         sheetState = sheetState,
     ) {
         val headerTop = LocalSheetHeaderPadding.current.calculateTopPadding()

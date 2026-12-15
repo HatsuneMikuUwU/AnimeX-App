@@ -61,6 +61,7 @@ import com.uwu.animex.ui.theme.HOME_CARD_SCALE_STEP
 import com.uwu.animex.ui.theme.coerceToHomeCardScale
 import com.uwu.animex.ui.theme.toUiScalePercent
 import com.uwu.animex.ui.common.LocalSheetHeaderPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 
 @Composable
 internal fun HomeGroup() {
@@ -178,13 +179,18 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
 
+    val listState = rememberLazyListState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         title = stringResource(R.string.settings_home_reorder),
+        scrollOffset = {
+            if (listState.firstVisibleItemIndex > 0) 1000f else listState.firstVisibleItemScrollOffset.toFloat()
+        },
         sheetState = sheetState,
     ) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f, fill = false),
             contentPadding = LocalSheetHeaderPadding.current,
         ) {
