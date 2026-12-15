@@ -414,17 +414,6 @@ object PlayerPrefs {
         edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
     }
 
-    fun aniSkipSubmitterId(): String {
-        val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE)
-        val existing = sp?.getString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, null)?.takeIf { it.isNotBlank() }
-        if (existing != null) return existing
-        val generated = java.util.UUID
-            .randomUUID()
-            .toString()
-        sp?.edit()?.putString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, generated)?.apply()
-        return generated
-    }
-
     fun exportJson(): JSONObject =
         JSONObject()
             .put("quality", quality)

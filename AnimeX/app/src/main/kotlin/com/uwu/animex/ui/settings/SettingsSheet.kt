@@ -477,7 +477,7 @@ private fun DeveloperGroup(
         )
         PrefItem(
             icon = Icons.Outlined.Campaign,
-            title = stringResource(R.string.settings_admin_notify),
+            title = stringResource(R.string.admin_notify_title),
             subtitle =
                 stringResource(
                     if (adminReady) {

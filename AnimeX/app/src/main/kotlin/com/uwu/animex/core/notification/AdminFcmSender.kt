@@ -164,13 +164,6 @@ object AdminFcmSender {
         )
     }
 
-    fun updateProjectId(
-        context: Context,
-        projectId: String,
-    ) {
-        prefs(context).edit().putString(KEY_PROJECT_ID, projectId.trim()).apply()
-    }
-
     fun clearConfig(context: Context) {
         prefs(context).edit().clear().apply()
     }

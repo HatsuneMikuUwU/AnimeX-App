@@ -175,7 +175,7 @@ class CrashActivity : ComponentActivity() {
                                 onCopy = { CrashLogManager.copyToClipboard(this@CrashActivity, logText) },
                                 onShare = {
                                     val share = CrashLogManager.createShareIntent(this@CrashActivity, logFile, logText)
-                                    startActivity(Intent.createChooser(share, getString(R.string.crash_log_share)))
+                                    startActivity(Intent.createChooser(share, getString(R.string.str_share)))
                                 },
                                 onRestart = {
                                     val restart =
@@ -239,7 +239,7 @@ private fun CrashScreen(
                     ) {
                         Icon(
                             Icons.Outlined.Share,
-                            contentDescription = stringResource(R.string.crash_log_share),
+                            contentDescription = stringResource(R.string.str_share),
                         )
                     }
                 },
@@ -373,7 +373,7 @@ private fun CrashScreen(
                     ) {
                         Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.crash_log_share))
+                        Text(stringResource(R.string.str_share))
                     }
                 }
 

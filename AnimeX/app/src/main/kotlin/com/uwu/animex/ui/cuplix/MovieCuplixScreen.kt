@@ -76,7 +76,7 @@ private enum class MovieCuplixSort(
     Newest("NEW", R.string.str_latest, Icons.Outlined.Update, CuplixCardBadge.Views),
     Likes("likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp, CuplixCardBadge.Likes),
     Views("views", R.string.str_cuplix_sort_views, Icons.Outlined.Visibility, CuplixCardBadge.Views),
-    Episode("episode", R.string.str_cuplix_sort_episode, Icons.Outlined.FormatListNumbered, CuplixCardBadge.Episode),
+    Episode("episode", R.string.str_episode, Icons.Outlined.FormatListNumbered, CuplixCardBadge.Episode),
 }
 
 @Composable

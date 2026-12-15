@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
@@ -965,7 +964,7 @@ private fun SingleFieldDialog(
         },
         confirmButton = {
             DialogConfirmButton(
-                label = AppStrings.get(R.string.action_save),
+                label = AppStrings.get(R.string.str_save),
                 enabled =
                     !busy &&
                         state.text
@@ -1011,7 +1010,7 @@ private fun PasswordChangeDialog(
         },
         confirmButton = {
             DialogConfirmButton(
-                label = AppStrings.get(R.string.action_save),
+                label = AppStrings.get(R.string.str_save),
                 enabled = !busy && oldPass.text.isNotEmpty() && newPass.text.isNotEmpty(),
                 onClick = { onSubmit(oldPass.text.toString(), newPass.text.toString()) },
             )

@@ -161,7 +161,7 @@ fun HotBlock(
                             Spacer(Modifier.height(4.dp))
                             StatLine(
                                 { ViewsBadge() },
-                                AppStrings.get(R.string.fmt_views_count, fmtNum(m.views)),
+                                AppStrings.get(R.string.fmt_views, fmtNum(m.views)),
                                 MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 14.sp,
                             )

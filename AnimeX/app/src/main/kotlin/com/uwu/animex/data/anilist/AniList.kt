@@ -279,17 +279,6 @@ object AniList {
         scope.launch { val _ = runCatching { refreshFavorites() } }
     }
 
-    suspend fun toggleFavorite(movie: Movie): Boolean {
-        if (!_loggedIn.value) throw IllegalStateException(AppStrings.get(R.string.str_not_logged_in_to_anilist))
-        val movieId = movie.id ?: throw IllegalStateException(AppStrings.get(R.string.str_this_anime_was_not_found_on))
-        val aniId =
-            aniListIdFor(movieId) ?: findId(movie)
-                ?: throw IllegalStateException(AppStrings.get(R.string.str_this_anime_was_not_found_on))
-        val current = repo.withAuth { (repo.api as AniListApi).isFavourite(it, aniId) }
-        setFavorite(movie, !current)
-        return !current
-    }
-
     suspend fun update(
         id: Int,
         status: SyncStatus,

@@ -35,11 +35,6 @@ object ArtworkOverrides {
         return _overrides.value[id]?.poster?.takeIf { it.isNotBlank() }
     }
 
-    fun coverFor(movieId: String?): String? {
-        val id = movieId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        return _overrides.value[id]?.cover?.takeIf { it.isNotBlank() }
-    }
-
     fun setPoster(
         movieId: String,
         url: String?,

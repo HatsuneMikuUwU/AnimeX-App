@@ -362,7 +362,7 @@ fun NotificationCenterScreen(
                                                     onClick = hapticClick { scope.launch { loadInbox(reset = true) } },
                                                     shapes = ButtonDefaults.shapes(),
                                                 ) {
-                                                    Text(AppStrings.get(R.string.str_edit_info_retry))
+                                                    Text(AppStrings.get(R.string.str_retry))
                                                 }
                                             }
                                         }
@@ -430,9 +430,9 @@ private fun AnimeinInboxCard(
     val unread = item.flag_read != "1"
     val (typeIcon, typeLabel) =
         when (item.code?.lowercase()) {
-            "chat" -> Icons.Outlined.Forum to AppStrings.get(R.string.str_notif_type_chat)
+            "chat" -> Icons.Outlined.Forum to AppStrings.get(R.string.global_chat_title)
             "comment" -> Icons.Outlined.Forum to AppStrings.get(R.string.str_notif_type_comment)
-            "episode" -> Icons.Outlined.Movie to AppStrings.get(R.string.str_notif_type_episode)
+            "episode" -> Icons.Outlined.Movie to AppStrings.get(R.string.str_episode)
             "poster" -> Icons.Outlined.Image to AppStrings.get(R.string.str_notif_type_poster)
             "cover" -> Icons.Outlined.Image to AppStrings.get(R.string.str_notif_type_cover)
             else -> Icons.Outlined.Campaign to AppStrings.get(R.string.str_notif_type_info)

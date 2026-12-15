@@ -22,7 +22,6 @@
     <!-- Common actions -->
     <string name="action_ok" translatable="false">OK</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
     <string name="action_restore">Restore</string>
     <string name="action_expand">Expand</string>
@@ -150,7 +149,6 @@
     <string name="fmt_failed_to_load">Failed to load: %1$s</string>
     <string name="fmt_failed_to_load_list">Failed to load %1$s list: %2$s</string>
     <string name="fmt_failed_to_load_servers">Failed to load servers: %1$s</string>
-    <string name="fmt_failed_to_submit_skip_time">Failed to submit skip time (%1$s)</string>
     <string name="fmt_failed_to_submit_vote">Failed to submit vote (%1$s)</string>
     <string name="fmt_failed_to_update_favorite">Failed to update favorite: %1$s</string>
     <string name="fmt_failed_to_update_favorite_on_anilist">Failed to update favorite on AniList: %1$s</string>
@@ -540,7 +538,6 @@
     <string name="str_image_cannot_be_opened">Image cannot be opened</string>
     <string name="str_image_search_failed">Image search failed</string>
     <string name="str_intro_skip_duration">Intro skip duration</string>
-    <string name="str_invalid_anime_or_episode_id">Invalid anime or episode ID</string>
     <string name="str_invalid_api_domain_use_a_valid">Invalid API domain; use a valid HTTP(S) address with a valid host</string>
     <string name="str_invalid_data_from_server_please_try">Invalid data from server, please try again later.</string>
     <string name="str_invalid_login_credentials">Invalid login credentials</string>
@@ -548,8 +545,6 @@
     <string name="str_invalid_playlist">Invalid playlist</string>
     <string name="str_invalid_playlist_url">Invalid playlist URL</string>
     <string name="str_invalid_skip_id">Invalid skip ID</string>
-    <string name="str_invalid_skip_time_range">Invalid skip time range</string>
-    <string name="str_invalid_submitter_id">Invalid submitter ID</string>
     <string name="str_invert_duration_display">Invert duration display</string>
     <string name="str_january">January</string>
     <string name="str_july">July</string>
@@ -654,7 +649,6 @@
     <string name="str_no_types_found">No types found</string>
     <string name="str_no_watched_anime_yet">No watched anime yet</string>
     <string name="str_no_years_found">No years found</string>
-    <string name="str_not_logged_in_to_anilist">Not logged in to AniList</string>
     <string name="str_not_yet_aired">Not yet aired</string>
     <string name="str_nothing_searched_yet">Nothing searched yet</string>
     <string name="str_november" translatable="false">November</string>
@@ -818,7 +812,6 @@
     <string name="str_skip_opening">Skip opening</string>
     <string name="str_skip_recap">Skip recap</string>
     <string name="str_skip_this_version">Skip this version</string>
-    <string name="str_skip_time_submitted">Skip time submitted</string>
     <string name="str_sleep_timer">Sleep timer</string>
     <string name="str_smoothly_animate_app_colors_when_changing">Smoothly animate app colors when changing scheme, mode, or palette style</string>
     <string name="str_snow">Snow</string>
@@ -977,7 +970,6 @@
     <string name="str_server_returned_error">Server returned an error.</string>
     <string name="fmt_server_rejected_http">Server rejected the request (HTTP %1$s).</string>
     <string name="fmt_episodes_count">%1$s episodes</string>
-    <string name="fmt_views_count">%1$s views</string>
     <string name="fmt_type_value">Type: %1$s</string>
     <string name="fmt_duration_value">Duration: %1$s</string>
     <string name="str_connection_timeout_slow">Connection is too slow, server took too long to respond.</string>
@@ -1131,23 +1123,17 @@
     <string name="crash_screen_restart">Restart AnimeX</string>
     <string name="crash_log_copy">Copy</string>
     <string name="crash_log_copied">Crash log copied</string>
-    <string name="crash_log_share">Share</string>
-    <string name="crash_log_clear_all">Clear all</string>
     <string name="crash_log_empty">No crash logs yet</string>
     <string name="crash_log_empty_message">When an unexpected error occurs, crash reports will appear here.</string>
     <string name="live_log_tab">Live</string>
     <string name="crash_log_tab">Crash (%1$d)</string>
-    <string name="live_log_filter_all">All</string>
     <string name="live_log_level_verbose">Verbose</string>
     <string name="live_log_level_debug">Debug</string>
-    <string name="live_log_level_info">Info</string>
     <string name="live_log_level_warn">Warning</string>
     <string name="live_log_level_error">Error</string>
     <string name="live_log_level_fatal">Fatal</string>
     <string name="live_log_pause">Pause live log</string>
     <string name="live_log_resume">Resume live log</string>
-    <string name="live_log_pause_short">Pause</string>
-    <string name="live_log_start">Start</string>
     <string name="live_log_copied">Log copied</string>
     <string name="live_log_empty">No live logs yet</string>
     <string name="live_log_empty_message">Network requests, key changes, settings, and app actions will appear here in real time.</string>
@@ -1167,9 +1153,7 @@
     <string name="gallery_status_banned">Banned</string>
     <string name="gallery_unknown_user">Contributor</string>
     <string name="gallery_upvote">Upvote</string>
-    <string name="gallery_report">Report</string>
     <string name="gallery_reported">Artwork reported</string>
-    <string name="gallery_delete">Delete</string>
     <string name="gallery_deleted">Artwork deleted</string>
     <string name="gallery_save">Save image</string>
     <string name="gallery_saved">Saved to Pictures/AnimeX</string>
@@ -1196,7 +1180,6 @@
     <string name="gallery_poster_reset">Poster reset to default</string>
     <string name="gallery_cover_reset">Cover reset to default</string>
     <string name="settings_developer">Developer</string>
-    <string name="settings_admin_notify">Admin Notification</string>
     <string name="settings_admin_notify_subtitle">Locked · Enter admin code to send FCM push</string>
     <string name="settings_admin_notify_ready_subtitle">Unlocked · Tap to send notifications</string>
     <string name="admin_notify_title">Admin Notification</string>
@@ -1217,7 +1200,6 @@
     <string name="admin_notify_confirm_body">Notification will be broadcast to topic "%1$s":
 
 %2$s</string>
-    <string name="admin_notify_send_now">Send</string>
     <string name="admin_notify_body_required">Message body is required</string>
     <string name="admin_notify_version_required">App version is required</string>
     <string name="admin_notify_test_sent">Test notification posted on this device</string>
@@ -1233,7 +1215,6 @@
     <string name="admin_notify_unlocked_ok">Admin access unlocked</string>
     <string name="admin_notify_unlock_failed">Incorrect admin code</string>
     <string name="admin_notify_unlocked_status">Unlocked · %1$s</string>
-    <string name="admin_notify_lock_action">Lock</string>
     <string name="admin_notify_lock_title">Lock Again?</string>
     <string name="admin_notify_lock_body">The unlocked admin credentials on this device will be cleared and the screen locked.</string>
     <string name="admin_notify_locked_ok">Admin access locked</string>
@@ -1243,13 +1224,11 @@
     <string name="admin_notify_preset_noon">Noon</string>
     <string name="admin_notify_preset_afternoon">Afternoon</string>
     <string name="admin_notify_preset_night">Night</string>
-    <string name="admin_notify_preset_random">Random</string>
     <string name="admin_notify_preset_browse">Browse Presets</string>
     <string name="admin_notify_preset_applied">Applied %1$s greeting preset</string>
     <string name="str_cuplix_anime_entry">Anime Cuplix</string>
     <string name="str_cuplix_sort_likes">Most liked</string>
     <string name="str_cuplix_sort_views">Most viewed</string>
-    <string name="str_cuplix_sort_episode">Episode</string>
     <string name="str_cuplix_anime_empty_title">No Cuplix yet</string>
     <string name="str_cuplix_anime_empty_desc">No Cuplix clips have been created for this anime yet.</string>
     <string name="str_cuplix">Cuplix</string>
@@ -1264,7 +1243,6 @@
     <string name="str_login_required_to_edit_info">Sign in to your AnimeIN account to edit anime info.</string>
     <string name="str_edit_info_field_title">Title</string>
     <string name="str_edit_info_field_synonyms">Synonyms</string>
-    <string name="str_edit_info_field_synopsis">Synopsis</string>
     <string name="str_edit_info_field_type">Type</string>
     <string name="str_edit_info_field_aired_start">Aired Start</string>
     <string name="str_edit_info_field_aired_end">Aired End</string>
@@ -1282,7 +1260,6 @@
     <string name="str_edit_info_month">Month</string>
     <string name="str_edit_info_year">Year</string>
     <string name="str_edit_info_submit">Submit</string>
-    <string name="str_edit_info_retry">Retry</string>
     <string name="str_edit_info_validation_empty">Please enter a value before submitting.</string>
     <string name="str_edit_info_validation_date">Please enter a valid date.</string>
     <string name="str_edit_info_validation_genre">Select at least one genre.</string>
@@ -1307,7 +1284,6 @@
     <string name="global_chat_copied">Message copied</string>
     <string name="global_chat_delete_confirm">Delete this message?</string>
     <string name="global_chat_report_confirm">Report this message as inappropriate?</string>
-    <string name="global_chat_copy">Copy</string>
     <string name="global_chat_load_failed">Failed to load messages.</string>
     <string name="global_chat_send_failed">Failed to send message.</string>
     <string name="str_animein_inbox">AnimeIN Inbox</string>
@@ -1315,19 +1291,15 @@
     <string name="str_animein_inbox_empty_desc">Account notifications from AnimeIN such as replies, chats, and episode updates will appear here.</string>
     <string name="str_animein_inbox_login">Log in to your AnimeIN account to view your inbox notifications.</string>
     <string name="str_animein_inbox_load_more">Load more</string>
-    <string name="str_notif_type_chat">Global Chat</string>
     <string name="str_notif_type_comment">Comment</string>
-    <string name="str_notif_type_episode">Episode</string>
     <string name="str_notif_type_info">Info</string>
     <string name="str_notif_type_poster">Poster</string>
     <string name="str_notif_type_cover">Cover</string>
-    <string name="nav_nobar">Nobar</string>
     <string name="nobar_title">Nobar</string>
     <string name="nobar_live_badge">LIVE</string>
     <string name="nobar_off_air_badge">OFF AIR</string>
     <string name="nobar_loading">Connecting to broadcast…</string>
     <string name="nobar_load_failed">Failed to load broadcast.</string>
-    <string name="nobar_retry">Retry</string>
     <string name="nobar_refresh">Refresh</string>
     <string name="nobar_off_air_title">Broadcast is currently off air</string>
     <string name="nobar_off_air_desc">Check back soon for the next watch party.</string>
@@ -1344,9 +1316,7 @@
     <string name="nobar_comment_too_long">Comment cannot exceed %1$d characters.</string>
     <string name="nobar_comment_cooldown">Please wait a moment before commenting again.</string>
     <string name="nobar_login_to_chat">Log in to comment and react</string>
-    <string name="nobar_send">Send</string>
     <string name="nobar_love">Send love</string>
-    <string name="nobar_disabled">AnimeIN account features are disabled in Settings.</string>
     <string name="nobar_maintenance_title">Broadcast is under maintenance</string>
     <string name="nobar_maintenance_desc">Please check back shortly.</string>
     <string name="nobar_comment_pending">Waiting for previous comment confirmation.</string>
@@ -1373,34 +1343,6 @@
     <string name="str_forget_password_action">Send reset link</string>
     <string name="str_forget_password_sent">Password reset instructions have been sent to your email.</string>
     <string name="str_log_out_all_devices">Log out of all devices</string>
-    <string name="nav_npc">NPC</string>
-    <string name="npc_title">NPC</string>
-    <string name="npc_subtitle">Interactive Manra characters</string>
-    <string name="npc_tap_to_talk">Tap to talk</string>
-    <string name="npc_load_failed">Failed to load NPC</string>
-    <string name="npc_empty_title">No NPCs available</string>
-    <string name="npc_empty_desc">No interactive Manra NPCs are available right now.</string>
-    <string name="npc_top_fan">Top Heart: %1$s</string>
-    <string name="npc_login_required_title">Sign in to talk with NPC</string>
-    <string name="npc_login_required_desc">Sign in to your Animein account to start talking and building heart level.</string>
-    <string name="npc_narration_label">Narration</string>
-    <string name="npc_idle_placeholder">...</string>
-    <string name="npc_tap_next">Tap to continue</string>
-    <string name="npc_talk_hint">Say something to NPC…</string>
-    <string name="npc_send_talk">Send message</string>
-    <string name="waifu_tab">Waifu</string>
-    <string name="waifu_load_failed">Failed to load Waifu collection</string>
-    <string name="waifu_empty_title">No Waifu yet</string>
-    <string name="waifu_empty_desc">Your Animein Waifu collection is currently empty.</string>
-    <string name="waifu_public_empty_title">No public Waifu</string>
-    <string name="waifu_public_empty_desc">This user has no public Waifu displayed yet.</string>
-    <string name="waifu_unsaved_changes">Unsaved changes</string>
-    <string name="waifu_reset">Reset</string>
-    <string name="waifu_manage_hint">Reorder your Waifu list or toggle visibility on your public profile.</string>
-    <string name="waifu_visible">Visible on profile</string>
-    <string name="waifu_hidden">Hidden</string>
-    <string name="waifu_move_up">Move up</string>
-    <string name="waifu_move_down">Move down</string>
     <string name="str_retry">Retry</string>
     <string name="str_hue">Hue</string>
     <string name="str_total_anime">Total anime</string>

@@ -1928,7 +1928,7 @@ private fun NobarOverlayInputBar(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     Icons.AutoMirrored.Outlined.Send,
-                    contentDescription = stringResource(R.string.nobar_send),
+                    contentDescription = stringResource(R.string.str_send),
                     tint =
                         if (canSubmit) {
                             MaterialTheme.colorScheme.onPrimaryContainer
@@ -2021,7 +2021,7 @@ private fun NobarOffAirBackdrop(
                         onClick = hapticClick(block = onRetry),
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Text(stringResource(R.string.nobar_retry))
+                        Text(stringResource(R.string.str_retry))
                     }
                 }
 
@@ -2097,7 +2097,7 @@ private fun NobarDisabledView(onBack: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.nobar_disabled),
+            text = stringResource(R.string.global_chat_disabled),
             style = MaterialTheme.typography.bodyLarge,
             color = Color.White,
         )

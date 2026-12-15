@@ -3,7 +3,6 @@
 package com.uwu.animex.ui.onboarding
 
 import android.Manifest
-import android.content.Context
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult

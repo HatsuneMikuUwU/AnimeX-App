@@ -201,7 +201,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                     )
                 },
                 trailingIcon = if (config.isConfigured) Icons.Outlined.Lock else null,
-                trailingDescription = stringResource(R.string.admin_notify_lock_action),
+                trailingDescription = stringResource(R.string.str_lock),
                 onTrailingClick = { showLockDialog = true },
             )
         },
@@ -542,7 +542,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
             title = stringResource(R.string.admin_notify_lock_title),
             text = { Text(stringResource(R.string.admin_notify_lock_body)) },
             confirmButton = {
-                DialogDestructiveButton(stringResource(R.string.admin_notify_lock_action)) {
+                DialogDestructiveButton(stringResource(R.string.str_lock)) {
                     showLockDialog = false
                     AdminFcmSender.lock(ctx)
                     config = AdminFcmSender.loadConfig(ctx)
@@ -591,7 +591,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                 )
             },
             confirmButton = {
-                DialogConfirmButton(stringResource(R.string.admin_notify_send_now)) {
+                DialogConfirmButton(stringResource(R.string.str_send)) {
                     showConfirmSend = false
                     sending = true
                     scope.launch {
@@ -689,7 +689,7 @@ private fun GreetingPresetsCard(
                     Icon(Icons.Outlined.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.admin_notify_preset_random),
+                        text = stringResource(R.string.str_random),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

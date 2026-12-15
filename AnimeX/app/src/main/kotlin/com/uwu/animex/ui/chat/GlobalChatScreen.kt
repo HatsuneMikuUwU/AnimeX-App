@@ -498,7 +498,7 @@ fun GlobalChatScreen(
                                             onClick = hapticClick { scope.launch { loadInitial(showRefresh = false) } },
                                             shapes = ButtonDefaults.shapes(),
                                         ) {
-                                            Text(stringResource(R.string.str_edit_info_retry))
+                                            Text(stringResource(R.string.str_retry))
                                         }
                                     }
                                 }
@@ -1300,7 +1300,7 @@ private fun GlobalChatRow(
                         AppDropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
                             if (bodyText.isNotBlank()) {
                                 FloatingGlassMenuItem(
-                                    text = { Text(AppStrings.get(R.string.global_chat_copy)) },
+                                    text = { Text(AppStrings.get(R.string.crash_log_copy)) },
                                     onClick = {
                                         actionsExpanded = false
                                         onCopy(bodyText)

@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,7 +35,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Schedule
@@ -55,15 +52,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -102,13 +95,9 @@ import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
-import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.ui.common.Poster
-import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -309,7 +298,7 @@ internal fun GalleryMineCard(
                 ) {
                     Icon(
                         Icons.Outlined.DeleteOutline,
-                        contentDescription = stringResource(R.string.gallery_delete),
+                        contentDescription = stringResource(R.string.action_delete),
                         tint = cs.error,
                     )
                 }
@@ -642,7 +631,7 @@ internal fun ArtworkViewerDialog(
                         ) {
                             Icon(
                                 Icons.Outlined.DeleteOutline,
-                                contentDescription = stringResource(R.string.gallery_delete),
+                                contentDescription = stringResource(R.string.action_delete),
                             )
                         }
                     } else if (onReport != null) {
@@ -657,7 +646,7 @@ internal fun ArtworkViewerDialog(
                         ) {
                             Icon(
                                 Icons.Outlined.Flag,
-                                contentDescription = stringResource(R.string.gallery_report),
+                                contentDescription = stringResource(R.string.str_report),
                             )
                         }
                     }

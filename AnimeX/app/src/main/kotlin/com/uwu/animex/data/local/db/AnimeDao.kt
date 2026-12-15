@@ -65,9 +65,6 @@ interface AnimeDao {
     suspend fun getAllProgress(): List<ProgressEntity>
 
     @Upsert
-    suspend fun upsertProgress(entity: ProgressEntity)
-
-    @Upsert
     suspend fun upsertProgressAll(entities: List<ProgressEntity>)
 
     @Query("DELETE FROM watch_progress WHERE updatedAt < :cutoff")

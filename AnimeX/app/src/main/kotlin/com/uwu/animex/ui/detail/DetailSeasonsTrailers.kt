@@ -139,7 +139,7 @@ internal fun SeasonCard(
             movie.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" },
             movie.year?.takeIf { it.isNotBlank() },
             movie.views?.takeIf { it.isNotBlank() && !hideStats }?.let {
-                AppStrings.get(R.string.fmt_views_count, fmtNum(it))
+                AppStrings.get(R.string.fmt_views, fmtNum(it))
             },
             movie.favorites?.takeIf { it.isNotBlank() && !hideStats }?.let {
                 AppStrings.get(R.string.fmt_favorites, fmtNum(it))

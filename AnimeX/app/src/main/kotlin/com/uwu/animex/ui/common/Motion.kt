@@ -8,7 +8,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.rememberTransition
@@ -53,10 +52,8 @@ object AppMotion {
     const val FADE_THROUGH_SCALE_MS = 300
     const val IMAGE_CROSSFADE_MS = 180
 
-    const val SHARED_AXIS_SLIDE_DP = 30
     const val FADE_THROUGH_START_SCALE = 0.92f
     const val AOIGRAM_TOOLBAR_MS = 380
-    const val AOIGRAM_CLEAR_MS = 250
     const val AOIGRAM_TAB_SCALE_MS = 380
 
     val EaseOutQuint = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
@@ -81,24 +78,6 @@ object AppMotion {
             fadeOut(m.fastEffectsSpec<Float>()),
             sizeTransform = SizeTransform(clip = false),
         )
-
-    fun sharedAxisXEnter(
-        forward: Boolean,
-        slidePx: Int,
-    ): EnterTransition =
-        fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS, easing = LinearOutSlowInEasing)) +
-            slideInHorizontally(tween(SHARED_AXIS_MS, easing = FastOutSlowInEasing)) {
-                if (forward) slidePx else -slidePx
-            }
-
-    fun sharedAxisXExit(
-        forward: Boolean,
-        slidePx: Int,
-    ): ExitTransition =
-        fadeOut(tween(FADE_OUT_MS, easing = FastOutLinearInEasing)) +
-            slideOutHorizontally(tween(SHARED_AXIS_MS, easing = FastOutSlowInEasing)) {
-                if (forward) -slidePx else slidePx
-            }
 
     @Composable
     fun fadeEnter(): EnterTransition = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())

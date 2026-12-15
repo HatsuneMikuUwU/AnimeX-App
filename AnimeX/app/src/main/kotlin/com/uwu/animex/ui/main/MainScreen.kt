@@ -460,7 +460,7 @@ fun MainScreen(
                                 icon = {
                                     Icon(Icons.Outlined.LiveTv, contentDescription = null)
                                 },
-                                label = { Text(stringResource(R.string.nav_nobar)) },
+                                label = { Text(stringResource(R.string.nobar_title)) },
                             )
                         }
                         NavigationRailItem(

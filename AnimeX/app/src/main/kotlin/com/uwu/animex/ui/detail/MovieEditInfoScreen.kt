@@ -134,7 +134,7 @@ private enum class MovieEditField(
     ),
     SYNOPSIS(
         apiType = "synopsis",
-        labelRes = R.string.str_edit_info_field_synopsis,
+        labelRes = R.string.str_synopsis,
         hintRes = R.string.str_edit_info_hint_synopsis,
         icon = Icons.Outlined.Description,
     ),
@@ -401,7 +401,7 @@ fun MovieEditInfoScreen(
                             onClick = hapticClick { reloadTick++ },
                             shapes = ButtonDefaults.shapes(),
                         ) {
-                            Text(AppStrings.get(R.string.str_edit_info_retry))
+                            Text(AppStrings.get(R.string.str_retry))
                         }
                     }
                 }
@@ -940,7 +940,7 @@ private fun MovieEditFieldEditor(
                                     onClick = hapticClick { onRetryGenres() },
                                     shapes = ButtonDefaults.shapes(),
                                 ) {
-                                    Text(AppStrings.get(R.string.str_edit_info_retry))
+                                    Text(AppStrings.get(R.string.str_retry))
                                 }
                             }
                         }

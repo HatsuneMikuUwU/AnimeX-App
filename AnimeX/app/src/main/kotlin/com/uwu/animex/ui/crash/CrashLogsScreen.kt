@@ -178,14 +178,14 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                                 currentCrashText,
                                             )
                                             ctx.startActivity(
-                                                Intent.createChooser(share, ctx.getString(R.string.crash_log_share)),
+                                                Intent.createChooser(share, ctx.getString(R.string.str_share)),
                                             )
                                         },
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
                                         Icons.Outlined.Share,
-                                        contentDescription = stringResource(R.string.crash_log_share),
+                                        contentDescription = stringResource(R.string.str_share),
                                     )
                                 }
                                 IconButton(
@@ -237,7 +237,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                                 ctx.startActivity(
                                                     Intent.createChooser(
                                                         share,
-                                                        ctx.getString(R.string.crash_log_share),
+                                                        ctx.getString(R.string.str_share),
                                                     ),
                                                 )
                                             },
@@ -245,7 +245,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     ) {
                                         Icon(
                                             Icons.Outlined.Share,
-                                            contentDescription = stringResource(R.string.crash_log_share),
+                                            contentDescription = stringResource(R.string.str_share),
                                         )
                                     }
                                 }
@@ -259,7 +259,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     ) {
                                         Icon(
                                             Icons.Outlined.DeleteSweep,
-                                            contentDescription = stringResource(R.string.crash_log_clear_all),
+                                            contentDescription = stringResource(R.string.str_clear_all),
                                             tint = cs.error,
                                         )
                                     }
@@ -279,7 +279,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                 ) {
                                     Icon(
                                         Icons.Outlined.DeleteSweep,
-                                        contentDescription = stringResource(R.string.crash_log_clear_all),
+                                        contentDescription = stringResource(R.string.str_clear_all),
                                         tint = cs.error,
                                     )
                                 }
@@ -309,7 +309,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                     text = {
                         Text(
                             stringResource(
-                                if (paused) R.string.live_log_start else R.string.live_log_pause_short,
+                                if (paused) R.string.str_cuplix_start else R.string.action_pause,
                             ),
                         )
                     },
@@ -420,14 +420,14 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             FilterPill(
-                                label = stringResource(R.string.live_log_filter_all),
+                                label = stringResource(R.string.str_season_all),
                                 selected = selectedLevel == null,
                                 onClick = { selectedLevel = null },
                             )
                             listOf(
                                 LogLevel.VERBOSE to R.string.live_log_level_verbose,
                                 LogLevel.DEBUG to R.string.live_log_level_debug,
-                                LogLevel.INFO to R.string.live_log_level_info,
+                                LogLevel.INFO to R.string.str_notif_type_info,
                                 LogLevel.WARN to R.string.live_log_level_warn,
                                 LogLevel.ERROR to R.string.live_log_level_error,
                                 LogLevel.FATAL to R.string.live_log_level_fatal,

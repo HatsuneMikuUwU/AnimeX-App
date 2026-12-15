@@ -13,7 +13,6 @@ import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.Movie
@@ -1255,19 +1254,6 @@ object UserApi {
         )
     }
 
-    suspend fun userCuplixBooked(episodeId: String): List<Cuplix> {
-        val cleanId = episodeId.trim()
-        if (cleanId.isEmpty()) return emptyList()
-        val root =
-            request(
-                "GET",
-                NativeCore.path(NativeCore.USER_FYP_BOOKED),
-                query = mapOf("id_episode" to cleanId),
-                authed = true,
-            )
-        return parseList(root, Cuplix::class.java)
-    }
-
     suspend fun userCuplixSave(
         episodeId: String,
         startMs: Long,
@@ -1868,48 +1854,6 @@ data class AnimeinHistoryItem(
     val key_time: String? = null,
     val id_movie: String? = null,
 )
-
-fun dedupeAnimeinHistory(
-    items: List<AnimeinHistoryItem>,
-    preferredMovieId: String? = null,
-    preferredEpisodeId: String? = null,
-): Pair<List<AnimeinHistoryItem>, List<String>> {
-    val prefMovie = preferredMovieId?.trim()?.takeIf { it.isNotEmpty() }
-    val prefEp = preferredEpisodeId?.trim()?.takeIf { it.isNotEmpty() }
-    val ordered =
-        if (prefMovie != null && prefEp != null) {
-            val matchIndex =
-                items.indexOfFirst {
-                    it.id_movie?.trim() == prefMovie && it.id?.trim() == prefEp
-                }
-            if (matchIndex > 0) {
-                buildList(items.size) {
-                    add(items[matchIndex])
-                    items.forEachIndexed { idx, item ->
-                        if (idx != matchIndex) add(item)
-                    }
-                }
-            } else {
-                items
-            }
-        } else {
-            items
-        }
-    val seenAnime = HashSet<String>()
-    val kept = ArrayList<AnimeinHistoryItem>(ordered.size)
-    val staleIds = ArrayList<String>()
-    for (item in ordered) {
-        val movieKey =
-            item.id_movie?.trim()?.takeIf { it.isNotEmpty() }
-                ?: item.movie?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
-        if (movieKey == null || seenAnime.add(movieKey)) {
-            kept += item
-        } else {
-            item.id_history?.trim()?.takeIf { it.isNotEmpty() }?.let { staleIds += it }
-        }
-    }
-    return kept to staleIds
-}
 
 internal fun <T> parseUserApiList(
     gson: Gson,
