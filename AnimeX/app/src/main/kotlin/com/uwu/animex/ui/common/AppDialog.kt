@@ -74,7 +74,7 @@ fun AppDialog(
         backdrop = backdrop,
         modifier = modifier,
         largeScreen = true,
-        cornerRadius = 28.dp,
+        cornerRadius = 32.dp,
         outsideMargin = DpSize(24.dp, 24.dp),
         insideMargin = DpSize(24.dp, 24.dp),
         material = material,

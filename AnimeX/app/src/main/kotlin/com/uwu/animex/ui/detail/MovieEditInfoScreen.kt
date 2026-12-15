@@ -93,6 +93,8 @@ import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -606,39 +608,30 @@ private fun MovieEditFieldEditor(
             onDismissRequest = { showDatePicker = false },
             shape = MaterialTheme.shapes.extraLarge,
             confirmButton = {
-                TextButton(
-                    onClick =
-                        hapticClick {
-                            pickerState.selectedDateMillis?.let { ms ->
-                                val cal =
-                                    Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-                                        timeInMillis = ms
-                                    }
-                                dayState.setTextAndPlaceCursorAtEnd(
-                                    String.format(Locale.US, "%02d", cal.get(Calendar.DAY_OF_MONTH)),
-                                )
-                                monthState.setTextAndPlaceCursorAtEnd(
-                                    String.format(Locale.US, "%02d", cal.get(Calendar.MONTH) + 1),
-                                )
-                                yearState.setTextAndPlaceCursorAtEnd(
-                                    String.format(Locale.US, "%04d", cal.get(Calendar.YEAR)),
-                                )
-                                localValidationError = null
-                                onClearError()
+                DialogConfirmButton(AppStrings.get(R.string.str_save)) {
+                    pickerState.selectedDateMillis?.let { ms ->
+                        val cal =
+                            Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                                timeInMillis = ms
                             }
-                            showDatePicker = false
-                        },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(AppStrings.get(R.string.str_save))
+                        dayState.setTextAndPlaceCursorAtEnd(
+                            String.format(Locale.US, "%02d", cal.get(Calendar.DAY_OF_MONTH)),
+                        )
+                        monthState.setTextAndPlaceCursorAtEnd(
+                            String.format(Locale.US, "%02d", cal.get(Calendar.MONTH) + 1),
+                        )
+                        yearState.setTextAndPlaceCursorAtEnd(
+                            String.format(Locale.US, "%04d", cal.get(Calendar.YEAR)),
+                        )
+                        localValidationError = null
+                        onClearError()
+                    }
+                    showDatePicker = false
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = hapticClick { showDatePicker = false },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(AppStrings.get(R.string.action_cancel))
+                DialogCancelButton(AppStrings.get(R.string.action_cancel)) {
+                    showDatePicker = false
                 }
             },
         ) {
