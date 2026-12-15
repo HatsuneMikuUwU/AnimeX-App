@@ -65,7 +65,7 @@ fun ShapedIconBadge(
     iconSize: Dp = 22.dp,
     contentDescription: String? = null,
 ) {
-    val cs = MaterialTheme.colorScheme
+    val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val (container, tint) =
         when (style) {
             BadgeStyle.Default -> cs.primary to cs.onPrimary
