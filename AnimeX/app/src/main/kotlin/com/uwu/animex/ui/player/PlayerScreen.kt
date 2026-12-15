@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -56,8 +57,11 @@ import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -104,7 +108,6 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniSkipActionResult
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.api.MalIdLookup
@@ -136,6 +139,7 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.player.PipHelper
+import com.uwu.animex.ui.theme.glassStroke
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
@@ -148,13 +152,20 @@ import androidx.compose.ui.graphics.lerp as lerpColor
 
 private const val AUTO_NEXT_SECONDS = 5
 
-val MiniPlayerBarHeight = 68.dp
-val MiniPlayerDockedSpace = 76.dp
+val MiniPlayerBarHeight = 84.dp
+val MiniPlayerDockedSpace = 94.dp
 
-private val FloatingMiniWidth = 212.dp
-private val FloatingMiniVideoHeight = 119.dp
-private val FloatingMiniBarHeight = 37.dp
-private val FloatingMiniTotalHeight = FloatingMiniVideoHeight + FloatingMiniBarHeight
+private val MiniPlayerCardCorner = 24.dp
+private val MiniPlayerVideoInset = 6.dp
+private val MiniPlayerVideoCorner = 18.dp
+private val DockedMiniVideoWidth = 120.dp
+private val DockedMiniVideoHeight = 72.dp
+
+private val FloatingMiniWidth = 232.dp
+private val FloatingMiniVideoWidth = FloatingMiniWidth - MiniPlayerVideoInset * 2
+private val FloatingMiniVideoHeight = 124.dp
+private val FloatingMiniBarHeight = 80.dp
+private val FloatingMiniTotalHeight = MiniPlayerVideoInset + FloatingMiniVideoHeight + FloatingMiniBarHeight
 
 internal tailrec fun Context.findActivity(): Activity? =
     when (this) {
@@ -1165,16 +1176,16 @@ fun PlayerScreen(
         val containerY = if (fullscreen) 0.dp else lerp(miniTargetY, 0.dp, expandFrac)
         val containerW = if (fullscreen) screenW else lerp(miniTargetW, screenW, expandFrac)
         val containerH = if (fullscreen) screenH else lerp(miniTargetH, screenH, expandFrac)
-        val containerCorner = if (fullscreen) 0.dp else lerp(16.dp, 0.dp, expandFrac)
-        val containerElevation = if (fullscreen) 0.dp else lerp(10.dp, 0.dp, expandFrac)
+        val containerCorner = if (fullscreen) 0.dp else lerp(MiniPlayerCardCorner, 0.dp, expandFrac)
+        val containerElevation = if (fullscreen) 0.dp else lerp(12.dp, 0.dp, expandFrac)
 
         val videoExpandedH = if (fullscreen) screenH else screenW * 9f / 16f
         val videoExpandedY = if (fullscreen) 0.dp else statusBarTop
-        val videoMiniX = if (miniFloating) 0.dp else 4.dp
-        val videoMiniY = if (miniFloating) 0.dp else 4.dp
-        val videoMiniW = if (miniFloating) FloatingMiniWidth else 108.dp
-        val videoMiniH = if (miniFloating) FloatingMiniVideoHeight else 60.dp
-        val videoMiniCorner = if (miniFloating) 0.dp else 12.dp
+        val videoMiniX = MiniPlayerVideoInset
+        val videoMiniY = MiniPlayerVideoInset
+        val videoMiniW = if (miniFloating) FloatingMiniVideoWidth else DockedMiniVideoWidth
+        val videoMiniH = if (miniFloating) FloatingMiniVideoHeight else DockedMiniVideoHeight
+        val videoMiniCorner = MiniPlayerVideoCorner
 
         val curVideoX = if (fullscreen) 0.dp else lerp(videoMiniX, 0.dp, expandFrac)
         val curVideoY = if (fullscreen) 0.dp else lerp(videoMiniY, videoExpandedY, expandFrac)
@@ -1633,114 +1644,158 @@ fun PlayerScreen(
                                     onClick = hapticClick { onExpand?.invoke() },
                                 ),
                         ) {
-                            Row(
+                            Column(
                                 Modifier
                                     .fillMaxSize()
-                                    .padding(start = 118.dp, end = 4.dp, bottom = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                                    .padding(
+                                        start = MiniPlayerVideoInset + DockedMiniVideoWidth + 10.dp,
+                                        end = 10.dp,
+                                        top = 7.dp,
+                                        bottom = 7.dp,
+                                    ),
+                                verticalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Column(
-                                    Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.Center,
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Text(
-                                        epHeading,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
+                                        animeSub,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = cs.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
                                     )
-                                    Text(
-                                        animeSub,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = cs.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(true) },
-                                    modifier = Modifier.size(34.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Tab,
-                                        contentDescription = AppStrings.get(R.string.str_floating_mode),
-                                        tint = cs.onSurface,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = hapticClick { toggleMiniPlayback() },
-                                    modifier = Modifier.size(38.dp),
-                                ) {
-                                    if (miniBuffering) {
-                                        AppLoadingIndicator(Modifier.size(18.dp))
-                                    } else {
-                                        Icon(
-                                            when {
-                                                miniEnded -> Icons.Outlined.Replay
-                                                miniPlayWhenReady -> Icons.Outlined.Pause
-                                                else -> Icons.Outlined.PlayArrow
-                                            },
-                                            contentDescription = AppStrings.get(R.string.str_play_or_pause),
-                                            tint = cs.onSurface,
-                                            modifier = Modifier.size(24.dp),
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = cs.primaryContainer.copy(alpha = 0.8f),
+                                    ) {
+                                        Text(
+                                            if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = cs.onPrimaryContainer,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                                         )
                                     }
                                 }
 
-                                if (showNext) {
-                                    IconButton(
-                                        onClick = hapticClick { goNext() },
-                                        modifier = Modifier.size(34.dp),
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    FilledTonalIconButton(
+                                        onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(true) },
+                                        modifier = Modifier.size(30.dp),
+                                        shapes = IconButtonDefaults.shapes(),
+                                        colors =
+                                            IconButtonDefaults.filledTonalIconButtonColors(
+                                                containerColor = cs.surfaceContainerHighest,
+                                                contentColor = cs.onSurfaceVariant,
+                                            ),
                                     ) {
                                         Icon(
-                                            Icons.Outlined.SkipNext,
-                                            contentDescription = AppStrings.get(R.string.str_next_episode_2),
-                                            tint = cs.onSurface,
-                                            modifier = Modifier.size(22.dp),
+                                            Icons.Outlined.Tab,
+                                            contentDescription = AppStrings.get(R.string.str_floating_mode),
+                                            modifier = Modifier.size(15.dp),
+                                        )
+                                    }
+
+                                    FilledIconButton(
+                                        onClick = hapticClick { toggleMiniPlayback() },
+                                        modifier = Modifier.size(width = 44.dp, height = 30.dp),
+                                        shapes = IconButtonDefaults.shapes(),
+                                        colors =
+                                            IconButtonDefaults.filledIconButtonColors(
+                                                containerColor = cs.primaryContainer,
+                                                contentColor = cs.onPrimaryContainer,
+                                            ),
+                                    ) {
+                                        if (miniBuffering) {
+                                            AppLoadingIndicator(Modifier.size(16.dp))
+                                        } else {
+                                            Icon(
+                                                when {
+                                                    miniEnded -> Icons.Outlined.Replay
+                                                    miniPlayWhenReady -> Icons.Outlined.Pause
+                                                    else -> Icons.Outlined.PlayArrow
+                                                },
+                                                contentDescription = AppStrings.get(R.string.str_play_or_pause),
+                                                modifier = Modifier.size(19.dp),
+                                            )
+                                        }
+                                    }
+
+                                    if (showNext) {
+                                        FilledTonalIconButton(
+                                            onClick = hapticClick { goNext() },
+                                            modifier = Modifier.size(30.dp),
+                                            shapes = IconButtonDefaults.shapes(),
+                                            colors =
+                                                IconButtonDefaults.filledTonalIconButtonColors(
+                                                    containerColor = cs.surfaceContainerHighest,
+                                                    contentColor = cs.onSurface,
+                                                ),
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.SkipNext,
+                                                contentDescription = AppStrings.get(R.string.str_next_episode_2),
+                                                modifier = Modifier.size(17.dp),
+                                            )
+                                        }
+                                    }
+
+                                    FilledTonalIconButton(
+                                        onClick = hapticClick { closeCompletely() },
+                                        modifier = Modifier.size(30.dp),
+                                        shapes = IconButtonDefaults.shapes(),
+                                        colors =
+                                            IconButtonDefaults.filledTonalIconButtonColors(
+                                                containerColor = cs.surfaceContainerHighest,
+                                                contentColor = cs.onSurfaceVariant,
+                                            ),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Close,
+                                            contentDescription = AppStrings.get(R.string.str_close_mini_player),
+                                            modifier = Modifier.size(16.dp),
                                         )
                                     }
                                 }
 
-                                IconButton(
-                                    onClick = hapticClick { closeCompletely() },
-                                    modifier = Modifier.size(36.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Close,
-                                        contentDescription = AppStrings.get(R.string.str_close_mini_player),
-                                        tint = cs.onSurface,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            }
-
-                            if (miniDur > 0L) {
-                                val pFrac = (miniPos.toFloat() / miniDur).coerceIn(0f, 1f)
-                                val bFrac = (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f)
+                                val pFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
+                                val bFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
                                 Box(
                                     Modifier
-                                        .align(Alignment.BottomStart)
                                         .fillMaxWidth()
-                                        .height(2.5.dp)
+                                        .height(3.dp)
+                                        .clip(CircleShape)
                                         .background(cs.onSurface.copy(alpha = 0.12f)),
                                 ) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxHeight()
-                                            .fillMaxWidth(bFrac)
-                                            .background(cs.onSurface.copy(alpha = 0.24f)),
-                                    )
-                                    Box(
-                                        Modifier
-                                            .fillMaxHeight()
-                                            .fillMaxWidth(pFrac)
-                                            .background(cs.primary),
-                                    )
+                                    if (bFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(bFrac)
+                                                .clip(CircleShape)
+                                                .background(cs.onSurface.copy(alpha = 0.24f)),
+                                        )
+                                    }
+                                    if (pFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(pFrac)
+                                                .clip(CircleShape)
+                                                .background(cs.primary),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1784,92 +1839,172 @@ fun PlayerScreen(
                             Box(
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(FloatingMiniVideoHeight)
+                                    .height(MiniPlayerVideoInset + FloatingMiniVideoHeight)
                                     .clickable(onClick = hapticClick { onExpand?.invoke() }),
                             )
 
-                            Row(
+                            Column(
                                 Modifier
                                     .align(Alignment.BottomStart)
                                     .fillMaxWidth()
                                     .height(FloatingMiniBarHeight)
-                                    .background(cs.surfaceContainerHighest)
-                                    .padding(start = 10.dp, end = 2.dp, bottom = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                                    .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 8.dp),
+                                verticalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Text(
-                                    if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = cs.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier =
-                                        Modifier
-                                            .weight(1f)
-                                            .clickable(onClick = hapticClick { onExpand?.invoke() }),
-                                )
-
-                                IconButton(
-                                    onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(false) },
-                                    modifier = Modifier.size(30.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.ViewAgenda,
-                                        contentDescription = AppStrings.get(R.string.str_bottom_bar_style),
-                                        tint = cs.onSurface,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = hapticClick { toggleMiniPlayback() },
-                                    modifier = Modifier.size(32.dp),
-                                ) {
-                                    Icon(
-                                        when {
-                                            miniEnded -> Icons.Outlined.Replay
-                                            miniPlayWhenReady -> Icons.Outlined.Pause
-                                            else -> Icons.Outlined.PlayArrow
-                                        },
-                                        contentDescription = AppStrings.get(R.string.str_play_or_pause),
-                                        tint = cs.onSurface,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = hapticClick { closeCompletely() },
-                                    modifier = Modifier.size(30.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Close,
-                                        contentDescription = AppStrings.get(R.string.str_close),
-                                        tint = cs.onSurface,
-                                        modifier = Modifier.size(17.dp),
-                                    )
-                                }
-                            }
-
-                            if (miniDur > 0L) {
-                                val pFrac = (miniPos.toFloat() / miniDur).coerceIn(0f, 1f)
+                                val pFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
+                                val bFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
                                 Box(
                                     Modifier
-                                        .align(Alignment.BottomStart)
                                         .fillMaxWidth()
-                                        .height(2.5.dp)
-                                        .background(cs.onSurface.copy(alpha = 0.15f)),
+                                        .height(3.dp)
+                                        .clip(CircleShape)
+                                        .background(cs.onSurface.copy(alpha = 0.12f)),
                                 ) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxHeight()
-                                            .fillMaxWidth(pFrac)
-                                            .background(cs.primary),
+                                    if (bFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(bFrac)
+                                                .clip(CircleShape)
+                                                .background(cs.onSurface.copy(alpha = 0.24f)),
+                                        )
+                                    }
+                                    if (pFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(pFrac)
+                                                .clip(CircleShape)
+                                                .background(cs.primary),
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clickable(onClick = hapticClick { onExpand?.invoke() }),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Text(
+                                        animeSub,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = cs.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
                                     )
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = cs.primaryContainer.copy(alpha = 0.8f),
+                                    ) {
+                                        Text(
+                                            if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = cs.onPrimaryContainer,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    FilledTonalIconButton(
+                                        onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(false) },
+                                        modifier = Modifier.size(32.dp),
+                                        shapes = IconButtonDefaults.shapes(),
+                                        colors =
+                                            IconButtonDefaults.filledTonalIconButtonColors(
+                                                containerColor = cs.surfaceContainerHighest,
+                                                contentColor = cs.onSurfaceVariant,
+                                            ),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.ViewAgenda,
+                                            contentDescription = AppStrings.get(R.string.str_bottom_bar_style),
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+
+                                    FilledIconButton(
+                                        onClick = hapticClick { toggleMiniPlayback() },
+                                        modifier = Modifier.size(width = 48.dp, height = 34.dp),
+                                        shapes = IconButtonDefaults.shapes(),
+                                        colors =
+                                            IconButtonDefaults.filledIconButtonColors(
+                                                containerColor = cs.primaryContainer,
+                                                contentColor = cs.onPrimaryContainer,
+                                            ),
+                                    ) {
+                                        if (miniBuffering) {
+                                            AppLoadingIndicator(Modifier.size(16.dp))
+                                        } else {
+                                            Icon(
+                                                when {
+                                                    miniEnded -> Icons.Outlined.Replay
+                                                    miniPlayWhenReady -> Icons.Outlined.Pause
+                                                    else -> Icons.Outlined.PlayArrow
+                                                },
+                                                contentDescription = AppStrings.get(R.string.str_play_or_pause),
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
+                                    }
+
+                                    if (showNext) {
+                                        FilledTonalIconButton(
+                                            onClick = hapticClick { goNext() },
+                                            modifier = Modifier.size(32.dp),
+                                            shapes = IconButtonDefaults.shapes(),
+                                            colors =
+                                                IconButtonDefaults.filledTonalIconButtonColors(
+                                                    containerColor = cs.surfaceContainerHighest,
+                                                    contentColor = cs.onSurface,
+                                                ),
+                                        ) {
+                                            Icon(
+                                                Icons.Outlined.SkipNext,
+                                                contentDescription = AppStrings.get(R.string.str_next_episode_2),
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
+                                    }
+
+                                    FilledTonalIconButton(
+                                        onClick = hapticClick { closeCompletely() },
+                                        modifier = Modifier.size(32.dp),
+                                        shapes = IconButtonDefaults.shapes(),
+                                        colors =
+                                            IconButtonDefaults.filledTonalIconButtonColors(
+                                                containerColor = cs.surfaceContainerHighest,
+                                                contentColor = cs.onSurfaceVariant,
+                                            ),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Close,
+                                            contentDescription = AppStrings.get(R.string.str_close),
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { alpha = miniAlpha }
+                            .glassStroke(cornerRadius = containerCorner),
+                    )
                 }
             }
         }
