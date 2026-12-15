@@ -30,7 +30,7 @@ import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
-import top.yukonga.miuix.kmp.material.GlassMaterials
+import top.yukonga.miuix.kmp.material.GlassMaterial
 
 val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 
@@ -47,12 +47,15 @@ fun AppModalBottomSheet(
     val cs = MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
     val material =
-        remember(isDark, cs.surfaceContainer) {
-            GlassMaterials
-                .dialogGlass(isDark)
-                .copy(
-                    third = GlassColorLayer(cs.surfaceContainer.copy(alpha = 0.72f), GlassColorBlendMode.SrcOver),
-                )
+        remember(cs.background, isDark) {
+            GlassMaterial(
+                blurRadius = 60.dp,
+                first =
+                    GlassColorLayer(
+                        color = cs.background.copy(alpha = if (isDark) 0.78f else 0.76f),
+                        mode = GlassColorBlendMode.SrcOver,
+                    ),
+            )
         }
     val stroke =
         GlassEdgeStrokes.forTheme(
