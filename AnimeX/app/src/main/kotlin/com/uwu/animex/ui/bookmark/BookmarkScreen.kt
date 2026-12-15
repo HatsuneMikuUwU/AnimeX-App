@@ -109,6 +109,9 @@ import com.uwu.animex.ui.local.LocalProgressCard
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 private enum class BookmarkFilter(
     private val labelProvider: () -> String,
@@ -647,9 +650,15 @@ private fun FilterBottomSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = AppStrings.get(R.string.str_status_filter),
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
+        ) {
             filters.forEachIndexed { index, f ->
                 val selected = f == current
                 SheetOptionItem(
@@ -692,9 +701,15 @@ private fun SortBottomSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = AppStrings.get(R.string.str_sort),
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
+        ) {
             options.forEachIndexed { index, method ->
                 SheetOptionItem(
                     index = index,

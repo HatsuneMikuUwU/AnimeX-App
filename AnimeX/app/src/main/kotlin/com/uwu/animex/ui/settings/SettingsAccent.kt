@@ -61,6 +61,7 @@ import com.uwu.animex.ui.theme.paletteColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 @Composable
 internal fun ColorSchemePreview() {
@@ -120,13 +121,14 @@ internal fun AccentSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = AppStrings.get(R.string.str_base_color),
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 32.dp),
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
         ) {
             AccentPalette.entries.chunked(PaletteColumns).forEach { rowItems ->
                 Row(Modifier.fillMaxWidth()) {

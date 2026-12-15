@@ -35,6 +35,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 
 private val ItemOuter = 19.dp
 
@@ -169,6 +173,7 @@ fun <T> OptionSelectionSheet(
     labelOf: @Composable (T) -> String,
     onDismiss: () -> Unit,
     onSelect: (T) -> Unit,
+    title: String = AppStrings.get(R.string.str_sort),
 ) {
     val sheetState =
         rememberBottomSheetState(
@@ -178,9 +183,15 @@ fun <T> OptionSelectionSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = title,
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
+        ) {
             options.forEachIndexed { index, option ->
                 SheetOptionItem(
                     index = index,

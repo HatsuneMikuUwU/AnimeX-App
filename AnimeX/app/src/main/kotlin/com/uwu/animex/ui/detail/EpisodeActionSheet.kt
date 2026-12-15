@@ -26,6 +26,9 @@ import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.SheetOptionItem
 import kotlin.math.abs
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 internal fun List<Server>.bestDirect(): Server? {
     val direct = filter { it.isDirect && !it.link.isNullOrBlank() }
@@ -60,9 +63,15 @@ internal fun EpisodeActionSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = AppStrings.get(R.string.str_episode),
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
+        ) {
             val actions =
                 buildList {
                     add(Triple(Icons.Outlined.OpenInBrowser, AppStrings.get(R.string.str_play_in_browser), onBrowser))

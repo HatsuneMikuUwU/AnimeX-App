@@ -60,6 +60,9 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import java.util.Calendar
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 val DAYS = listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")
 
@@ -223,9 +226,15 @@ private fun DayBottomSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = AppStrings.get(R.string.nav_schedule),
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
+        ) {
             DAYS.indices.forEach { i ->
                 SheetOptionItem(
                     index = i,

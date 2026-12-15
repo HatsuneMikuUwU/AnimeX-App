@@ -112,6 +112,7 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 @Composable
 fun AdminNotifyScreen(onBack: () -> Unit) {
@@ -731,44 +732,30 @@ private fun GreetingPresetSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = MIKU_GREETING_TITLE,
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ShapedIconBadge(selectedSlot.icon, style = BadgeStyle.Selected)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = MIKU_GREETING_TITLE,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(R.string.admin_notify_preset_subtitle, presets.size),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                    )
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            contentPadding = LocalSheetHeaderPadding.current,
+        ) {
+            item(key = "slots") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    GreetingTimeSlot.entries.forEach { slot ->
+                        val active = selectedSlot == slot
+                        ExpressiveChip(
+                            label = stringResource(slot.labelRes),
+                            onClick = { onSelectSlot(slot) },
+                            modifier = Modifier.weight(1f),
+                            containerColor = if (active) cs.primary else cs.surfaceContainerHighest,
+                            contentColor = if (active) cs.onPrimary else cs.onSurfaceVariant,
+                        )
+                    }
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                GreetingTimeSlot.entries.forEach { slot ->
-                    val active = selectedSlot == slot
-                    ExpressiveChip(
-                        label = stringResource(slot.labelRes),
-                        onClick = { onSelectSlot(slot) },
-                        modifier = Modifier.weight(1f),
-                        containerColor = if (active) cs.primary else cs.surfaceContainerHighest,
-                        contentColor = if (active) cs.onPrimary else cs.onSurfaceVariant,
-                    )
-                }
-            }
-            LazyColumn(Modifier.weight(1f, fill = false)) {
                 itemsIndexed(presets, key = { idx, _ -> "${selectedSlot.name}:$idx" }) { index, message ->
                     val isCurrent = currentBody == message
                     SheetItemSurface(shape = groupedItemShape(index, presets.size)) {
@@ -811,7 +798,6 @@ private fun GreetingPresetSheet(
                     }
                 }
                 item(key = "bottom") { Spacer(Modifier.height(24.dp)) }
-            }
         }
     }
 }

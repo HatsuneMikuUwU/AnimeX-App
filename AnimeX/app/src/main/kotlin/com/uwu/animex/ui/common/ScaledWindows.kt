@@ -1,27 +1,38 @@
 package com.uwu.animex.ui.common
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -29,16 +40,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.theme.UiScaled
+import com.uwu.animex.ui.theme.isProgressiveBlurActive
+import com.uwu.animex.ui.theme.progressiveBlurEffect
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.material.EdgeStroke
@@ -50,6 +81,7 @@ import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 val LocalSheetBaseColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+val LocalSheetHeaderPadding = staticCompositionLocalOf { PaddingValues(0.dp) }
 
 @Composable
 internal fun rememberAppGlassMaterial(
@@ -126,6 +158,13 @@ internal fun rememberAppGlassColorScheme(
 fun AppModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
+    showCloseButton: Boolean = true,
+    onConfirm: (() -> Unit)? = null,
+    confirmEnabled: Boolean = true,
+    startAction: (@Composable () -> Unit)? = null,
+    endAction: (@Composable () -> Unit)? = null,
+    progressiveBlur: Boolean = true,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -139,28 +178,236 @@ fun AppModalBottomSheet(
     val sheetColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
     var visible by remember { mutableStateOf(false) }
     val latestOnDismiss by rememberUpdatedState(onDismissRequest)
+    val latestOnConfirm by rememberUpdatedState(onConfirm)
+    val latestConfirmEnabled by rememberUpdatedState(confirmEnabled)
     LaunchedEffect(Unit) { visible = true }
+
+    var bodyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val sheetSceneBackdrop =
+        if (glassActive && backdrop != null) {
+            rememberLayerBackdrop(
+                onDrawUnderlay = {
+                    val coords = bodyCoordinates?.takeIf { it.isAttached }
+                    with(backdrop) {
+                        drawBackdrop(this@rememberLayerBackdrop, coords)
+                    }
+                    drawRect(cs.background.copy(alpha = if (isDark) 0.50f else 0.46f))
+                },
+            )
+        } else {
+            null
+        }
+
+    val resolvedStartAction: (@Composable () -> Unit)? =
+        startAction
+            ?: if (showCloseButton) {
+                {
+                    FloatingGlassButton(
+                        contentDescription = AppStrings.get(R.string.action_cancel),
+                        onClick = hapticClick { visible = false },
+                        backdrop = sheetSceneBackdrop,
+                        size = 44.dp,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = null,
+                            tint = cs.onSurface,
+                        )
+                    }
+                }
+            } else {
+                null
+            }
+
+    val resolvedEndAction: (@Composable () -> Unit)? =
+        endAction
+            ?: if (onConfirm != null) {
+                {
+                    FloatingGlassButton(
+                        contentDescription = AppStrings.get(R.string.str_save),
+                        onClick =
+                            hapticClick {
+                                if (latestConfirmEnabled) latestOnConfirm?.invoke()
+                            },
+                        backdrop = sheetSceneBackdrop,
+                        size = 44.dp,
+                        modifier = Modifier.alpha(if (confirmEnabled) 1f else 0.38f),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Check,
+                            contentDescription = null,
+                            tint = cs.onSurface,
+                        )
+                    }
+                }
+            } else {
+                null
+            }
+
+    val hasHeader = title != null || resolvedStartAction != null || resolvedEndAction != null
 
     GlassBottomSheet(
         onDismissRequest = { visible = false },
         show = visible,
         backdrop = backdrop,
         modifier = modifier,
+        progressiveBlur = false,
         insideMargin = DpSize(0.dp, 0.dp),
         dragHandleColor = cs.onSurfaceVariant.copy(alpha = 0.35f),
         material = material,
         stroke = stroke,
         containerColor = cs.background,
         onDismissFinished = { latestOnDismiss() },
-    ) {
+    ) { _ ->
+        val hostDensity = LocalDensity.current
+        val defaultHeaderPx = with(hostDensity) { 64.dp.roundToPx() }
+        var headerHeightPx by remember { mutableIntStateOf(if (hasHeader) defaultHeaderPx else 0) }
+        var scrollOffsetPx by remember { mutableFloatStateOf(0f) }
+        val scrollTracker =
+            remember {
+                object : NestedScrollConnection {
+                    override fun onPostScroll(
+                        consumed: Offset,
+                        available: Offset,
+                        source: NestedScrollSource,
+                    ): Offset {
+                        if (consumed.y != 0f) {
+                            scrollOffsetPx = (scrollOffsetPx - consumed.y).coerceAtLeast(0f)
+                        }
+                        return Offset.Zero
+                    }
+                }
+            }
+        val isContentScrolled = scrollOffsetPx > 1f
+        val bandAlpha by animateFloatAsState(
+            targetValue = if (isContentScrolled) 1f else 0f,
+            animationSpec = tween(durationMillis = 200),
+            label = "sheetHeaderBandAlpha",
+        )
+        val bandActive = bandAlpha > 0.005f
+        val useProgressiveBlur = progressiveBlur && isProgressiveBlurActive(sheetSceneBackdrop)
+        val blurScrimBrush =
+            remember(cs.background) {
+                Brush.verticalGradient(
+                    0f to cs.background.copy(alpha = 0.45f),
+                    0.45f to cs.background.copy(alpha = 0.28f),
+                    0.8f to cs.background.copy(alpha = 0.08f),
+                    1f to Color.Transparent,
+                )
+            }
+        val fallbackScrimBrush =
+            remember(cs.background) {
+                Brush.verticalGradient(
+                    0f to cs.background,
+                    0.58f to cs.background,
+                    0.78f to cs.background.copy(alpha = 0.85f),
+                    1f to Color.Transparent,
+                )
+            }
+
         MaterialTheme(colorScheme = sheetColorScheme) {
             CompositionLocalProvider(
                 LocalSheetBaseColorScheme provides cs,
                 LocalContentColor provides cs.onSurface,
             ) {
-                Column(Modifier.fillMaxWidth()) {
-                    val scope = this
-                    UiScaled { scope.content() }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .nestedScroll(scrollTracker),
+                ) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (sheetSceneBackdrop != null) {
+                                    Modifier
+                                        .onGloballyPositioned { bodyCoordinates = it }
+                                        .layerBackdrop(sheetSceneBackdrop)
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    ) {
+                        val scope = this
+                        UiScaled {
+                            val scaledDensity = LocalDensity.current
+                            val scaledHeaderPadding =
+                                remember(headerHeightPx, hasHeader, scaledDensity.density) {
+                                    if (!hasHeader || headerHeightPx <= 0) {
+                                        PaddingValues(0.dp)
+                                    } else {
+                                        PaddingValues(top = with(scaledDensity) { headerHeightPx.toDp() })
+                                    }
+                                }
+                            CompositionLocalProvider(
+                                LocalSheetHeaderPadding provides scaledHeaderPadding,
+                            ) {
+                                scope.content()
+                            }
+                        }
+                    }
+
+                    if (hasHeader) {
+                        val bandHeight = with(hostDensity) { headerHeightPx.toDp() } + 20.dp
+                        Box(
+                            Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth()
+                                .height(bandHeight)
+                                .graphicsLayer { alpha = bandAlpha }
+                                .then(
+                                    if (useProgressiveBlur) {
+                                        Modifier
+                                            .progressiveBlurEffect(
+                                                backdrop = sheetSceneBackdrop,
+                                                gradient = ProgressiveBlur.Top,
+                                                enabled = bandActive,
+                                            )
+                                            .drawBehind {
+                                                if (bandActive) drawRect(brush = blurScrimBrush)
+                                            }
+                                    } else {
+                                        Modifier.drawBehind {
+                                            if (bandActive) drawRect(brush = fallbackScrimBrush)
+                                        }
+                                    },
+                                ),
+                        )
+
+                        Box(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
+                                    .onSizeChanged { headerHeightPx = it.height }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                        ) {
+                            if (resolvedStartAction != null) {
+                                Box(Modifier.align(Alignment.CenterStart)) {
+                                    resolvedStartAction()
+                                }
+                            }
+                            if (title != null) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = cs.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.Center)
+                                            .padding(horizontal = 56.dp),
+                                )
+                            }
+                            if (resolvedEndAction != null) {
+                                Box(Modifier.align(Alignment.CenterEnd)) {
+                                    resolvedEndAction()
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

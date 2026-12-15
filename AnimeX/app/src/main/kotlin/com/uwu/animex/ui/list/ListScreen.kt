@@ -92,6 +92,9 @@ import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import kotlinx.coroutines.delay
 import java.util.Calendar
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 private enum class HistoryPhase { Pending, Empty, Content }
 
@@ -500,9 +503,15 @@ private fun SeasonBottomSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = AppStrings.get(R.string.str_select_season),
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
+        ) {
             YEAR_SEASONS.forEachIndexed { index, (value, label) ->
                 SheetOptionItem(
                     index = index,

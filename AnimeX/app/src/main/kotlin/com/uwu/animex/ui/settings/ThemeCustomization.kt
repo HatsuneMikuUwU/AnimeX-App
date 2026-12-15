@@ -112,6 +112,9 @@ import com.uwu.animex.ui.tracker.SheetGroupGap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.outlined.RestartAlt
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
+import com.uwu.animex.ui.common.SheetOptionItem
 
 @Composable
 internal fun ContrastDialog(onDismiss: () -> Unit) {
@@ -198,12 +201,11 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun ColorSheetScaffold(
-    startLabel: String,
-    onStart: () -> Unit,
-    endLabel: String,
-    onEnd: () -> Unit,
+    title: String,
+    onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    startEnabled: Boolean = true,
+    resetLabel: String? = null,
+    onReset: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheetState =
@@ -214,6 +216,8 @@ private fun ColorSheetScaffold(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = title,
+        onConfirm = onConfirm,
         sheetState = sheetState,
     ) {
         Column(
@@ -221,25 +225,20 @@ private fun ColorSheetScaffold(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(bottom = 32.dp),
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(
-                    onClick = hapticClick(block = onStart),
-                    enabled = startEnabled,
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(startLabel) }
-                Button(
-                    onClick = hapticClick(block = onEnd),
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(endLabel) }
-            }
-            Spacer(Modifier.height(SheetGroupGap))
             content()
+            if (resetLabel != null && onReset != null) {
+                Spacer(Modifier.height(SheetGroupGap))
+                SheetOptionItem(
+                    index = 0,
+                    count = 1,
+                    icon = Icons.Outlined.RestartAlt,
+                    label = resetLabel,
+                    selected = false,
+                    onClick = onReset,
+                )
+            }
         }
     }
 }
@@ -310,15 +309,15 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
     }
 
     ColorSheetScaffold(
-        startLabel = AppStrings.get(R.string.str_use_preset),
-        onStart = {
+        title = AppStrings.get(R.string.str_custom_color),
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        resetLabel = AppStrings.get(R.string.str_use_preset),
+        onReset = {
             Appearance.setCustomSeed(0)
             Toast.makeText(context, AppStrings.get(R.string.str_back_to_preset_colors), Toast.LENGTH_SHORT).show()
             onDismiss()
         },
-        endLabel = AppStrings.get(R.string.str_completed),
-        onEnd = onDismiss,
-        onDismiss = onDismiss,
     ) {
         ColorEditorGroup(
             label = AppStrings.get(R.string.str_base_color),
@@ -426,12 +425,11 @@ internal fun RoleOverrideSheet(onDismiss: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<PaletteRole?>(null) }
 
     ColorSheetScaffold(
-        startLabel = AppStrings.get(R.string.str_reset_all),
-        onStart = { Appearance.clearRoleOverrides() },
-        endLabel = AppStrings.get(R.string.str_completed),
-        onEnd = onDismiss,
+        title = AppStrings.get(R.string.str_per_role_colors),
+        onConfirm = onDismiss,
         onDismiss = onDismiss,
-        startEnabled = !settings.roleOverrides.isEmpty,
+        resetLabel = if (!settings.roleOverrides.isEmpty) AppStrings.get(R.string.str_reset_all) else null,
+        onReset = { Appearance.clearRoleOverrides() },
     ) {
         val roles = PaletteRole.entries
         roles.forEachIndexed { index, role ->
@@ -469,10 +467,8 @@ private fun ColorPickSheet(
     var hexText by remember { mutableStateOf(initial.toHexString()) }
 
     ColorSheetScaffold(
-        startLabel = AppStrings.get(R.string.action_cancel),
-        onStart = onDismiss,
-        endLabel = AppStrings.get(R.string.str_apply),
-        onEnd = {
+        title = title,
+        onConfirm = {
             onApply(color)
             onDismiss()
         },

@@ -104,6 +104,7 @@ import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 private sealed interface AniState {
     data object Loading : AniState
@@ -508,31 +509,17 @@ fun AniListEditSheet(
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
+        title = "AniList",
+        onConfirm = { apply() },
+        confirmEnabled = !saving && state != AniState.Loading && detailsLoaded,
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(bottom = 32.dp),
+                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(
-                    onClick = hapticClick(block = onDismiss),
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(AppStrings.get(R.string.action_cancel)) }
-                Button(
-                    onClick = hapticClick { apply() },
-                    enabled = !saving && state != AniState.Loading && detailsLoaded,
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(if (isNew) AppStrings.get(R.string.str_add) else AppStrings.get(R.string.str_save))
-                }
-            }
 
             TrackerStatusToggleRow(
                 isSelected = { status != AniStatus.REPEATING && status?.watch == it },
