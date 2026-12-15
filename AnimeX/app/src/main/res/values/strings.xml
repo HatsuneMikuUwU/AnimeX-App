@@ -50,9 +50,7 @@
     <!-- Settings group titles -->
     <string name="settings_accounts">Accounts</string>
     <string name="settings_sync_source">Sync source</string>
-    <string name="settings_customization">Customization</string>
     <string name="settings_background">Animated background</string>
-    <string name="settings_ui_scale">UI scale</string>
     <string name="settings_night_mode">Night mode</string>
     <string name="settings_player">Player</string>
     <string name="settings_network">Network</string>
@@ -351,7 +349,6 @@
     <string name="str_close_mini_player">Close mini player</string>
     <string name="str_close_synopsis">Close synopsis</string>
     <string name="str_cloudflare_encrypted_dns_1_1_1">Cloudflare encrypted DNS (1.1.1.1)</string>
-    <string name="str_cmf_always_uses_the_2026_spec">CMF always uses the 2026 spec</string>
     <string name="str_color_from_image">Color from image</string>
     <string name="str_color_scheme">Color scheme</string>
     <string name="str_color_spec">Color spec</string>
@@ -461,7 +458,6 @@
     <string name="str_empty_playlist">Empty playlist</string>
     <string name="str_enable_aniskip">Enable AniSkip</string>
     <string name="str_enable_blur_effect_first">Enable blur effect first</string>
-    <string name="str_enable_blur_effect_first_to_adjust">Enable blur effect first to adjust this</string>
     <string name="str_enable_blur_effects_across_the_app">Enable blur effects across the app</string>
     <string name="str_enable_notifications">Enable notifications</string>
     <string name="str_encrypted_dns_with_malicious_domain_protection">Encrypted DNS with malicious domain protection</string>
@@ -740,18 +736,14 @@
     <string name="str_report_episode_audio_sub">Audio or subtitle out of sync / missing</string>
     <string name="str_report_episode_wrong">Wrong episode or video</string>
     <string name="str_report_episode_hint">Describe the episode issue</string>
-    <string name="str_cuplix_popular">Popular</string>
     <string name="str_cuplix_create">Create Cuplix</string>
     <string name="str_cuplix_create_title">Create Cuplix clip</string>
     <string name="str_cuplix_caption">Caption</string>
     <string name="str_cuplix_caption_hint">Write a short caption</string>
     <string name="str_cuplix_start">Start</string>
     <string name="str_cuplix_end">End</string>
-    <string name="str_cuplix_use_current">Current</string>
     <string name="str_cuplix_saved_server">Cuplix clip saved</string>
     <string name="str_cuplix_deleted_server">Cuplix clip deleted</string>
-    <string name="str_cuplix_my_episode_clips">Clips in this episode</string>
-    <string name="str_cuplix_no_episode_clips">No clips in this episode yet</string>
     <string name="str_no_my_cuplix">No Cuplix clips yet</string>
     <string name="str_no_my_cuplix_desc">Create Cuplix clips from any episode player to see and manage them here.</string>
     <string name="str_delete_cuplix_confirm">Delete this Cuplix clip?</string>
@@ -794,7 +786,6 @@
     <string name="str_seasonal_themes">Seasonal themes</string>
     <string name="str_see_all">See all</string>
     <string name="str_select_day">Select day</string>
-    <string name="str_select_list">Select list</string>
     <string name="str_select_season">Select season</string>
     <string name="str_selected">Selected</string>
     <string name="str_send">Send</string>
@@ -1026,7 +1017,6 @@
     <string name="fmt_sleep_remaining">Sleep %1$sm</string>
     <string name="str_sleep_end_ep">Sleep: end of ep</string>
     <string name="str_sleep_timer_off">Sleep timer turned off</string>
-    <string name="fmt_min_short">%1$s min</string>
     <string name="str_ellipsis_more">...more</string>
     <string name="str_prev_short">Prev</string>
     <string name="str_queuing">Queued...</string>
@@ -1133,7 +1123,6 @@
     <string name="str_nav_bar_material" translatable="false">Material 3</string>
 
     <!-- Crash logs -->
-    <string name="action_close">Close</string>
     <string name="settings_crash_logs">Crash logs</string>
     <string name="settings_crash_logs_count">%1$d crash log(s) saved</string>
     <string name="settings_crash_logs_empty">No crash logs recorded</string>
@@ -1178,7 +1167,6 @@
     <string name="gallery_status_banned">Banned</string>
     <string name="gallery_unknown_user">Contributor</string>
     <string name="gallery_upvote">Upvote</string>
-    <string name="gallery_downvote">Downvote</string>
     <string name="gallery_report">Report</string>
     <string name="gallery_reported">Artwork reported</string>
     <string name="gallery_delete">Delete</string>
@@ -1212,15 +1200,8 @@
     <string name="settings_admin_notify_subtitle">Locked · Enter admin code to send FCM push</string>
     <string name="settings_admin_notify_ready_subtitle">Unlocked · Tap to send notifications</string>
     <string name="admin_notify_title">Admin Notification</string>
-    <string name="admin_notify_section_credentials">Firebase Credentials (FCM v1)</string>
     <string name="admin_notify_section_target">Type &amp; Target Topic</string>
     <string name="admin_notify_section_content">Notification Content</string>
-    <string name="admin_notify_sa_ready">Service Account Saved</string>
-    <string name="admin_notify_sa_missing">Service Account Not Set</string>
-    <string name="admin_notify_sa_hint">Import a JSON file or paste raw/Base64 Firebase Service Account JSON</string>
-    <string name="admin_notify_import_json">Import JSON</string>
-    <string name="admin_notify_paste_json">Paste JSON</string>
-    <string name="admin_notify_project_id">Firebase Project ID</string>
     <string name="admin_notify_type_announcement">Announcement</string>
     <string name="admin_notify_type_stable">Update</string>
     <string name="admin_notify_type_dev">Dev</string>
@@ -1232,27 +1213,17 @@
     <string name="admin_notify_test_local">Test on This Device</string>
     <string name="admin_notify_send_button">Send Notification</string>
     <string name="admin_notify_sending">Sending to FCM…</string>
-    <string name="admin_notify_paste_dialog_title">Paste Service Account</string>
-    <string name="admin_notify_paste_dialog_hint">Paste raw Service Account JSON or its Base64-encoded form.</string>
-    <string name="admin_notify_save_credentials">Save</string>
-    <string name="admin_notify_clear_title">Remove Credentials?</string>
-    <string name="admin_notify_clear_body">The saved Firebase Service Account JSON will be removed from this device.</string>
     <string name="admin_notify_confirm_title">Send Notification Now?</string>
     <string name="admin_notify_confirm_body">Notification will be broadcast to topic "%1$s":
 
 %2$s</string>
     <string name="admin_notify_send_now">Send</string>
-    <string name="admin_notify_sa_saved">Service Account saved</string>
-    <string name="admin_notify_sa_invalid">Invalid Service Account: %1$s</string>
-    <string name="admin_notify_sa_cleared">Service Account credentials removed</string>
-    <string name="admin_notify_file_read_failed">Could not read selected file</string>
     <string name="admin_notify_body_required">Message body is required</string>
     <string name="admin_notify_version_required">App version is required</string>
     <string name="admin_notify_test_sent">Test notification posted on this device</string>
     <string name="admin_notify_test_blocked">Notification permission is not enabled on this device</string>
     <string name="admin_notify_sent_ok">Notification sent to topic %1$s</string>
     <string name="admin_notify_section_unlock">Admin Access</string>
-    <string name="admin_notify_section_manual">Or Import Manually</string>
     <string name="admin_notify_locked_title">Locked</string>
     <string name="admin_notify_locked_subtitle">Enter the admin code to unlock the encrypted FCM credentials in this build</string>
     <string name="admin_notify_vault_missing">FCM credentials are not embedded in this build</string>
@@ -1266,7 +1237,6 @@
     <string name="admin_notify_lock_title">Lock Again?</string>
     <string name="admin_notify_lock_body">The unlocked admin credentials on this device will be cleared and the screen locked.</string>
     <string name="admin_notify_locked_ok">Admin access locked</string>
-    <string name="admin_notify_manual_optional_hint">Optional: import or paste a different Firebase Service Account JSON.</string>
     <string name="admin_notify_section_presets">Greeting Presets</string>
     <string name="admin_notify_preset_subtitle">Hatsune Miku style · %1$d presets per time</string>
     <string name="admin_notify_preset_morning">Morning</string>
@@ -1327,13 +1297,10 @@
     <string name="global_chat_placeholder">Write a message…</string>
     <string name="global_chat_login_prompt">Log in to join Global Chat</string>
     <string name="global_chat_disabled">AnimeIN account features are disabled in Settings.</string>
-    <string name="global_chat_load_older">Load older messages</string>
-    <string name="global_chat_replying_to">Replying to %1$s</string>
     <string name="global_chat_editing">Editing message</string>
     <string name="global_chat_edited">edited</string>
     <string name="global_chat_attach_image">Attach image</string>
     <string name="global_chat_image_attached">Image attached</string>
-    <string name="global_chat_sent">Message sent</string>
     <string name="global_chat_updated">Message updated</string>
     <string name="global_chat_deleted">Message deleted</string>
     <string name="global_chat_reported">Message reported</string>
@@ -1341,7 +1308,6 @@
     <string name="global_chat_delete_confirm">Delete this message?</string>
     <string name="global_chat_report_confirm">Report this message as inappropriate?</string>
     <string name="global_chat_copy">Copy</string>
-    <string name="global_chat_refresh">Refresh</string>
     <string name="global_chat_load_failed">Failed to load messages.</string>
     <string name="global_chat_send_failed">Failed to send message.</string>
     <string name="str_animein_inbox">AnimeIN Inbox</string>
@@ -1370,12 +1336,8 @@
     <string name="nobar_now_playing">NOW PLAYING</string>
     <string name="nobar_changes_in">Changes in %1$s</string>
     <string name="nobar_episode_label">Episode %1$s</string>
-    <string name="nobar_status_connected">Synced</string>
-    <string name="nobar_status_connecting">Syncing…</string>
     <string name="nobar_open_anime">Open anime details</string>
     <string name="nobar_quality_title">Video quality</string>
-    <string name="nobar_comments_empty">No live comments yet</string>
-    <string name="nobar_comments_empty_desc">Say hi and chat with other viewers watching together.</string>
     <string name="nobar_comment_placeholder">Write a live comment…</string>
     <string name="nobar_comment_disabled">Comments are disabled for this broadcast</string>
     <string name="nobar_comment_not_ready">Connection is not ready yet. Please try again.</string>
@@ -1439,7 +1401,6 @@
     <string name="waifu_hidden">Hidden</string>
     <string name="waifu_move_up">Move up</string>
     <string name="waifu_move_down">Move down</string>
-    <string name="waifu_saved">Waifu profile display saved.</string>
     <string name="str_retry">Retry</string>
     <string name="str_hue">Hue</string>
     <string name="str_total_anime">Total anime</string>

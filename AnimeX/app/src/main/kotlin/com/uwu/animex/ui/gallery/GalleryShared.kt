@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.ThumbUp
@@ -224,6 +226,13 @@ internal fun GalleryMineCard(
                 cs.onSecondaryContainer,
             )
         }
+    val statusIcon =
+        when (status) {
+            "ACTIVE" -> Icons.Outlined.Check
+            "REJECTED" -> Icons.Outlined.Close
+            "BANNED" -> Icons.Outlined.Block
+            else -> Icons.Outlined.Schedule
+        }
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = cs.surfaceContainer,
@@ -263,18 +272,22 @@ internal fun GalleryMineCard(
                         text = stringResource(R.string.gallery_my_submission),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Surface(
                         shape = CircleShape,
                         color = badgeBg,
                         contentColor = badgeFg,
+                        modifier = Modifier.size(22.dp),
                     ) {
-                        Text(
-                            text = statusLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = statusIcon,
+                                contentDescription = statusLabel,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
                     }
                 }
                 val note = mine.note?.trim().orEmpty()

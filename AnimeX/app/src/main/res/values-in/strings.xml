@@ -45,9 +45,7 @@
     <!-- Settings group titles -->
     <string name="settings_accounts">Akun</string>
     <string name="settings_sync_source">Sumber sinkron</string>
-    <string name="settings_customization">Kustomisasi</string>
     <string name="settings_background">Latar animasi</string>
-    <string name="settings_ui_scale">Skala UI</string>
     <string name="settings_night_mode">Mode malam</string>
     <string name="settings_player">Pemutar</string>
     <string name="settings_network">Jaringan</string>
@@ -344,7 +342,6 @@
     <string name="str_close_mini_player">Tutup mini player</string>
     <string name="str_close_synopsis">Tutup sinopsis</string>
     <string name="str_cloudflare_encrypted_dns_1_1_1">DNS terenkripsi Cloudflare (1.1.1.1)</string>
-    <string name="str_cmf_always_uses_the_2026_spec">CMF selalu memakai spek 2026</string>
     <string name="str_color_from_image">Warna dari gambar</string>
     <string name="str_color_scheme">Skema warna</string>
     <string name="str_color_spec">Spek warna</string>
@@ -455,7 +452,6 @@
     <string name="str_empty_playlist">Playlist kosong</string>
     <string name="str_enable_aniskip">Aktifkan AniSkip</string>
     <string name="str_enable_blur_effect_first">Nyalakan efek blur dulu</string>
-    <string name="str_enable_blur_effect_first_to_adjust">Nyalakan efek blur dulu buat ngatur ini</string>
     <string name="str_enable_blur_effects_across_the_app">Aktifkan efek blur untuk aplikasi</string>
     <string name="str_enable_notifications">Aktifkan notifikasi</string>
     <string name="str_encrypted_dns_with_malicious_domain_protection">DNS terenkripsi dengan perlindungan domain berbahaya</string>
@@ -732,18 +728,14 @@
     <string name="str_report_episode_audio_sub">Audio atau subtitle bermasalah / tidak sinkron</string>
     <string name="str_report_episode_wrong">Episode atau video tertukar</string>
     <string name="str_report_episode_hint">Jelaskan kendala episode</string>
-    <string name="str_cuplix_popular">Populer</string>
     <string name="str_cuplix_create">Buat Cuplix</string>
     <string name="str_cuplix_create_title">Buat klip Cuplix</string>
     <string name="str_cuplix_caption">Caption</string>
     <string name="str_cuplix_caption_hint">Tulis caption singkat</string>
     <string name="str_cuplix_start">Mulai</string>
     <string name="str_cuplix_end">Selesai</string>
-    <string name="str_cuplix_use_current">Posisi</string>
     <string name="str_cuplix_saved_server">Klip Cuplix disimpan</string>
     <string name="str_cuplix_deleted_server">Klip Cuplix dihapus</string>
-    <string name="str_cuplix_my_episode_clips">Klip di episode ini</string>
-    <string name="str_cuplix_no_episode_clips">Belum ada klip di episode ini</string>
     <string name="str_no_my_cuplix">Belum ada klip Cuplix</string>
     <string name="str_no_my_cuplix_desc">Buat klip Cuplix dari pemutar episode untuk melihat dan mengelolanya di sini.</string>
     <string name="str_delete_cuplix_confirm">Hapus klip Cuplix ini?</string>
@@ -786,7 +778,6 @@
     <string name="str_seasonal_themes">Tema musiman</string>
     <string name="str_see_all">Lihat semuanya</string>
     <string name="str_select_day">Pilih hari</string>
-    <string name="str_select_list">Pilih daftar</string>
     <string name="str_select_season">Pilih season</string>
     <string name="str_selected">Dipilih</string>
     <string name="str_send">Kirim</string>
@@ -1016,7 +1007,6 @@
     <string name="fmt_sleep_remaining">Tidur %1$sm</string>
     <string name="str_sleep_end_ep">Tidur: akhir ep</string>
     <string name="str_sleep_timer_off">Timer tidur dimatikan</string>
-    <string name="fmt_min_short">%1$s mnt</string>
     <string name="str_ellipsis_more">...selengkapnya</string>
     <string name="str_prev_short">Sblm</string>
     <string name="str_queuing">Antrean...</string>
@@ -1116,7 +1106,6 @@
     <string name="str_nav_bar_style">Gaya bilah navigasi</string>
 
     <!-- Crash logs -->
-    <string name="action_close">Tutup</string>
     <string name="settings_crash_logs">Log crash</string>
     <string name="settings_crash_logs_count">%1$d log crash tersimpan</string>
     <string name="settings_crash_logs_empty">Belum ada log crash</string>
@@ -1161,7 +1150,6 @@
     <string name="gallery_status_banned">Diblokir</string>
     <string name="gallery_unknown_user">Kontributor</string>
     <string name="gallery_upvote">Suka</string>
-    <string name="gallery_downvote">Tidak suka</string>
     <string name="gallery_report">Laporkan</string>
     <string name="gallery_reported">Gambar dilaporkan</string>
     <string name="gallery_delete">Hapus</string>
@@ -1195,15 +1183,8 @@
     <string name="settings_admin_notify_subtitle">Terkunci · Masukkan kode admin untuk kirim FCM</string>
     <string name="settings_admin_notify_ready_subtitle">Terbuka · Ketuk untuk kirim notifikasi</string>
     <string name="admin_notify_title">Notifikasi Admin</string>
-    <string name="admin_notify_section_credentials">Kredensial Firebase (FCM v1)</string>
     <string name="admin_notify_section_target">Tipe &amp; Target Topik</string>
     <string name="admin_notify_section_content">Konten Notifikasi</string>
-    <string name="admin_notify_sa_ready">Service Account Tersimpan</string>
-    <string name="admin_notify_sa_missing">Service Account Belum Diatur</string>
-    <string name="admin_notify_sa_hint">Impor file JSON atau tempel JSON/Base64 Service Account Firebase</string>
-    <string name="admin_notify_import_json">Impor JSON</string>
-    <string name="admin_notify_paste_json">Tempel JSON</string>
-    <string name="admin_notify_project_id">Firebase Project ID</string>
     <string name="admin_notify_type_announcement">Pengumuman</string>
     <string name="admin_notify_type_stable">Update</string>
     <string name="admin_notify_type_dev">Dev</string>
@@ -1215,27 +1196,17 @@
     <string name="admin_notify_test_local">Uji di Perangkat Ini</string>
     <string name="admin_notify_send_button">Kirim Notifikasi</string>
     <string name="admin_notify_sending">Mengirim ke FCM…</string>
-    <string name="admin_notify_paste_dialog_title">Tempel Service Account</string>
-    <string name="admin_notify_paste_dialog_hint">Tempel isi file Service Account JSON mentah atau versi Base64-nya.</string>
-    <string name="admin_notify_save_credentials">Simpan</string>
-    <string name="admin_notify_clear_title">Hapus Kredensial?</string>
-    <string name="admin_notify_clear_body">Service Account JSON yang tersimpan di perangkat ini akan dihapus.</string>
     <string name="admin_notify_confirm_title">Kirim Notifikasi Sekarang?</string>
     <string name="admin_notify_confirm_body">Notifikasi akan dikirim ke topik "%1$s":
 
 %2$s</string>
     <string name="admin_notify_send_now">Kirim</string>
-    <string name="admin_notify_sa_saved">Service Account berhasil disimpan</string>
-    <string name="admin_notify_sa_invalid">Gagal memuat Service Account: %1$s</string>
-    <string name="admin_notify_sa_cleared">Kredensial Service Account dihapus</string>
-    <string name="admin_notify_file_read_failed">Gagal membaca file yang dipilih</string>
     <string name="admin_notify_body_required">Isi pesan wajib diisi</string>
     <string name="admin_notify_version_required">Versi aplikasi wajib diisi</string>
     <string name="admin_notify_test_sent">Notifikasi uji ditampilkan di perangkat ini</string>
     <string name="admin_notify_test_blocked">Izin notifikasi belum aktif di perangkat ini</string>
     <string name="admin_notify_sent_ok">Notifikasi terkirim ke topik %1$s</string>
     <string name="admin_notify_section_unlock">Akses Admin</string>
-    <string name="admin_notify_section_manual">Atau Impor Manual</string>
     <string name="admin_notify_locked_title">Terkunci</string>
     <string name="admin_notify_locked_subtitle">Masukkan kode admin untuk membuka kredensial FCM dari build ini</string>
     <string name="admin_notify_vault_missing">Kredensial FCM belum ditanam pada build ini</string>
@@ -1249,7 +1220,6 @@
     <string name="admin_notify_lock_title">Kunci Kembali?</string>
     <string name="admin_notify_lock_body">Sesi kredensial admin di perangkat ini akan dihapus dan layar dikunci kembali.</string>
     <string name="admin_notify_locked_ok">Akses admin dikunci</string>
-    <string name="admin_notify_manual_optional_hint">Opsional: impor atau tempel Service Account JSON lain jika ingin memakai project Firebase berbeda.</string>
     <string name="admin_notify_section_presets">Preset Sapaan</string>
     <string name="admin_notify_preset_subtitle">Gaya Hatsune Miku · %1$d preset per waktu</string>
     <string name="admin_notify_preset_morning">Pagi</string>
@@ -1310,13 +1280,10 @@
     <string name="global_chat_placeholder">Tulis pesan…</string>
     <string name="global_chat_login_prompt">Masuk untuk ikut Chat Global</string>
     <string name="global_chat_disabled">Fitur akun AnimeIN sedang dinonaktifkan di Pengaturan.</string>
-    <string name="global_chat_load_older">Muat pesan lama</string>
-    <string name="global_chat_replying_to">Membalas %1$s</string>
     <string name="global_chat_editing">Mengedit pesan</string>
     <string name="global_chat_edited">diedit</string>
     <string name="global_chat_attach_image">Lampirkan gambar</string>
     <string name="global_chat_image_attached">Gambar dilampirkan</string>
-    <string name="global_chat_sent">Pesan terkirim</string>
     <string name="global_chat_updated">Pesan diperbarui</string>
     <string name="global_chat_deleted">Pesan dihapus</string>
     <string name="global_chat_reported">Pesan dilaporkan</string>
@@ -1324,7 +1291,6 @@
     <string name="global_chat_delete_confirm">Hapus pesan ini?</string>
     <string name="global_chat_report_confirm">Laporkan pesan ini karena melanggar aturan?</string>
     <string name="global_chat_copy">Salin</string>
-    <string name="global_chat_refresh">Muat ulang</string>
     <string name="global_chat_load_failed">Gagal memuat pesan.</string>
     <string name="global_chat_send_failed">Gagal mengirim pesan.</string>
     <string name="str_animein_inbox">Kotak Masuk AnimeIN</string>
@@ -1353,12 +1319,8 @@
     <string name="nobar_now_playing">SEDANG TAYANG</string>
     <string name="nobar_changes_in">Berganti dalam %1$s</string>
     <string name="nobar_episode_label">Episode %1$s</string>
-    <string name="nobar_status_connected">Tersinkron</string>
-    <string name="nobar_status_connecting">Menyinkronkan…</string>
     <string name="nobar_open_anime">Buka detail anime</string>
     <string name="nobar_quality_title">Kualitas video</string>
-    <string name="nobar_comments_empty">Belum ada komentar live</string>
-    <string name="nobar_comments_empty_desc">Sapa dan ngobrol bareng penonton nobar lainnya.</string>
     <string name="nobar_comment_placeholder">Tulis komentar live…</string>
     <string name="nobar_comment_disabled">Komentar dinonaktifkan untuk siaran ini</string>
     <string name="nobar_comment_not_ready">Koneksi belum siap. Coba kirim lagi sebentar.</string>
@@ -1422,7 +1384,6 @@
     <string name="waifu_hidden">Disembunyikan</string>
     <string name="waifu_move_up">Pindah ke atas</string>
     <string name="waifu_move_down">Pindah ke bawah</string>
-    <string name="waifu_saved">Tampilan Waifu profil berhasil disimpan.</string>
     <string name="str_retry">Coba lagi</string>
     <string name="action_ok">OK</string>
     <string name="app_name">AnimeX</string>
