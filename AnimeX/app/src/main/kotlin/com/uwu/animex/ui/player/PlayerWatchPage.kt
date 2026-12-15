@@ -2500,7 +2500,17 @@ private fun EpisodeCommentsPanel(
             }
         }
         HorizontalDivider(color = cs.outlineVariant)
+        val commentsBackdrop =
+            rememberBlurBackdrop(
+                enabled = snackbar.currentSnackbarData != null,
+                background = cs.background,
+            )
         Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (commentsBackdrop != null) Modifier.layerBackdrop(commentsBackdrop) else Modifier),
+            ) {
             UiStateContent(
                 state = state,
                 onRetry = { viewModel.refresh() },
@@ -2614,7 +2624,12 @@ private fun EpisodeCommentsPanel(
                     }
                 }
             }
-            FloatingBulletinHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+            }
+            FloatingBulletinHost(
+                hostState = snackbar,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                backdrop = commentsBackdrop,
+            )
         }
         CommentInputBar(
             draft = draft,

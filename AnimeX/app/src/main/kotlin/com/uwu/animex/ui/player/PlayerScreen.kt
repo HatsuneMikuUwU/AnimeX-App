@@ -152,6 +152,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.lerp as lerpColor
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 private const val AUTO_NEXT_SECONDS = 5
 
@@ -1229,6 +1231,11 @@ fun PlayerScreen(
             !fullscreen && expandFrac < 0.05f && miniGlassStyle != GlassStyle.Flat && miniBackdrop != null
         val miniTonalBtnContainer =
             if (miniGlassActive) cs.onSurface.copy(alpha = 0.12f) else cs.surfaceContainerHighest
+        val bulletinBackdrop =
+            rememberBlurBackdrop(
+                enabled = expanded && snackbar.currentSnackbarData != null,
+                background = if (fullscreen) Color.Black else cs.background,
+            )
         Surface(
             color =
                 when {
@@ -1256,6 +1263,8 @@ fun PlayerScreen(
                                 drawFlatBackground = false,
                                 strokeCornerRadius = containerCorner,
                             )
+                        } else if (bulletinBackdrop != null) {
+                            Modifier.layerBackdrop(bulletinBackdrop)
                         } else {
                             Modifier
                         },
@@ -2143,6 +2152,7 @@ fun PlayerScreen(
                         .align(Alignment.BottomCenter)
                         .safeDrawingPadding()
                         .padding(bottom = if (fullscreen) 72.dp else 0.dp),
+                backdrop = bulletinBackdrop,
             )
         }
     }
