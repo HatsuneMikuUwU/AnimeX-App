@@ -50,8 +50,6 @@ import com.uwu.animex.ui.chat.GlobalChatScreen
 import com.uwu.animex.ui.tv.NobarScreen
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
-import com.uwu.animex.ui.common.LocalDialogBackdrop
-import com.uwu.animex.ui.common.LocalDialogOverlayActive
 import com.uwu.animex.ui.common.LocalSheetBackdrop
 import com.uwu.animex.ui.common.OfflineBanner
 import com.uwu.animex.ui.crash.CrashLogsScreen
@@ -291,20 +289,14 @@ fun App() {
     var activeGlassOverlays by remember { mutableIntStateOf(0) }
     val onGlassOverlayDelta: (Int) -> Unit =
         remember { { delta -> activeGlassOverlays = (activeGlassOverlays + delta).coerceAtLeast(0) } }
-    var activeGlassDialogs by remember { mutableIntStateOf(0) }
-    val onDialogOverlayDelta: (Int) -> Unit =
-        remember { { delta -> activeGlassDialogs = (activeGlassDialogs + delta).coerceAtLeast(0) } }
     val sheetBackdrop = rememberBlurBackdrop(enabled = appearance.blur)
-    val dialogBackdrop = rememberBlurBackdrop(enabled = appearance.blur)
     CompositionLocalProvider(
         LocalOpenStatusSheet provides openStatusSheet,
         LocalMiniPlayerInset provides miniPlayerInset,
         LocalAnimatedBackgroundActive provides backgroundActive,
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
         LocalSheetBackdrop provides sheetBackdrop,
-        LocalDialogBackdrop provides dialogBackdrop,
         LocalGlassOverlayActive provides onGlassOverlayDelta,
-        LocalDialogOverlayActive provides onDialogOverlayDelta,
     ) {
         val res = LocalContext.current.resources
         val systemDensity =
@@ -371,21 +363,6 @@ fun App() {
                 Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .then(if (dialogBackdrop != null && activeGlassDialogs > 0) Modifier.layerBackdrop(dialogBackdrop) else Modifier),
-            ) {
-        MiuixScaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            popupHost = {
-                CompositionLocalProvider(LocalDensity provides systemDensity) {
-                    MiuixPopupHost()
-                }
-            },
-        ) { _ ->
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
                     .then(if (sheetBackdrop != null && activeGlassOverlays > 0) Modifier.layerBackdrop(sheetBackdrop) else Modifier),
             ) {
             val pages = rememberPageScope(backStack)
@@ -399,7 +376,7 @@ fun App() {
             }
             val playerBackdrop =
                 rememberBlurBackdrop(
-                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay && activeGlassOverlays == 0 && activeGlassDialogs == 0,
+                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay && activeGlassOverlays == 0,
                 )
             val backdropColor = MaterialTheme.colorScheme.background
             val effects =
@@ -874,8 +851,6 @@ fun App() {
                     )
                 }
             }
-            }
-        }
             }
         }
             }

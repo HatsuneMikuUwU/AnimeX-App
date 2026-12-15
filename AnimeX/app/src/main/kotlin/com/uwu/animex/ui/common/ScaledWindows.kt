@@ -1,21 +1,15 @@
 package com.uwu.animex.ui.common
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -41,7 +34,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
@@ -59,24 +51,13 @@ import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import androidx.compose.runtime.DisposableEffect
 
 val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
-val LocalDialogBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 val LocalSheetBaseColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 val LocalSheetHeaderPadding = staticCompositionLocalOf { PaddingValues(0.dp) }
 val LocalGlassOverlayActive = staticCompositionLocalOf<((Int) -> Unit)?> { null }
-val LocalDialogOverlayActive = staticCompositionLocalOf<((Int) -> Unit)?> { null }
 
 @Composable
 internal fun RegisterGlassOverlay() {
     val notify = LocalGlassOverlayActive.current
-    DisposableEffect(notify) {
-        notify?.invoke(1)
-        onDispose { notify?.invoke(-1) }
-    }
-}
-
-@Composable
-internal fun RegisterDialogOverlay() {
-    val notify = LocalDialogOverlayActive.current
     DisposableEffect(notify) {
         notify?.invoke(1)
         onDispose { notify?.invoke(-1) }
@@ -282,7 +263,6 @@ fun AppModalBottomSheet(
         show = visible,
         backdrop = backdrop,
         modifier = modifier,
-        renderInRootScaffold = false,
         progressiveBlur = progressiveBlur,
         title = title,
         startAction = resolvedStartAction,
@@ -355,77 +335,15 @@ fun AppDatePickerDialog(
     shape: Shape,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val _ = shape
-    val _ = modifier
-    val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
-    val isDark = cs.background.luminance() < 0.5f
-
-    FloatingDialogContainer(
-        onDismiss = onDismissRequest,
-        modifier = Modifier.widthIn(max = 560.dp),
-        contentPadding = PaddingValues(vertical = 12.dp),
-    ) { glassActive ->
-        val dialogColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
-        val pickerColorScheme =
-            remember(dialogColorScheme, glassActive) {
-                if (glassActive) {
-                    dialogColorScheme.copy(surfaceContainerHigh = Color.Transparent)
-                } else {
-                    dialogColorScheme
-                }
-            }
-        MaterialTheme(colorScheme = dialogColorScheme) {
-            CompositionLocalProvider(
-                LocalSheetBaseColorScheme provides cs,
-                LocalContentColor provides cs.onSurface,
-            ) {
-                Column(Modifier.fillMaxWidth()) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        UiScaled {
-                            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                val currentDensity = LocalDensity.current
-                                val minPickerWidth = 360.dp
-                                val fitDensity =
-                                    if (maxWidth > 0.dp && maxWidth < minPickerWidth) {
-                                        val scale = maxWidth / minPickerWidth
-                                        Density(
-                                            density = currentDensity.density * scale,
-                                            fontScale = currentDensity.fontScale,
-                                        )
-                                    } else {
-                                        currentDensity
-                                    }
-                                CompositionLocalProvider(LocalDensity provides fitDensity) {
-                                    MaterialTheme(colorScheme = pickerColorScheme) {
-                                        Column(Modifier.fillMaxWidth()) {
-                                            content()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 24.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (dismissButton != null) {
-                            UiScaled { dismissButton() }
-                        }
-                        UiScaled { confirmButton() }
-                    }
-                }
-            }
-        }
+    DatePickerDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = { UiScaled { confirmButton() } },
+        modifier = modifier,
+        dismissButton = dismissButton?.let(::scaledSlot),
+        shape = shape,
+    ) {
+        val scope = this
+        UiScaled { scope.content() }
     }
 }
 
