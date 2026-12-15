@@ -28,7 +28,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.ui.theme.UiScaled
-import com.uwu.animex.ui.util.WindowBlurEffect
 
 @Composable
 fun AppDialog(
@@ -50,7 +49,6 @@ fun AppDialog(
         dismissButton = dismissButton?.let(::scaledSlot),
         icon = { UiScaled { Icon(icon, contentDescription = null) } },
         title = {
-            WindowBlurEffect()
             UiScaled { Text(title, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
         },
         text = text?.let(::scaledSlot),
