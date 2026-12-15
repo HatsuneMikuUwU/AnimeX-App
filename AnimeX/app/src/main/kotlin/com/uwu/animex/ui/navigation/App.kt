@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.network.runSuspendCatching
@@ -87,6 +89,7 @@ import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.update.UpdateScreen
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.MiuixPopupHost
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
@@ -282,9 +285,16 @@ fun App() {
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
         LocalSheetBackdrop provides sheetBackdrop,
     ) {
+        val dm = LocalContext.current.resources.displayMetrics
+        val systemDensity = remember(dm.density, dm.scaledDensity) { Density(dm.density, dm.scaledDensity / dm.density) }
         MiuixScaffold(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            popupHost = {
+                CompositionLocalProvider(LocalDensity provides systemDensity) {
+                    MiuixPopupHost()
+                }
+            },
         ) { _ ->
             Box(
                 Modifier
