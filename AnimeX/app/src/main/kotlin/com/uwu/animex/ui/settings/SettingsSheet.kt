@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -67,11 +66,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,6 +86,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -113,6 +116,10 @@ import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.LocalSheetBaseColorScheme
+import com.uwu.animex.ui.common.appGlassEdgeStroke
+import com.uwu.animex.ui.common.rememberAppGlassColorScheme
+import com.uwu.animex.ui.common.rememberAppGlassMaterial
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
@@ -120,6 +127,10 @@ import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.clearLoadCache
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.glassPanel
+import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
 private const val SUPPORT_DEV_URL = "https://t.me/HatsuneMikuUwU"
@@ -135,8 +146,24 @@ fun SettingsSheet(
     onOpenCrashLogs: () -> Unit,
     onOpenAdminNotify: () -> Unit,
     onOpenDownloads: () -> Unit,
+    backdrop: Backdrop? = null,
+    onGlassActiveChange: (Boolean) -> Unit = {},
 ) {
-    val cs = MaterialTheme.colorScheme
+    val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
+    val isDark = cs.background.luminance() < 0.5f
+    val glassActive = backdrop != null && isRuntimeShaderSupported()
+    val material = rememberAppGlassMaterial(cs, isDark)
+    val stroke = appGlassEdgeStroke(isDark)
+    val sheetColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
+    val panelShape =
+        remember {
+            GlassShape(
+                topStart = 32.dp,
+                topEnd = 0.dp,
+                bottomEnd = 0.dp,
+                bottomStart = 32.dp,
+            )
+        }
     BackHandler(enabled = visible, onBack = onDismiss)
 
     Box(Modifier.fillMaxSize()) {
@@ -158,53 +185,81 @@ fun SettingsSheet(
             enter = AppMotion.slideInEnd(),
             exit = AppMotion.slideOutEnd(),
         ) {
-            Surface(
+            DisposableEffect(Unit) {
+                onGlassActiveChange(true)
+                onDispose { onGlassActiveChange(false) }
+            }
+            Box(
                 modifier =
                     Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(0.85f)
-                        .widthIn(max = 480.dp),
-                shape = RoundedCornerShape(topStart = GroupCorner, bottomStart = GroupCorner),
-                color = cs.background,
+                        .widthIn(max = 480.dp)
+                        .glassPanel(
+                            backdrop = backdrop,
+                            shape = panelShape,
+                            material = material,
+                            stroke = stroke,
+                            shadow = null,
+                            shading = false,
+                            fallback =
+                                if (!glassActive) {
+                                    Modifier.clip(panelShape).background(cs.background)
+                                } else {
+                                    null
+                                },
+                        )
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {},
+                        ),
             ) {
-                Column(Modifier.fillMaxSize()) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(
-                                start = 10.dp,
-                                end = 10.dp,
-                                bottom = 10.dp,
-                                top = stableStatusBarTopPadding() + 4.dp,
-                            ),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                MaterialTheme(colorScheme = sheetColorScheme) {
+                    CompositionLocalProvider(
+                        LocalSheetBaseColorScheme provides cs,
+                        LocalContentColor provides cs.onSurface,
                     ) {
-                        AccountsGroup(
-                            onOpenMal = onOpenMal,
-                            onOpenAniList = onOpenAniList,
-                            onOpenAnimein = onOpenAnimein,
-                        )
-                        SyncSourceGroup()
-                        NightModeGroup()
-                        ThemeColorGroup()
-                        VisualEffectsGroup()
-                        BackgroundGroup()
-                        DisplayGroup()
-                        HomeGroup()
-                        PlayerGroup()
-                        NotificationsGroup()
-                        LanguageGroup()
-                        NetworkGroup()
-                        StorageGroup(onOpenDownloads = onOpenDownloads)
-                        AboutGroup(onOpenAbout = onOpenAbout)
-                        DeveloperGroup(
-                            onOpenCrashLogs = onOpenCrashLogs,
-                            onOpenAdminNotify = onOpenAdminNotify,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                        Column(Modifier.fillMaxSize()) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(
+                                        start = 10.dp,
+                                        end = 10.dp,
+                                        bottom = 10.dp,
+                                        top = stableStatusBarTopPadding() + 4.dp,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                AccountsGroup(
+                                    onOpenMal = onOpenMal,
+                                    onOpenAniList = onOpenAniList,
+                                    onOpenAnimein = onOpenAnimein,
+                                )
+                                SyncSourceGroup()
+                                NightModeGroup()
+                                ThemeColorGroup()
+                                VisualEffectsGroup()
+                                BackgroundGroup()
+                                DisplayGroup()
+                                HomeGroup()
+                                PlayerGroup()
+                                NotificationsGroup()
+                                LanguageGroup()
+                                NetworkGroup()
+                                StorageGroup(onOpenDownloads = onOpenDownloads)
+                                AboutGroup(onOpenAbout = onOpenAbout)
+                                DeveloperGroup(
+                                    onOpenCrashLogs = onOpenCrashLogs,
+                                    onOpenAdminNotify = onOpenAdminNotify,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                            }
+                        }
                     }
                 }
             }
