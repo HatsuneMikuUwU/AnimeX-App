@@ -98,6 +98,12 @@ import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
 import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
 import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.ui.graphics.luminance
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
+import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
 @Composable
 fun App() {
@@ -288,6 +294,53 @@ fun App() {
     ) {
         val dm = LocalContext.current.resources.displayMetrics
         val systemDensity = remember(dm.density, dm.scaledDensity) { Density(dm.density, dm.scaledDensity / dm.density) }
+        val cs = MaterialTheme.colorScheme
+        val isDarkTheme = cs.background.luminance() < 0.5f
+        val miuixColors =
+            remember(cs, isDarkTheme) {
+                if (isDarkTheme) {
+                    miuixDarkColorScheme(
+                        primary = cs.primary,
+                        onPrimary = cs.onPrimary,
+                        background = cs.background,
+                        onBackground = cs.onBackground,
+                        surface = cs.surface,
+                        onSurface = cs.onSurface,
+                        surfaceContainer = cs.surfaceContainer,
+                        onSurfaceContainer = cs.onSurface,
+                        surfaceContainerHigh = cs.surfaceContainerHigh,
+                        onSurfaceContainerHigh = cs.onSurface,
+                        surfaceContainerHighest = cs.surfaceContainerHighest,
+                        onSurfaceContainerHighest = cs.onSurface,
+                        outline = cs.outline,
+                        dividerLine = cs.outlineVariant,
+                    )
+                } else {
+                    miuixLightColorScheme(
+                        primary = cs.primary,
+                        onPrimary = cs.onPrimary,
+                        background = cs.background,
+                        onBackground = cs.onBackground,
+                        surface = cs.surface,
+                        onSurface = cs.onSurface,
+                        surfaceContainer = cs.surfaceContainer,
+                        onSurfaceContainer = cs.onSurface,
+                        surfaceContainerHigh = cs.surfaceContainerHigh,
+                        onSurfaceContainerHigh = cs.onSurface,
+                        surfaceContainerHighest = cs.surfaceContainerHighest,
+                        onSurfaceContainerHighest = cs.onSurface,
+                        outline = cs.outline,
+                        dividerLine = cs.outlineVariant,
+                    )
+                }
+            }
+        val materialIndication = LocalIndication.current
+        val materialOverscroll = LocalOverscrollFactory.current
+        MiuixTheme(colors = miuixColors) {
+            CompositionLocalProvider(
+                LocalIndication provides materialIndication,
+                LocalOverscrollFactory provides materialOverscroll,
+            ) {
         MiuixScaffold(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -789,6 +842,8 @@ fun App() {
                     )
                 }
             }
+            }
+        }
             }
         }
     }
