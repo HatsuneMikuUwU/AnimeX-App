@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -62,17 +63,32 @@ fun AppModalBottomSheet(
     val stroke =
         GlassEdgeStrokes.forTheme(
             isDark = isDark,
-            light = GlassEdgeStrokes.MiddleLight,
-            dark = GlassEdgeStrokes.MiddleDark,
+            light = GlassEdgeStrokes.BigLight,
+            dark = GlassEdgeStrokes.BigDark,
         )
     val sheetColorScheme =
         remember(cs, glassActive, isDark) {
             if (!glassActive) {
                 cs
+            } else if (isDark) {
+                fun liftCard(c: androidx.compose.ui.graphics.Color, frac: Float, alpha: Float) =
+                    lerp(c, cs.onSurface, frac).copy(alpha = alpha)
+
+                cs.copy(
+                    surfaceContainerLowest = liftCard(cs.surfaceContainerLowest, 0.16f, 0.48f),
+                    surfaceContainerLow = liftCard(cs.surfaceContainerLow, 0.18f, 0.50f),
+                    surfaceContainer = liftCard(cs.surfaceContainer, 0.20f, 0.52f),
+                    surfaceContainerHigh = liftCard(cs.surfaceContainerHigh, 0.24f, 0.58f),
+                    surfaceContainerHighest = liftCard(cs.surfaceContainerHighest, 0.28f, 0.62f),
+                    surfaceVariant = liftCard(cs.surfaceVariant, 0.20f, 0.52f),
+                    primaryContainer = liftCard(cs.primaryContainer, 0.14f, 0.68f),
+                    secondaryContainer = liftCard(cs.secondaryContainer, 0.16f, 0.68f),
+                    tertiaryContainer = liftCard(cs.tertiaryContainer, 0.14f, 0.68f),
+                )
             } else {
-                val cardAlpha = if (isDark) 0.42f else 0.54f
-                val highAlpha = if (isDark) 0.52f else 0.64f
-                val buttonAlpha = if (isDark) 0.58f else 0.68f
+                val cardAlpha = 0.54f
+                val highAlpha = 0.64f
+                val buttonAlpha = 0.68f
                 cs.copy(
                     surfaceContainerLowest = cs.surfaceContainerLowest.copy(alpha = cardAlpha),
                     surfaceContainerLow = cs.surfaceContainerLow.copy(alpha = cardAlpha),
