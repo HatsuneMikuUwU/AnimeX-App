@@ -44,6 +44,15 @@ import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import kotlin.math.abs
+import androidx.compose.ui.graphics.luminance
+import com.uwu.animex.ui.liquid.rememberGravityRotatedHighlightState
+import com.uwu.animex.ui.theme.GlassStyle
+import top.yukonga.miuix.kmp.glass.glassPanel
+import top.yukonga.miuix.kmp.material.GlassDefaults
+import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
+import top.yukonga.miuix.kmp.material.GlassMaterials
+import top.yukonga.miuix.kmp.material.GlassShadows
+import top.yukonga.miuix.kmp.material.GlassShape
 
 /**
  * Floating glass pill bulletin replacement for Material 3 SnackbarHost.
@@ -61,7 +70,9 @@ fun FloatingBulletinHost(
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
+    val isDark = cs.background.luminance() < 0.5f
     val bulletinShape = remember { RoundedCornerShape(26.dp) }
+    val glassBulletinShape = remember { GlassShape(26.dp) }
 
     SnackbarHost(
         hostState = hostState,
@@ -115,13 +126,29 @@ fun FloatingBulletinHost(
                                 }
                             }
                         },
-                    ).barGlass(
-                        style = glassStyle,
-                        backdrop = backdrop,
-                        shape = bulletinShape,
-                        container = cs.surfaceContainerHigh,
-                        strokeCornerRadius = 26.dp,
-                    ).clip(bulletinShape)
+                    ).then(
+                        if (glassStyle == GlassStyle.Liquid && backdrop != null) {
+                            val tiltStroke = rememberGravityRotatedHighlightState(GlassEdgeStrokes.forTheme(isDark))
+                            Modifier.glassPanel(
+                                backdrop = backdrop,
+                                shape = glassBulletinShape,
+                                style = GlassDefaults.style(isDark),
+                                material = GlassMaterials.puredThinGlass(isDark),
+                                stroke = { tiltStroke.value },
+                                shadow = GlassShadows.Regular,
+                                shading = false,
+                            )
+                        } else {
+                            Modifier
+                                .barGlass(
+                                    style = glassStyle,
+                                    backdrop = backdrop,
+                                    shape = bulletinShape,
+                                    container = cs.surfaceContainerHigh,
+                                    strokeCornerRadius = 26.dp,
+                                ).clip(bulletinShape)
+                        },
+                    )
                     .padding(
                         start = 12.dp,
                         end = if (data.visuals.actionLabel != null) 8.dp else 16.dp,

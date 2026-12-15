@@ -180,6 +180,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import top.yukonga.miuix.kmp.glass.glassPress
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
 private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
@@ -1720,12 +1722,14 @@ private fun NobarGlassCircleButton(
     onClick: () -> Unit,
     tint: Color = Color.White,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         onClick = hapticClick(block = onClick),
         shape = CircleShape,
         color = GlassFill,
         border = GlassBorder,
-        modifier = Modifier.size(38.dp),
+        interactionSource = interactionSource,
+        modifier = Modifier.size(38.dp).glassPress(interactionSource = interactionSource),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
@@ -1745,11 +1749,14 @@ private fun NobarGlassPillButton(
     active: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         onClick = hapticClick(block = onClick),
         shape = RoundedCornerShape(50),
         color = if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f) else GlassFill,
         border = GlassBorder,
+        interactionSource = interactionSource,
+        modifier = Modifier.glassPress(interactionSource = interactionSource),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),

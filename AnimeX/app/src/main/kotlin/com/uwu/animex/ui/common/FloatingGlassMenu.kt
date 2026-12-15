@@ -70,6 +70,7 @@ import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import com.uwu.animex.ui.liquid.rememberGravityRotatedHighlightState
 
 private val FloatingGlassMenuRadius = 23.dp
 
@@ -227,6 +228,12 @@ fun FloatingGlassMenu(
             val scale = scaleAnim.value
             val alpha = if (mw > 0) alphaAnim.value else 0f
             val useMiuixGlassPanel = glassStyle == GlassStyle.Liquid && backdrop != null
+            val tiltStroke =
+                if (useMiuixGlassPanel) {
+                    rememberGravityRotatedHighlightState(GlassEdgeStrokes.forTheme(isDark))
+                } else {
+                    null
+                }
             val surfaceModifier =
                 if (useMiuixGlassPanel) {
                     Modifier.glassPanel(
@@ -234,7 +241,7 @@ fun FloatingGlassMenu(
                         shape = glassMenuShape,
                         style = GlassDefaults.style(isDark),
                         material = GlassMaterials.popupViewGlass(isDark),
-                        stroke = GlassEdgeStrokes.forTheme(isDark),
+                        stroke = { tiltStroke?.value },
                         shadow = GlassShadows.Regular,
                         shading = false,
                     )
