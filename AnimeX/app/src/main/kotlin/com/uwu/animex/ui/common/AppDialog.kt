@@ -56,6 +56,7 @@ fun AppDialog(
     dismissButton: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
 ) {
+    RegisterGlassOverlay()
     val backdrop = LocalSheetBackdrop.current
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f

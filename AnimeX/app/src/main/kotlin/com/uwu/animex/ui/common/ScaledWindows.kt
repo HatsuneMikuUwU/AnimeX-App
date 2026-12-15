@@ -56,10 +56,21 @@ import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassMaterial
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import androidx.compose.runtime.DisposableEffect
 
 val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 val LocalSheetBaseColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 val LocalSheetHeaderPadding = staticCompositionLocalOf { PaddingValues(0.dp) }
+val LocalGlassOverlayActive = staticCompositionLocalOf<((Int) -> Unit)?> { null }
+
+@Composable
+internal fun RegisterGlassOverlay() {
+    val notify = LocalGlassOverlayActive.current
+    DisposableEffect(notify) {
+        notify?.invoke(1)
+        onDispose { notify?.invoke(-1) }
+    }
+}
 
 @Composable
 internal fun rememberAppGlassMaterial(
@@ -68,7 +79,7 @@ internal fun rememberAppGlassMaterial(
 ): GlassMaterial =
     remember(cs.background, isDark) {
         GlassMaterial(
-            blurRadius = 36.dp,
+            blurRadius = 60.dp,
             first =
                 GlassColorLayer(
                     color = cs.background.copy(alpha = if (isDark) 0.50f else 0.46f),
@@ -148,6 +159,7 @@ fun AppModalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val _ = sheetState
+    RegisterGlassOverlay()
     val backdrop = LocalSheetBackdrop.current
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
@@ -164,7 +176,7 @@ fun AppModalBottomSheet(
     val buttonMaterial =
         remember(cs.surfaceContainer, isDark) {
             GlassMaterial(
-                blurRadius = 24.dp,
+                blurRadius = 20.dp,
                 first =
                     GlassColorLayer(
                         color = cs.surfaceContainer.copy(alpha = if (isDark) 0.58f else 0.62f),
@@ -299,6 +311,7 @@ fun AppDatePickerDialog(
 ) {
     val _ = shape
     val _ = modifier
+    RegisterGlassOverlay()
     val backdrop = LocalSheetBackdrop.current
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f

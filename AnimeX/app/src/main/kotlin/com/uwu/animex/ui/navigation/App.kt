@@ -104,6 +104,8 @@ import androidx.compose.ui.graphics.luminance
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
+import androidx.compose.runtime.mutableIntStateOf
+import com.uwu.animex.ui.common.LocalGlassOverlayActive
 
 @Composable
 fun App() {
@@ -284,6 +286,9 @@ fun App() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             isRenderEffectSupported()
 
+    var activeGlassOverlays by remember { mutableIntStateOf(0) }
+    val onGlassOverlayDelta: (Int) -> Unit =
+        remember { { delta -> activeGlassOverlays = (activeGlassOverlays + delta).coerceAtLeast(0) } }
     val sheetBackdrop = rememberBlurBackdrop(enabled = appearance.blur)
     CompositionLocalProvider(
         LocalOpenStatusSheet provides openStatusSheet,
@@ -291,6 +296,7 @@ fun App() {
         LocalAnimatedBackgroundActive provides backgroundActive,
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
         LocalSheetBackdrop provides sheetBackdrop,
+        LocalGlassOverlayActive provides onGlassOverlayDelta,
     ) {
         val dm = LocalContext.current.resources.displayMetrics
         val systemDensity = remember(dm.density, dm.scaledDensity) { Density(dm.density, dm.scaledDensity / dm.density) }
@@ -354,7 +360,7 @@ fun App() {
                 Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .then(if (sheetBackdrop != null) Modifier.layerBackdrop(sheetBackdrop) else Modifier),
+                    .then(if (sheetBackdrop != null && activeGlassOverlays > 0) Modifier.layerBackdrop(sheetBackdrop) else Modifier),
             ) {
             val pages = rememberPageScope(backStack)
             val pageBackground: @Composable () -> Unit = {
