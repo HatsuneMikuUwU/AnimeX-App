@@ -352,6 +352,7 @@ fun AppDatePickerDialog(
         renderInRootScaffold = true,
         largeScreen = true,
         cornerRadius = 32.dp,
+        maxWidth = 560.dp,
         outsideMargin = DpSize(24.dp, 24.dp),
         insideMargin = DpSize(0.dp, 12.dp),
         material = material,

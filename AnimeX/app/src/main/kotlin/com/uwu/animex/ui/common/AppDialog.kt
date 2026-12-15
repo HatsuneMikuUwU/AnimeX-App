@@ -76,6 +76,7 @@ fun AppDialog(
         renderInRootScaffold = true,
         largeScreen = true,
         cornerRadius = 32.dp,
+        maxWidth = 560.dp,
         outsideMargin = DpSize(24.dp, 24.dp),
         insideMargin = DpSize(24.dp, 24.dp),
         material = material,
