@@ -56,8 +56,8 @@ fun AppDialog(
     dismissButton: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
 ) {
-    RegisterGlassOverlay()
-    val backdrop = LocalSheetBackdrop.current
+    RegisterDialogOverlay()
+    val backdrop = LocalDialogBackdrop.current ?: LocalSheetBackdrop.current
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
     val glassActive = backdrop != null && isRuntimeShaderSupported()
@@ -73,6 +73,7 @@ fun AppDialog(
         show = visible,
         backdrop = backdrop,
         modifier = modifier,
+        renderInRootScaffold = true,
         largeScreen = true,
         cornerRadius = 32.dp,
         outsideMargin = DpSize(24.dp, 24.dp),

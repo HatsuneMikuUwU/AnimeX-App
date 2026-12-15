@@ -59,13 +59,24 @@ import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import androidx.compose.runtime.DisposableEffect
 
 val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
+val LocalDialogBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 val LocalSheetBaseColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 val LocalSheetHeaderPadding = staticCompositionLocalOf { PaddingValues(0.dp) }
 val LocalGlassOverlayActive = staticCompositionLocalOf<((Int) -> Unit)?> { null }
+val LocalDialogOverlayActive = staticCompositionLocalOf<((Int) -> Unit)?> { null }
 
 @Composable
 internal fun RegisterGlassOverlay() {
     val notify = LocalGlassOverlayActive.current
+    DisposableEffect(notify) {
+        notify?.invoke(1)
+        onDispose { notify?.invoke(-1) }
+    }
+}
+
+@Composable
+internal fun RegisterDialogOverlay() {
+    val notify = LocalDialogOverlayActive.current
     DisposableEffect(notify) {
         notify?.invoke(1)
         onDispose { notify?.invoke(-1) }
@@ -238,6 +249,7 @@ fun AppModalBottomSheet(
         show = visible,
         backdrop = backdrop,
         modifier = modifier,
+        renderInRootScaffold = false,
         progressiveBlur = progressiveBlur,
         title = title,
         startAction = resolvedStartAction,
@@ -312,8 +324,8 @@ fun AppDatePickerDialog(
 ) {
     val _ = shape
     val _ = modifier
-    RegisterGlassOverlay()
-    val backdrop = LocalSheetBackdrop.current
+    RegisterDialogOverlay()
+    val backdrop = LocalDialogBackdrop.current ?: LocalSheetBackdrop.current
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
     val glassActive = backdrop != null && isRuntimeShaderSupported()
@@ -337,6 +349,7 @@ fun AppDatePickerDialog(
         show = visible,
         backdrop = backdrop,
         modifier = Modifier.widthIn(max = 560.dp),
+        renderInRootScaffold = true,
         largeScreen = true,
         cornerRadius = 32.dp,
         outsideMargin = DpSize(24.dp, 24.dp),
