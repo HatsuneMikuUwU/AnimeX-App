@@ -61,7 +61,7 @@ internal fun AniListStatsSection(
                 AniHighlightGrid(s)
                 DonutCard(
                     AppStrings.get(R.string.str_status_distribution),
-                    "Total anime",
+                    AppStrings.get(R.string.str_total_anime),
                     s.statuses.toSlices(::statusLabel, statusColors()),
                 )
                 BarCard(AppStrings.get(R.string.str_score), listOf(StatMode.TITLES, StatMode.TIME), s.scores, label = {
@@ -76,12 +76,12 @@ internal fun AniListStatsSection(
                 )
                 DonutCard(
                     AppStrings.get(R.string.str_format_distribution),
-                    "Total anime",
+                    AppStrings.get(R.string.str_total_anime),
                     s.formats.toSlices(::formatLabel, emptyMap()),
                 )
                 DonutCard(
                     AppStrings.get(R.string.str_country_of_origin),
-                    "Total anime",
+                    AppStrings.get(R.string.str_total_anime),
                     s.countries.toSlices(::countryLabel, emptyMap()),
                 )
                 BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = {

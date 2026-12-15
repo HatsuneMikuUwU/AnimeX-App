@@ -52,7 +52,7 @@ internal fun MalStatsSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MalHighlightGrid(malStats, s)
-        DonutCard(AppStrings.get(R.string.str_status_distribution), "Total anime", malStats.toStatusSlices())
+        DonutCard(AppStrings.get(R.string.str_status_distribution), AppStrings.get(R.string.str_total_anime), malStats.toStatusSlices())
         AnimatedContent(
             targetState = libraryLoading || libraryFailed,
             transitionSpec = { AppMotion.fadeThrough() },
@@ -83,7 +83,7 @@ internal fun MalStatsSection(
                     })
                     DonutCard(
                         AppStrings.get(R.string.str_format_distribution),
-                        "Total anime",
+                        AppStrings.get(R.string.str_total_anime),
                         s.formats.toSlices(::formatLabel, emptyMap()),
                     )
                     BarCard(AppStrings.get(R.string.str_release_year), StatMode.entries, s.releaseYears, label = {

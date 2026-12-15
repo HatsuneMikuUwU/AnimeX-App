@@ -380,7 +380,7 @@ private fun NetworkGroup() {
     ) {
         PrefItem(
             icon = Icons.Outlined.Cloud,
-            title = "DNS over HTTPS",
+            title = stringResource(R.string.str_dns_over_https),
             subtitle = "${selected.label} · ${selected.description}",
             shape = itemShape(0, 1),
             container = cs.surfaceContainerHighest,
@@ -394,7 +394,7 @@ private fun NetworkGroup() {
     if (showDnsDialog) {
         OptionDialog(
             icon = Icons.Outlined.Cloud,
-            title = "DNS over HTTPS",
+            title = stringResource(R.string.str_dns_over_https),
             options = DohProvider.entries,
             selected = selected,
             label = { "${it.label} — ${it.description}" },

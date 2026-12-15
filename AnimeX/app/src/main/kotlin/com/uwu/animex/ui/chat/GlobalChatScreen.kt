@@ -1454,7 +1454,7 @@ private fun AttachedMovieCard(
                 )
                 val meta =
                     listOfNotNull(
-                        movie.type?.takeIf { it.isNotBlank() },
+                        movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
                         movie.year?.takeIf { it.isNotBlank() },
                     ).joinToString(" · ")
                 if (meta.isNotBlank()) {

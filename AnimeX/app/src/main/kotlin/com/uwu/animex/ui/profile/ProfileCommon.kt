@@ -587,7 +587,7 @@ internal fun TrackerHighlightGrid(
             HighlightTile(
                 Icons.AutoMirrored.Outlined.List,
                 totalAnime,
-                "Total anime",
+                AppStrings.get(R.string.str_total_anime),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 topMirrored,

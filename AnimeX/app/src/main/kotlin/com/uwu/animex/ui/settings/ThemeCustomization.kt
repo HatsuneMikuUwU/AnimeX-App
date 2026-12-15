@@ -676,7 +676,7 @@ private fun HsvSliders(
     fun emit() = onColor(Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))))
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Hue", style = MaterialTheme.typography.labelMedium)
+        Text(AppStrings.get(R.string.str_hue), style = MaterialTheme.typography.labelMedium)
         Slider(
             state = hueState,
             onValueChange = {

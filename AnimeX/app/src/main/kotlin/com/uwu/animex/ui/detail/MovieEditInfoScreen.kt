@@ -89,6 +89,7 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDatePickerDialog
+import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
@@ -182,6 +183,18 @@ private fun Movie.valueFor(field: MovieEditField): String =
         MovieEditField.STUDIO -> studio.orEmpty()
         MovieEditField.GENRE -> genre.orEmpty()
     }.trim()
+
+private fun Movie.displayValueFor(field: MovieEditField): String {
+    val raw = valueFor(field)
+    if (raw.isBlank()) return ""
+    return when (field) {
+        MovieEditField.TYPE -> AppStrings.animeType(raw)
+        MovieEditField.AIRED_START,
+        MovieEditField.AIRED_END,
+        -> formatReadableDate(raw) ?: raw
+        else -> raw
+    }
+}
 
 private fun parseDateParts(raw: String): Triple<String, String, String> {
     val clean = raw.trim()
@@ -484,7 +497,7 @@ private fun MovieEditFieldMenu(
 
         val fields = MovieEditField.entries
         fields.forEachIndexed { index, field ->
-            val current = movie.valueFor(field)
+            val current = movie.displayValueFor(field)
             SheetItemSurface(
                 shape = groupedItemShape(index, fields.size),
                 onClick = { onSelect(field) },
@@ -551,8 +564,13 @@ private fun MovieEditFieldEditor(
     var showDatePicker by remember(field) { mutableStateOf(false) }
 
     var selectedType by remember(field, currentValue) {
+        val normalized =
+            when (currentValue.trim().lowercase(Locale.ROOT)) {
+                "series", "serial" -> "TV"
+                else -> currentValue.trim()
+            }
         mutableStateOf(
-            ANIME_TYPES.firstOrNull { it.equals(currentValue, ignoreCase = true) } ?: ANIME_TYPES.first(),
+            ANIME_TYPES.firstOrNull { it.equals(normalized, ignoreCase = true) } ?: ANIME_TYPES.first(),
         )
     }
 
@@ -761,7 +779,7 @@ private fun MovieEditFieldEditor(
                         index = index,
                         count = ANIME_TYPES.size,
                         icon = Icons.Outlined.Category,
-                        label = option,
+                        label = AppStrings.animeType(option),
                         selected = selectedType.equals(option, ignoreCase = true),
                         onClick = {
                             if (!busy) {
@@ -807,13 +825,15 @@ private fun MovieEditFieldEditor(
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = cs.onSurface,
                             )
+                            val displayPreview =
+                                previewDate.takeIf { it.isNotBlank() }?.let { formatReadableDate(it) ?: it }.orEmpty()
                             Text(
                                 text =
-                                    previewDate.ifBlank {
+                                    displayPreview.ifBlank {
                                         AppStrings.get(R.string.str_edit_info_empty_value)
                                     },
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (previewDate.isNotBlank()) cs.primary else cs.onSurfaceVariant,
+                                color = if (displayPreview.isNotBlank()) cs.primary else cs.onSurfaceVariant,
                             )
                         }
                         Icon(
@@ -841,7 +861,7 @@ private fun MovieEditFieldEditor(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             },
-                            placeholder = { Text("DD") },
+                            placeholder = { Text(AppStrings.get(R.string.str_edit_info_day_hint)) },
                             lineLimits = TextFieldLineLimits.SingleLine,
                             inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -859,7 +879,7 @@ private fun MovieEditFieldEditor(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             },
-                            placeholder = { Text("MM") },
+                            placeholder = { Text(AppStrings.get(R.string.str_edit_info_month_hint)) },
                             lineLimits = TextFieldLineLimits.SingleLine,
                             inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -877,7 +897,7 @@ private fun MovieEditFieldEditor(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             },
-                            placeholder = { Text("YYYY") },
+                            placeholder = { Text(AppStrings.get(R.string.str_edit_info_year_hint)) },
                             lineLimits = TextFieldLineLimits.SingleLine,
                             inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(4)),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
