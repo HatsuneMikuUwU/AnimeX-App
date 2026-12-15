@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
@@ -164,7 +165,7 @@ fun AppModalBottomSheet(
     confirmEnabled: Boolean = true,
     startAction: (@Composable () -> Unit)? = null,
     endAction: (@Composable () -> Unit)? = null,
-    progressiveBlur: Boolean = true,
+    progressiveBlur: Boolean = false,
     scrollOffset: (() -> Float)? = null,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit,
@@ -200,17 +201,30 @@ fun AppModalBottomSheet(
         startAction
             ?: if (showCloseButton) {
                 {
-                    GlassIconButton(
-                        onClick = hapticClick { visible = false },
-                        material = buttonMaterial,
-                        fill = cs.surfaceContainerHigh,
-                        modifier = Modifier.padding(start = 16.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Close,
-                            contentDescription = AppStrings.get(R.string.action_cancel),
-                            tint = cs.onSurface,
-                        )
+                    if (progressiveBlur) {
+                        GlassIconButton(
+                            onClick = hapticClick { visible = false },
+                            material = buttonMaterial,
+                            fill = cs.surfaceContainerHigh,
+                            modifier = Modifier.padding(start = 16.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Close,
+                                contentDescription = AppStrings.get(R.string.action_cancel),
+                                tint = cs.onSurface,
+                            )
+                        }
+                    } else {
+                        IconButton(
+                            onClick = hapticClick { visible = false },
+                            modifier = Modifier.padding(start = 12.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Close,
+                                contentDescription = AppStrings.get(R.string.action_cancel),
+                                tint = cs.onSurface,
+                            )
+                        }
                     }
                 }
             } else {
@@ -221,23 +235,43 @@ fun AppModalBottomSheet(
         endAction
             ?: if (onConfirm != null) {
                 {
-                    GlassIconButton(
-                        onClick =
-                            hapticClick {
-                                if (latestConfirmEnabled) latestOnConfirm?.invoke()
-                            },
-                        material = buttonMaterial,
-                        fill = cs.surfaceContainerHigh,
-                        modifier =
-                            Modifier
-                                .padding(end = 16.dp)
-                                .alpha(if (confirmEnabled) 1f else 0.38f),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Check,
-                            contentDescription = AppStrings.get(R.string.str_save),
-                            tint = cs.onSurface,
-                        )
+                    if (progressiveBlur) {
+                        GlassIconButton(
+                            onClick =
+                                hapticClick {
+                                    if (latestConfirmEnabled) latestOnConfirm?.invoke()
+                                },
+                            material = buttonMaterial,
+                            fill = cs.surfaceContainerHigh,
+                            modifier =
+                                Modifier
+                                    .padding(end = 16.dp)
+                                    .alpha(if (confirmEnabled) 1f else 0.38f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = AppStrings.get(R.string.str_save),
+                                tint = cs.onSurface,
+                            )
+                        }
+                    } else {
+                        IconButton(
+                            onClick =
+                                hapticClick {
+                                    if (latestConfirmEnabled) latestOnConfirm?.invoke()
+                                },
+                            enabled = confirmEnabled,
+                            modifier =
+                                Modifier
+                                    .padding(end = 12.dp)
+                                    .alpha(if (confirmEnabled) 1f else 0.38f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = AppStrings.get(R.string.str_save),
+                                tint = cs.onSurface,
+                            )
+                        }
                     }
                 }
             } else {

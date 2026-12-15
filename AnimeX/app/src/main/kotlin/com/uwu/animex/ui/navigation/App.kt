@@ -399,7 +399,7 @@ fun App() {
             }
             val playerBackdrop =
                 rememberBlurBackdrop(
-                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay,
+                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay && activeGlassOverlays == 0 && activeGlassDialogs == 0,
                 )
             val backdropColor = MaterialTheme.colorScheme.background
             val effects =
