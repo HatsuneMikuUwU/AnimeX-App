@@ -139,8 +139,12 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.player.PipHelper
+import com.uwu.animex.ui.theme.GlassStyle
+import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.glassStroke
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
+import com.uwu.animex.ui.theme.resolveGlassStyle
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
@@ -152,19 +156,19 @@ import androidx.compose.ui.graphics.lerp as lerpColor
 
 private const val AUTO_NEXT_SECONDS = 5
 
-val MiniPlayerBarHeight = 84.dp
-val MiniPlayerDockedSpace = 94.dp
+val MiniPlayerBarHeight = 76.dp
+val MiniPlayerDockedSpace = 86.dp
 
 private val MiniPlayerCardCorner = 24.dp
 private val MiniPlayerVideoInset = 6.dp
 private val MiniPlayerVideoCorner = 18.dp
-private val DockedMiniVideoWidth = 120.dp
-private val DockedMiniVideoHeight = 72.dp
+private val DockedMiniVideoWidth = 114.dp
+private val DockedMiniVideoHeight = 64.dp
 
 private val FloatingMiniWidth = 232.dp
 private val FloatingMiniVideoWidth = FloatingMiniWidth - MiniPlayerVideoInset * 2
 private val FloatingMiniVideoHeight = 124.dp
-private val FloatingMiniBarHeight = 80.dp
+private val FloatingMiniBarHeight = 68.dp
 private val FloatingMiniTotalHeight = MiniPlayerVideoInset + FloatingMiniVideoHeight + FloatingMiniBarHeight
 
 internal tailrec fun Context.findActivity(): Activity? =
@@ -223,6 +227,7 @@ internal fun Server.label(): String {
 fun PlayerHost(
     hasFloatingBottomBar: Boolean,
     hidden: Boolean = false,
+    backdrop: LayerBackdrop? = null,
     onOpenAnime: (String) -> Unit,
     onNeedLogin: () -> Unit,
 ) {
@@ -250,6 +255,7 @@ fun PlayerHost(
                 requestNonce = req.nonce,
                 expanded = expanded,
                 miniBottomClearance = bottomClearance,
+                miniBackdrop = backdrop,
                 onMinimize = { MiniPlayerController.minimize() },
                 onExpand = { MiniPlayerController.expand() },
                 onBack = { MiniPlayerController.close() },
@@ -273,6 +279,7 @@ fun PlayerScreen(
     requestNonce: Long = 0L,
     expanded: Boolean = true,
     miniBottomClearance: Dp = 16.dp,
+    miniBackdrop: LayerBackdrop? = null,
     onMinimize: (() -> Unit)? = null,
     onExpand: (() -> Unit)? = null,
     viewModel: PlayerViewModel = viewModel(factory = PlayerViewModel.factory(epId), key = "player"),
@@ -1218,8 +1225,18 @@ fun PlayerScreen(
         }
 
         val shape = RoundedCornerShape(containerCorner)
+        val miniGlassStyle = resolveGlassStyle(miniBackdrop, appearance.barEffect)
+        val miniGlassActive =
+            !fullscreen && expandFrac < 0.05f && miniGlassStyle != GlassStyle.Flat && miniBackdrop != null
+        val miniTonalBtnContainer =
+            if (miniGlassActive) cs.surfaceContainerHighest.copy(alpha = 0.72f) else cs.surfaceContainerHighest
         Surface(
-            color = if (fullscreen) Color.Black else lerpColor(cs.surfaceContainerHigh, cs.background, expandFrac),
+            color =
+                when {
+                    fullscreen -> Color.Black
+                    miniGlassActive -> Color.Transparent
+                    else -> lerpColor(cs.surfaceContainerHigh, cs.background, expandFrac)
+                },
             shape = shape,
             shadowElevation = containerElevation,
             modifier =
@@ -1230,7 +1247,20 @@ fun PlayerScreen(
                             with(density) { containerY.roundToPx() },
                         )
                     }.size(containerW, containerH)
-                    .graphicsLayer { alpha = dismissFade },
+                    .then(
+                        if (miniGlassActive) {
+                            Modifier.barGlass(
+                                style = miniGlassStyle,
+                                backdrop = miniBackdrop,
+                                shape = shape,
+                                container = cs.surfaceContainerHigh,
+                                drawFlatBackground = false,
+                                strokeCornerRadius = containerCorner,
+                            )
+                        } else {
+                            Modifier
+                        },
+                    ).graphicsLayer { alpha = dismissFade },
         ) {
             Box(Modifier.fillMaxSize()) {
                 if (!fullscreen && expandFrac > 0.01f) {
@@ -1644,14 +1674,48 @@ fun PlayerScreen(
                                     onClick = hapticClick { onExpand?.invoke() },
                                 ),
                         ) {
+                            val dockedPFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
+                            val dockedBFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
+                            Box(
+                                Modifier
+                                    .offset(MiniPlayerVideoInset, MiniPlayerVideoInset)
+                                    .size(DockedMiniVideoWidth, DockedMiniVideoHeight)
+                                    .clip(RoundedCornerShape(MiniPlayerVideoCorner)),
+                            ) {
+                                Box(
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .fillMaxWidth()
+                                        .height(3.dp)
+                                        .background(Color.White.copy(alpha = 0.28f)),
+                                ) {
+                                    if (dockedBFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(dockedBFrac)
+                                                .background(Color.White.copy(alpha = 0.5f)),
+                                        )
+                                    }
+                                    if (dockedPFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(dockedPFrac)
+                                                .background(cs.primary),
+                                        )
+                                    }
+                                }
+                            }
+
                             Column(
                                 Modifier
                                     .fillMaxSize()
                                     .padding(
                                         start = MiniPlayerVideoInset + DockedMiniVideoWidth + 10.dp,
                                         end = 10.dp,
-                                        top = 7.dp,
-                                        bottom = 7.dp,
+                                        top = 8.dp,
+                                        bottom = 8.dp,
                                     ),
                                 verticalArrangement = Arrangement.SpaceBetween,
                             ) {
@@ -1696,7 +1760,7 @@ fun PlayerScreen(
                                         shapes = IconButtonDefaults.shapes(),
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = cs.surfaceContainerHighest,
+                                                containerColor = miniTonalBtnContainer,
                                                 contentColor = cs.onSurfaceVariant,
                                             ),
                                     ) {
@@ -1739,7 +1803,7 @@ fun PlayerScreen(
                                             shapes = IconButtonDefaults.shapes(),
                                             colors =
                                                 IconButtonDefaults.filledTonalIconButtonColors(
-                                                    containerColor = cs.surfaceContainerHighest,
+                                                    containerColor = miniTonalBtnContainer,
                                                     contentColor = cs.onSurface,
                                                 ),
                                         ) {
@@ -1757,7 +1821,7 @@ fun PlayerScreen(
                                         shapes = IconButtonDefaults.shapes(),
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = cs.surfaceContainerHighest,
+                                                containerColor = miniTonalBtnContainer,
                                                 contentColor = cs.onSurfaceVariant,
                                             ),
                                     ) {
@@ -1765,35 +1829,6 @@ fun PlayerScreen(
                                             Icons.Outlined.Close,
                                             contentDescription = AppStrings.get(R.string.str_close_mini_player),
                                             modifier = Modifier.size(16.dp),
-                                        )
-                                    }
-                                }
-
-                                val pFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                                val bFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(3.dp)
-                                        .clip(CircleShape)
-                                        .background(cs.onSurface.copy(alpha = 0.12f)),
-                                ) {
-                                    if (bFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(bFrac)
-                                                .clip(CircleShape)
-                                                .background(cs.onSurface.copy(alpha = 0.24f)),
-                                        )
-                                    }
-                                    if (pFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(pFrac)
-                                                .clip(CircleShape)
-                                                .background(cs.primary),
                                         )
                                     }
                                 }
@@ -1836,49 +1871,49 @@ fun PlayerScreen(
                                     }
                                 },
                         ) {
+                            val floatPFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
+                            val floatBFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
                             Box(
                                 Modifier
-                                    .fillMaxWidth()
-                                    .height(MiniPlayerVideoInset + FloatingMiniVideoHeight)
+                                    .offset(MiniPlayerVideoInset, MiniPlayerVideoInset)
+                                    .size(FloatingMiniVideoWidth, FloatingMiniVideoHeight)
+                                    .clip(RoundedCornerShape(MiniPlayerVideoCorner))
                                     .clickable(onClick = hapticClick { onExpand?.invoke() }),
-                            )
+                            ) {
+                                Box(
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .fillMaxWidth()
+                                        .height(3.dp)
+                                        .background(Color.White.copy(alpha = 0.28f)),
+                                ) {
+                                    if (floatBFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(floatBFrac)
+                                                .background(Color.White.copy(alpha = 0.5f)),
+                                        )
+                                    }
+                                    if (floatPFrac > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(floatPFrac)
+                                                .background(cs.primary),
+                                        )
+                                    }
+                                }
+                            }
 
                             Column(
                                 Modifier
                                     .align(Alignment.BottomStart)
                                     .fillMaxWidth()
                                     .height(FloatingMiniBarHeight)
-                                    .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 8.dp),
+                                    .padding(start = 10.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
                                 verticalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                val pFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                                val bFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(3.dp)
-                                        .clip(CircleShape)
-                                        .background(cs.onSurface.copy(alpha = 0.12f)),
-                                ) {
-                                    if (bFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(bFrac)
-                                                .clip(CircleShape)
-                                                .background(cs.onSurface.copy(alpha = 0.24f)),
-                                        )
-                                    }
-                                    if (pFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(pFrac)
-                                                .clip(CircleShape)
-                                                .background(cs.primary),
-                                        )
-                                    }
-                                }
 
                                 Row(
                                     Modifier
@@ -1923,7 +1958,7 @@ fun PlayerScreen(
                                         shapes = IconButtonDefaults.shapes(),
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = cs.surfaceContainerHighest,
+                                                containerColor = miniTonalBtnContainer,
                                                 contentColor = cs.onSurfaceVariant,
                                             ),
                                     ) {
@@ -1966,7 +2001,7 @@ fun PlayerScreen(
                                             shapes = IconButtonDefaults.shapes(),
                                             colors =
                                                 IconButtonDefaults.filledTonalIconButtonColors(
-                                                    containerColor = cs.surfaceContainerHighest,
+                                                    containerColor = miniTonalBtnContainer,
                                                     contentColor = cs.onSurface,
                                                 ),
                                         ) {
@@ -1984,7 +2019,7 @@ fun PlayerScreen(
                                         shapes = IconButtonDefaults.shapes(),
                                         colors =
                                             IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = cs.surfaceContainerHighest,
+                                                containerColor = miniTonalBtnContainer,
                                                 contentColor = cs.onSurfaceVariant,
                                             ),
                                     ) {
@@ -1999,12 +2034,14 @@ fun PlayerScreen(
                         }
                     }
 
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { alpha = miniAlpha }
-                            .glassStroke(cornerRadius = containerCorner),
-                    )
+                    if (!miniGlassActive) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { alpha = miniAlpha }
+                                .glassStroke(cornerRadius = containerCorner),
+                        )
+                    }
                 }
             }
         }

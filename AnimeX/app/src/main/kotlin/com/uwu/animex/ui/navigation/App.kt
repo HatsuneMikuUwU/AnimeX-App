@@ -81,7 +81,9 @@ import com.uwu.animex.ui.search.YearScreen
 import com.uwu.animex.ui.settings.SettingsSheet
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.update.UpdateCheckerHost
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.update.UpdateScreen
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
@@ -284,6 +286,10 @@ fun App() {
                     )
                 }
             }
+            val playerBackdrop =
+                rememberBlurBackdrop(
+                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay,
+                )
             val backdropColor = MaterialTheme.colorScheme.background
             val effects =
                 remember(backdropColor) {
@@ -296,6 +302,11 @@ fun App() {
                         blockInputDuringTransition = true,
                     )
                 }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (playerBackdrop != null) Modifier.layerBackdrop(playerBackdrop) else Modifier),
+            ) {
             CompositionLocalProvider(LocalPageBackground provides pageBackground) {
                 NavDisplay(
                     backStack = backStack,
@@ -714,6 +725,7 @@ fun App() {
                     }
                 }
             }
+            }
 
             SettingsSheet(
                 visible = showSettings && top is Route.Main,
@@ -730,6 +742,7 @@ fun App() {
             PlayerHost(
                 hasFloatingBottomBar = hasFloatingBottomBar,
                 hidden = hidePlayerOverlay,
+                backdrop = playerBackdrop,
                 onOpenAnime = { animeId ->
                     MiniPlayerController.minimize()
                     nav.push(Route.Detail(animeId))
