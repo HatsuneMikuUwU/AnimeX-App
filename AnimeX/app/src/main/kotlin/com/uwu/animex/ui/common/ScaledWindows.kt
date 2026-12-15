@@ -1,10 +1,12 @@
 package com.uwu.animex.ui.common
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -29,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.uwu.animex.ui.theme.UiScaled
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.material.EdgeStroke
 import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
@@ -37,6 +43,76 @@ import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 val LocalSheetBaseColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+
+@Composable
+internal fun rememberAppGlassMaterial(
+    cs: ColorScheme,
+    isDark: Boolean,
+): GlassMaterial =
+    remember(cs.background, isDark) {
+        GlassMaterial(
+            blurRadius = 36.dp,
+            first =
+                GlassColorLayer(
+                    color = cs.background.copy(alpha = if (isDark) 0.50f else 0.46f),
+                    mode = GlassColorBlendMode.SrcOver,
+                ),
+        )
+    }
+
+internal fun appGlassEdgeStroke(isDark: Boolean): EdgeStroke =
+    GlassEdgeStrokes.forTheme(
+        isDark = isDark,
+        light = GlassEdgeStrokes.BigLight,
+        dark = GlassEdgeStrokes.BigDark,
+    )
+
+@Composable
+internal fun rememberAppGlassColorScheme(
+    cs: ColorScheme,
+    glassActive: Boolean,
+    isDark: Boolean,
+): ColorScheme =
+    remember(cs, glassActive, isDark) {
+        if (!glassActive) {
+            cs
+        } else if (isDark) {
+            fun liftCard(
+                c: Color,
+                frac: Float,
+                alpha: Float,
+            ) = lerp(c, cs.onSurface, frac).copy(alpha = alpha)
+
+            cs.copy(
+                surfaceContainerLowest = liftCard(cs.surfaceContainerLowest, 0.16f, 0.48f),
+                surfaceContainerLow = liftCard(cs.surfaceContainerLow, 0.18f, 0.50f),
+                surfaceContainer = liftCard(cs.surfaceContainer, 0.20f, 0.52f),
+                surfaceContainerHigh = liftCard(cs.surfaceContainerHigh, 0.24f, 0.58f),
+                surfaceContainerHighest = liftCard(cs.surfaceContainerHighest, 0.28f, 0.62f),
+                surfaceVariant = liftCard(cs.surfaceVariant, 0.20f, 0.52f),
+                primaryContainer = liftCard(cs.primaryContainer, 0.14f, 0.68f),
+                secondaryContainer = liftCard(cs.secondaryContainer, 0.16f, 0.68f),
+                tertiaryContainer = liftCard(cs.tertiaryContainer, 0.14f, 0.68f),
+                errorContainer = liftCard(cs.errorContainer, 0.12f, 0.68f),
+            )
+        } else {
+            val cardAlpha = 0.54f
+            val highAlpha = 0.64f
+            val buttonAlpha = 0.68f
+            cs.copy(
+                surfaceContainerLowest = cs.surfaceContainerLowest.copy(alpha = cardAlpha),
+                surfaceContainerLow = cs.surfaceContainerLow.copy(alpha = cardAlpha),
+                surfaceContainer = cs.surfaceContainer.copy(alpha = cardAlpha),
+                surfaceContainerHigh = cs.surfaceContainerHigh.copy(alpha = highAlpha),
+                surfaceContainerHighest = cs.surfaceContainerHighest.copy(alpha = highAlpha),
+                surfaceVariant = cs.surfaceVariant.copy(alpha = cardAlpha),
+                primaryContainer = cs.primaryContainer.copy(alpha = buttonAlpha),
+                secondaryContainer = cs.secondaryContainer.copy(alpha = buttonAlpha),
+                tertiaryContainer = cs.tertiaryContainer.copy(alpha = buttonAlpha),
+                errorContainer = cs.errorContainer.copy(alpha = buttonAlpha),
+            )
+        }
+    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,62 +124,12 @@ fun AppModalBottomSheet(
 ) {
     val _ = sheetState
     val backdrop = LocalSheetBackdrop.current
-    val cs = MaterialTheme.colorScheme
+    val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
     val glassActive = backdrop != null && isRuntimeShaderSupported()
-    val material =
-        remember(cs.background, isDark) {
-            GlassMaterial(
-                blurRadius = 36.dp,
-                first =
-                    GlassColorLayer(
-                        color = cs.background.copy(alpha = if (isDark) 0.50f else 0.46f),
-                        mode = GlassColorBlendMode.SrcOver,
-                    ),
-            )
-        }
-    val stroke =
-        GlassEdgeStrokes.forTheme(
-            isDark = isDark,
-            light = GlassEdgeStrokes.BigLight,
-            dark = GlassEdgeStrokes.BigDark,
-        )
-    val sheetColorScheme =
-        remember(cs, glassActive, isDark) {
-            if (!glassActive) {
-                cs
-            } else if (isDark) {
-                fun liftCard(c: androidx.compose.ui.graphics.Color, frac: Float, alpha: Float) =
-                    lerp(c, cs.onSurface, frac).copy(alpha = alpha)
-
-                cs.copy(
-                    surfaceContainerLowest = liftCard(cs.surfaceContainerLowest, 0.16f, 0.48f),
-                    surfaceContainerLow = liftCard(cs.surfaceContainerLow, 0.18f, 0.50f),
-                    surfaceContainer = liftCard(cs.surfaceContainer, 0.20f, 0.52f),
-                    surfaceContainerHigh = liftCard(cs.surfaceContainerHigh, 0.24f, 0.58f),
-                    surfaceContainerHighest = liftCard(cs.surfaceContainerHighest, 0.28f, 0.62f),
-                    surfaceVariant = liftCard(cs.surfaceVariant, 0.20f, 0.52f),
-                    primaryContainer = liftCard(cs.primaryContainer, 0.14f, 0.68f),
-                    secondaryContainer = liftCard(cs.secondaryContainer, 0.16f, 0.68f),
-                    tertiaryContainer = liftCard(cs.tertiaryContainer, 0.14f, 0.68f),
-                )
-            } else {
-                val cardAlpha = 0.54f
-                val highAlpha = 0.64f
-                val buttonAlpha = 0.68f
-                cs.copy(
-                    surfaceContainerLowest = cs.surfaceContainerLowest.copy(alpha = cardAlpha),
-                    surfaceContainerLow = cs.surfaceContainerLow.copy(alpha = cardAlpha),
-                    surfaceContainer = cs.surfaceContainer.copy(alpha = cardAlpha),
-                    surfaceContainerHigh = cs.surfaceContainerHigh.copy(alpha = highAlpha),
-                    surfaceContainerHighest = cs.surfaceContainerHighest.copy(alpha = highAlpha),
-                    surfaceVariant = cs.surfaceVariant.copy(alpha = cardAlpha),
-                    primaryContainer = cs.primaryContainer.copy(alpha = buttonAlpha),
-                    secondaryContainer = cs.secondaryContainer.copy(alpha = buttonAlpha),
-                    tertiaryContainer = cs.tertiaryContainer.copy(alpha = buttonAlpha),
-                )
-            }
-        }
+    val material = rememberAppGlassMaterial(cs, isDark)
+    val stroke = appGlassEdgeStroke(isDark)
+    val sheetColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
     var visible by remember { mutableStateOf(false) }
     val latestOnDismiss by rememberUpdatedState(onDismissRequest)
     LaunchedEffect(Unit) { visible = true }
@@ -161,15 +187,56 @@ fun AppDatePickerDialog(
     shape: Shape,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    DatePickerDialog(
-        onDismissRequest = onDismissRequest,
-        confirmButton = { UiScaled { confirmButton() } },
+    val _ = shape
+    val backdrop = LocalSheetBackdrop.current
+    val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
+    val isDark = cs.background.luminance() < 0.5f
+    val glassActive = backdrop != null && isRuntimeShaderSupported()
+    val material = rememberAppGlassMaterial(cs, isDark)
+    val stroke = appGlassEdgeStroke(isDark)
+    val dialogColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
+    var visible by remember { mutableStateOf(false) }
+    val latestOnDismiss by rememberUpdatedState(onDismissRequest)
+    LaunchedEffect(Unit) { visible = true }
+
+    GlassDialog(
+        onDismissRequest = { visible = false },
+        show = visible,
+        backdrop = backdrop,
         modifier = modifier,
-        dismissButton = dismissButton?.let(::scaledSlot),
-        shape = shape,
+        largeScreen = true,
+        cornerRadius = 28.dp,
+        outsideMargin = DpSize(16.dp, 24.dp),
+        insideMargin = DpSize(0.dp, 12.dp),
+        material = material,
+        stroke = stroke,
+        containerColor = cs.background,
+        onDismissFinished = { latestOnDismiss() },
     ) {
-        val scope = this
-        UiScaled { scope.content() }
+        MaterialTheme(colorScheme = dialogColorScheme) {
+            CompositionLocalProvider(
+                LocalSheetBaseColorScheme provides cs,
+                LocalContentColor provides cs.onSurface,
+            ) {
+                Column(Modifier.fillMaxWidth()) {
+                    val scope = this
+                    UiScaled { scope.content() }
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (dismissButton != null) {
+                            UiScaled { dismissButton() }
+                        }
+                        UiScaled { confirmButton() }
+                    }
+                }
+            }
+        }
     }
 }
 
