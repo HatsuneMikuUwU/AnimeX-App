@@ -1,11 +1,7 @@
 package com.uwu.animex.ui.common
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -18,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +23,7 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.glass.glassPress
 
 @Composable
 fun FloatingGlassButton(
@@ -41,23 +37,12 @@ fun FloatingGlassButton(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "floatingGlassButtonScale",
-    )
     Box(
         modifier =
             modifier
                 .size(size)
-                .graphicsLayer {
-                    scaleX = pressScale
-                    scaleY = pressScale
-                }.barGlass(glassStyle, backdrop, CircleShape, MaterialTheme.colorScheme.surfaceContainer)
+                .glassPress(interactionSource = interactionSource)
+                .barGlass(glassStyle, backdrop, CircleShape, MaterialTheme.colorScheme.surfaceContainer)
                 .clip(CircleShape)
                 .semantics { this.contentDescription = contentDescription }
                 .clickable(

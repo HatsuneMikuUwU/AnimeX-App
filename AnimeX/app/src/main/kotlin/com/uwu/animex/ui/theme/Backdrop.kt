@@ -5,15 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.ui.liquid.liquidGlass
+import top.yukonga.miuix.kmp.blur.BackdropEffectScope
+import top.yukonga.miuix.kmp.blur.BackdropPipeline
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -29,6 +33,7 @@ import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 fun rememberBlurBackdrop(
     enabled: Boolean = true,
     background: Color = MaterialTheme.colorScheme.background,
+    onDrawUnderlay: (DrawScope.() -> Unit)? = null,
 ): LayerBackdrop? {
     val blurSetting by Appearance.settings.collectAsStateWithLifecycle()
     if (
@@ -39,7 +44,10 @@ fun rememberBlurBackdrop(
     ) {
         return null
     }
-    return rememberLayerBackdrop(backgroundColor = background)
+    return rememberLayerBackdrop(
+        backgroundColor = background,
+        onDrawUnderlay = onDrawUnderlay,
+    )
 }
 
 @Composable
@@ -138,17 +146,25 @@ fun Modifier.progressiveBlurEffect(
     ) {
         return this
     }
+    val pipeline = remember(radius, gradient) { ProgressiveBlurPipeline(radius, gradient) }
     return this.then(
         Modifier.drawBackdrop(
             backdrop = backdrop,
-            shape = { RectangleShape },
-            progressiveGradient = gradient,
-            effects = {
-                progressiveBlur(
-                    radiusX = radius * density,
-                    gradient = gradient,
-                )
-            },
+            pipeline = pipeline,
         ),
     )
+}
+
+private data class ProgressiveBlurPipeline(
+    val radiusDp: Float,
+    override val progressiveGradient: ProgressiveBlur,
+) : BackdropPipeline {
+    override val shape: Shape = RectangleShape
+
+    override fun configureEffects(scope: BackdropEffectScope) {
+        scope.progressiveBlur(
+            radiusX = radiusDp * scope.density,
+            gradient = progressiveGradient,
+        )
+    }
 }

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircleOutline
@@ -42,7 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -83,7 +82,7 @@ fun PortraitCard(
     Column(
         modifier
             .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
-            .clip(RoundedCornerShape(20.dp))
+            .squircleClip(20.dp)
             .cardBackground()
             .padding(8.dp),
     ) {
@@ -91,7 +90,7 @@ fun PortraitCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(12.dp)),
+                .squircleClip(12.dp),
         ) {
             Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 12.dp)
             val scoreText = m.score?.takeIf { it.isNotBlank() }
@@ -117,7 +116,7 @@ fun PortraitCard(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(6.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .squircleClip(10.dp)
                             .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(horizontal = 9.dp, vertical = 4.dp),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -281,7 +280,7 @@ fun NewTitleCard(
     Row(
         modifier
             .hapticClick(onLongClick = statusLongClick, onClick = click)
-            .clip(RoundedCornerShape(20.dp))
+            .squircleClip(20.dp)
             .cardBackground()
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -367,11 +366,11 @@ fun WaitingRow(
                 Modifier
                     .width(280.dp * scale)
                     .hapticClick(onLongClick = statusLongClick, onClick = click)
-                    .clip(RoundedCornerShape(24.dp))
+                    .squircleClip(24.dp)
                     .cardBackground()
                     .padding(8.dp),
             ) {
-                Box(Modifier.clip(RoundedCornerShape(16.dp))) {
+                Box(Modifier.squircleClip(16.dp)) {
                     Poster(
                         m.coverOrPoster(),
                         Modifier.fillMaxWidth().height(118.dp * scale),
@@ -469,11 +468,11 @@ fun ProgressPosterCard(
     Column(
         modifier
             .hapticClick(onLongClick = onLongClick, onClick = click)
-            .clip(RoundedCornerShape(20.dp))
+            .squircleClip(20.dp)
             .cardBackground()
             .padding(8.dp),
     ) {
-        Box(Modifier.clip(RoundedCornerShape(12.dp))) {
+        Box(Modifier.squircleClip(12.dp)) {
             Poster(posterUrl, Modifier.fillMaxWidth().height(150.dp), radius = 12.dp)
             if (rewatchCount > 0) {
                 Row(
@@ -481,7 +480,7 @@ fun ProgressPosterCard(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(6.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .squircleClip(10.dp)
                             .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(start = 7.dp, end = 9.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,

@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.uwu.animex.R
@@ -154,8 +155,10 @@ fun Poster(
         }
     Box(
         modifier
-            .clip(RoundedCornerShape(radius))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .squircleSurface(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                cornerRadius = radius,
+            ),
     ) {
         if (data != null) {
             AsyncImage(

@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -57,6 +56,8 @@ import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
+import top.yukonga.miuix.kmp.squircle.squircleClip
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fabClearance
@@ -154,16 +155,17 @@ internal fun SeasonCard(
             .hapticClick(
                 onLongClick = statusLongClick,
                 onClick = onClick,
-            ).clip(RoundedCornerShape(20.dp))
-            .background(if (isCurrent) cs.primaryContainer else cs.surfaceContainer)
+            ).squircleSurface(
+                color = if (isCurrent) cs.primaryContainer else cs.surfaceContainer,
+                cornerRadius = 20.dp,
+            )
             .padding(8.dp),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(14.dp))
-                .background(cs.surfaceContainerHigh),
+                .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 14.dp),
         ) {
             Poster(cover, Modifier.fillMaxSize(), radius = 14.dp, keepPrevious = true)
             if (seasonLabel != null) {
@@ -176,8 +178,7 @@ internal fun SeasonCard(
                         Modifier
                             .align(Alignment.TopStart)
                             .padding(8.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(cs.secondaryContainer.copy(alpha = 0.94f))
+                            .squircleSurface(color = cs.secondaryContainer.copy(alpha = 0.94f), cornerRadius = 10.dp)
                             .padding(horizontal = 9.dp, vertical = 4.dp),
                 )
             }
@@ -191,8 +192,7 @@ internal fun SeasonCard(
                         Modifier
                             .align(Alignment.TopEnd)
                             .padding(8.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(cs.primary)
+                            .squircleSurface(color = cs.primary, cornerRadius = 10.dp)
                             .padding(horizontal = 9.dp, vertical = 4.dp),
                 )
             }
@@ -206,8 +206,7 @@ internal fun SeasonCard(
                         Modifier
                             .align(Alignment.BottomEnd)
                             .padding(8.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xB8000000))
+                            .squircleSurface(color = Color(0xB8000000), cornerRadius = 10.dp)
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
@@ -221,8 +220,7 @@ internal fun SeasonCard(
             Box(
                 Modifier
                     .size(42.dp, 58.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(cs.surfaceContainerHigh),
+                    .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 10.dp),
             ) {
                 Poster(
                     movie.image_poster ?: movie.image_cover,
@@ -349,7 +347,7 @@ internal fun TrailerCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(16.dp)),
+                .squircleClip(16.dp),
         ) {
             Poster(thumb, Modifier.fillMaxSize(), radius = 16.dp)
             Box(

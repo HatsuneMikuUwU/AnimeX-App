@@ -78,6 +78,7 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.ExpressiveChip
 import com.uwu.animex.ui.common.Poster
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.formatReadableDate
@@ -400,10 +401,8 @@ internal fun StatStrip(
 
 @Composable
 internal fun StripTile(item: StripItem) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = item.container,
-        contentColor = item.content,
+    Box(
+        modifier = Modifier.squircleSurface(color = item.container, cornerRadius = 20.dp),
     ) {
         Column(Modifier.widthIn(max = 320.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -427,6 +426,7 @@ internal fun StripTile(item: StripItem) {
             }
             Text(
                 item.value,
+                color = item.content,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

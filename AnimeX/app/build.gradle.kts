@@ -267,6 +267,8 @@ dependencies {
     implementation(libs.miuix.blur.android)
     implementation(libs.miuix.ui)
     implementation(libs.miuix.nav)
+    implementation(libs.miuix.glass)
+    implementation(libs.miuix.squircle)
 
     // Testing
     testImplementation(libs.junit)

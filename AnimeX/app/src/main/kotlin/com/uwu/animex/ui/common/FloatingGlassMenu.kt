@@ -58,10 +58,18 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.glass.glassPanel
+import top.yukonga.miuix.kmp.material.GlassDefaults
+import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
+import top.yukonga.miuix.kmp.material.GlassMaterials
+import top.yukonga.miuix.kmp.material.GlassShadows
+import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private val FloatingGlassMenuRadius = 23.dp
 
@@ -123,6 +131,7 @@ fun FloatingGlassMenu(
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val density = LocalDensity.current
     val menuShape = remember { RoundedCornerShape(FloatingGlassMenuRadius) }
+    val glassMenuShape = remember { GlassShape(FloatingGlassMenuRadius) }
     val marginPx = remember(density) { with(density) { 12.dp.roundToPx() } }
     val gapPx = remember(density) { with(density) { 6.dp.roundToPx() } }
 
@@ -217,6 +226,35 @@ fun FloatingGlassMenu(
         ) {
             val scale = scaleAnim.value
             val alpha = if (mw > 0) alphaAnim.value else 0f
+            val useMiuixGlassPanel = glassStyle == GlassStyle.Liquid && backdrop != null
+            val surfaceModifier =
+                if (useMiuixGlassPanel) {
+                    Modifier.glassPanel(
+                        backdrop = backdrop,
+                        shape = glassMenuShape,
+                        style = GlassDefaults.style(isDark),
+                        material = GlassMaterials.popupViewGlass(isDark),
+                        stroke = GlassEdgeStrokes.forTheme(isDark),
+                        shadow = GlassShadows.Regular,
+                        shading = false,
+                    )
+                } else {
+                    Modifier
+                        .dropShadow(
+                            shape = menuShape,
+                            shadow = Shadow(
+                                radius = 18.dp,
+                                color = Color.Black,
+                                alpha = if (isDark) 0.30f else 0.14f,
+                            ),
+                        ).barGlass(
+                            style = glassStyle,
+                            backdrop = backdrop,
+                            shape = menuShape,
+                            container = cs.surfaceContainerHigh,
+                            strokeCornerRadius = FloatingGlassMenuRadius,
+                        ).clip(menuShape)
+                }
             Column(
                 modifier = modifier
                     .offset { IntOffset(menuX, menuY) }
@@ -227,22 +265,9 @@ fun FloatingGlassMenu(
                         scaleX = scale
                         scaleY = scale
                         this.alpha = alpha
-                    }.dropShadow(
-                        shape = menuShape,
-                        shadow = Shadow(
-                            radius = 18.dp,
-                            color = Color.Black,
-                            alpha = if (isDark) 0.30f else 0.14f,
-                        ),
-                    ).width(IntrinsicSize.Max)
+                    }.width(IntrinsicSize.Max)
                     .widthIn(min = 148.dp, max = 280.dp)
-                    .barGlass(
-                        style = glassStyle,
-                        backdrop = backdrop,
-                        shape = menuShape,
-                        container = cs.surfaceContainerHigh,
-                        strokeCornerRadius = FloatingGlassMenuRadius,
-                    ).clip(menuShape)
+                    .then(surfaceModifier)
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = 6.dp),
                 content = content,
@@ -279,7 +304,7 @@ fun FloatingGlassMenuItem(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 6.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .squircleClip(14.dp)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .defaultMinSize(minHeight = 44.dp)
             .padding(horizontal = 12.dp, vertical = 10.dp),
