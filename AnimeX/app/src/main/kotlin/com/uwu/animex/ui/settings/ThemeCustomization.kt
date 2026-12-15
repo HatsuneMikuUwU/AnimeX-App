@@ -140,9 +140,9 @@ internal fun ContrastDialog(onDismiss: () -> Unit) {
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                ContrastPreset.entries.forEach { preset ->
+                ContrastPreset.entries.forEachIndexed { index, preset ->
                     DialogOptionRow(
                         label = preset.label,
                         selected = kotlin.math.abs(selected - preset.value) < 0.01f,
@@ -150,6 +150,7 @@ internal fun ContrastDialog(onDismiss: () -> Unit) {
                             selected = preset.value
                             Appearance.setContrast(preset.value)
                         },
+                        shape = groupedItemShape(index, ContrastPreset.entries.size),
                     )
                 }
             }
@@ -181,7 +182,8 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                (COLOR_ANIM_OPTIONS_MS + original).distinct().sorted().forEach { ms ->
+                val options = (COLOR_ANIM_OPTIONS_MS + original).distinct().sorted()
+                options.forEachIndexed { index, ms ->
                     DialogOptionRow(
                         label = if (ms ==
                             COLOR_ANIM_DEFAULT_MS
@@ -192,6 +194,7 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
                         },
                         selected = ms == selected,
                         onClick = { selected = ms },
+                        shape = groupedItemShape(index, options.size),
                     )
                 }
             }

@@ -41,6 +41,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.dp
+import com.uwu.animex.ui.common.groupedItemShape
 
 @Composable
 fun rememberEpisodeDownload(
@@ -156,17 +159,22 @@ fun rememberEpisodeDownload(
             onDismiss = { pick = null },
             title = AppStrings.get(R.string.str_which_quality_do_you_prefer),
             text = {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    servers.forEach { sv ->
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    servers.forEachIndexed { index, sv ->
                         DialogOptionRow(
                             label =
                                 sv.quality?.takeIf { it.isNotBlank() } ?: sv.name?.takeIf { it.isNotBlank() }
                                     ?: AppStrings.get(R.string.str_default),
                             selected = false,
-                        ) {
-                            pick = null
-                            startDownload(ep, sv)
-                        }
+                            shape = groupedItemShape(index, servers.size),
+                            onClick = {
+                                pick = null
+                                startDownload(ep, sv)
+                            },
+                        )
                     }
                 }
             },

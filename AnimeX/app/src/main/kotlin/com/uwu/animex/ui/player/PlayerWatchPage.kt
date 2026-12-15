@@ -204,6 +204,7 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.squircle.squircleSurface
+import com.uwu.animex.ui.common.groupedItemShape
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -718,6 +719,7 @@ internal fun PlayerWatchPage(
                             label = label,
                             selected = reportEpisodeReasonIndex == index,
                             onClick = { if (!reportEpisodeBusy) reportEpisodeReasonIndex = index },
+                            shape = groupedItemShape(index, reportReasons.size),
                         )
                     }
                     if (isOther) {

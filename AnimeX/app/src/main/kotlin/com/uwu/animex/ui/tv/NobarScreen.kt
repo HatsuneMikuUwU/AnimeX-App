@@ -182,6 +182,7 @@ import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import top.yukonga.miuix.kmp.glass.glassPress
+import com.uwu.animex.ui.common.groupedItemShape
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
 private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
@@ -885,7 +886,7 @@ fun NobarScreen(
             confirmButton = { DialogCancelButton(onClick = { showQualityDialog = false }) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    currentSources.forEach { src ->
+                    currentSources.forEachIndexed { index, src ->
                         val qNum = src.qualityNumber()
                         val selected =
                             (preferredQuality > 0 && qNum == preferredQuality) ||
@@ -899,6 +900,7 @@ fun NobarScreen(
                                 showQualityDialog = false
                                 controlsTouchTick++
                             },
+                            shape = groupedItemShape(index, currentSources.size),
                         )
                     }
                 }
@@ -921,7 +923,7 @@ fun NobarScreen(
                             .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    VideoEffectPreset.entries.forEach { preset ->
+                    VideoEffectPreset.entries.forEachIndexed { index, preset ->
                         DialogOptionRow(
                             label = preset.label,
                             selected = preset == videoEffect,
@@ -930,6 +932,7 @@ fun NobarScreen(
                                 showEffectDialog = false
                                 controlsTouchTick++
                             },
+                            shape = groupedItemShape(index, VideoEffectPreset.entries.size),
                         )
                     }
                 }
@@ -946,7 +949,7 @@ fun NobarScreen(
             confirmButton = { DialogCancelButton(onClick = { showSleepDialog = false }) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SleepTimerOptionsMin.forEach { mins ->
+                    SleepTimerOptionsMin.forEachIndexed { index, mins ->
                         val label = if (mins == 0) stringResource(R.string.str_video_effect_off) else "${mins}m"
                         val selected =
                             (mins == 0 && sleepRemainingSec <= 0) ||
@@ -959,6 +962,7 @@ fun NobarScreen(
                                 showSleepDialog = false
                                 controlsTouchTick++
                             },
+                            shape = groupedItemShape(index, SleepTimerOptionsMin.size),
                         )
                     }
                 }

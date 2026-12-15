@@ -39,7 +39,6 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -86,7 +85,6 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.hapticToggle
 import com.uwu.animex.ui.tracker.DateField
 import com.uwu.animex.ui.tracker.DeleteRow
 import com.uwu.animex.ui.tracker.Notice
@@ -105,6 +103,7 @@ import com.uwu.animex.ui.tracker.todayStr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.uwu.animex.ui.common.LocalSheetHeaderPadding
+import com.uwu.animex.ui.common.DialogCheckRow
 
 private sealed interface AniState {
     data object Loading : AniState
@@ -453,26 +452,18 @@ fun AniListEditSheet(
                 if (options.customLists.isEmpty()) {
                     Text(AppStrings.get(R.string.str_your_anilist_account_has_no_custom))
                 } else {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        options.customLists.forEach { name ->
+                    Column(
+                        Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        options.customLists.forEachIndexed { index, name ->
                             val checked = name in draft
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable(
-                                        onClick = hapticToggle(checked) {
-                                            draft =
-                                                if (checked) draft - name else draft + name
-                                        },
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Checkbox(
-                                    checked = checked,
-                                    onCheckedChange = null,
-                                )
-                                Text(name)
-                            }
+                            DialogCheckRow(
+                                label = name,
+                                checked = checked,
+                                onClick = { draft = if (checked) draft - name else draft + name },
+                                shape = groupedItemShape(index, options.customLists.size),
+                            )
                         }
                     }
                 }
