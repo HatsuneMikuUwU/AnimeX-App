@@ -165,7 +165,7 @@ fun AppModalBottomSheet(
     confirmEnabled: Boolean = true,
     startAction: (@Composable () -> Unit)? = null,
     endAction: (@Composable () -> Unit)? = null,
-    progressiveBlur: Boolean = false,
+    progressiveBlur: Boolean = true,
     scrollOffset: (() -> Float)? = null,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit,
