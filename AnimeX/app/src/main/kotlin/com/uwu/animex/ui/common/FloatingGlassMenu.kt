@@ -58,19 +58,11 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.glass.glassPanel
-import top.yukonga.miuix.kmp.material.GlassDefaults
-import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
-import top.yukonga.miuix.kmp.material.GlassMaterials
-import top.yukonga.miuix.kmp.material.GlassShadows
-import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.squircle.squircleClip
-import com.uwu.animex.ui.liquid.rememberGravityRotatedHighlightState
 
 private val FloatingGlassMenuRadius = 23.dp
 
@@ -132,7 +124,6 @@ fun FloatingGlassMenu(
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val density = LocalDensity.current
     val menuShape = remember { RoundedCornerShape(FloatingGlassMenuRadius) }
-    val glassMenuShape = remember { GlassShape(FloatingGlassMenuRadius) }
     val marginPx = remember(density) { with(density) { 12.dp.roundToPx() } }
     val gapPx = remember(density) { with(density) { 6.dp.roundToPx() } }
 
@@ -227,41 +218,22 @@ fun FloatingGlassMenu(
         ) {
             val scale = scaleAnim.value
             val alpha = if (mw > 0) alphaAnim.value else 0f
-            val useMiuixGlassPanel = glassStyle == GlassStyle.Liquid && backdrop != null
-            val tiltStroke =
-                if (useMiuixGlassPanel) {
-                    rememberGravityRotatedHighlightState(GlassEdgeStrokes.forTheme(isDark))
-                } else {
-                    null
-                }
             val surfaceModifier =
-                if (useMiuixGlassPanel) {
-                    Modifier.glassPanel(
+                Modifier
+                    .dropShadow(
+                        shape = menuShape,
+                        shadow = Shadow(
+                            radius = 18.dp,
+                            color = Color.Black,
+                            alpha = if (isDark) 0.30f else 0.14f,
+                        ),
+                    ).barGlass(
+                        style = glassStyle,
                         backdrop = backdrop,
-                        shape = glassMenuShape,
-                        style = GlassDefaults.style(isDark),
-                        material = GlassMaterials.popupViewGlass(isDark),
-                        stroke = { tiltStroke?.value },
-                        shadow = GlassShadows.Regular,
-                        shading = false,
-                    )
-                } else {
-                    Modifier
-                        .dropShadow(
-                            shape = menuShape,
-                            shadow = Shadow(
-                                radius = 18.dp,
-                                color = Color.Black,
-                                alpha = if (isDark) 0.30f else 0.14f,
-                            ),
-                        ).barGlass(
-                            style = glassStyle,
-                            backdrop = backdrop,
-                            shape = menuShape,
-                            container = cs.surfaceContainerHigh,
-                            strokeCornerRadius = FloatingGlassMenuRadius,
-                        ).clip(menuShape)
-                }
+                        shape = menuShape,
+                        container = cs.surfaceContainerHigh,
+                        strokeCornerRadius = FloatingGlassMenuRadius,
+                    ).clip(menuShape)
             Column(
                 modifier = modifier
                     .offset { IntOffset(menuX, menuY) }
