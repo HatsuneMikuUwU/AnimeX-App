@@ -709,7 +709,10 @@ internal fun PlayerWatchPage(
             title = AppStrings.get(R.string.str_report_episode_title),
             onDismiss = { if (!reportEpisodeBusy) reportEpisodeDialog = false },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     reportReasons.forEachIndexed { index, label ->
                         DialogOptionRow(
                             label = label,

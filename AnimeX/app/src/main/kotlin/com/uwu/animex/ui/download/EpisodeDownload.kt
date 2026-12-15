@@ -37,6 +37,10 @@ import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.core.notification.BatteryOptimization
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 
 @Composable
 fun rememberEpisodeDownload(
@@ -152,7 +156,7 @@ fun rememberEpisodeDownload(
             onDismiss = { pick = null },
             title = AppStrings.get(R.string.str_which_quality_do_you_prefer),
             text = {
-                Column {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                     servers.forEach { sv ->
                         DialogOptionRow(
                             label =

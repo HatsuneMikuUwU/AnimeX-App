@@ -68,6 +68,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun AnimeinUserProfileScreen(
@@ -369,7 +370,10 @@ fun AnimeinUserProfileScreen(
             title = AppStrings.get(R.string.str_report_profile),
             onDismiss = { if (!reportBusy) reportDialog = false },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     reportReasons.forEachIndexed { index, label ->
                         DialogOptionRow(
                             label = label,
