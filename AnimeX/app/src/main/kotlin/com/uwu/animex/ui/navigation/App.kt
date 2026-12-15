@@ -306,8 +306,11 @@ fun App() {
         LocalGlassOverlayActive provides onGlassOverlayDelta,
         LocalDialogOverlayActive provides onDialogOverlayDelta,
     ) {
-        val dm = LocalContext.current.resources.displayMetrics
-        val systemDensity = remember(dm.density, dm.scaledDensity) { Density(dm.density, dm.scaledDensity / dm.density) }
+        val res = LocalContext.current.resources
+        val systemDensity =
+            remember(res.displayMetrics.density, res.configuration.fontScale) {
+                Density(res.displayMetrics.density, res.configuration.fontScale)
+            }
         val cs = MaterialTheme.colorScheme
         val isDarkTheme = cs.background.luminance() < 0.5f
         val miuixColors =
@@ -394,11 +397,9 @@ fun App() {
                     )
                 }
             }
-            val settingsVisible = showSettings && top is Route.Main
-            var settingsGlassActive by remember { mutableStateOf(false) }
             val playerBackdrop =
                 rememberBlurBackdrop(
-                    enabled = (playerActive && !playerExpanded && !hidePlayerOverlay) || settingsVisible || settingsGlassActive,
+                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay,
                 )
             val backdropColor = MaterialTheme.colorScheme.background
             val effects =
@@ -838,7 +839,7 @@ fun App() {
             }
 
             SettingsSheet(
-                visible = settingsVisible,
+                visible = showSettings && top is Route.Main,
                 onDismiss = { showSettings = false },
                 onOpenMal = { nav.push(Route.Mal()) },
                 onOpenAniList = { nav.push(Route.AniList()) },
@@ -847,8 +848,6 @@ fun App() {
                 onOpenCrashLogs = { nav.push(Route.CrashLogs()) },
                 onOpenAdminNotify = { nav.push(Route.AdminNotify()) },
                 onOpenDownloads = { nav.push(Route.Downloads()) },
-                backdrop = playerBackdrop,
-                onGlassActiveChange = { settingsGlassActive = it },
             )
 
             PlayerHost(
