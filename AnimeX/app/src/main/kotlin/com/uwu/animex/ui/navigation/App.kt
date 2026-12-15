@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +47,7 @@ import com.uwu.animex.ui.chat.GlobalChatScreen
 import com.uwu.animex.ui.tv.NobarScreen
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
+import com.uwu.animex.ui.common.LocalSheetBackdrop
 import com.uwu.animex.ui.common.OfflineBanner
 import com.uwu.animex.ui.crash.CrashLogsScreen
 import com.uwu.animex.ui.cuplix.CuplixAllScreen
@@ -83,6 +86,7 @@ import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.update.UpdateScreen
+import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
@@ -270,13 +274,24 @@ fun App() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             isRenderEffectSupported()
 
+    val sheetBackdrop = rememberBlurBackdrop(enabled = appearance.blur)
     CompositionLocalProvider(
         LocalOpenStatusSheet provides openStatusSheet,
         LocalMiniPlayerInset provides miniPlayerInset,
         LocalAnimatedBackgroundActive provides backgroundActive,
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+        LocalSheetBackdrop provides sheetBackdrop,
     ) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        MiuixScaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        ) { _ ->
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .then(if (sheetBackdrop != null) Modifier.layerBackdrop(sheetBackdrop) else Modifier),
+            ) {
             val pages = rememberPageScope(backStack)
             val pageBackground: @Composable () -> Unit = {
                 if (backgroundActive && !screenHandlesBlurBg) {
@@ -762,6 +777,7 @@ fun App() {
                         onDismiss = { statusTarget = null },
                     )
                 }
+            }
             }
         }
     }

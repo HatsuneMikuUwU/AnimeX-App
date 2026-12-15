@@ -88,7 +88,6 @@ import com.uwu.animex.ui.tracker.dateOf
 import com.uwu.animex.ui.tracker.millisOf
 import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -355,7 +354,6 @@ fun MalEditSheet(
             },
             dismissButton = { DialogCancelButton { picker = null } },
         ) {
-            WindowBlurEffect()
             DatePicker(state = pickerState)
         }
     }
@@ -383,7 +381,6 @@ fun MalEditSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
     ) {
-        WindowBlurEffect()
         Column(
             Modifier
                 .fillMaxWidth()

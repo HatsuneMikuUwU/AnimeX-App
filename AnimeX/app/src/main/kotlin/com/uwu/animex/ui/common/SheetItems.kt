@@ -35,7 +35,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.uwu.animex.ui.util.WindowBlurEffect
 
 private val ItemOuter = 19.dp
 
@@ -181,7 +180,6 @@ fun <T> OptionSelectionSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             options.forEachIndexed { index, option ->
                 SheetOptionItem(

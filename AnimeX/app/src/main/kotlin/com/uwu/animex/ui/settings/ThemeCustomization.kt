@@ -109,7 +109,6 @@ import com.uwu.animex.ui.theme.parseHexColor
 import com.uwu.animex.ui.theme.toHexString
 import com.uwu.animex.ui.theme.tonalRamp
 import com.uwu.animex.ui.tracker.SheetGroupGap
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -217,7 +216,6 @@ private fun ColorSheetScaffold(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         Column(
             Modifier
                 .fillMaxWidth()

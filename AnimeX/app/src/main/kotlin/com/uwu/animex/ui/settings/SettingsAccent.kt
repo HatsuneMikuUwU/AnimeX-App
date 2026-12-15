@@ -58,7 +58,6 @@ import com.uwu.animex.data.local.seedColor
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.paletteColorScheme
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -122,7 +121,6 @@ internal fun AccentSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
     ) {
-        WindowBlurEffect()
         Column(
             Modifier
                 .fillMaxWidth()

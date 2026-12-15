@@ -33,7 +33,6 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
-import com.uwu.animex.ui.util.WindowBlurEffect
 
 @Composable
 fun LocalEditSheet(
@@ -47,7 +46,6 @@ fun LocalEditSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
     ) {
-        WindowBlurEffect()
         Column(
             Modifier
                 .fillMaxWidth()

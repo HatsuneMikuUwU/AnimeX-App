@@ -1,18 +1,38 @@
 package com.uwu.animex.ui.common
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import com.uwu.animex.ui.theme.UiScaled
-import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.material.GlassColorBlendMode
+import top.yukonga.miuix.kmp.material.GlassColorLayer
+import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
+import top.yukonga.miuix.kmp.material.GlassMaterials
+
+val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -22,15 +42,48 @@ fun AppModalBottomSheet(
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
+    val _ = sheetState
+    val backdrop = LocalSheetBackdrop.current
+    val cs = MaterialTheme.colorScheme
+    val isDark = cs.background.luminance() < 0.5f
+    val material =
+        remember(isDark, cs.surfaceContainer) {
+            GlassMaterials
+                .dialogGlass(isDark)
+                .copy(
+                    third = GlassColorLayer(cs.surfaceContainer.copy(alpha = 0.72f), GlassColorBlendMode.SrcOver),
+                )
+        }
+    val stroke =
+        GlassEdgeStrokes.forTheme(
+            isDark = isDark,
+            light = GlassEdgeStrokes.MiddleLight,
+            dark = GlassEdgeStrokes.MiddleDark,
+        )
+    var visible by remember { mutableStateOf(false) }
+    val latestOnDismiss by rememberUpdatedState(onDismissRequest)
+    LaunchedEffect(Unit) { visible = true }
+
+    GlassBottomSheet(
+        onDismissRequest = { visible = false },
+        show = visible,
+        backdrop = backdrop,
         modifier = modifier,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.background,
+        insideMargin = DpSize(0.dp, 0.dp),
+        dragHandleColor = cs.onSurfaceVariant.copy(alpha = 0.35f),
+        material = material,
+        stroke = stroke,
+        containerColor = cs.background,
+        onDismissFinished = { latestOnDismiss() },
     ) {
-        WindowNavigationEventBridge()
-        val scope = this
-        UiScaled { scope.content() }
+        CompositionLocalProvider(
+            LocalContentColor provides cs.onSurface,
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                val scope = this
+                UiScaled { scope.content() }
+            }
+        }
     }
 }
 

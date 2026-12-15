@@ -60,7 +60,6 @@ import com.uwu.animex.ui.theme.HOME_CARD_SCALE_MIN
 import com.uwu.animex.ui.theme.HOME_CARD_SCALE_STEP
 import com.uwu.animex.ui.theme.coerceToHomeCardScale
 import com.uwu.animex.ui.theme.toUiScalePercent
-import com.uwu.animex.ui.util.WindowBlurEffect
 
 @Composable
 internal fun HomeGroup() {
@@ -183,7 +182,6 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         LazyColumn(Modifier.weight(1f, fill = false)) {
             itemsIndexed(sections, key = { _, section -> section.key }) { index, section ->
                 HomeSectionRow(

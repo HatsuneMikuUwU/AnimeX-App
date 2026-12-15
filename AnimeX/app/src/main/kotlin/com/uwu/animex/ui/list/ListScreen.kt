@@ -86,7 +86,6 @@ import com.uwu.animex.ui.cuplix.CuplixClearDialog
 import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.schedule.DAYS
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.GenresViewModel
 import com.uwu.animex.ui.viewmodel.HomeViewModel
@@ -503,7 +502,6 @@ private fun SeasonBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             YEAR_SEASONS.forEachIndexed { index, (value, label) ->
                 SheetOptionItem(

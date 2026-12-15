@@ -25,7 +25,6 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.SheetOptionItem
-import com.uwu.animex.ui.util.WindowBlurEffect
 import kotlin.math.abs
 
 internal fun List<Server>.bestDirect(): Server? {
@@ -63,7 +62,6 @@ internal fun EpisodeActionSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             val actions =
                 buildList {

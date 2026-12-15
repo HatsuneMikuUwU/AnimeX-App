@@ -58,7 +58,6 @@ import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isGridScrollingUp
-import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import java.util.Calendar
 
@@ -226,7 +225,6 @@ private fun DayBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             DAYS.indices.forEach { i ->
                 SheetOptionItem(

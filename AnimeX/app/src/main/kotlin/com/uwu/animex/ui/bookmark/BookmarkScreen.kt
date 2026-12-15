@@ -106,7 +106,6 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.local.LocalBookmarkList
 import com.uwu.animex.ui.local.LocalProgressCard
-import com.uwu.animex.ui.util.WindowBlurEffect
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -650,7 +649,6 @@ private fun FilterBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             filters.forEachIndexed { index, f ->
                 val selected = f == current
@@ -696,7 +694,6 @@ private fun SortBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        WindowBlurEffect()
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             options.forEachIndexed { index, method ->
                 SheetOptionItem(
