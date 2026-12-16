@@ -116,6 +116,7 @@ import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
@@ -301,7 +302,11 @@ fun PlayerScreen(
     var episodeFlags by remember(curMovieId) { mutableStateOf(TenraiEpisodeFlags()) }
     var nextCanonEp by remember(curEpId) { mutableStateOf<Episode?>(null) }
     var skipFillerDismissed by remember(curEpId) { mutableStateOf(false) }
+    val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val artworkOverride = curMovieId?.trim()?.takeIf { it.isNotEmpty() }?.let { artworkOverrides[it] }
     LaunchedEffect(curMovieId) {
+        viewModel.loadAniZip(curMovieId)
         episodeFlags = TenraiEpisodeFlags()
         val mId = curMovieId ?: return@LaunchedEffect
         val malId =
@@ -1102,17 +1107,28 @@ fun PlayerScreen(
                         }
                     }
                 },
-                posterUrl = MiniPlayerController.currentPoster,
+                posterUrl =
+                    artworkOverride?.poster?.takeIf { it.isNotBlank() }
+                        ?: MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() }
+                        ?: artworkOverride?.cover?.takeIf { it.isNotBlank() },
                 epIndex = curIndex,
+                epTitle =
+                    curIndex?.trim()?.toIntOrNull()?.let { epNum ->
+                        aniZip?.episodes?.get(epNum)?.title?.trim()?.takeIf { it.isNotBlank() }
+                    },
                 nextEpLabel =
                     nextEp?.let { nxt ->
+                        val nxtTitle =
+                            nxt.index?.trim()?.toIntOrNull()?.let { epNum ->
+                                aniZip?.episodes?.get(epNum)?.title?.trim()?.takeIf { it.isNotBlank() }
+                            } ?: nxt.title?.trim()?.takeIf { it.isNotBlank() }
                         buildString {
                             append(AppStrings.get(R.string.nobar_next_up))
                             nxt.index?.takeIf { it.isNotBlank() }?.let {
                                 append(" · ")
                                 append(AppStrings.get(R.string.nobar_episode_label, it))
                             }
-                            nxt.title?.takeIf { it.isNotBlank() }?.let {
+                            nxtTitle?.let {
                                 append(" · ")
                                 append(it)
                             }

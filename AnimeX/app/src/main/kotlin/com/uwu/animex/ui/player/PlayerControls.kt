@@ -233,6 +233,7 @@ fun PlayerChrome(
     onVoteStamp: ((SkipStamp, Boolean) -> Unit)? = null,
     posterUrl: String? = null,
     epIndex: String? = null,
+    epTitle: String? = null,
     nextEpLabel: String? = null,
 ) {
     val ctx = LocalContext.current
@@ -1224,8 +1225,14 @@ fun PlayerChrome(
                                     maxLines = 1,
                                 )
                                 if (!epIndex.isNullOrBlank()) {
+                                    val epHeading =
+                                        if (!epTitle.isNullOrBlank()) {
+                                            AppStrings.get(R.string.nobar_episode_label, epIndex) + " · " + epTitle
+                                        } else {
+                                            AppStrings.get(R.string.nobar_episode_label, epIndex)
+                                        }
                                     Text(
-                                        text = AppStrings.get(R.string.nobar_episode_label, epIndex),
+                                        text = epHeading,
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
