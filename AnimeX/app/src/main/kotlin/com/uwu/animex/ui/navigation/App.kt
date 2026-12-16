@@ -1,7 +1,6 @@
 package com.uwu.animex.ui.navigation
 
 import android.content.res.Configuration
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -92,14 +91,14 @@ import com.uwu.animex.ui.update.UpdateScreen
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.MiuixPopupHost
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.material.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
 import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
+import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.ui.graphics.luminance
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
@@ -283,8 +282,7 @@ fun App() {
     val screenHandlesBlurBg =
         !isLandscape &&
             appearance.blur &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            isRenderEffectSupported()
+            isRuntimeShaderSupported()
 
     var activeGlassOverlays by remember { mutableIntStateOf(0) }
     val onGlassOverlayDelta: (Int) -> Unit =
@@ -311,12 +309,30 @@ fun App() {
                     miuixDarkColorScheme(
                         primary = cs.primary,
                         onPrimary = cs.onPrimary,
+                        primaryContainer = cs.primaryContainer,
+                        onPrimaryContainer = cs.onPrimaryContainer,
+                        secondary = cs.secondary,
+                        onSecondary = cs.onSecondary,
+                        secondaryContainer = cs.secondaryContainer,
+                        onSecondaryContainer = cs.onSecondaryContainer,
+                        tertiaryContainer = cs.tertiaryContainer,
+                        onTertiaryContainer = cs.onTertiaryContainer,
+                        error = cs.error,
+                        onError = cs.onError,
+                        errorContainer = cs.errorContainer,
+                        onErrorContainer = cs.onErrorContainer,
                         background = cs.background,
                         onBackground = cs.onBackground,
+                        onBackgroundVariant = cs.onSurfaceVariant,
                         surface = cs.surface,
                         onSurface = cs.onSurface,
+                        surfaceVariant = cs.surfaceVariant,
+                        onSurfaceSecondary = cs.onSurfaceVariant,
+                        onSurfaceVariantSummary = cs.onSurfaceVariant,
+                        onSurfaceVariantActions = cs.onSurfaceVariant,
                         surfaceContainer = cs.surfaceContainer,
                         onSurfaceContainer = cs.onSurface,
+                        onSurfaceContainerVariant = cs.onSurfaceVariant,
                         surfaceContainerHigh = cs.surfaceContainerHigh,
                         onSurfaceContainerHigh = cs.onSurface,
                         surfaceContainerHighest = cs.surfaceContainerHighest,
@@ -328,12 +344,30 @@ fun App() {
                     miuixLightColorScheme(
                         primary = cs.primary,
                         onPrimary = cs.onPrimary,
+                        primaryContainer = cs.primaryContainer,
+                        onPrimaryContainer = cs.onPrimaryContainer,
+                        secondary = cs.secondary,
+                        onSecondary = cs.onSecondary,
+                        secondaryContainer = cs.secondaryContainer,
+                        onSecondaryContainer = cs.onSecondaryContainer,
+                        tertiaryContainer = cs.tertiaryContainer,
+                        onTertiaryContainer = cs.onTertiaryContainer,
+                        error = cs.error,
+                        onError = cs.onError,
+                        errorContainer = cs.errorContainer,
+                        onErrorContainer = cs.onErrorContainer,
                         background = cs.background,
                         onBackground = cs.onBackground,
+                        onBackgroundVariant = cs.onSurfaceVariant,
                         surface = cs.surface,
                         onSurface = cs.onSurface,
+                        surfaceVariant = cs.surfaceVariant,
+                        onSurfaceSecondary = cs.onSurfaceVariant,
+                        onSurfaceVariantSummary = cs.onSurfaceVariant,
+                        onSurfaceVariantActions = cs.onSurfaceVariant,
                         surfaceContainer = cs.surfaceContainer,
                         onSurfaceContainer = cs.onSurface,
+                        onSurfaceContainerVariant = cs.onSurfaceVariant,
                         surfaceContainerHigh = cs.surfaceContainerHigh,
                         onSurfaceContainerHigh = cs.onSurface,
                         surfaceContainerHighest = cs.surfaceContainerHighest,
@@ -344,11 +378,9 @@ fun App() {
                 }
             }
         val materialIndication = LocalIndication.current
-        val materialOverscroll = LocalOverscrollFactory.current
         MiuixTheme(colors = miuixColors) {
             CompositionLocalProvider(
                 LocalIndication provides materialIndication,
-                LocalOverscrollFactory provides materialOverscroll,
             ) {
         MiuixScaffold(
             containerColor = Color.Transparent,
@@ -379,11 +411,12 @@ fun App() {
                     enabled = playerActive && !playerExpanded && !hidePlayerOverlay && activeGlassOverlays == 0,
                 )
             val backdropColor = MaterialTheme.colorScheme.background
+            val systemCornerRadius = rememberNavSystemCornerRadius()
             val effects =
-                remember(backdropColor) {
+                remember(backdropColor, systemCornerRadius) {
                     NavDisplayEffects(
                         enableCornerClip = true,
-                        cornerClipRadius = 32.dp,
+                        cornerClipRadius = systemCornerRadius,
                         cornerClipMode = NavCornerClipMode.All,
                         dimAmount = 0.5f,
                         backdropColor = backdropColor,

@@ -3,7 +3,7 @@ package com.uwu.animex.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -26,19 +26,23 @@ fun Modifier.glassStroke(
     cornerRadius: Dp = Dp.Infinity,
     strokeWidth: Dp = 1.dp,
 ): Modifier =
-    drawWithContent {
-        drawContent()
-
+    drawWithCache {
         val width = size.width
         val height = size.height
-        if (width <= 0f || height <= 0f) return@drawWithContent
-
         val strokePx = strokeWidth.toPx().coerceAtLeast(0f)
-        if (strokePx <= 0f) return@drawWithContent
-
+        if (width <= 0f || height <= 0f || strokePx <= 0f) {
+            return@drawWithCache onDrawWithContent { drawContent() }
+        }
         val maxRadius = min(width, height) / 2f
         val radius = if (cornerRadius == Dp.Infinity) maxRadius else min(cornerRadius.toPx(), maxRadius)
-        drawGlassStroke(topColor, bottomColor, radius, strokePx)
+        val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, width, height, CornerRadius(radius))) }
+        onDrawWithContent {
+            drawContent()
+            clipPath(outline) {
+                if (topColor.alpha > 0f) drawEdgeStroke(topColor, radius, strokePx, isTop = true)
+                if (bottomColor.alpha > 0f) drawEdgeStroke(bottomColor, radius, strokePx * 2f / 3f, isTop = false)
+            }
+        }
     }
 
 fun DrawScope.drawGlassStroke(

@@ -1,6 +1,5 @@
 package com.uwu.animex.ui.liquid
 
-import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
@@ -13,14 +12,26 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.fastCoerceIn
 import com.uwu.animex.ui.common.inspectDragGestures
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.intellij.lang.annotations.Language
+import top.yukonga.miuix.kmp.material.RuntimeShader
+import top.yukonga.miuix.kmp.material.asBrush
+
+private const val INTERACTIVE_HIGHLIGHT_SHADER = """
+    uniform float2 size;
+    layout(color) uniform half4 color;
+    uniform float radius;
+    uniform float2 position;
+
+    half4 main(float2 coord) {
+        float dist = distance(coord, position);
+        float intensity = smoothstep(radius, radius * 0.5, dist);
+        return color * intensity;
+    }
+"""
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class InteractiveHighlight(
@@ -40,21 +51,8 @@ class InteractiveHighlight(
     private var startPosition = Offset.Zero
     val offset: Offset get() = positionAnimation.value - startPosition
 
-    @Language("AGSL")
-    private val shader =
-        RuntimeShader(
-            """
-    uniform float2 size;
-    layout(color) uniform half4 color;
-    uniform float radius;
-    uniform float2 position;
-
-    half4 main(float2 coord) {
-        float dist = distance(coord, position);
-        float intensity = smoothstep(radius, radius * 0.5, dist);
-        return color * intensity;
-    }""",
-        )
+    private val shader = RuntimeShader(INTERACTIVE_HIGHLIGHT_SHADER)
+    private val shaderBrush = shader.asBrush()
 
     val modifier: Modifier =
         Modifier.drawWithContent {
@@ -65,18 +63,18 @@ class InteractiveHighlight(
                     blendMode = BlendMode.Plus,
                 )
                 shader.apply {
-                    val position = position(size, positionAnimation.value)
+                    val pos = position(size, positionAnimation.value)
                     setFloatUniform("size", size.width, size.height)
-                    setColorUniform("color", Color.White.copy(0.12f * progress).toArgb())
+                    setColorUniform("color", Color.White.copy(0.12f * progress))
                     setFloatUniform("radius", size.minDimension * 1.2f)
                     setFloatUniform(
                         "position",
-                        position.x.fastCoerceIn(0f, size.width),
-                        position.y.fastCoerceIn(0f, size.height),
+                        pos.x.fastCoerceIn(0f, size.width),
+                        pos.y.fastCoerceIn(0f, size.height),
                     )
                 }
                 drawRect(
-                    ShaderBrush(shader),
+                    shaderBrush,
                     blendMode = BlendMode.Plus,
                 )
             }

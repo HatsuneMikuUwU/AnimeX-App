@@ -1,6 +1,5 @@
 package com.uwu.animex.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,17 +15,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.ui.liquid.liquidGlass
-import top.yukonga.miuix.kmp.blur.BackdropEffectScope
-import top.yukonga.miuix.kmp.blur.BackdropPipeline
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
-import top.yukonga.miuix.kmp.blur.BlurColors
+import top.yukonga.miuix.kmp.blur.BlurDefaults
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.progressiveBlur
+import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 @Composable
@@ -36,12 +31,7 @@ fun rememberBlurBackdrop(
     onDrawUnderlay: (DrawScope.() -> Unit)? = null,
 ): LayerBackdrop? {
     val blurSetting by Appearance.settings.collectAsStateWithLifecycle()
-    if (
-        !enabled ||
-        !blurSetting.blur ||
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        !isRenderEffectSupported()
-    ) {
+    if (!enabled || !blurSetting.blur || !isRuntimeShaderSupported()) {
         return null
     }
     return rememberLayerBackdrop(
@@ -61,15 +51,14 @@ fun Modifier.blurEffect(
 ): Modifier {
     if (!enabled || backdrop == null) return this
     val blend = blendColor.copy(alpha = blendAlpha)
+    val blendEntries = remember(blend) { listOf(BlendColorEntry(color = blend)) }
+    val colors = BlurDefaults.blurColors(blendColors = blendEntries)
     return this.then(
         Modifier.textureBlur(
             backdrop = backdrop,
             shape = shape,
             blurRadius = blurRadius,
-            colors =
-                BlurColors(
-                    blendColors = listOf(BlendColorEntry(color = blend)),
-                ),
+            colors = colors,
         ),
     )
 }
@@ -122,7 +111,6 @@ fun isProgressiveBlurActive(backdrop: LayerBackdrop?): Boolean {
         settings.blur &&
         settings.progressiveBlur &&
         settings.progressiveBlurRadius > 0 &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         isRuntimeShaderSupported()
 }
 
@@ -141,30 +129,16 @@ fun Modifier.progressiveBlurEffect(
         !settings.progressiveBlur ||
         backdrop == null ||
         radius <= 0f ||
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         !isRuntimeShaderSupported()
     ) {
         return this
     }
-    val pipeline = remember(radius, gradient) { ProgressiveBlurPipeline(radius, gradient) }
     return this.then(
-        Modifier.drawBackdrop(
+        Modifier.progressiveTextureBlur(
             backdrop = backdrop,
-            pipeline = pipeline,
+            shape = RectangleShape,
+            blurRadius = radius,
+            gradient = gradient,
         ),
     )
-}
-
-private data class ProgressiveBlurPipeline(
-    val radiusDp: Float,
-    override val progressiveGradient: ProgressiveBlur,
-) : BackdropPipeline {
-    override val shape: Shape = RectangleShape
-
-    override fun configureEffects(scope: BackdropEffectScope) {
-        scope.progressiveBlur(
-            radiusX = radiusDp * scope.density,
-            gradient = progressiveGradient,
-        )
-    }
 }

@@ -18,6 +18,8 @@ import com.uwu.animex.data.local.Appearance
 import top.yukonga.miuix.kmp.utils.SinkFeedback
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
+private val DefaultSinkFeedback = SinkFeedback()
+
 @Composable
 private fun rememberHapticPerformer(): (HapticFeedbackType) -> Unit {
     val haptic = LocalHapticFeedback.current
@@ -70,7 +72,7 @@ fun Modifier.hapticClick(
         val perform = rememberHapticAction(HapticFeedbackType.LongPress)
         val latestLong by rememberUpdatedState(onLongClick)
         val interactionSource = remember { MutableInteractionSource() }
-        val indication = if (pressFeedback) remember { SinkFeedback() } else LocalIndication.current
+        val indication = if (pressFeedback) DefaultSinkFeedback else LocalIndication.current
         combinedClickable(
             interactionSource = interactionSource,
             indication = indication,

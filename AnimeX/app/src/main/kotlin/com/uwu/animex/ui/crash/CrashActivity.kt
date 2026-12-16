@@ -96,7 +96,7 @@ import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import top.yukonga.miuix.kmp.material.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import java.io.File
 
 class CrashActivity : ComponentActivity() {
@@ -155,8 +155,7 @@ class CrashActivity : ComponentActivity() {
                     val screenHandlesBlurBg =
                         !isLandscape() &&
                             settings.blur &&
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            isRenderEffectSupported()
+                            isRuntimeShaderSupported()
 
                     CompositionLocalProvider(
                         LocalAnimatedBackgroundActive provides backgroundActive,

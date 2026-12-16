@@ -47,6 +47,7 @@ import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassMaterial
+import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import androidx.compose.runtime.DisposableEffect
 
@@ -70,11 +71,10 @@ internal fun rememberAppGlassMaterial(
     isDark: Boolean,
 ): GlassMaterial =
     remember(cs.background, isDark) {
-        GlassMaterial(
-            blurRadius = 60.dp,
-            first =
+        GlassMaterials.dialogGlass(isDark).copy(
+            third =
                 GlassColorLayer(
-                    color = cs.background.copy(alpha = if (isDark) 0.50f else 0.46f),
+                    color = cs.background.copy(alpha = if (isDark) 0.56f else 0.52f),
                     mode = GlassColorBlendMode.SrcOver,
                 ),
         )
@@ -83,8 +83,8 @@ internal fun rememberAppGlassMaterial(
 internal fun appGlassEdgeStroke(isDark: Boolean): EdgeStroke =
     GlassEdgeStrokes.forTheme(
         isDark = isDark,
-        light = GlassEdgeStrokes.BigLight,
-        dark = GlassEdgeStrokes.BigDark,
+        light = GlassEdgeStrokes.MiddleLight,
+        dark = GlassEdgeStrokes.MiddleDark,
     )
 
 @Composable
@@ -165,18 +165,6 @@ fun AppModalBottomSheet(
     val latestConfirmEnabled by rememberUpdatedState(confirmEnabled)
     LaunchedEffect(Unit) { visible = true }
 
-    val buttonMaterial =
-        remember(cs.surfaceContainer, isDark) {
-            GlassMaterial(
-                blurRadius = 20.dp,
-                first =
-                    GlassColorLayer(
-                        color = cs.surfaceContainer.copy(alpha = if (isDark) 0.58f else 0.62f),
-                        mode = GlassColorBlendMode.SrcOver,
-                    ),
-            )
-        }
-
     val resolvedStartAction: (@Composable () -> Unit)? =
         startAction
             ?: if (showCloseButton) {
@@ -184,7 +172,6 @@ fun AppModalBottomSheet(
                     if (progressiveBlur) {
                         GlassIconButton(
                             onClick = hapticClick { visible = false },
-                            material = buttonMaterial,
                             fill = cs.surfaceContainerHigh,
                             modifier = Modifier.padding(start = 16.dp),
                         ) {
@@ -221,7 +208,6 @@ fun AppModalBottomSheet(
                                 hapticClick {
                                     if (latestConfirmEnabled) latestOnConfirm?.invoke()
                                 },
-                            material = buttonMaterial,
                             fill = cs.surfaceContainerHigh,
                             modifier =
                                 Modifier
