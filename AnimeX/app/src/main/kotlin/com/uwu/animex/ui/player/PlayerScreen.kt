@@ -682,18 +682,23 @@ fun PlayerScreen(
         }
     }
 
-    DisposableEffect(playerRef, activeTitle, curIndex, aniZip, artworkOverride) {
+    DisposableEffect(playerRef, activeTitle, curIndex, aniZip, artworkOverride, MiniPlayerController.currentPoster) {
         val p = playerRef
         val animeName = activeTitle.substringBeforeLast(" - Ep ", activeTitle)
+        val epNum = curIndex?.trim()?.toIntOrNull()
         val epLabel = curIndex?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
-        val epTitle =
-            curIndex?.trim()?.toIntOrNull()?.let { epNum ->
-                aniZip?.episodes?.get(epNum)?.title?.trim()?.takeIf { it.isNotBlank() }
-            }
-        val poster =
-            artworkOverride?.poster?.takeIf { it.isNotBlank() }
-                ?: MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() }
-                ?: artworkOverride?.cover?.takeIf { it.isNotBlank() }
+        val epTitle = epNum?.let { aniZip?.episodes?.get(it)?.title?.trim()?.takeIf { t -> t.isNotBlank() } }
+        val posterCandidates =
+            listOfNotNull(
+                artworkOverride?.poster?.takeIf { it.isNotBlank() },
+                aniZip?.posters?.firstOrNull()?.url?.takeIf { it.isNotBlank() },
+                MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() },
+                epNum?.let { aniZip?.episodes?.get(it)?.image?.takeIf { u -> u.isNotBlank() } },
+                artworkOverride?.cover?.takeIf { it.isNotBlank() },
+                aniZip?.covers?.firstOrNull()?.url?.takeIf { it.isNotBlank() },
+            ).distinct()
+        val poster = posterCandidates.firstOrNull()
+        val fallbackPosters = posterCandidates.drop(1)
 
         fun syncDiscord(playing: Boolean) {
             DiscordRpcManager.updateActivity(
@@ -702,6 +707,7 @@ fun PlayerScreen(
                     episodeLabel = epLabel,
                     episodeTitle = epTitle,
                     posterUrl = poster,
+                    fallbackPosterUrls = fallbackPosters,
                     isPlaying = playing,
                     positionMs = p?.currentPosition?.coerceAtLeast(0L) ?: 0L,
                     durationMs = p?.duration?.coerceAtLeast(0L) ?: 0L,

@@ -1410,12 +1410,12 @@
     <string name="str_discord_rpc_episode_title">Show episode title</string>
     <string name="str_discord_rpc_episode_title_desc">Include the episode title alongside the episode number</string>
     <string name="str_discord_rpc_login_title">Connect Discord</string>
-    <string name="str_discord_rpc_login_desc">Sign in with Discord WebView or paste your Discord token below.</string>
-    <string name="str_discord_rpc_login_webview">Sign in via Discord WebView</string>
-    <string name="str_discord_rpc_token_hint">Discord token</string>
-    <string name="str_discord_rpc_connect">Connect</string>
+    <string name="str_discord_rpc_login_desc">Authorize AnimeX via your Discord account to display what you are watching.</string>
+    <string name="str_discord_rpc_login_oauth">Sign in with Discord</string>
     <string name="fmt_discord_rpc_connected">Connected as %1$s</string>
-    <string name="str_discord_rpc_invalid_token">Invalid Discord token or failed to verify</string>
+    <string name="str_discord_rpc_login_failed">Discord sign-in failed</string>
+    <string name="str_discord_rpc_no_browser">No browser app found to open Discord login</string>
+    <string name="str_discord_rpc_connecting">Connecting…</string>
     <string name="str_discord_rpc_logout_title">Disconnect Discord?</string>
     <string name="str_discord_rpc_logout">Disconnect</string>
     <string name="fmt_discord_rpc_logout_desc">Disconnect %1$s from Discord Rich Presence?</string>

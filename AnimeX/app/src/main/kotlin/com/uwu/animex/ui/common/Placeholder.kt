@@ -554,47 +554,64 @@ fun DetailPlaceholder() {
         DetailLandscapePlaceholder()
         return
     }
+    val topInset = LocalTopInset.current
     Column(
         Modifier
             .fillMaxSize()
             .clipToBounds()
             .verticalScroll(rememberScrollState(), enabled = false)
-            .padding(top = 8.dp + LocalTopInset.current, bottom = LocalBottomInset.current),
+            .padding(bottom = LocalBottomInset.current),
     ) {
-        Ph(
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).fillMaxWidth().aspectRatio(16f / 9f),
-            RoundedCornerShape(28.dp),
-        )
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Ph(Modifier.size(120.dp, 180.dp), RoundedCornerShape(18.dp))
-            Column(Modifier.weight(1f)) {
-                PhLine(style = MaterialTheme.typography.titleLarge)
-                MetaLinesPlaceholder(Modifier.padding(top = 8.dp))
+        Box(Modifier.fillMaxWidth()) {
+            Ph(
+                Modifier.fillMaxWidth().height(236.dp + topInset),
+                RoundedCornerShape(0.dp),
+            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 148.dp + topInset, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Ph(Modifier.size(120.dp, 178.dp), RoundedCornerShape(22.dp))
+                Column(Modifier.weight(1f).padding(bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Ph(Modifier.size(84.dp, 24.dp), CircleShape)
+                        Ph(Modifier.size(56.dp, 24.dp), CircleShape)
+                    }
+                    PhLine(style = MaterialTheme.typography.headlineSmall)
+                    MetaLinesPlaceholder(fractions = listOf(0.65f, 0.45f))
+                }
             }
         }
         Row(
-            Modifier.padding(horizontal = 16.dp).fillMaxWidth().clipToBounds(),
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clipToBounds(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(72, 88, 64).forEach { w ->
                 Ph(Modifier.size(w.dp, 32.dp), CircleShape)
             }
         }
-        Ph(Modifier.padding(16.dp).fillMaxWidth().height(56.dp), CircleShape)
+        Ph(Modifier.padding(horizontal = 16.dp, vertical = 14.dp).fillMaxWidth().height(60.dp), CircleShape)
         Row(
-            Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.padding(horizontal = 16.dp).padding(top = 2.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            repeat(3) { Ph(Modifier.weight(1f).height(72.dp), RoundedCornerShape(20.dp)) }
+            repeat(3) { Ph(Modifier.weight(1f).height(84.dp), RoundedCornerShape(22.dp)) }
         }
 
-        val tile = RoundedCornerShape(24.dp)
+        val tile = RoundedCornerShape(28.dp)
         Column(
-            Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.padding(horizontal = 16.dp).padding(top = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Ph(Modifier.fillMaxWidth().height(240.dp), tile)
-            Ph(Modifier.fillMaxWidth().height(160.dp), tile)
+            Ph(Modifier.fillMaxWidth().height(168.dp), tile)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Ph(Modifier.weight(1f).height(68.dp), RoundedCornerShape(24.dp))
+                Ph(Modifier.weight(1f).height(68.dp), RoundedCornerShape(24.dp))
+            }
+            Ph(Modifier.fillMaxWidth().height(110.dp), RoundedCornerShape(26.dp))
         }
     }
 }

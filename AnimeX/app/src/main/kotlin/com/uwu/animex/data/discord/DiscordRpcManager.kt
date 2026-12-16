@@ -1,5 +1,13 @@
 package com.uwu.animex.data.discord
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Base64
+import android.widget.Toast
+import androidx.core.net.toUri
+import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,7 +20,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
@@ -21,6 +31,8 @@ import okhttp3.WebSocketListener
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.security.MessageDigest
+import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -32,6 +44,7 @@ data class DiscordActivitySnapshot(
     val episodeLabel: String? = null,
     val episodeTitle: String? = null,
     val posterUrl: String? = null,
+    val fallbackPosterUrls: List<String> = emptyList(),
     val isPlaying: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
@@ -39,13 +52,17 @@ data class DiscordActivitySnapshot(
 )
 
 object DiscordRpcManager {
+    private const val APPLICATION_ID = "1582750342343430370"
+    private const val REDIRECT_URI = "animex://discord-auth"
+    private const val AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
     private const val API_URL = "https://discord.com/api/v10/"
+    private const val TOKEN_URL = "${API_URL}oauth2/token"
+    private const val REVOKE_URL = "${API_URL}oauth2/token/revoke"
+    private const val SCOPES = "openid sdk.social_layer_presence"
+
     private const val GATEWAY_URL = "wss://gateway.discord.gg"
     private const val GATEWAY_QUERY = "/?v=10&encoding=json"
-    private const val APPLICATION_ID = "1582750342343430370"
-    private const val USER_AGENT =
-        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
-            "Chrome/131.0.0.0 Mobile Safari/537.36"
+    private const val USER_AGENT = "AnimeX"
 
     private const val OP_DISPATCH = 0
     private const val OP_HEARTBEAT = 1
@@ -65,6 +82,7 @@ object DiscordRpcManager {
     private const val CLOSE_INVALID_SEQ = 4007
     private const val CLOSE_SESSION_TIMEOUT = 4009
 
+    private const val REFRESH_BEFORE_EXPIRY_MS = 24L * 60L * 60L * 1000L
     private const val RECONNECT_MIN_DELAY_MS = 1_500L
     private const val RECONNECT_MAX_DELAY_MS = 60_000L
 
@@ -72,10 +90,10 @@ object DiscordRpcManager {
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
     private val externalAssetCache = ConcurrentHashMap<String, String>()
     private val sequence = AtomicInteger(-1)
+    private val random = SecureRandom()
 
-    // Standalone OkHttpClient for Discord Gateway WebSocket (no HTTP retry/rate-limit interceptors).
     private val gatewayClient by lazy {
-        okhttp3.OkHttpClient
+        OkHttpClient
             .Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
@@ -83,6 +101,9 @@ object DiscordRpcManager {
             .pingInterval(25, TimeUnit.SECONDS)
             .build()
     }
+
+    private val _isLoggingIn = MutableStateFlow(false)
+    val isLoggingIn: StateFlow<Boolean> = _isLoggingIn.asStateFlow()
 
     private val _statusText = MutableStateFlow<String?>(null)
     val statusText: StateFlow<String?> = _statusText.asStateFlow()
@@ -94,7 +115,7 @@ object DiscordRpcManager {
     private var ready = false
 
     @Volatile
-    private var activeToken: String? = null
+    private var activeAuthToken: String? = null
 
     @Volatile
     private var sessionId: String? = null
@@ -122,32 +143,125 @@ object DiscordRpcManager {
     private var idleDisconnectJob: Job? = null
     private var presencePushJob: Job? = null
 
-    suspend fun validateToken(rawToken: String): Result<String> =
-        withContext(Dispatchers.IO) {
-            val token = rawToken.trim().removeSurrounding("\"")
-            if (token.isBlank()) {
-                return@withContext Result.failure(IllegalArgumentException("Token kosong"))
+    fun isRedirect(uri: Uri?): Boolean =
+        uri != null &&
+            uri.scheme.equals("animex", ignoreCase = true) &&
+            uri.host.equals("discord-auth", ignoreCase = true)
+
+    fun startOAuthLogin(context: Context) {
+        val verifier = randomBase64(32)
+        val state = randomBase64(16)
+        DiscordRpcPrefs.saveLoginChallenge(state, verifier)
+        val authUrl =
+            AUTHORIZE_URL
+                .toUri()
+                .buildUpon()
+                .appendQueryParameter("client_id", APPLICATION_ID)
+                .appendQueryParameter("response_type", "code")
+                .appendQueryParameter("redirect_uri", REDIRECT_URI)
+                .appendQueryParameter("scope", SCOPES)
+                .appendQueryParameter("state", state)
+                .appendQueryParameter("code_challenge", codeChallenge(verifier))
+                .appendQueryParameter("code_challenge_method", "S256")
+                .build()
+        val intent =
+            Intent(Intent.ACTION_VIEW, authUrl).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            runCatching {
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, context.getString(R.string.str_discord_rpc_no_browser), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun handleRedirect(
+        context: Context,
+        uri: Uri,
+    ) {
+        if (!isRedirect(uri)) return
+        val app = context.applicationContext
+        _isLoggingIn.value = true
+        scope.launch {
+            val result =
+                runCatching {
+                    val (expectedState, verifier) =
+                        DiscordRpcPrefs.consumeLoginChallenge()
+                            ?: throw IOException("Login state missing")
+                    val state = uri.getQueryParameter("state").orEmpty()
+                    if (state != expectedState) {
+                        throw IOException("State mismatch")
+                    }
+                    val error = uri.getQueryParameter("error")
+                    if (!error.isNullOrBlank()) {
+                        throw IOException(uri.getQueryParameter("error_description") ?: error)
+                    }
+                    val code = uri.getQueryParameter("code")?.takeIf { it.isNotBlank() } ?: throw IOException("No code")
+
+                    val form =
+                        FormBody
+                            .Builder()
+                            .add("client_id", APPLICATION_ID)
+                            .add("grant_type", "authorization_code")
+                            .add("code", code)
+                            .add("redirect_uri", REDIRECT_URI)
+                            .add("code_verifier", verifier)
+                            .build()
+                    val tokens = executeTokenRequest(form)
+                    val access = tokens.getString("access_token")
+                    val refresh = tokens.getString("refresh_token")
+                    val expiresIn = tokens.optLong("expires_in", 604_800L)
+                    val username = runCatching { fetchUserName("Bearer $access") }.getOrNull().orEmpty()
+                    authRefused = false
+                    DiscordRpcPrefs.saveOAuthTokens(access, refresh, expiresIn, username)
+                    username.ifBlank { "Discord" }
+                }
+            _isLoggingIn.value = false
+            withContext(Dispatchers.Main) {
+                result
+                    .onSuccess { user ->
+                        Toast
+                            .makeText(
+                                app,
+                                app.getString(R.string.fmt_discord_rpc_connected, user),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                    }.onFailure {
+                        Toast
+                            .makeText(
+                                app,
+                                app.getString(R.string.str_discord_rpc_login_failed),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                    }
+            }
+        }
+    }
+
+    fun revokeRefreshToken(refreshToken: String) {
+        if (refreshToken.isBlank()) return
+        scope.launch {
+            try {
+                val form =
+                    FormBody
+                        .Builder()
+                        .add("client_id", APPLICATION_ID)
+                        .add("token", refreshToken)
+                        .add("token_type_hint", "refresh_token")
+                        .build()
                 val req =
                     Request
                         .Builder()
-                        .url("${API_URL}users/@me")
-                        .header("Authorization", token)
+                        .url(REVOKE_URL)
                         .header("User-Agent", USER_AGENT)
-                        .get()
+                        .post(form)
                         .build()
-                NetworkModule.client.newCall(req).execute().use { resp ->
-                    if (!resp.isSuccessful) {
-                        throw IOException("HTTP ${resp.code}")
-                    }
-                    val body = resp.body.string()
-                    val obj = JSONObject(body)
-                    val globalName = obj.optString("global_name").takeIf { !obj.isNull("global_name") && it.isNotBlank() }
-                    globalName ?: obj.getString("username")
-                }
+                NetworkModule.client.newCall(req).execute().close()
+            } catch (_: Throwable) {
+                // Best-effort revocation on disconnect.
             }
         }
+    }
 
     fun updateActivity(snapshot: DiscordActivitySnapshot) {
         if (!snapshot.isPlaying) {
@@ -160,9 +274,10 @@ object DiscordRpcManager {
         idleDisconnectJob?.cancel()
         idleDisconnectJob = null
         scope.launch {
-            ensureConnected(cfg.token)
+            val authToken = resolveValidAuthHeader() ?: return@launch
+            ensureConnected(authToken)
             if (ready) {
-                pushPresence(cfg, snapshot)
+                pushPresence(DiscordRpcPrefs.settings.value, authToken, snapshot)
             }
         }
     }
@@ -174,9 +289,10 @@ object DiscordRpcManager {
         idleDisconnectJob?.cancel()
         idleDisconnectJob = null
         scope.launch {
-            ensureConnected(cfg.token)
+            val authToken = resolveValidAuthHeader() ?: return@launch
+            ensureConnected(authToken)
             if (ready) {
-                pushPresence(cfg, snap)
+                pushPresence(DiscordRpcPrefs.settings.value, authToken, snap)
             }
         }
     }
@@ -220,10 +336,84 @@ object DiscordRpcManager {
     }
 
     @Synchronized
-    private fun ensureConnected(token: String) {
-        if (token != activeToken) {
+    private fun resolveValidAuthHeader(): String? {
+        val cfg = DiscordRpcPrefs.settings.value
+        if (!cfg.isLoggedIn) return null
+        val now = System.currentTimeMillis()
+        if (cfg.token.isNotBlank() && now < cfg.tokenExpiryMs - REFRESH_BEFORE_EXPIRY_MS) {
+            return "Bearer ${cfg.token}"
+        }
+        return try {
+            val form =
+                FormBody
+                    .Builder()
+                    .add("client_id", APPLICATION_ID)
+                    .add("grant_type", "refresh_token")
+                    .add("refresh_token", cfg.refreshToken)
+                    .build()
+            val tokens = executeTokenRequest(form)
+            val access = tokens.getString("access_token")
+            val refresh = tokens.optString("refresh_token", cfg.refreshToken)
+            val expiresIn = tokens.optLong("expires_in", 604_800L)
+            authRefused = false
+            DiscordRpcPrefs.saveOAuthTokens(access, refresh, expiresIn)
+            "Bearer $access"
+        } catch (_: InvalidGrantException) {
+            DiscordRpcPrefs.clearCredentials()
+            null
+        } catch (_: Throwable) {
+            if (cfg.token.isNotBlank() && now < cfg.tokenExpiryMs) {
+                "Bearer ${cfg.token}"
+            } else {
+                null
+            }
+        }
+    }
+
+    private fun executeTokenRequest(form: FormBody): JSONObject {
+        val req =
+            Request
+                .Builder()
+                .url(TOKEN_URL)
+                .header("User-Agent", USER_AGENT)
+                .post(form)
+                .build()
+        NetworkModule.client.newCall(req).execute().use { resp ->
+            val body = resp.body.string()
+            if (resp.isSuccessful) {
+                return JSONObject(body)
+            }
+            if (resp.code == 400 && body.contains("invalid_grant")) {
+                throw InvalidGrantException("HTTP 400: $body")
+            }
+            throw IOException("HTTP ${resp.code}: $body")
+        }
+    }
+
+    private fun fetchUserName(authHeader: String): String {
+        val req =
+            Request
+                .Builder()
+                .url("${API_URL}users/@me")
+                .header("Authorization", authHeader)
+                .header("User-Agent", USER_AGENT)
+                .get()
+                .build()
+        NetworkModule.client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) {
+                throw IOException("HTTP ${resp.code}")
+            }
+            val obj = JSONObject(resp.body.string())
+            val globalName = obj.optString("global_name").takeIf { !obj.isNull("global_name") && it.isNotBlank() }
+            return globalName ?: obj.getString("username")
+        }
+    }
+
+    @Synchronized
+    private fun ensureConnected(authToken: String) {
+        if (authToken != activeAuthToken) {
             disconnect()
-            activeToken = token
+            activeAuthToken = authToken
         }
         if (authRefused || socket != null || reconnectJob?.isActive == true) return
 
@@ -333,12 +523,13 @@ object DiscordRpcManager {
                 ready = true
                 sessionId = data?.optString("session_id")?.takeIf { it.isNotBlank() }
                 resumeUrl = data?.optString("resume_gateway_url")?.takeIf { it.isNotBlank() }
-                extractStatus(data?.optJSONArray("sessions"))
+                extractStatus(data?.optJSONObject("user_settings"), data?.optJSONArray("sessions"))
                 _statusText.value = "Gateway: Connected"
                 val snap = latestSnapshot
                 val cfg = DiscordRpcPrefs.settings.value
-                if (snap != null && cfg.enabled && cfg.isLoggedIn) {
-                    pushPresence(cfg, snap)
+                val auth = activeAuthToken
+                if (snap != null && cfg.enabled && cfg.isLoggedIn && auth != null) {
+                    pushPresence(cfg, auth, snap)
                 }
             }
             "RESUMED" -> {
@@ -347,22 +538,33 @@ object DiscordRpcManager {
                 _statusText.value = "Gateway: Connected"
                 val snap = latestSnapshot
                 val cfg = DiscordRpcPrefs.settings.value
-                if (snap != null && cfg.enabled && cfg.isLoggedIn) {
-                    pushPresence(cfg, snap)
+                val auth = activeAuthToken
+                if (snap != null && cfg.enabled && cfg.isLoggedIn && auth != null) {
+                    pushPresence(cfg, auth, snap)
                 }
             }
+            "USER_SETTINGS_UPDATE" -> {
+                extractStatus(data, null)
+            }
             "SESSIONS_REPLACE" -> {
-                val sessions = data?.optJSONArray("sessions")
-                extractStatus(sessions)
+                extractStatus(null, data?.optJSONArray("sessions"))
             }
         }
     }
 
-    private fun extractStatus(sessions: JSONArray?) {
+    private fun extractStatus(
+        userSettings: JSONObject?,
+        sessions: JSONArray?,
+    ) {
+        val s1 = userSettings?.optString("status").orEmpty()
+        if (s1 in setOf("online", "idle", "dnd", "invisible")) {
+            userStatus = s1
+            return
+        }
         if (sessions == null || sessions.length() == 0) return
-        val status = sessions.optJSONObject(0)?.optString("status").orEmpty()
-        if (status.isNotBlank()) {
-            userStatus = status
+        val s2 = sessions.optJSONObject(0)?.optString("status").orEmpty()
+        if (s2 in setOf("online", "idle", "dnd", "invisible")) {
+            userStatus = s2
         }
     }
 
@@ -399,31 +601,18 @@ object DiscordRpcManager {
     }
 
     private fun sendIdentify() {
-        val token = activeToken ?: return
+        val token = activeAuthToken ?: return
         val props =
             JSONObject()
-                .put("os", "Windows")
-                .put("browser", "Discord Client")
-                .put("device", "AnimeX")
+                .put("os", "Android")
+                .put("browser", USER_AGENT)
+                .put("device", USER_AGENT)
         val data =
             JSONObject()
                 .put("token", token)
-                .put("capabilities", 65)
+                .put("intents", 0)
                 .put("properties", props)
                 .put("compress", false)
-                .put("large_threshold", 250)
-        val snap = latestSnapshot
-        val cfg = DiscordRpcPrefs.settings.value
-        if (snap != null && snap.isPlaying && cfg.enabled) {
-            val initialActivity = buildActivityJson(cfg, snap, externalAssetCache[snap.posterUrl.orEmpty()])
-            val presence =
-                JSONObject()
-                    .put("status", userStatus)
-                    .put("since", JSONObject.NULL)
-                    .put("activities", JSONArray().put(initialActivity))
-                    .put("afk", false)
-            data.put("presence", presence)
-        }
         val payload =
             JSONObject()
                 .put("op", OP_IDENTIFY)
@@ -433,7 +622,7 @@ object DiscordRpcManager {
     }
 
     private fun sendResume() {
-        val token = activeToken ?: return
+        val token = activeAuthToken ?: return
         val sid = sessionId ?: return
         val data =
             JSONObject()
@@ -455,9 +644,16 @@ object DiscordRpcManager {
         socket = null
 
         if (code == CLOSE_AUTH_FAILED) {
-            authRefused = true
+            DiscordRpcPrefs.invalidateAccessToken()
             sessionId = null
             resumeUrl = null
+            val refreshed = resolveValidAuthHeader()
+            if (refreshed != null && refreshed != activeAuthToken) {
+                activeAuthToken = refreshed
+                scheduleReconnect(1_000L)
+                return
+            }
+            authRefused = true
             _statusText.value = "Auth failed (4004) — re-login required"
             return
         }
@@ -480,21 +676,31 @@ object DiscordRpcManager {
                 delay(delayMs)
                 val cfg = DiscordRpcPrefs.settings.value
                 if (cfg.enabled && cfg.isLoggedIn && latestSnapshot != null) {
-                    ensureConnected(cfg.token)
+                    val auth = resolveValidAuthHeader() ?: return@launch
+                    ensureConnected(auth)
                 }
             }
     }
 
     private fun pushPresence(
         cfg: DiscordRpcSettings,
+        authToken: String,
         snapshot: DiscordActivitySnapshot,
     ) {
         presencePushJob?.cancel()
         presencePushJob =
             scope.launch {
                 val imageAsset =
-                    if (cfg.showArtwork && !snapshot.posterUrl.isNullOrBlank()) {
-                        resolveExternalAsset(cfg.token, snapshot.posterUrl)
+                    if (cfg.showArtwork) {
+                        val candidates =
+                            buildList {
+                                snapshot.posterUrl?.trim()?.takeIf { it.isNotBlank() }?.let(::add)
+                                snapshot.fallbackPosterUrls.forEach { u ->
+                                    val clean = u.trim()
+                                    if (clean.isNotBlank() && clean !in this) add(clean)
+                                }
+                            }
+                        candidates.firstNotNullOfOrNull { resolveExternalAsset(authToken, it) }
                     } else {
                         null
                     }
@@ -585,21 +791,24 @@ object DiscordRpcManager {
     }
 
     private fun resolveExternalAsset(
-        token: String,
+        authToken: String,
         imageUrl: String,
     ): String? {
-        externalAssetCache[imageUrl]?.let { return it }
+        val cleanUrl = imageUrl.trim()
+        if (cleanUrl.startsWith("mp:")) return cleanUrl
+        if (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) return null
+        externalAssetCache[cleanUrl]?.let { return it }
         return runCatching {
             val body =
                 JSONObject()
-                    .put("urls", JSONArray().put(imageUrl))
+                    .put("urls", JSONArray().put(cleanUrl))
                     .toString()
                     .toRequestBody(jsonMediaType)
             val req =
                 Request
                     .Builder()
                     .url("${API_URL}applications/$APPLICATION_ID/external-assets")
-                    .header("Authorization", token)
+                    .header("Authorization", authToken)
                     .header("User-Agent", USER_AGENT)
                     .post(body)
                     .build()
@@ -608,14 +817,25 @@ object DiscordRpcManager {
                 val arr = JSONArray(resp.body.string())
                 val path = if (arr.length() > 0) arr.optJSONObject(0)?.optString("external_asset_path").orEmpty() else ""
                 if (path.isNotBlank()) {
-                    val key = "mp:$path"
-                    externalAssetCache[imageUrl] = key
+                    val key = if (path.startsWith("mp:")) path else "mp:$path"
+                    externalAssetCache[cleanUrl] = key
                     key
                 } else {
                     null
                 }
             }
         }.getOrNull()
+    }
+
+    private fun randomBase64(byteCount: Int): String {
+        val bytes = ByteArray(byteCount)
+        random.nextBytes(bytes)
+        return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+    }
+
+    private fun codeChallenge(verifier: String): String {
+        val hash = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII))
+        return Base64.encodeToString(hash, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
     }
 
     private fun closeQuietly(
@@ -629,4 +849,8 @@ object DiscordRpcManager {
             // Ignore close errors during teardown or reconnect.
         }
     }
+
+    private class InvalidGrantException(
+        message: String,
+    ) : IOException(message)
 }

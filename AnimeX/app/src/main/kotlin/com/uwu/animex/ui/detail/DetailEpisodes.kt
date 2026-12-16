@@ -53,6 +53,7 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.character.CharacterListTab
 import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -625,7 +626,7 @@ internal fun EpisodeListContent(
                     state = infoState,
                     contentPadding =
                         androidx.compose.foundation.layout.PaddingValues(
-                            top = (if (isLandscape()) 0.dp else 8.dp) + LocalTopInset.current,
+                            top = if (isLandscape()) LocalTopInset.current else 0.dp,
                             bottom = LocalBottomInset.current,
                         ),
                 ) {
@@ -691,7 +692,7 @@ internal fun EpisodeListContent(
                                 meta = epNum?.let { aniZip?.episodes?.get(it) },
                                 isFiller = episodeFlags.isFiller(epNum),
                                 isRecap = episodeFlags.isRecap(epNum),
-                                modifier = Modifier,
+                                modifier = Modifier.animateItemExpressive(),
                             ) { play(ep) }
                         }
                         if (if (oldest) oldestLoading else loadingMore) {

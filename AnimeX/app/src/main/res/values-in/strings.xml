@@ -1410,12 +1410,12 @@
     <string name="str_discord_rpc_episode_title">Tampilkan judul episode</string>
     <string name="str_discord_rpc_episode_title_desc">Sertakan judul episode di samping nomor episode</string>
     <string name="str_discord_rpc_login_title">Hubungkan Discord</string>
-    <string name="str_discord_rpc_login_desc">Masuk lewat Discord WebView atau tempel token Discord kamu di bawah ini.</string>
-    <string name="str_discord_rpc_login_webview">Masuk lewat Discord WebView</string>
-    <string name="str_discord_rpc_token_hint">Token Discord</string>
-    <string name="str_discord_rpc_connect">Hubungkan</string>
+    <string name="str_discord_rpc_login_desc">Izinkan AnimeX lewat akun Discord kamu untuk menampilkan anime yang sedang ditonton.</string>
+    <string name="str_discord_rpc_login_oauth">Masuk dengan Discord</string>
     <string name="fmt_discord_rpc_connected">Terhubung sebagai %1$s</string>
-    <string name="str_discord_rpc_invalid_token">Token Discord tidak valid atau gagal diverifikasi</string>
+    <string name="str_discord_rpc_login_failed">Gagal masuk ke Discord</string>
+    <string name="str_discord_rpc_no_browser">Tidak ada browser untuk membuka login Discord</string>
+    <string name="str_discord_rpc_connecting">Menghubungkan…</string>
     <string name="str_discord_rpc_logout_title">Putuskan Discord?</string>
     <string name="str_discord_rpc_logout">Putuskan</string>
     <string name="fmt_discord_rpc_logout_desc">Putuskan akun %1$s dari Discord Rich Presence?</string>

@@ -32,6 +32,7 @@ import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.Onboarding
+import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.discord.DiscordRpcPrefs
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
@@ -222,10 +223,12 @@ class MainActivity : ComponentActivity() {
         val uri = intent?.data ?: return
         val isMal = Mal.isRedirect(uri)
         val isAniList = AniList.isRedirect(uri)
-        if (!isMal && !isAniList) return
+        val isDiscord = DiscordRpcManager.isRedirect(uri)
+        if (!isMal && !isAniList && !isDiscord) return
         intent.data = null
         if (isMal) Mal.handleRedirect(uri)
         if (isAniList) AniList.handleRedirect(uri)
+        if (isDiscord) DiscordRpcManager.handleRedirect(this, uri)
     }
 
     override fun onUserLeaveHint() {
