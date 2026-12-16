@@ -52,7 +52,7 @@ fun Modifier.blurEffect(
     if (!enabled || backdrop == null) return this
     val blend = blendColor.copy(alpha = blendAlpha)
     val blendEntries = remember(blend) { listOf(BlendColorEntry(color = blend)) }
-    val colors = BlurDefaults.blurColors(blendColors = blendEntries)
+    val colors = remember(blendEntries) { BlurDefaults.blurColors(blendColors = blendEntries) }
     return this.then(
         Modifier.textureBlur(
             backdrop = backdrop,

@@ -65,7 +65,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -128,6 +127,7 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
@@ -317,47 +317,23 @@ fun DiscussionScreen(
         }
     }
 
-    Scaffold(
-        containerColor = screenContainerColor(),
-        topBar = {
-            FloatingTopBar(
-                backdrop = backdrop,
-                onBack = onBack,
-                trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
-                trailingDescription = AppStrings.get(R.string.str_log_out),
-                trailingTint = MaterialTheme.colorScheme.error,
-                onTrailingClick = { logoutDialog = true },
-                title = {
-                    Column {
-                        Text(
-                            headerTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (!movieTitle.isNullOrBlank()) {
-                            Text(
-                                movieTitle,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                },
-            )
-        },
-    ) { pad ->
-        Box(Modifier.fillMaxSize().imePadding()) {
-            BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
-                ExpressivePullToRefreshBox(
-                    isRefreshing = refreshing,
-                    onRefresh = { viewModel.refresh() },
-                    errors = viewModel.refreshError,
-                    modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
-                ) {
+    val topBarSpace = floatingTopBarSpace()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(screenContainerColor()),
+    ) {
+        BlurContentBox(
+            pad = PaddingValues(top = topBarSpace),
+            backdrop = backdrop,
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            ExpressivePullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = { viewModel.refresh() },
+                errors = viewModel.refreshError,
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding(),
+            ) {
                     UiStateContent(
                         state = state,
                         onRetry = { viewModel.refresh() },
@@ -499,17 +475,46 @@ fun DiscussionScreen(
                                     )
                                 }
                             }
-                        }
                     }
                 }
             }
-            FloatingBulletinHost(
-                hostState = snackbar,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
-                backdrop = backdrop,
-            )
-            if (animeinAccountEnabled) {
-                DiscussionInputBar(
+        }
+        FloatingTopBar(
+            backdrop = backdrop,
+            onBack = onBack,
+            trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
+            trailingDescription = AppStrings.get(R.string.str_log_out),
+            trailingTint = MaterialTheme.colorScheme.error,
+            onTrailingClick = { logoutDialog = true },
+            modifier = Modifier.align(Alignment.TopCenter),
+            title = {
+                Column {
+                    Text(
+                        headerTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!movieTitle.isNullOrBlank()) {
+                        Text(
+                            movieTitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            },
+        )
+        FloatingBulletinHost(
+            hostState = snackbar,
+            modifier = Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = barHeight),
+            backdrop = backdrop,
+        )
+        if (animeinAccountEnabled) {
+            DiscussionInputBar(
                 draft = draft,
                 onDraftChange = { draft = it },
                 loggedIn = loggedIn,
@@ -541,9 +546,9 @@ fun DiscussionScreen(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
+                        .imePadding()
                         .onSizeChanged { barHeightPx = it.height },
             )
-            }
         }
     }
 
@@ -589,23 +594,31 @@ private fun DiscussionInputBar(
     val canSend = loggedIn && !sending && draft.isNotBlank()
 
     Box(
-        modifier
-            .fillMaxWidth()
-            .then(
-                if (useProgressiveBlur) {
-                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
-                } else {
-                    Modifier.drawBehind {
-                        val extra = InputBarFade.toPx()
-                        drawRect(brush, topLeft = Offset(0f, -extra), size = Size(size.width, size.height + extra))
-                    }
-                },
-            ).navigationBarsPadding()
-            .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 8.dp),
+        modifier.fillMaxWidth(),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .then(
+                    if (useProgressiveBlur) {
+                        Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
+                    } else {
+                        Modifier.drawBehind {
+                            val extra = InputBarFade.toPx()
+                            drawRect(brush, topLeft = Offset(0f, -extra), size = Size(size.width, size.height + extra))
+                        }
+                    },
+                ),
+        )
+        Column(
+            Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp, bottom = 8.dp)
+                .widthIn(max = 640.dp)
+                .fillMaxWidth(),
+        ) {
             AnimatedContent(
                 targetState = replyTo,
                 transitionSpec = {

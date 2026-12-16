@@ -898,6 +898,23 @@ private fun GlobalChatInputBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
+                if (loggedIn) {
+                    FloatingGlassButton(
+                        contentDescription = AppStrings.get(R.string.global_chat_attach_image),
+                        onClick =
+                            hapticClick {
+                                if (!sending) onPickImage()
+                            },
+                        backdrop = backdrop,
+                        size = InputBarHeight,
+                    ) {
+                        Icon(
+                            Icons.Outlined.Image,
+                            contentDescription = null,
+                            tint = if (hasAttachedImage) cs.primary else cs.onSurfaceVariant,
+                        )
+                    }
+                }
                 Box(
                     Modifier
                         .weight(1f)
@@ -910,12 +927,7 @@ private fun GlobalChatInputBar(
                             cs.surfaceContainer,
                             strokeCornerRadius = InputBarHeight / 2,
                         ).clip(shape)
-                        .padding(
-                            start = if (loggedIn) 6.dp else 20.dp,
-                            end = 20.dp,
-                            top = if (loggedIn) 4.dp else 16.dp,
-                            bottom = if (loggedIn) 4.dp else 16.dp,
-                        ),
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (loggedIn) {
@@ -932,42 +944,24 @@ private fun GlobalChatInputBar(
                                 if (current != latestDraft) latestOnDraftChange(current)
                             }
                         }
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            IconButton(
-                                onClick = hapticClick { if (!sending) onPickImage() },
-                                enabled = !sending,
-                                modifier = Modifier.size(44.dp),
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Image,
-                                    contentDescription = AppStrings.get(R.string.global_chat_attach_image),
-                                    tint = if (hasAttachedImage) cs.primary else cs.onSurfaceVariant,
-                                )
-                            }
-                            BasicTextField(
-                                state = draftState,
-                                enabled = !sending,
-                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
-                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
-                                cursorBrush = SolidColor(cs.primary),
-                                modifier = Modifier.weight(1f).padding(vertical = 10.dp).focusRequester(focusRequester),
-                                decorator = { inner ->
-                                    if (draftState.text.isEmpty()) {
-                                        Text(
-                                            placeholder,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = cs.onSurfaceVariant,
-                                        )
-                                    }
-                                    inner()
-                                },
-                            )
-                        }
+                        BasicTextField(
+                            state = draftState,
+                            enabled = !sending,
+                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                            cursorBrush = SolidColor(cs.primary),
+                            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                            decorator = { inner ->
+                                if (draftState.text.isEmpty()) {
+                                    Text(
+                                        placeholder,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = cs.onSurfaceVariant,
+                                    )
+                                }
+                                inner()
+                            },
+                        )
                     } else {
                         Text(
                             AppStrings.get(R.string.global_chat_login_prompt),

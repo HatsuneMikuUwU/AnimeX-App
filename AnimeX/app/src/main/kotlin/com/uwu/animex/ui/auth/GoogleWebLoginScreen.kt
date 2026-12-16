@@ -42,7 +42,6 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -134,7 +133,6 @@ fun GoogleWebLoginScreen(
     onLoggedIn: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val backdrop = rememberBlurBackdrop()
 
     var loading by remember { mutableStateOf(true) }
     var hostContainer by remember { mutableStateOf<FrameLayout?>(null) }
@@ -197,7 +195,7 @@ fun GoogleWebLoginScreen(
         containerColor = screenContainerColor(),
         topBar = {
             FloatingTopBar(
-                backdrop = backdrop,
+                backdrop = null,
                 onBack = {
                     if (popupWebView != null) closePopup() else onBack()
                 },

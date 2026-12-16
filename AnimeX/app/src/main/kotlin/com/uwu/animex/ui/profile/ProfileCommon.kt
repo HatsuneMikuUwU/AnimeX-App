@@ -93,6 +93,8 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTabBarOverlay
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.floatingTopBarSpace
+import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.RotatingCookieFrame
@@ -120,54 +122,54 @@ internal fun ProfileScaffold(
 ) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
-    Scaffold(
-        topBar = {
-            FloatingTopBar(
-                backdrop = backdrop,
-                onBack = onBack,
-                title =
-                    title
-                        ?.takeIf { it.isNotBlank() }
-                        ?.let { text ->
-                            { Text(text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        },
-                actions = actions,
-            )
-        },
-        snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
-        containerColor = screenContainerColor(),
-    ) { pad ->
-        val contentPad =
-            if (tabs != null) {
-                PaddingValues(top = pad.calculateTopPadding(), bottom = floatingTabBarSpace() + 8.dp)
+    val topBarSpace = floatingTopBarSpace()
+    val bottomInset = if (tabs != null) floatingTabBarSpace() + 8.dp else stableNavBarBottomPadding()
+    val contentPad = PaddingValues(top = topBarSpace, bottom = bottomInset)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(screenContainerColor()),
+    ) {
+        BlurContentBox(contentPad, backdrop) {
+            if (onRefresh != null) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = onRefresh,
+                    modifier = Modifier.fillMaxSize(),
+                ) { content() }
             } else {
-                pad
-            }
-        Box(Modifier.fillMaxSize()) {
-            BlurContentBox(contentPad, backdrop) {
-                if (onRefresh != null) {
-                    ExpressivePullToRefreshBox(
-                        isRefreshing = refreshing,
-                        onRefresh = onRefresh,
-                        modifier = Modifier.fillMaxSize(),
-                    ) { content() }
-                } else {
-                    content()
-                }
-            }
-            if (tabs != null) {
-                FloatingTabBarOverlay(
-                    items = tabItems,
-                    selectedIndex = { tabs.selected },
-                    onSelected = tabs.onSelect,
-                    backdrop = backdrop,
-                    label = { it.label },
-                    icon = { item, i ->
-                        AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
-                    },
-                )
+                content()
             }
         }
+        FloatingTopBar(
+            backdrop = backdrop,
+            onBack = onBack,
+            title =
+                title
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { text ->
+                        { Text(text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    },
+            actions = actions,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
+        if (tabs != null) {
+            FloatingTabBarOverlay(
+                items = tabItems,
+                selectedIndex = { tabs.selected },
+                onSelected = tabs.onSelect,
+                backdrop = backdrop,
+                label = { it.label },
+                icon = { item, i ->
+                    AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                },
+            )
+        }
+        FloatingBulletinHost(
+            snackbar,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset),
+            backdrop = backdrop,
+        )
     }
 }
 

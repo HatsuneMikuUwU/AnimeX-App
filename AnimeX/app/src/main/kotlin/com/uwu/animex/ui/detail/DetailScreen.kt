@@ -5,12 +5,14 @@ package com.uwu.animex.ui.detail
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,7 +46,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -106,6 +107,8 @@ import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.floatingTabBarSpace
+import com.uwu.animex.ui.common.floatingTopBarSpace
+import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isLandscape
@@ -361,15 +364,94 @@ fun DetailScreen(
             }
         }
         val backdrop = rememberBlurBackdrop()
-        Scaffold(
-            modifier = Modifier.weight(1f),
-            containerColor = screenContainerColor(),
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
-            topBar = {
+        val showBar = state !is UiState.Error && !landscape
+        val topBarSpace = floatingTopBarSpace()
+        val navBottom = stableNavBarBottomPadding()
+        val contentPad =
+            PaddingValues(
+                top = topBarSpace,
+                bottom = if (showBar) floatingTabBarSpace() + 8.dp else navBottom,
+            )
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(screenContainerColor()),
+        ) {
+                BlurContentBox(contentPad, backdrop) {
+                    ExpressivePullToRefreshBox(
+                        isRefreshing = isRefreshing,
+                        onRefresh = { viewModel.refreshAll() },
+                        errors = viewModel.refreshError,
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        UiStateContent(
+                            state = state,
+                            onRetry = { viewModel.refresh() },
+                            loading = { DetailPlaceholder() },
+                        ) { payload ->
+                            EpisodeListContent(
+                                id = id,
+                                movie = payload.movie,
+                                seasons = seasons,
+                                initialEpisodes = payload.episodes,
+                                initialFirstEpisode = payload.firstEpisode,
+                                viewModel = viewModel,
+                                modifier = Modifier,
+                                snackbar = snackbar,
+                                tab = tab,
+                                isWaitingStatus = isWaitingStatus,
+                                infoState = infoState,
+                                episodeState = episodeState,
+                                seasonState = seasonState,
+                                characterState = characterState,
+                                episodeSort = episodeSort,
+                                onEpisodeSortChange = { setSort(it) },
+                                onEpisodeCount = { episodeCount = it },
+                                onUnwatchedCount = { unwatchedCount = it },
+                                syncedWatched = syncedWatched,
+                                onOpen = onOpen,
+                                onOpenEpisodeComment = onOpenEpisodeComment,
+                                onOpenPosterGallery = {
+                                    val m = payload.movie
+                                    onOpenPosterGallery(m?.id ?: id, m?.title, m?.image_poster)
+                                },
+                                onOpenCoverGallery = {
+                                    val m = payload.movie
+                                    onOpenCoverGallery(m?.id ?: id, m?.title, m?.image_cover ?: m?.image_poster)
+                                },
+                                onOpenMovieCuplix = {
+                                    val m = payload.movie
+                                    onOpenMovieCuplix(m?.id ?: id, m?.title)
+                                },
+                                onOpenMovieContributors = {
+                                    val m = payload.movie
+                                    onOpenMovieContributors(m?.id ?: id, m?.title)
+                                },
+                                onPlay = onPlay,
+                            )
+                        }
+                    }
+                }
+                if (showBar) {
+                    FloatingTabBarOverlay(
+                        items = detailTabs,
+                        selectedIndex = { tab },
+                        onSelected = { if (state is UiState.Ready) tab = it },
+                        backdrop = backdrop,
+                        label = { it.label },
+                        icon = { item, i ->
+                            TabBadge(if (i == 1) episodeBadge else 0) {
+                                AnimatedNavIcon(tab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                            }
+                        },
+                    )
+                }
+
                 FloatingTopBar(
                     backdrop = backdrop,
                     onBack = onBack,
+                    modifier = Modifier.align(Alignment.TopCenter),
                     actions = {
                         val ready = movie != null
                         val alertKey =
@@ -561,12 +643,11 @@ fun DetailScreen(
                         }
                     },
                 )
-            },
-            floatingActionButton = {
                 AnimatedVisibility(
                     visible = movie != null,
                     enter = AppMotion.popEnter(),
                     exit = AppMotion.popExit(),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = navBottom + 16.dp),
                 ) {
                     if (movie != null) {
                         SideEffect {
@@ -660,87 +741,14 @@ fun DetailScreen(
                         }
                     }
                 }
-            },
-        ) { pad ->
-
-            val showBar = state !is UiState.Error && !landscape
-            val contentPad =
-                if (showBar) {
-                    PaddingValues(top = pad.calculateTopPadding(), bottom = floatingTabBarSpace() + 8.dp)
-                } else {
-                    pad
-                }
-            Box(Modifier.fillMaxSize()) {
-                BlurContentBox(contentPad, backdrop) {
-                    ExpressivePullToRefreshBox(
-                        isRefreshing = isRefreshing,
-                        onRefresh = { viewModel.refreshAll() },
-                        errors = viewModel.refreshError,
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        UiStateContent(
-                            state = state,
-                            onRetry = { viewModel.refresh() },
-                            loading = { DetailPlaceholder() },
-                        ) { payload ->
-                            EpisodeListContent(
-                                id = id,
-                                movie = payload.movie,
-                                seasons = seasons,
-                                initialEpisodes = payload.episodes,
-                                initialFirstEpisode = payload.firstEpisode,
-                                viewModel = viewModel,
-                                modifier = Modifier,
-                                snackbar = snackbar,
-                                tab = tab,
-                                isWaitingStatus = isWaitingStatus,
-                                infoState = infoState,
-                                episodeState = episodeState,
-                                seasonState = seasonState,
-                                characterState = characterState,
-                                episodeSort = episodeSort,
-                                onEpisodeSortChange = { setSort(it) },
-                                onEpisodeCount = { episodeCount = it },
-                                onUnwatchedCount = { unwatchedCount = it },
-                                syncedWatched = syncedWatched,
-                                onOpen = onOpen,
-                                onOpenEpisodeComment = onOpenEpisodeComment,
-                                onOpenPosterGallery = {
-                                    val m = payload.movie
-                                    onOpenPosterGallery(m?.id ?: id, m?.title, m?.image_poster)
-                                },
-                                onOpenCoverGallery = {
-                                    val m = payload.movie
-                                    onOpenCoverGallery(m?.id ?: id, m?.title, m?.image_cover ?: m?.image_poster)
-                                },
-                                onOpenMovieCuplix = {
-                                    val m = payload.movie
-                                    onOpenMovieCuplix(m?.id ?: id, m?.title)
-                                },
-                                onOpenMovieContributors = {
-                                    val m = payload.movie
-                                    onOpenMovieContributors(m?.id ?: id, m?.title)
-                                },
-                                onPlay = onPlay,
-                            )
-                        }
-                    }
-                }
-                if (showBar) {
-                    FloatingTabBarOverlay(
-                        items = detailTabs,
-                        selectedIndex = { tab },
-                        onSelected = { if (state is UiState.Ready) tab = it },
-                        backdrop = backdrop,
-                        label = { it.label },
-                        icon = { item, i ->
-                            TabBadge(if (i == 1) episodeBadge else 0) {
-                                AnimatedNavIcon(tab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
-                            }
-                        },
-                    )
-                }
-            }
+            FloatingBulletinHost(
+                snackbar,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = if (showBar) floatingTabBarSpace() else navBottom),
+                backdrop = backdrop,
+            )
         }
     }
 

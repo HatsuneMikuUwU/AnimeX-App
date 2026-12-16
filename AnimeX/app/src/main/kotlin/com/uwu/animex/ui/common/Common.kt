@@ -184,7 +184,7 @@ fun BlurContentBox(
 ) {
     val miniInset = LocalMiniPlayerInset.current
     val animatedBgActive = LocalAnimatedBackgroundActive.current
-    val renderBackdropBg = backdrop != null && animatedBgActive
+    val renderBackdropBg = !isLandscape() && backdrop != null && animatedBgActive
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Box(
         modifier
