@@ -187,6 +187,7 @@ fun SettingsSheet(
                             onOpenAnimein = onOpenAnimein,
                         )
                         SyncSourceGroup()
+                        DiscordRpcGroup()
                         NightModeGroup()
                         ThemeColorGroup()
                         VisualEffectsGroup()

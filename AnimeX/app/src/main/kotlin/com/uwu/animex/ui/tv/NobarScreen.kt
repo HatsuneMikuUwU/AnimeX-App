@@ -169,6 +169,8 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.util.DisplayRefreshRate
+import com.uwu.animex.data.discord.DiscordActivitySnapshot
+import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.ui.player.PlayerOptionPanel
 import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectApplier
@@ -318,6 +320,29 @@ fun NobarScreen(
         )
         onDispose {
             DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
+        }
+    }
+
+    DisposableEffect(tvState, isPlaying) {
+        val current = tvState?.current
+        val animeName =
+            current?.movieTitle?.takeIf { it.isNotBlank() }
+                ?: tvState?.channelTitle?.takeIf { it.isNotBlank() }
+                ?: "Nobar"
+        val epLabel = current?.episodeNumber?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
+        DiscordRpcManager.updateActivity(
+            DiscordActivitySnapshot(
+                animeTitle = animeName,
+                episodeLabel = epLabel,
+                posterUrl = current?.imagePoster?.takeIf { it.isNotBlank() },
+                isPlaying = isPlaying,
+                positionMs = liveElapsedMs.coerceAtLeast(0L),
+                durationMs = liveDurationMs.coerceAtLeast(0L),
+                isLive = true,
+            ),
+        )
+        onDispose {
+            DiscordRpcManager.clearActivity()
         }
     }
 

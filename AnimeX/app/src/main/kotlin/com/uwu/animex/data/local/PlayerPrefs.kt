@@ -53,6 +53,39 @@ enum class PlayerOrientation(
         get() = labelProvider()
 }
 
+enum class PlaybackBufferSize(
+    private val labelProvider: () -> String,
+    val multiplier: Int,
+) {
+    DEFAULT({ AppStrings.get(R.string.str_buffer_default) }, 1),
+    LOW({ AppStrings.get(R.string.str_buffer_low) }, 2),
+    MEDIUM({ AppStrings.get(R.string.str_buffer_medium) }, 4),
+    MAXIMUM({ AppStrings.get(R.string.str_buffer_maximum) }, 8),
+    ;
+
+    val label: String
+        get() = labelProvider()
+
+    fun scaleDurationMs(baseMs: Int): Int =
+        if (this == DEFAULT) {
+            baseMs
+        } else {
+            (baseMs.toLong() * multiplier).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
+
+    fun targetBufferBytes(): Int? =
+        if (this == DEFAULT) {
+            null
+        } else {
+            val scaled = 32L * 1024L * 1024L * multiplier
+            scaled.coerceAtMost(MAX_BYTE_LIMIT.toLong()).toInt()
+        }
+
+    companion object {
+        private const val MAX_BYTE_LIMIT = 128 * 1024 * 1024
+    }
+}
+
 object PlayerPrefs {
     private val DEFAULT_SPEED_PRESETS =
         setOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0")
@@ -172,6 +205,9 @@ object PlayerPrefs {
     private val _videoEffect = MutableStateFlow("")
     val videoEffect: StateFlow<String> = _videoEffect.asStateFlow()
 
+    private val _playbackBufferSize = MutableStateFlow(PlaybackBufferSize.DEFAULT)
+    val playbackBufferSize: StateFlow<PlaybackBufferSize> = _playbackBufferSize.asStateFlow()
+
     @Synchronized
     fun init(context: Context) {
         if (appContext != null) return
@@ -233,6 +269,9 @@ object PlayerPrefs {
         _autoSkipRecap.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, false)
         _skipFiller.value = sp.getBoolean(PrefKeys.Player.SKIP_FILLER, false)
         _videoEffect.value = sp.getString(PrefKeys.Player.VIDEO_EFFECT, "") ?: ""
+        val bufName = sp.getString(PrefKeys.Player.PLAYBACK_BUFFER_SIZE, PlaybackBufferSize.DEFAULT.name)
+        _playbackBufferSize.value =
+            PlaybackBufferSize.entries.firstOrNull { it.name == bufName } ?: PlaybackBufferSize.DEFAULT
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -415,6 +454,11 @@ object PlayerPrefs {
         edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
     }
 
+    fun setPlaybackBufferSize(value: PlaybackBufferSize) {
+        _playbackBufferSize.value = value
+        edit { putString(PrefKeys.Player.PLAYBACK_BUFFER_SIZE, value.name) }
+    }
+
     fun exportJson(): JSONObject =
         JSONObject()
             .put("quality", quality)
@@ -449,6 +493,7 @@ object PlayerPrefs {
             .put("autoSkipRecap", _autoSkipRecap.value)
             .put("skipFiller", _skipFiller.value)
             .put("videoEffect", _videoEffect.value)
+            .put("playbackBufferSize", _playbackBufferSize.value.name)
 
     fun restoreJson(o: JSONObject) {
         if (o.has("quality")) setQuality(o.optInt("quality", quality).coerceAtLeast(0))
@@ -494,5 +539,6 @@ object PlayerPrefs {
         if (o.has("autoSkipRecap")) setAutoSkipRecap(o.optBoolean("autoSkipRecap"))
         if (o.has("skipFiller")) setSkipFiller(o.optBoolean("skipFiller"))
         if (o.has("videoEffect")) setVideoEffect(o.optString("videoEffect"))
+        PlaybackBufferSize.entries.firstOrNull { it.name == o.optString("playbackBufferSize") }?.let(::setPlaybackBufferSize)
     }
 }

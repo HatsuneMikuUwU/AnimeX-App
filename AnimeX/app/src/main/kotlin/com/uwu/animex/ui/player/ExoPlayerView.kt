@@ -170,15 +170,18 @@ internal fun ExoView(
                 val extractors =
                     DefaultExtractorsFactory()
                         .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
+                val bufferSize = PlayerPrefs.playbackBufferSize.value
                 val loadControl =
                     DefaultLoadControl
                         .Builder()
                         .setBufferDurationsMs(
-                            BUFFER_MIN_MS,
-                            BUFFER_MAX_MS,
+                            bufferSize.scaleDurationMs(BUFFER_MIN_MS),
+                            bufferSize.scaleDurationMs(BUFFER_MAX_MS),
                             BUFFER_FOR_PLAYBACK_MS,
                             BUFFER_FOR_REBUFFER_MS,
-                        ).setPrioritizeTimeOverSizeThresholds(true)
+                        ).apply {
+                            bufferSize.targetBufferBytes()?.let { setTargetBufferBytes(it) }
+                        }.setPrioritizeTimeOverSizeThresholds(true)
                         .build()
                 ExoPlayer
                     .Builder(ctx, renderers)

@@ -32,6 +32,7 @@ import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.Onboarding
+import com.uwu.animex.data.discord.DiscordRpcPrefs
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.SearchHistory
@@ -85,6 +86,7 @@ class MainActivity : ComponentActivity() {
         CuplixSaved.init(this)
         CuplixWatched.init(this)
         PlayerPrefs.init(this)
+        DiscordRpcPrefs.init(this)
         History.init(this)
         Progress.init(this)
         Bookmarks.init(this)

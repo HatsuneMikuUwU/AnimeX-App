@@ -119,6 +119,8 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.ui.util.DisplayRefreshRate
+import com.uwu.animex.data.discord.DiscordActivitySnapshot
+import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -677,6 +679,59 @@ fun PlayerScreen(
         onDispose {
             if (p != null && listener != null) p.removeListener(listener)
             DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
+        }
+    }
+
+    DisposableEffect(playerRef, activeTitle, curIndex, aniZip, artworkOverride) {
+        val p = playerRef
+        val animeName = activeTitle.substringBeforeLast(" - Ep ", activeTitle)
+        val epLabel = curIndex?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
+        val epTitle =
+            curIndex?.trim()?.toIntOrNull()?.let { epNum ->
+                aniZip?.episodes?.get(epNum)?.title?.trim()?.takeIf { it.isNotBlank() }
+            }
+        val poster =
+            artworkOverride?.poster?.takeIf { it.isNotBlank() }
+                ?: MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() }
+                ?: artworkOverride?.cover?.takeIf { it.isNotBlank() }
+
+        fun syncDiscord(playing: Boolean) {
+            DiscordRpcManager.updateActivity(
+                DiscordActivitySnapshot(
+                    animeTitle = animeName,
+                    episodeLabel = epLabel,
+                    episodeTitle = epTitle,
+                    posterUrl = poster,
+                    isPlaying = playing,
+                    positionMs = p?.currentPosition?.coerceAtLeast(0L) ?: 0L,
+                    durationMs = p?.duration?.coerceAtLeast(0L) ?: 0L,
+                    isLive = false,
+                ),
+            )
+        }
+
+        syncDiscord(p?.isPlaying == true)
+        val listener =
+            if (p != null) {
+                object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        syncDiscord(isPlaying)
+                    }
+
+                    override fun onPositionDiscontinuity(
+                        oldPosition: Player.PositionInfo,
+                        newPosition: Player.PositionInfo,
+                        reason: Int,
+                    ) {
+                        if (p.isPlaying) syncDiscord(true)
+                    }
+                }.also { p.addListener(it) }
+            } else {
+                null
+            }
+        onDispose {
+            if (p != null && listener != null) p.removeListener(listener)
+            DiscordRpcManager.clearActivity()
         }
     }
     var miniPlayWhenReady by remember { mutableStateOf(true) }

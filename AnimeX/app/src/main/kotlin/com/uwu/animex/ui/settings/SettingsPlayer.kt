@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.FastForward
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Percent
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.PlaybackBufferSize
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -91,6 +93,7 @@ internal fun PlayerGroup() {
     val pauseOnNoisy by PlayerPrefs.pauseOnNoisy.collectAsStateWithLifecycle()
     val backgroundPlay by PlayerPrefs.backgroundPlay.collectAsStateWithLifecycle()
     val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val bufferSize by PlayerPrefs.playbackBufferSize.collectAsStateWithLifecycle()
     val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showVideoEffectDialog by rememberSaveable { mutableStateOf(false) }
@@ -99,6 +102,7 @@ internal fun PlayerGroup() {
     var showTimeoutDialog by rememberSaveable { mutableStateOf(false) }
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
+    var showBufferDialog by rememberSaveable { mutableStateOf(false) }
 
     SettingGroup(
         icon = Icons.Outlined.PlayCircle,
@@ -109,7 +113,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.Percent,
             title = AppStrings.get(R.string.str_when_an_episode_counts_as_watched),
             subtitle = "${(progressPref * 100).toInt()}%",
-            shape = itemShape(0, 28),
+            shape = itemShape(0, 29),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -120,7 +124,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.Sync,
             title = AppStrings.get(R.string.str_switch_quality_on_load_failure),
             subtitle = AppStrings.get(R.string.str_automatically_try_another_quality_if_video),
-            shape = itemShape(1, 28),
+            shape = itemShape(1, 29),
             checked = switchOnFail,
             enabled = true,
             onChange = PlayerPrefs::setSwitchOnFailure,
@@ -129,7 +133,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.ScreenRotation,
             title = AppStrings.get(R.string.str_screen_orientation),
             subtitle = orientation.label,
-            shape = itemShape(2, 28),
+            shape = itemShape(2, 29),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -145,7 +149,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_requires_android_13_or_higher)
                 },
-            shape = itemShape(3, 28),
+            shape = itemShape(3, 29),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -157,7 +161,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.HourglassEmpty,
             title = AppStrings.get(R.string.str_show_center_loading_spinner),
             subtitle = AppStrings.get(R.string.str_show_loading_spinner_while_buffering),
-            shape = itemShape(4, 28),
+            shape = itemShape(4, 29),
             checked = showLoading,
             enabled = true,
             onChange = PlayerPrefs::setShowLoadingCircle,
@@ -166,7 +170,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.BrightnessMedium,
             title = AppStrings.get(R.string.str_remember_last_brightness_volume),
             subtitle = AppStrings.get(R.string.str_restore_previous_brightness_and_volume_when),
-            shape = itemShape(5, 28),
+            shape = itemShape(5, 29),
             checked = rememberLevels,
             enabled = true,
             onChange = PlayerPrefs::setRememberLevels,
@@ -175,7 +179,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.PlayArrow,
             title = AppStrings.get(R.string.str_autoplay_next_episode),
             subtitle = AppStrings.get(R.string.str_count_down_and_auto_play_the),
-            shape = itemShape(6, 28),
+            shape = itemShape(6, 29),
             checked = autoplay,
             enabled = true,
             onChange = PlayerPrefs::setAutoplayEnabled,
@@ -184,7 +188,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.Schedule,
             title = AppStrings.get(R.string.str_invert_duration_display),
             subtitle = AppStrings.get(R.string.str_left_remaining_time_right_current_position),
-            shape = itemShape(7, 28),
+            shape = itemShape(7, 29),
             checked = invertDuration,
             enabled = true,
             onChange = PlayerPrefs::setInvertDuration,
@@ -193,7 +197,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.Fullscreen,
             title = AppStrings.get(R.string.str_fullscreen),
             subtitle = AppStrings.get(R.string.str_hide_status_navigation_bars_while_watching),
-            shape = itemShape(8, 28),
+            shape = itemShape(8, 29),
             checked = playerFullscreen,
             enabled = true,
             onChange = PlayerPrefs::setPlayerFullscreen,
@@ -202,7 +206,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.SlowMotionVideo,
             title = AppStrings.get(R.string.str_reduce_motion),
             subtitle = AppStrings.get(R.string.str_faster_or_minimal_player_control_animations),
-            shape = itemShape(9, 28),
+            shape = itemShape(9, 29),
             checked = reduceMotion,
             enabled = true,
             onChange = PlayerPrefs::setReduceMotion,
@@ -211,7 +215,7 @@ internal fun PlayerGroup() {
             icon = Icons.AutoMirrored.Outlined.OpenInNew,
             title = AppStrings.get(R.string.str_always_open_in_external_player),
             subtitle = AppStrings.get(R.string.str_open_direct_streams_immediately_in_vlc),
-            shape = itemShape(10, 28),
+            shape = itemShape(10, 29),
             checked = alwaysExternal,
             enabled = true,
             onChange = PlayerPrefs::setAlwaysUseExternal,
@@ -220,7 +224,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.Apps,
             title = AppStrings.get(R.string.str_favorite_external_player),
             subtitle = if (externalPkg.isBlank()) AppStrings.get(R.string.str_let_the_system_choose) else externalPkg,
-            shape = itemShape(11, 28),
+            shape = itemShape(11, 29),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -231,7 +235,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.TouchApp,
             title = AppStrings.get(R.string.str_player_gestures),
             subtitle = AppStrings.get(R.string.str_double_tap_hold_for_2x_swipe),
-            shape = itemShape(12, 28),
+            shape = itemShape(12, 29),
             checked = gesturesEnabled,
             enabled = true,
             onChange = PlayerPrefs::setGesturesEnabled,
@@ -245,7 +249,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(13, 28),
+            shape = itemShape(13, 29),
             checked = swapVolBright,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setSwapVolumeBrightness,
@@ -259,7 +263,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(14, 28),
+            shape = itemShape(14, 29),
             checked = swapIndicator,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setSwapIndicator,
@@ -273,7 +277,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(15, 28),
+            shape = itemShape(15, 29),
             checked = displayVolPer,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setDisplayVolPer,
@@ -287,7 +291,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(16, 28),
+            shape = itemShape(16, 29),
             checked = volumeBoost,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setVolumeBoost,
@@ -296,7 +300,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.MusicNote,
             title = AppStrings.get(R.string.str_audio_focus),
             subtitle = AppStrings.get(R.string.str_automatically_pause_video_when_another_app),
-            shape = itemShape(17, 28),
+            shape = itemShape(17, 29),
             checked = audioFocus,
             enabled = true,
             onChange = PlayerPrefs::setAudioFocus,
@@ -305,7 +309,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.Headphones,
             title = AppStrings.get(R.string.str_pause_when_headset_unplugged),
             subtitle = AppStrings.get(R.string.str_prevent_audio_from_suddenly_playing_through),
-            shape = itemShape(18, 28),
+            shape = itemShape(18, 29),
             checked = pauseOnNoisy,
             enabled = true,
             onChange = PlayerPrefs::setPauseOnNoisy,
@@ -314,7 +318,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.PlayCircle,
             title = AppStrings.get(R.string.str_background_playback),
             subtitle = AppStrings.get(R.string.str_keep_audio_playing_when_the_screen),
-            shape = itemShape(19, 28),
+            shape = itemShape(19, 29),
             checked = backgroundPlay,
             enabled = true,
             onChange = PlayerPrefs::setBackgroundPlay,
@@ -329,7 +333,7 @@ internal fun PlayerGroup() {
                     AppStrings.get(R.string.str_hidden_in_fullscreen) +
                         PlayerButton.entries.filter { it in hidden }.joinToString { it.label }
                 },
-            shape = itemShape(20, 28),
+            shape = itemShape(20, 29),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -340,7 +344,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.Timer,
             title = AppStrings.get(R.string.str_hide_controls_after),
             subtitle = AppStrings.get(R.string.fmt_seconds, controlsTimeout / 1000),
-            shape = itemShape(21, 28),
+            shape = itemShape(21, 29),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -351,7 +355,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.FastForward,
             title = AppStrings.get(R.string.str_intro_skip_duration),
             subtitle = AppStrings.get(R.string.fmt_seconds, skipIntroMs / 1000),
-            shape = itemShape(22, 28),
+            shape = itemShape(22, 29),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -362,7 +366,7 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.FastForward,
             title = AppStrings.get(R.string.str_enable_aniskip),
             subtitle = AppStrings.get(R.string.str_show_skip_opening_ending_and_recap),
-            shape = itemShape(23, 28),
+            shape = itemShape(23, 29),
             checked = aniSkipEnabled,
             enabled = true,
             onChange = PlayerPrefs::setAniSkipEnabled,
@@ -376,7 +380,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_aniskip_first)
                 },
-            shape = itemShape(24, 28),
+            shape = itemShape(24, 29),
             checked = autoSkipOp,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipOp,
@@ -390,7 +394,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_aniskip_first)
                 },
-            shape = itemShape(25, 28),
+            shape = itemShape(25, 29),
             checked = autoSkipEd,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipEd,
@@ -404,7 +408,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_aniskip_first)
                 },
-            shape = itemShape(26, 28),
+            shape = itemShape(26, 29),
             checked = autoSkipRecap,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipRecap,
@@ -413,10 +417,21 @@ internal fun PlayerGroup() {
             icon = Icons.Outlined.FastForward,
             title = AppStrings.get(R.string.str_auto_skip_filler),
             subtitle = AppStrings.get(R.string.str_automatically_skip_filler_episodes_when_playing_next),
-            shape = itemShape(27, 28),
+            shape = itemShape(27, 29),
             checked = skipFiller,
             enabled = true,
             onChange = PlayerPrefs::setSkipFiller,
+        )
+        PrefItem(
+            icon = Icons.Outlined.Memory,
+            title = AppStrings.get(R.string.str_playback_buffer_size),
+            subtitle = bufferSize.label,
+            shape = itemShape(28, 29),
+            container = cs.surfaceContainerHighest,
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showBufferDialog = true },
         )
     }
 
@@ -531,6 +546,18 @@ internal fun PlayerGroup() {
             label = { it.label },
             onSelect = { choice -> PlayerPrefs.setDefaultOrientation(choice) },
             onDismiss = { showOrientDialog = false },
+        )
+    }
+
+    if (showBufferDialog) {
+        OptionDialog(
+            icon = Icons.Outlined.Memory,
+            title = AppStrings.get(R.string.str_playback_buffer_size),
+            options = PlaybackBufferSize.entries,
+            selected = bufferSize,
+            label = { it.label },
+            onSelect = PlayerPrefs::setPlaybackBufferSize,
+            onDismiss = { showBufferDialog = false },
         )
     }
 

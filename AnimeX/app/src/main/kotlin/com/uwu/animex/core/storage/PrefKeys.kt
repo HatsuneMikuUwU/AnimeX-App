@@ -216,6 +216,17 @@ object PrefKeys {
         const val SKIP_FILLER = "skip_filler"
         const val MINI_PLAYER_FLOATING = "mini_player_floating"
         const val VIDEO_EFFECT = "video_effect"
+        const val PLAYBACK_BUFFER_SIZE = "playback_buffer_size"
+    }
+
+    object Discord {
+        const val FILE = "discord_rpc"
+        const val ENABLED = "enabled"
+        const val TOKEN = "token"
+        const val USERNAME = "username"
+        const val SHOW_TIMESTAMPS = "show_timestamps"
+        const val SHOW_ARTWORK = "show_artwork"
+        const val SHOW_EPISODE_TITLE = "show_episode_title"
     }
 
     object SyncSource {
