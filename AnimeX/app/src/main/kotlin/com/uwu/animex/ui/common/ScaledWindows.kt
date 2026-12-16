@@ -47,7 +47,6 @@ import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassMaterial
-import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import androidx.compose.runtime.DisposableEffect
 
@@ -68,13 +67,13 @@ internal fun RegisterGlassOverlay() {
 @Composable
 internal fun rememberAppGlassMaterial(
     cs: ColorScheme,
-    isDark: Boolean,
 ): GlassMaterial =
-    remember(cs.background, isDark) {
-        GlassMaterials.dialogGlass(isDark).copy(
-            third =
+    remember(cs.surfaceContainer) {
+        GlassMaterial(
+            blurRadius = 25.dp,
+            first =
                 GlassColorLayer(
-                    color = cs.background.copy(alpha = if (isDark) 0.56f else 0.52f),
+                    color = cs.surfaceContainer.copy(alpha = 0.8f),
                     mode = GlassColorBlendMode.SrcOver,
                 ),
         )
@@ -156,7 +155,7 @@ fun AppModalBottomSheet(
     val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
     val isDark = cs.background.luminance() < 0.5f
     val glassActive = backdrop != null && isRuntimeShaderSupported()
-    val material = rememberAppGlassMaterial(cs, isDark)
+    val material = rememberAppGlassMaterial(cs)
     val stroke = appGlassEdgeStroke(isDark)
     val sheetColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
     var visible by remember { mutableStateOf(false) }
@@ -258,7 +257,7 @@ fun AppModalBottomSheet(
         dragHandleColor = cs.onSurfaceVariant.copy(alpha = 0.35f),
         material = material,
         stroke = stroke,
-        containerColor = cs.background,
+        containerColor = if (glassActive) cs.surfaceContainer else cs.background,
         onDismissFinished = { latestOnDismiss() },
         scrollOffset = scrollOffset,
     ) { headerPadding ->
