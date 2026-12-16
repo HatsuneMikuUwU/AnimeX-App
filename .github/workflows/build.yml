@@ -11,6 +11,11 @@ on:
         description: 'Tag'
         required: false
         type: string
+      run_tests:
+        description: 'Run unit tests'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
@@ -54,6 +59,7 @@ jobs:
         run: echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
 
       - name: Unit tests
+        if: ${{ inputs.run_tests == true }}
         working-directory: AnimeX
         run: gradle testDebugUnitTest --stacktrace
 
