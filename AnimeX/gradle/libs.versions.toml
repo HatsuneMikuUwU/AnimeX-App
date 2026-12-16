@@ -32,7 +32,7 @@ playServicesBase = "18.11.1"
 # UI & Third-Party
 materialKolor = "6.1.0"
 composePlaceholder = "1.0.12"
-miuix = "0.9.5-rc06"
+miuix = "0.9.5-fd606f8c-SNAPSHOT"
 
 # Testing
 junit = "4.13.2"
