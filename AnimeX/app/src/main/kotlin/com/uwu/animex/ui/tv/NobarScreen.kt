@@ -11,8 +11,8 @@ import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
-import android.view.View
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -26,6 +26,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,8 +105,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
@@ -147,6 +148,8 @@ import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.discord.DiscordActivitySnapshot
+import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerButton
@@ -168,22 +171,19 @@ import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.PipHelper
-import com.uwu.animex.ui.util.DisplayRefreshRate
-import com.uwu.animex.data.discord.DiscordActivitySnapshot
-import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.ui.player.PlayerOptionPanel
-import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectApplier
+import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
+import com.uwu.animex.ui.util.DisplayRefreshRate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.glass.glassPress
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.squircle.squircleClip
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import top.yukonga.miuix.kmp.glass.glassPress
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
 private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
@@ -576,7 +576,8 @@ fun NobarScreen(
                 loadError = null
             }
             val res = runSuspendCatching { UserApi.tvState() }
-            res.onSuccess { applyState(it) }
+            res
+                .onSuccess { applyState(it) }
                 .onFailure { err ->
                     initialLoading = false
                     if (tvState == null) {
@@ -964,8 +965,7 @@ fun NobarScreen(
                                 }
                             },
                         )
-                    }
-                    .pointerInput(
+                    }.pointerInput(
                         activity,
                         audioManager,
                         locked,
@@ -1031,7 +1031,12 @@ fun NobarScreen(
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context ->
-                        (LayoutInflater.from(context).inflate(R.layout.player_texture_view, null, false) as PlayerView).apply {
+                        (
+                            LayoutInflater
+                                .from(
+                                    context,
+                                ).inflate(R.layout.player_texture_view, null, false) as PlayerView
+                        ).apply {
                             layoutParams =
                                 ViewGroup.LayoutParams(
                                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1190,7 +1195,13 @@ fun NobarScreen(
                                     Icons.AutoMirrored.Outlined.VolumeUp
                                 },
                             contentDescription = null,
-                            tint = if (kind == GestureHudKind.VOLUME && gestureHudValue > 1f) Color(0xFFFFB74D) else Color.White,
+                            tint = if (kind == GestureHudKind.VOLUME &&
+                                gestureHudValue > 1f
+                            ) {
+                                Color(0xFFFFB74D)
+                            } else {
+                                Color.White
+                            },
                             modifier = Modifier.size(20.dp),
                         )
                         LinearProgressIndicator(
@@ -1228,233 +1239,235 @@ fun NobarScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                     // Top Bar (hidden while IME keyboard is open to avoid overlapping in landscape)
                     if (!imeVisible) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.TopCenter)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent),
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.TopCenter)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent),
+                                        ),
+                                    ).displayCutoutPadding()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            NobarGlassCircleButton(
+                                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = stringResource(R.string.str_back),
+                                onClick = onBack,
+                            )
+
+                            // LIVE / OFF AIR pill (tap to resync live)
+                            Surface(
+                                onClick =
+                                    hapticClick {
+                                        controlsTouchTick++
+                                        resyncLive(forceReload = false)
+                                    },
+                                shape = CircleShape,
+                                color = if (onAir) Color(0xFFE53935) else GlassFill,
+                                border = if (onAir) null else GlassBorder,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(6.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.White),
+                                    )
+                                    Text(
+                                        text =
+                                            if (onAir) {
+                                                stringResource(R.string.nobar_live_badge)
+                                            } else {
+                                                stringResource(R.string.nobar_off_air_badge)
+                                            },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                    )
+                                }
+                            }
+
+                            // Viewer count glass pill
+                            Surface(
+                                shape = CircleShape,
+                                color = GlassFill,
+                                border = GlassBorder,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.RemoveRedEye,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = formatViewerCount(viewerCount),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                            }
+
+                            // Channel label in Top Bar (current anime info lives above bottom bar)
+                            Text(
+                                text =
+                                    st?.channelTitle?.takeIf { it.isNotBlank() } ?: stringResource(
+                                        R.string.nobar_title,
                                     ),
-                                )
-                                .displayCutoutPadding()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        NobarGlassCircleButton(
-                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.str_back),
-                            onClick = onBack,
-                        )
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
 
-                        // LIVE / OFF AIR pill (tap to resync live)
-                        Surface(
-                            onClick =
-                                hapticClick {
-                                    controlsTouchTick++
-                                    resyncLive(forceReload = false)
-                                },
-                            shape = CircleShape,
-                            color = if (onAir) Color(0xFFE53935) else GlassFill,
-                            border = if (onAir) null else GlassBorder,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White),
-                                )
-                                Text(
-                                    text =
-                                        if (onAir) {
-                                            stringResource(R.string.nobar_live_badge)
-                                        } else {
-                                            stringResource(R.string.nobar_off_air_badge)
-                                        },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
+                            // Open anime detail pill
+                            val movieId = st?.current?.movieId?.takeIf { it.isNotBlank() }
+                            if (movieId != null) {
+                                NobarGlassCircleButton(
+                                    icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    contentDescription = stringResource(R.string.nobar_open_anime),
+                                    onClick = { onOpenDetail(movieId) },
                                 )
                             }
-                        }
 
-                        // Viewer count glass pill
-                        Surface(
-                            shape = CircleShape,
-                            color = GlassFill,
-                            border = GlassBorder,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.RemoveRedEye,
+                            // Toggle floating comments
+                            NobarGlassCircleButton(
+                                icon = Icons.Outlined.ChatBubbleOutline,
+                                contentDescription = stringResource(R.string.nobar_comments_toggle),
+                                tint = if (commentsEnabled) Color.White else Color.White.copy(alpha = 0.42f),
+                                onClick = {
+                                    commentsEnabled = !commentsEnabled
+                                    controlsTouchTick++
+                                },
+                            )
+
+                            // Lock screen button (respects PlayerPrefs.hiddenButtons)
+                            if (PlayerButton.LOCK !in hiddenButtons) {
+                                NobarGlassCircleButton(
+                                    icon = Icons.Outlined.Lock,
+                                    contentDescription = stringResource(R.string.str_lock),
+                                    onClick = {
+                                        locked = true
+                                        controlsVisible = false
+                                        lockTapKey++
+                                    },
+                                )
+                            }
+
+                            // Rotate button (respects PlayerPrefs.hiddenButtons)
+                            if (PlayerButton.ROTATE !in hiddenButtons) {
+                                NobarGlassCircleButton(
+                                    icon = Icons.Outlined.ScreenRotation,
                                     contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Text(
-                                    text = formatViewerCount(viewerCount),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.SemiBold,
+                                    onClick = {
+                                        landscapeLocked = !landscapeLocked
+                                        controlsTouchTick++
+                                    },
                                 )
                             }
-                        }
 
-                        // Channel label in Top Bar (current anime info lives above bottom bar)
-                        Text(
-                            text = st?.channelTitle?.takeIf { it.isNotBlank() } ?: stringResource(R.string.nobar_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-
-                        // Open anime detail pill
-                        val movieId = st?.current?.movieId?.takeIf { it.isNotBlank() }
-                        if (movieId != null) {
-                            NobarGlassCircleButton(
-                                icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = stringResource(R.string.nobar_open_anime),
-                                onClick = { onOpenDetail(movieId) },
-                            )
-                        }
-
-                        // Toggle floating comments
-                        NobarGlassCircleButton(
-                            icon = Icons.Outlined.ChatBubbleOutline,
-                            contentDescription = stringResource(R.string.nobar_comments_toggle),
-                            tint = if (commentsEnabled) Color.White else Color.White.copy(alpha = 0.42f),
-                            onClick = {
-                                commentsEnabled = !commentsEnabled
-                                controlsTouchTick++
-                            },
-                        )
-
-                        // Lock screen button (respects PlayerPrefs.hiddenButtons)
-                        if (PlayerButton.LOCK !in hiddenButtons) {
-                            NobarGlassCircleButton(
-                                icon = Icons.Outlined.Lock,
-                                contentDescription = stringResource(R.string.str_lock),
-                                onClick = {
-                                    locked = true
-                                    controlsVisible = false
-                                    lockTapKey++
-                                },
-                            )
-                        }
-
-                        // Rotate button (respects PlayerPrefs.hiddenButtons)
-                        if (PlayerButton.ROTATE !in hiddenButtons) {
-                            NobarGlassCircleButton(
-                                icon = Icons.Outlined.ScreenRotation,
-                                contentDescription = null,
-                                onClick = {
-                                    landscapeLocked = !landscapeLocked
-                                    controlsTouchTick++
-                                },
-                            )
-                        }
-
-                        // Sleep timer button (respects PlayerPrefs.hiddenButtons)
-                        if (PlayerButton.SLEEP !in hiddenButtons) {
-                            NobarGlassPillButton(
-                                icon = Icons.Outlined.Bedtime,
-                                label =
-                                    if (sleepRemainingSec > 0) {
-                                        "${(sleepRemainingSec + 59) / 60}m"
-                                    } else {
-                                        stringResource(R.string.str_sleep_timer)
+                            // Sleep timer button (respects PlayerPrefs.hiddenButtons)
+                            if (PlayerButton.SLEEP !in hiddenButtons) {
+                                NobarGlassPillButton(
+                                    icon = Icons.Outlined.Bedtime,
+                                    label =
+                                        if (sleepRemainingSec > 0) {
+                                            "${(sleepRemainingSec + 59) / 60}m"
+                                        } else {
+                                            stringResource(R.string.str_sleep_timer)
+                                        },
+                                    active = sleepRemainingSec > 0,
+                                    onClick = {
+                                        controlsTouchTick++
+                                        showQualityDialog = false
+                                        showEffectDialog = false
+                                        showSleepDialog = true
                                     },
-                                active = sleepRemainingSec > 0,
-                                onClick = {
-                                    controlsTouchTick++
-                                    showQualityDialog = false
-                                    showEffectDialog = false
-                                    showSleepDialog = true
-                                },
-                            )
-                        }
+                                )
+                            }
 
-                        // Video Effect button (respects PlayerPrefs.hiddenButtons)
-                        if (VideoEffectsSupported && PlayerButton.VIDEO_EFFECT !in hiddenButtons) {
-                            NobarGlassCircleButton(
-                                icon = Icons.Outlined.AutoAwesome,
-                                contentDescription = stringResource(R.string.str_video_effects),
-                                tint =
-                                    if (videoEffect != VideoEffectPreset.OFF) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        Color.White
+                            // Video Effect button (respects PlayerPrefs.hiddenButtons)
+                            if (VideoEffectsSupported && PlayerButton.VIDEO_EFFECT !in hiddenButtons) {
+                                NobarGlassCircleButton(
+                                    icon = Icons.Outlined.AutoAwesome,
+                                    contentDescription = stringResource(R.string.str_video_effects),
+                                    tint =
+                                        if (videoEffect != VideoEffectPreset.OFF) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            Color.White
+                                        },
+                                    onClick = {
+                                        controlsTouchTick++
+                                        showQualityDialog = false
+                                        showSleepDialog = false
+                                        showEffectDialog = true
                                     },
-                                onClick = {
-                                    controlsTouchTick++
-                                    showQualityDialog = false
-                                    showSleepDialog = false
-                                    showEffectDialog = true
-                                },
-                            )
-                        }
+                                )
+                            }
 
-                        // PiP button (respects PlayerPrefs.enablePip)
-                        if (PipHelper.isSupported(activity)) {
+                            // PiP button (respects PlayerPrefs.enablePip)
+                            if (PipHelper.isSupported(activity)) {
+                                NobarGlassCircleButton(
+                                    icon = Icons.Outlined.PictureInPictureAlt,
+                                    contentDescription = null,
+                                    onClick = {
+                                        controlsVisible = false
+                                        PipHelper.enter(activity)
+                                    },
+                                )
+                            }
+
+                            // Quality selector glass pill (respects PlayerPrefs.hiddenButtons)
+                            if (PlayerButton.QUALITY !in hiddenButtons && currentSources.size > 1) {
+                                NobarGlassPillButton(
+                                    icon = Icons.Outlined.HighQuality,
+                                    label = activeSource?.label() ?: "Auto",
+                                    onClick = {
+                                        controlsTouchTick++
+                                        showEffectDialog = false
+                                        showSleepDialog = false
+                                        showQualityDialog = true
+                                    },
+                                )
+                            }
+
+                            // Screen scale glass pill (respects PlayerPrefs.hiddenButtons)
+                            if (PlayerButton.RESIZE !in hiddenButtons) {
+                                NobarGlassPillButton(
+                                    icon = Icons.Outlined.AspectRatio,
+                                    label = resizeModeLabel(resizeMode),
+                                    onClick = ::cycleResizeMode,
+                                )
+                            }
+
+                            // Refresh
                             NobarGlassCircleButton(
-                                icon = Icons.Outlined.PictureInPictureAlt,
-                                contentDescription = null,
-                                onClick = {
-                                    controlsVisible = false
-                                    PipHelper.enter(activity)
-                                },
-                            )
-                        }
-
-                        // Quality selector glass pill (respects PlayerPrefs.hiddenButtons)
-                        if (PlayerButton.QUALITY !in hiddenButtons && currentSources.size > 1) {
-                            NobarGlassPillButton(
-                                icon = Icons.Outlined.HighQuality,
-                                label = activeSource?.label() ?: "Auto",
+                                icon = Icons.Outlined.Refresh,
+                                contentDescription = stringResource(R.string.nobar_refresh),
                                 onClick = {
                                     controlsTouchTick++
-                                    showEffectDialog = false
-                                    showSleepDialog = false
-                                    showQualityDialog = true
+                                    fetchHttpState(silent = true)
+                                    realtimeClient.requestState()
                                 },
                             )
                         }
-
-                        // Screen scale glass pill (respects PlayerPrefs.hiddenButtons)
-                        if (PlayerButton.RESIZE !in hiddenButtons) {
-                            NobarGlassPillButton(
-                                icon = Icons.Outlined.AspectRatio,
-                                label = resizeModeLabel(resizeMode),
-                                onClick = ::cycleResizeMode,
-                            )
-                        }
-
-                        // Refresh
-                        NobarGlassCircleButton(
-                            icon = Icons.Outlined.Refresh,
-                            contentDescription = stringResource(R.string.nobar_refresh),
-                            onClick = {
-                                controlsTouchTick++
-                                fetchHttpState(silent = true)
-                                realtimeClient.requestState()
-                            },
-                        )
-                    }
                     }
 
                     // Bottom Glass Bar: live timeline + inline comment composer + love button
@@ -1467,8 +1480,7 @@ fun NobarScreen(
                                     Brush.verticalGradient(
                                         listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f)),
                                     ),
-                                )
-                                .displayCutoutPadding()
+                                ).displayCutoutPadding()
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {

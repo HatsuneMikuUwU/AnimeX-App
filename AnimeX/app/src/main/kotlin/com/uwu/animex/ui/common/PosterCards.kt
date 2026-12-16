@@ -41,7 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import top.yukonga.miuix.kmp.squircle.squircleClip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -57,6 +56,7 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

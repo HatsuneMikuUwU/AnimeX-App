@@ -59,9 +59,9 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.OptionSelectionSheet
 import com.uwu.animex.ui.common.SortFloatingActionButton
-import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
 
@@ -125,19 +125,20 @@ fun MovieCuplixScreen(
                         force = isRefresh,
                     )
                 }
-            fetched.onSuccess { list ->
-                if (reset) {
-                    clips = list.distinctBy { cuplixKey(it) }
-                } else {
-                    val existing = clips.mapTo(HashSet()) { cuplixKey(it) }
-                    val merged = clips + list.filter { existing.add(cuplixKey(it)) }
-                    clips = merged
+            fetched
+                .onSuccess { list ->
+                    if (reset) {
+                        clips = list.distinctBy { cuplixKey(it) }
+                    } else {
+                        val existing = clips.mapTo(HashSet()) { cuplixKey(it) }
+                        val merged = clips + list.filter { existing.add(cuplixKey(it)) }
+                        clips = merged
+                    }
+                    page = targetPage
+                    hasMore = list.isNotEmpty()
+                }.onFailure {
+                    loadFailed = true
                 }
-                page = targetPage
-                hasMore = list.isNotEmpty()
-            }.onFailure {
-                loadFailed = true
-            }
             loading = false
             loadingMore = false
             refreshing = false

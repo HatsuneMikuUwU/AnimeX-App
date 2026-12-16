@@ -753,48 +753,48 @@ private fun GreetingPresetSheet(
                     }
                 }
             }
-                itemsIndexed(presets, key = { idx, _ -> "${selectedSlot.name}:$idx" }) { index, message ->
-                    val isCurrent = currentBody == message
-                    SheetItemSurface(shape = groupedItemShape(index, presets.size)) {
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable(onClick = hapticClick { onPick(selectedSlot, message) })
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            itemsIndexed(presets, key = { idx, _ -> "${selectedSlot.name}:$idx" }) { index, message ->
+                val isCurrent = currentBody == message
+                SheetItemSurface(shape = groupedItemShape(index, presets.size)) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = hapticClick { onPick(selectedSlot, message) })
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (isCurrent) cs.primary else cs.secondaryContainer,
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isCurrent) cs.primary else cs.secondaryContainer,
-                            ) {
-                                Text(
-                                    text = "${index + 1}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (isCurrent) cs.onPrimary else cs.onSecondaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                )
-                            }
                             Text(
-                                text = message,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = cs.onSurface,
-                                modifier = Modifier.weight(1f),
+                                text = "${index + 1}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isCurrent) cs.onPrimary else cs.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             )
-                            if (isCurrent) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    tint = cs.primary,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
+                        }
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = cs.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (isCurrent) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = cs.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
                 }
-                item(key = "bottom") { Spacer(Modifier.height(24.dp)) }
+            }
+            item(key = "bottom") { Spacer(Modifier.height(24.dp)) }
         }
     }
 }

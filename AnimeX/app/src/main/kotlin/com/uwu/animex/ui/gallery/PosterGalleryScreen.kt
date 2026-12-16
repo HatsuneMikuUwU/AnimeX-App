@@ -83,15 +83,15 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.OptionSelectionSheet
-import com.uwu.animex.ui.common.SortFloatingActionButton
-import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.SortFloatingActionButton
+import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -458,8 +458,7 @@ fun PosterGalleryScreen(
                                                     .size(160.dp, 240.dp)
                                                     .hapticClick {
                                                         viewerItem = activePosterUrl to null
-                                                    }
-                                                    .squircleClip(20.dp),
+                                                    }.squircleClip(20.dp),
                                             radius = 20.dp,
                                         )
                                     }

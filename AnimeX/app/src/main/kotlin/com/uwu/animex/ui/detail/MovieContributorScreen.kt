@@ -19,9 +19,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Visibility
@@ -59,19 +59,19 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.MovieContributor
+import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.background.screenContainerColor
-import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.profile.formatCount
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -341,9 +341,21 @@ private fun ContributorCard(
                             1, 2, in 3..10 -> {
                                 val (rankIcon, rankBg, rankFg) =
                                     when (rank) {
-                                        1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
-                                        2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
-                                        else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
+                                        1 -> Triple(
+                                            Icons.Filled.EmojiEvents,
+                                            cs.primaryContainer,
+                                            cs.onPrimaryContainer,
+                                        )
+                                        2 -> Triple(
+                                            Icons.Filled.WorkspacePremium,
+                                            cs.secondaryContainer,
+                                            cs.onSecondaryContainer,
+                                        )
+                                        else -> Triple(
+                                            Icons.Filled.MilitaryTech,
+                                            cs.tertiaryContainer,
+                                            cs.onTertiaryContainer,
+                                        )
                                     }
                                 Surface(
                                     shape = CircleShape,
@@ -473,10 +485,28 @@ private fun ContributorPlaceholderCard() {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Box(Modifier.width(120.dp).height(14.dp).clip(RoundedCornerShape(6.dp)).defaultPlaceholder())
-                Box(Modifier.width(88.dp).height(11.dp).clip(RoundedCornerShape(6.dp)).defaultPlaceholder())
+                Box(
+                    Modifier
+                        .width(120.dp)
+                        .height(14.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .defaultPlaceholder(),
+                )
+                Box(
+                    Modifier
+                        .width(88.dp)
+                        .height(11.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .defaultPlaceholder(),
+                )
             }
-            Box(Modifier.width(56.dp).height(26.dp).clip(RoundedCornerShape(12.dp)).defaultPlaceholder())
+            Box(
+                Modifier
+                    .width(56.dp)
+                    .height(26.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .defaultPlaceholder(),
+            )
         }
     }
 }

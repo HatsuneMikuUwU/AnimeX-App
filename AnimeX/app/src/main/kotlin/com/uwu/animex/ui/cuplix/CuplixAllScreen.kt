@@ -48,17 +48,17 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
 import com.uwu.animex.ui.common.CuplixCardBadge
 import com.uwu.animex.ui.common.CuplixCardPlaceholder
+import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.OptionSelectionSheet
 import com.uwu.animex.ui.common.SortFloatingActionButton
-import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.DetailActionButton
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
 
@@ -76,8 +76,7 @@ private enum class CuplixAllSort(
     ;
 
     companion object {
-        fun fromApi(value: String?): CuplixAllSort =
-            entries.firstOrNull { it.apiValue == value } ?: Likes
+        fun fromApi(value: String?): CuplixAllSort = entries.firstOrNull { it.apiValue == value } ?: Likes
     }
 }
 

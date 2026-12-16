@@ -132,8 +132,7 @@ internal fun ProfileHistorySection(
                                     item.mediaId?.let { link(id, it) }
                                     picking = null
                                     onOpenDetail(id)
-                                }
-                                .padding(vertical = 6.dp),
+                                }.padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Poster(m.image_poster, Modifier.size(40.dp, 56.dp), 8.dp)

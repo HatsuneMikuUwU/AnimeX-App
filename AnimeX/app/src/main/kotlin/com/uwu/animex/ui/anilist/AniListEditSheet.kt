@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -85,16 +86,17 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.hapticToggle
 import com.uwu.animex.ui.tracker.DateField
 import com.uwu.animex.ui.tracker.DeleteRow
 import com.uwu.animex.ui.tracker.Notice
 import com.uwu.animex.ui.tracker.PRIORITY_LABELS
 import com.uwu.animex.ui.tracker.ProgressRow
-import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
 import com.uwu.animex.ui.tracker.SheetGroupGap
 import com.uwu.animex.ui.tracker.SwitchRow
 import com.uwu.animex.ui.tracker.TextRow
 import com.uwu.animex.ui.tracker.TrackerMirror
+import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
 import com.uwu.animex.ui.tracker.ValueRow
 import com.uwu.animex.ui.tracker.dateOf
 import com.uwu.animex.ui.tracker.millisOf
@@ -102,8 +104,6 @@ import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import androidx.compose.material3.Checkbox
-import com.uwu.animex.ui.common.hapticToggle
 
 private sealed interface AniState {
     data object Loading : AniState

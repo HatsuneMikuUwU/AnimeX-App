@@ -41,13 +41,49 @@ class DisplayRefreshRateTest {
 
     @Test
     fun shouldOverrideRefreshRate_matchesAppRefreshTypeRules() {
-        assertTrue(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.ALWAYS, portrait = false, fullscreen = false))
-        assertFalse(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.PORTRAIT, portrait = false, fullscreen = true))
-        assertTrue(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.PORTRAIT, portrait = true, fullscreen = false))
-        assertFalse(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.FULLSCREEN, portrait = true, fullscreen = false))
-        assertTrue(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.FULLSCREEN, portrait = false, fullscreen = true))
-        assertFalse(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.PORTRAIT_FULLSCREEN, portrait = false, fullscreen = false))
-        assertTrue(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.PORTRAIT_FULLSCREEN, portrait = true, fullscreen = false))
-        assertTrue(DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.PORTRAIT_FULLSCREEN, portrait = false, fullscreen = true))
+        assertTrue(
+            DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.ALWAYS, portrait = false, fullscreen = false),
+        )
+        assertFalse(
+            DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.PORTRAIT, portrait = false, fullscreen = true),
+        )
+        assertTrue(
+            DisplayRefreshRate.shouldOverrideRefreshRate(RefreshRateType.PORTRAIT, portrait = true, fullscreen = false),
+        )
+        assertFalse(
+            DisplayRefreshRate.shouldOverrideRefreshRate(
+                RefreshRateType.FULLSCREEN,
+                portrait = true,
+                fullscreen = false,
+            ),
+        )
+        assertTrue(
+            DisplayRefreshRate.shouldOverrideRefreshRate(
+                RefreshRateType.FULLSCREEN,
+                portrait = false,
+                fullscreen = true,
+            ),
+        )
+        assertFalse(
+            DisplayRefreshRate.shouldOverrideRefreshRate(
+                RefreshRateType.PORTRAIT_FULLSCREEN,
+                portrait = false,
+                fullscreen = false,
+            ),
+        )
+        assertTrue(
+            DisplayRefreshRate.shouldOverrideRefreshRate(
+                RefreshRateType.PORTRAIT_FULLSCREEN,
+                portrait = true,
+                fullscreen = false,
+            ),
+        )
+        assertTrue(
+            DisplayRefreshRate.shouldOverrideRefreshRate(
+                RefreshRateType.PORTRAIT_FULLSCREEN,
+                portrait = false,
+                fullscreen = true,
+            ),
+        )
     }
 }

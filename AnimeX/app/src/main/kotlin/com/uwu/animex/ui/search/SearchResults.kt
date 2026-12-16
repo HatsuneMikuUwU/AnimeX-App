@@ -356,4 +356,3 @@ private fun ResultRowCard(
         }
     }
 }
-

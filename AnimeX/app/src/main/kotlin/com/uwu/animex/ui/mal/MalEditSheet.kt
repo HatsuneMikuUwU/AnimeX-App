@@ -78,11 +78,11 @@ import com.uwu.animex.ui.tracker.Notice
 import com.uwu.animex.ui.tracker.PRIORITY_LABELS
 import com.uwu.animex.ui.tracker.ProgressRow
 import com.uwu.animex.ui.tracker.SCORE_LABELS
-import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
 import com.uwu.animex.ui.tracker.SheetGroupGap
 import com.uwu.animex.ui.tracker.SwitchRow
 import com.uwu.animex.ui.tracker.TextRow
 import com.uwu.animex.ui.tracker.TrackerMirror
+import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
 import com.uwu.animex.ui.tracker.ValueRow
 import com.uwu.animex.ui.tracker.dateOf
 import com.uwu.animex.ui.tracker.millisOf

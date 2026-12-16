@@ -28,8 +28,6 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.CuplixListData
-import com.uwu.animex.data.model.MovieContributor
-import com.uwu.animex.data.model.MovieContributorListData
 import com.uwu.animex.data.model.CuplixNext
 import com.uwu.animex.data.model.Envelope
 import com.uwu.animex.data.model.Episode
@@ -38,6 +36,8 @@ import com.uwu.animex.data.model.ExploreData
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.data.model.HomeData
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.model.MovieContributor
+import com.uwu.animex.data.model.MovieContributorListData
 import com.uwu.animex.data.model.MovieDetailData
 import com.uwu.animex.data.model.MovieListData
 import com.uwu.animex.data.model.Server

@@ -126,6 +126,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.core.notification.needsNotificationSetup
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipEpisode
@@ -136,8 +137,8 @@ import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.ArtworkOverrides
+import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
@@ -161,6 +162,7 @@ import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
+import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
@@ -184,26 +186,24 @@ import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.download.rememberEpisodeDownload
-import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.detail.shareAnime
 import com.uwu.animex.ui.detail.shareEpisode
-import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.CommentInputBar
+import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.DiscussionThreadController
+import com.uwu.animex.ui.download.rememberEpisodeDownload
 import com.uwu.animex.ui.navigation.NotificationRouter
-import com.uwu.animex.core.notification.needsNotificationSetup
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.squircle.squircleSurface
+import kotlin.math.roundToInt
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -2156,8 +2156,7 @@ private fun YouTubeEpisodeListItem(
             .squircleSurface(
                 color = if (current) cs.primaryContainer else cs.surfaceContainer,
                 cornerRadius = 20.dp,
-            )
-            .padding(8.dp),
+            ).padding(8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
@@ -2691,15 +2690,73 @@ private suspend fun loadCuplixThumbnailBytes(url: String?): ByteArray =
     withContext(Dispatchers.IO) {
         val fallbackPng =
             byteArrayOf(
-                0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-                0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
-                0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-                0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4.toByte(),
-                0x89.toByte(), 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
-                0x54, 0x78, 0x9C.toByte(), 0x63, 0x00, 0x01, 0x00, 0x00,
-                0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4.toByte(),
-                0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44,
-                0xAE.toByte(), 0x42, 0x60, 0x82.toByte(),
+                0x89.toByte(),
+                0x50,
+                0x4E,
+                0x47,
+                0x0D,
+                0x0A,
+                0x1A,
+                0x0A,
+                0x00,
+                0x00,
+                0x00,
+                0x0D,
+                0x49,
+                0x48,
+                0x44,
+                0x52,
+                0x00,
+                0x00,
+                0x00,
+                0x01,
+                0x00,
+                0x00,
+                0x00,
+                0x01,
+                0x08,
+                0x06,
+                0x00,
+                0x00,
+                0x00,
+                0x1F,
+                0x15,
+                0xC4.toByte(),
+                0x89.toByte(),
+                0x00,
+                0x00,
+                0x00,
+                0x0A,
+                0x49,
+                0x44,
+                0x41,
+                0x54,
+                0x78,
+                0x9C.toByte(),
+                0x63,
+                0x00,
+                0x01,
+                0x00,
+                0x00,
+                0x05,
+                0x00,
+                0x01,
+                0x0D,
+                0x0A,
+                0x2D,
+                0xB4.toByte(),
+                0x00,
+                0x00,
+                0x00,
+                0x00,
+                0x49,
+                0x45,
+                0x4E,
+                0x44,
+                0xAE.toByte(),
+                0x42,
+                0x60,
+                0x82.toByte(),
             )
         val cleanUrl = url?.trim()?.takeIf { it.startsWith("http") } ?: return@withContext fallbackPng
         runCatching {

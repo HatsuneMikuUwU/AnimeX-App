@@ -61,8 +61,8 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

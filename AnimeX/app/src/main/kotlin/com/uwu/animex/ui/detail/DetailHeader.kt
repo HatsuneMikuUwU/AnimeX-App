@@ -31,9 +31,9 @@ import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -79,7 +79,6 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.ExpressiveChip
 import com.uwu.animex.ui.common.Poster
-import top.yukonga.miuix.kmp.squircle.squircleSurface
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.formatReadableDate
@@ -90,6 +89,7 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.releaseYearLabel
 import com.uwu.animex.ui.common.resolvedPoster
 import kotlinx.coroutines.flow.map
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 @Composable
 internal fun Header(

@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -83,8 +83,8 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.AniZip
-import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.AniZipInfo
+import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverride
 import com.uwu.animex.data.local.ArtworkOverrides
@@ -98,9 +98,11 @@ import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.cardBackground
@@ -109,16 +111,14 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.common.DetailActionButton
-import com.uwu.animex.ui.common.EpisodeMetaChip
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import java.text.NumberFormat
 import java.util.Locale
-import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private const val FAVORITE_PAGE_MIN_SIZE = 10
 private const val LOAD_MORE_THRESHOLD_PX = 400
@@ -696,7 +696,11 @@ fun AnimeinProfileScreen(
                                             throw e
                                         } catch (e: Exception) {
                                             history = previous
-                                            AnimeinProfileCache.saveHistory(UserSession.userId(), previous, historyMovies)
+                                            AnimeinProfileCache.saveHistory(
+                                                UserSession.userId(),
+                                                previous,
+                                                historyMovies,
+                                            )
                                             snackbar.show(scope, e.toUserMessage())
                                         } finally {
                                             removingHistoryIds = removingHistoryIds - hid
@@ -870,8 +874,7 @@ private fun AnimeinAccountSettingsSection(
                 .fillMaxWidth()
                 .hapticClick(enabled = !shareBusy) {
                     onToggleShareFavorites(!(user?.shareFavorites == true))
-                }
-                .clip(groupedItemShape(3, 4))
+                }.clip(groupedItemShape(3, 4))
                 .cardBackground()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1104,8 +1107,7 @@ internal fun AnimeinMovieListSection(
                                 .fillMaxWidth()
                                 .hapticClick {
                                     movie.id?.takeIf { it.isNotBlank() }?.let(onOpenDetail)
-                                }
-                                .clip(groupedItemShape(index, items.size))
+                                }.clip(groupedItemShape(index, items.size))
                                 .cardBackground()
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -1531,7 +1533,6 @@ internal fun formatAnimeinJoinDate(raw: String): String {
     }
     return trimmed
 }
-
 
 @Composable
 private fun AnimeinMyCuplixSection(

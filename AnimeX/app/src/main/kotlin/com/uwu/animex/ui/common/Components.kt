@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
-import top.yukonga.miuix.kmp.squircle.squircleSurface
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.uwu.animex.R
@@ -70,6 +69,7 @@ import com.uwu.animex.data.local.ArtworkOverride
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import java.text.NumberFormat
 import java.util.Locale
 

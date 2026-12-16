@@ -40,14 +40,42 @@ enum class TvConnectionState {
 }
 
 sealed interface TvRealtimeEvent {
-    data class Snapshot(val state: TvState) : TvRealtimeEvent
-    data class Presence(val viewerCount: Int) : TvRealtimeEvent
-    data class CommentCreated(val comment: TvComment) : TvRealtimeEvent
-    data class LoveBatch(val count: Int, val batchId: String? = null) : TvRealtimeEvent
-    data class TimeSynced(val serverNowMs: Long) : TvRealtimeEvent
-    data class Ack(val operation: String, val status: String, val requestId: String?) : TvRealtimeEvent
-    data class Error(val code: String, val message: String, val retryAfterMs: Long = 0L) : TvRealtimeEvent
-    data class StateVersionChanged(val newVersion: Long) : TvRealtimeEvent
+    data class Snapshot(
+        val state: TvState,
+    ) : TvRealtimeEvent
+
+    data class Presence(
+        val viewerCount: Int,
+    ) : TvRealtimeEvent
+
+    data class CommentCreated(
+        val comment: TvComment,
+    ) : TvRealtimeEvent
+
+    data class LoveBatch(
+        val count: Int,
+        val batchId: String? = null,
+    ) : TvRealtimeEvent
+
+    data class TimeSynced(
+        val serverNowMs: Long,
+    ) : TvRealtimeEvent
+
+    data class Ack(
+        val operation: String,
+        val status: String,
+        val requestId: String?,
+    ) : TvRealtimeEvent
+
+    data class Error(
+        val code: String,
+        val message: String,
+        val retryAfterMs: Long = 0L,
+    ) : TvRealtimeEvent
+
+    data class StateVersionChanged(
+        val newVersion: Long,
+    ) : TvRealtimeEvent
 }
 
 class TvRealtimeClient(
@@ -488,7 +516,11 @@ class TvRealtimeClient(
     private fun newRequestId(): String = UUID.randomUUID().toString()
 
     private fun JsonObject.str(key: String): String? =
-        get(key)?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+        get(key)
+            ?.takeIf { it.isJsonPrimitive }
+            ?.asString
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
 
     private fun JsonObject.longVal(key: String): Long =
         get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->

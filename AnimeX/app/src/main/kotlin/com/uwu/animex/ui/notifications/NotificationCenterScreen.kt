@@ -147,22 +147,23 @@ fun NotificationCenterScreen(
         }
         inboxError = null
         val res = runSuspendCatching { UserApi.userNotifications(page = targetPage) }
-        res.onSuccess { list ->
-            if (reset) {
-                inboxItems = list
-                inboxPage = 2
-            } else {
-                val existingIds = inboxItems.mapNotNull { it.id }.toSet()
-                val appended = list.filter { it.id == null || it.id !in existingIds }
-                inboxItems = inboxItems + appended
-                inboxPage = targetPage + 1
+        res
+            .onSuccess { list ->
+                if (reset) {
+                    inboxItems = list
+                    inboxPage = 2
+                } else {
+                    val existingIds = inboxItems.mapNotNull { it.id }.toSet()
+                    val appended = list.filter { it.id == null || it.id !in existingIds }
+                    inboxItems = inboxItems + appended
+                    inboxPage = targetPage + 1
+                }
+                inboxHasMore = list.isNotEmpty()
+            }.onFailure { err ->
+                if (reset && inboxItems.isEmpty()) {
+                    inboxError = err.message ?: AppStrings.get(R.string.str_animein_inbox)
+                }
             }
-            inboxHasMore = list.isNotEmpty()
-        }.onFailure { err ->
-            if (reset && inboxItems.isEmpty()) {
-                inboxError = err.message ?: AppStrings.get(R.string.str_animein_inbox)
-            }
-        }
         inboxLoading = false
         inboxRefreshing = false
         inboxLoadingMore = false
@@ -397,14 +398,24 @@ fun NotificationCenterScreen(
                                                 item(key = "inbox-load-more") {
                                                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                         TextButton(
-                                                            onClick = hapticClick { scope.launch { loadInbox(reset = false) } },
+                                                            onClick = hapticClick {
+                                                                scope.launch {
+                                                                    loadInbox(
+                                                                        reset = false,
+                                                                    )
+                                                                }
+                                                            },
                                                             enabled = !inboxLoadingMore,
                                                             shapes = ButtonDefaults.shapes(),
                                                         ) {
                                                             if (inboxLoadingMore) {
                                                                 AppLoadingIndicator(Modifier.size(18.dp))
                                                             } else {
-                                                                Text(AppStrings.get(R.string.str_animein_inbox_load_more))
+                                                                Text(
+                                                                    AppStrings.get(
+                                                                        R.string.str_animein_inbox_load_more,
+                                                                    ),
+                                                                )
                                                             }
                                                         }
                                                     }

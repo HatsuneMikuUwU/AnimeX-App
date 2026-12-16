@@ -407,7 +407,10 @@ object DiscussionNotificationService {
 
         if (lastSeen == null || nextSeen == lastSeen) return
 
-        val myUsername = UserSession.user.value?.username?.trim()?.takeIf { it.isNotBlank() }
+        val myUsername = UserSession.user.value
+            ?.username
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
         val repliesToMe =
             incoming.filter { msg ->
                 val id = msg.id?.takeIf(String::isNotBlank) ?: return@filter false

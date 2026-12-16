@@ -41,7 +41,6 @@ import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.background.rememberActiveBackground
 import com.uwu.animex.ui.chat.GlobalChatScreen
-import com.uwu.animex.ui.tv.NobarScreen
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.OfflineBanner
@@ -78,9 +77,10 @@ import com.uwu.animex.ui.search.StudioScreen
 import com.uwu.animex.ui.search.TypeScreen
 import com.uwu.animex.ui.search.YearScreen
 import com.uwu.animex.ui.settings.SettingsSheet
-import com.uwu.animex.ui.tracker.TrackerEditSheet
-import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.tracker.TrackerEditSheet
+import com.uwu.animex.ui.tv.NobarScreen
+import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.update.UpdateScreen
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
@@ -109,7 +109,11 @@ fun App() {
         snapshotFlow { backStack.toList() }.collect { stack ->
             val inCuplix =
                 stack.any {
-                    it is Route.Cuplix || it is Route.Clips || it is Route.ClipsSaved || it is Route.ClipsHistory || it is Route.MovieCuplix
+                    it is Route.Cuplix ||
+                        it is Route.Clips ||
+                        it is Route.ClipsSaved ||
+                        it is Route.ClipsHistory ||
+                        it is Route.MovieCuplix
                 }
             if (!inCuplix && !MiniPlayerController.isActive && PlaybackSessions.current != null) {
                 PlaybackSessions.stop()
@@ -307,424 +311,424 @@ fun App() {
                     .fillMaxSize()
                     .then(if (playerBackdrop != null) Modifier.layerBackdrop(playerBackdrop) else Modifier),
             ) {
-            CompositionLocalProvider(LocalPageBackground provides pageBackground) {
-                NavDisplay(
-                    backStack = backStack,
-                    onBack = { nav.pop() },
-                    transition = AppNavTransition,
-                    effects = effects,
-                ) {
-                    entry<Route.Onboarding>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            OnboardingScreen(
-                                onFinish = {
-                                    Onboarding.complete()
-                                    nav.replaceTop(Route.Main())
-                                },
-                            )
+                CompositionLocalProvider(LocalPageBackground provides pageBackground) {
+                    NavDisplay(
+                        backStack = backStack,
+                        onBack = { nav.pop() },
+                        transition = AppNavTransition,
+                        effects = effects,
+                    ) {
+                        entry<Route.Onboarding>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                OnboardingScreen(
+                                    onFinish = {
+                                        Onboarding.complete()
+                                        nav.replaceTop(Route.Main())
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Notifications>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            NotificationCenterScreen(
-                                onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
-                                onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
-                            )
+                        entry<Route.Notifications>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                NotificationCenterScreen(
+                                    onBack = { nav.pop() },
+                                    onOpen = { nav.push(Route.Detail(it)) },
+                                    onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.GlobalChat>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            GlobalChatScreen(
-                                onBack = { nav.pop() },
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
-                                onOpenProfile = openAnimeinProfile,
-                                onNeedLogin = openAnimeinLogin,
-                            )
+                        entry<Route.GlobalChat>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                GlobalChatScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
+                                    onOpenProfile = openAnimeinProfile,
+                                    onNeedLogin = openAnimeinLogin,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Nobar>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            NobarScreen(
-                                onBack = { nav.pop() },
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
-                                onOpenProfile = openAnimeinProfile,
-                                onNeedLogin = openAnimeinLogin,
-                            )
+                        entry<Route.Nobar>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                NobarScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
+                                    onOpenProfile = openAnimeinProfile,
+                                    onNeedLogin = openAnimeinLogin,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.NotificationSetup>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            OnboardingScreen(onFinish = { nav.pop() }, permissionsOnly = true)
+                        entry<Route.NotificationSetup>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                OnboardingScreen(onFinish = { nav.pop() }, permissionsOnly = true)
+                            }
                         }
-                    }
-                    entry<Route.Update>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            UpdateScreen(onBack = { nav.pop() })
+                        entry<Route.Update>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                UpdateScreen(onBack = { nav.pop() })
+                            }
                         }
-                    }
-                    entry<Route.Main>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            MainScreen(
-                                onOpenUpdate = { nav.push(Route.Update()) },
-                                onOpen = { nav.push(Route.Detail(it)) },
-                                onMore = { nav.push(if (it == "cuplix") Route.Clips() else Route.Listing(it)) },
-                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                                onOpenCategory = { nav.push(Route.Category()) },
-                                onOpenStudio = { nav.push(Route.Studio()) },
-                                onOpenYear = { nav.push(Route.Year()) },
-                                onOpenType = { nav.push(Route.Type()) },
-                                onPlay = { epId, title, movieId, epIndex ->
-                                    openPlayer(epId, title, movieId, epIndex, null)
-                                },
-                                onPlayCuplix = { clip ->
-                                    CuplixFeed.start(clip)
-                                    nav.push(Route.Cuplix(cuplixKey(clip)))
-                                },
-                                onOpenProfile = { showSettings = true },
-                                onOpenNotifications = { nav.push(Route.Notifications()) },
-                                onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
-                                onOpenNobar = {
-                                    if (MiniPlayerController.expanded) MiniPlayerController.minimize()
-                                    nav.push(Route.Nobar())
-                                },
-                            )
+                        entry<Route.Main>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                MainScreen(
+                                    onOpenUpdate = { nav.push(Route.Update()) },
+                                    onOpen = { nav.push(Route.Detail(it)) },
+                                    onMore = { nav.push(if (it == "cuplix") Route.Clips() else Route.Listing(it)) },
+                                    onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                                    onOpenCategory = { nav.push(Route.Category()) },
+                                    onOpenStudio = { nav.push(Route.Studio()) },
+                                    onOpenYear = { nav.push(Route.Year()) },
+                                    onOpenType = { nav.push(Route.Type()) },
+                                    onPlay = { epId, title, movieId, epIndex ->
+                                        openPlayer(epId, title, movieId, epIndex, null)
+                                    },
+                                    onPlayCuplix = { clip ->
+                                        CuplixFeed.start(clip)
+                                        nav.push(Route.Cuplix(cuplixKey(clip)))
+                                    },
+                                    onOpenProfile = { showSettings = true },
+                                    onOpenNotifications = { nav.push(Route.Notifications()) },
+                                    onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
+                                    onOpenNobar = {
+                                        if (MiniPlayerController.expanded) MiniPlayerController.minimize()
+                                        nav.push(Route.Nobar())
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Mal>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            MalProfileScreen(
-                                onBack = { nav.pop() },
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
-                            )
+                        entry<Route.Mal>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                MalProfileScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.AniList>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            AniListProfileScreen(
-                                onBack = { nav.pop() },
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
-                            )
+                        entry<Route.AniList>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AniListProfileScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Animein>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            AnimeinProfileScreen(
-                                onBack = { nav.pop() },
-                                onLogin = openAnimeinLogin,
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
-                                onPlay = { epId, title, movieId, epIndex ->
-                                    openPlayer(epId, title, movieId, epIndex, null)
-                                },
-                                onPlayCuplix = { clip ->
-                                    CuplixFeed.start(clip)
-                                    nav.push(Route.Cuplix(cuplixKey(clip)))
-                                },
-                            )
+                        entry<Route.Animein>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AnimeinProfileScreen(
+                                    onBack = { nav.pop() },
+                                    onLogin = openAnimeinLogin,
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
+                                    onPlay = { epId, title, movieId, epIndex ->
+                                        openPlayer(epId, title, movieId, epIndex, null)
+                                    },
+                                    onPlayCuplix = { clip ->
+                                        CuplixFeed.start(clip)
+                                        nav.push(Route.Cuplix(cuplixKey(clip)))
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.AnimeinUser>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            AnimeinUserProfileScreen(
-                                userId = key.userId,
-                                initialUsername = key.username.ifBlank { null },
-                                initialAvatar = key.avatar.ifBlank { null },
-                                onBack = { nav.pop() },
-                                onOpenDetail = { nav.push(Route.Detail(it)) },
-                                onNeedLogin = openAnimeinLogin,
-                            )
+                        entry<Route.AnimeinUser>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AnimeinUserProfileScreen(
+                                    userId = key.userId,
+                                    initialUsername = key.username.ifBlank { null },
+                                    initialAvatar = key.avatar.ifBlank { null },
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
+                                    onNeedLogin = openAnimeinLogin,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.About>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            AboutScreen(
-                                onBack = { nav.pop() },
-                                onOpenUpdate = { nav.push(Route.Update()) },
-                            )
+                        entry<Route.About>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AboutScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenUpdate = { nav.push(Route.Update()) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.CrashLogs>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            CrashLogsScreen(
-                                onBack = { nav.pop() },
-                            )
+                        entry<Route.CrashLogs>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                CrashLogsScreen(
+                                    onBack = { nav.pop() },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.AdminNotify>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            AdminNotifyScreen(
-                                onBack = { nav.pop() },
-                            )
+                        entry<Route.AdminNotify>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AdminNotifyScreen(
+                                    onBack = { nav.pop() },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Downloads>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            DownloadsPage(
-                                onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
-                                onPlay = { epId, title, movieId, epIndex ->
-                                    openPlayer(epId, title, movieId, epIndex, null)
-                                },
-                            )
+                        entry<Route.Downloads>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                DownloadsPage(
+                                    onBack = { nav.pop() },
+                                    onOpen = { nav.push(Route.Detail(it)) },
+                                    onPlay = { epId, title, movieId, epIndex ->
+                                        openPlayer(epId, title, movieId, epIndex, null)
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Category>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            CategoryScreen(
-                                onBack = { nav.pop() },
-                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                            )
+                        entry<Route.Category>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                CategoryScreen(
+                                    onBack = { nav.pop() },
+                                    onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Studio>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            StudioScreen(
-                                onBack = { nav.pop() },
-                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                            )
+                        entry<Route.Studio>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                StudioScreen(
+                                    onBack = { nav.pop() },
+                                    onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Year>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            YearScreen(
-                                onBack = { nav.pop() },
-                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                            )
+                        entry<Route.Year>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                YearScreen(
+                                    onBack = { nav.pop() },
+                                    onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Type>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            TypeScreen(
-                                onBack = { nav.pop() },
-                                onFilter = { kind, id, title -> openFilter(kind, id, title) },
-                            )
+                        entry<Route.Type>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                TypeScreen(
+                                    onBack = { nav.pop() },
+                                    onFilter = { kind, id, title -> openFilter(kind, id, title) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Listing>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            ListScreen(
-                                key = key.key,
-                                onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
-                                onPlay = { epId, title, movieId, epIndex ->
-                                    openPlayer(epId, title, movieId, epIndex, null)
-                                },
-                            )
+                        entry<Route.Listing>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                ListScreen(
+                                    key = key.key,
+                                    onBack = { nav.pop() },
+                                    onOpen = { nav.push(Route.Detail(it)) },
+                                    onPlay = { epId, title, movieId, epIndex ->
+                                        openPlayer(epId, title, movieId, epIndex, null)
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Filter>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            val kind = key.kind
-                            val id = key.id
-                            val title = key.title
-                                .ifBlank { id }
-                            FilterListScreen(
-                                kind = kind,
-                                id = id,
-                                title = title,
-                                onBack = { nav.pop() },
-                                onOpen = { nav.push(Route.Detail(it)) },
-                            )
+                        entry<Route.Filter>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                val kind = key.kind
+                                val id = key.id
+                                val title = key.title
+                                    .ifBlank { id }
+                                FilterListScreen(
+                                    kind = kind,
+                                    id = id,
+                                    title = title,
+                                    onBack = { nav.pop() },
+                                    onOpen = { nav.push(Route.Detail(it)) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Detail>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            DetailScreen(
-                                id = key.id,
-                                onBack = { nav.pop() },
-                                onOpen = { seasonId -> nav.push(Route.Detail(seasonId)) },
-                                onOpenDiscussion = { movieId, title ->
-                                    nav.push(Route.Discussion(movieId, title.orEmpty()))
-                                },
-                                onOpenEpisodeComment = { episodeId, title ->
-                                    nav.push(Route.EpisodeComment(episodeId, title.orEmpty()))
-                                },
-                                onOpenPosterGallery = { movieId, title, image ->
-                                    nav.push(Route.PosterGallery(movieId, title.orEmpty(), image.orEmpty()))
-                                },
-                                onOpenCoverGallery = { movieId, title, image ->
-                                    nav.push(Route.CoverGallery(movieId, title.orEmpty(), image.orEmpty()))
-                                },
-                                onOpenMovieCuplix = { movieId, title ->
-                                    nav.push(Route.MovieCuplix(movieId, title.orEmpty()))
-                                },
-                                onOpenMovieContributors = { movieId, title ->
-                                    nav.push(Route.MovieContributors(movieId, title.orEmpty()))
-                                },
-                                onOpenMovieEditInfo = { movieId, title ->
-                                    nav.push(Route.MovieEditInfo(movieId, title.orEmpty()))
-                                },
-                                onNeedLogin = openAnimeinLogin,
-                                onPlay = { epId, title, movieId, epIndex ->
-                                    openPlayer(epId, title, movieId, epIndex, null)
-                                },
-                            )
+                        entry<Route.Detail>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                DetailScreen(
+                                    id = key.id,
+                                    onBack = { nav.pop() },
+                                    onOpen = { seasonId -> nav.push(Route.Detail(seasonId)) },
+                                    onOpenDiscussion = { movieId, title ->
+                                        nav.push(Route.Discussion(movieId, title.orEmpty()))
+                                    },
+                                    onOpenEpisodeComment = { episodeId, title ->
+                                        nav.push(Route.EpisodeComment(episodeId, title.orEmpty()))
+                                    },
+                                    onOpenPosterGallery = { movieId, title, image ->
+                                        nav.push(Route.PosterGallery(movieId, title.orEmpty(), image.orEmpty()))
+                                    },
+                                    onOpenCoverGallery = { movieId, title, image ->
+                                        nav.push(Route.CoverGallery(movieId, title.orEmpty(), image.orEmpty()))
+                                    },
+                                    onOpenMovieCuplix = { movieId, title ->
+                                        nav.push(Route.MovieCuplix(movieId, title.orEmpty()))
+                                    },
+                                    onOpenMovieContributors = { movieId, title ->
+                                        nav.push(Route.MovieContributors(movieId, title.orEmpty()))
+                                    },
+                                    onOpenMovieEditInfo = { movieId, title ->
+                                        nav.push(Route.MovieEditInfo(movieId, title.orEmpty()))
+                                    },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onPlay = { epId, title, movieId, epIndex ->
+                                        openPlayer(epId, title, movieId, epIndex, null)
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.PosterGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            PosterGalleryScreen(
-                                movieId = key.id,
-                                movieTitle = key.title.ifBlank { null },
-                                currentPosterUrl = key.currentImage.ifBlank { null },
-                                onBack = { nav.pop() },
-                                onNeedLogin = openAnimeinLogin,
-                                onOpenProfile = openAnimeinProfile,
-                            )
+                        entry<Route.PosterGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                PosterGalleryScreen(
+                                    movieId = key.id,
+                                    movieTitle = key.title.ifBlank { null },
+                                    currentPosterUrl = key.currentImage.ifBlank { null },
+                                    onBack = { nav.pop() },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onOpenProfile = openAnimeinProfile,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.CoverGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            CoverGalleryScreen(
-                                movieId = key.id,
-                                movieTitle = key.title.ifBlank { null },
-                                currentCoverUrl = key.currentImage.ifBlank { null },
-                                onBack = { nav.pop() },
-                                onNeedLogin = openAnimeinLogin,
-                                onOpenProfile = openAnimeinProfile,
-                            )
+                        entry<Route.CoverGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                CoverGalleryScreen(
+                                    movieId = key.id,
+                                    movieTitle = key.title.ifBlank { null },
+                                    currentCoverUrl = key.currentImage.ifBlank { null },
+                                    onBack = { nav.pop() },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onOpenProfile = openAnimeinProfile,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.MovieCuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            MovieCuplixScreen(
-                                movieId = key.id,
-                                movieTitle = key.title.ifBlank { null },
-                                onBack = { nav.pop() },
-                                onPlay = { clip ->
-                                    CuplixFeed.start(clip)
-                                    nav.push(Route.Cuplix(cuplixKey(clip)))
-                                },
-                                onOpenProfile = openAnimeinProfile,
-                            )
+                        entry<Route.MovieCuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                MovieCuplixScreen(
+                                    movieId = key.id,
+                                    movieTitle = key.title.ifBlank { null },
+                                    onBack = { nav.pop() },
+                                    onPlay = { clip ->
+                                        CuplixFeed.start(clip)
+                                        nav.push(Route.Cuplix(cuplixKey(clip)))
+                                    },
+                                    onOpenProfile = openAnimeinProfile,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.MovieContributors>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            MovieContributorScreen(
-                                movieId = key.id,
-                                movieTitle = key.title.ifBlank { null },
-                                onBack = { nav.pop() },
-                                onOpenProfile = openAnimeinProfile,
-                            )
+                        entry<Route.MovieContributors>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                MovieContributorScreen(
+                                    movieId = key.id,
+                                    movieTitle = key.title.ifBlank { null },
+                                    onBack = { nav.pop() },
+                                    onOpenProfile = openAnimeinProfile,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.MovieEditInfo>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            MovieEditInfoScreen(
-                                movieId = key.id,
-                                movieTitle = key.title.ifBlank { null },
-                                onBack = { nav.pop() },
-                            )
+                        entry<Route.MovieEditInfo>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                MovieEditInfoScreen(
+                                    movieId = key.id,
+                                    movieTitle = key.title.ifBlank { null },
+                                    onBack = { nav.pop() },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Discussion>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            DiscussionScreen(
-                                movieId = key.id,
-                                movieTitle = key.title
-                                    .ifBlank { null },
-                                targetCommentId = key.commentId
-                                    .ifBlank { null },
-                                onBack = { nav.pop() },
-                                onNeedLogin = openAnimeinLogin,
-                                onOpenProfile = openAnimeinProfile,
-                            )
+                        entry<Route.Discussion>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                DiscussionScreen(
+                                    movieId = key.id,
+                                    movieTitle = key.title
+                                        .ifBlank { null },
+                                    targetCommentId = key.commentId
+                                        .ifBlank { null },
+                                    onBack = { nav.pop() },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onOpenProfile = openAnimeinProfile,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.EpisodeComment>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            DiscussionScreen(
-                                movieId = key.id,
-                                movieTitle = key.title
-                                    .ifBlank { null },
-                                scope = com.uwu.animex.ui.viewmodel.DiscussionScope.Episode,
-                                targetCommentId = key.commentId
-                                    .ifBlank { null },
-                                targetParentId = key.parentId
-                                    .ifBlank { null },
-                                onBack = { nav.pop() },
-                                onNeedLogin = openAnimeinLogin,
-                                onOpenProfile = openAnimeinProfile,
-                            )
+                        entry<Route.EpisodeComment>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                DiscussionScreen(
+                                    movieId = key.id,
+                                    movieTitle = key.title
+                                        .ifBlank { null },
+                                    scope = com.uwu.animex.ui.viewmodel.DiscussionScope.Episode,
+                                    targetCommentId = key.commentId
+                                        .ifBlank { null },
+                                    targetParentId = key.parentId
+                                        .ifBlank { null },
+                                    onBack = { nav.pop() },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onOpenProfile = openAnimeinProfile,
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Login>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            LoginScreen(
-                                onBack = { nav.pop() },
-                                onLoggedIn = { nav.pop() },
-                                onGoogleLogin = { nav.push(Route.GoogleLogin()) },
-                            )
+                        entry<Route.Login>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                LoginScreen(
+                                    onBack = { nav.pop() },
+                                    onLoggedIn = { nav.pop() },
+                                    onGoogleLogin = { nav.push(Route.GoogleLogin()) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.GoogleLogin>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            GoogleWebLoginScreen(
-                                onBack = { nav.pop() },
-                                onLoggedIn = {
-                                    nav.closeLogin()
-                                },
-                            )
+                        entry<Route.GoogleLogin>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                GoogleWebLoginScreen(
+                                    onBack = { nav.pop() },
+                                    onLoggedIn = {
+                                        nav.closeLogin()
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Clips>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            CuplixAllScreen(
-                                onBack = { nav.pop() },
-                                onPlay = { clip ->
-                                    CuplixFeed.start(clip)
-                                    nav.push(Route.Cuplix(cuplixKey(clip)))
-                                },
-                                onOpenSaved = { nav.push(Route.ClipsSaved()) },
-                                onOpenHistory = { nav.push(Route.ClipsHistory()) },
-                            )
+                        entry<Route.Clips>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                CuplixAllScreen(
+                                    onBack = { nav.pop() },
+                                    onPlay = { clip ->
+                                        CuplixFeed.start(clip)
+                                        nav.push(Route.Cuplix(cuplixKey(clip)))
+                                    },
+                                    onOpenSaved = { nav.push(Route.ClipsSaved()) },
+                                    onOpenHistory = { nav.push(Route.ClipsHistory()) },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.ClipsSaved>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            CuplixSavedScreen(
-                                onBack = { nav.pop() },
-                                onPlay = { clip ->
-                                    CuplixFeed.start(clip)
-                                    nav.push(Route.Cuplix(cuplixKey(clip)))
-                                },
-                            )
+                        entry<Route.ClipsSaved>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                CuplixSavedScreen(
+                                    onBack = { nav.pop() },
+                                    onPlay = { clip ->
+                                        CuplixFeed.start(clip)
+                                        nav.push(Route.Cuplix(cuplixKey(clip)))
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.ClipsHistory>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            CuplixHistoryScreen(
-                                onBack = { nav.pop() },
-                                onPlay = { clip ->
-                                    CuplixFeed.start(clip)
-                                    nav.push(Route.Cuplix(cuplixKey(clip)))
-                                },
-                            )
+                        entry<Route.ClipsHistory>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                CuplixHistoryScreen(
+                                    onBack = { nav.pop() },
+                                    onPlay = { clip ->
+                                        CuplixFeed.start(clip)
+                                        nav.push(Route.Cuplix(cuplixKey(clip)))
+                                    },
+                                )
+                            }
                         }
-                    }
-                    entry<Route.Cuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
-                        pages.Page(key) {
-                            CuplixShortsScreen(
-                                startClipId = key.clipId,
-                                onBack = { nav.pop() },
-                                onOpenAnime = { animeId -> nav.push(Route.Detail(animeId)) },
-                                onPlayEpisode = { clip ->
-                                    nav.pop()
-                                    openPlayer(
-                                        clip.id_episode.orEmpty(),
-                                        clip.anime.orEmpty(),
-                                        clip.id_movie?.takeIf { it.isNotBlank() },
-                                        clip.episode.toEpisodeIndex(),
-                                        clip.clipStartTimeMs(),
-                                    )
-                                },
-                                onNeedLogin = openAnimeinLogin,
-                            )
+                        entry<Route.Cuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                CuplixShortsScreen(
+                                    startClipId = key.clipId,
+                                    onBack = { nav.pop() },
+                                    onOpenAnime = { animeId -> nav.push(Route.Detail(animeId)) },
+                                    onPlayEpisode = { clip ->
+                                        nav.pop()
+                                        openPlayer(
+                                            clip.id_episode.orEmpty(),
+                                            clip.anime.orEmpty(),
+                                            clip.id_movie?.takeIf { it.isNotBlank() },
+                                            clip.episode.toEpisodeIndex(),
+                                            clip.clipStartTimeMs(),
+                                        )
+                                    },
+                                    onNeedLogin = openAnimeinLogin,
+                                )
+                            }
                         }
                     }
                 }
-            }
             }
 
             SettingsSheet(

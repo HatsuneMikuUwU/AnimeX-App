@@ -79,16 +79,16 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.OptionSelectionSheet
-import com.uwu.animex.ui.common.SortFloatingActionButton
-import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.SortFloatingActionButton
+import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isLandscape
+import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.async
@@ -422,8 +422,7 @@ fun CoverGalleryScreen(
                                                     .aspectRatio(16f / 9f)
                                                     .hapticClick {
                                                         viewerItem = activeCoverUrl to null
-                                                    }
-                                                    .squircleClip(24.dp),
+                                                    }.squircleClip(24.dp),
                                             radius = 24.dp,
                                         )
                                     }

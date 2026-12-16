@@ -100,10 +100,10 @@ import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.invalidateTotalEpisodes
+import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.local.LocalBookmarkList
 import com.uwu.animex.ui.local.LocalProgressCard
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel

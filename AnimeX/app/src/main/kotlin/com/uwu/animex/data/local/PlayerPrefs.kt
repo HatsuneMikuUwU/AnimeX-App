@@ -539,6 +539,11 @@ object PlayerPrefs {
         if (o.has("autoSkipRecap")) setAutoSkipRecap(o.optBoolean("autoSkipRecap"))
         if (o.has("skipFiller")) setSkipFiller(o.optBoolean("skipFiller"))
         if (o.has("videoEffect")) setVideoEffect(o.optString("videoEffect"))
-        PlaybackBufferSize.entries.firstOrNull { it.name == o.optString("playbackBufferSize") }?.let(::setPlaybackBufferSize)
+        PlaybackBufferSize.entries
+            .firstOrNull {
+                it.name == o.optString(
+                    "playbackBufferSize",
+                )
+            }?.let(::setPlaybackBufferSize)
     }
 }

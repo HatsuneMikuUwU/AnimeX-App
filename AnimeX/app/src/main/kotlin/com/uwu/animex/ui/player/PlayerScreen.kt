@@ -108,19 +108,17 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniSkipActionResult
 import com.uwu.animex.data.api.Api
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
-import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.ArtworkOverrides
-import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.data.discord.DiscordActivitySnapshot
 import com.uwu.animex.data.discord.DiscordRpcManager
+import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -131,6 +129,7 @@ import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
+import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
@@ -147,12 +146,13 @@ import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.glassStroke
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.theme.resolveGlassStyle
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.lerp as lerpColor
@@ -597,7 +597,6 @@ fun PlayerScreen(
         setFullscreen(activity, fullscreen && PlayerPrefs.playerFullscreen.value)
     }
 
-
     var sel by rememberSaveable(requestNonce, activeEpId) { mutableIntStateOf(-1) }
     var failedSel by remember(requestNonce, activeEpId) { mutableStateOf(setOf<Int>()) }
     var streamError by remember(requestNonce, activeEpId) { mutableStateOf<String?>(null) }
@@ -659,6 +658,7 @@ fun PlayerScreen(
 
     DisposableEffect(playerRef, expanded, fullscreen) {
         val p = playerRef
+
         fun syncRefreshRate(playing: Boolean) {
             DisplayRefreshRate.setVideoPlayerIsActive(
                 portrait = playing && expanded && !fullscreen,
@@ -687,15 +687,36 @@ fun PlayerScreen(
         val animeName = activeTitle.substringBeforeLast(" - Ep ", activeTitle)
         val epNum = curIndex?.trim()?.toIntOrNull()
         val epLabel = curIndex?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
-        val epTitle = epNum?.let { aniZip?.episodes?.get(it)?.title?.trim()?.takeIf { t -> t.isNotBlank() } }
+        val epTitle = epNum?.let {
+            aniZip
+                ?.episodes
+                ?.get(it)
+                ?.title
+                ?.trim()
+                ?.takeIf { t -> t.isNotBlank() }
+        }
         val posterCandidates =
             listOfNotNull(
                 artworkOverride?.poster?.takeIf { it.isNotBlank() },
-                aniZip?.posters?.firstOrNull()?.url?.takeIf { it.isNotBlank() },
+                aniZip
+                    ?.posters
+                    ?.firstOrNull()
+                    ?.url
+                    ?.takeIf { it.isNotBlank() },
                 MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() },
-                epNum?.let { aniZip?.episodes?.get(it)?.image?.takeIf { u -> u.isNotBlank() } },
+                epNum?.let {
+                    aniZip
+                        ?.episodes
+                        ?.get(it)
+                        ?.image
+                        ?.takeIf { u -> u.isNotBlank() }
+                },
                 artworkOverride?.cover?.takeIf { it.isNotBlank() },
-                aniZip?.covers?.firstOrNull()?.url?.takeIf { it.isNotBlank() },
+                aniZip
+                    ?.covers
+                    ?.firstOrNull()
+                    ?.url
+                    ?.takeIf { it.isNotBlank() },
             ).distinct()
         val poster = posterCandidates.firstOrNull()
         val fallbackPosters = posterCandidates.drop(1)
@@ -785,7 +806,11 @@ fun PlayerScreen(
         }
     }
 
-    val activeServerId = servers.getOrNull(sel)?.id?.trim()?.takeIf { it.isNotEmpty() }
+    val activeServerId = servers
+        .getOrNull(sel)
+        ?.id
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
     LaunchedEffect(playerRef, activeEpId, activeServerId) {
         val p = playerRef ?: return@LaunchedEffect
         val serverId = activeServerId ?: return@LaunchedEffect
@@ -1202,7 +1227,12 @@ fun PlayerScreen(
                 epIndex = curIndex,
                 epTitle =
                     curIndex?.trim()?.toIntOrNull()?.let { epNum ->
-                        aniZip?.episodes?.get(epNum)?.title?.trim()?.takeIf { it.isNotBlank() }
+                        aniZip
+                            ?.episodes
+                            ?.get(epNum)
+                            ?.title
+                            ?.trim()
+                            ?.takeIf { it.isNotBlank() }
                     },
                 nextEpLabel =
                     nextEp?.let { nxt ->
@@ -1211,7 +1241,12 @@ fun PlayerScreen(
                         }
                         val nxtTitle =
                             nxt.index?.trim()?.toIntOrNull()?.let { epNum ->
-                                aniZip?.episodes?.get(epNum)?.title?.trim()?.takeIf { it.isNotBlank() }
+                                aniZip
+                                    ?.episodes
+                                    ?.get(epNum)
+                                    ?.title
+                                    ?.trim()
+                                    ?.takeIf { it.isNotBlank() }
                             } ?: nxt.title?.trim()?.takeIf { it.isNotBlank() }
                         buildString {
                             append(AppStrings.get(R.string.nobar_next_up))
@@ -1810,7 +1845,13 @@ fun PlayerScreen(
                                 ),
                         ) {
                             val dockedPFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                            val dockedBFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
+                            val dockedBFrac = if (miniDur >
+                                0L
+                            ) {
+                                (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f)
+                            } else {
+                                0f
+                            }
                             Box(
                                 Modifier
                                     .offset(MiniPlayerVideoInset, MiniPlayerVideoInset)
@@ -2007,7 +2048,13 @@ fun PlayerScreen(
                                 },
                         ) {
                             val floatPFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                            val floatBFrac = if (miniDur > 0L) (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
+                            val floatBFrac = if (miniDur >
+                                0L
+                            ) {
+                                (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f)
+                            } else {
+                                0f
+                            }
                             Box(
                                 Modifier
                                     .offset(MiniPlayerVideoInset, MiniPlayerVideoInset)
@@ -2049,7 +2096,6 @@ fun PlayerScreen(
                                     .padding(start = 10.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
                                 verticalArrangement = Arrangement.SpaceBetween,
                             ) {
-
                                 Row(
                                     Modifier
                                         .fillMaxWidth()

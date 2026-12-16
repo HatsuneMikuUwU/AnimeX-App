@@ -63,11 +63,11 @@ import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
-import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.hapticClick
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
@@ -273,7 +273,6 @@ internal fun EpisodeRow(
         }
     }
 }
-
 
 @Composable
 internal fun DownloadButton(

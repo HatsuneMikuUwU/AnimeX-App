@@ -43,15 +43,15 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material.icons.filled.MilitaryTech
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -127,13 +127,13 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
-import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.common.show
@@ -334,147 +334,155 @@ fun DiscussionScreen(
                 errors = viewModel.refreshError,
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding(),
             ) {
-                    UiStateContent(
-                        state = state,
-                        onRetry = { viewModel.refresh() },
-                        loading = { DiscussionListPlaceholder() },
-                    ) { _ ->
-                        if (chronologicalItems.isEmpty()) {
-                            AnimatedEmptyState(
-                                icon = Icons.Outlined.Forum,
-                                title = emptyTitle,
-                                message = AppStrings.get(R.string.str_be_the_first),
-                            )
-                        } else {
-                            LazyColumn(
-                                state = listState,
-                                contentPadding =
-                                    PaddingValues(
-                                        start = 16.dp,
-                                        end = 16.dp,
-                                        top = 16.dp + LocalTopInset.current,
-                                        bottom = barHeight + 8.dp,
-                                    ),
-                                verticalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                            ) {
-                                if (loadMoreError) {
-                                    item(key = "load-more-retry") {
-                                        TextButton(
-                                            onClick = hapticClick { viewModel.retryLoadMore() },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shapes = ButtonDefaults.shapes(),
-                                        ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
-                                    }
-                                } else if (loadingMore) {
-                                    items(
-                                        count = 3,
-                                        key = { "load-more-placeholder-$it" },
-                                        contentType = { "discussionPlaceholder" },
-                                    ) { index ->
-                                        DiscussionRowPlaceholder(
-                                            fraction = listOf(0.7f, 0.5f, 0.8f)[index % 3],
-                                        )
-                                    }
+                UiStateContent(
+                    state = state,
+                    onRetry = { viewModel.refresh() },
+                    loading = { DiscussionListPlaceholder() },
+                ) { _ ->
+                    if (chronologicalItems.isEmpty()) {
+                        AnimatedEmptyState(
+                            icon = Icons.Outlined.Forum,
+                            title = emptyTitle,
+                            message = AppStrings.get(R.string.str_be_the_first),
+                        )
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            contentPadding =
+                                PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 16.dp + LocalTopInset.current,
+                                    bottom = barHeight + 8.dp,
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                        ) {
+                            if (loadMoreError) {
+                                item(key = "load-more-retry") {
+                                    TextButton(
+                                        onClick = hapticClick { viewModel.retryLoadMore() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                                 }
-                                itemsIndexed(chronologicalItems, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
-                                    val thread =
-                                        if (isEpisode) d.id?.takeIf(String::isNotBlank)?.let(threadCtrl::threadOf) else null
-                                    DiscussionRow(
-                                        discussion = d,
-                                        currentUserId = session?.id,
-                                        loggedIn = loggedIn,
-                                        isEpisode = isEpisode,
-                                        actionBusy = actionBusy || sending,
-                                        thread = thread,
-                                        onToggleReplies = { threadCtrl.toggleThread(d) },
-                                        onStartReply = threadCtrl::startReply,
-                                        onEdit = { item, text, onComplete ->
-                                            viewModel.edit(item, text) {
-                                                onComplete()
-                                                snackbar.show(
-                                                    snackScope,
-                                                    if (isEpisode) {
-                                                        AppStrings.get(
-                                                            R.string.str_comment_updated,
-                                                        )
-                                                    } else {
-                                                        AppStrings.get(R.string.str_discussion_updated)
-                                                    },
-                                                )
-                                            }
-                                        },
-                                        onDelete = { item, onComplete ->
-                                            viewModel.delete(item) {
-                                                onComplete()
-                                                snackbar.show(
-                                                    snackScope,
-                                                    if (isEpisode) {
-                                                        AppStrings.get(
-                                                            R.string.str_comment_deleted,
-                                                        )
-                                                    } else {
-                                                        AppStrings.get(R.string.str_discussion_deleted)
-                                                    },
-                                                )
-                                            }
-                                        },
-                                        onReport = { item, onComplete ->
-                                            viewModel.report(item) {
-                                                onComplete()
-                                                snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
-                                            }
-                                        },
-                                        onReact = { item, type -> viewModel.react(item, type) },
-                                        onReplyEdit = { reply, text, onComplete ->
-                                            viewModel.editReply(reply, text) {
-                                                thread?.let { t ->
-                                                    t.replies =
-                                                        t.replies.map {
-                                                            if (it.id == reply.id) {
-                                                                it.copy(
-                                                                    text = text,
-                                                                    message = text,
-                                                                    content = text,
-                                                                    timeUpdated = "1",
-                                                                )
-                                                            } else {
-                                                                it
-                                                            }
-                                                        }
-                                                }
-                                                onComplete()
-                                                snackbar.show(snackScope, AppStrings.get(R.string.str_comment_updated))
-                                            }
-                                        },
-                                        onReplyDelete = { reply, onComplete ->
-                                            viewModel.deleteReply(reply) {
-                                                thread?.let { t ->
-                                                    t.replies = t.replies.filterNot { it.id == reply.id }
-                                                }
-                                                onComplete()
-                                                snackbar.show(snackScope, AppStrings.get(R.string.str_comment_deleted))
-                                            }
-                                        },
-                                        onReplyReport = { reply, onComplete ->
-                                            viewModel.reportReply(reply) {
-                                                onComplete()
-                                                snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
-                                            }
-                                        },
-                                        onReplyReact = { reply, type ->
-                                            viewModel.reactReply(reply, type) { updated ->
-                                                thread?.let { t ->
-                                                    t.replies = t.replies.map { if (it.id == updated.id) updated else it }
-                                                }
-                                            }
-                                        },
-                                        onOpenProfile = onOpenProfile,
-                                        highlightedId = highlightedCommentId,
-                                        modifier = animateItemExpressive(),
+                            } else if (loadingMore) {
+                                items(
+                                    count = 3,
+                                    key = { "load-more-placeholder-$it" },
+                                    contentType = { "discussionPlaceholder" },
+                                ) { index ->
+                                    DiscussionRowPlaceholder(
+                                        fraction = listOf(0.7f, 0.5f, 0.8f)[index % 3],
                                     )
                                 }
                             }
+                            itemsIndexed(chronologicalItems, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
+                                val thread =
+                                    if (isEpisode) {
+                                        d.id
+                                            ?.takeIf(
+                                                String::isNotBlank,
+                                            )?.let(threadCtrl::threadOf)
+                                    } else {
+                                        null
+                                    }
+                                DiscussionRow(
+                                    discussion = d,
+                                    currentUserId = session?.id,
+                                    loggedIn = loggedIn,
+                                    isEpisode = isEpisode,
+                                    actionBusy = actionBusy || sending,
+                                    thread = thread,
+                                    onToggleReplies = { threadCtrl.toggleThread(d) },
+                                    onStartReply = threadCtrl::startReply,
+                                    onEdit = { item, text, onComplete ->
+                                        viewModel.edit(item, text) {
+                                            onComplete()
+                                            snackbar.show(
+                                                snackScope,
+                                                if (isEpisode) {
+                                                    AppStrings.get(
+                                                        R.string.str_comment_updated,
+                                                    )
+                                                } else {
+                                                    AppStrings.get(R.string.str_discussion_updated)
+                                                },
+                                            )
+                                        }
+                                    },
+                                    onDelete = { item, onComplete ->
+                                        viewModel.delete(item) {
+                                            onComplete()
+                                            snackbar.show(
+                                                snackScope,
+                                                if (isEpisode) {
+                                                    AppStrings.get(
+                                                        R.string.str_comment_deleted,
+                                                    )
+                                                } else {
+                                                    AppStrings.get(R.string.str_discussion_deleted)
+                                                },
+                                            )
+                                        }
+                                    },
+                                    onReport = { item, onComplete ->
+                                        viewModel.report(item) {
+                                            onComplete()
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                                        }
+                                    },
+                                    onReact = { item, type -> viewModel.react(item, type) },
+                                    onReplyEdit = { reply, text, onComplete ->
+                                        viewModel.editReply(reply, text) {
+                                            thread?.let { t ->
+                                                t.replies =
+                                                    t.replies.map {
+                                                        if (it.id == reply.id) {
+                                                            it.copy(
+                                                                text = text,
+                                                                message = text,
+                                                                content = text,
+                                                                timeUpdated = "1",
+                                                            )
+                                                        } else {
+                                                            it
+                                                        }
+                                                    }
+                                            }
+                                            onComplete()
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_comment_updated))
+                                        }
+                                    },
+                                    onReplyDelete = { reply, onComplete ->
+                                        viewModel.deleteReply(reply) {
+                                            thread?.let { t ->
+                                                t.replies = t.replies.filterNot { it.id == reply.id }
+                                            }
+                                            onComplete()
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_comment_deleted))
+                                        }
+                                    },
+                                    onReplyReport = { reply, onComplete ->
+                                        viewModel.reportReply(reply) {
+                                            onComplete()
+                                            snackbar.show(snackScope, AppStrings.get(R.string.str_report_sent))
+                                        }
+                                    },
+                                    onReplyReact = { reply, type ->
+                                        viewModel.reactReply(reply, type) { updated ->
+                                            thread?.let { t ->
+                                                t.replies =
+                                                    t.replies.map { if (it.id == updated.id) updated else it }
+                                            }
+                                        }
+                                    },
+                                    onOpenProfile = onOpenProfile,
+                                    highlightedId = highlightedCommentId,
+                                    modifier = animateItemExpressive(),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -1216,7 +1224,15 @@ internal fun DiscussionRow(
                     modifier =
                         Modifier
                             .clip(CircleShape)
-                            .then(if (authorId != null) Modifier.hapticClick(onClick = openAuthorProfile) else Modifier),
+                            .then(
+                                if (authorId !=
+                                    null
+                                ) {
+                                    Modifier.hapticClick(onClick = openAuthorProfile)
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     pokemon = discussion.pokemon ?: discussion.image,
                 )
                 Spacer(Modifier.width(8.dp))
@@ -1268,16 +1284,32 @@ internal fun DiscussionRow(
                                         if (rank in 1..10) {
                                             val (rankIcon, rankBg, rankFg) =
                                                 when (rank) {
-                                                    1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
-                                                    2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
-                                                    else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
+                                                    1 -> Triple(
+                                                        Icons.Filled.EmojiEvents,
+                                                        cs.primaryContainer,
+                                                        cs.onPrimaryContainer,
+                                                    )
+                                                    2 -> Triple(
+                                                        Icons.Filled.WorkspacePremium,
+                                                        cs.secondaryContainer,
+                                                        cs.onSecondaryContainer,
+                                                    )
+                                                    else -> Triple(
+                                                        Icons.Filled.MilitaryTech,
+                                                        cs.tertiaryContainer,
+                                                        cs.onTertiaryContainer,
+                                                    )
                                                 }
                                             Surface(shape = CircleShape, color = rankBg) {
                                                 Icon(
                                                     imageVector = rankIcon,
                                                     contentDescription = "#$rank",
                                                     tint = rankFg,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
+                                                    modifier = Modifier
+                                                        .padding(
+                                                            horizontal = 6.dp,
+                                                            vertical = 3.dp,
+                                                        ).size(14.dp),
                                                 )
                                             }
                                         } else {

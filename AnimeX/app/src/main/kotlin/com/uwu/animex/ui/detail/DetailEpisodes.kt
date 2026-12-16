@@ -58,7 +58,6 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
-import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberSyncedWatched
@@ -187,7 +186,6 @@ internal fun EpisodeListContent(
 
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
-
 
     fun episodeByIndex(
         list: List<Episode>,
@@ -721,4 +719,3 @@ internal fun EpisodeListContent(
         }
     }
 }
-

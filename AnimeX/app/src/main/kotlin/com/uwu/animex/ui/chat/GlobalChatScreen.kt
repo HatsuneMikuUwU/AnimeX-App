@@ -55,13 +55,13 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material.icons.filled.MilitaryTech
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
@@ -152,12 +152,12 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
-import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.common.resolvedPoster
@@ -295,30 +295,39 @@ fun GlobalChatScreen(
             loading = false
             return
         }
-        if (showRefresh) refreshing = true else if (messages.isEmpty()) loading = true
+        if (showRefresh) {
+            refreshing = true
+        } else if (messages.isEmpty()) {
+            loading = true
+        }
         errorMsg = null
         loadOlderError = false
         val res = runSuspendCatching { UserApi.chatData() }
-        res.onSuccess { feed ->
-            val merged = withContext(Dispatchers.Default) { mergeMessages(emptyList(), feed.messages, feed.updates) }
-            messages = merged
-            newsBanner = feed.news
-            refreshMs = feed.refreshMs
-            hasMoreOlder = feed.messages.isNotEmpty()
-            if (merged.isNotEmpty()) {
-                val targetIndex = (if (feed.news != null) 1 else 0) + merged.lastIndex
-                listState.scrollToItem(targetIndex)
-                initialScrollDone = true
+        res
+            .onSuccess { feed ->
+                val merged =
+                    withContext(Dispatchers.Default) { mergeMessages(emptyList(), feed.messages, feed.updates) }
+                messages = merged
+                newsBanner = feed.news
+                refreshMs = feed.refreshMs
+                hasMoreOlder = feed.messages.isNotEmpty()
+                if (merged.isNotEmpty()) {
+                    val targetIndex = (if (feed.news != null) 1 else 0) + merged.lastIndex
+                    listState.scrollToItem(targetIndex)
+                    initialScrollDone = true
+                }
+                if (loggedIn) {
+                    DiscussionNotificationService.markGlobalChatRead(
+                        highestId = highestIdOf(merged),
+                        ownMessageIds = merged
+                            .filter {
+                                myUserId != null && it.id_user == myUserId
+                            }.mapNotNull { it.id },
+                    )
+                }
+            }.onFailure { err ->
+                errorMsg = err.message ?: AppStrings.get(R.string.global_chat_load_failed)
             }
-            if (loggedIn) {
-                DiscussionNotificationService.markGlobalChatRead(
-                    highestId = highestIdOf(merged),
-                    ownMessageIds = merged.filter { myUserId != null && it.id_user == myUserId }.mapNotNull { it.id },
-                )
-            }
-        }.onFailure { err ->
-            errorMsg = err.message ?: AppStrings.get(R.string.global_chat_load_failed)
-        }
         loading = false
         refreshing = false
     }
@@ -334,7 +343,11 @@ fun GlobalChatScreen(
                 val prevLastIndex = messages.lastIndex
                 val wasNearBottom =
                     prevLastIndex < 0 ||
-                        (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= prevLastIndex - 2
+                        (
+                            listState.layoutInfo.visibleItemsInfo
+                                .lastOrNull()
+                                ?.index ?: 0
+                        ) >= prevLastIndex - 2
                 val prevCount = messages.size
                 val merged = withContext(Dispatchers.Default) { mergeMessages(messages, feed.messages, feed.updates) }
                 if (merged != messages) {
@@ -347,7 +360,10 @@ fun GlobalChatScreen(
                 if (loggedIn) {
                     DiscussionNotificationService.markGlobalChatRead(
                         highestId = highestIdOf(merged),
-                        ownMessageIds = merged.filter { myUserId != null && it.id_user == myUserId }.mapNotNull { it.id },
+                        ownMessageIds = merged
+                            .filter {
+                                myUserId != null && it.id_user == myUserId
+                            }.mapNotNull { it.id },
                     )
                 }
             }
@@ -361,21 +377,23 @@ fun GlobalChatScreen(
             loadingOlder = true
             loadOlderError = false
             val res = runSuspendCatching { UserApi.chatData(lowestId = low) }
-            res.onSuccess { feed ->
-                if (feed.messages.isEmpty()) {
-                    hasMoreOlder = false
-                } else {
-                    val prevCount = messages.size
-                    val merged = withContext(Dispatchers.Default) { mergeMessages(feed.messages, messages, feed.updates) }
-                    if (merged.size == prevCount) {
+            res
+                .onSuccess { feed ->
+                    if (feed.messages.isEmpty()) {
                         hasMoreOlder = false
                     } else {
-                        messages = merged
+                        val prevCount = messages.size
+                        val merged =
+                            withContext(Dispatchers.Default) { mergeMessages(feed.messages, messages, feed.updates) }
+                        if (merged.size == prevCount) {
+                            hasMoreOlder = false
+                        } else {
+                            messages = merged
+                        }
                     }
+                }.onFailure {
+                    loadOlderError = true
                 }
-            }.onFailure {
-                loadOlderError = true
-            }
             loadingOlder = false
         }
     }
@@ -397,7 +415,13 @@ fun GlobalChatScreen(
     }
 
     LaunchedEffect(shouldLoadOlder, hasMoreOlder, loadingOlder, loadOlderError, initialScrollDone) {
-        if (initialScrollDone && shouldLoadOlder && hasMoreOlder && !loadingOlder && !loadOlderError && messages.isNotEmpty()) {
+        if (initialScrollDone &&
+            shouldLoadOlder &&
+            hasMoreOlder &&
+            !loadingOlder &&
+            !loadOlderError &&
+            messages.isNotEmpty()
+        ) {
             loadOlder()
         }
     }
@@ -418,23 +442,27 @@ fun GlobalChatScreen(
                         imageBytes = imgBytes,
                     )
                 }
-            res.onSuccess {
-                draft = ""
-                replyTarget = null
-                attachedImageName = null
-                attachedImageBytes = null
-                pollNew()
-                DiscussionNotificationService.markGlobalChatRead(
-                    highestId = highestIdOf(messages),
-                    ownMessageIds = messages.filter { myUserId != null && it.id_user == myUserId }.mapNotNull { it.id },
-                    hasSentMessage = true,
-                )
-                if (messages.isNotEmpty()) {
-                    listState.animateScrollToItem(messages.lastIndex)
+            res
+                .onSuccess {
+                    draft = ""
+                    replyTarget = null
+                    attachedImageName = null
+                    attachedImageBytes = null
+                    pollNew()
+                    DiscussionNotificationService.markGlobalChatRead(
+                        highestId = highestIdOf(messages),
+                        ownMessageIds = messages
+                            .filter {
+                                myUserId != null && it.id_user == myUserId
+                            }.mapNotNull { it.id },
+                        hasSentMessage = true,
+                    )
+                    if (messages.isNotEmpty()) {
+                        listState.animateScrollToItem(messages.lastIndex)
+                    }
+                }.onFailure { err ->
+                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
                 }
-            }.onFailure { err ->
-                snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-            }
             sending = false
         }
     }
@@ -462,168 +490,206 @@ fun GlobalChatScreen(
                     onRefresh = { scope.launch { loadInitial(showRefresh = true) } },
                     modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding(),
                 ) {
-                        when {
-                            loading && messages.isEmpty() -> DiscussionListPlaceholder()
-                            errorMsg != null && messages.isEmpty() -> {
-                                Box(
-                                    Modifier.fillMaxSize().padding(horizontal = 24.dp),
-                                    contentAlignment = Alignment.Center,
+                    when {
+                        loading && messages.isEmpty() -> DiscussionListPlaceholder()
+                        errorMsg != null && messages.isEmpty() -> {
+                            Box(
+                                Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    Text(
+                                        errorMsg.orEmpty(),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = cs.onSurfaceVariant,
+                                    )
+                                    TextButton(
+                                        onClick = hapticClick { scope.launch { loadInitial(showRefresh = false) } },
+                                        shapes = ButtonDefaults.shapes(),
                                     ) {
-                                        Text(
-                                            errorMsg.orEmpty(),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = cs.onSurfaceVariant,
-                                        )
-                                        TextButton(
-                                            onClick = hapticClick { scope.launch { loadInitial(showRefresh = false) } },
-                                            shapes = ButtonDefaults.shapes(),
-                                        ) {
-                                            Text(stringResource(R.string.str_retry))
-                                        }
+                                        Text(stringResource(R.string.str_retry))
                                     }
                                 }
                             }
-                            messages.isEmpty() -> {
-                                AnimatedEmptyState(
-                                    icon = Icons.Outlined.Forum,
-                                    title = AppStrings.get(R.string.global_chat_empty),
-                                    message = AppStrings.get(R.string.global_chat_empty_desc),
-                                )
-                            }
-                            else -> {
-                                LazyColumn(
-                                    state = listState,
-                                    contentPadding =
-                                        PaddingValues(
-                                            start = 16.dp,
-                                            end = 16.dp,
-                                            top = 16.dp + LocalTopInset.current,
-                                            bottom = barHeight + 8.dp,
-                                        ),
-                                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                                ) {
-                                    newsBanner?.let { notice ->
-                                        item(key = "chat-news") {
-                                            Surface(
-                                                shape = BubbleShape,
-                                                color = cs.tertiaryContainer,
-                                                contentColor = cs.onTertiaryContainer,
-                                                modifier = Modifier.fillMaxWidth(),
+                        }
+                        messages.isEmpty() -> {
+                            AnimatedEmptyState(
+                                icon = Icons.Outlined.Forum,
+                                title = AppStrings.get(R.string.global_chat_empty),
+                                message = AppStrings.get(R.string.global_chat_empty_desc),
+                            )
+                        }
+                        else -> {
+                            LazyColumn(
+                                state = listState,
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = 16.dp + LocalTopInset.current,
+                                        bottom = barHeight + 8.dp,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                            ) {
+                                newsBanner?.let { notice ->
+                                    item(key = "chat-news") {
+                                        Surface(
+                                            shape = BubbleShape,
+                                            color = cs.tertiaryContainer,
+                                            contentColor = cs.onTertiaryContainer,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Row(
+                                                Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                             ) {
-                                                Row(
-                                                    Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                                ) {
-                                                    Icon(
-                                                        Icons.Outlined.Campaign,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(20.dp),
-                                                    )
-                                                    Text(
-                                                        notice,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        modifier = Modifier.weight(1f),
-                                                    )
-                                                }
+                                                Icon(
+                                                    Icons.Outlined.Campaign,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(20.dp),
+                                                )
+                                                Text(
+                                                    notice,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    modifier = Modifier.weight(1f),
+                                                )
                                             }
                                         }
                                     }
-                                    if (loadOlderError) {
-                                        item(key = "chat-load-older-retry") {
-                                            TextButton(
-                                                onClick = hapticClick { loadOlder() },
-                                                modifier = Modifier.fillMaxWidth(),
-                                                shapes = ButtonDefaults.shapes(),
-                                            ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
-                                        }
-                                    } else if (loadingOlder) {
-                                        items(
-                                            count = 3,
-                                            key = { "chat-older-placeholder-$it" },
-                                            contentType = { "discussionPlaceholder" },
-                                        ) { index ->
-                                            DiscussionRowPlaceholder(
-                                                fraction = listOf(0.7f, 0.5f, 0.8f)[index % 3],
-                                            )
-                                        }
+                                }
+                                if (loadOlderError) {
+                                    item(key = "chat-load-older-retry") {
+                                        TextButton(
+                                            onClick = hapticClick { loadOlder() },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shapes = ButtonDefaults.shapes(),
+                                        ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                                     }
-                                    itemsIndexed(
-                                        items = messages,
-                                        key = { index, m -> m.id ?: "chat-$index-${m.id_user}-${m.time}" },
-                                        contentType = { _, _ -> "chatMessage" },
-                                    ) { _, msg ->
-                                        GlobalChatRow(
-                                            message = msg,
-                                            currentUserId = myUserId,
-                                            loggedIn = loggedIn,
-                                            actionBusy = actionBusy || sending,
-                                            onStartReply = { replyTarget = msg },
-                                            onCopy = { text ->
-                                                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                                cm?.setPrimaryClip(ClipData.newPlainText("chat", text))
-                                                snackbar.show(scope, AppStrings.get(R.string.global_chat_copied))
-                                            },
-                                            onEdit = { item, newText, onComplete ->
-                                                val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
-                                                scope.launch {
-                                                    actionBusy = true
-                                                    val res = runSuspendCatching { UserApi.chatEdit(chatId = chatId, text = newText) }
-                                                    res.onSuccess {
-                                                        messages =
-                                                            messages.map {
-                                                                if (it.id == chatId) it.copy(text = newText, time_updated = "1") else it
-                                                            }
-                                                        onComplete()
-                                                        snackbar.show(scope, AppStrings.get(R.string.global_chat_updated))
-                                                    }.onFailure { err ->
-                                                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-                                                    }
-                                                    actionBusy = false
-                                                }
-                                            },
-                                            onDelete = { item, onComplete ->
-                                                val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
-                                                scope.launch {
-                                                    actionBusy = true
-                                                    val res = runSuspendCatching { UserApi.chatDelete(chatId) }
-                                                    res.onSuccess {
-                                                        messages = messages.filterNot { it.id == chatId }
-                                                        onComplete()
-                                                        snackbar.show(scope, AppStrings.get(R.string.global_chat_deleted))
-                                                    }.onFailure { err ->
-                                                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-                                                    }
-                                                    actionBusy = false
-                                                }
-                                            },
-                                            onReport = { item, onComplete ->
-                                                val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
-                                                scope.launch {
-                                                    actionBusy = true
-                                                    val res = runSuspendCatching { UserApi.chatReport(chatId) }
-                                                    res.onSuccess {
-                                                        onComplete()
-                                                        snackbar.show(scope, AppStrings.get(R.string.global_chat_reported))
-                                                    }.onFailure { err ->
-                                                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-                                                    }
-                                                    actionBusy = false
-                                                }
-                                            },
-                                            onOpenProfile = onOpenProfile,
-                                            onOpenMovie = onOpenDetail,
-                                            onOpenImage = { previewImageUrl = it },
-                                            modifier = animateItemExpressive(),
+                                } else if (loadingOlder) {
+                                    items(
+                                        count = 3,
+                                        key = { "chat-older-placeholder-$it" },
+                                        contentType = { "discussionPlaceholder" },
+                                    ) { index ->
+                                        DiscussionRowPlaceholder(
+                                            fraction = listOf(0.7f, 0.5f, 0.8f)[index % 3],
                                         )
                                     }
                                 }
+                                itemsIndexed(
+                                    items = messages,
+                                    key = { index, m -> m.id ?: "chat-$index-${m.id_user}-${m.time}" },
+                                    contentType = { _, _ -> "chatMessage" },
+                                ) { _, msg ->
+                                    GlobalChatRow(
+                                        message = msg,
+                                        currentUserId = myUserId,
+                                        loggedIn = loggedIn,
+                                        actionBusy = actionBusy || sending,
+                                        onStartReply = { replyTarget = msg },
+                                        onCopy = { text ->
+                                            val cm = ctx.getSystemService(
+                                                Context.CLIPBOARD_SERVICE,
+                                            ) as? ClipboardManager
+                                            cm?.setPrimaryClip(ClipData.newPlainText("chat", text))
+                                            snackbar.show(scope, AppStrings.get(R.string.global_chat_copied))
+                                        },
+                                        onEdit = { item, newText, onComplete ->
+                                            val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
+                                            scope.launch {
+                                                actionBusy = true
+                                                val res =
+                                                    runSuspendCatching {
+                                                        UserApi.chatEdit(
+                                                            chatId = chatId,
+                                                            text = newText,
+                                                        )
+                                                    }
+                                                res
+                                                    .onSuccess {
+                                                        messages =
+                                                            messages.map {
+                                                                if (it.id ==
+                                                                    chatId
+                                                                ) {
+                                                                    it.copy(text = newText, time_updated = "1")
+                                                                } else {
+                                                                    it
+                                                                }
+                                                            }
+                                                        onComplete()
+                                                        snackbar.show(
+                                                            scope,
+                                                            AppStrings.get(R.string.global_chat_updated),
+                                                        )
+                                                    }.onFailure { err ->
+                                                        snackbar.show(
+                                                            scope,
+                                                            err.message
+                                                                ?: AppStrings.get(R.string.global_chat_send_failed),
+                                                        )
+                                                    }
+                                                actionBusy = false
+                                            }
+                                        },
+                                        onDelete = { item, onComplete ->
+                                            val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
+                                            scope.launch {
+                                                actionBusy = true
+                                                val res = runSuspendCatching { UserApi.chatDelete(chatId) }
+                                                res
+                                                    .onSuccess {
+                                                        messages = messages.filterNot { it.id == chatId }
+                                                        onComplete()
+                                                        snackbar.show(
+                                                            scope,
+                                                            AppStrings.get(R.string.global_chat_deleted),
+                                                        )
+                                                    }.onFailure { err ->
+                                                        snackbar.show(
+                                                            scope,
+                                                            err.message
+                                                                ?: AppStrings.get(R.string.global_chat_send_failed),
+                                                        )
+                                                    }
+                                                actionBusy = false
+                                            }
+                                        },
+                                        onReport = { item, onComplete ->
+                                            val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
+                                            scope.launch {
+                                                actionBusy = true
+                                                val res = runSuspendCatching { UserApi.chatReport(chatId) }
+                                                res
+                                                    .onSuccess {
+                                                        onComplete()
+                                                        snackbar.show(
+                                                            scope,
+                                                            AppStrings.get(R.string.global_chat_reported),
+                                                        )
+                                                    }.onFailure { err ->
+                                                        snackbar.show(
+                                                            scope,
+                                                            err.message
+                                                                ?: AppStrings.get(R.string.global_chat_send_failed),
+                                                        )
+                                                    }
+                                                actionBusy = false
+                                            }
+                                        },
+                                        onOpenProfile = onOpenProfile,
+                                        onOpenMovie = onOpenDetail,
+                                        onOpenImage = { previewImageUrl = it },
+                                        modifier = animateItemExpressive(),
+                                    )
+                                }
                             }
+                        }
                     }
                 }
             }
@@ -729,7 +795,11 @@ fun GlobalChatScreen(
                     modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp),
                     shapes = IconButtonDefaults.shapes(),
                 ) {
-                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.str_close), tint = Color.White)
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.str_close),
+                        tint = Color.White,
+                    )
                 }
             }
         }
@@ -833,8 +903,10 @@ private fun GlobalChatInputBar(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                (target.text?.takeIf { it.isNotBlank() }
-                                    ?: AppStrings.get(R.string.global_chat_image_attached)).replace('\n', ' '),
+                                (
+                                    target.text?.takeIf { it.isNotBlank() }
+                                        ?: AppStrings.get(R.string.global_chat_image_attached)
+                                ).replace('\n', ' '),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cs.onSurfaceVariant,
                                 maxLines = 1,
@@ -1173,7 +1245,15 @@ private fun GlobalChatRow(
                     modifier =
                         Modifier
                             .clip(CircleShape)
-                            .then(if (authorId != null) Modifier.hapticClick(onClick = openAuthorProfile) else Modifier),
+                            .then(
+                                if (authorId !=
+                                    null
+                                ) {
+                                    Modifier.hapticClick(onClick = openAuthorProfile)
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     pokemon = message.pokemon,
                 )
                 Spacer(Modifier.width(8.dp))
@@ -1200,7 +1280,8 @@ private fun GlobalChatRow(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Text(
-                                        message.username?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_user),
+                                        message.username?.takeIf { it.isNotBlank() }
+                                            ?: AppStrings.get(R.string.str_user),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
                                         color = if (isMine) cs.onPrimaryContainer else cs.primary,
@@ -1215,16 +1296,32 @@ private fun GlobalChatRow(
                                         if (rank in 1..10) {
                                             val (rankIcon, rankBg, rankFg) =
                                                 when (rank) {
-                                                    1 -> Triple(Icons.Filled.EmojiEvents, cs.primaryContainer, cs.onPrimaryContainer)
-                                                    2 -> Triple(Icons.Filled.WorkspacePremium, cs.secondaryContainer, cs.onSecondaryContainer)
-                                                    else -> Triple(Icons.Filled.MilitaryTech, cs.tertiaryContainer, cs.onTertiaryContainer)
+                                                    1 -> Triple(
+                                                        Icons.Filled.EmojiEvents,
+                                                        cs.primaryContainer,
+                                                        cs.onPrimaryContainer,
+                                                    )
+                                                    2 -> Triple(
+                                                        Icons.Filled.WorkspacePremium,
+                                                        cs.secondaryContainer,
+                                                        cs.onSecondaryContainer,
+                                                    )
+                                                    else -> Triple(
+                                                        Icons.Filled.MilitaryTech,
+                                                        cs.tertiaryContainer,
+                                                        cs.onTertiaryContainer,
+                                                    )
                                                 }
                                             Surface(shape = CircleShape, color = rankBg) {
                                                 Icon(
                                                     imageVector = rankIcon,
                                                     contentDescription = "#$rank",
                                                     tint = rankFg,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp).size(14.dp),
+                                                    modifier = Modifier
+                                                        .padding(
+                                                            horizontal = 6.dp,
+                                                            vertical = 3.dp,
+                                                        ).size(14.dp),
                                                 )
                                             }
                                         } else {

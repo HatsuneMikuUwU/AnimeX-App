@@ -18,10 +18,10 @@ import com.uwu.animex.data.tracker.ListStats
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.profile.BarCard
 import com.uwu.animex.ui.profile.DonutCard
-import com.uwu.animex.ui.profile.TrackerHighlightGrid
 import com.uwu.animex.ui.profile.RankCard
 import com.uwu.animex.ui.profile.StatMode
 import com.uwu.animex.ui.profile.StatsPlaceholder
+import com.uwu.animex.ui.profile.TrackerHighlightGrid
 import com.uwu.animex.ui.profile.fmt
 import com.uwu.animex.ui.profile.formatLabel
 import com.uwu.animex.ui.profile.statusColors

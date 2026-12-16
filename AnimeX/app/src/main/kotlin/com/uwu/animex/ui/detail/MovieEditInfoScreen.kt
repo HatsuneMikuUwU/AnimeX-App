@@ -89,7 +89,6 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDatePickerDialog
-import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
@@ -105,6 +104,7 @@ import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.SingleItemShape
 import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
@@ -218,10 +218,12 @@ private fun millisFromDateParts(
     val y = year.toIntOrNull()?.takeIf { it in 1900..2100 } ?: return null
     val m = month.toIntOrNull()?.takeIf { it in 1..12 } ?: 1
     val d = day.toIntOrNull()?.takeIf { it in 1..31 } ?: 1
-    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        clear()
-        set(y, m - 1, d)
-    }.timeInMillis
+    return Calendar
+        .getInstance(TimeZone.getTimeZone("UTC"))
+        .apply {
+            clear()
+            set(y, m - 1, d)
+        }.timeInMillis
 }
 
 private val DigitsOnlyTransformation =
@@ -264,7 +266,8 @@ fun MovieEditInfoScreen(
                 movie = loaded ?: Movie(id = movieId, title = movieTitle)
             },
             onFailure = { err ->
-                loadError = err.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_edit_info_submit_failed)
+                loadError =
+                    err.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_edit_info_submit_failed)
             },
         )
         loadingMovie = false
@@ -527,7 +530,13 @@ private fun MovieEditFieldMenu(
                                     AppStrings.get(R.string.str_edit_info_empty_value)
                                 },
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (current.isNotBlank()) cs.onSurfaceVariant else cs.onSurfaceVariant.copy(alpha = 0.65f),
+                            color = if (current.isNotBlank()) {
+                                cs.onSurfaceVariant
+                            } else {
+                                cs.onSurfaceVariant.copy(
+                                    alpha = 0.65f,
+                                )
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -997,7 +1006,12 @@ private fun MovieEditFieldEditor(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ShapedIconBadge(Icons.Outlined.ErrorOutline, style = BadgeStyle.Error, size = 34.dp, iconSize = 18.dp)
+                    ShapedIconBadge(
+                        Icons.Outlined.ErrorOutline,
+                        style = BadgeStyle.Error,
+                        size = 34.dp,
+                        iconSize = 18.dp,
+                    )
                     Text(
                         text = displayError,
                         style = MaterialTheme.typography.bodySmall,

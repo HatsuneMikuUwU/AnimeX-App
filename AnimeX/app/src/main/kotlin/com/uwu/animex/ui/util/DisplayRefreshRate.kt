@@ -8,8 +8,8 @@ import android.os.Build
 import android.view.Display
 import android.view.Window
 import com.uwu.animex.R
-import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import java.lang.ref.WeakReference
 import kotlin.math.abs
 import kotlin.math.roundToInt

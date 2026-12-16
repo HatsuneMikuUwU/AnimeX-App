@@ -508,7 +508,6 @@ private fun PageIndicator(
     }
 }
 
-
 private data class SetupItem(
     val icon: ImageVector,
     val title: String,

@@ -1645,7 +1645,10 @@ object UserApi {
             val newsText =
                 when {
                     newsEl == null || newsEl.isJsonNull -> null
-                    newsEl.isJsonPrimitive -> newsEl.asString.trim().takeIf { it.isNotEmpty() && !it.equals("null", true) }
+                    newsEl.isJsonPrimitive -> newsEl.asString.trim().takeIf {
+                        it.isNotEmpty() &&
+                            !it.equals("null", true)
+                    }
                     newsEl.isJsonObject ->
                         newsEl.asJsonObject
                             .get("value")
@@ -1656,8 +1659,18 @@ object UserApi {
                     else -> null
                 }
             val refreshRaw =
-                dataObj?.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
-                    ?: root.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
+                dataObj
+                    ?.get("refresh")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asString
+                    ?.trim()
+                    ?.toLongOrNull()
+                    ?: root
+                        .get("refresh")
+                        ?.takeIf { it.isJsonPrimitive }
+                        ?.asString
+                        ?.trim()
+                        ?.toLongOrNull()
             val refreshMs =
                 when {
                     refreshRaw == null || refreshRaw <= 0L -> 5_000L

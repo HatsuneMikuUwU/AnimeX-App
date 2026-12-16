@@ -23,12 +23,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -69,7 +69,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import top.yukonga.miuix.kmp.glass.glassPress
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -117,6 +116,7 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.player.PipHelper
 import kotlinx.coroutines.delay
+import top.yukonga.miuix.kmp.glass.glassPress
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -853,14 +853,14 @@ fun PlayerChrome(
                             if (compact) {
                                 Modifier
                             } else {
-                                Modifier.background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent),
-                                    ),
-                                ).safeDrawingPadding()
+                                Modifier
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent),
+                                        ),
+                                    ).safeDrawingPadding()
                             },
-                        )
-                        .padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 10.dp),
+                        ).padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (compact) {
@@ -994,7 +994,10 @@ fun PlayerChrome(
                             if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
                                 PillButton(
                                     icon = Icons.Outlined.HighQuality,
-                                    label = qualityLabel?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_quality),
+                                    label =
+                                        qualityLabel?.takeIf { it.isNotBlank() } ?: AppStrings.get(
+                                            R.string.str_quality,
+                                        ),
                                 ) {
                                     visible = false
                                     onSources()
@@ -1177,8 +1180,7 @@ fun PlayerChrome(
                                 Brush.verticalGradient(
                                     listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f)),
                                 ),
-                            )
-                            .displayCutoutPadding()
+                            ).displayCutoutPadding()
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                     ) {
                         val animeName = title.substringBeforeLast(" - Ep ", title)
@@ -1545,47 +1547,47 @@ fun PlayerChrome(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                Icon(
-                    if (controllingBrightness) Icons.Outlined.BrightnessMedium else Icons.AutoMirrored.Outlined.VolumeUp,
-                    contentDescription = null,
-                    tint = Color.White,
-                )
-                Box(
-                    Modifier
-                        .width(6.dp)
-                        .height(if (compact) 70.dp else 140.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x40FFFFFF)),
-                    contentAlignment = Alignment.BottomCenter,
-                ) {
-                    Box(Modifier.fillMaxHeight(level.coerceAtMost(1f)).width(6.dp).background(Color.White))
-                    if (!controllingBrightness && level > 1f) {
-                        Box(
-                            Modifier
-                                .fillMaxHeight((level - 1f).coerceIn(0f, 1f))
-                                .width(6.dp)
-                                .background(if (boostFailed) Color(0xFFE53935) else Color(0xFFFF9800)),
-                        )
-                    }
-                }
-                Text(
-                    when {
-                        PlayerPrefs.displayVolPer.value || (!controllingBrightness && level > 1f) ->
-                            "${(level * 100).roundToInt()}%"
-                        controllingBrightness -> "${(level * 255).roundToInt()}"
-                        else -> "${(
-                            level * (
-                                runCatching {
-                                    audio.getStreamMaxVolume(
-                                        android.media.AudioManager.STREAM_MUSIC,
-                                    )
-                                }.getOrDefault(15)
+                    Icon(
+                        if (controllingBrightness) Icons.Outlined.BrightnessMedium else Icons.AutoMirrored.Outlined.VolumeUp,
+                        contentDescription = null,
+                        tint = Color.White,
+                    )
+                    Box(
+                        Modifier
+                            .width(6.dp)
+                            .height(if (compact) 70.dp else 140.dp)
+                            .clip(CircleShape)
+                            .background(Color(0x40FFFFFF)),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        Box(Modifier.fillMaxHeight(level.coerceAtMost(1f)).width(6.dp).background(Color.White))
+                        if (!controllingBrightness && level > 1f) {
+                            Box(
+                                Modifier
+                                    .fillMaxHeight((level - 1f).coerceIn(0f, 1f))
+                                    .width(6.dp)
+                                    .background(if (boostFailed) Color(0xFFE53935) else Color(0xFFFF9800)),
                             )
-                        ).roundToInt()}"
-                    },
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                        }
+                    }
+                    Text(
+                        when {
+                            PlayerPrefs.displayVolPer.value || (!controllingBrightness && level > 1f) ->
+                                "${(level * 100).roundToInt()}%"
+                            controllingBrightness -> "${(level * 255).roundToInt()}"
+                            else -> "${(
+                                level * (
+                                    runCatching {
+                                        audio.getStreamMaxVolume(
+                                            android.media.AudioManager.STREAM_MUSIC,
+                                        )
+                                    }.getOrDefault(15)
+                                )
+                            ).roundToInt()}"
+                        },
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
         }

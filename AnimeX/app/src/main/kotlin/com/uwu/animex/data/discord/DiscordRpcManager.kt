@@ -256,7 +256,10 @@ object DiscordRpcManager {
                         .header("User-Agent", USER_AGENT)
                         .post(form)
                         .build()
-                NetworkModule.client.newCall(req).execute().close()
+                NetworkModule.client
+                    .newCall(req)
+                    .execute()
+                    .close()
             } catch (_: Throwable) {
                 // Best-effort revocation on disconnect.
             }
@@ -694,7 +697,10 @@ object DiscordRpcManager {
                     if (cfg.showArtwork) {
                         val candidates =
                             buildList {
-                                snapshot.posterUrl?.trim()?.takeIf { it.isNotBlank() }?.let(::add)
+                                snapshot.posterUrl
+                                    ?.trim()
+                                    ?.takeIf { it.isNotBlank() }
+                                    ?.let(::add)
                                 snapshot.fallbackPosterUrls.forEach { u ->
                                     val clean = u.trim()
                                     if (clean.isNotBlank() && clean !in this) add(clean)
@@ -815,7 +821,13 @@ object DiscordRpcManager {
             NetworkModule.client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
                 val arr = JSONArray(resp.body.string())
-                val path = if (arr.length() > 0) arr.optJSONObject(0)?.optString("external_asset_path").orEmpty() else ""
+                val path = if (arr.length() >
+                    0
+                ) {
+                    arr.optJSONObject(0)?.optString("external_asset_path").orEmpty()
+                } else {
+                    ""
+                }
                 if (path.isNotBlank()) {
                     val key = if (path.startsWith("mp:")) path else "mp:$path"
                     externalAssetCache[cleanUrl] = key

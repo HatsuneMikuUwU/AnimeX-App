@@ -361,7 +361,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
 bool isVolatilePath(const std::string &path) {
   return path.find(OBFUSCATED_TEXT("streamnew")) != std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/tv/")) != std::string::npos ||
-         path.find(OBFUSCATED_TEXT("data/movie/stream/use_server_user")) != std::string::npos;
+         path.find(OBFUSCATED_TEXT("data/movie/stream/use_server_user")) !=
+             std::string::npos;
 }
 
 namespace {

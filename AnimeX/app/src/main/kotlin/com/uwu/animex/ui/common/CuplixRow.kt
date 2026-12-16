@@ -38,10 +38,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
@@ -163,7 +163,14 @@ fun CuplixCard(
             val badgeContent: Pair<ImageVector, String>? =
                 when (badge) {
                     CuplixCardBadge.Views ->
-                        if (hideStats) null else cuplixCountText(clip.count_views)?.let { Icons.Outlined.Visibility to it }
+                        if (hideStats) {
+                            null
+                        } else {
+                            cuplixCountText(clip.count_views)?.let {
+                                Icons.Outlined.Visibility to
+                                    it
+                            }
+                        }
                     CuplixCardBadge.Likes ->
                         if (hideStats) null else cuplixCountText(clip.count_likes)?.let { Icons.Outlined.ThumbUp to it }
                     CuplixCardBadge.Episode ->

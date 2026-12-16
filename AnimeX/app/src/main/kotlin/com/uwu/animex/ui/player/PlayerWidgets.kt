@@ -48,8 +48,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.unit.Dp
-import top.yukonga.miuix.kmp.glass.glassPress
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -93,6 +92,7 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.ThreadState
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import top.yukonga.miuix.kmp.glass.glassPress
 
 @Composable
 internal fun OverlayButton(
@@ -299,7 +299,11 @@ internal fun EpisodePanel(
                             AppLoadingIndicator(color = Color.White)
                         }
                     error != null && episodes.isEmpty() ->
-                        ErrorState(error, { viewModel.openEpisodeList(movieId, currentIndex, force = true) }, Color.White)
+                        ErrorState(
+                            error,
+                            { viewModel.openEpisodeList(movieId, currentIndex, force = true) },
+                            Color.White,
+                        )
                     else ->
                         LazyColumn(
                             state = listState,
@@ -359,27 +363,27 @@ internal fun EpisodePanel(
                                     }
                                 }
                             }
-                        if (state.moreError) {
-                            item(key = "more-retry") {
-                                TextButton(
-                                    onClick = hapticClick { viewModel.loadMoreEpisodes() },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shapes = ButtonDefaults.shapes(),
-                                ) {
-                                    Text(
-                                        AppStrings.get(R.string.str_failed_to_load_more_try_again),
-                                        color = Color.White,
-                                    )
+                            if (state.moreError) {
+                                item(key = "more-retry") {
+                                    TextButton(
+                                        onClick = hapticClick { viewModel.loadMoreEpisodes() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) {
+                                        Text(
+                                            AppStrings.get(R.string.str_failed_to_load_more_try_again),
+                                            color = Color.White,
+                                        )
+                                    }
                                 }
-                            }
-                        } else if (state.loadingMore) {
-                            item(key = "more-loading") {
-                                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                                    AppLoadingIndicator(color = Color.White)
+                            } else if (state.loadingMore) {
+                                item(key = "more-loading") {
+                                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                                        AppLoadingIndicator(color = Color.White)
+                                    }
                                 }
                             }
                         }
-                    }
                 }
             }
         }
@@ -475,58 +479,58 @@ internal fun CommentsPanel(
                         )
                     }
                 }
-            UiStateContent(
-                state = state,
-                onRetry = { viewModel.refresh() },
-                loading = { DiscussionListPlaceholder() },
-            ) { _ ->
-                if (items.isEmpty()) {
-                    AnimatedEmptyState(
-                        icon = Icons.Outlined.Forum,
-                        title = AppStrings.get(R.string.str_no_comments_yet),
-                        message = AppStrings.get(R.string.str_no_one_has_commented_on_this),
-                    )
-                } else {
-                    LazyColumn(
-                        state = listState,
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        itemsIndexed(items, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
-                            DiscussionRow(
-                                discussion = d,
-                                currentUserId = session?.id,
-                                loggedIn = false,
-                                isEpisode = true,
-                                actionBusy = false,
-                                thread = d.id?.takeIf(String::isNotBlank)?.let(::threadOf),
-                                onToggleReplies = { toggleThread(d) },
-                                onStartReply = {},
-                                onEdit = { _, _, _ -> },
-                                onDelete = { _, _ -> },
-                                onReport = { _, _ -> },
-                                onReact = { _, _ -> },
-                                readOnly = true,
-                                modifier = animateItemExpressive(),
-                            )
-                        }
-                        if (loadMoreError) {
-                            item(key = "load-more-retry") {
-                                TextButton(
-                                    onClick = hapticClick { viewModel.retryLoadMore() },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
+                UiStateContent(
+                    state = state,
+                    onRetry = { viewModel.refresh() },
+                    loading = { DiscussionListPlaceholder() },
+                ) { _ ->
+                    if (items.isEmpty()) {
+                        AnimatedEmptyState(
+                            icon = Icons.Outlined.Forum,
+                            title = AppStrings.get(R.string.str_no_comments_yet),
+                            message = AppStrings.get(R.string.str_no_one_has_commented_on_this),
+                        )
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            itemsIndexed(items, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
+                                DiscussionRow(
+                                    discussion = d,
+                                    currentUserId = session?.id,
+                                    loggedIn = false,
+                                    isEpisode = true,
+                                    actionBusy = false,
+                                    thread = d.id?.takeIf(String::isNotBlank)?.let(::threadOf),
+                                    onToggleReplies = { toggleThread(d) },
+                                    onStartReply = {},
+                                    onEdit = { _, _, _ -> },
+                                    onDelete = { _, _ -> },
+                                    onReport = { _, _ -> },
+                                    onReact = { _, _ -> },
+                                    readOnly = true,
+                                    modifier = animateItemExpressive(),
+                                )
                             }
-                        } else if (loadingMore) {
-                            items(count = 2, key = { "load-more-placeholder-$it" }) { index ->
-                                DiscussionRowPlaceholder(fraction = listOf(0.7f, 0.5f)[index % 2])
+                            if (loadMoreError) {
+                                item(key = "load-more-retry") {
+                                    TextButton(
+                                        onClick = hapticClick { viewModel.retryLoadMore() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
+                                }
+                            } else if (loadingMore) {
+                                items(count = 2, key = { "load-more-placeholder-$it" }) { index ->
+                                    DiscussionRowPlaceholder(fraction = listOf(0.7f, 0.5f)[index % 2])
+                                }
                             }
                         }
                     }
                 }
-            }
             }
         }
     }

@@ -20,6 +20,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.discord.DiscordRpcManager
+import com.uwu.animex.data.discord.DiscordRpcPrefs
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguagePrefs
@@ -32,8 +34,6 @@ import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.Onboarding
-import com.uwu.animex.data.discord.DiscordRpcManager
-import com.uwu.animex.data.discord.DiscordRpcPrefs
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.SearchHistory
@@ -63,7 +63,11 @@ class MainActivity : ComponentActivity() {
         AppLanguagePrefs.init(this)
         AppNotifier.createChannels(this)
         Appearance.init(this)
-        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz, Appearance.settings.value.refreshRateType)
+        DisplayRefreshRate.apply(
+            this,
+            Appearance.settings.value.refreshRateHz,
+            Appearance.settings.value.refreshRateType,
+        )
         val systemNight =
             (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val startDark =
@@ -130,7 +134,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AppLanguagePrefs.syncFromSystem(this)
-        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz, Appearance.settings.value.refreshRateType)
+        DisplayRefreshRate.apply(
+            this,
+            Appearance.settings.value.refreshRateHz,
+            Appearance.settings.value.refreshRateType,
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
