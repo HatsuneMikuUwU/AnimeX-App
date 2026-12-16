@@ -95,6 +95,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -107,6 +108,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberStableHapticAction
@@ -229,6 +231,9 @@ fun PlayerChrome(
     onProgressSaved: (crossedDone: Boolean) -> Unit = {},
     loadStamps: suspend (durationMs: Long) -> List<SkipStamp> = { emptyList() },
     onVoteStamp: ((SkipStamp, Boolean) -> Unit)? = null,
+    posterUrl: String? = null,
+    epIndex: String? = null,
+    nextEpLabel: String? = null,
 ) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
@@ -903,25 +908,15 @@ fun PlayerChrome(
                                 modifier = Modifier.size(19.dp),
                             )
                         }
-                        Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                            Text(
-                                title,
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            if (subtitle.isNotBlank()) {
-                                Text(
-                                    subtitle,
-                                    color = Color(0xB3FFFFFF),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                        }
+                        Text(
+                            text = subtitle.ifBlank { AppStrings.get(R.string.app_name) },
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                        )
                         Row(
                             Modifier
                                 .weight(1.7f, fill = false)
@@ -1201,7 +1196,70 @@ fun PlayerChrome(
                             )
                             .safeDrawingPadding()
                             .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        val animeName = title.substringBeforeLast(" - Ep ", title)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            if (!posterUrl.isNullOrBlank()) {
+                                Poster(
+                                    url = posterUrl,
+                                    modifier = Modifier.size(width = 44.dp, height = 60.dp),
+                                    radius = 10.dp,
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = AppStrings.get(R.string.str_now_playing),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                )
+                                if (!epIndex.isNullOrBlank()) {
+                                    Text(
+                                        text = AppStrings.get(R.string.nobar_episode_label, epIndex),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = animeName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color.White.copy(alpha = 0.9f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                } else {
+                                    Text(
+                                        text = animeName,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        if (!nextEpLabel.isNullOrBlank()) {
+                            Text(
+                                text = nextEpLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.78f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 if (invertDuration) {

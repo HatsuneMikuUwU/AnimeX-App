@@ -1102,6 +1102,22 @@ fun PlayerScreen(
                         }
                     }
                 },
+                posterUrl = MiniPlayerController.currentPoster,
+                epIndex = curIndex,
+                nextEpLabel =
+                    nextEp?.let { nxt ->
+                        buildString {
+                            append(AppStrings.get(R.string.nobar_next_up))
+                            nxt.index?.takeIf { it.isNotBlank() }?.let {
+                                append(" · ")
+                                append(AppStrings.get(R.string.nobar_episode_label, it))
+                            }
+                            nxt.title?.takeIf { it.isNotBlank() }?.let {
+                                append(" · ")
+                                append(it)
+                            }
+                        }
+                    },
             )
         }
     }
