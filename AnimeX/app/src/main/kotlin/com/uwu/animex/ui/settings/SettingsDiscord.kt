@@ -176,6 +176,7 @@ internal fun DiscordRpcGroup() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val cfg by DiscordRpcPrefs.settings.collectAsStateWithLifecycle()
+    val rpcStatus by DiscordRpcManager.statusText.collectAsStateWithLifecycle()
     var showLoginDialog by rememberSaveable { mutableStateOf(false) }
     var showWebViewLogin by rememberSaveable { mutableStateOf(false) }
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
@@ -190,10 +191,10 @@ internal fun DiscordRpcGroup() {
             icon = Icons.Outlined.Forum,
             title = AppStrings.get(R.string.str_discord_rpc_enable),
             subtitle =
-                if (cfg.isLoggedIn) {
-                    AppStrings.get(R.string.str_discord_rpc_enable_desc)
-                } else {
-                    AppStrings.get(R.string.str_discord_rpc_login_required)
+                when {
+                    !cfg.isLoggedIn -> AppStrings.get(R.string.str_discord_rpc_login_required)
+                    cfg.enabled && !rpcStatus.isNullOrBlank() -> rpcStatus.orEmpty()
+                    else -> AppStrings.get(R.string.str_discord_rpc_enable_desc)
                 },
             shape = itemShape(0, itemCount),
             checked = cfg.enabled,
@@ -615,7 +616,6 @@ private fun DiscordWebViewLoginDialog(
                                             view: WebView?,
                                             request: WebResourceRequest?,
                                         ): Boolean = false
-
                                     }
 
                                 loadUrl(DISCORD_LOGIN_URL)

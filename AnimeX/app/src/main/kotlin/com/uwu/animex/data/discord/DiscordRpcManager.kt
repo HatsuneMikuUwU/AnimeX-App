@@ -6,6 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,6 +22,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.min
 import kotlin.random.Random
@@ -38,8 +42,10 @@ object DiscordRpcManager {
     private const val API_URL = "https://discord.com/api/v10/"
     private const val GATEWAY_URL = "wss://gateway.discord.gg"
     private const val GATEWAY_QUERY = "/?v=10&encoding=json"
-    private const val APPLICATION_ID = "1520733289256845464"
-    private const val USER_AGENT = "AnimeX"
+    private const val APPLICATION_ID = "1582750342343430370"
+    private const val USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
+            "Chrome/131.0.0.0 Mobile Safari/537.36"
 
     private const val OP_DISPATCH = 0
     private const val OP_HEARTBEAT = 1
@@ -66,6 +72,18 @@ object DiscordRpcManager {
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
     private val externalAssetCache = ConcurrentHashMap<String, String>()
     private val sequence = AtomicInteger(-1)
+
+    // WebSocket requires readTimeout = 0 (no 30s idle drop between 41.25s heartbeats) and pingInterval.
+    private val gatewayClient by lazy {
+        NetworkModule.client
+            .newBuilder()
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .pingInterval(25, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val _statusText = MutableStateFlow<String?>(null)
+    val statusText: StateFlow<String?> = _statusText.asStateFlow()
 
     @Volatile
     private var socket: WebSocket? = null
@@ -130,19 +148,33 @@ object DiscordRpcManager {
         }
 
     fun updateActivity(snapshot: DiscordActivitySnapshot) {
-        val cfg = DiscordRpcPrefs.settings.value
-        if (!cfg.enabled || !cfg.isLoggedIn) return
         if (!snapshot.isPlaying) {
             clearActivity()
             return
         }
+        latestSnapshot = snapshot
+        val cfg = DiscordRpcPrefs.settings.value
+        if (!cfg.enabled || !cfg.isLoggedIn) return
         idleDisconnectJob?.cancel()
         idleDisconnectJob = null
-        latestSnapshot = snapshot
         scope.launch {
             ensureConnected(cfg.token)
             if (ready) {
                 pushPresence(cfg, snapshot)
+            }
+        }
+    }
+
+    fun repushLatest() {
+        val snap = latestSnapshot ?: return
+        val cfg = DiscordRpcPrefs.settings.value
+        if (!cfg.enabled || !cfg.isLoggedIn || !snap.isPlaying) return
+        idleDisconnectJob?.cancel()
+        idleDisconnectJob = null
+        scope.launch {
+            ensureConnected(cfg.token)
+            if (ready) {
+                pushPresence(cfg, snap)
             }
         }
     }
@@ -152,6 +184,7 @@ object DiscordRpcManager {
         presencePushJob?.cancel()
         if (ready && socket != null) {
             sendPresenceJson(null)
+            _statusText.value = null
         }
         idleDisconnectJob?.cancel()
         idleDisconnectJob =
@@ -178,6 +211,7 @@ object DiscordRpcManager {
         sequence.set(-1)
         failedConnects = 0
         authRefused = false
+        _statusText.value = null
         val current = socket
         socket = null
         closeQuietly(current, 1000, "Client disconnect")
@@ -191,6 +225,7 @@ object DiscordRpcManager {
         }
         if (authRefused || socket != null || reconnectJob?.isActive == true) return
 
+        _statusText.value = "Gateway: Connecting…"
         val resume = !sessionId.isNullOrBlank() && !resumeUrl.isNullOrBlank()
         val url = (if (resume) resumeUrl else GATEWAY_URL) + GATEWAY_QUERY
         val req =
@@ -201,7 +236,7 @@ object DiscordRpcManager {
                 .build()
 
         val ws =
-            NetworkModule.client.newWebSocket(
+            gatewayClient.newWebSocket(
                 req,
                 object : WebSocketListener() {
                     override fun onMessage(
@@ -235,6 +270,7 @@ object DiscordRpcManager {
                         response: Response?,
                     ) {
                         if (webSocket !== socket) return
+                        _statusText.value = "Gateway error: ${t.javaClass.simpleName}"
                         handleDisconnect(CLOSE_KEEP_SESSION)
                     }
                 },
@@ -293,6 +329,7 @@ object DiscordRpcManager {
                 sessionId = data?.optString("session_id")?.takeIf { it.isNotBlank() }
                 resumeUrl = data?.optString("resume_gateway_url")?.takeIf { it.isNotBlank() }
                 extractStatus(data?.optJSONArray("sessions"))
+                _statusText.value = "Gateway: Connected"
                 val snap = latestSnapshot
                 val cfg = DiscordRpcPrefs.settings.value
                 if (snap != null && cfg.enabled && cfg.isLoggedIn) {
@@ -302,6 +339,7 @@ object DiscordRpcManager {
             "RESUMED" -> {
                 failedConnects = 0
                 ready = true
+                _statusText.value = "Gateway: Connected"
                 val snap = latestSnapshot
                 val cfg = DiscordRpcPrefs.settings.value
                 if (snap != null && cfg.enabled && cfg.isLoggedIn) {
@@ -309,7 +347,6 @@ object DiscordRpcManager {
                 }
             }
             "SESSIONS_REPLACE" -> {
-                // Keep user's current Discord status (online/idle/dnd) when updating presence.
                 val sessions = data?.optJSONArray("sessions")
                 extractStatus(sessions)
             }
@@ -361,14 +398,13 @@ object DiscordRpcManager {
         val props =
             JSONObject()
                 .put("os", "Android")
-                .put("browser", USER_AGENT)
-                .put("device", USER_AGENT)
+                .put("browser", "Discord Android")
+                .put("device", "AnimeX")
         val data =
             JSONObject()
                 .put("token", token)
                 .put("properties", props)
                 .put("compress", false)
-                .put("intents", 0)
         val payload =
             JSONObject()
                 .put("op", OP_IDENTIFY)
@@ -403,6 +439,7 @@ object DiscordRpcManager {
             authRefused = true
             sessionId = null
             resumeUrl = null
+            _statusText.value = "Auth failed (4004) — re-login required"
             return
         }
         if (code == CLOSE_INVALID_SEQ || code == CLOSE_SESSION_TIMEOUT || code == 1000 || code == 1001) {
@@ -443,7 +480,10 @@ object DiscordRpcManager {
                         null
                     }
                 val activity = buildActivityJson(cfg, snapshot, imageAsset)
-                sendPresenceJson(activity)
+                val sent = sendPresenceJson(activity)
+                if (sent) {
+                    _statusText.value = "Watching ${snapshot.animeTitle}"
+                }
             }
     }
 
@@ -506,7 +546,7 @@ object DiscordRpcManager {
         return activity
     }
 
-    private fun sendPresenceJson(activity: JSONObject?) {
+    private fun sendPresenceJson(activity: JSONObject?): Boolean {
         val activities = JSONArray()
         if (activity != null) {
             activities.put(activity)
@@ -522,7 +562,7 @@ object DiscordRpcManager {
                 .put("op", OP_PRESENCE_UPDATE)
                 .put("d", data)
                 .toString()
-        socket?.send(payload)
+        return socket?.send(payload) == true
     }
 
     private fun resolveExternalAsset(

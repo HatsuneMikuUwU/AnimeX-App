@@ -47,6 +47,8 @@ object DiscordRpcPrefs {
         update { it.copy(enabled = enabled && it.isLoggedIn) }
         if (!enabled) {
             DiscordRpcManager.disconnect()
+        } else {
+            DiscordRpcManager.repushLatest()
         }
     }
 
@@ -63,6 +65,7 @@ object DiscordRpcPrefs {
                 enabled = cleanToken.isNotBlank(),
             )
         }
+        DiscordRpcManager.repushLatest()
     }
 
     fun clearCredentials() {
@@ -76,11 +79,20 @@ object DiscordRpcPrefs {
         DiscordRpcManager.disconnect()
     }
 
-    fun setShowTimestamps(value: Boolean) = update { it.copy(showTimestamps = value) }
+    fun setShowTimestamps(value: Boolean) {
+        update { it.copy(showTimestamps = value) }
+        DiscordRpcManager.repushLatest()
+    }
 
-    fun setShowArtwork(value: Boolean) = update { it.copy(showArtwork = value) }
+    fun setShowArtwork(value: Boolean) {
+        update { it.copy(showArtwork = value) }
+        DiscordRpcManager.repushLatest()
+    }
 
-    fun setShowEpisodeTitle(value: Boolean) = update { it.copy(showEpisodeTitle = value) }
+    fun setShowEpisodeTitle(value: Boolean) {
+        update { it.copy(showEpisodeTitle = value) }
+        DiscordRpcManager.repushLatest()
+    }
 
     private fun update(transform: (DiscordRpcSettings) -> DiscordRpcSettings) {
         val next = transform(_settings.value)
