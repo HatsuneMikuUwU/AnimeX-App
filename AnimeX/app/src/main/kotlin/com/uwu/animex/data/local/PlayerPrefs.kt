@@ -68,6 +68,7 @@ object PlayerPrefs {
             PlayerButton.EXTERNAL,
             PlayerButton.ROTATE,
             PlayerButton.SLEEP,
+            PlayerButton.VIDEO_EFFECT,
         )
 
     private val _hiddenButtons = MutableStateFlow<Set<PlayerButton>>(DEFAULT_HIDDEN_BUTTONS)
