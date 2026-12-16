@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -46,7 +45,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -55,7 +53,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Login
@@ -162,15 +159,15 @@ import com.uwu.animex.data.tv.TvState
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.service.PlaybackSessions
-import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.DialogCancelButton
-import com.uwu.animex.ui.common.DialogOptionRow
+import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.PipHelper
+import com.uwu.animex.ui.player.PlayerOptionPanel
+import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectApplier
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
@@ -347,11 +344,17 @@ fun NobarScreen(
     }
 
     BackHandler {
-        if (locked) {
-            lockIconVisible = true
-            lockTapKey++
-        } else {
-            onBack()
+        when {
+            showQualityDialog || showEffectDialog || showSleepDialog -> {
+                showQualityDialog = false
+                showEffectDialog = false
+                showSleepDialog = false
+            }
+            locked -> {
+                lockIconVisible = true
+                lockTapKey++
+            }
+            else -> onBack()
         }
     }
 
@@ -876,96 +879,6 @@ fun NobarScreen(
             currentSources.firstOrNull { it.url == loadedUrl } ?: tvState?.pickSource(preferredQuality)
         }
 
-    // Quality Picker Dialog
-    if (showQualityDialog && currentSources.isNotEmpty()) {
-        AppDialog(
-            icon = Icons.Outlined.HighQuality,
-            title = stringResource(R.string.nobar_quality_title),
-            onDismiss = { showQualityDialog = false },
-            confirmButton = { DialogCancelButton(onClick = { showQualityDialog = false }) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    currentSources.forEach { src ->
-                        val qNum = src.qualityNumber()
-                        val selected =
-                            (preferredQuality > 0 && qNum == preferredQuality) ||
-                                (preferredQuality == 0 && src.url == activeSource?.url)
-                        DialogOptionRow(
-                            label = src.label(),
-                            selected = selected,
-                            onClick = {
-                                preferredQuality = qNum
-                                tvPrefs.edit().putInt(KEY_TV_QUALITY_HEIGHT, qNum).apply()
-                                showQualityDialog = false
-                                controlsTouchTick++
-                            },
-                        )
-                    }
-                }
-            },
-        )
-    }
-
-    // Video Effect Picker Dialog
-    if (showEffectDialog && VideoEffectsSupported) {
-        AppDialog(
-            icon = Icons.Outlined.AutoAwesome,
-            title = stringResource(R.string.str_video_effects),
-            onDismiss = { showEffectDialog = false },
-            confirmButton = { DialogCancelButton(onClick = { showEffectDialog = false }) },
-            text = {
-                Column(
-                    modifier =
-                        Modifier
-                            .heightIn(max = 320.dp)
-                            .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    VideoEffectPreset.entries.forEach { preset ->
-                        DialogOptionRow(
-                            label = preset.label,
-                            selected = preset == videoEffect,
-                            onClick = {
-                                PlayerPrefs.setVideoEffect(preset.id)
-                                showEffectDialog = false
-                                controlsTouchTick++
-                            },
-                        )
-                    }
-                }
-            },
-        )
-    }
-
-    // Sleep Timer Dialog
-    if (showSleepDialog) {
-        AppDialog(
-            icon = Icons.Outlined.Bedtime,
-            title = stringResource(R.string.str_sleep_timer),
-            onDismiss = { showSleepDialog = false },
-            confirmButton = { DialogCancelButton(onClick = { showSleepDialog = false }) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SleepTimerOptionsMin.forEach { mins ->
-                        val label = if (mins == 0) stringResource(R.string.str_video_effect_off) else "${mins}m"
-                        val selected =
-                            (mins == 0 && sleepRemainingSec <= 0) ||
-                                (mins > 0 && sleepRemainingSec in ((mins - 1) * 60 + 1)..(mins * 60))
-                        DialogOptionRow(
-                            label = label,
-                            selected = selected,
-                            onClick = {
-                                sleepRemainingSec = mins * 60
-                                showSleepDialog = false
-                                controlsTouchTick++
-                            },
-                        )
-                    }
-                }
-            },
-        )
-    }
-
     Scaffold(
         containerColor = Color.Black,
         snackbarHost = { FloatingBulletinHost(snackbar) },
@@ -978,7 +891,11 @@ fun NobarScreen(
         val st = tvState
         val onAir = st != null && st.isPlayable(clock.nowServerMs())
         val isMaintenance = st?.status.equals("maintenance", ignoreCase = true)
-        val showControls = !inPip && !locked && (controlsVisible || !onAir || imeVisible)
+        val anyPanelOpen =
+            (showQualityDialog && currentSources.isNotEmpty()) ||
+                (showEffectDialog && VideoEffectsSupported) ||
+                showSleepDialog
+        val showControls = !inPip && !locked && !anyPanelOpen && (controlsVisible || !onAir || imeVisible)
         val chatBottomInset by animateDpAsState(
             targetValue =
                 when {
@@ -1426,6 +1343,8 @@ fun NobarScreen(
                                 active = sleepRemainingSec > 0,
                                 onClick = {
                                     controlsTouchTick++
+                                    showQualityDialog = false
+                                    showEffectDialog = false
                                     showSleepDialog = true
                                 },
                             )
@@ -1444,6 +1363,8 @@ fun NobarScreen(
                                     },
                                 onClick = {
                                     controlsTouchTick++
+                                    showQualityDialog = false
+                                    showSleepDialog = false
                                     showEffectDialog = true
                                 },
                             )
@@ -1468,6 +1389,8 @@ fun NobarScreen(
                                 label = activeSource?.label() ?: "Auto",
                                 onClick = {
                                     controlsTouchTick++
+                                    showEffectDialog = false
+                                    showSleepDialog = false
                                     showQualityDialog = true
                                 },
                             )
@@ -1709,6 +1632,73 @@ fun NobarScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // Quality Side Panel (matches main player)
+            AnimatedVisibility(
+                visible = showQualityDialog && currentSources.isNotEmpty(),
+                enter = AppMotion.slideInEnd(),
+                exit = AppMotion.slideOutEnd(),
+            ) {
+                val selectedIdx =
+                    currentSources.indexOfFirst { src ->
+                        val qNum = src.qualityNumber()
+                        (preferredQuality > 0 && qNum == preferredQuality) ||
+                            (preferredQuality == 0 && src.url == activeSource?.url)
+                    }
+                PlayerOptionPanel(
+                    title = stringResource(R.string.nobar_quality_title),
+                    options = currentSources.map { it.label() },
+                    selected = selectedIdx,
+                    onDismiss = { showQualityDialog = false },
+                ) { index ->
+                    val src = currentSources.getOrNull(index) ?: return@PlayerOptionPanel
+                    val qNum = src.qualityNumber()
+                    preferredQuality = qNum
+                    tvPrefs.edit().putInt(KEY_TV_QUALITY_HEIGHT, qNum).apply()
+                    showQualityDialog = false
+                    controlsTouchTick++
+                }
+            }
+
+            // Video Effect Side Panel (matches main player)
+            if (VideoEffectsSupported) {
+                VideoEffectPanel(
+                    visible = showEffectDialog,
+                    selected = videoEffect,
+                    onDismiss = { showEffectDialog = false },
+                    onSelect = { preset ->
+                        PlayerPrefs.setVideoEffect(preset.id)
+                        showEffectDialog = false
+                        controlsTouchTick++
+                    },
+                )
+            }
+
+            // Sleep Timer Side Panel (matches main player)
+            AnimatedVisibility(
+                visible = showSleepDialog,
+                enter = AppMotion.slideInEnd(),
+                exit = AppMotion.slideOutEnd(),
+            ) {
+                val offLabel = stringResource(R.string.str_video_effect_off)
+                val sleepLabels = SleepTimerOptionsMin.map { mins -> if (mins == 0) offLabel else "${mins}m" }
+                val selectedIdx =
+                    SleepTimerOptionsMin.indexOfFirst { mins ->
+                        (mins == 0 && sleepRemainingSec <= 0) ||
+                            (mins > 0 && sleepRemainingSec in ((mins - 1) * 60 + 1)..(mins * 60))
+                    }
+                PlayerOptionPanel(
+                    title = stringResource(R.string.str_sleep_timer),
+                    options = sleepLabels,
+                    selected = selectedIdx,
+                    onDismiss = { showSleepDialog = false },
+                ) { index ->
+                    val mins = SleepTimerOptionsMin.getOrNull(index) ?: return@PlayerOptionPanel
+                    sleepRemainingSec = mins * 60
+                    showSleepDialog = false
+                    controlsTouchTick++
                 }
             }
         }
