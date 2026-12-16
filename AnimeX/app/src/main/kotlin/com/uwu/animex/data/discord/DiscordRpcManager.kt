@@ -73,11 +73,13 @@ object DiscordRpcManager {
     private val externalAssetCache = ConcurrentHashMap<String, String>()
     private val sequence = AtomicInteger(-1)
 
-    // WebSocket requires readTimeout = 0 (no 30s idle drop between 41.25s heartbeats) and pingInterval.
+    // Standalone OkHttpClient for Discord Gateway WebSocket (no HTTP retry/rate-limit interceptors).
     private val gatewayClient by lazy {
-        NetworkModule.client
-            .newBuilder()
+        okhttp3.OkHttpClient
+            .Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
             .pingInterval(25, TimeUnit.SECONDS)
             .build()
     }
@@ -261,6 +263,9 @@ object DiscordRpcManager {
                         reason: String,
                     ) {
                         if (webSocket !== socket) return
+                        if (code != 1000) {
+                            _statusText.value = "Gateway closed ($code)${if (reason.isNotBlank()) ": $reason" else ""}"
+                        }
                         handleDisconnect(code)
                     }
 
@@ -397,14 +402,28 @@ object DiscordRpcManager {
         val token = activeToken ?: return
         val props =
             JSONObject()
-                .put("os", "Android")
-                .put("browser", "Discord Android")
+                .put("os", "Windows")
+                .put("browser", "Discord Client")
                 .put("device", "AnimeX")
         val data =
             JSONObject()
                 .put("token", token)
+                .put("capabilities", 65)
                 .put("properties", props)
                 .put("compress", false)
+                .put("large_threshold", 250)
+        val snap = latestSnapshot
+        val cfg = DiscordRpcPrefs.settings.value
+        if (snap != null && snap.isPlaying && cfg.enabled) {
+            val initialActivity = buildActivityJson(cfg, snap, externalAssetCache[snap.posterUrl.orEmpty()])
+            val presence =
+                JSONObject()
+                    .put("status", userStatus)
+                    .put("since", JSONObject.NULL)
+                    .put("activities", JSONArray().put(initialActivity))
+                    .put("afk", false)
+            data.put("presence", presence)
+        }
         val payload =
             JSONObject()
                 .put("op", OP_IDENTIFY)
@@ -553,7 +572,7 @@ object DiscordRpcManager {
         }
         val data =
             JSONObject()
-                .put("since", 0)
+                .put("since", JSONObject.NULL)
                 .put("activities", activities)
                 .put("status", userStatus)
                 .put("afk", false)
