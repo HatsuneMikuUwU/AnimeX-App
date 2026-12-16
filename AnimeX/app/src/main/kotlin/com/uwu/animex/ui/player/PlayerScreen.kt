@@ -1118,22 +1118,26 @@ fun PlayerScreen(
                     },
                 nextEpLabel =
                     nextEp?.let { nxt ->
+                        val epLbl = nxt.index?.takeIf { it.isNotBlank() }?.let {
+                            AppStrings.get(R.string.nobar_episode_label, it)
+                        }
                         val nxtTitle =
                             nxt.index?.trim()?.toIntOrNull()?.let { epNum ->
                                 aniZip?.episodes?.get(epNum)?.title?.trim()?.takeIf { it.isNotBlank() }
                             } ?: nxt.title?.trim()?.takeIf { it.isNotBlank() }
                         buildString {
                             append(AppStrings.get(R.string.nobar_next_up))
-                            nxt.index?.takeIf { it.isNotBlank() }?.let {
+                            epLbl?.let {
                                 append(" · ")
-                                append(AppStrings.get(R.string.nobar_episode_label, it))
+                                append(it)
                             }
-                            nxtTitle?.let {
+                            nxtTitle?.takeIf { !it.equals(epLbl, ignoreCase = true) }?.let {
                                 append(" · ")
                                 append(it)
                             }
                         }
                     },
+                qualityLabel = qualityChipLabel,
             )
         }
     }

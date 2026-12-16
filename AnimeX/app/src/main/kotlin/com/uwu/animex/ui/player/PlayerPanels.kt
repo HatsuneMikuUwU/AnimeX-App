@@ -379,7 +379,6 @@ internal fun PlayerOptionPanel(
                     .pointerInput(Unit) { detectTapGestures { } },
             shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp),
             color = PlayerGlassPanelFill,
-            border = PlayerGlassBorder,
         ) {
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 Row(
@@ -418,12 +417,6 @@ internal fun PlayerOptionPanel(
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                                 } else {
                                     Color.White.copy(alpha = 0.06f)
-                                },
-                            border =
-                                if (current) {
-                                    BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
-                                } else {
-                                    PlayerGlassBorder
                                 },
                             interactionSource = rowInteraction,
                             modifier = Modifier.fillMaxWidth().glassPress(interactionSource = rowInteraction),

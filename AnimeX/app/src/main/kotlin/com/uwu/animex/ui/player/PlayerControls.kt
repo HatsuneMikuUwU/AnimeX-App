@@ -114,8 +114,6 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.player.PipHelper
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -159,8 +157,6 @@ internal fun formatTime(ms: Long): String {
         String.format(Locale.ROOT, "%02d:%02d", m, s)
     }
 }
-
-private fun clockNow(): String = SimpleDateFormat("HH:mm", Locale.US).format(Date())
 
 @Composable
 private fun YouTubeAutoplayButton(
@@ -235,6 +231,7 @@ fun PlayerChrome(
     epIndex: String? = null,
     epTitle: String? = null,
     nextEpLabel: String? = null,
+    qualityLabel: String? = null,
 ) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
@@ -307,7 +304,6 @@ fun PlayerChrome(
 
     var lockTapKey by remember { mutableIntStateOf(0) }
     var lockIconVisible by remember { mutableStateOf(true) }
-    var clock by remember { mutableStateOf(clockNow()) }
 
     var stamps by remember(epId) { mutableStateOf<List<SkipStamp>>(emptyList()) }
     var stampsRequested by remember(epId) { mutableStateOf(false) }
@@ -529,13 +525,6 @@ fun PlayerChrome(
         }
         delay(STAMP_SHOW_MS)
         dismissedStamp = stamp
-    }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            clock = clockNow()
-            delay(15_000)
-        }
     }
 
     LaunchedEffect(player, speed, holding) {
@@ -909,28 +898,14 @@ fun PlayerChrome(
                                 modifier = Modifier.size(19.dp),
                             )
                         }
-                        Text(
-                            text = subtitle.ifBlank { AppStrings.get(R.string.app_name) },
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
-                        )
+                        Spacer(Modifier.width(8.dp))
                         Row(
                             Modifier
-                                .weight(1.7f, fill = false)
+                                .weight(1f)
                                 .horizontalScroll(pillScroll),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                clock,
-                                color = Color.White.copy(alpha = 0.9f),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
                             if (onComment != null) {
                                 OverlayButton(onComment, size = 38.dp) {
                                     Icon(
@@ -1012,7 +987,10 @@ fun PlayerChrome(
                                 }
                             }
                             if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
-                                PillButton(Icons.Outlined.HighQuality, AppStrings.get(R.string.str_quality)) {
+                                PillButton(
+                                    icon = Icons.Outlined.HighQuality,
+                                    label = qualityLabel?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_quality),
+                                ) {
                                     visible = false
                                     onSources()
                                 }
@@ -1611,12 +1589,18 @@ fun PlayerChrome(
                 else -> hint
             }
         if (topHint != null) {
+            val hintTopPad =
+                if (controlsShown) {
+                    if (compact) 54.dp else 64.dp
+                } else {
+                    if (compact) 10.dp else 16.dp
+                }
             Surface(
                 modifier =
                     Modifier
                         .align(Alignment.TopCenter)
                         .then(if (compact) Modifier else Modifier.safeDrawingPadding())
-                        .padding(top = if (compact) 10.dp else 16.dp),
+                        .padding(top = hintTopPad),
                 shape = RoundedCornerShape(24.dp),
                 color = PlayerGlassHudFill,
                 border = PlayerGlassBorder,
