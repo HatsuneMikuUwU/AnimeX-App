@@ -105,7 +105,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -166,6 +168,7 @@ import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.PipHelper
+import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.player.PlayerOptionPanel
 import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectApplier
@@ -192,6 +195,7 @@ private const val BROWSER_UA =
         "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
 
 private val GlassFill = Color(0x78000000)
+private val NobarTextShadow = Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 1f), blurRadius = 6f)
 private val GlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
 private val SleepTimerOptionsMin = listOf(0, 15, 30, 45, 60)
 
@@ -304,6 +308,16 @@ fun NobarScreen(
         onDispose {
             PipHelper.playerActive = false
             PipHelper.isPlaying = false
+        }
+    }
+
+    DisposableEffect(onAir, isPlaying) {
+        DisplayRefreshRate.setVideoPlayerIsActive(
+            portrait = false,
+            fullscreen = onAir && isPlaying,
+        )
+        onDispose {
+            DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
         }
     }
 
@@ -1473,7 +1487,7 @@ fun NobarScreen(
                                 ) {
                                     Text(
                                         text = stringResource(R.string.nobar_now_playing),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.copy(shadow = NobarTextShadow),
                                         fontWeight = FontWeight.Bold,
                                         letterSpacing = 0.8.sp,
                                         color = MaterialTheme.colorScheme.primary,
@@ -1482,7 +1496,7 @@ fun NobarScreen(
                                     if (currentEp != null) {
                                         Text(
                                             text = stringResource(R.string.nobar_episode_label, currentEp),
-                                            style = MaterialTheme.typography.titleLarge,
+                                            style = MaterialTheme.typography.titleLarge.copy(shadow = NobarTextShadow),
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White,
                                             maxLines = 1,
@@ -1490,7 +1504,7 @@ fun NobarScreen(
                                         )
                                         Text(
                                             text = currentTitle,
-                                            style = MaterialTheme.typography.bodyMedium,
+                                            style = MaterialTheme.typography.bodyMedium.copy(shadow = NobarTextShadow),
                                             color = Color.White.copy(alpha = 0.9f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -1498,7 +1512,7 @@ fun NobarScreen(
                                     } else {
                                         Text(
                                             text = currentTitle,
-                                            style = MaterialTheme.typography.titleLarge,
+                                            style = MaterialTheme.typography.titleLarge.copy(shadow = NobarTextShadow),
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White,
                                             maxLines = 1,
@@ -1530,7 +1544,7 @@ fun NobarScreen(
                                             }
                                         Text(
                                             text = nextLine,
-                                            style = MaterialTheme.typography.labelSmall,
+                                            style = MaterialTheme.typography.labelSmall.copy(shadow = NobarTextShadow),
                                             color = Color.White.copy(alpha = 0.78f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -1542,7 +1556,7 @@ fun NobarScreen(
                                     if (remainingMs > 0L) {
                                         Text(
                                             text = stringResource(R.string.nobar_changes_in, formatTimeMs(remainingMs)),
-                                            style = MaterialTheme.typography.labelSmall,
+                                            style = MaterialTheme.typography.labelSmall.copy(shadow = NobarTextShadow),
                                             color = Color.White.copy(alpha = 0.82f),
                                             maxLines = 1,
                                         )

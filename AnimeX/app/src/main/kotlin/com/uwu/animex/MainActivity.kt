@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
         AppLanguagePrefs.init(this)
         AppNotifier.createChannels(this)
         Appearance.init(this)
-        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz)
+        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz, Appearance.settings.value.refreshRateType)
         val systemNight =
             (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val startDark =
@@ -100,8 +100,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by Appearance.settings.collectAsStateWithLifecycle()
             val dark = rememberAppDarkTheme(settings.mode)
-            DisposableEffect(settings.refreshRateHz) {
-                DisplayRefreshRate.apply(this@MainActivity, settings.refreshRateHz)
+            DisposableEffect(settings.refreshRateHz, settings.refreshRateType) {
+                DisplayRefreshRate.apply(this@MainActivity, settings.refreshRateHz, settings.refreshRateType)
                 onDispose {}
             }
             DisposableEffect(dark) {
@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AppLanguagePrefs.syncFromSystem(this)
-        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz)
+        DisplayRefreshRate.apply(this, Appearance.settings.value.refreshRateHz, Appearance.settings.value.refreshRateType)
     }
 
     override fun onNewIntent(intent: Intent) {

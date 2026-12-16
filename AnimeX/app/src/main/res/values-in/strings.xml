@@ -1091,6 +1091,11 @@
     <string name="str_enable_progressive_blur_first">Aktifkan progressive blur dulu</string>
     <string name="str_refresh_rate_auto">Otomatis (bawaan sistem)</string>
     <string name="fmt_refresh_rate_single">Perangkat hanya mendukung %1$d Hz</string>
+    <string name="str_refresh_rate_type">Timpa refresh rate</string>
+    <string name="str_refresh_rate_type_always">Selalu</string>
+    <string name="str_refresh_rate_type_portrait">Pemutaran potret</string>
+    <string name="str_refresh_rate_type_fullscreen">Pemutaran layar penuh</string>
+    <string name="str_refresh_rate_type_portrait_fullscreen">Pemutaran potret dan layar penuh</string>
     <string name="settings_theme_colors">Tema &amp; warna</string>
     <string name="settings_visual_effects">Efek visual</string>
     <string name="settings_display_interaction">Layar &amp; interaksi</string>

@@ -14,6 +14,7 @@ import com.uwu.animex.data.local.db.SearchHistoryEntity
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.ui.background.BackgroundType
+import com.uwu.animex.ui.util.RefreshRateType
 import com.uwu.animex.ui.background.RandomInterval
 import com.uwu.animex.ui.theme.coerceToColorAnimMs
 import com.uwu.animex.ui.theme.coerceToFontScale
@@ -107,6 +108,7 @@ object DataBackup {
                             .put("hideStats", a.hideStats)
                             .put("hapticsEnabled", a.hapticsEnabled)
                             .put("refreshRateHz", a.refreshRateHz)
+                            .put("refreshRateType", a.refreshRateType.name)
                             .put("backgroundType", a.backgroundType.name)
                             .put("backgroundParallax", a.backgroundParallax)
                             .put("randomInterval", a.randomInterval.name)
@@ -406,6 +408,8 @@ object DataBackup {
             hideStats = optBoolean("hideStats", d.hideStats),
             hapticsEnabled = optBoolean("hapticsEnabled", d.hapticsEnabled),
             refreshRateHz = optInt("refreshRateHz", d.refreshRateHz).coerceAtLeast(0),
+            refreshRateType =
+                runCatching { RefreshRateType.valueOf(optString("refreshRateType")) }.getOrDefault(d.refreshRateType),
             backgroundType =
                 runCatching { BackgroundType.valueOf(optString("backgroundType")) }.getOrDefault(d.backgroundType),
             backgroundParallax = optBoolean("backgroundParallax", d.backgroundParallax),

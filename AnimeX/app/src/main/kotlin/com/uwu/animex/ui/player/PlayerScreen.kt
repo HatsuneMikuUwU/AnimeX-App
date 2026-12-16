@@ -118,6 +118,7 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -592,6 +593,31 @@ fun PlayerScreen(
 
     LaunchedEffect(fullscreen) {
         setFullscreen(activity, fullscreen && PlayerPrefs.playerFullscreen.value)
+    }
+
+    DisposableEffect(playerRef, expanded, fullscreen) {
+        val p = playerRef
+        fun syncRefreshRate(playing: Boolean) {
+            DisplayRefreshRate.setVideoPlayerIsActive(
+                portrait = playing && expanded && !fullscreen,
+                fullscreen = playing && expanded && fullscreen,
+            )
+        }
+        syncRefreshRate(p?.isPlaying == true)
+        val listener =
+            if (p != null) {
+                object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        syncRefreshRate(isPlaying)
+                    }
+                }.also { p.addListener(it) }
+            } else {
+                null
+            }
+        onDispose {
+            if (p != null && listener != null) p.removeListener(listener)
+            DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
+        }
     }
 
     var sel by rememberSaveable(requestNonce, activeEpId) { mutableIntStateOf(-1) }

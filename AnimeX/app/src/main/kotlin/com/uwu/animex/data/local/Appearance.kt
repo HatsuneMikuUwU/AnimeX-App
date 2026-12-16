@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.graphics.Color
 import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.ui.util.RefreshRateType
 import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.RandomInterval
 import com.uwu.animex.ui.theme.COLOR_ANIM_DEFAULT_MS
@@ -226,6 +227,7 @@ data class AppearanceSettings(
     val hideStats: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val refreshRateHz: Int = 0,
+    val refreshRateType: RefreshRateType = RefreshRateType.ALWAYS,
     val backgroundType: BackgroundType = BackgroundType.NONE,
     val backgroundParallax: Boolean = true,
     val randomInterval: RandomInterval = RandomInterval.ON_LAUNCH,
@@ -299,6 +301,10 @@ object Appearance {
                 hideStats = p.getBoolean(PrefKeys.Appearance.HIDE_STATS, d.hideStats),
                 hapticsEnabled = p.getBoolean(PrefKeys.Appearance.HAPTICS, d.hapticsEnabled),
                 refreshRateHz = p.getInt(PrefKeys.Appearance.REFRESH_RATE, d.refreshRateHz).coerceAtLeast(0),
+                refreshRateType =
+                    runCatching {
+                        RefreshRateType.valueOf(p.getString(PrefKeys.Appearance.REFRESH_RATE_TYPE, null).orEmpty())
+                    }.getOrDefault(d.refreshRateType),
                 backgroundType =
                     runCatching {
                         BackgroundType.valueOf(p.getString(PrefKeys.Appearance.BACKGROUND_TYPE, null).orEmpty())
@@ -372,6 +378,8 @@ object Appearance {
 
     fun setRefreshRateHz(hz: Int) = update { it.copy(refreshRateHz = hz.coerceAtLeast(0)) }
 
+    fun setRefreshRateType(type: RefreshRateType) = update { it.copy(refreshRateType = type) }
+
     fun setBackgroundType(type: BackgroundType) = update { it.copy(backgroundType = type) }
 
     fun setBackgroundParallax(enabled: Boolean) = update { it.copy(backgroundParallax = enabled) }
@@ -440,6 +448,7 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.HIDE_STATS, next.hideStats)
             .putBoolean(PrefKeys.Appearance.HAPTICS, next.hapticsEnabled)
             .putInt(PrefKeys.Appearance.REFRESH_RATE, next.refreshRateHz)
+            .putString(PrefKeys.Appearance.REFRESH_RATE_TYPE, next.refreshRateType.name)
             .putString(PrefKeys.Appearance.BACKGROUND_TYPE, next.backgroundType.name)
             .putBoolean(PrefKeys.Appearance.BACKGROUND_PARALLAX, next.backgroundParallax)
             .putString(PrefKeys.Appearance.RANDOM_INTERVAL, next.randomInterval.name)

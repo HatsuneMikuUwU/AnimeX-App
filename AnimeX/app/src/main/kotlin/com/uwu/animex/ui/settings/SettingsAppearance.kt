@@ -95,6 +95,7 @@ import com.uwu.animex.ui.theme.effectiveSpec
 import com.uwu.animex.ui.theme.toHexString
 import com.uwu.animex.ui.theme.toUiScalePercent
 import com.uwu.animex.ui.util.DisplayRefreshRate
+import com.uwu.animex.ui.util.RefreshRateType
 
 @Composable
 internal fun ThemeColorGroup() {
@@ -432,9 +433,10 @@ internal fun DisplayGroup() {
     val refreshRateSupported = supportedRefreshRates.size > 1
     var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showRefreshRateDialog by rememberSaveable { mutableStateOf(false) }
+    var showRefreshRateTypeDialog by rememberSaveable { mutableStateOf(false) }
     var showDensityDialog by rememberSaveable { mutableStateOf(false) }
     var showFontDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 6
+    val itemCount = 7
 
     SettingGroup(
         icon = Icons.Outlined.AspectRatio,
@@ -473,11 +475,23 @@ internal fun DisplayGroup() {
             badgeTint = cs.onPrimary,
             onClick = { showRefreshRateDialog = true },
         )
+        PrefItem(
+            icon = Icons.Outlined.Speed,
+            title = AppStrings.get(R.string.str_refresh_rate_type),
+            subtitle = settings.refreshRateType.label,
+            shape = itemShape(2, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = refreshRateSupported && settings.refreshRateHz > 0,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showRefreshRateTypeDialog = true },
+        )
         SwitchItem(
             icon = Icons.Outlined.AspectRatio,
             title = AppStrings.get(R.string.str_auto_scale),
             subtitle = AppStrings.get(R.string.str_adjust_ui_size_to_match_your),
-            shape = itemShape(2, itemCount),
+            shape = itemShape(3, itemCount),
             checked = settings.autoScaleUi,
             enabled = true,
             onChange = Appearance::setAutoScaleUi,
@@ -491,7 +505,7 @@ internal fun DisplayGroup() {
                 } else {
                     AppStrings.get(R.string.fmt_of_system_default_size, settings.uiScale.toUiScalePercent())
                 },
-            shape = itemShape(3, itemCount),
+            shape = itemShape(4, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !settings.autoScaleUi,
@@ -508,7 +522,7 @@ internal fun DisplayGroup() {
                 } else {
                     AppStrings.get(R.string.fmt_of_default_size, settings.fontScale.toUiScalePercent())
                 },
-            shape = itemShape(4, itemCount),
+            shape = itemShape(5, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = !settings.autoScaleUi,
@@ -520,7 +534,7 @@ internal fun DisplayGroup() {
             icon = Icons.Outlined.TouchApp,
             title = AppStrings.get(R.string.str_haptics),
             subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
-            shape = itemShape(5, itemCount),
+            shape = itemShape(6, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -551,6 +565,18 @@ internal fun DisplayGroup() {
             label = { if (it <= 0) AppStrings.get(R.string.str_refresh_rate_auto) else "$it Hz" },
             onSelect = Appearance::setRefreshRateHz,
             onDismiss = { showRefreshRateDialog = false },
+        )
+    }
+
+    if (showRefreshRateTypeDialog && refreshRateSupported && settings.refreshRateHz > 0) {
+        OptionDialog(
+            icon = Icons.Outlined.Speed,
+            title = AppStrings.get(R.string.str_refresh_rate_type),
+            options = RefreshRateType.entries,
+            selected = settings.refreshRateType,
+            label = { it.label },
+            onSelect = Appearance::setRefreshRateType,
+            onDismiss = { showRefreshRateTypeDialog = false },
         )
     }
 
