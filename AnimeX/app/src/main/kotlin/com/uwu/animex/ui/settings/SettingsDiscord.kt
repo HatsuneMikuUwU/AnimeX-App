@@ -3,41 +3,66 @@
 package com.uwu.animex.ui.settings
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Subtitles
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -47,11 +72,103 @@ import com.uwu.animex.R
 import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.discord.DiscordRpcPrefs
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicBoolean
+
+private const val DISCORD_LOGIN_URL = "https://discord.com/login"
+private const val DISCORD_CHROME_UA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
+        "Chrome/131.0.0.0 Mobile Safari/537.36"
+
+private const val DISCORD_TOKEN_HOOK_JS = """
+(function() {
+  if (window.__animexDiscordHooked) return;
+  window.__animexDiscordHooked = true;
+  function sendToken(raw) {
+    if (!raw || typeof raw !== 'string') return;
+    var clean = raw.replace(/^"|"$/g, '').trim();
+    if (clean.length > 20 && clean !== 'null' && clean !== 'undefined') {
+      try { window.AnimeXDiscordAuth.onToken(clean); } catch (e) {}
+    }
+  }
+  function inspectJson(text) {
+    if (!text || typeof text !== 'string' || text.indexOf('"token"') === -1) return;
+    try {
+      var obj = JSON.parse(text);
+      if (obj && typeof obj.token === 'string') sendToken(obj.token);
+    } catch (e) {}
+  }
+  function checkStorage() {
+    try {
+      var direct = window.localStorage && window.localStorage.getItem('token');
+      if (direct) { sendToken(direct); return; }
+    } catch (e) {}
+    try {
+      var iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      document.documentElement.appendChild(iframe);
+      var tok = iframe.contentWindow && iframe.contentWindow.localStorage && iframe.contentWindow.localStorage.getItem('token');
+      iframe.remove();
+      if (tok) sendToken(tok);
+    } catch (e) {}
+  }
+  var origFetch = window.fetch;
+  if (origFetch) {
+    window.fetch = function() {
+      return origFetch.apply(this, arguments).then(function(res) {
+        try {
+          res.clone().text().then(inspectJson).catch(function() {});
+        } catch (e) {}
+        return res;
+      });
+    };
+  }
+  var origSend = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.send = function() {
+    this.addEventListener('load', function() {
+      try { inspectJson(this.responseText); } catch (e) {}
+    });
+    return origSend.apply(this, arguments);
+  };
+  var origSetItem = Storage.prototype.setItem;
+  if (origSetItem) {
+    Storage.prototype.setItem = function(key, value) {
+      var res = origSetItem.apply(this, arguments);
+      if (key === 'token') sendToken(value);
+      return res;
+    };
+  }
+  checkStorage();
+})();
+"""
+
+private const val DISCORD_CHECK_STORAGE_JS = """
+(function() {
+  try {
+    var direct = window.localStorage && window.localStorage.getItem('token');
+    if (direct) return direct;
+  } catch (e) {}
+  try {
+    var iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    document.documentElement.appendChild(iframe);
+    var tok = iframe.contentWindow && iframe.contentWindow.localStorage && iframe.contentWindow.localStorage.getItem('token');
+    iframe.remove();
+    return tok || '';
+  } catch (e) {
+    return '';
+  }
+})();
+"""
 
 @Composable
 internal fun DiscordRpcGroup() {
@@ -99,8 +216,8 @@ internal fun DiscordRpcGroup() {
                     AppStrings.get(R.string.str_discord_rpc_not_connected)
                 },
             shape = itemShape(1, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
+            container = if (cfg.isLoggedIn) cs.primaryContainer else itemContainer(),
+            content = if (cfg.isLoggedIn) cs.onPrimaryContainer else cs.onSurface,
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = {
@@ -142,6 +259,7 @@ internal fun DiscordRpcGroup() {
 
     if (showLoginDialog) {
         val tokenState = rememberTextFieldState()
+        var showToken by remember { mutableStateOf(false) }
         var busy by remember { mutableStateOf(false) }
         AppDialog(
             icon = Icons.Outlined.Forum,
@@ -185,27 +303,50 @@ internal fun DiscordRpcGroup() {
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = AppStrings.get(R.string.str_discord_rpc_login_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
-                    OutlinedButton(
-                        onClick = {
-                            showLoginDialog = false
-                            showWebViewLogin = true
-                        },
+                    FilledTonalButton(
+                        onClick =
+                            hapticClick {
+                                showLoginDialog = false
+                                showWebViewLogin = true
+                            },
                         enabled = !busy,
+                        shapes = ButtonDefaults.shapes(),
+                        colors =
+                            ButtonDefaults.filledTonalButtonColors(
+                                containerColor = cs.secondaryContainer,
+                                contentColor = cs.onSecondaryContainer,
+                            ),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
+                        Icon(
+                            Icons.Outlined.Language,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
                         Text(AppStrings.get(R.string.str_discord_rpc_login_webview))
                     }
                     OutlinedSecureTextField(
                         state = tokenState,
                         label = { Text(AppStrings.get(R.string.str_discord_rpc_token_hint)) },
-                        textObfuscationMode = TextObfuscationMode.Hidden,
+                        textObfuscationMode =
+                            if (showToken) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                        trailingIcon = {
+                            IconButton(onClick = hapticClick { showToken = !showToken }) {
+                                Icon(
+                                    if (showToken) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = null,
+                                )
+                            }
+                        },
                         enabled = !busy,
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -279,71 +420,221 @@ private fun DiscordWebViewLoginDialog(
     onDismiss: () -> Unit,
     onTokenCaptured: (String) -> Unit,
 ) {
-    var captured by remember { mutableStateOf(false) }
+    val bgColor = screenContainerColor()
+    val captured = remember { AtomicBoolean(false) }
+    var loading by remember { mutableStateOf(true) }
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+
+    fun deliverToken(raw: String?) {
+        val clean =
+            raw
+                .orEmpty()
+                .trim()
+                .let { s ->
+                    if (s.startsWith("\"") && s.endsWith("\"")) {
+                        try {
+                            JSONObject("{\"t\":$s}").optString("t")
+                        } catch (_: Throwable) {
+                            s.removeSurrounding("\"")
+                        }
+                    } else {
+                        s
+                    }
+                }.trim()
+                .removeSurrounding("\"")
+                .trim()
+        if (clean.length > 20 && clean != "null" && clean != "undefined" && captured.compareAndSet(false, true)) {
+            onTokenCaptured(clean)
+        }
+    }
+
+    BackHandler {
+        val wv = webViewRef
+        if (wv?.canGoBack() == true) {
+            wv.goBack()
+        } else {
+            onDismiss()
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            val wv = webViewRef
+            webViewRef = null
+            if (wv != null) {
+                try {
+                    wv.stopLoading()
+                    wv.removeJavascriptInterface("AnimeXDiscordAuth")
+                    wv.destroy()
+                } catch (_: Throwable) {
+                    // Ignore WebView teardown errors.
+                }
+            }
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
     ) {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize().padding(top = 8.dp),
-                factory = { context ->
-                    WebView(context).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        CookieManager.getInstance().setAcceptCookie(true)
-                        webViewClient =
-                            object : WebViewClient() {
-                                override fun shouldOverrideUrlLoading(
-                                    view: WebView?,
-                                    request: WebResourceRequest?,
-                                ): Boolean {
-                                    val url = request?.url?.toString().orEmpty()
-                                    if (url.contains("discord.com/channels") || url.contains("discord.com/app")) {
-                                        extractToken(view)
-                                    }
-                                    return false
-                                }
+        Scaffold(
+            containerColor = bgColor,
+            topBar = {
+                FloatingTopBar(
+                    backdrop = null,
+                    onBack = {
+                        val wv = webViewRef
+                        if (wv?.canGoBack() == true) {
+                            wv.goBack()
+                        } else {
+                            onDismiss()
+                        }
+                    },
+                    title = {
+                        Text(
+                            text = AppStrings.get(R.string.str_discord_rpc_login_webview),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    trailingIcon = Icons.Outlined.Refresh,
+                    trailingDescription = AppStrings.get(R.string.nobar_refresh),
+                    onTrailingClick = {
+                        loading = true
+                        webViewRef?.reload()
+                    },
+                )
+            },
+        ) { pad ->
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(pad)
+                        .padding(bottom = stableNavBarBottomPadding())
+                        .imePadding(),
+            ) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context ->
+                        val container =
+                            FrameLayout(context).apply {
+                                layoutParams =
+                                    ViewGroup.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                    )
+                                setBackgroundColor(bgColor.toArgb())
+                            }
+                        val cookies = CookieManager.getInstance()
+                        cookies.setAcceptCookie(true)
 
-                                override fun onPageFinished(
-                                    view: WebView?,
-                                    url: String?,
-                                ) {
-                                    if (url != null && (url.contains("/channels") || url.contains("/app"))) {
-                                        extractToken(view)
-                                    }
+                        val wv =
+                            WebView(context).apply {
+                                layoutParams =
+                                    FrameLayout.LayoutParams(
+                                        FrameLayout.LayoutParams.MATCH_PARENT,
+                                        FrameLayout.LayoutParams.MATCH_PARENT,
+                                    )
+                                setBackgroundColor(bgColor.toArgb())
+                                settings.apply {
+                                    javaScriptEnabled = true
+                                    domStorageEnabled = true
+                                    useWideViewPort = true
+                                    loadWithOverviewMode = true
+                                    javaScriptCanOpenWindowsAutomatically = true
+                                    setSupportMultipleWindows(false)
+                                    userAgentString = DISCORD_CHROME_UA
                                 }
+                                cookies.setAcceptThirdPartyCookies(this, true)
 
-                                private fun extractToken(view: WebView?) {
-                                    if (captured || view == null) return
-                                    view.evaluateJavascript(
-                                        """
-                                        (function() {
-                                          try {
-                                            var iframe = document.createElement('iframe');
-                                            document.body.appendChild(iframe);
-                                            var tok = iframe.contentWindow.localStorage.getItem('token');
-                                            document.body.removeChild(iframe);
-                                            return tok || '';
-                                          } catch (e) {
-                                            return window.localStorage.getItem('token') || '';
-                                          }
-                                        })();
-                                        """.trimIndent(),
-                                    ) { raw ->
-                                        val clean = raw.orEmpty().trim().removeSurrounding("\"").replace("\\\"", "").trim()
-                                        if (!captured && clean.length > 20 && clean != "null") {
-                                            captured = true
-                                            onTokenCaptured(clean)
+                                val bridge =
+                                    object {
+                                        @JavascriptInterface
+                                        fun onToken(token: String) {
+                                            post { deliverToken(token) }
                                         }
                                     }
-                                }
+                                addJavascriptInterface(bridge, "AnimeXDiscordAuth")
+
+                                webChromeClient =
+                                    object : WebChromeClient() {
+                                        override fun onProgressChanged(
+                                            view: WebView?,
+                                            newProgress: Int,
+                                        ) {
+                                            if (newProgress >= 90) {
+                                                loading = false
+                                            }
+                                        }
+                                    }
+
+                                webViewClient =
+                                    object : WebViewClient() {
+                                        override fun onPageStarted(
+                                            view: WebView?,
+                                            url: String?,
+                                            favicon: Bitmap?,
+                                        ) {
+                                            loading = true
+                                            view?.evaluateJavascript(DISCORD_TOKEN_HOOK_JS, null)
+                                        }
+
+                                        override fun onPageFinished(
+                                            view: WebView?,
+                                            url: String?,
+                                        ) {
+                                            loading = false
+                                            view?.evaluateJavascript(DISCORD_TOKEN_HOOK_JS, null)
+                                            if (url != null && (url.contains("/channels") || url.contains("/app"))) {
+                                                view?.evaluateJavascript(DISCORD_CHECK_STORAGE_JS) { raw ->
+                                                    deliverToken(raw)
+                                                }
+                                            }
+                                        }
+
+                                        override fun doUpdateVisitedHistory(
+                                            view: WebView?,
+                                            url: String?,
+                                            isReload: Boolean,
+                                        ) {
+                                            super.doUpdateVisitedHistory(view, url, isReload)
+                                            if (url != null && (url.contains("/channels") || url.contains("/app"))) {
+                                                view?.evaluateJavascript(DISCORD_CHECK_STORAGE_JS) { raw ->
+                                                    deliverToken(raw)
+                                                }
+                                            }
+                                        }
+
+                                        override fun shouldOverrideUrlLoading(
+                                            view: WebView?,
+                                            request: WebResourceRequest?,
+                                        ): Boolean = false
+
+                                    }
+
+                                loadUrl(DISCORD_LOGIN_URL)
                             }
-                        loadUrl("https://discord.com/login")
-                    }
-                },
-            )
+                        container.addView(wv)
+                        webViewRef = wv
+                        container
+                    },
+                )
+
+                if (loading) {
+                    LinearProgressIndicator(
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth(),
+                    )
+                }
+            }
         }
     }
 }
