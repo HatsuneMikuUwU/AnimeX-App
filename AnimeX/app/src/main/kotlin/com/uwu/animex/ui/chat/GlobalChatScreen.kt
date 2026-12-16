@@ -77,7 +77,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -125,6 +124,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AnimeinAccountPrefs
@@ -151,6 +152,7 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UserAvatar
@@ -174,7 +176,6 @@ import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private val InputBarHeight = 56.dp
 
@@ -299,13 +300,14 @@ fun GlobalChatScreen(
         loadOlderError = false
         val res = runSuspendCatching { UserApi.chatData() }
         res.onSuccess { feed ->
-            val merged = mergeMessages(emptyList(), feed.messages, feed.updates)
+            val merged = withContext(Dispatchers.Default) { mergeMessages(emptyList(), feed.messages, feed.updates) }
             messages = merged
             newsBanner = feed.news
             refreshMs = feed.refreshMs
             hasMoreOlder = feed.messages.isNotEmpty()
             if (merged.isNotEmpty()) {
-                listState.scrollToItem(merged.lastIndex)
+                val targetIndex = (if (feed.news != null) 1 else 0) + merged.lastIndex
+                listState.scrollToItem(targetIndex)
                 initialScrollDone = true
             }
             if (loggedIn) {
@@ -334,10 +336,13 @@ fun GlobalChatScreen(
                     prevLastIndex < 0 ||
                         (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= prevLastIndex - 2
                 val prevCount = messages.size
-                val merged = mergeMessages(messages, feed.messages, feed.updates)
-                messages = merged
+                val merged = withContext(Dispatchers.Default) { mergeMessages(messages, feed.messages, feed.updates) }
+                if (merged != messages) {
+                    messages = merged
+                }
                 if (wasNearBottom && merged.size > prevCount && merged.isNotEmpty()) {
-                    listState.animateScrollToItem(merged.lastIndex)
+                    val targetIndex = (if (newsBanner != null) 1 else 0) + merged.lastIndex
+                    listState.animateScrollToItem(targetIndex)
                 }
                 if (loggedIn) {
                     DiscussionNotificationService.markGlobalChatRead(
@@ -361,7 +366,7 @@ fun GlobalChatScreen(
                     hasMoreOlder = false
                 } else {
                     val prevCount = messages.size
-                    val merged = mergeMessages(feed.messages, messages, feed.updates)
+                    val merged = withContext(Dispatchers.Default) { mergeMessages(feed.messages, messages, feed.updates) }
                     if (merged.size == prevCount) {
                         hasMoreOlder = false
                     } else {
@@ -434,51 +439,29 @@ fun GlobalChatScreen(
         }
     }
 
-    Scaffold(
-        containerColor = screenContainerColor(),
-        topBar = {
-            FloatingTopBar(
-                backdrop = backdrop,
-                onBack = onBack,
-                trailingIcon = if (animeinAccountEnabled && loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
-                trailingDescription = AppStrings.get(R.string.str_log_out),
-                trailingTint = cs.error,
-                onTrailingClick = { logoutDialog = true },
-                title = {
-                    Column {
-                        Text(
-                            AppStrings.get(R.string.global_chat_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            AppStrings.get(R.string.global_chat_subtitle),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cs.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                },
-            )
-        },
-    ) { pad ->
-        Box(Modifier.fillMaxSize().imePadding()) {
-            BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
-                if (!animeinAccountEnabled) {
-                    AnimatedEmptyState(
-                        icon = Icons.Outlined.Forum,
-                        title = AppStrings.get(R.string.global_chat_title),
-                        message = AppStrings.get(R.string.global_chat_disabled),
-                    )
-                } else {
-                    ExpressivePullToRefreshBox(
-                        isRefreshing = refreshing,
-                        onRefresh = { scope.launch { loadInitial(showRefresh = true) } },
-                        modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
-                    ) {
+    val topBarSpace = floatingTopBarSpace()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(screenContainerColor()),
+    ) {
+        BlurContentBox(
+            pad = PaddingValues(top = topBarSpace),
+            backdrop = backdrop,
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            if (!animeinAccountEnabled) {
+                AnimatedEmptyState(
+                    icon = Icons.Outlined.Forum,
+                    title = AppStrings.get(R.string.global_chat_title),
+                    message = AppStrings.get(R.string.global_chat_disabled),
+                )
+            } else {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = { scope.launch { loadInitial(showRefresh = true) } },
+                    modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding(),
+                ) {
                         when {
                             loading && messages.isEmpty() -> DiscussionListPlaceholder()
                             errorMsg != null && messages.isEmpty() -> {
@@ -573,6 +556,7 @@ fun GlobalChatScreen(
                                     itemsIndexed(
                                         items = messages,
                                         key = { index, m -> m.id ?: "chat-$index-${m.id_user}-${m.time}" },
+                                        contentType = { _, _ -> "chatMessage" },
                                     ) { _, msg ->
                                         GlobalChatRow(
                                             message = msg,
@@ -640,42 +624,69 @@ fun GlobalChatScreen(
                                     }
                                 }
                             }
-                        }
                     }
                 }
             }
-            FloatingBulletinHost(
-                hostState = snackbar,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
+        }
+        FloatingTopBar(
+            backdrop = backdrop,
+            onBack = onBack,
+            trailingIcon = if (animeinAccountEnabled && loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
+            trailingDescription = AppStrings.get(R.string.str_log_out),
+            trailingTint = cs.error,
+            onTrailingClick = { logoutDialog = true },
+            modifier = Modifier.align(Alignment.TopCenter),
+            title = {
+                Column {
+                    Text(
+                        AppStrings.get(R.string.global_chat_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        AppStrings.get(R.string.global_chat_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
+        )
+        FloatingBulletinHost(
+            hostState = snackbar,
+            modifier = Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = barHeight),
+            backdrop = backdrop,
+        )
+        if (animeinAccountEnabled) {
+            GlobalChatInputBar(
+                draft = draft,
+                onDraftChange = { draft = it },
+                loggedIn = loggedIn,
+                sending = sending,
                 backdrop = backdrop,
+                replyTarget = replyTarget,
+                attachedImageName = attachedImageName,
+                hasAttachedImage = attachedImageBytes != null,
+                onCancelReply = { replyTarget = null },
+                onClearImage = {
+                    attachedImageName = null
+                    attachedImageBytes = null
+                },
+                onPickImage = {
+                    imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+                focusRequester = focusRequester,
+                onSend = { text -> submitMessage(text) },
+                onNeedLogin = onNeedLogin,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .imePadding()
+                        .onSizeChanged { barHeightPx = it.height },
             )
-            if (animeinAccountEnabled) {
-                GlobalChatInputBar(
-                    draft = draft,
-                    onDraftChange = { draft = it },
-                    loggedIn = loggedIn,
-                    sending = sending,
-                    backdrop = backdrop,
-                    replyTarget = replyTarget,
-                    attachedImageName = attachedImageName,
-                    hasAttachedImage = attachedImageBytes != null,
-                    onCancelReply = { replyTarget = null },
-                    onClearImage = {
-                        attachedImageName = null
-                        attachedImageBytes = null
-                    },
-                    onPickImage = {
-                        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    focusRequester = focusRequester,
-                    onSend = { text -> submitMessage(text) },
-                    onNeedLogin = onNeedLogin,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .onSizeChanged { barHeightPx = it.height },
-                )
-            }
         }
     }
 
@@ -759,23 +770,31 @@ private fun GlobalChatInputBar(
         }
 
     Box(
-        modifier
-            .fillMaxWidth()
-            .then(
-                if (useProgressiveBlur) {
-                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
-                } else {
-                    Modifier.drawBehind {
-                        val extra = InputBarFade.toPx()
-                        drawRect(brush, topLeft = Offset(0f, -extra), size = Size(size.width, size.height + extra))
-                    }
-                },
-            ).navigationBarsPadding()
-            .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 8.dp),
+        modifier.fillMaxWidth(),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .then(
+                    if (useProgressiveBlur) {
+                        Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
+                    } else {
+                        Modifier.drawBehind {
+                            val extra = InputBarFade.toPx()
+                            drawRect(brush, topLeft = Offset(0f, -extra), size = Size(size.width, size.height + extra))
+                        }
+                    },
+                ),
+        )
+        Column(
+            Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp, bottom = 8.dp)
+                .widthIn(max = 640.dp)
+                .fillMaxWidth(),
+        ) {
             AnimatedContent(
                 targetState = replyTarget,
                 transitionSpec = {
@@ -879,23 +898,6 @@ private fun GlobalChatInputBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                if (loggedIn) {
-                    FloatingGlassButton(
-                        contentDescription = AppStrings.get(R.string.global_chat_attach_image),
-                        onClick =
-                            hapticClick {
-                                if (!sending) onPickImage()
-                            },
-                        backdrop = backdrop,
-                        size = InputBarHeight,
-                    ) {
-                        Icon(
-                            Icons.Outlined.Image,
-                            contentDescription = null,
-                            tint = if (hasAttachedImage) cs.primary else cs.onSurfaceVariant,
-                        )
-                    }
-                }
                 Box(
                     Modifier
                         .weight(1f)
@@ -908,7 +910,12 @@ private fun GlobalChatInputBar(
                             cs.surfaceContainer,
                             strokeCornerRadius = InputBarHeight / 2,
                         ).clip(shape)
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                        .padding(
+                            start = if (loggedIn) 6.dp else 20.dp,
+                            end = 20.dp,
+                            top = if (loggedIn) 4.dp else 16.dp,
+                            bottom = if (loggedIn) 4.dp else 16.dp,
+                        ),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (loggedIn) {
@@ -925,24 +932,42 @@ private fun GlobalChatInputBar(
                                 if (current != latestDraft) latestOnDraftChange(current)
                             }
                         }
-                        BasicTextField(
-                            state = draftState,
-                            enabled = !sending,
-                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
-                            cursorBrush = SolidColor(cs.primary),
-                            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                            decorator = { inner ->
-                                if (draftState.text.isEmpty()) {
-                                    Text(
-                                        placeholder,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = cs.onSurfaceVariant,
-                                    )
-                                }
-                                inner()
-                            },
-                        )
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            IconButton(
+                                onClick = hapticClick { if (!sending) onPickImage() },
+                                enabled = !sending,
+                                modifier = Modifier.size(44.dp),
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Image,
+                                    contentDescription = AppStrings.get(R.string.global_chat_attach_image),
+                                    tint = if (hasAttachedImage) cs.primary else cs.onSurfaceVariant,
+                                )
+                            }
+                            BasicTextField(
+                                state = draftState,
+                                enabled = !sending,
+                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                                cursorBrush = SolidColor(cs.primary),
+                                modifier = Modifier.weight(1f).padding(vertical = 10.dp).focusRequester(focusRequester),
+                                decorator = { inner ->
+                                    if (draftState.text.isEmpty()) {
+                                        Text(
+                                            placeholder,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = cs.onSurfaceVariant,
+                                        )
+                                    }
+                                    inner()
+                                },
+                            )
+                        }
                     } else {
                         Text(
                             AppStrings.get(R.string.global_chat_login_prompt),
@@ -1267,15 +1292,24 @@ private fun GlobalChatRow(
                                 }
 
                                 if (imgUrl != null) {
+                                    val platformCtx = LocalPlatformContext.current
+                                    val imgRequest =
+                                        remember(imgUrl, platformCtx) {
+                                            ImageRequest
+                                                .Builder(platformCtx)
+                                                .data(imgUrl)
+                                                .size(720)
+                                                .build()
+                                        }
                                     Box(
                                         Modifier
                                             .fillMaxWidth()
                                             .heightIn(min = 120.dp, max = 220.dp)
-                                            .squircleClip(12.dp)
+                                            .clip(RoundedCornerShape(12.dp))
                                             .hapticClick { onOpenImage(imgUrl) },
                                     ) {
                                         AsyncImage(
-                                            model = imgUrl,
+                                            model = imgRequest,
                                             contentDescription = null,
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize(),

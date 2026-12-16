@@ -144,21 +144,26 @@ fun FloatingTopBar(
     val statusBarTop = stableStatusBarTopPadding()
     val useProgressiveBlur = isProgressiveBlurActive(backdrop)
     Box(
-        modifier
-            .fillMaxWidth()
-            .then(
-                if (useProgressiveBlur) {
-                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
-                } else {
-                    Modifier.drawBehind {
-                        drawRect(brush, size = Size(size.width, size.height + FadeExtra.toPx()))
-                    }
-                },
-            ).padding(top = statusBarTop + BarTopPadding)
-            .padding(horizontal = BarHorizontalPadding),
+        modifier.fillMaxWidth(),
     ) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .then(
+                    if (useProgressiveBlur) {
+                        Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
+                    } else {
+                        Modifier.drawBehind {
+                            drawRect(brush, size = Size(size.width, size.height + FadeExtra.toPx()))
+                        }
+                    },
+                ),
+        )
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .padding(top = statusBarTop + BarTopPadding)
+                .padding(horizontal = BarHorizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

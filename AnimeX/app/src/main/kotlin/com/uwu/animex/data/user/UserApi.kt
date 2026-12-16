@@ -1629,47 +1629,49 @@ object UserApi {
                 query = query,
                 authed = UserSession.isLoggedIn(),
             )
-        val dataObj = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-        val listType = TypeToken.getParameterized(List::class.java, GlobalChatMessage::class.java).type
+        return withContext(Dispatchers.Default) {
+            val dataObj = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+            val listType = TypeToken.getParameterized(List::class.java, GlobalChatMessage::class.java).type
 
-        fun parseArray(key: String): List<GlobalChatMessage> {
-            val arr =
-                dataObj?.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
-                    ?: root.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
-                    ?: return emptyList()
-            return runCatching { gson.fromJson<List<GlobalChatMessage>>(arr, listType) }.getOrNull().orEmpty()
-        }
-
-        val newsEl = dataObj?.get("news") ?: root.get("news")
-        val newsText =
-            when {
-                newsEl == null || newsEl.isJsonNull -> null
-                newsEl.isJsonPrimitive -> newsEl.asString.trim().takeIf { it.isNotEmpty() && !it.equals("null", true) }
-                newsEl.isJsonObject ->
-                    newsEl.asJsonObject
-                        .get("value")
-                        ?.takeIf { it.isJsonPrimitive }
-                        ?.asString
-                        ?.trim()
-                        ?.takeIf { it.isNotEmpty() && !it.equals("null", true) }
-                else -> null
+            fun parseArray(key: String): List<GlobalChatMessage> {
+                val arr =
+                    dataObj?.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
+                        ?: root.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
+                        ?: return emptyList()
+                return runCatching { gson.fromJson<List<GlobalChatMessage>>(arr, listType) }.getOrNull().orEmpty()
             }
-        val refreshRaw =
-            dataObj?.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
-                ?: root.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
-        val refreshMs =
-            when {
-                refreshRaw == null || refreshRaw <= 0L -> 5_000L
-                refreshRaw < 1_000L -> refreshRaw * 1_000L
-                else -> refreshRaw
-            }.coerceIn(4_000L, 30_000L)
 
-        return GlobalChatFeed(
-            messages = parseArray("chat"),
-            updates = parseArray("chat_update"),
-            news = newsText,
-            refreshMs = refreshMs,
-        )
+            val newsEl = dataObj?.get("news") ?: root.get("news")
+            val newsText =
+                when {
+                    newsEl == null || newsEl.isJsonNull -> null
+                    newsEl.isJsonPrimitive -> newsEl.asString.trim().takeIf { it.isNotEmpty() && !it.equals("null", true) }
+                    newsEl.isJsonObject ->
+                        newsEl.asJsonObject
+                            .get("value")
+                            ?.takeIf { it.isJsonPrimitive }
+                            ?.asString
+                            ?.trim()
+                            ?.takeIf { it.isNotEmpty() && !it.equals("null", true) }
+                    else -> null
+                }
+            val refreshRaw =
+                dataObj?.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
+                    ?: root.get("refresh")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.toLongOrNull()
+            val refreshMs =
+                when {
+                    refreshRaw == null || refreshRaw <= 0L -> 5_000L
+                    refreshRaw < 1_000L -> refreshRaw * 1_000L
+                    else -> refreshRaw
+                }.coerceIn(4_000L, 30_000L)
+
+            GlobalChatFeed(
+                messages = parseArray("chat"),
+                updates = parseArray("chat_update"),
+                news = newsText,
+                refreshMs = refreshMs,
+            )
+        }
     }
 
     suspend fun chatSend(
