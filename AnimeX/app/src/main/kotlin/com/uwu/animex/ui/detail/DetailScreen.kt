@@ -671,9 +671,7 @@ fun DetailScreen(
                             if (!isWaitingStatus && tab == 1) {
                                 SmallFloatingActionButton(
                                     onClick = hapticClick { showSortSheet = true },
-                                    shape = RoundedCornerShape(16.dp),
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.padding(end = 4.dp),
                                 ) {
                                     Icon(
@@ -696,9 +694,7 @@ fun DetailScreen(
                                                 onNeedLogin()
                                             }
                                         },
-                                    shape = RoundedCornerShape(16.dp),
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.padding(end = 4.dp),
                                 ) {
                                     Icon(
@@ -710,7 +706,7 @@ fun DetailScreen(
                             ExtendedFloatingActionButton(
                                 onClick = hapticClick { showStatusSheet = true },
                                 expanded = fabExpanded,
-                                shape = RoundedCornerShape(20.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 icon = {
                                     val motion = MaterialTheme.motionScheme
                                     AnimatedContent(

@@ -19,12 +19,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Error
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -34,9 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.toShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -153,7 +151,7 @@ internal fun EpisodeRow(
             AniZip.formatDate(meta?.airDate),
         )
     Card(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         colors =
             CardDefaults.cardColors(
                 containerColor =
@@ -164,7 +162,7 @@ internal fun EpisodeRow(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
                 .hapticClick(onLongClick = onLongClick, onClick = onClick)
-                .squircleClip(22.dp),
+                .squircleClip(20.dp),
     ) {
         Column {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Top) {
@@ -175,34 +173,15 @@ internal fun EpisodeRow(
                         10.dp,
                         keepPrevious = true,
                     )
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(38.dp)
-                                .clip(if (done) MaterialShapes.Cookie9Sided.toShape() else CircleShape)
-                                .background(
-                                    if (done) {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f)
-                                    } else {
-                                        Color(0x99000000)
-                                    },
-                                ),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
                         if (done) {
                             Icon(
-                                Icons.Rounded.Check,
+                                Icons.Outlined.Check,
                                 contentDescription = AppStrings.get(R.string.str_already_watched),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(20.dp),
+                                tint = Color.White,
                             )
                         } else {
-                            Icon(
-                                Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(22.dp),
-                            )
+                            Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
                         }
                     }
                     if (showProgress && !done && progress > 0f) {

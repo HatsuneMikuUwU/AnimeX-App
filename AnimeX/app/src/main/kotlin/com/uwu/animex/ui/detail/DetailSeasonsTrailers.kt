@@ -27,14 +27,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.toShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -337,29 +335,29 @@ internal fun TrailerCard(
     val thumb =
         trailer.image?.takeIf { it.isNotBlank() }
             ?: trailer.youtubeUrl?.let { extractYoutubeThumb(it) }
-    val cs = MaterialTheme.colorScheme
     Column(
         modifier
             .fillMaxWidth()
             .hapticClick(role = Role.Button, onClick = onClick)
-            .squircleSurface(color = cs.surfaceContainer, cornerRadius = 26.dp)
+            .clip(InfoCardShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(8.dp),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .squircleClip(18.dp),
+                .squircleClip(16.dp),
         ) {
-            Poster(thumb, Modifier.fillMaxSize(), radius = 18.dp)
+            Poster(thumb, Modifier.fillMaxSize(), radius = 16.dp)
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(80.dp)
+                    .height(72.dp)
                     .align(Alignment.BottomCenter)
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
                         ),
                     ),
             )
@@ -367,15 +365,14 @@ internal fun TrailerCard(
                 Modifier
                     .align(Alignment.Center)
                     .size(56.dp)
-                    .clip(MaterialShapes.Cookie9Sided.toShape())
-                    .background(cs.primaryContainer.copy(alpha = 0.92f)),
+                    .background(Color.Black.copy(alpha = 0.45f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Rounded.PlayArrow,
+                    Icons.Outlined.PlayArrow,
                     contentDescription = AppStrings.get(R.string.str_play_trailer),
-                    tint = cs.onPrimaryContainer,
-                    modifier = Modifier.size(30.dp),
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp),
                 )
             }
             Text(
@@ -387,7 +384,7 @@ internal fun TrailerCard(
                 modifier =
                     Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
             )
         }
     }
