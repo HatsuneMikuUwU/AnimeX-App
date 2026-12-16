@@ -595,30 +595,6 @@ fun PlayerScreen(
         setFullscreen(activity, fullscreen && PlayerPrefs.playerFullscreen.value)
     }
 
-    DisposableEffect(playerRef, expanded, fullscreen) {
-        val p = playerRef
-        fun syncRefreshRate(playing: Boolean) {
-            DisplayRefreshRate.setVideoPlayerIsActive(
-                portrait = playing && expanded && !fullscreen,
-                fullscreen = playing && expanded && fullscreen,
-            )
-        }
-        syncRefreshRate(p?.isPlaying == true)
-        val listener =
-            if (p != null) {
-                object : Player.Listener {
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        syncRefreshRate(isPlaying)
-                    }
-                }.also { p.addListener(it) }
-            } else {
-                null
-            }
-        onDispose {
-            if (p != null && listener != null) p.removeListener(listener)
-            DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
-        }
-    }
 
     var sel by rememberSaveable(requestNonce, activeEpId) { mutableIntStateOf(-1) }
     var failedSel by remember(requestNonce, activeEpId) { mutableStateOf(setOf<Int>()) }
@@ -678,6 +654,31 @@ fun PlayerScreen(
     LaunchedEffect(fullscreen) { if (fullscreen) PipHelper.updateSourceRect(activity, null) }
 
     var playerRef by remember { mutableStateOf<Player?>(null) }
+
+    DisposableEffect(playerRef, expanded, fullscreen) {
+        val p = playerRef
+        fun syncRefreshRate(playing: Boolean) {
+            DisplayRefreshRate.setVideoPlayerIsActive(
+                portrait = playing && expanded && !fullscreen,
+                fullscreen = playing && expanded && fullscreen,
+            )
+        }
+        syncRefreshRate(p?.isPlaying == true)
+        val listener =
+            if (p != null) {
+                object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        syncRefreshRate(isPlaying)
+                    }
+                }.also { p.addListener(it) }
+            } else {
+                null
+            }
+        onDispose {
+            if (p != null && listener != null) p.removeListener(listener)
+            DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
+        }
+    }
     var miniPlayWhenReady by remember { mutableStateOf(true) }
     var miniEnded by remember { mutableStateOf(false) }
     var miniBuffering by remember { mutableStateOf(false) }

@@ -311,10 +311,10 @@ fun NobarScreen(
         }
     }
 
-    DisposableEffect(onAir, isPlaying) {
+    DisposableEffect(isPlaying) {
         DisplayRefreshRate.setVideoPlayerIsActive(
             portrait = false,
-            fullscreen = onAir && isPlaying,
+            fullscreen = isPlaying,
         )
         onDispose {
             DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
