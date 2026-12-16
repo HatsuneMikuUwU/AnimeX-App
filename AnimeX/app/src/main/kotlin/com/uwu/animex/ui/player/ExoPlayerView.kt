@@ -205,7 +205,7 @@ internal fun ExoView(
     LaunchedEffect(player, pauseOnNoisy) { player.setHandleAudioBecomingNoisy(pauseOnNoisy) }
 
     var appliedResume by remember(epId) { mutableStateOf(false) }
-    LaunchedEffect(url) {
+    LaunchedEffect(player, url) {
         if (reusing) {
             appliedResume = true
             player.setVideoDisabled(false)

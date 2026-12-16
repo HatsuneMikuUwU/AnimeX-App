@@ -432,7 +432,13 @@ object EpisodeNotificationService {
         nowMs: Long,
     ): Long? {
         val text = raw?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
-        if (clockTimeRegex.containsMatchIn(text) && !text.contains('j') && !text.contains('h') && !text.contains('m')) {
+        if (
+            clockTimeRegex.containsMatchIn(text) &&
+            !text.contains('j') &&
+            !text.contains('h') &&
+            !text.contains('m') &&
+            !text.contains('s')
+        ) {
             return null
         }
         var totalMs = 0L
@@ -451,6 +457,10 @@ object EpisodeNotificationService {
                 }
                 "m" -> {
                     totalMs += value * 60L * 1000L
+                    matched = true
+                }
+                "s" -> {
+                    totalMs += value * 1_000L
                     matched = true
                 }
             }

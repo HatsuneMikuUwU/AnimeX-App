@@ -137,7 +137,7 @@ object AniList {
                 val _ = runCatching { refreshUser() }
                 AniListLibrary.refresh()
             }
-            scope.launch { val _ = runCatching { refreshFavorites() } }
+            scope.launch { val _ = runSuspendCatching { refreshFavorites() } }
         }
     }
 
@@ -218,7 +218,7 @@ object AniList {
     suspend fun refreshHistory() {
         if (_history.value.loading) return
         _history.value = _history.value.copy(loading = true, error = null)
-        runCatching { repo.withAuth { (repo.api as AniListApi).history(it) } }
+        runSuspendCatching { repo.withAuth { (repo.api as AniListApi).history(it) } }
             .onSuccess { _history.value = ProfileHistoryState(items = it, loaded = true) }
             .onFailure { _history.value = _history.value.copy(loading = false, error = it.toUserMessage()) }
     }
@@ -231,7 +231,7 @@ object AniList {
         _statsLoading.value = statsInflight.incrementAndGet() > 0
         try {
             val u =
-                runCatching { repo.withAuth { (repo.api as AniListApi).profile(it, previous?.stats) } }.getOrNull()
+                runSuspendCatching { repo.withAuth { (repo.api as AniListApi).profile(it, previous?.stats) } }.getOrNull()
                     ?: previous?.copy(id = fallback.id, name = fallback.name, avatar = fallback.avatar)
                     ?: fallback
             if (_loggedIn.value) {
@@ -276,7 +276,7 @@ object AniList {
                 current.filterNot { it.id == aniId }
             },
         )
-        scope.launch { val _ = runCatching { refreshFavorites() } }
+        scope.launch { val _ = runSuspendCatching { refreshFavorites() } }
     }
 
     suspend fun update(
@@ -404,9 +404,9 @@ object AniList {
 
     suspend fun preload(movie: Movie) {
         val movieId = movie.id ?: return
-        val aniId = runCatching { findId(movie) }.getOrNull() ?: return
+        val aniId = runSuspendCatching { findId(movie) }.getOrNull() ?: return
         val (result, edit) =
-            runCatching { repo.withAuth { (repo.api as AniListApi).loadWithEdit(it, aniId) } }.getOrNull() ?: return
+            runSuspendCatching { repo.withAuth { (repo.api as AniListApi).loadWithEdit(it, aniId) } }.getOrNull() ?: return
         preloadCache[movieId] = result
         editCache[movieId] = edit
         cacheTotal(aniId, result.totalEpisodes)

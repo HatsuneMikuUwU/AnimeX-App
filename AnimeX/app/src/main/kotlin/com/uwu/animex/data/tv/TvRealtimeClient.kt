@@ -240,7 +240,7 @@ class TvRealtimeClient(
                         webSocket: WebSocket,
                         response: Response,
                     ) {
-                        if (closedByUser) {
+                        if (closedByUser || webSocket !== socket) {
                             webSocket.close(1000, "closed")
                             return
                         }
@@ -255,6 +255,7 @@ class TvRealtimeClient(
                         webSocket: WebSocket,
                         text: String,
                     ) {
+                        if (webSocket !== socket) return
                         handleIncoming(webSocket, text)
                     }
 
@@ -271,6 +272,7 @@ class TvRealtimeClient(
                         code: Int,
                         reason: String,
                     ) {
+                        if (webSocket !== socket) return
                         joined = false
                         timeSyncJob?.cancel()
                         if (!closedByUser) scheduleReconnect()
@@ -281,6 +283,7 @@ class TvRealtimeClient(
                         t: Throwable,
                         response: Response?,
                     ) {
+                        if (webSocket !== socket) return
                         Log.w(TAG, "WS failure: ${t.message}")
                         joined = false
                         timeSyncJob?.cancel()
@@ -334,6 +337,7 @@ class TvRealtimeClient(
         webSocket: WebSocket,
         raw: String,
     ) {
+        if (webSocket !== socket) return
         val root =
             runCatching { JsonParser.parseString(raw) }
                 .getOrNull()

@@ -458,7 +458,8 @@ fun GlobalChatScreen(
                         hasSentMessage = true,
                     )
                     if (messages.isNotEmpty()) {
-                        listState.animateScrollToItem(messages.lastIndex)
+                        val targetIndex = (if (newsBanner != null) 1 else 0) + messages.lastIndex
+                        listState.animateScrollToItem(targetIndex)
                     }
                 }.onFailure { err ->
                     snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))

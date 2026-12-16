@@ -1,5 +1,7 @@
 package com.uwu.animex.sync
 
+import com.uwu.animex.core.network.runSuspendCatching
+
 class SyncRepo(
     override val api: SyncAPI,
 ) : AuthRepo(api) {
@@ -16,32 +18,32 @@ class SyncRepo(
         id: String,
         newStatus: SyncStatus,
     ): Result<Boolean> =
-        runCatching {
+        runSuspendCatching {
             withAuth { api.updateStatus(it, id, newStatus) }
         }
 
     suspend fun removeStatus(id: String): Result<Boolean> =
-        runCatching {
+        runSuspendCatching {
             withAuth { api.removeStatus(it, id) }
         }
 
     suspend fun status(id: String): Result<SyncStatus?> =
-        runCatching {
+        runSuspendCatching {
             withAuth { api.status(it, id) }
         }
 
     suspend fun load(id: String): Result<SyncResult?> =
-        runCatching {
+        runSuspendCatching {
             withAuth { api.load(it, id) }
         }
 
     suspend fun search(query: String): Result<List<SyncSearchResult>?> =
-        runCatching {
+        runSuspendCatching {
             withAuth { api.search(it, query) }
         }
 
     suspend fun library(): Result<LibraryMetadata?> =
-        runCatching {
+        runSuspendCatching {
             withAuth { api.library(it) }
         }
 }

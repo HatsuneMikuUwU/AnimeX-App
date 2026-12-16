@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -87,7 +88,18 @@ object DiscordRpcManager {
     private const val RECONNECT_MAX_DELAY_MS = 60_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val idleLock = Any()
+    private val incomingFrames = Channel<Pair<WebSocket, String>>(Channel.UNLIMITED)
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+
+    init {
+        scope.launch {
+            for ((ws, text) in incomingFrames) {
+                if (ws !== socket) continue
+                handleMessage(text)
+            }
+        }
+    }
     private val externalAssetCache = ConcurrentHashMap<String, String>()
     private val sequence = AtomicInteger(-1)
     private val random = SecureRandom()
@@ -274,8 +286,7 @@ object DiscordRpcManager {
         latestSnapshot = snapshot
         val cfg = DiscordRpcPrefs.settings.value
         if (!cfg.enabled || !cfg.isLoggedIn) return
-        idleDisconnectJob?.cancel()
-        idleDisconnectJob = null
+        cancelIdleDisconnect()
         scope.launch {
             val authToken = resolveValidAuthHeader() ?: return@launch
             ensureConnected(authToken)
@@ -289,8 +300,7 @@ object DiscordRpcManager {
         val snap = latestSnapshot ?: return
         val cfg = DiscordRpcPrefs.settings.value
         if (!cfg.enabled || !cfg.isLoggedIn || !snap.isPlaying) return
-        idleDisconnectJob?.cancel()
-        idleDisconnectJob = null
+        cancelIdleDisconnect()
         scope.launch {
             val authToken = resolveValidAuthHeader() ?: return@launch
             ensureConnected(authToken)
@@ -307,14 +317,23 @@ object DiscordRpcManager {
             sendPresenceJson(null)
             _statusText.value = null
         }
-        idleDisconnectJob?.cancel()
-        idleDisconnectJob =
-            scope.launch {
-                delay(15_000L)
-                if (latestSnapshot == null) {
-                    disconnect()
+        synchronized(idleLock) {
+            idleDisconnectJob?.cancel()
+            idleDisconnectJob =
+                scope.launch {
+                    delay(15_000L)
+                    if (latestSnapshot == null) {
+                        disconnect()
+                    }
                 }
-            }
+        }
+    }
+
+    private fun cancelIdleDisconnect() {
+        synchronized(idleLock) {
+            idleDisconnectJob?.cancel()
+            idleDisconnectJob = null
+        }
     }
 
     fun disconnect() {
@@ -322,8 +341,7 @@ object DiscordRpcManager {
         reconnectJob = null
         heartbeatJob?.cancel()
         heartbeatJob = null
-        idleDisconnectJob?.cancel()
-        idleDisconnectJob = null
+        cancelIdleDisconnect()
         presencePushJob?.cancel()
         presencePushJob = null
         ready = false
@@ -439,7 +457,7 @@ object DiscordRpcManager {
                         text: String,
                     ) {
                         if (webSocket !== socket) return
-                        scope.launch { handleMessage(text) }
+                        val _ = incomingFrames.trySend(webSocket to text)
                     }
 
                     override fun onClosing(

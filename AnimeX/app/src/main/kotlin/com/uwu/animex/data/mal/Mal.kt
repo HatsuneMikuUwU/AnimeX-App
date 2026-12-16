@@ -8,6 +8,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
 import com.uwu.animex.core.cache.TtlCache
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.api.MalIdLookup
@@ -188,13 +189,13 @@ object Mal {
 
     suspend fun refreshHistory() {
         if (_history.value.loading) return
-        val name = _user.value?.name ?: runCatching { refreshUser() }.getOrNull()?.name
+        val name = _user.value?.name ?: runSuspendCatching { refreshUser() }.getOrNull()?.name
         if (name.isNullOrBlank()) {
             _history.value = _history.value.copy(error = AppStrings.get(R.string.str_mal_profile_not_loaded_yet))
             return
         }
         _history.value = _history.value.copy(loading = true, error = null)
-        runCatching { api.history(name) }
+        runSuspendCatching { api.history(name) }
             .onSuccess { _history.value = ProfileHistoryState(items = it, loaded = true) }
             .onFailure {
                 _history.value = _history.value.copy(loading = false, error = it.toUserMessage())
@@ -295,7 +296,7 @@ object Mal {
 
     suspend fun preload(movie: Movie) {
         val movieId = movie.id ?: return
-        val r = runCatching { resolve(movie) }.getOrNull() ?: return
+        val r = runSuspendCatching { resolve(movie) }.getOrNull() ?: return
         preloadCache[movieId] = r
     }
 

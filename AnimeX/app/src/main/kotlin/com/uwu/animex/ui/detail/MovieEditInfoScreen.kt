@@ -65,6 +65,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -425,13 +426,15 @@ fun MovieEditInfoScreen(
                                     bottom = bottomInset + LocalMiniPlayerInset.current + 96.dp,
                                 ),
                     ) {
+                        LaunchedEffect(selectedField) {
+                            if (selectedField == null) submitAction = null
+                        }
                         AnimatedContent(
                             targetState = selectedField,
                             transitionSpec = { AppMotion.crossfade(motion) },
                             label = "movie-edit-info-step",
                         ) { field ->
                             if (field == null) {
-                                submitAction = null
                                 MovieEditFieldMenu(
                                     movie = currentMovie,
                                     onSelect = {
@@ -648,7 +651,8 @@ private fun MovieEditFieldEditor(
         }
     }
 
-    onBindSubmit {
+    SideEffect {
+        onBindSubmit {
         localValidationError = null
         onClearError()
         val payloadValue =
@@ -714,6 +718,7 @@ private fun MovieEditFieldEditor(
             }
         if (payloadValue != null) {
             onSubmit(payloadValue)
+        }
         }
     }
 

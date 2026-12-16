@@ -143,7 +143,7 @@ fun ListScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        TITLES[key] ?: AppStrings.get(R.string.str_sign_up),
+                        TITLES[key] ?: key.replaceFirstChar { it.uppercase() },
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

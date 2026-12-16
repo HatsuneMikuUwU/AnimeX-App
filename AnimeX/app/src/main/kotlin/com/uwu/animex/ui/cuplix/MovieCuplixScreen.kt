@@ -63,6 +63,8 @@ import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private const val MOVIE_CUPLIX_LOAD_MORE_THRESHOLD = 4
@@ -101,48 +103,55 @@ fun MovieCuplixScreen(
     val gridState = rememberLazyGridState()
     val fabExpanded = isGridScrollingUp(gridState)
     val scope = rememberCoroutineScope()
+    var activeJob by remember(movieId, sort) { mutableStateOf<Job?>(null) }
 
     fun loadPage(
         targetPage: Int,
         reset: Boolean,
         isRefresh: Boolean = false,
     ) {
-        scope.launch {
-            if (isRefresh) {
-                refreshing = true
-            } else if (reset) {
-                loading = true
-            } else {
-                loadingMore = true
-            }
-            loadFailed = false
-            val fetched =
-                runSuspendCatching {
-                    Api.movieCuplix(
-                        movieId = movieId,
-                        page = targetPage,
-                        type = sort.apiValue,
-                        force = isRefresh,
-                    )
-                }
-            fetched
-                .onSuccess { list ->
-                    if (reset) {
-                        clips = list.distinctBy { cuplixKey(it) }
-                    } else {
-                        val existing = clips.mapTo(HashSet()) { cuplixKey(it) }
-                        val merged = clips + list.filter { existing.add(cuplixKey(it)) }
-                        clips = merged
-                    }
-                    page = targetPage
-                    hasMore = list.isNotEmpty()
-                }.onFailure {
-                    loadFailed = true
-                }
-            loading = false
-            loadingMore = false
-            refreshing = false
+        if (!reset && !isRefresh && (loading || loadingMore || refreshing)) return
+        if (reset || isRefresh) {
+            activeJob?.cancel()
         }
+        activeJob =
+            scope.launch {
+                if (isRefresh) {
+                    refreshing = true
+                } else if (reset) {
+                    loading = true
+                } else {
+                    loadingMore = true
+                }
+                loadFailed = false
+                val fetched =
+                    runSuspendCatching {
+                        Api.movieCuplix(
+                            movieId = movieId,
+                            page = targetPage,
+                            type = sort.apiValue,
+                            force = isRefresh,
+                        )
+                    }
+                if (!isActive) return@launch
+                fetched
+                    .onSuccess { list ->
+                        if (reset) {
+                            clips = list.distinctBy { cuplixKey(it) }
+                        } else {
+                            val existing = clips.mapTo(HashSet()) { cuplixKey(it) }
+                            val merged = clips + list.filter { existing.add(cuplixKey(it)) }
+                            clips = merged
+                        }
+                        page = targetPage
+                        hasMore = list.isNotEmpty()
+                    }.onFailure {
+                        loadFailed = true
+                    }
+                loading = false
+                loadingMore = false
+                refreshing = false
+            }
     }
 
     LaunchedEffect(movieId, sort) {

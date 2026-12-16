@@ -57,8 +57,9 @@ private const val AUTH_INTERCEPT_JS = """
   window.__animexHooked = true;
   function tryForward(text) {
     if (!text || typeof text !== 'string') return;
-    if (text.indexOf('access_token') !== -1) {
-      try { window.AnimeXAuth.onAuthPayload(text); } catch (e) {}
+    var trimmed = text.trim();
+    if (trimmed.charAt(0) === '{' && trimmed.indexOf('"access_token"') !== -1) {
+      try { window.AnimeXAuth.onAuthPayload(trimmed); } catch (e) {}
     }
   }
   function scanStorage(storage) {

@@ -189,6 +189,7 @@ fun PaginatedMovieGrid(
                         title = AppStrings.get(R.string.str_no_results_found),
                     )
                 PagedPhase.Content -> {
+                    val uniqueItems = remember(items) { items.distinctById() }
                     LazyVerticalGrid(
                         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
                         state = gridState,
@@ -205,8 +206,8 @@ fun PaginatedMovieGrid(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(
-                            items,
-                            key = { it.id ?: it.hashCode() },
+                            uniqueItems,
+                            key = { it.listKey() },
                             contentType = { if (asList) "newTitle" else "portrait" },
                         ) { m ->
                             if (asList) {

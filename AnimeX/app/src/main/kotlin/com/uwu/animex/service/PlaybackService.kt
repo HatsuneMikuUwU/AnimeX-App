@@ -70,7 +70,11 @@ object PlaybackSessions {
         controller: ListenableFuture<MediaController>,
     ) {
         if (current === session) {
+            val previous = this.controller
             this.controller = controller
+            if (previous != null && previous !== controller) {
+                MediaController.releaseFuture(previous)
+            }
         } else {
             MediaController.releaseFuture(controller)
         }

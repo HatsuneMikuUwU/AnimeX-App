@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -103,13 +104,15 @@ object Progress {
 
     private fun putAll(batch: Map<String, Watch>) {
         if (batch.isEmpty()) return
-        val next = LinkedHashMap(_map.value)
-        batch.forEach { (id, watch) ->
-            next.remove(id)
-            next[id] = watch
+        _map.update { current ->
+            val next = LinkedHashMap(current)
+            batch.forEach { (id, watch) ->
+                next.remove(id)
+                next[id] = watch
+            }
+            while (next.size > MAX) next.remove(next.keys.first())
+            next
         }
-        while (next.size > MAX) next.remove(next.keys.first())
-        _map.value = next
         scope.launch {
             persistMutex.withLock {
                 pending.putAll(batch)
@@ -140,11 +143,13 @@ object Progress {
         val wasDone = isDone(epId)
         val watch = Watch(pos, dur)
 
-        val next = LinkedHashMap(_map.value)
-        next.remove(epId)
-        next[epId] = watch
-        while (next.size > MAX) next.remove(next.keys.first())
-        _map.value = next
+        _map.update { current ->
+            val next = LinkedHashMap(current)
+            next.remove(epId)
+            next[epId] = watch
+            while (next.size > MAX) next.remove(next.keys.first())
+            next
+        }
 
         val crossedDone = !wasDone && pos.toFloat() / dur >= doneAt()
         scope.launch {

@@ -290,6 +290,7 @@ fun NobarScreen(
     var loadedRevision by remember { mutableStateOf<String?>(null) }
     var loadedUrl by remember { mutableStateOf<String?>(null) }
     val failedUrls = remember { mutableStateListOf<String>() }
+    var playbackRefreshAttempts by remember { mutableIntStateOf(0) }
 
     var liveElapsedMs by remember { mutableLongStateOf(0L) }
     var liveDurationMs by remember { mutableLongStateOf(0L) }
@@ -562,6 +563,7 @@ fun NobarScreen(
         val oldSlot = tvState?.slotId()
         if (oldSlot != null && oldSlot != newState.slotId()) {
             failedUrls.clear()
+            playbackRefreshAttempts = 0
         }
         tvState = newState
         newState.viewerCount?.let { viewerCount = it.coerceAtLeast(0) }
@@ -635,6 +637,9 @@ fun NobarScreen(
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     isBuffering = playbackState == Player.STATE_BUFFERING
+                    if (playbackState == Player.STATE_READY) {
+                        playbackRefreshAttempts = 0
+                    }
                     if (playbackState == Player.STATE_ENDED) {
                         fetchHttpState(silent = true)
                         realtimeClient.requestState()
@@ -653,17 +658,22 @@ fun NobarScreen(
                     } else {
                         scope.launch {
                             val slot = st?.slotId()
-                            if (!slot.isNullOrBlank()) {
+                            if (!slot.isNullOrBlank() && playbackRefreshAttempts < 3) {
+                                val attempt = ++playbackRefreshAttempts
+                                delay(1_500L * attempt)
+                                if (tvState?.slotId() != slot) return@launch
                                 val refreshed = runSuspendCatching { UserApi.tvPlayback(slotId = slot) }.getOrNull()
                                 if (refreshed != null) {
                                     failedUrls.clear()
-                                    val updated = st.copy(playback = refreshed)
-                                    tvState = updated
-                                    updated.pickSource(preferredQuality)?.let {
-                                        tuneToSource(updated, it, forceReload = true)
-                                    }
+                                    loadedUrl = null
+                                    tvState = st.copy(playback = refreshed)
                                     return@launch
                                 }
+                            }
+                            if (playbackRefreshAttempts >= 3) {
+                                isBuffering = false
+                                loadError = error.localizedMessage ?: AppStrings.get(R.string.nobar_load_failed)
+                                return@launch
                             }
                             fetchHttpState(silent = true)
                         }
