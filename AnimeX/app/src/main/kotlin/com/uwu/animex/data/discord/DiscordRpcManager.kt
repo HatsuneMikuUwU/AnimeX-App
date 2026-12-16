@@ -121,7 +121,7 @@ object DiscordRpcManager {
                     if (!resp.isSuccessful) {
                         throw IOException("HTTP ${resp.code}")
                     }
-                    val body = resp.body?.string().orEmpty()
+                    val body = resp.body.string()
                     val obj = JSONObject(body)
                     val globalName = obj.optString("global_name").takeIf { !obj.isNull("global_name") && it.isNotBlank() }
                     globalName ?: obj.getString("username")
@@ -180,7 +180,7 @@ object DiscordRpcManager {
         authRefused = false
         val current = socket
         socket = null
-        runCatching { current?.close(1000, "Client disconnect") }
+        closeQuietly(current, 1000, "Client disconnect")
     }
 
     @Synchronized
@@ -263,7 +263,7 @@ object DiscordRpcManager {
             OP_RECONNECT -> {
                 val current = socket
                 socket = null
-                runCatching { current?.close(CLOSE_KEEP_SESSION, "Reconnect requested") }
+                closeQuietly(current, CLOSE_KEEP_SESSION, "Reconnect requested")
                 handleDisconnect(CLOSE_KEEP_SESSION)
             }
             OP_INVALID_SESSION -> {
@@ -275,7 +275,7 @@ object DiscordRpcManager {
                 }
                 val current = socket
                 socket = null
-                runCatching { current?.close(CLOSE_KEEP_SESSION, "Invalid session") }
+                closeQuietly(current, CLOSE_KEEP_SESSION, "Invalid session")
                 scheduleReconnect(2_000L)
             }
             OP_DISPATCH -> handleDispatch(msg.optString("t"), msg.optJSONObject("d"))
@@ -335,7 +335,7 @@ object DiscordRpcManager {
                     if (!heartbeatAcked) {
                         val current = socket
                         socket = null
-                        runCatching { current?.close(CLOSE_KEEP_SESSION, "Heartbeat timeout") }
+                        closeQuietly(current, CLOSE_KEEP_SESSION, "Heartbeat timeout")
                         handleDisconnect(CLOSE_KEEP_SESSION)
                         break
                     }
@@ -546,7 +546,7 @@ object DiscordRpcManager {
                     .build()
             NetworkModule.client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
-                val arr = JSONArray(resp.body?.string().orEmpty())
+                val arr = JSONArray(resp.body.string())
                 val path = if (arr.length() > 0) arr.optJSONObject(0)?.optString("external_asset_path").orEmpty() else ""
                 if (path.isNotBlank()) {
                     val key = "mp:$path"
@@ -557,5 +557,17 @@ object DiscordRpcManager {
                 }
             }
         }.getOrNull()
+    }
+
+    private fun closeQuietly(
+        ws: WebSocket?,
+        code: Int,
+        reason: String,
+    ) {
+        try {
+            ws?.close(code, reason)
+        } catch (_: Throwable) {
+            // Ignore close errors during teardown or reconnect.
+        }
     }
 }
