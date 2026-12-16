@@ -643,7 +643,7 @@ fun DetailScreen(
                         }
                     },
                 )
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = movie != null,
                     enter = AppMotion.popEnter(),
                     exit = AppMotion.popExit(),
