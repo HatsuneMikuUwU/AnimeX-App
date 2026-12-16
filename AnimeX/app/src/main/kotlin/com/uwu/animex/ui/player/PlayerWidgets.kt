@@ -6,9 +6,10 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +22,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -40,13 +43,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.Dp
+import top.yukonga.miuix.kmp.glass.glassPress
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -94,17 +98,26 @@ import com.uwu.animex.ui.viewmodel.PlayerViewModel
 @Composable
 internal fun OverlayButton(
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    enabled: Boolean = true,
+    containerColor: Color = PlayerGlassFill,
     content: @Composable () -> Unit,
 ) {
-    FilledIconButton(
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
         onClick = hapticClick(block = onClick),
-        shapes = IconButtonDefaults.shapes(),
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor = Color(0x66000000),
-                contentColor = Color.White,
-            ),
-    ) { content() }
+        enabled = enabled,
+        shape = CircleShape,
+        color = if (enabled) containerColor else containerColor.copy(alpha = 0.45f),
+        border = PlayerGlassBorder,
+        interactionSource = interactionSource,
+        modifier = modifier.size(size).glassPress(interactionSource = interactionSource),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            content()
+        }
+    }
 }
 
 @Composable
@@ -249,82 +262,111 @@ internal fun EpisodePanel(
             .fillMaxSize()
             .pointerInput(Unit) { detectTapGestures { onDismiss() } },
     ) {
-        Column(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
-                .width(340.dp)
-                .background(Color(0xE6000000))
-                .pointerInput(Unit) { detectTapGestures { } }
-                .safeDrawingPadding(),
+        Surface(
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(340.dp)
+                    .pointerInput(Unit) { detectTapGestures { } },
+            shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp),
+            color = PlayerGlassPanelFill,
+            border = PlayerGlassBorder,
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    AppStrings.get(R.string.str_episode),
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = AppStrings.get(R.string.str_close),
-                        tint = Color.White,
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        AppStrings.get(R.string.str_episode),
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
                     )
-                }
-            }
-            val error = state.error
-            when {
-                state.loading && episodes.isEmpty() ->
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        AppLoadingIndicator(color = Color.White)
+                    OverlayButton(onClick = onDismiss, size = 36.dp) {
+                        Icon(
+                            Icons.Outlined.Close,
+                            contentDescription = AppStrings.get(R.string.str_close),
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
-                error != null && episodes.isEmpty() ->
-                    ErrorState(error, { viewModel.openEpisodeList(movieId, currentIndex, force = true) }, Color.White)
-                else ->
-                    LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                        itemsIndexed(episodes, key = { i, e -> e.id ?: "i$i" }) { _, ep ->
-                            val current = ep.id == currentEpId
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    .background(
-                                        if (current) Color(0x33FFFFFF) else Color.Transparent,
-                                        RoundedCornerShape(12.dp),
-                                    ).clickable(onClick = hapticClick { onPick(ep) })
-                                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        "Ep ${ep.index.orEmpty()}",
-                                        color = Color.White,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                    )
-                                    ep.title?.takeIf { it.isNotBlank() }?.let {
-                                        Text(
-                                            it,
-                                            color = Color(0xB3FFFFFF),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
+                }
+                val error = state.error
+                when {
+                    state.loading && episodes.isEmpty() ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            AppLoadingIndicator(color = Color.White)
+                        }
+                    error != null && episodes.isEmpty() ->
+                        ErrorState(error, { viewModel.openEpisodeList(movieId, currentIndex, force = true) }, Color.White)
+                    else ->
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            itemsIndexed(episodes, key = { i, e -> e.id ?: "i$i" }) { _, ep ->
+                                val current = ep.id == currentEpId
+                                val rowInteraction = remember { MutableInteractionSource() }
+                                Surface(
+                                    onClick = hapticClick { onPick(ep) },
+                                    shape = RoundedCornerShape(14.dp),
+                                    color =
+                                        if (current) {
+                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                        } else {
+                                            Color.White.copy(alpha = 0.06f)
+                                        },
+                                    border =
+                                        if (current) {
+                                            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+                                        } else {
+                                            PlayerGlassBorder
+                                        },
+                                    interactionSource = rowInteraction,
+                                    modifier = Modifier.fillMaxWidth().glassPress(interactionSource = rowInteraction),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                "Ep ${ep.index.orEmpty()}",
+                                                color = Color.White,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+                                            )
+                                            ep.title?.takeIf { it.isNotBlank() }?.let {
+                                                Text(
+                                                    it,
+                                                    color = Color(0xB3FFFFFF),
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                )
+                                            }
+                                        }
+                                        if (Progress.isDone(ep.id)) {
+                                            Icon(
+                                                Icons.Outlined.CheckCircle,
+                                                contentDescription = AppStrings.get(R.string.str_watched_3),
+                                                tint =
+                                                    if (current) {
+                                                        MaterialTheme.colorScheme.primary
+                                                    } else {
+                                                        Color(0xB3FFFFFF)
+                                                    },
+                                            )
+                                        }
                                     }
                                 }
-                                if (Progress.isDone(ep.id)) {
-                                    Icon(
-                                        Icons.Outlined.CheckCircle,
-                                        contentDescription = AppStrings.get(R.string.str_watched_3),
-                                        tint = Color(0xB3FFFFFF),
-                                    )
-                                }
                             }
-                        }
                         if (state.moreError) {
                             item(key = "more-retry") {
                                 TextButton(
@@ -346,6 +388,7 @@ internal fun EpisodePanel(
                             }
                         }
                     }
+                }
             }
         }
     }
@@ -405,34 +448,42 @@ internal fun CommentsPanel(
             .fillMaxSize()
             .pointerInput(Unit) { detectTapGestures { onDismiss() } },
     ) {
-        Column(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
-                .width(340.dp)
-                .background(cs.surface)
-                .pointerInput(Unit) { detectTapGestures { } }
-                .safeDrawingPadding(),
+        Surface(
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(340.dp)
+                    .pointerInput(Unit) { detectTapGestures { } },
+            shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp),
+            color = cs.surface.copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    AppStrings.get(R.string.str_comments),
-                    color = cs.onSurface,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = AppStrings.get(R.string.str_close),
-                        tint = cs.onSurface,
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        AppStrings.get(R.string.str_comments),
+                        color = cs.onSurface,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
                     )
+                    OverlayButton(
+                        onClick = onDismiss,
+                        size = 36.dp,
+                        containerColor = cs.surfaceContainerHigh.copy(alpha = 0.85f),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Close,
+                            contentDescription = AppStrings.get(R.string.str_close),
+                            tint = cs.onSurface,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
-            }
             UiStateContent(
                 state = state,
                 onRetry = { viewModel.refresh() },
@@ -484,6 +535,7 @@ internal fun CommentsPanel(
                         }
                     }
                 }
+            }
             }
         }
     }

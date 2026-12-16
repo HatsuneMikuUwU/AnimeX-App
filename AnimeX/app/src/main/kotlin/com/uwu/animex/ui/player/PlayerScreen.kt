@@ -1515,64 +1515,76 @@ fun PlayerScreen(
                             fillerTarget != null &&
                             episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull())
                         ) {
-                            Row(
-                                Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
-                                    .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp)
-                                    .background(Color(0xCC000000), RoundedCornerShape(24.dp))
-                                    .padding(start = 16.dp, end = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            Surface(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
+                                        .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp),
+                                shape = RoundedCornerShape(24.dp),
+                                color = PlayerGlassHudFill,
+                                border = PlayerGlassBorder,
                             ) {
-                                Text(
-                                    AppStrings.get(R.string.fmt_skip_filler_to_ep, fillerTarget.index.orEmpty()),
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.labelLarge,
-                                )
-                                TextButton(
-                                    onClick =
-                                        hapticClick {
-                                            nextEp = fillerTarget
-                                            goNext()
-                                        },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(AppStrings.get(R.string.str_play)) }
-                                TextButton(
-                                    onClick = hapticClick { skipFillerDismissed = true },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(AppStrings.get(R.string.str_cancel_2)) }
+                                Row(
+                                    Modifier.padding(start = 16.dp, end = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        AppStrings.get(R.string.fmt_skip_filler_to_ep, fillerTarget.index.orEmpty()),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                    TextButton(
+                                        onClick =
+                                            hapticClick {
+                                                nextEp = fillerTarget
+                                                goNext()
+                                            },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text(AppStrings.get(R.string.str_play)) }
+                                    TextButton(
+                                        onClick = hapticClick { skipFillerDismissed = true },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text(AppStrings.get(R.string.str_cancel_2)) }
+                                }
                             }
                         }
                         autoNext?.let { n ->
-                            Row(
-                                Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
-                                    .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp)
-                                    .background(Color(0xCC000000), RoundedCornerShape(24.dp))
-                                    .padding(start = 16.dp, end = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            Surface(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
+                                        .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp),
+                                shape = RoundedCornerShape(24.dp),
+                                color = PlayerGlassHudFill,
+                                border = PlayerGlassBorder,
                             ) {
-                                Text(
-                                    if (fullscreen) {
-                                        AppStrings.get(
-                                            R.string.fmt_next_episode_starts_in,
-                                            n,
-                                        )
-                                    } else {
-                                        AppStrings.get(R.string.fmt_continuing_in, n)
-                                    },
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.labelLarge,
-                                )
-                                TextButton(
-                                    onClick = hapticClick { goNext() },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(AppStrings.get(R.string.str_play)) }
-                                TextButton(
-                                    onClick = hapticClick { autoNext = null },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(AppStrings.get(R.string.str_cancel_2)) }
+                                Row(
+                                    Modifier.padding(start = 16.dp, end = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        if (fullscreen) {
+                                            AppStrings.get(
+                                                R.string.fmt_next_episode_starts_in,
+                                                n,
+                                            )
+                                        } else {
+                                            AppStrings.get(R.string.fmt_continuing_in, n)
+                                        },
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                    TextButton(
+                                        onClick = hapticClick { goNext() },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text(AppStrings.get(R.string.str_play)) }
+                                    TextButton(
+                                        onClick = hapticClick { autoNext = null },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text(AppStrings.get(R.string.str_cancel_2)) }
+                                }
                             }
                         }
                     }

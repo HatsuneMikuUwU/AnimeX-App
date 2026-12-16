@@ -4,16 +4,16 @@ package com.uwu.animex.ui.player
 
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,10 +30,12 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import top.yukonga.miuix.kmp.glass.glassPress
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -202,12 +203,17 @@ internal fun VideoEffectPanel(
     }
 }
 
+internal val PlayerGlassFill = Color(0x78000000)
+internal val PlayerGlassPanelFill = Color(0xCC0A0A0D)
+internal val PlayerGlassHudFill = Color(0xB8000000)
+internal val PlayerGlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+
 @Composable
 internal fun overlayButtonColors() =
     IconButtonDefaults.filledIconButtonColors(
-        containerColor = Color(0x66000000),
+        containerColor = PlayerGlassFill,
         contentColor = Color.White,
-        disabledContainerColor = Color(0x66000000),
+        disabledContainerColor = PlayerGlassFill,
         disabledContentColor = Color.White.copy(alpha = 0.35f),
     )
 
@@ -215,19 +221,37 @@ internal fun overlayButtonColors() =
 internal fun PillButton(
     icon: ImageVector,
     label: String,
+    active: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Row(
-        Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color(0x66000000))
-            .clickable(onClick = hapticClick(block = onClick))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        onClick = hapticClick(block = onClick),
+        shape = RoundedCornerShape(50),
+        color = if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f) else PlayerGlassFill,
+        border = PlayerGlassBorder,
+        interactionSource = interactionSource,
+        modifier = Modifier.glassPress(interactionSource = interactionSource),
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = label,
+                color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -346,60 +370,85 @@ internal fun PlayerOptionPanel(
             .fillMaxSize()
             .pointerInput(Unit) { detectTapGestures { onDismiss() } },
     ) {
-        Column(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
-                .width(340.dp)
-                .background(Color(0xE6000000))
-                .pointerInput(Unit) { detectTapGestures { } }
-                .safeDrawingPadding(),
+        Surface(
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(340.dp)
+                    .pointerInput(Unit) { detectTapGestures { } },
+            shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp),
+            color = PlayerGlassPanelFill,
+            border = PlayerGlassBorder,
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    title,
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = hapticClick(block = onDismiss), shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = AppStrings.get(R.string.str_close),
-                        tint = Color.White,
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        title,
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
                     )
-                }
-            }
-            LazyColumn(Modifier.fillMaxSize()) {
-                itemsIndexed(options) { i, label ->
-                    val current = i == selected
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                            .background(
-                                if (current) Color(0x33FFFFFF) else Color.Transparent,
-                                RoundedCornerShape(12.dp),
-                            ).clickable(onClick = hapticClick { onSelect(i) })
-                            .padding(horizontal = 12.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            label,
-                            color = Color.White,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
+                    OverlayButton(onClick = onDismiss, size = 36.dp) {
+                        Icon(
+                            Icons.Outlined.Close,
+                            contentDescription = AppStrings.get(R.string.str_close),
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
                         )
-                        if (current) {
-                            Icon(
-                                Icons.Outlined.Check,
-                                contentDescription = AppStrings.get(R.string.str_selected),
-                                tint = Color(0xB3FFFFFF),
-                            )
+                    }
+                }
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    itemsIndexed(options) { i, label ->
+                        val current = i == selected
+                        val rowInteraction = remember { MutableInteractionSource() }
+                        Surface(
+                            onClick = hapticClick { onSelect(i) },
+                            shape = RoundedCornerShape(14.dp),
+                            color =
+                                if (current) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                } else {
+                                    Color.White.copy(alpha = 0.06f)
+                                },
+                            border =
+                                if (current) {
+                                    BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+                                } else {
+                                    PlayerGlassBorder
+                                },
+                            interactionSource = rowInteraction,
+                            modifier = Modifier.fillMaxWidth().glassPress(interactionSource = rowInteraction),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    label,
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (current) {
+                                    Icon(
+                                        Icons.Outlined.Check,
+                                        contentDescription = AppStrings.get(R.string.str_selected),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
