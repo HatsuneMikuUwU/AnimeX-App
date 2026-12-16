@@ -692,7 +692,7 @@ internal fun EpisodeListContent(
                                 meta = epNum?.let { aniZip?.episodes?.get(it) },
                                 isFiller = episodeFlags.isFiller(epNum),
                                 isRecap = episodeFlags.isRecap(epNum),
-                                modifier = Modifier.animateItemExpressive(),
+                                modifier = animateItemExpressive(),
                             ) { play(ep) }
                         }
                         if (if (oldest) oldestLoading else loadingMore) {
