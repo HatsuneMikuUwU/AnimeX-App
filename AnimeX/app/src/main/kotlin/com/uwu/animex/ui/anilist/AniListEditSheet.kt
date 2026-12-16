@@ -102,7 +102,6 @@ import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 import androidx.compose.material3.Checkbox
 import com.uwu.animex.ui.common.hapticToggle
 
@@ -506,22 +505,34 @@ fun AniListEditSheet(
         )
     }
 
-    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
-        title = "AniList",
-        onConfirm = { apply() },
-        confirmEnabled = !saving && state != AniState.Loading && detailsLoaded,
-        scrollOffset = { scrollState.value.toFloat() },
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(scrollState)
+                .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
+                .padding(bottom = 32.dp),
         ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(
+                    onClick = hapticClick(block = onDismiss),
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(AppStrings.get(R.string.action_cancel)) }
+                Button(
+                    onClick = hapticClick { apply() },
+                    enabled = !saving && state != AniState.Loading && detailsLoaded,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(if (isNew) AppStrings.get(R.string.str_add) else AppStrings.get(R.string.str_save))
+                }
+            }
 
             TrackerStatusToggleRow(
                 isSelected = { status != AniStatus.REPEATING && status?.watch == it },

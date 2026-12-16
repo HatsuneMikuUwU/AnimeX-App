@@ -55,7 +55,6 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
-import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,32 +100,42 @@ fun CuplixCommentSheet(
 
     AppModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = AppStrings.get(R.string.str_comments),
-        scrollOffset = {
-            if (listState.firstVisibleItemIndex > 0) 1000f else listState.firstVisibleItemScrollOffset.toFloat()
-        },
         sheetState = sheetState,
     ) {
-        val headerTop = LocalSheetHeaderPadding.current.calculateTopPadding()
         Column(Modifier.fillMaxWidth().heightIn(min = 360.dp, max = 560.dp)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    AppStrings.get(R.string.str_comments),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = hapticClick(block = onDismiss)) {
+                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
+                }
+            }
+            HorizontalDivider(color = cs.outlineVariant)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 UiStateContent(
                     state = state,
                     onRetry = { viewModel.refresh() },
-                    loading = { Box(Modifier.padding(top = headerTop)) { DiscussionListPlaceholder() } },
+                    loading = { DiscussionListPlaceholder() },
                 ) { _ ->
                     if (items.isEmpty()) {
-                        Box(Modifier.fillMaxSize().padding(top = headerTop)) {
-                            AnimatedEmptyState(
-                                icon = Icons.Outlined.Forum,
-                                title = AppStrings.get(R.string.str_no_comments_yet),
-                                message = AppStrings.get(R.string.str_be_the_first),
-                            )
-                        }
+                        AnimatedEmptyState(
+                            icon = Icons.Outlined.Forum,
+                            title = AppStrings.get(R.string.str_no_comments_yet),
+                            message = AppStrings.get(R.string.str_be_the_first),
+                        )
                     } else {
                         LazyColumn(
                             state = listState,
-                            contentPadding = PaddingValues(start = 16.dp, top = headerTop + 12.dp, end = 16.dp, bottom = 16.dp),
+                            contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {

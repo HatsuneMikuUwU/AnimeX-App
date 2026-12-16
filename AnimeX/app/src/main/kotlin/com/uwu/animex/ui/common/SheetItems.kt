@@ -35,10 +35,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 private val ItemOuter = 19.dp
 
@@ -69,7 +65,7 @@ fun ShapedIconBadge(
     iconSize: Dp = 22.dp,
     contentDescription: String? = null,
 ) {
-    val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
+    val cs = MaterialTheme.colorScheme
     val (container, tint) =
         when (style) {
             BadgeStyle.Default -> cs.primary to cs.onPrimary
@@ -173,27 +169,18 @@ fun <T> OptionSelectionSheet(
     labelOf: @Composable (T) -> String,
     onDismiss: () -> Unit,
     onSelect: (T) -> Unit,
-    title: String = AppStrings.get(R.string.str_sort),
 ) {
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
-        title = title,
-        scrollOffset = { scrollState.value.toFloat() },
         sheetState = sheetState,
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
-        ) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             options.forEachIndexed { index, option ->
                 SheetOptionItem(
                     index = index,

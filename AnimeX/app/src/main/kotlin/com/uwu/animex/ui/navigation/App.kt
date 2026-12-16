@@ -3,7 +3,6 @@ package com.uwu.animex.ui.navigation
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -19,12 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.CuplixFeed
@@ -49,7 +44,6 @@ import com.uwu.animex.ui.chat.GlobalChatScreen
 import com.uwu.animex.ui.tv.NobarScreen
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
-import com.uwu.animex.ui.common.LocalSheetBackdrop
 import com.uwu.animex.ui.common.OfflineBanner
 import com.uwu.animex.ui.crash.CrashLogsScreen
 import com.uwu.animex.ui.cuplix.CuplixAllScreen
@@ -88,8 +82,6 @@ import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.update.UpdateCheckerHost
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.update.UpdateScreen
-import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
-import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.MiuixPopupHost
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
@@ -98,13 +90,6 @@ import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
 import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
 import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.ui.graphics.luminance
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
-import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
-import androidx.compose.runtime.mutableIntStateOf
-import com.uwu.animex.ui.common.LocalGlassOverlayActive
 
 @Composable
 fun App() {
@@ -284,119 +269,13 @@ fun App() {
             appearance.blur &&
             isRuntimeShaderSupported()
 
-    var activeGlassOverlays by remember { mutableIntStateOf(0) }
-    val onGlassOverlayDelta: (Int) -> Unit =
-        remember { { delta -> activeGlassOverlays = (activeGlassOverlays + delta).coerceAtLeast(0) } }
-    val sheetBackdrop = rememberBlurBackdrop(enabled = appearance.blur)
     CompositionLocalProvider(
         LocalOpenStatusSheet provides openStatusSheet,
         LocalMiniPlayerInset provides miniPlayerInset,
         LocalAnimatedBackgroundActive provides backgroundActive,
         LocalContentColor provides MaterialTheme.colorScheme.onBackground,
-        LocalSheetBackdrop provides sheetBackdrop,
-        LocalGlassOverlayActive provides onGlassOverlayDelta,
     ) {
-        val res = LocalContext.current.resources
-        val systemDensity =
-            remember(res.displayMetrics.density, res.configuration.fontScale) {
-                Density(res.displayMetrics.density, res.configuration.fontScale)
-            }
-        val cs = MaterialTheme.colorScheme
-        val isDarkTheme = cs.background.luminance() < 0.5f
-        val miuixColors =
-            remember(cs, isDarkTheme) {
-                if (isDarkTheme) {
-                    miuixDarkColorScheme(
-                        primary = cs.primary,
-                        onPrimary = cs.onPrimary,
-                        primaryContainer = cs.primaryContainer,
-                        onPrimaryContainer = cs.onPrimaryContainer,
-                        secondary = cs.secondary,
-                        onSecondary = cs.onSecondary,
-                        secondaryContainer = cs.secondaryContainer,
-                        onSecondaryContainer = cs.onSecondaryContainer,
-                        tertiaryContainer = cs.tertiaryContainer,
-                        onTertiaryContainer = cs.onTertiaryContainer,
-                        error = cs.error,
-                        onError = cs.onError,
-                        errorContainer = cs.errorContainer,
-                        onErrorContainer = cs.onErrorContainer,
-                        background = cs.background,
-                        onBackground = cs.onBackground,
-                        onBackgroundVariant = cs.onSurfaceVariant,
-                        surface = cs.surface,
-                        onSurface = cs.onSurface,
-                        surfaceVariant = cs.surfaceVariant,
-                        onSurfaceSecondary = cs.onSurfaceVariant,
-                        onSurfaceVariantSummary = cs.onSurfaceVariant,
-                        onSurfaceVariantActions = cs.onSurfaceVariant,
-                        surfaceContainer = cs.surfaceContainer,
-                        onSurfaceContainer = cs.onSurface,
-                        onSurfaceContainerVariant = cs.onSurfaceVariant,
-                        surfaceContainerHigh = cs.surfaceContainerHigh,
-                        onSurfaceContainerHigh = cs.onSurface,
-                        surfaceContainerHighest = cs.surfaceContainerHighest,
-                        onSurfaceContainerHighest = cs.onSurface,
-                        outline = cs.outline,
-                        dividerLine = cs.outlineVariant,
-                    )
-                } else {
-                    miuixLightColorScheme(
-                        primary = cs.primary,
-                        onPrimary = cs.onPrimary,
-                        primaryContainer = cs.primaryContainer,
-                        onPrimaryContainer = cs.onPrimaryContainer,
-                        secondary = cs.secondary,
-                        onSecondary = cs.onSecondary,
-                        secondaryContainer = cs.secondaryContainer,
-                        onSecondaryContainer = cs.onSecondaryContainer,
-                        tertiaryContainer = cs.tertiaryContainer,
-                        onTertiaryContainer = cs.onTertiaryContainer,
-                        error = cs.error,
-                        onError = cs.onError,
-                        errorContainer = cs.errorContainer,
-                        onErrorContainer = cs.onErrorContainer,
-                        background = cs.background,
-                        onBackground = cs.onBackground,
-                        onBackgroundVariant = cs.onSurfaceVariant,
-                        surface = cs.surface,
-                        onSurface = cs.onSurface,
-                        surfaceVariant = cs.surfaceVariant,
-                        onSurfaceSecondary = cs.onSurfaceVariant,
-                        onSurfaceVariantSummary = cs.onSurfaceVariant,
-                        onSurfaceVariantActions = cs.onSurfaceVariant,
-                        surfaceContainer = cs.surfaceContainer,
-                        onSurfaceContainer = cs.onSurface,
-                        onSurfaceContainerVariant = cs.onSurfaceVariant,
-                        surfaceContainerHigh = cs.surfaceContainerHigh,
-                        onSurfaceContainerHigh = cs.onSurface,
-                        surfaceContainerHighest = cs.surfaceContainerHighest,
-                        onSurfaceContainerHighest = cs.onSurface,
-                        outline = cs.outline,
-                        dividerLine = cs.outlineVariant,
-                    )
-                }
-            }
-        val materialIndication = LocalIndication.current
-        MiuixTheme(colors = miuixColors) {
-            CompositionLocalProvider(
-                LocalIndication provides materialIndication,
-            ) {
-        MiuixScaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            popupHost = {
-                CompositionLocalProvider(LocalDensity provides systemDensity) {
-                    MiuixPopupHost()
-                }
-            },
-        ) { _ ->
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .then(if (sheetBackdrop != null && activeGlassOverlays > 0) Modifier.layerBackdrop(sheetBackdrop) else Modifier),
-            ) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val pages = rememberPageScope(backStack)
             val pageBackground: @Composable () -> Unit = {
                 if (backgroundActive && !screenHandlesBlurBg) {
@@ -408,7 +287,7 @@ fun App() {
             }
             val playerBackdrop =
                 rememberBlurBackdrop(
-                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay && activeGlassOverlays == 0,
+                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay,
                 )
             val backdropColor = MaterialTheme.colorScheme.background
             val systemCornerRadius = rememberNavSystemCornerRadius()
@@ -883,9 +762,6 @@ fun App() {
                         onDismiss = { statusTarget = null },
                     )
                 }
-            }
-            }
-        }
             }
         }
     }

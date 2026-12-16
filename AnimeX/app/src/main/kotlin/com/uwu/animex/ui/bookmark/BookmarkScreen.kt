@@ -109,9 +109,6 @@ import com.uwu.animex.ui.local.LocalProgressCard
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 private enum class BookmarkFilter(
     private val labelProvider: () -> String,
@@ -647,20 +644,12 @@ private fun FilterBottomSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
-        title = AppStrings.get(R.string.str_status_filter),
-        scrollOffset = { scrollState.value.toFloat() },
         sheetState = sheetState,
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
-        ) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             filters.forEachIndexed { index, f ->
                 val selected = f == current
                 SheetOptionItem(
@@ -700,20 +689,12 @@ private fun SortBottomSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
-        title = AppStrings.get(R.string.str_sort),
-        scrollOffset = { scrollState.value.toFloat() },
         sheetState = sheetState,
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 24.dp),
-        ) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             options.forEachIndexed { index, method ->
                 SheetOptionItem(
                     index = index,

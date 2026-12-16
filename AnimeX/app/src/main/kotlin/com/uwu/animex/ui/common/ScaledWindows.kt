@@ -1,295 +1,38 @@
 package com.uwu.animex.ui.common
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.theme.UiScaled
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassBottomSheet
-import top.yukonga.miuix.kmp.glass.GlassIconButton
-import top.yukonga.miuix.kmp.material.EdgeStroke
-import top.yukonga.miuix.kmp.material.GlassColorBlendMode
-import top.yukonga.miuix.kmp.material.GlassColorLayer
-import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
-import top.yukonga.miuix.kmp.material.GlassMaterial
-import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
-import androidx.compose.runtime.DisposableEffect
-
-val LocalSheetBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
-val LocalSheetBaseColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
-val LocalSheetHeaderPadding = staticCompositionLocalOf { PaddingValues(0.dp) }
-val LocalGlassOverlayActive = staticCompositionLocalOf<((Int) -> Unit)?> { null }
-
-@Composable
-internal fun RegisterGlassOverlay() {
-    val notify = LocalGlassOverlayActive.current
-    DisposableEffect(notify) {
-        notify?.invoke(1)
-        onDispose { notify?.invoke(-1) }
-    }
-}
-
-@Composable
-internal fun rememberAppGlassMaterial(
-    cs: ColorScheme,
-): GlassMaterial =
-    remember(cs.surfaceContainer) {
-        GlassMaterial(
-            blurRadius = 25.dp,
-            first =
-                GlassColorLayer(
-                    color = cs.surfaceContainer.copy(alpha = 0.8f),
-                    mode = GlassColorBlendMode.SrcOver,
-                ),
-        )
-    }
-
-internal fun appGlassEdgeStroke(isDark: Boolean): EdgeStroke =
-    GlassEdgeStrokes.forTheme(
-        isDark = isDark,
-        light = GlassEdgeStrokes.MiddleLight,
-        dark = GlassEdgeStrokes.MiddleDark,
-    )
-
-@Composable
-internal fun rememberAppGlassColorScheme(
-    cs: ColorScheme,
-    glassActive: Boolean,
-    isDark: Boolean,
-): ColorScheme =
-    remember(cs, glassActive, isDark) {
-        if (!glassActive) {
-            cs
-        } else if (isDark) {
-            fun liftCard(
-                c: Color,
-                frac: Float,
-                alpha: Float,
-            ) = lerp(c, cs.onSurface, frac).copy(alpha = alpha)
-
-            cs.copy(
-                surfaceContainerLowest = liftCard(cs.surfaceContainerLowest, 0.16f, 0.48f),
-                surfaceContainerLow = liftCard(cs.surfaceContainerLow, 0.18f, 0.50f),
-                surfaceContainer = liftCard(cs.surfaceContainer, 0.20f, 0.52f),
-                surfaceContainerHigh = liftCard(cs.surfaceContainerHigh, 0.24f, 0.58f),
-                surfaceContainerHighest = liftCard(cs.surfaceContainerHighest, 0.28f, 0.62f),
-                surfaceVariant = liftCard(cs.surfaceVariant, 0.20f, 0.52f),
-                primaryContainer = liftCard(cs.primaryContainer, 0.14f, 0.68f),
-                secondaryContainer = liftCard(cs.secondaryContainer, 0.16f, 0.68f),
-                tertiaryContainer = liftCard(cs.tertiaryContainer, 0.14f, 0.68f),
-                errorContainer = liftCard(cs.errorContainer, 0.12f, 0.68f),
-            )
-        } else {
-            val cardAlpha = 0.54f
-            val highAlpha = 0.64f
-            val buttonAlpha = 0.68f
-            cs.copy(
-                surfaceContainerLowest = cs.surfaceContainerLowest.copy(alpha = cardAlpha),
-                surfaceContainerLow = cs.surfaceContainerLow.copy(alpha = cardAlpha),
-                surfaceContainer = cs.surfaceContainer.copy(alpha = cardAlpha),
-                surfaceContainerHigh = cs.surfaceContainerHigh.copy(alpha = highAlpha),
-                surfaceContainerHighest = cs.surfaceContainerHighest.copy(alpha = highAlpha),
-                surfaceVariant = cs.surfaceVariant.copy(alpha = cardAlpha),
-                primaryContainer = cs.primaryContainer.copy(alpha = buttonAlpha),
-                secondaryContainer = cs.secondaryContainer.copy(alpha = buttonAlpha),
-                tertiaryContainer = cs.tertiaryContainer.copy(alpha = buttonAlpha),
-                errorContainer = cs.errorContainer.copy(alpha = buttonAlpha),
-            )
-        }
-    }
+import com.uwu.animex.ui.util.WindowBlurEffect
+import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String? = null,
-    showCloseButton: Boolean = true,
-    onConfirm: (() -> Unit)? = null,
-    confirmEnabled: Boolean = true,
-    startAction: (@Composable () -> Unit)? = null,
-    endAction: (@Composable () -> Unit)? = null,
-    progressiveBlur: Boolean = true,
-    scrollOffset: (() -> Float)? = null,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val _ = sheetState
-    RegisterGlassOverlay()
-    val backdrop = LocalSheetBackdrop.current
-    val cs = LocalSheetBaseColorScheme.current ?: MaterialTheme.colorScheme
-    val isDark = cs.background.luminance() < 0.5f
-    val glassActive = backdrop != null && isRuntimeShaderSupported()
-    val material = rememberAppGlassMaterial(cs)
-    val stroke = appGlassEdgeStroke(isDark)
-    val sheetColorScheme = rememberAppGlassColorScheme(cs, glassActive, isDark)
-    var visible by remember { mutableStateOf(false) }
-    val latestOnDismiss by rememberUpdatedState(onDismissRequest)
-    val latestOnConfirm by rememberUpdatedState(onConfirm)
-    val latestConfirmEnabled by rememberUpdatedState(confirmEnabled)
-    LaunchedEffect(Unit) { visible = true }
-
-    val resolvedStartAction: (@Composable () -> Unit)? =
-        startAction
-            ?: if (showCloseButton) {
-                {
-                    if (progressiveBlur) {
-                        GlassIconButton(
-                            onClick = hapticClick { visible = false },
-                            fill = cs.surfaceContainerHigh,
-                            modifier = Modifier.padding(start = 16.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Close,
-                                contentDescription = AppStrings.get(R.string.action_cancel),
-                                tint = cs.onSurface,
-                            )
-                        }
-                    } else {
-                        IconButton(
-                            onClick = hapticClick { visible = false },
-                            modifier = Modifier.padding(start = 12.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Close,
-                                contentDescription = AppStrings.get(R.string.action_cancel),
-                                tint = cs.onSurface,
-                            )
-                        }
-                    }
-                }
-            } else {
-                null
-            }
-
-    val resolvedEndAction: (@Composable () -> Unit)? =
-        endAction
-            ?: if (onConfirm != null) {
-                {
-                    if (progressiveBlur) {
-                        GlassIconButton(
-                            onClick =
-                                hapticClick {
-                                    if (latestConfirmEnabled) latestOnConfirm?.invoke()
-                                },
-                            fill = cs.surfaceContainerHigh,
-                            modifier =
-                                Modifier
-                                    .padding(end = 16.dp)
-                                    .alpha(if (confirmEnabled) 1f else 0.38f),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = AppStrings.get(R.string.str_save),
-                                tint = cs.onSurface,
-                            )
-                        }
-                    } else {
-                        IconButton(
-                            onClick =
-                                hapticClick {
-                                    if (latestConfirmEnabled) latestOnConfirm?.invoke()
-                                },
-                            enabled = confirmEnabled,
-                            modifier =
-                                Modifier
-                                    .padding(end = 12.dp)
-                                    .alpha(if (confirmEnabled) 1f else 0.38f),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = AppStrings.get(R.string.str_save),
-                                tint = cs.onSurface,
-                            )
-                        }
-                    }
-                }
-            } else {
-                null
-            }
-
-    GlassBottomSheet(
-        onDismissRequest = { visible = false },
-        show = visible,
-        backdrop = backdrop,
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
         modifier = modifier,
-        progressiveBlur = progressiveBlur,
-        title = title,
-        startAction = resolvedStartAction,
-        endAction = resolvedEndAction,
-        cornerRadius = 32.dp,
-        insideMargin = DpSize(0.dp, 0.dp),
-        dragHandleColor = cs.onSurfaceVariant.copy(alpha = 0.35f),
-        material = material,
-        stroke = stroke,
-        containerColor = if (glassActive) cs.surfaceContainer else cs.background,
-        onDismissFinished = { latestOnDismiss() },
-        scrollOffset = scrollOffset,
-    ) { headerPadding ->
-        val hostDensity = LocalDensity.current
-        MaterialTheme(colorScheme = sheetColorScheme) {
-            CompositionLocalProvider(
-                LocalSheetBaseColorScheme provides cs,
-                LocalContentColor provides cs.onSurface,
-            ) {
-                Column(Modifier.fillMaxWidth()) {
-                    val scope = this
-                    UiScaled {
-                        val scaledDensity = LocalDensity.current
-                        val scaledHeaderPadding =
-                            remember(headerPadding, hostDensity.density, scaledDensity.density) {
-                                val ratio =
-                                    if (scaledDensity.density > 0f) {
-                                        hostDensity.density / scaledDensity.density
-                                    } else {
-                                        1f
-                                    }
-                                PaddingValues(top = headerPadding.calculateTopPadding() * ratio)
-                            }
-                        CompositionLocalProvider(
-                            LocalSheetHeaderPadding provides scaledHeaderPadding,
-                        ) {
-                            scope.content()
-                        }
-                    }
-                }
-            }
-        }
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.background,
+    ) {
+        WindowNavigationEventBridge()
+        WindowBlurEffect()
+        val scope = this
+        UiScaled { scope.content() }
     }
 }
 
@@ -327,6 +70,7 @@ fun AppDatePickerDialog(
         dismissButton = dismissButton?.let(::scaledSlot),
         shape = shape,
     ) {
+        WindowBlurEffect()
         val scope = this
         UiScaled { scope.content() }
     }

@@ -33,7 +33,6 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
-import com.uwu.animex.ui.common.LocalSheetHeaderPadding
 
 @Composable
 fun LocalEditSheet(
@@ -43,24 +42,35 @@ fun LocalEditSheet(
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(Bookmarks.status(movie.id)) }
 
-    val scrollState = rememberScrollState()
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
-        title = AppStrings.get(R.string.str_set_status),
-        onConfirm = {
-            Bookmarks.setStatus(movie, status)
-            onDismiss()
-        },
-        scrollOffset = { scrollState.value.toFloat() },
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(scrollState)
+                .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(top = LocalSheetHeaderPadding.current.calculateTopPadding(), bottom = 32.dp),
+                .padding(bottom = 32.dp),
         ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(
+                    onClick = hapticClick(block = onDismiss),
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(AppStrings.get(R.string.action_cancel)) }
+                Button(
+                    onClick =
+                        hapticClick {
+                            Bookmarks.setStatus(movie, status)
+                            onDismiss()
+                        },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(AppStrings.get(R.string.str_save)) }
+            }
 
             TrackerStatusToggleRow(
                 isSelected = { status == it },
