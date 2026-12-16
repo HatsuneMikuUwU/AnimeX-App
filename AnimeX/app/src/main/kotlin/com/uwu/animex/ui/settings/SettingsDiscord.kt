@@ -35,7 +35,6 @@ internal fun DiscordRpcGroup() {
     val ctx = LocalContext.current
     val cfg by DiscordRpcPrefs.settings.collectAsStateWithLifecycle()
     val isLoggingIn by DiscordRpcManager.isLoggingIn.collectAsStateWithLifecycle()
-    val rpcStatus by DiscordRpcManager.statusText.collectAsStateWithLifecycle()
     var showLoginDialog by rememberSaveable { mutableStateOf(false) }
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     val itemCount = 5
@@ -49,10 +48,10 @@ internal fun DiscordRpcGroup() {
             icon = Icons.Outlined.Forum,
             title = AppStrings.get(R.string.str_discord_rpc_enable),
             subtitle =
-                when {
-                    !cfg.isLoggedIn -> AppStrings.get(R.string.str_discord_rpc_login_required)
-                    cfg.enabled && !rpcStatus.isNullOrBlank() -> rpcStatus.orEmpty()
-                    else -> AppStrings.get(R.string.str_discord_rpc_enable_desc)
+                if (!cfg.isLoggedIn) {
+                    AppStrings.get(R.string.str_discord_rpc_login_required)
+                } else {
+                    AppStrings.get(R.string.str_discord_rpc_enable_desc)
                 },
             shape = itemShape(0, itemCount),
             checked = cfg.enabled,
