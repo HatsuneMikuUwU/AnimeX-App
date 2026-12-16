@@ -72,7 +72,6 @@ import com.uwu.animex.R
 import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.discord.DiscordRpcPrefs
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
@@ -93,14 +92,25 @@ private const val DISCORD_TOKEN_HOOK_JS = """
 (function() {
   if (window.__animexDiscordHooked) return;
   window.__animexDiscordHooked = true;
+  function looksLikeDiscordToken(s) {
+    if (!s || typeof s !== 'string') return false;
+    if (s.indexOf('mfa.') === 0 && s.length >= 40) return true;
+    var parts = s.split('.');
+    return parts.length === 3 && parts[0].length >= 16 && parts[1].length >= 4 && parts[2].length >= 20;
+  }
   function sendToken(raw) {
     if (!raw || typeof raw !== 'string') return;
     var clean = raw.replace(/^"|"$/g, '').trim();
-    if (clean.length > 20 && clean !== 'null' && clean !== 'undefined') {
+    if (looksLikeDiscordToken(clean)) {
       try { window.AnimeXDiscordAuth.onToken(clean); } catch (e) {}
     }
   }
-  function inspectJson(text) {
+  function isAuthUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    return url.indexOf('/auth/login') !== -1 || url.indexOf('/auth/mfa/') !== -1;
+  }
+  function inspectJson(url, text) {
+    if (!isAuthUrl(url)) return;
     if (!text || typeof text !== 'string' || text.indexOf('"token"') === -1) return;
     try {
       var obj = JSON.parse(text);
@@ -123,19 +133,28 @@ private const val DISCORD_TOKEN_HOOK_JS = """
   }
   var origFetch = window.fetch;
   if (origFetch) {
-    window.fetch = function() {
+    window.fetch = function(input) {
+      var reqUrl = typeof input === 'string' ? input : (input && input.url) || '';
       return origFetch.apply(this, arguments).then(function(res) {
         try {
-          res.clone().text().then(inspectJson).catch(function() {});
+          var finalUrl = (res && res.url) || reqUrl;
+          if (isAuthUrl(finalUrl)) {
+            res.clone().text().then(function(t) { inspectJson(finalUrl, t); }).catch(function() {});
+          }
         } catch (e) {}
         return res;
       });
     };
   }
+  var origOpen = XMLHttpRequest.prototype.open;
   var origSend = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function(method, url) {
+    this.__animexUrl = url || '';
+    return origOpen.apply(this, arguments);
+  };
   XMLHttpRequest.prototype.send = function() {
     this.addEventListener('load', function() {
-      try { inspectJson(this.responseText); } catch (e) {}
+      try { inspectJson(this.__animexUrl || this.responseURL || '', this.responseText); } catch (e) {}
     });
     return origSend.apply(this, arguments);
   };
@@ -358,28 +377,19 @@ internal fun DiscordRpcGroup() {
     if (showWebViewLogin) {
         DiscordWebViewLoginDialog(
             onDismiss = { showWebViewLogin = false },
-            onTokenCaptured = { captured ->
-                showWebViewLogin = false
-                scope.launch {
-                    val res = DiscordRpcManager.validateToken(captured)
-                    res
-                        .onSuccess { user ->
-                            DiscordRpcPrefs.setCredentials(captured, user)
-                            Toast
-                                .makeText(
-                                    ctx,
-                                    ctx.getString(R.string.fmt_discord_rpc_connected, user),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                        }.onFailure {
-                            Toast
-                                .makeText(
-                                    ctx,
-                                    ctx.getString(R.string.str_discord_rpc_invalid_token),
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                        }
+            onValidateToken = { candidate ->
+                val res = DiscordRpcManager.validateToken(candidate)
+                res.onSuccess { user ->
+                    DiscordRpcPrefs.setCredentials(candidate, user)
+                    showWebViewLogin = false
+                    Toast
+                        .makeText(
+                            ctx,
+                            ctx.getString(R.string.fmt_discord_rpc_connected, user),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                 }
+                res.isSuccess
             },
         )
     }
@@ -419,12 +429,19 @@ internal fun DiscordRpcGroup() {
 @Composable
 private fun DiscordWebViewLoginDialog(
     onDismiss: () -> Unit,
-    onTokenCaptured: (String) -> Unit,
+    onValidateToken: suspend (String) -> Boolean,
 ) {
-    val bgColor = screenContainerColor()
-    val captured = remember { AtomicBoolean(false) }
+    val bgColor = MaterialTheme.colorScheme.background
+    val scope = rememberCoroutineScope()
+    val verifying = remember { AtomicBoolean(false) }
     var loading by remember { mutableStateOf(true) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+
+    fun looksLikeDiscordToken(s: String): Boolean {
+        if (s.startsWith("mfa.") && s.length >= 40) return true
+        val parts = s.split('.')
+        return parts.size == 3 && parts[0].length >= 16 && parts[1].length >= 4 && parts[2].length >= 20
+    }
 
     fun deliverToken(raw: String?) {
         val clean =
@@ -444,8 +461,13 @@ private fun DiscordWebViewLoginDialog(
                 }.trim()
                 .removeSurrounding("\"")
                 .trim()
-        if (clean.length > 20 && clean != "null" && clean != "undefined" && captured.compareAndSet(false, true)) {
-            onTokenCaptured(clean)
+        if (!looksLikeDiscordToken(clean)) return
+        if (!verifying.compareAndSet(false, true)) return
+        scope.launch {
+            val ok = onValidateToken(clean)
+            if (!ok) {
+                verifying.set(false)
+            }
         }
     }
 
