@@ -275,7 +275,7 @@ internal fun SeekBar(
     val bufFrac = (buffered.toFloat() / total).coerceIn(0f, 1f)
     Canvas(
         modifier
-            .height(if (edgeToEdge) 24.dp else 40.dp)
+            .height(if (edgeToEdge) 24.dp else 20.dp)
             .pointerInput(duration) {
                 detectTapGestures { o ->
                     if (duration > 0) {

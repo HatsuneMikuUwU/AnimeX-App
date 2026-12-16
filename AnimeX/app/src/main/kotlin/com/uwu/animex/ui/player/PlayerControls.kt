@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -83,8 +84,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -117,6 +120,8 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+private val PlayerTextShadow = Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 1f), blurRadius = 6f)
 
 @androidx.annotation.OptIn(UnstableApi::class)
 enum class PlayerResize(
@@ -1173,9 +1178,8 @@ fun PlayerChrome(
                                     listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f)),
                                 ),
                             )
-                            .safeDrawingPadding()
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                            .displayCutoutPadding()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                     ) {
                         val animeName = title.substringBeforeLast(" - Ep ", title)
                         Row(
@@ -1196,7 +1200,7 @@ fun PlayerChrome(
                             ) {
                                 Text(
                                     text = AppStrings.get(R.string.str_now_playing),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall.copy(shadow = PlayerTextShadow),
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.8.sp,
                                     color = MaterialTheme.colorScheme.primary,
@@ -1211,7 +1215,7 @@ fun PlayerChrome(
                                         }
                                     Text(
                                         text = epHeading,
-                                        style = MaterialTheme.typography.titleLarge,
+                                        style = MaterialTheme.typography.titleLarge.copy(shadow = PlayerTextShadow),
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
                                         maxLines = 1,
@@ -1219,7 +1223,7 @@ fun PlayerChrome(
                                     )
                                     Text(
                                         text = animeName,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = MaterialTheme.typography.bodyMedium.copy(shadow = PlayerTextShadow),
                                         color = Color.White.copy(alpha = 0.9f),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -1227,7 +1231,7 @@ fun PlayerChrome(
                                 } else {
                                     Text(
                                         text = animeName,
-                                        style = MaterialTheme.typography.titleLarge,
+                                        style = MaterialTheme.typography.titleLarge.copy(shadow = PlayerTextShadow),
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
                                         maxLines = 1,
@@ -1237,14 +1241,16 @@ fun PlayerChrome(
                             }
                         }
                         if (!nextEpLabel.isNullOrBlank()) {
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 text = nextEpLabel,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall.copy(shadow = PlayerTextShadow),
                                 color = Color.White.copy(alpha = 0.78f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
+                        Spacer(Modifier.height(2.dp))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 if (invertDuration) {
@@ -1253,7 +1259,7 @@ fun PlayerChrome(
                                     formatTime(scrubPos ?: pos)
                                 },
                                 color = Color.White,
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge.copy(shadow = PlayerTextShadow),
                             )
                             SeekBar(
                                 position = pos,
@@ -1275,9 +1281,10 @@ fun PlayerChrome(
                                     "-" + formatTime((dur - (scrubPos ?: pos)).coerceAtLeast(0))
                                 },
                                 color = Color.White,
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge.copy(shadow = PlayerTextShadow),
                             )
                         }
+                        Spacer(Modifier.height(2.dp))
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
