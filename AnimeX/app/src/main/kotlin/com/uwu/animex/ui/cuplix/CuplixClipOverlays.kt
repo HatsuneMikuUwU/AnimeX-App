@@ -430,7 +430,7 @@ internal fun HeartBurstView(
     )
 }
 
-private fun formatClock(ms: Long): String {
+internal fun formatClock(ms: Long): String {
     val total = (ms.coerceAtLeast(0L) / 1000).toInt()
     return "${total / 60}:${(total % 60).toString().padStart(2, '0')}"
 }

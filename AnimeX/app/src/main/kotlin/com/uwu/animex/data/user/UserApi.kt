@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object UserApi {
+    const val APK_VER = "5.3.0"
+
     private val gson: Gson get() = UserApiCore.gson
 
     private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
@@ -46,23 +48,29 @@ object UserApi {
     ): List<T> = UserApiCore.parseList(root, clazz)
 
     private suspend fun request(
+        method: String,
         path: String,
-        method: String = "GET",
         query: Map<String, String> = emptyMap(),
         form: Map<String, String>? = null,
-        jsonBody: JsonObject? = null,
-        authenticated: Boolean = false,
-        readOnly: Boolean = false,
+        jsonBody: Any? = null,
+        multipartForm: Boolean = false,
+        authed: Boolean = false,
+        includeGuestToken: Boolean = true,
+        allowAuthRetry: Boolean = true,
+        extraHeaders: Map<String, String> = emptyMap(),
         allowNonJsonSuccess: Boolean = false,
     ): JsonObject =
         UserApiCore.request(
-            path = path,
             method = method,
+            path = path,
             query = query,
             form = form,
             jsonBody = jsonBody,
-            authenticated = authenticated,
-            readOnly = readOnly,
+            multipartForm = multipartForm,
+            authed = authed,
+            includeGuestToken = includeGuestToken,
+            allowAuthRetry = allowAuthRetry,
+            extraHeaders = extraHeaders,
             allowNonJsonSuccess = allowNonJsonSuccess,
         )
 
@@ -773,27 +781,16 @@ object UserApi {
     suspend fun moviePosters(
         movieId: String,
         page: Int = 0,
-        sort: String = "top",
+        sort: String = "most_liked",
         forceRefresh: Boolean = false,
-    ): MovieArtworkPage =
-        fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_POSTER_LIST), "poster", movieId, page, sort, forceRefresh)
+    ): MovieArtworkPage = UserApiSocial.moviePosters(movieId, page, sort, forceRefresh)
 
     suspend fun movieCovers(
         movieId: String,
         page: Int = 0,
-        sort: String = "top",
+        sort: String = "most_liked",
         forceRefresh: Boolean = false,
-    ): MovieArtworkPage =
-        fetchMovieArtwork(NativeCore.path(NativeCore.MOVIE_COVER_LIST), "cover", movieId, page, sort, forceRefresh)
-
-    private suspend fun fetchMovieArtwork(
-        path: String,
-        listKey: String,
-        movieId: String,
-        page: Int,
-        sort: String,
-        forceRefresh: Boolean,
-    ): MovieArtworkPage = UserApiSocial.moviePosters(movieId, page, sort, forceRefresh, page, sort, forceRefresh, listKey, movieId, page, sort, forceRefresh)
+    ): MovieArtworkPage = UserApiSocial.movieCovers(movieId, page, sort, forceRefresh)
 
     suspend fun moviePosterAction(
         posterId: String,

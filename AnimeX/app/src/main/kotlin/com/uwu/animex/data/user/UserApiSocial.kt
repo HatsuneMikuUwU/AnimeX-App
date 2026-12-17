@@ -27,23 +27,29 @@ internal object UserApiSocial {
     ): List<T> = UserApiCore.parseList(root, clazz)
 
     private suspend fun request(
+        method: String,
         path: String,
-        method: String = "GET",
         query: Map<String, String> = emptyMap(),
         form: Map<String, String>? = null,
-        jsonBody: JsonObject? = null,
-        authenticated: Boolean = false,
-        readOnly: Boolean = false,
+        jsonBody: Any? = null,
+        multipartForm: Boolean = false,
+        authed: Boolean = false,
+        includeGuestToken: Boolean = true,
+        allowAuthRetry: Boolean = true,
+        extraHeaders: Map<String, String> = emptyMap(),
         allowNonJsonSuccess: Boolean = false,
     ): JsonObject =
         UserApiCore.request(
-            path = path,
             method = method,
+            path = path,
             query = query,
             form = form,
             jsonBody = jsonBody,
-            authenticated = authenticated,
-            readOnly = readOnly,
+            multipartForm = multipartForm,
+            authed = authed,
+            includeGuestToken = includeGuestToken,
+            allowAuthRetry = allowAuthRetry,
+            extraHeaders = extraHeaders,
             allowNonJsonSuccess = allowNonJsonSuccess,
         )
 

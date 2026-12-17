@@ -1,6 +1,7 @@
 package com.uwu.animex.data.api
 
 import android.content.Context
+import com.uwu.animex.core.network.UrlSecurity
 import android.content.SharedPreferences
 import android.os.SystemClock
 import com.google.gson.Gson
@@ -116,7 +117,7 @@ internal object ApiTransport {
         return File(dir, id.replace(unsafeFileChars, "_") + ".json")
     }
 
-    fun cachedApi.OldestEpisodes(id: String): Api.OldestEpisodes? {
+    fun cachedOldestEpisodes(id: String): Api.OldestEpisodes? {
         oldestCache.get(id)?.let { return it }
         val file = oldestFile(id)?.takeIf { it.exists() } ?: return null
         val loaded =
@@ -130,7 +131,7 @@ internal object ApiTransport {
         return loaded
     }
 
-    fun cacheApi.OldestEpisodes(
+    fun cacheOldestEpisodes(
         id: String,
         state: Api.OldestEpisodes,
     ) {

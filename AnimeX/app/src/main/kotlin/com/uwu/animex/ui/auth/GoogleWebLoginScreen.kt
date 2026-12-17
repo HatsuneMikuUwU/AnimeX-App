@@ -3,6 +3,8 @@
 package com.uwu.animex.ui.auth
 
 import android.annotation.SuppressLint
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExperimentalMaterial3Api
 import com.uwu.animex.ui.common.WavyLinearProgress
 import android.os.Message
 import android.view.ViewGroup

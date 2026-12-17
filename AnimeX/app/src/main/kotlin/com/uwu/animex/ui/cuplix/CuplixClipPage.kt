@@ -120,7 +120,7 @@ private const val BROWSER_UA =
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
 
-private val posterCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+internal val posterCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private val ClipAudioAttributes: AudioAttributes =
     AudioAttributes

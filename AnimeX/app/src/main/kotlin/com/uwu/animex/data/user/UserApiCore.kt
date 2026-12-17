@@ -75,7 +75,6 @@ internal fun parseAuthTokens(
 
 
 internal object UserApiCore {
-    const val APK_VER = "5.3.0"
     private const val GUEST_APP_ID = "animein-apk"
     private const val GUEST_PACKAGE_NAME = "okeko.animein.stream"
 
@@ -123,7 +122,7 @@ internal object UserApiCore {
         }.getOrDefault("Android")
 
     internal fun authParams(forQuery: Boolean = false): Map<String, String> =
-        if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
+        if (forQuery) mapOf("apk_ver" to UserApi.APK_VER) else emptyMap()
 
     internal fun cacheGuestToken(bundle: AuthTokenBundle) {
         val token = bundle.guestToken?.takeIf { it.isNotBlank() } ?: return
@@ -216,7 +215,7 @@ internal object UserApiCore {
             } catch (e: ApiException.Http) {
                 if (e.code == 401 || e.code == 403) {
                     UserSession.clear()
-                    clearFavoriteCache()
+                    UserApi.clearFavoriteCache()
                 }
                 null
             } catch (e: ApiException.Remote) {
@@ -232,7 +231,7 @@ internal object UserApiCore {
                     msg.contains("unauthorized", ignoreCase = true)
                 ) {
                     UserSession.clear()
-                    clearFavoriteCache()
+                    UserApi.clearFavoriteCache()
                 }
                 null
             } catch (_: Exception) {
@@ -260,7 +259,7 @@ internal object UserApiCore {
                 when {
                     jsonBody != null -> emptyMap()
                     authed -> authParams(forQuery = readOnly)
-                    readOnly -> mapOf("apk_ver" to APK_VER)
+                    readOnly -> mapOf("apk_ver" to UserApi.APK_VER)
                     else -> emptyMap()
                 }
             val finalQuery = if (readOnly) query + creds else query
@@ -469,7 +468,7 @@ internal object UserApiCore {
                     put("id_user", userId)
                     if (!key.isNullOrBlank()) put("key_client", key)
                 }
-                put("apk_ver", APK_VER)
+                put("apk_ver", UserApi.APK_VER)
             }
         val extraHeaders =
             if (!accessToken.isNullOrBlank()) {
