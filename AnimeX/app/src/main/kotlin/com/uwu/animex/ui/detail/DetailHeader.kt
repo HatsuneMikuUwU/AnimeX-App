@@ -3,8 +3,15 @@
 package com.uwu.animex.ui.detail
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,7 +62,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -340,35 +347,43 @@ internal fun StatStrip(
             scheme.secondaryContainer to scheme.onSecondaryContainer,
             scheme.tertiaryContainer to scheme.onTertiaryContainer,
         )
-    val scoreItems =
-        listOfNotNull(
-            if (showMalScore) {
-                scores.malScore?.takeIf { it > 0.0 }?.let { score ->
-                    AppStrings.get(R.string.fmt_tracker_score, "MAL") to String.format(Locale.US, "%.2f", score)
-                }
-            } else {
-                null
-            },
-            if (showAniScore) {
-                scores.aniListScore?.takeIf { it > 0 }?.let { score ->
-                    AppStrings.get(R.string.fmt_tracker_score, "AniList") to "$score%"
-                }
-            } else {
-                null
-            },
-        ).mapIndexed { index, (label, value) ->
-            val (container, content) = scorePalette[index % scorePalette.size]
-            StripItem(
-                label = label,
-                value = value,
-                icon = Icons.Outlined.Star,
-                container = container,
-                content = content,
-            )
+    val malScoreTile =
+        if (showMalScore) {
+            scores.malScore?.takeIf { it > 0.0 }?.let { score ->
+                StripItem(
+                    label = AppStrings.get(R.string.fmt_tracker_score, "MAL"),
+                    value = String.format(Locale.US, "%.2f", score),
+                    icon = Icons.Outlined.Star,
+                    container = scheme.primaryContainer,
+                    content = scheme.onPrimaryContainer,
+                )
+            }
+        } else {
+            null
         }
-    val items =
-        scoreItems +
-            listOfNotNull(
+    val aniScoreTile =
+        if (showAniScore) {
+            scores.aniListScore?.takeIf { it > 0 }?.let { score ->
+                val (container, content) =
+                    if (malScoreTile != null) {
+                        scheme.secondaryContainer to scheme.onSecondaryContainer
+                    } else {
+                        scheme.primaryContainer to scheme.onPrimaryContainer
+                    }
+                StripItem(
+                    label = AppStrings.get(R.string.fmt_tracker_score, "AniList"),
+                    value = "$score%",
+                    icon = Icons.Outlined.Star,
+                    container = container,
+                    content = content,
+                )
+            }
+        } else {
+            null
+        }
+    val scoreCount = (if (malScoreTile != null) 1 else 0) + (if (aniScoreTile != null) 1 else 0)
+    val baseItems =
+        listOfNotNull(
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
                     AppStrings.get(R.string.str_views),
@@ -429,7 +444,7 @@ internal fun StatStrip(
                 ?.let {
                     StripItem(
                         AppStrings.get(R.string.nav_schedule),
-                        it.joinToString(" \u2022 "),
+                        it.joinToString(" • "),
                         Icons.Outlined.Schedule,
                         neutral,
                         onNeutral,
@@ -437,41 +452,99 @@ internal fun StatStrip(
                     )
                 },
         )
-    if (items.isEmpty()) return
-    val styledItems =
-        if (scoreItems.isNotEmpty()) {
-            items.mapIndexed { index, item ->
-                val colors = scorePalette.getOrNull(index)
-                if (colors != null) {
-                    item.copy(container = colors.first, content = colors.second, colored = true)
-                } else {
-                    item.copy(container = neutral, content = onNeutral, colored = false)
+    if (scoreCount == 0 && baseItems.isEmpty()) return
+    val styledBaseItems =
+        baseItems.mapIndexed { index, item ->
+            val colors = scorePalette.getOrNull(scoreCount + index)
+            if (colors != null) {
+                item.copy(container = colors.first, content = colors.second, colored = true)
+            } else {
+                item.copy(container = neutral, content = onNeutral, colored = false)
+            }
+        }
+    var lastMalTile by remember { mutableStateOf<StripItem?>(null) }
+    if (malScoreTile != null) lastMalTile = malScoreTile
+    var lastAniTile by remember { mutableStateOf<StripItem?>(null) }
+    if (aniScoreTile != null) lastAniTile = aniScoreTile
+    val scoreEnter = fadeIn(tween(240)) + expandHorizontally(tween(280), expandFrom = Alignment.Start)
+    val scoreExit = fadeOut(tween(180)) + shrinkHorizontally(tween(220), shrinkTowards = Alignment.Start)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = inset),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AnimatedVisibility(
+            visible = malScoreTile != null,
+            enter = scoreEnter,
+            exit = scoreExit,
+        ) {
+            lastMalTile?.let { tile ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StripTile(tile)
+                    if (aniScoreTile != null || styledBaseItems.isNotEmpty()) {
+                        Spacer(Modifier.width(8.dp))
+                    }
                 }
             }
-        } else {
-            items
         }
-    val listState = rememberLazyListState()
-    val scoreKeySignature = scoreItems.joinToString("|") { it.label }
-    LaunchedEffect(scoreKeySignature) {
-        if (scoreItems.isNotEmpty() && listState.firstVisibleItemIndex > 0) {
-            listState.scrollToItem(0)
+        AnimatedVisibility(
+            visible = aniScoreTile != null,
+            enter = scoreEnter,
+            exit = scoreExit,
+        ) {
+            lastAniTile?.let { tile ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StripTile(tile)
+                    if (styledBaseItems.isNotEmpty()) {
+                        Spacer(Modifier.width(8.dp))
+                    }
+                }
+            }
         }
-    }
-    LazyRow(
-        state = listState,
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = inset),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(styledItems, key = { it.label }, contentType = { "stat" }) { StripTile(it) }
+        styledBaseItems.forEachIndexed { index, item ->
+            key(item.label) {
+                StripTile(item)
+            }
+            if (index < styledBaseItems.lastIndex) {
+                Spacer(Modifier.width(8.dp))
+            }
+        }
     }
 }
 
 @Composable
 internal fun StripTile(item: StripItem) {
+    val colorSpec = tween<Color>(durationMillis = 260)
+    val containerColor by animateColorAsState(
+        targetValue = item.container,
+        animationSpec = colorSpec,
+        label = "stripTileContainer",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = item.content,
+        animationSpec = colorSpec,
+        label = "stripTileContent",
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (item.colored) item.content else MaterialTheme.colorScheme.primary,
+        animationSpec = colorSpec,
+        label = "stripTileIcon",
+    )
+    val labelColor by animateColorAsState(
+        targetValue =
+            if (item.colored) {
+                item.content.copy(alpha = 0.8f)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        animationSpec = colorSpec,
+        label = "stripTileLabel",
+    )
     Box(
-        modifier = Modifier.squircleSurface(color = item.container, cornerRadius = 20.dp),
+        modifier = Modifier.squircleSurface(color = containerColor, cornerRadius = 20.dp),
     ) {
         Column(Modifier.widthIn(max = 320.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -479,23 +552,18 @@ internal fun StripTile(item: StripItem) {
                     item.icon,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = if (item.colored) item.content else MaterialTheme.colorScheme.primary,
+                    tint = iconTint,
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     item.label,
                     style = MaterialTheme.typography.labelLarge,
-                    color =
-                        if (item.colored) {
-                            item.content.copy(alpha = 0.8f)
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                    color = labelColor,
                 )
             }
             Text(
                 item.value,
-                color = item.content,
+                color = contentColor,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
