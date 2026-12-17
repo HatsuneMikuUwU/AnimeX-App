@@ -1,10 +1,13 @@
 package com.uwu.animex.data.api
 
+import android.content.Context
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
+import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
@@ -71,19 +74,35 @@ object CharacterRepo {
     private const val BY_SEARCH =
         "query(${'$'}s: String) { Media(search: ${'$'}s, type: ANIME) { $FIELDS } }"
 
+    private val listType = object : TypeToken<List<AnimeCharacter>>() {}.type
+    private val disk = JsonDiskCache(dirName = "characters_cache", maxFiles = 128)
     private val cache =
         TtlCache<String, List<AnimeCharacter>>(maxEntries = 40, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
 
+    fun init(context: Context) {
+        disk.init(context)
+    }
+
+    fun trim() {
+        disk.trim(CachePolicy.ttlMs(CacheKind.STABLE))
+    }
+
     fun clearCache() {
         cache.clear()
+        disk.clear()
     }
 
     suspend fun load(movie: Movie): List<AnimeCharacter> {
         val key = movie.id ?: return emptyList()
         cache.get(key)?.let { return it }
+        disk.read<List<AnimeCharacter>>(key, listType, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
+            cache.put(key, it)
+            return it
+        }
 
         val result = runSuspendCatching { fetch(movie) }.getOrNull() ?: return emptyList()
         cache.put(key, result)
+        if (result.isNotEmpty()) disk.write(key, result)
         return result
     }
 

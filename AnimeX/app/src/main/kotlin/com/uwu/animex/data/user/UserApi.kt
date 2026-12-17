@@ -6,6 +6,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
+import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
@@ -39,6 +40,7 @@ import okhttp3.MultipartBody
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 internal data class AuthTokenBundle(
     val guestToken: String? = null,
@@ -543,11 +545,25 @@ object UserApi {
         }
     }
 
+    private val otherProfileCache =
+        TtlCache<String, OtherUserProfile>(maxEntries = 64, ttlMs = TimeUnit.MINUTES.toMillis(5))
+    private val otherFavoritesCache =
+        TtlCache<String, List<Movie>>(maxEntries = 64, ttlMs = TimeUnit.MINUTES.toMillis(5))
+    private val activePokemonCache =
+        TtlCache<String, String>(maxEntries = 32, ttlMs = TimeUnit.MINUTES.toMillis(30))
+
+    fun clearProfileCaches() {
+        otherProfileCache.clear()
+        otherFavoritesCache.clear()
+        activePokemonCache.clear()
+    }
+
     private suspend fun fetchActivePokemonUrl(
         userId: String,
         key: String?,
         accessToken: String?,
     ): String? {
+        activePokemonCache.get(userId)?.let { return it }
         val query =
             buildMap {
                 put("id_user_view", userId)
@@ -575,7 +591,9 @@ object UserApi {
         val data = dataOf(root) ?: root
         val user = data.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
         val raw = pokemonFrom(data) ?: pokemonFrom(user)
-        return PokemonAvatar.resolveUrl(raw)
+        val resolved = PokemonAvatar.resolveUrl(raw)
+        if (!resolved.isNullOrBlank()) activePokemonCache.put(userId, resolved)
+        return resolved
     }
 
     private suspend fun fetchProfile(
@@ -636,6 +654,8 @@ object UserApi {
     suspend fun fetchOtherProfile(userId: String): OtherUserProfile {
         val targetId = userId.trim()
         require(targetId.isNotEmpty()) { AppStrings.get(R.string.str_profile_not_found) }
+        val cacheKey = "${UserSession.userId() ?: "0"}:$targetId"
+        otherProfileCache.get(cacheKey)?.let { return it }
         val root =
             request(
                 "GET",
@@ -654,18 +674,21 @@ object UserApi {
         val likedFlag = data.get("like")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
         val favCount = data.str("count_movie")?.toIntOrNull() ?: 0
         val rankBattle = user.str("data_rank_battle")?.toIntOrNull() ?: 0
-        return OtherUserProfile(
-            id = user.str("id") ?: targetId,
-            username = user.str("username"),
-            image = avatarOf(user, data),
-            views = user.str("views")?.toLongOrNull() ?: 0L,
-            likes = user.str("likes")?.toLongOrNull() ?: 0L,
-            contribs = user.str("contribs")?.toLongOrNull() ?: 0L,
-            dateJoin = user.str("date_join"),
-            rankBattle = rankBattle,
-            likedByMe = likedFlag,
-            favoriteCount = favCount,
-        )
+        val profile =
+            OtherUserProfile(
+                id = user.str("id") ?: targetId,
+                username = user.str("username"),
+                image = avatarOf(user, data),
+                views = user.str("views")?.toLongOrNull() ?: 0L,
+                likes = user.str("likes")?.toLongOrNull() ?: 0L,
+                contribs = user.str("contribs")?.toLongOrNull() ?: 0L,
+                dateJoin = user.str("date_join"),
+                rankBattle = rankBattle,
+                likedByMe = likedFlag,
+                favoriteCount = favCount,
+            )
+        otherProfileCache.put(cacheKey, profile)
+        return profile
     }
 
     suspend fun otherProfileFavorites(
@@ -674,6 +697,8 @@ object UserApi {
     ): List<Movie> {
         val targetId = userId.trim()
         if (targetId.isEmpty()) return emptyList()
+        val cacheKey = "${UserSession.userId() ?: "0"}:$targetId:$page"
+        otherFavoritesCache.get(cacheKey)?.let { return it }
         val root =
             request(
                 "GET",
@@ -686,7 +711,9 @@ object UserApi {
                     ),
                 authed = UserSession.isLoggedIn(),
             )
-        return parseList(root, Movie::class.java)
+        val items = parseList(root, Movie::class.java)
+        otherFavoritesCache.put(cacheKey, items)
+        return items
     }
 
     suspend fun likeOtherProfile(
@@ -705,6 +732,7 @@ object UserApi {
                 ),
             authed = true,
         )
+        otherProfileCache.remove("${UserSession.userId() ?: "0"}:$targetId")
     }
 
     suspend fun viewOtherProfile(userId: String) {

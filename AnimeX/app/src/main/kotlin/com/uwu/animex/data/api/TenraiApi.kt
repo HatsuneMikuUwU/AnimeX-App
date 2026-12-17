@@ -1,8 +1,11 @@
 package com.uwu.animex.data.api
 
+import android.content.Context
 import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
+import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import kotlinx.coroutines.CancellationException
@@ -108,11 +111,22 @@ object TenraiApi {
             ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
         )
 
+    private val recListType = object : TypeToken<List<TenraiRecommendation>>() {}.type
+    private val stringListType = object : TypeToken<List<String>>() {}.type
+    private val disk = JsonDiskCache(dirName = "tenrai_cache", maxFiles = 384)
     private val etagCache = ConcurrentHashMap<Int, EtagEntry>()
     private val inFlight = ConcurrentHashMap<Int, CompletableDeferred<List<TenraiRecommendation>>>()
     private val flagsInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodeFlags>>()
     private val picturesInFlight = ConcurrentHashMap<Int, CompletableDeferred<List<String>>>()
     private val episodesInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodes>>()
+
+    fun init(context: Context) {
+        disk.init(context)
+    }
+
+    fun trim() {
+        disk.trim(CachePolicy.ttlMs(CacheKind.STABLE))
+    }
 
     fun clearCache() {
         recCache.clear()
@@ -120,11 +134,16 @@ object TenraiApi {
         picturesCache.clear()
         episodesCache.clear()
         etagCache.clear()
+        disk.clear()
     }
 
     suspend fun recommendations(malId: Int): List<TenraiRecommendation> {
         if (malId <= 0) return emptyList()
         recCache.get(malId)?.let { return it }
+        disk.read<List<TenraiRecommendation>>("rec:$malId", recListType, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
+            recCache.put(malId, it)
+            return it
+        }
 
         val fresh = CompletableDeferred<List<TenraiRecommendation>>()
         val existing = inFlight.putIfAbsent(malId, fresh)
@@ -150,6 +169,10 @@ object TenraiApi {
     suspend fun episodeFlags(malId: Int): TenraiEpisodeFlags {
         if (malId <= 0) return TenraiEpisodeFlags()
         flagsCache.get(malId)?.let { return it }
+        disk.read<TenraiEpisodeFlags>("flags:$malId", TenraiEpisodeFlags::class.java, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
+            flagsCache.put(malId, it)
+            return it
+        }
 
         val fresh = CompletableDeferred<TenraiEpisodeFlags>()
         val existing = flagsInFlight.putIfAbsent(malId, fresh)
@@ -180,6 +203,10 @@ object TenraiApi {
         if (malId <= 0) return TenraiEpisodes()
         if (!forceRefresh) {
             episodesCache.get(malId)?.let { return it }
+            disk.read<TenraiEpisodes>("eps:$malId", TenraiEpisodes::class.java, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
+                episodesCache.put(malId, it)
+                return it
+            }
         }
 
         val fresh = CompletableDeferred<TenraiEpisodes>()
@@ -246,7 +273,9 @@ object TenraiApi {
             val result = TenraiEpisodes(episodes = episodes, flags = flags, complete = complete)
             episodesCache.put(malId, result)
             if (complete) {
+                disk.write("eps:$malId", result)
                 flagsCache.put(malId, flags)
+                disk.write("flags:$malId", flags)
             }
             result
         }
@@ -376,6 +405,10 @@ object TenraiApi {
         if (malId <= 0) return emptyList()
         if (!forceRefresh) {
             picturesCache.get(malId)?.let { return it }
+            disk.read<List<String>>("pics:$malId", stringListType, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
+                picturesCache.put(malId, it)
+                return it
+            }
         }
 
         val fresh = CompletableDeferred<List<String>>()
@@ -417,6 +450,7 @@ object TenraiApi {
                     in 200..299 -> {
                         val urls = parsePictures(resp.body.string())
                         picturesCache.put(malId, urls)
+                        if (urls.isNotEmpty()) disk.write("pics:$malId", urls)
                         urls
                     }
                     else -> emptyList()
@@ -450,6 +484,7 @@ object TenraiApi {
                     in 200..299 -> {
                         val items = parseRecommendations(resp.body.string())
                         recCache.put(malId, items)
+                        if (items.isNotEmpty()) disk.write("rec:$malId", items)
                         resp.header("ETag")?.trim()?.takeIf { it.isNotEmpty() }?.let { etag ->
                             if (etagCache.size >= MAX_ETAG_ENTRIES) {
                                 etagCache.clear()
@@ -475,6 +510,7 @@ object TenraiApi {
             val flags = TenraiEpisodeFlags(filler = filler.orEmpty(), recap = recap.orEmpty())
             if (filler != null && recap != null) {
                 flagsCache.put(malId, flags)
+                disk.write("flags:$malId", flags)
             }
             flags
         }

@@ -1,9 +1,14 @@
 package com.uwu.animex.data.api
 
+import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
+import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
+import com.uwu.animex.core.cache.CacheKind
+import com.uwu.animex.core.cache.CachePolicy
+import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.data.local.AppStrings
@@ -109,16 +114,26 @@ object AniSkip {
     private const val TYPES = "types=op&types=ed&types=mixed-op&types=mixed-ed&types=recap"
     private const val MAX_ATTEMPTS = 3
 
-    private val HIT_TTL_MS = TimeUnit.HOURS.toMillis(6)
     private val MISS_TTL_MS = TimeUnit.MINUTES.toMillis(10)
 
-    private val hits = TtlCache<String, List<SkipStamp>>(maxEntries = 128, ttlMs = HIT_TTL_MS)
+    private val stampListType = object : TypeToken<List<SkipStamp>>() {}.type
+    private val disk = JsonDiskCache(dirName = "aniskip_cache", maxFiles = 256, gson = gson)
+    private val hits = TtlCache<String, List<SkipStamp>>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
     private val misses = TtlCache<String, Boolean>(maxEntries = 256, ttlMs = MISS_TTL_MS)
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Outcome>>()
+
+    fun init(context: Context) {
+        disk.init(context)
+    }
+
+    fun trim() {
+        disk.trim(CachePolicy.ttlMs(CacheKind.STABLE))
+    }
 
     fun clearCache() {
         hits.clear()
         misses.clear()
+        disk.clear()
     }
 
     fun invalidate(
@@ -128,6 +143,7 @@ object AniSkip {
         val key = "$malId:$episode"
         hits.remove(key)
         misses.remove(key)
+        disk.remove(key)
     }
 
     private class Outcome(
@@ -248,6 +264,10 @@ object AniSkip {
     ): Outcome {
         val key = "$malId:$episode"
         hits.get(key)?.let { return Outcome(it, false) }
+        disk.read<List<SkipStamp>>(key, stampListType, CachePolicy.ttlMs(CacheKind.STABLE))?.let { cached ->
+            hits.put(key, cached)
+            return Outcome(cached, false)
+        }
         if (misses.get(key) == true) return Outcome(emptyList(), false)
 
         val lengths =
@@ -262,6 +282,7 @@ object AniSkip {
                 is Fetch.Ok -> {
                     if (r.stamps.isNotEmpty()) {
                         hits.put(key, r.stamps)
+                        disk.write(key, r.stamps)
                         return Outcome(r.stamps, false)
                     }
                 }

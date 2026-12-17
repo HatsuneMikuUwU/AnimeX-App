@@ -15,9 +15,13 @@ import com.uwu.animex.core.network.DohSettings
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
+import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
+import com.uwu.animex.data.api.SimilarRepo
+import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguagePrefs
@@ -66,6 +70,10 @@ class AnimeXApp :
         PlayerPrefs.init(this)
         MalIdLookup.init(this)
         AniZip.init(this)
+        AniSkip.init(this)
+        TenraiApi.init(this)
+        CharacterRepo.init(this)
+        SimilarRepo.init(this)
         ArtworkGalleryCache.init(this)
         AnimeinProfileCache.init(this)
         Translator.init(this)

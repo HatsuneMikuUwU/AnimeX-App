@@ -1,7 +1,10 @@
 package com.uwu.animex.data.api
 
+import android.content.Context
+import com.google.gson.reflect.TypeToken
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
+import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.mal.Mal
@@ -26,13 +29,24 @@ object SimilarRepo {
     private const val MIN_COMMUNITY_RESULTS = 6
     private const val MATCH_CONCURRENCY = 4
 
+    private val listType = object : TypeToken<List<SimilarMovie>>() {}.type
+    private val disk = JsonDiskCache(dirName = "similar_cache", maxFiles = 128)
     private val cache =
         TtlCache<String, List<SimilarMovie>>(maxEntries = 40, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
+
+    fun init(context: Context) {
+        disk.init(context)
+    }
+
+    fun trim() {
+        disk.trim(CachePolicy.ttlMs(CacheKind.STABLE))
+    }
 
     fun cached(id: String): List<SimilarMovie>? = cache.get(id)
 
     fun clearCache() {
         cache.clear()
+        disk.clear()
     }
 
     suspend fun load(
@@ -41,8 +55,15 @@ object SimilarRepo {
     ): List<SimilarMovie> {
         val id = movie.id ?: return emptyList()
         cached(id)?.let { return it }
+        disk.read<List<SimilarMovie>>(id, listType, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
+            cache.put(id, it)
+            return it
+        }
         val result = runSuspendCatching { fetch(movie, seasons) }.getOrNull() ?: return emptyList()
-        if (result.isNotEmpty()) cache.put(id, result)
+        if (result.isNotEmpty()) {
+            cache.put(id, result)
+            disk.write(id, result)
+        }
         return result
     }
 

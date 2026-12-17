@@ -104,7 +104,18 @@ object AppUpdate {
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
+    private const val RELEASE_CACHE_TTL_MS = 15L * 60L * 1000L
+
     private var appCtx: Context? = null
+
+    @Volatile
+    private var cachedReleases: Pair<Release?, List<Release>>? = null
+
+    @Volatile
+    private var cachedReleasesAt: Long = 0L
+
+    @Volatile
+    private var cachedPrereleases: Boolean = false
 
     fun init(context: Context) {
         appCtx = context.applicationContext
@@ -144,13 +155,25 @@ object AppUpdate {
         current: String = BuildConfig.VERSION_NAME,
     ): Boolean = isReleaseNewer(remote, current)
 
-    suspend fun check() {
+    suspend fun check(force: Boolean = false) {
         val current = _state.value
         if (current is State.Checking || current is State.Downloading) return
         if (current is State.Ready) return
         _state.value = State.Checking
         try {
-            val (latest, older) = withContext(Dispatchers.IO) { fetchReleases() }
+            val allowPre = NotificationPrefs.state.value.prereleases
+            val now = System.currentTimeMillis()
+            val cached = cachedReleases
+            val (latest, older) =
+                if (!force && cached != null && cachedPrereleases == allowPre && now - cachedReleasesAt < RELEASE_CACHE_TTL_MS) {
+                    cached
+                } else {
+                    withContext(Dispatchers.IO) { fetchReleases() }.also {
+                        cachedReleases = it
+                        cachedReleasesAt = System.currentTimeMillis()
+                        cachedPrereleases = allowPre
+                    }
+                }
             if (latest == null || !isNewer(latest.tag)) {
                 _state.value = State.Idle
                 return
@@ -360,6 +383,8 @@ object AppUpdate {
     }
 
     fun onCacheCleared() {
+        cachedReleases = null
+        cachedReleasesAt = 0L
         if (_state.value is State.Ready) {
             _state.value = State.Idle
             cancelNotification()
