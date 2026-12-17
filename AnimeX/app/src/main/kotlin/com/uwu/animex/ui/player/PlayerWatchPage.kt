@@ -7,6 +7,7 @@
 package com.uwu.animex.ui.player
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
@@ -775,6 +776,7 @@ internal fun PlayerWatchPage(
                         )
                         TextButton(
                             onClick = { resetCuplixTimes() },
+                            shapes = ButtonDefaults.shapes(),
                             enabled = !cuplixSaving,
                             contentPadding = PaddingValues(horizontal = 10.dp),
                         ) {

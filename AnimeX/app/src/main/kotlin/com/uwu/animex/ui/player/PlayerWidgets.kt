@@ -3,6 +3,7 @@
 package com.uwu.animex.ui.player
 
 import android.net.Uri
+import androidx.compose.material3.IconButtonDefaults
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -555,7 +556,7 @@ internal fun PlayerLoadError(
                 .background(Color.Black),
             contentAlignment = Alignment.Center,
         ) {
-            IconButton(onClick = hapticClick(block = onRetry)) {
+            IconButton(onClick = hapticClick(block = onRetry), shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     Icons.Outlined.Refresh,
                     contentDescription = AppStrings.get(R.string.str_try_again),

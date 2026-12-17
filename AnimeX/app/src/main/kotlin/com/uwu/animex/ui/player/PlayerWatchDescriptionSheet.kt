@@ -7,6 +7,7 @@
 package com.uwu.animex.ui.player
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -154,7 +155,7 @@ internal fun YouTubeDescriptionSheetPanel(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = hapticClick(block = onClose)) {
+                IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_description))
                 }
             }

@@ -7,6 +7,7 @@
 package com.uwu.animex.ui.player
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -285,6 +286,7 @@ private fun YouTubeRecommendationCard(
             }
             IconButton(
                 onClick = hapticClick { openStatus(movie) },
+                shapes = IconButtonDefaults.shapes(),
                 modifier = Modifier.size(36.dp),
             ) {
                 Icon(
@@ -765,7 +767,7 @@ internal fun EpisodeCommentsPanel(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = hapticClick(block = onClose)) {
+            IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
                 Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
             }
         }
