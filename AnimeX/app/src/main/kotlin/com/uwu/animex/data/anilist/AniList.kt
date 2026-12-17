@@ -33,6 +33,7 @@ import com.uwu.animex.sync.anilist.AniListEditOptions
 import com.uwu.animex.sync.anilist.AniListEditUpdate
 import com.uwu.animex.sync.anilist.aniScoreToTen
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +41,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -64,6 +67,8 @@ object AniList {
     val PROFILE_URL: String get() = AniListApi.PROFILE_URL
 
     private const val NOT_FOUND_TTL_MS = 10 * 60 * 1000L
+    private const val FAVORITES_TTL_MS = 5 * 60 * 1000L
+    private const val PRELOAD_TTL_MS = 2 * 60 * 1000L
     private val gson = Gson()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -92,7 +97,11 @@ object AniList {
     private val _favorites = MutableStateFlow<List<AniFavorite>>(emptyList())
     val favorites: StateFlow<List<AniFavorite>> = _favorites.asStateFlow()
     private val favoritesType = object : TypeToken<List<AniFavorite>>() {}.type
+    private val favoritesMutex = Mutex()
+    @Volatile private var favoritesFetchedAtMs = 0L
     private val preloadCache = ConcurrentHashMap<String, SyncResult>()
+    private val preloadAtMs = ConcurrentHashMap<String, Long>()
+    private val preloadInflight = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
     private val notFound = TtlCache<String, Boolean>(maxEntries = 128, ttlMs = NOT_FOUND_TTL_MS)
     private val editCache = ConcurrentHashMap<String, AniListEditData>()
     private val mapType = object : TypeToken<HashMap<String, Int>>() {}.type
@@ -209,7 +218,10 @@ object AniList {
         _history.value = ProfileHistoryState()
         _user.value = null
         _links.value = emptyMap()
+        favoritesFetchedAtMs = 0L
         preloadCache.clear()
+        preloadAtMs.clear()
+        preloadInflight.clear()
         notFound.clear()
         editCache.clear()
         AniListLibrary.clear()
@@ -249,9 +261,16 @@ object AniList {
         prefs?.edit()?.putString(PrefKeys.AniList.FAVORITES, gson.toJson(list))?.apply()
     }
 
-    suspend fun refreshFavorites() {
+    suspend fun refreshFavorites(force: Boolean = false) {
         if (!_loggedIn.value) return
-        saveFavorites(repo.withAuth { (repo.api as AniListApi).favorites(it) })
+        favoritesMutex.withLock {
+            val now = System.currentTimeMillis()
+            if (!force && _favorites.value.isNotEmpty() && now - favoritesFetchedAtMs < FAVORITES_TTL_MS) {
+                return
+            }
+            saveFavorites(repo.withAuth { (repo.api as AniListApi).favorites(it) })
+            favoritesFetchedAtMs = System.currentTimeMillis()
+        }
     }
 
     suspend fun setFavorite(
@@ -276,7 +295,7 @@ object AniList {
                 current.filterNot { it.id == aniId }
             },
         )
-        scope.launch { val _ = runSuspendCatching { refreshFavorites() } }
+        scope.launch { val _ = runSuspendCatching { refreshFavorites(force = true) } }
     }
 
     suspend fun update(
@@ -370,7 +389,11 @@ object AniList {
         }
 
     private fun invalidate(id: Int) {
-        preloadCache.entries.removeIf { it.value.id == id.toString() }
+        val keys = preloadCache.entries.filter { it.value.id == id.toString() }.map { it.key }
+        keys.forEach { k ->
+            preloadCache.remove(k)
+            preloadAtMs.remove(k)
+        }
         editCache.entries.removeIf { it.value.mediaId == id }
     }
 
@@ -402,15 +425,49 @@ object AniList {
 
     fun editPreloaded(movieId: String?): AniListEditData? = movieId?.let { editCache[it] }
 
-    suspend fun preload(movie: Movie) {
+    suspend fun preload(
+        movie: Movie,
+        force: Boolean = false,
+    ) {
         val movieId = movie.id ?: return
-        val aniId = runSuspendCatching { findId(movie) }.getOrNull() ?: return
-        val (result, edit) =
-            runSuspendCatching { repo.withAuth { (repo.api as AniListApi).loadWithEdit(it, aniId) } }.getOrNull() ?: return
-        preloadCache[movieId] = result
-        editCache[movieId] = edit
-        cacheTotal(aniId, result.totalEpisodes)
-        rememberOptions(edit.options)
+        val now = System.currentTimeMillis()
+        if (!force &&
+            preloadCache[movieId] != null &&
+            editCache[movieId] != null &&
+            now - (preloadAtMs[movieId] ?: 0L) < PRELOAD_TTL_MS
+        ) {
+            return
+        }
+        if (!force) {
+            preloadInflight[movieId]?.let {
+                it.await()
+                return
+            }
+        }
+        val deferred = CompletableDeferred<Unit>()
+        val existing = preloadInflight.putIfAbsent(movieId, deferred)
+        if (!force && existing != null) {
+            existing.await()
+            return
+        }
+        try {
+            val aniId =
+                aniListIdFor(movieId)
+                    ?: MalIdLookup.cachedIds(movieId)?.aniId?.also { cacheId(movieId, it) }
+                    ?: runSuspendCatching { findId(movie) }.getOrNull()
+                    ?: return
+            val (result, edit) =
+                runSuspendCatching { repo.withAuth { (repo.api as AniListApi).loadWithEdit(it, aniId) } }.getOrNull()
+                    ?: return
+            preloadCache[movieId] = result
+            editCache[movieId] = edit
+            preloadAtMs[movieId] = System.currentTimeMillis()
+            cacheTotal(aniId, result.totalEpisodes)
+            rememberOptions(edit.options)
+        } finally {
+            deferred.complete(Unit)
+            preloadInflight.remove(movieId, deferred)
+        }
     }
 
     private fun readTotals(): HashMap<String, Int>? =

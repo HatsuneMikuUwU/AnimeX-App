@@ -21,7 +21,7 @@ class HostRateLimiterInterceptor : Interceptor {
 
     private val states =
         mapOf(
-            "graphql.anilist.co" to HostState(HostPolicy(minIntervalMs = 750L, maxCooldownMs = 60_000L)),
+            "graphql.anilist.co" to HostState(HostPolicy(minIntervalMs = 1_200L, maxCooldownMs = 60_000L)),
             "api.myanimelist.net" to HostState(HostPolicy(minIntervalMs = 350L, maxCooldownMs = 30_000L)),
             "api.aniskip.com" to HostState(HostPolicy(minIntervalMs = 150L, maxCooldownMs = 15_000L)),
             "api.tenrai.org" to HostState(HostPolicy(minIntervalMs = 300L, maxCooldownMs = 30_000L)),
@@ -127,8 +127,8 @@ class HostRateLimiterInterceptor : Interceptor {
     }
 
     companion object {
-        private const val MAX_QUEUE_WAIT_MS = 10_000L
-        private const val LOW_BUDGET_THRESHOLD = 5
+        private const val MAX_QUEUE_WAIT_MS = 15_000L
+        private const val LOW_BUDGET_THRESHOLD = 8
         private const val DEFAULT_429_COOLDOWN_MS = 5_000L
         private const val DEFAULT_EMPTY_BUCKET_COOLDOWN_MS = 2_000L
         private const val MAX_ADAPTIVE_INTERVAL_MS = 3_000L

@@ -179,7 +179,7 @@ fun DetailScreen(
         }
         wasAnimeinLoggedIn = animeinLoggedIn
     }
-    LaunchedEffect(source, id) {
+    LaunchedEffect(source) {
         if (source == SyncSource.ANILIST) {
             val _ = runCatching { AniList.refreshFavorites() }
         }
@@ -274,7 +274,7 @@ fun DetailScreen(
         val withId = m.copy(id = movieId)
         try {
             if (source == SyncSource.ANILIST) {
-                AniList.preload(withId)
+                AniList.preload(withId, force = preloadTick > 0)
                 malPreloaded = AniList.preloaded(movieId)
             } else {
                 Mal.preload(withId)

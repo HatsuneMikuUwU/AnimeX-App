@@ -4,15 +4,19 @@ import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
+import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.data.tracker.ListStat
 import com.uwu.animex.sync.SyncWatchType
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
@@ -277,12 +281,54 @@ internal fun JsonObject.fuzzyEpoch(key: String): Long? {
 }
 
 
+private val aniListPublicCache =
+    TtlCache<String, AniListApi.Companion.PublicAnimeInfo>(
+        maxEntries = 128,
+        ttlMs = 30 * 60 * 1000L,
+    )
+private val aniListPublicInflight =
+    ConcurrentHashMap<String, CompletableDeferred<AniListApi.Companion.PublicAnimeInfo?>>()
+
 internal suspend fun fetchAniListPublicInfo(
+    aniId: Int?,
+    malId: Int?,
+): AniListApi.Companion.PublicAnimeInfo? {
+    val key =
+        when {
+            aniId != null && aniId > 0 -> "ani:$aniId"
+            malId != null && malId > 0 -> "mal:$malId"
+            else -> return null
+        }
+    aniListPublicCache.get(key)?.let { return it }
+    aniListPublicInflight[key]?.let { return it.await() }
+    val created = CompletableDeferred<AniListApi.Companion.PublicAnimeInfo?>()
+    val existing = aniListPublicInflight.putIfAbsent(key, created)
+    if (existing != null) return existing.await()
+    return try {
+        val info = fetchAniListPublicInfoNetwork(aniId, malId)
+        if (info != null) {
+            info.aniId?.takeIf { it > 0 }?.let { aniListPublicCache.put("ani:$it", info) }
+            info.malId?.takeIf { it > 0 }?.let { aniListPublicCache.put("mal:$it", info) }
+            aniListPublicCache.put(key, info)
+        }
+        created.complete(info)
+        info
+    } catch (e: CancellationException) {
+        created.complete(null)
+        throw e
+    } catch (_: Exception) {
+        created.complete(null)
+        null
+    } finally {
+        aniListPublicInflight.remove(key, created)
+    }
+}
+
+private suspend fun fetchAniListPublicInfoNetwork(
     aniId: Int?,
     malId: Int?,
 ): AniListApi.Companion.PublicAnimeInfo? =
     withContext(Dispatchers.IO) {
-        if ((aniId == null || aniId <= 0) && (malId == null || malId <= 0)) return@withContext null
         try {
             val fields =
                 "id idMal averageScore meanScore popularity source " +
@@ -314,7 +360,16 @@ internal suspend fun fetchAniListPublicInfo(
                     .header("Accept", "application/json")
                     .post(payload.toString().toRequestBody(ANILIST_JSON_MEDIA))
                     .build()
-            aniListPublicHttp.newCall(req).execute().use { r ->
+            var attempt = 0
+            var response = aniListPublicHttp.newCall(req).execute()
+            while (response.code == 429 && attempt < 2) {
+                val waitSec = (response.header("Retry-After")?.toLongOrNull() ?: 2L).coerceIn(1L, 10L)
+                response.close()
+                attempt++
+                delay(waitSec * 1_000L)
+                response = aniListPublicHttp.newCall(req).execute()
+            }
+            response.use { r ->
                 if (!r.isSuccessful) return@withContext null
                 val rootEl = JsonParser.parseString(r.body.string())
                 val dataEl = if (rootEl.isJsonObject) rootEl.asJsonObject.get("data") else null
