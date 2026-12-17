@@ -246,16 +246,6 @@ class AniListApi : SyncAPI() {
 
     private fun scoreToUi(score: Double?): Int? = score?.let { aniScoreToTen(scoreFormat, it) }
 
-    private fun scoreToAniList(score: Int): Float {
-        val value = score.coerceIn(0, 10).toDouble()
-        return when (scoreFormat ?: "POINT_100") {
-            "POINT_10_DECIMAL", "POINT_10" -> value
-            "POINT_5" -> (value / 2.0).roundToInt().toDouble()
-            "POINT_3" -> (value * 3.0 / 10.0).roundToInt().toDouble()
-            else -> value * 10.0
-        }.toFloat()
-    }
-
     private fun displayTitle(media: AniMedia): String =
         media.title?.english?.takeIf { it.isNotBlank() }
             ?: media.title?.romaji?.takeIf { it.isNotBlank() }
@@ -457,11 +447,12 @@ class AniListApi : SyncAPI() {
     private suspend fun graphData(
         query: String,
         token: String?,
+        variables: JsonObject = JsonObject(),
     ): JsonObject =
         withContext(Dispatchers.IO) {
             val requestJson = JsonObject().apply {
                 addProperty("query", query)
-                add("variables", JsonObject())
+                add("variables", variables)
             }
             val request = Request
                 .Builder()
@@ -470,7 +461,10 @@ class AniListApi : SyncAPI() {
                 .apply { if (!token.isNullOrBlank()) header("Authorization", "Bearer $token") }
                 .post(requestJson.toString().toRequestBody(JSON))
                 .build()
-            executeWithRetry(request, retrySafe = false).use { response ->
+            executeWithRetry(
+                request,
+                retrySafe = query.trimStart().startsWith("query", ignoreCase = true),
+            ).use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) throw HttpException(response.code)
                 val root = gson.fromJson(body, JsonObject::class.java)
@@ -527,13 +521,20 @@ class AniListApi : SyncAPI() {
         var total = 0
         val seenEntryIds = HashSet<Int>()
 
+        val query =
+            "query(\$userId: Int, \$chunk: Int, \$perChunk: Int) { " +
+                "MediaListCollection(userId: \$userId, type: ANIME, " +
+                "sort: UPDATED_TIME_DESC, chunk: \$chunk, perChunk: \$perChunk) { " +
+                "hasNextChunk lists { entries { id repeat } } } }"
         while (true) {
-            val query =
-                "query { MediaListCollection(userId: $userId, type: ANIME, " +
-                    "sort: UPDATED_TIME_DESC, chunk: $chunk, perChunk: $LIST_CHUNK_SIZE) { " +
-                    "hasNextChunk lists { entries { id repeat } } } }"
+            val vars =
+                JsonObject().apply {
+                    addProperty("userId", userId)
+                    addProperty("chunk", chunk)
+                    addProperty("perChunk", LIST_CHUNK_SIZE)
+                }
             val collection =
-                graphData(query, token).obj("MediaListCollection")
+                graphData(query, token, vars).obj("MediaListCollection")
                     ?: throw IllegalStateException(AppStrings.get(R.string.str_anilist_list_data_is_empty))
 
             collection
@@ -712,13 +713,10 @@ class AniListApi : SyncAPI() {
         newStatus: SyncStatus,
     ): Boolean {
         if (newStatus.status == SyncWatchType.NONE) return removeStatus(auth, id)
-        if (scoreFormat == null && auth?.token?.accessToken != null) {
-            scoreFormat = viewer(auth.token.accessToken)?.mediaListOptions?.scoreFormat ?: "POINT_100"
-        }
 
-        val mutation = "mutation(\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$score: Float, " +
+        val mutation = "mutation(\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$scoreRaw: Int, " +
             "\$repeat: Int, \$notes: String, \$startedAt: FuzzyDateInput, \$completedAt: FuzzyDateInput) { " +
-            "SaveMediaListEntry(mediaId: \$mediaId, status: \$status, progress: \$progress, score: \$score, " +
+            "SaveMediaListEntry(mediaId: \$mediaId, status: \$status, progress: \$progress, scoreRaw: \$scoreRaw, " +
             "repeat: \$repeat, notes: \$notes, startedAt: \$startedAt, completedAt: \$completedAt) { id status " +
             "progress score } }"
         val mediaId = id.toIntOrNull() ?: return false
@@ -737,7 +735,7 @@ class AniListApi : SyncAPI() {
                 )
             }
             newStatus.watchedEpisodes?.let { addProperty("progress", it) }
-            newStatus.score?.let { addProperty("score", scoreToAniList(it)) }
+            newStatus.score?.let { addProperty("scoreRaw", it.coerceIn(0, 10) * 10) }
             newStatus.rewatchCount?.let { addProperty("repeat", it) }
             newStatus.comments?.let { addProperty("notes", it) }
             newStatus.startDate.toFuzzyInput()?.let { add("startedAt", it) }
@@ -874,9 +872,10 @@ class AniListApi : SyncAPI() {
         val token = auth?.token?.accessToken ?: return emptyList()
         val userId = auth.user.id
         val query =
-            "query { Page(page: 1, perPage: 50) { activities(userId: $userId, type: MEDIA_LIST, sort: ID_DESC) { " +
+            "query(\$userId: Int) { Page(page: 1, perPage: 50) { activities(userId: \$userId, type: MEDIA_LIST, sort: ID_DESC) { " +
                 "... on ListActivity { id status progress createdAt media { id type title { romaji english native } } } } } }"
-        return graphData(query, token)
+        val vars = JsonObject().apply { addProperty("userId", userId) }
+        return graphData(query, token, vars)
             .obj("Page")
             ?.list("activities")
             .orEmpty()
@@ -918,13 +917,20 @@ class AniListApi : SyncAPI() {
         val userId = auth.user.id
         val seen = HashSet<Int>()
         val out = ArrayList<AniFavorite>()
+        val query =
+            "query(\$userId: Int, \$page: Int, \$perPage: Int) { " +
+                "User(id: \$userId) { favourites { anime(page: \$page, perPage: \$perPage) { " +
+                "pageInfo { hasNextPage } nodes { id title { romaji english native } synonyms " +
+                "coverImage { large extraLarge } } } } } }"
         var page = 1
         while (page <= MAX_FAVORITE_PAGES) {
-            val query =
-                "query { User(id: $userId) { favourites { anime(page: $page, perPage: $FAVORITE_PAGE_SIZE) { " +
-                    "pageInfo { hasNextPage } nodes { id title { romaji english native } synonyms " +
-                    "coverImage { large extraLarge } } } } } }"
-            val anime = graphData(query, token).obj("User")?.obj("favourites")?.obj("anime")
+            val vars =
+                JsonObject().apply {
+                    addProperty("userId", userId)
+                    addProperty("page", page)
+                    addProperty("perPage", FAVORITE_PAGE_SIZE)
+                }
+            val anime = graphData(query, token, vars).obj("User")?.obj("favourites")?.obj("anime")
             anime?.list("nodes").orEmpty().forEach { node ->
                 val id = node.int("id").takeIf { it > 0 } ?: return@forEach
                 if (!seen.add(id)) return@forEach
@@ -972,8 +978,11 @@ class AniListApi : SyncAPI() {
         auth: AuthData?,
         id: Int,
     ): Boolean =
-        graphData("query { Media(id: $id, type: ANIME) { isFavourite } }", auth?.token?.accessToken)
-            .obj("Media")
+        graphData(
+            "query(\$id: Int) { Media(id: \$id, type: ANIME) { isFavourite } }",
+            auth?.token?.accessToken,
+            variableInt(id),
+        ).obj("Media")
             ?.get("isFavourite")
             ?.takeIf { it.isJsonPrimitive }
             ?.asBoolean == true
@@ -984,9 +993,11 @@ class AniListApi : SyncAPI() {
         favorite: Boolean,
     ): Boolean {
         if (isFavourite(auth, id) == favorite) return true
+        val vars = JsonObject().apply { addProperty("animeId", id) }
         graphData(
-            "mutation { ToggleFavourite(animeId: $id) { anime { pageInfo { currentPage } } } }",
+            "mutation(\$animeId: Int) { ToggleFavourite(animeId: \$animeId) { anime { pageInfo { currentPage } } } }",
             auth?.token?.accessToken,
+            vars,
         )
         return true
     }
@@ -1015,15 +1026,22 @@ class AniListApi : SyncAPI() {
         val seen = HashSet<String>()
         val items = ArrayList<LibraryItem>()
 
+        val query =
+            "query(\$userId: Int, \$chunk: Int, \$perChunk: Int) { " +
+                "MediaListCollection(userId: \$userId, type: ANIME, sort: UPDATED_TIME_DESC, " +
+                "chunk: \$chunk, perChunk: \$perChunk) { hasNextChunk lists { isCustomList entries { " +
+                "id status score(format: POINT_10) progress repeat updatedAt startedAt $date completedAt $date " +
+                "media { id idMal episodes title { romaji english native } synonyms " +
+                "coverImage { large extraLarge } startDate $date } } } } }"
         var chunk = 1
         while (true) {
-            val query =
-                "query { MediaListCollection(userId: $userId, type: ANIME, sort: UPDATED_TIME_DESC, " +
-                    "chunk: $chunk, perChunk: $LIST_CHUNK_SIZE) { hasNextChunk lists { isCustomList entries { " +
-                    "id status score(format: POINT_10) progress repeat updatedAt startedAt $date completedAt $date " +
-                    "media { id idMal episodes title { romaji english native } synonyms " +
-                    "coverImage { large extraLarge } startDate $date } } } } }"
-            val collection = graphData(query, token).obj("MediaListCollection")
+            val vars =
+                JsonObject().apply {
+                    addProperty("userId", userId)
+                    addProperty("chunk", chunk)
+                    addProperty("perChunk", LIST_CHUNK_SIZE)
+                }
+            val collection = graphData(query, token, vars).obj("MediaListCollection")
             val lists =
                 collection
                     ?.list("lists")

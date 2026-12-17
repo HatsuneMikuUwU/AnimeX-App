@@ -438,8 +438,13 @@ object AniSkip {
             @SerializedName("Media") val media: MediaData? = null,
         )
 
+        private data class GraphError(
+            val message: String? = null,
+        )
+
         private data class Envelope(
             val data: DataNode? = null,
+            val errors: List<GraphError>? = null,
         )
 
         private fun load(malId: Int): Node? {
@@ -461,7 +466,9 @@ object AniSkip {
                 try {
                     http.newCall(req).execute().use { r ->
                         if (!r.isSuccessful) return null
-                        gson.fromJson(r.body.string(), Envelope::class.java)?.data?.media
+                        val env = gson.fromJson(r.body.string(), Envelope::class.java)
+                        if (!env?.errors.isNullOrEmpty() && env?.data?.media == null) return null
+                        env?.data?.media
                     }
                 } catch (e: CancellationException) {
                     throw e

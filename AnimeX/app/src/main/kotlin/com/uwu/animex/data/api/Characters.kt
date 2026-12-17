@@ -165,12 +165,20 @@ object CharacterRepo {
                 val body = r.body.string()
                 if (r.code == 404) return@use null
                 if (!r.isSuccessful) error("AniList HTTP ${r.code}")
-                JsonParser
-                    .parseString(body)
-                    .asJsonObject
-                    .get("data")
-                    ?.takeIf { it.isJsonObject }
-                    ?.asJsonObject
+                val root = JsonParser.parseString(body).asJsonObject
+                val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                val err =
+                    root
+                        .get("errors")
+                        ?.takeIf { it.isJsonArray }
+                        ?.asJsonArray
+                        ?.firstOrNull()
+                        ?.asObjOrNull()
+                        ?.get("message")
+                        ?.takeIf { it.isJsonPrimitive }
+                        ?.asString
+                if (err != null && data == null) error("AniList GraphQL error: $err")
+                data
             }
         }
 

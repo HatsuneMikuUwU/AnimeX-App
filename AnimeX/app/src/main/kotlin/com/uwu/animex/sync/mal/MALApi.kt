@@ -25,6 +25,7 @@ import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.sync.isAnimexRedirect
 import com.uwu.animex.sync.unixTime
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -69,6 +70,8 @@ class MALApi : SyncAPI() {
         private const val API = "https://api.myanimelist.net/v2"
 
         private const val MAL_MAX_SEARCH_LIMIT = 25
+        private const val MAL_MIN_SEARCH_LEN = 3
+        private const val MAL_LIBRARY_PAGE_LIMIT = 1000
         private const val HISTORY_USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
                 "Chrome/126.0.0.0 Mobile Safari/537.36"
@@ -230,10 +233,25 @@ class MALApi : SyncAPI() {
         withContext(Dispatchers.IO) {
             val bearer = token ?: throw IllegalStateException(AppStrings.get(R.string.str_you_are_not_logged_in))
             val request = build(Request.Builder()).header("Authorization", "Bearer $bearer").build()
-            http.newCall(request).execute().use { r ->
-                val text = r.body.string()
-                if (!r.isSuccessful) throw HttpException(r.code)
-                text
+            val retrySafe = request.method.equals("GET", ignoreCase = true)
+            var attempt = 0
+            while (true) {
+                var retryAfterSec: Long? = null
+                val result =
+                    http.newCall(request).execute().use { r ->
+                        val text = r.body.string()
+                        if (retrySafe && r.code == 429 && attempt < 2) {
+                            retryAfterSec = (r.header("Retry-After")?.toLongOrNull() ?: 2L).coerceIn(1L, 15L)
+                            null
+                        } else if (!r.isSuccessful) {
+                            throw HttpException(r.code)
+                        } else {
+                            text
+                        }
+                    }
+                if (result != null) return@withContext result
+                attempt++
+                delay((retryAfterSec ?: 2L) * 1000L)
             }
         }
 
@@ -417,14 +435,16 @@ class MALApi : SyncAPI() {
         auth: AuthData?,
         query: String,
     ): List<SyncSearchResult>? {
+        val cleaned = query.trim().take(64).trim()
+        if (cleaned.length < MAL_MIN_SEARCH_LEN) return emptyList()
         val url =
             "$API/anime"
                 .toHttpUrl()
                 .newBuilder()
-                .addQueryParameter("q", query.take(64))
+                .addQueryParameter("q", cleaned)
                 .addQueryParameter("limit", MAL_MAX_SEARCH_LIMIT.toString())
                 .addQueryParameter("fields", "alternative_titles,main_picture,media_type,start_date,num_episodes")
-                .addQueryParameter("nsfw", "1")
+                .addQueryParameter("nsfw", "true")
                 .build()
         val res = gson.fromJson(call(auth?.token?.accessToken) { it.url(url) }, MalSearchResponse::class.java)
         return res.data.orEmpty().mapNotNull { it.node }.map { n ->
@@ -521,8 +541,8 @@ class MALApi : SyncAPI() {
                 .newBuilder()
                 .addQueryParameter("fields", LIBRARY_FIELDS)
                 .addQueryParameter("sort", "list_updated_at")
-                .addQueryParameter("nsfw", "1")
-                .addQueryParameter("limit", "100")
+                .addQueryParameter("nsfw", "true")
+                .addQueryParameter("limit", MAL_LIBRARY_PAGE_LIMIT.toString())
                 .build()
                 .toString()
         var pages = 0
