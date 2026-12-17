@@ -4,6 +4,10 @@ import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
+import android.content.Context
+import com.uwu.animex.core.cache.CacheKind
+import com.uwu.animex.core.cache.CachePolicy
+import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.data.tracker.ListStat
@@ -286,8 +290,22 @@ private val aniListPublicCache =
         maxEntries = 128,
         ttlMs = 30 * 60 * 1000L,
     )
+private val aniListPublicDisk = JsonDiskCache(dirName = "anilist_public_cache", maxFiles = 256)
 private val aniListPublicInflight =
     ConcurrentHashMap<String, CompletableDeferred<AniListApi.Companion.PublicAnimeInfo?>>()
+
+fun initAniListPublicCache(context: Context) {
+    aniListPublicDisk.init(context)
+}
+
+fun trimAniListPublicCache() {
+    aniListPublicDisk.trim(CachePolicy.ttlMs(CacheKind.DETAIL))
+}
+
+fun clearAniListPublicCache() {
+    aniListPublicCache.clear()
+    aniListPublicDisk.clear()
+}
 
 internal suspend fun fetchAniListPublicInfo(
     aniId: Int?,
@@ -300,6 +318,18 @@ internal suspend fun fetchAniListPublicInfo(
             else -> return null
         }
     aniListPublicCache.get(key)?.let { return it }
+    val diskTtl = CachePolicy.ttlMs(CacheKind.DETAIL)
+    aniListPublicDisk
+        .read<AniListApi.Companion.PublicAnimeInfo>(
+            key = key,
+            type = AniListApi.Companion.PublicAnimeInfo::class.java,
+            ttlMs = diskTtl,
+        )?.let { cached ->
+            aniListPublicCache.put(key, cached)
+            cached.aniId?.takeIf { it > 0 }?.let { aniListPublicCache.put("ani:$it", cached) }
+            cached.malId?.takeIf { it > 0 }?.let { aniListPublicCache.put("mal:$it", cached) }
+            return cached
+        }
     aniListPublicInflight[key]?.let { return it.await() }
     val created = CompletableDeferred<AniListApi.Companion.PublicAnimeInfo?>()
     val existing = aniListPublicInflight.putIfAbsent(key, created)
@@ -310,6 +340,13 @@ internal suspend fun fetchAniListPublicInfo(
             info.aniId?.takeIf { it > 0 }?.let { aniListPublicCache.put("ani:$it", info) }
             info.malId?.takeIf { it > 0 }?.let { aniListPublicCache.put("mal:$it", info) }
             aniListPublicCache.put(key, info)
+            aniListPublicDisk.write(key, info)
+            info.aniId?.takeIf { it > 0 }?.let { k ->
+                if ("ani:$k" != key) aniListPublicDisk.write("ani:$k", info)
+            }
+            info.malId?.takeIf { it > 0 }?.let { k ->
+                if ("mal:$k" != key) aniListPublicDisk.write("mal:$k", info)
+            }
         }
         created.complete(info)
         info

@@ -5,11 +5,18 @@ import com.uwu.animex.data.local.AppStrings
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
+import kotlin.random.Random
 
+/**
+ * Host-level rate-limit gate with AniSync-style stale-aware headroom tracking,
+ * burst spacing, and jitter so parallel callers never overshoot shared per-minute
+ * windows (especially AniList's 30 req/min degraded limit).
+ */
 class HostRateLimiterInterceptor : Interceptor {
     private class HostPolicy(
         val minIntervalMs: Long,
         val maxCooldownMs: Long,
+        val trackHeadroom: Boolean = false,
     )
 
     private class HostState(
@@ -17,11 +24,21 @@ class HostRateLimiterInterceptor : Interceptor {
         var nextAllowedMs: Long = 0L,
         var blockedUntilMs: Long = 0L,
         var currentIntervalMs: Long = policy.minIntervalMs,
+        var lastRemaining: Int? = null,
+        var resetAtMs: Long = 0L,
+        var inFlight: Int = 0,
     )
 
     private val states =
         mapOf(
-            "graphql.anilist.co" to HostState(HostPolicy(minIntervalMs = 1_200L, maxCooldownMs = 60_000L)),
+            "graphql.anilist.co" to
+                HostState(
+                    HostPolicy(
+                        minIntervalMs = 250L,
+                        maxCooldownMs = 60_000L,
+                        trackHeadroom = true,
+                    ),
+                ),
             "api.myanimelist.net" to HostState(HostPolicy(minIntervalMs = 350L, maxCooldownMs = 30_000L)),
             "api.aniskip.com" to HostState(HostPolicy(minIntervalMs = 150L, maxCooldownMs = 15_000L)),
             "api.tenrai.org" to HostState(HostPolicy(minIntervalMs = 300L, maxCooldownMs = 30_000L)),
@@ -42,9 +59,15 @@ class HostRateLimiterInterceptor : Interceptor {
         val state = stateFor(host) ?: return chain.proceed(request)
 
         acquireSlot(state, chain)
-        val response = chain.proceed(request)
-        updateFromResponse(state, response)
-        return response
+        return try {
+            val response = chain.proceed(request)
+            updateFromResponse(state, response)
+            response
+        } finally {
+            synchronized(state) {
+                state.inFlight = (state.inFlight - 1).coerceAtLeast(0)
+            }
+        }
     }
 
     private fun acquireSlot(
@@ -54,25 +77,55 @@ class HostRateLimiterInterceptor : Interceptor {
         val waitMs =
             synchronized(state) {
                 val now = System.currentTimeMillis()
-                val slotAt = maxOf(now, state.nextAllowedMs, state.blockedUntilMs)
-                if (slotAt - now > MAX_QUEUE_WAIT_MS) {
+                if (state.resetAtMs > 0L && now >= state.resetAtMs) {
+                    state.lastRemaining = null
+                    state.resetAtMs = 0L
+                    state.currentIntervalMs = state.policy.minIntervalMs
+                }
+
+                // Stale-aware headroom: subtract currently in-flight requests from the last
+                // server-reported remaining count so parallel callers do not overshoot together.
+                val headroomBlockUntil =
+                    if (state.policy.trackHeadroom) {
+                        val rem = state.lastRemaining
+                        if (rem != null && rem - state.inFlight <= 1 && state.resetAtMs > now) {
+                            state.resetAtMs
+                        } else {
+                            0L
+                        }
+                    } else {
+                        0L
+                    }
+
+                val slotAt = maxOf(now, state.nextAllowedMs, state.blockedUntilMs, headroomBlockUntil)
+                val baseWait = (slotAt - now).coerceAtLeast(0L)
+                if (baseWait > MAX_QUEUE_WAIT_MS) {
                     -1L
                 } else {
+                    val jitter = if (baseWait > 0L) Random.nextLong(0L, JITTER_MS + 1L) else 0L
                     state.nextAllowedMs = slotAt + state.currentIntervalMs
-                    (slotAt - now).coerceAtLeast(0L)
+                    state.inFlight++
+                    baseWait + jitter
                 }
             }
         // Cooldown terlalu lama: gagal cepat (UI menampilkan "server sibuk") daripada menahan thread.
         if (waitMs < 0L) throw ApiException.Http(429)
         if (waitMs == 0L) return
-        if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
+        if (chain.call().isCanceled()) {
+            synchronized(state) { state.inFlight = (state.inFlight - 1).coerceAtLeast(0) }
+            throw IOException(AppStrings.get(R.string.str_request_cancelled))
+        }
         try {
             chain.call().sleepCancellable(waitMs)
         } catch (_: InterruptedException) {
+            synchronized(state) { state.inFlight = (state.inFlight - 1).coerceAtLeast(0) }
             Thread.currentThread().interrupt()
             throw IOException(AppStrings.get(R.string.str_request_cancelled))
         }
-        if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
+        if (chain.call().isCanceled()) {
+            synchronized(state) { state.inFlight = (state.inFlight - 1).coerceAtLeast(0) }
+            throw IOException(AppStrings.get(R.string.str_request_cancelled))
+        }
     }
 
     private fun updateFromResponse(
@@ -82,10 +135,18 @@ class HostRateLimiterInterceptor : Interceptor {
         val now = System.currentTimeMillis()
         val remaining = response.header("X-RateLimit-Remaining")?.trim()?.toIntOrNull()
         val resetEpochSec = response.header("X-RateLimit-Reset")?.trim()?.toLongOrNull()
-        val resetMs = resetEpochSec?.let { (it * 1_000L - now).coerceAtLeast(0L) }
+        val resetAtMs = resetEpochSec?.let { it * 1_000L } ?: 0L
+        val resetMs = if (resetAtMs > now) resetAtMs - now else null
         val retryAfterSec = response.header("Retry-After")?.trim()?.toLongOrNull()
 
         synchronized(state) {
+            if (resetAtMs > now) {
+                state.resetAtMs = resetAtMs
+            }
+            if (remaining != null) {
+                state.lastRemaining = remaining
+            }
+
             if (response.code == 429) {
                 val cooldownMs =
                     when {
@@ -94,6 +155,7 @@ class HostRateLimiterInterceptor : Interceptor {
                         else -> DEFAULT_429_COOLDOWN_MS
                     }.coerceIn(1_000L, state.policy.maxCooldownMs)
                 state.blockedUntilMs = maxOf(state.blockedUntilMs, now + cooldownMs)
+                state.lastRemaining = 0
                 state.currentIntervalMs = (state.currentIntervalMs * 2L).coerceAtMost(MAX_ADAPTIVE_INTERVAL_MS)
                 return
             }
@@ -127,10 +189,11 @@ class HostRateLimiterInterceptor : Interceptor {
     }
 
     companion object {
-        private const val MAX_QUEUE_WAIT_MS = 15_000L
+        private const val MAX_QUEUE_WAIT_MS = 20_000L
         private const val LOW_BUDGET_THRESHOLD = 8
         private const val DEFAULT_429_COOLDOWN_MS = 5_000L
         private const val DEFAULT_EMPTY_BUCKET_COOLDOWN_MS = 2_000L
         private const val MAX_ADAPTIVE_INTERVAL_MS = 3_000L
+        private const val JITTER_MS = 80L
     }
 }

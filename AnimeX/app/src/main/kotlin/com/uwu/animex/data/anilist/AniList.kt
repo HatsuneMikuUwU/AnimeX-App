@@ -7,6 +7,7 @@ import android.net.Uri
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
+import com.uwu.animex.core.cache.FreshnessStore
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
@@ -218,6 +219,7 @@ object AniList {
         _history.value = ProfileHistoryState()
         _user.value = null
         _links.value = emptyMap()
+        FreshnessStore.forgetOwner(_user.value?.id?.toString() ?: "0")
         favoritesFetchedAtMs = 0L
         preloadCache.clear()
         preloadAtMs.clear()
@@ -264,12 +266,16 @@ object AniList {
     suspend fun refreshFavorites(force: Boolean = false) {
         if (!_loggedIn.value) return
         favoritesMutex.withLock {
+            val owner = _user.value?.id?.toString() ?: "0"
             val now = System.currentTimeMillis()
-            if (!force && _favorites.value.isNotEmpty() && now - favoritesFetchedAtMs < FAVORITES_TTL_MS) {
+            val freshInRam = now - favoritesFetchedAtMs < FAVORITES_TTL_MS
+            val freshOnDisk = FreshnessStore.isFresh("anilist:favorites", FAVORITES_TTL_MS, owner)
+            if (!force && _favorites.value.isNotEmpty() && (freshInRam || freshOnDisk)) {
                 return
             }
             saveFavorites(repo.withAuth { (repo.api as AniListApi).favorites(it) })
             favoritesFetchedAtMs = System.currentTimeMillis()
+            FreshnessStore.markFetched("anilist:favorites", owner)
         }
     }
 

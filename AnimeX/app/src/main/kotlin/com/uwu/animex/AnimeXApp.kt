@@ -7,6 +7,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.AppCache
+import com.uwu.animex.core.cache.CacheMaintenanceWorker
 import com.uwu.animex.core.crash.AppLogManager
 import com.uwu.animex.core.crash.CrashLogManager
 import com.uwu.animex.core.image.AnimeXImageLoader
@@ -58,6 +59,7 @@ class AnimeXApp :
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
         AppCache.init(this)
+        CacheMaintenanceWorker.schedule(this)
 
         NotificationPrefs.init(this)
         NotificationHistory.init(this)

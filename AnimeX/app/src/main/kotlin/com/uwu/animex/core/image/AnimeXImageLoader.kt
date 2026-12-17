@@ -8,6 +8,7 @@ import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.allowHardware
 import coil3.request.crossfade
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.ui.common.AppMotion
@@ -18,9 +19,11 @@ import java.io.File
 
 object AnimeXImageLoader {
     private const val MEMORY_PERCENT = 0.25
+    private const val DISK_PERCENT = 0.02
+    private const val DISK_MIN_BYTES = 32L * 1024 * 1024
+    private const val DISK_MAX_BYTES = 128L * 1024 * 1024
     private const val FETCH_PARALLELISM = 12
     private const val DECODE_PARALLELISM = 6
-    private const val DISK_BYTES = 500L * 1024 * 1024
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun create(context: PlatformContext): ImageLoader =
@@ -35,7 +38,8 @@ object AnimeXImageLoader {
                 } else {
                     add(GifDecoder.Factory())
                 }
-            }.memoryCache {
+            }.allowHardware(true)
+            .memoryCache {
                 MemoryCache
                     .Builder()
                     .maxSizePercent(context, MEMORY_PERCENT)
@@ -44,7 +48,9 @@ object AnimeXImageLoader {
                 DiskCache
                     .Builder()
                     .directory(File(context.cacheDir, "image_cache").toOkioPath())
-                    .maxSizeBytes(DISK_BYTES)
+                    .maxSizePercent(DISK_PERCENT)
+                    .minimumMaxSizeBytes(DISK_MIN_BYTES)
+                    .maximumMaxSizeBytes(DISK_MAX_BYTES)
                     .build()
             }.crossfade(AppMotion.IMAGE_CROSSFADE_MS)
             .build()
