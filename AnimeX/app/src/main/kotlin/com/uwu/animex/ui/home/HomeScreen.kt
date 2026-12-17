@@ -36,13 +36,10 @@ import com.uwu.animex.ui.common.ContinueWatchingRow
 import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.HomePlaceholder
-import com.uwu.animex.ui.common.HotBlock
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.NewTitleRow
-import com.uwu.animex.ui.common.PopularBlock
 import com.uwu.animex.ui.common.PortraitRow
-import com.uwu.animex.ui.common.RandomPreviewPager
 import com.uwu.animex.ui.common.SectionHeader
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent

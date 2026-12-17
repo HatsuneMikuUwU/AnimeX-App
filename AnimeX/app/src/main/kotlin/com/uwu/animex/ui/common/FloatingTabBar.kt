@@ -77,6 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.data.local.NavigationBarStyle
+import com.uwu.animex.ui.liquid.LiquidFloatingTabBar
 import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.blurEffect

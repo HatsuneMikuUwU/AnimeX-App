@@ -240,6 +240,12 @@ object PrefKeys {
         const val MIRROR = "mirror"
     }
 
+    object Tv {
+        const val FILE = "animex_tv_prefs"
+        const val QUALITY_HEIGHT = "tv_quality_height"
+        const val SCREEN_SCALE = "tv_screen_scale"
+    }
+
     object UserSession {
         const val FILE = "user_session"
         const val USER = "user"

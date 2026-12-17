@@ -1,4 +1,4 @@
-package com.image.cropview
+package com.uwu.animex.ui.cropview
 
 public data class CanvasSize(
     val width: Float = 0.0f,

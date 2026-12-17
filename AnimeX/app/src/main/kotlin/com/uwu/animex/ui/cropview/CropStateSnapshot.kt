@@ -1,4 +1,4 @@
-package com.image.cropview
+package com.uwu.animex.ui.cropview
 
 import java.io.Serializable
 

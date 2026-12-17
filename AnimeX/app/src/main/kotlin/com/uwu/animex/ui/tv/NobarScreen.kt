@@ -148,6 +148,7 @@ import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.discord.DiscordActivitySnapshot
 import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.AnimeinAccountPrefs
@@ -189,9 +190,6 @@ private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
 private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
 private const val MAX_FLOATING_COMMENTS = 40
 private const val MAX_VOLUME_BOOST_MB = 1_200
-private const val TV_PREFS_NAME = "animex_tv_prefs"
-private const val KEY_TV_QUALITY_HEIGHT = "tv_quality_height"
-private const val KEY_TV_SCREEN_SCALE = "tv_screen_scale"
 private const val BROWSER_UA =
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
@@ -223,7 +221,7 @@ fun NobarScreen(
     val density = LocalDensity.current
     val activity = remember(ctx) { ctx.findHostActivity() }
     val audioManager = remember(ctx) { ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
-    val tvPrefs = remember(ctx) { ctx.applicationContext.getSharedPreferences(TV_PREFS_NAME, Context.MODE_PRIVATE) }
+    val tvPrefs = remember(ctx) { ctx.applicationContext.getSharedPreferences(PrefKeys.Tv.FILE, Context.MODE_PRIVATE) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -273,9 +271,9 @@ fun NobarScreen(
     var showSleepDialog by remember { mutableStateOf(false) }
     var sleepRemainingSec by remember { mutableIntStateOf(0) }
 
-    var preferredQuality by remember { mutableIntStateOf(tvPrefs.getInt(KEY_TV_QUALITY_HEIGHT, 0)) }
+    var preferredQuality by remember { mutableIntStateOf(tvPrefs.getInt(PrefKeys.Tv.QUALITY_HEIGHT, 0)) }
     var resizeMode by remember {
-        mutableIntStateOf(tvPrefs.getInt(KEY_TV_SCREEN_SCALE, AspectRatioFrameLayout.RESIZE_MODE_FIT))
+        mutableIntStateOf(tvPrefs.getInt(PrefKeys.Tv.SCREEN_SCALE, AspectRatioFrameLayout.RESIZE_MODE_FIT))
     }
 
     var gestureHudKind by remember { mutableStateOf<GestureHudKind?>(null) }
@@ -919,7 +917,7 @@ fun NobarScreen(
                 else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
             }
         resizeMode = next
-        tvPrefs.edit().putInt(KEY_TV_SCREEN_SCALE, next).apply()
+        tvPrefs.edit().putInt(PrefKeys.Tv.SCREEN_SCALE, next).apply()
         controlsTouchTick++
     }
 
@@ -1717,7 +1715,7 @@ fun NobarScreen(
                     val src = currentSources.getOrNull(index) ?: return@PlayerOptionPanel
                     val qNum = src.qualityNumber()
                     preferredQuality = qNum
-                    tvPrefs.edit().putInt(KEY_TV_QUALITY_HEIGHT, qNum).apply()
+                    tvPrefs.edit().putInt(PrefKeys.Tv.QUALITY_HEIGHT, qNum).apply()
                     showQualityDialog = false
                     controlsTouchTick++
                 }

@@ -53,10 +53,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.image.cropview.CropType
-import com.image.cropview.EdgeType
-import com.image.cropview.ImageCropView
-import com.image.cropview.rememberSaveableImageCrop
+import com.uwu.animex.ui.cropview.CropType
+import com.uwu.animex.ui.cropview.EdgeType
+import com.uwu.animex.ui.cropview.ImageCropView
+import com.uwu.animex.ui.cropview.rememberSaveableImageCrop
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppLoadingIndicator

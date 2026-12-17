@@ -1,4 +1,4 @@
-package com.image.cropview
+package com.uwu.animex.ui.cropview
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size

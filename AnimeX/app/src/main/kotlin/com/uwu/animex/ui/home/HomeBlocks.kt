@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package com.uwu.animex.ui.common
+package com.uwu.animex.ui.home
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -59,6 +59,23 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.OverlayChip
+import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.StarBadge
+import com.uwu.animex.ui.common.StatLine
+import com.uwu.animex.ui.common.ViewsBadge
+import com.uwu.animex.ui.common.cardBackground
+import com.uwu.animex.ui.common.coverOrPoster
+import com.uwu.animex.ui.common.distinctById
+import com.uwu.animex.ui.common.fmtNum
+import com.uwu.animex.ui.common.formatGenres
+import com.uwu.animex.ui.common.formatReadableDate
+import com.uwu.animex.ui.common.isLandscape
+import com.uwu.animex.ui.common.listKey
+import com.uwu.animex.ui.common.rememberHideStats
+import com.uwu.animex.ui.common.rememberHomeCardScale
+import com.uwu.animex.ui.common.rememberStatusLongClick
+import com.uwu.animex.ui.common.resolvedPoster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip

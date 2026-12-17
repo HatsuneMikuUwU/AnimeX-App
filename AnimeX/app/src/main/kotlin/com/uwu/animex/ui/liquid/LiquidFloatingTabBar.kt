@@ -1,4 +1,4 @@
-package com.uwu.animex.ui.common
+package com.uwu.animex.ui.liquid
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
@@ -56,15 +56,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
-import com.uwu.animex.ui.liquid.DampedDragAnimation
-import com.uwu.animex.ui.liquid.InnerShadow
-import com.uwu.animex.ui.liquid.InteractiveHighlight
-import com.uwu.animex.ui.liquid.IosIndicatorSpecular
-import com.uwu.animex.ui.liquid.innerShadow
-import com.uwu.animex.ui.liquid.lens
-import com.uwu.animex.ui.liquid.rememberCombinedBackdrop
-import com.uwu.animex.ui.liquid.rememberGravityRotatedHighlightState
-import com.uwu.animex.ui.liquid.vibrancy
+import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.FloatingTabBarHeight
+import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.theme.drawGlassStroke
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
