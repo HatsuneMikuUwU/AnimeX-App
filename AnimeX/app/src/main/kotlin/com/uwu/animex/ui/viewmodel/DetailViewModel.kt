@@ -85,12 +85,17 @@ object AnimeScoreCache {
     private val ram = TtlCache<String, AnimeScoreInfo>(maxEntries = 256, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
     private val disk = JsonDiskCache(dirName = "tracker_info_cache", maxFiles = 256)
 
+    private fun freshTtlMs(): Long = CachePolicy.ttlMs(CacheKind.DETAIL)
+
+    private fun maxAgeMs(): Long =
+        CachePolicy.ttlMs(CacheKind.DETAIL) + CachePolicy.staleWhileRevalidateMs(CacheKind.DETAIL)
+
     fun init(context: Context) {
         disk.init(context)
     }
 
     fun trim() {
-        disk.trim(CachePolicy.ttlMs(CacheKind.DETAIL))
+        disk.trim(maxAgeMs())
     }
 
     fun clearCache() {
@@ -98,17 +103,26 @@ object AnimeScoreCache {
         disk.clear()
     }
 
+    fun isFresh(vararg keys: String?): Boolean {
+        val valid = keys.filterNotNull().filter { it.isNotBlank() }.distinct()
+        val ttl = freshTtlMs()
+        return valid.any { k -> ram.get(k) != null || disk.isFresh(k, ttl) }
+    }
+
     fun peek(vararg keys: String?): AnimeScoreInfo? {
         val valid = keys.filterNotNull().filter { it.isNotBlank() }.distinct()
         if (valid.isEmpty()) return null
         var cached: AnimeScoreInfo? = null
-        val ttl = CachePolicy.ttlMs(CacheKind.DETAIL)
+        val freshTtl = freshTtlMs()
+        val maxAge = maxAgeMs()
         for (k in valid) {
             cached = ram.get(k)
             if (cached != null) break
-            val fromDisk = disk.peek<AnimeScoreInfo>(k, AnimeScoreInfo::class.java, ttl)
+            val fromDisk = disk.peek<AnimeScoreInfo>(k, AnimeScoreInfo::class.java, maxAge)
             if (fromDisk != null) {
-                valid.forEach { ram.put(it, fromDisk) }
+                if (disk.isFresh(k, freshTtl)) {
+                    valid.forEach { ram.put(it, fromDisk) }
+                }
                 cached = fromDisk
                 break
             }
@@ -585,11 +599,12 @@ class DetailViewModel(
         val needMal = source == SyncSource.MAL || source == SyncSource.LOCAL
         val needAni = source == SyncSource.ANILIST || source == SyncSource.LOCAL
         val syncCached = if (force) null else AnimeScoreCache.peek(target, animeId)
+        val fresh = !force && AnimeScoreCache.isFresh(target, animeId)
         if (syncCached != null) {
             _scores.value = syncCached
         }
-        val fetchMal = needMal && (force || syncCached?.malLoaded != true)
-        val fetchAni = needAni && (force || syncCached?.aniListLoaded != true)
+        val fetchMal = needMal && (!fresh || syncCached?.malLoaded != true)
+        val fetchAni = needAni && (!fresh || syncCached?.aniListLoaded != true)
         if (!fetchMal && !fetchAni && syncCached != null) {
             scoresJob?.cancel()
             return
@@ -676,9 +691,10 @@ class DetailViewModel(
             val needMal = source == SyncSource.MAL || source == SyncSource.LOCAL
             val needAni = source == SyncSource.ANILIST || source == SyncSource.LOCAL
             val cached = if (force) null else AnimeScoreCache.peek(target, animeId)
+            val fresh = !force && AnimeScoreCache.isFresh(target, animeId)
             val base = cached ?: fallback
-            val fetchMal = needMal && (force || !base.malLoaded)
-            val fetchAni = needAni && (force || !base.aniListLoaded)
+            val fetchMal = needMal && (!fresh || !base.malLoaded)
+            val fetchAni = needAni && (!fresh || !base.aniListLoaded)
             if (!fetchMal && !fetchAni) return base
 
             val preloadedMal = if (force) null else Mal.preloaded(target)?.publicScore?.takeIf { it > 0.0 }

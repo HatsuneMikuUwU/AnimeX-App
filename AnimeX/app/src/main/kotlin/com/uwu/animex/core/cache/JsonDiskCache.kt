@@ -30,6 +30,14 @@ class JsonDiskCache(
         return File(base, "${sha256Hex(key)}.json")
     }
 
+    fun isFresh(
+        key: String,
+        ttlMs: Long,
+    ): Boolean {
+        val f = fileFor(key)?.takeIf { it.isFile } ?: return false
+        return ttlMs == Long.MAX_VALUE || System.currentTimeMillis() - f.lastModified() < ttlMs
+    }
+
     fun <T> peek(
         key: String,
         type: Type,
@@ -37,7 +45,7 @@ class JsonDiskCache(
     ): T? {
         val f = fileFor(key)?.takeIf { it.isFile } ?: return null
         if (ttlMs != Long.MAX_VALUE && System.currentTimeMillis() - f.lastModified() >= ttlMs) {
-            runCatching { f.delete() }
+            val _ = runCatching { f.delete() }
             return null
         }
         return runCatching { gson.fromJson<T>(f.readText(), type) }.getOrNull()

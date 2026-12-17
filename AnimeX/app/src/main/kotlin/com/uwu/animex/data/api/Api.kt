@@ -388,7 +388,10 @@ object Api {
         type: Type,
         params: Map<String, String> = emptyMap(),
     ): T? {
-        val json = cache.getMemoryAny(cacheKey(path, params)) ?: return null
+        val key = cacheKey(path, params)
+        val kind = kindOf(path)
+        val maxAge = CachePolicy.ttlMs(kind) + CachePolicy.staleWhileRevalidateMs(kind)
+        val json = cache.getMemory(key, maxAge) ?: cache.getDisk(key, maxAge) ?: return null
         return try {
             val env: Envelope<T>? =
                 gson.fromJson(json, TypeToken.getParameterized(Envelope::class.java, type).type)
@@ -439,7 +442,7 @@ object Api {
         add(NativeCore.FIND, CacheKind.SEARCH)
         add(NativeCore.DETAIL, CacheKind.DETAIL)
         add(NativeCore.EPISODE_LIST, CacheKind.EPISODES)
-        add(NativeCore.TRAILER_MOVIE, CacheKind.LIST)
+        add(NativeCore.TRAILER_MOVIE, CacheKind.DETAIL)
         add(NativeCore.TRAILER_GLOBAL, CacheKind.LIST)
         add(NativeCore.EXPLORE_DATA, CacheKind.LIST)
         add(NativeCore.EXPLORE_GENRE, CacheKind.STABLE)

@@ -1063,7 +1063,7 @@ private fun TrackerLinksCard(
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier =
                             Modifier.hapticClick(role = Role.Button) {
-                                runCatching { uriHandler.openUri(link.url) }
+                                val _ = runCatching { uriHandler.openUri(link.url) }
                             },
                     ) {
                         Row(
