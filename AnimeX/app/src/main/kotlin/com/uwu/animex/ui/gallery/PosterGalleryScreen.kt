@@ -48,11 +48,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,17 +60,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
-import com.uwu.animex.data.api.AniZip
-import com.uwu.animex.data.api.MalIdLookup
-import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.ArtworkOverrides
-import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.MovieArtwork
-import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -95,7 +90,8 @@ import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.async
+import com.uwu.animex.ui.viewmodel.ArtworkGalleryKind
+import com.uwu.animex.ui.viewmodel.ArtworkGalleryViewModel
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
@@ -114,7 +110,17 @@ fun PosterGalleryScreen(
     val backdrop = rememberBlurBackdrop()
     val gridState = rememberLazyGridState()
 
-    var sort by rememberSaveable(movieId) { mutableStateOf(GallerySort.Top) }
+    val viewModel: ArtworkGalleryViewModel =
+        viewModel(
+            factory = ArtworkGalleryViewModel.factory(movieId, ArtworkGalleryKind.POSTER),
+            key = "poster:$movieId",
+        )
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
     var showSortSheet by remember { mutableStateOf(false) }
     val fabExpanded = isGridScrollingUp(gridState)
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
@@ -122,134 +128,9 @@ fun PosterGalleryScreen(
     val customPosterUrl = artworkOverrides[movieId]?.poster
     val activePosterUrl = customPosterUrl ?: currentPosterUrl
 
-    var items by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
-    var aniZipItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
-    var tenraiItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
-    var externalLoaded by remember(movieId) { mutableStateOf(false) }
-    var mine by remember(movieId) { mutableStateOf<MovieArtworkMine?>(null) }
-    val displayItems =
-        remember(items, aniZipItems, tenraiItems) {
-            if (aniZipItems.isEmpty() && tenraiItems.isEmpty()) {
-                items
-            } else {
-                val seen = HashSet<String>()
-                val merged = ArrayList<MovieArtwork>(aniZipItems.size + tenraiItems.size + items.size)
-                for (item in aniZipItems) {
-                    val key = item.image?.trim()?.lowercase()
-                    if (key == null || seen.add(key)) merged.add(item)
-                }
-                for (item in tenraiItems) {
-                    val key = item.image?.trim()?.lowercase()
-                    if (key == null || seen.add(key)) merged.add(item)
-                }
-                for (item in items) {
-                    val key = item.image?.trim()?.lowercase()
-                    if (key == null || seen.add(key)) merged.add(item)
-                }
-                merged
-            }
-        }
-    var page by remember(movieId) { mutableIntStateOf(0) }
-    var loading by remember(movieId) { mutableStateOf(true) }
-    var refreshing by remember(movieId) { mutableStateOf(false) }
-    var loadingMore by remember(movieId) { mutableStateOf(false) }
-    var hasMore by remember(movieId) { mutableStateOf(true) }
-    var errorMsg by remember(movieId) { mutableStateOf<String?>(null) }
     var viewerItem by remember { mutableStateOf<Pair<String, MovieArtwork?>?>(null) }
     var saving by remember { mutableStateOf(false) }
     var uploading by remember { mutableStateOf(false) }
-
-    fun loadPage(
-        targetPage: Int,
-        reset: Boolean,
-        isRefresh: Boolean = false,
-    ) {
-        scope.launch {
-            if (reset) {
-                if (isRefresh) refreshing = true else loading = true
-                errorMsg = null
-            } else {
-                loadingMore = true
-            }
-            val fetchExternal = reset && (isRefresh || !externalLoaded)
-            val aniZipDeferred =
-                if (fetchExternal) {
-                    async {
-                        runSuspendCatching {
-                            if (isRefresh) {
-                                AniZip.refresh(movieId, force = true) ?: AniZip.load(movieId)
-                            } else {
-                                AniZip.load(movieId)
-                            }
-                        }.getOrNull()
-                    }
-                } else {
-                    null
-                }
-            val tenraiDeferred =
-                if (fetchExternal) {
-                    async {
-                        runSuspendCatching {
-                            val malId = Mal.malIdFor(movieId) ?: MalIdLookup.find(movieId)
-                            if (malId != null) {
-                                TenraiApi.pictures(malId, forceRefresh = isRefresh)
-                            } else {
-                                emptyList()
-                            }
-                        }.getOrDefault(emptyList())
-                    }
-                } else {
-                    null
-                }
-            val communityDeferred =
-                async {
-                    runSuspendCatching {
-                        UserApi.moviePosters(movieId, targetPage, sort.apiValue, forceRefresh = isRefresh)
-                    }
-                }
-
-            val aniZipInfo = aniZipDeferred?.await()
-            val tenraiUrls = tenraiDeferred?.await()
-            val communityResult = communityDeferred.await()
-
-            if (fetchExternal) {
-                aniZipItems = aniZipInfo?.posters?.toAniZipArtworks("poster").orEmpty()
-                tenraiItems = tenraiUrls.orEmpty().toTenraiArtworks()
-                externalLoaded = true
-            }
-            communityResult
-                .onSuccess { res ->
-                    val merged =
-                        if (reset) {
-                            res.items
-                        } else {
-                            val seen = items.mapNotNull { it.id ?: it.image }.toHashSet()
-                            items + res.items.filter { (it.id ?: it.image) !in seen }
-                        }
-                    items = merged
-                    if (reset || res.mine != null) mine = res.mine
-                    page = targetPage
-                    hasMore = res.items.isNotEmpty()
-                }.onFailure { err ->
-                    val msg = err.toUserMessage()
-                    if (reset && items.isEmpty()) {
-                        errorMsg = msg
-                    } else {
-                        snackbar.show(scope, msg)
-                    }
-                    hasMore = false
-                }
-            loading = false
-            refreshing = false
-            loadingMore = false
-        }
-    }
-
-    LaunchedEffect(movieId, sort) {
-        items = emptyList()
-        hasMore = true
-        loadPage(targetPage = 0, reset = true)
-    }
 
     val pickImage =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -266,7 +147,7 @@ fun PosterGalleryScreen(
                 runSuspendCatching { UserApi.uploadMoviePoster(movieId, fileName, bytes) }
                     .onSuccess {
                         snackbar.show(scope, ctx.getString(R.string.gallery_upload_success))
-                        loadPage(targetPage = 0, reset = true, isRefresh = true)
+                        viewModel.onUploaded()
                     }.onFailure { err ->
                         snackbar.show(scope, err.toUserMessage())
                     }
@@ -277,7 +158,7 @@ fun PosterGalleryScreen(
     fun handleUploadClick() {
         if (uploading) return
         if (!requireGalleryLogin(ctx, snackbar, scope, onNeedLogin)) return
-        if (mine != null) {
+        if (ui.mine != null) {
             snackbar.show(scope, ctx.getString(R.string.gallery_upload_exists))
             return
         }
@@ -293,9 +174,9 @@ fun PosterGalleryScreen(
             total > 0 && last >= total - 4
         }
     }
-    LaunchedEffect(nearEnd, loading, loadingMore, hasMore) {
-        if (nearEnd && !loading && !loadingMore && hasMore && items.isNotEmpty()) {
-            loadPage(targetPage = page + 1, reset = false)
+    LaunchedEffect(nearEnd, ui.loading, ui.loadingMore, ui.hasMore, ui.items.size) {
+        if (nearEnd) {
+            viewModel.loadNextPage()
         }
     }
 
@@ -309,8 +190,8 @@ fun PosterGalleryScreen(
         onNeedLogin = onNeedLogin,
         artwork = artwork,
         target = target,
-        getItems = { items },
-        setItems = { items = it },
+        getItems = { viewModel.ui.value.items },
+        setItems = { next -> viewModel.updateItems { next } },
         getViewerItem = { viewerItem },
         setViewerItem = { viewerItem = it },
         voteApi = UserApi::moviePosterAction,
@@ -327,8 +208,7 @@ fun PosterGalleryScreen(
             onNeedLogin = onNeedLogin,
             artworkId = posterId,
             onDeleted = {
-                items = items.filterNot { it.id == posterId }
-                if (mine?.id == posterId) mine = null
+                viewModel.onDeleted(posterId)
                 if (viewerItem?.second?.id == posterId) viewerItem = null
             },
             deleteApi = UserApi::moviePosterDelete,
@@ -386,7 +266,7 @@ fun PosterGalleryScreen(
         },
         floatingActionButton = {
             SortFloatingActionButton(
-                current = sort,
+                current = ui.sort,
                 expanded = fabExpanded,
                 iconOf = { it.icon },
                 labelOf = { stringResource(it.labelRes) },
@@ -397,8 +277,8 @@ fun PosterGalleryScreen(
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = { loadPage(targetPage = 0, reset = true, isRefresh = true) },
+                isRefreshing = ui.refreshing,
+                onRefresh = { viewModel.refresh() },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val topInset = LocalTopInset.current
@@ -417,7 +297,7 @@ fun PosterGalleryScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    mine?.let { m ->
+                    ui.mine?.let { m ->
                         item(key = "mine", span = { GridItemSpan(maxLineSpan) }) {
                             GalleryMineCard(
                                 mine = m,
@@ -429,7 +309,7 @@ fun PosterGalleryScreen(
                     }
 
                     when {
-                        loading && !refreshing -> {
+                        ui.loading && !ui.refreshing -> {
                             items(
                                 count = 6,
                                 key = { "poster-ph-$it" },
@@ -438,7 +318,7 @@ fun PosterGalleryScreen(
                             }
                         }
 
-                        displayItems.isEmpty() -> {
+                        ui.displayItems.isEmpty() -> {
                             item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
@@ -448,7 +328,7 @@ fun PosterGalleryScreen(
                                     AnimatedEmptyState(
                                         icon = Icons.Outlined.PhotoLibrary,
                                         title = stringResource(R.string.gallery_poster_empty_title),
-                                        message = errorMsg ?: stringResource(R.string.gallery_poster_empty_desc),
+                                        message = ui.errorMsg ?: stringResource(R.string.gallery_poster_empty_desc),
                                     )
                                     if (!activePosterUrl.isNullOrBlank()) {
                                         Poster(
@@ -468,7 +348,7 @@ fun PosterGalleryScreen(
 
                         else -> {
                             itemsIndexed(
-                                items = displayItems,
+                                items = ui.displayItems,
                                 key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
                             ) { _, artwork ->
                                 PosterArtworkCard(
@@ -488,7 +368,7 @@ fun PosterGalleryScreen(
                                 )
                             }
 
-                            if (loadingMore) {
+                            if (ui.loadingMore) {
                                 items(
                                     count = 2,
                                     key = { "poster-more-ph-$it" },
@@ -506,12 +386,12 @@ fun PosterGalleryScreen(
     if (showSortSheet) {
         OptionSelectionSheet(
             options = GallerySort.entries,
-            current = sort,
+            current = ui.sort,
             iconOf = { it.icon },
             labelOf = { stringResource(it.labelRes) },
             onDismiss = { showSortSheet = false },
             onSelect = { selected ->
-                sort = selected
+                viewModel.setSort(selected)
                 showSortSheet = false
             },
         )

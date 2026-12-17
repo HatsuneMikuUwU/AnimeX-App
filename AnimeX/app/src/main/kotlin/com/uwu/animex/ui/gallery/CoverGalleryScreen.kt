@@ -47,11 +47,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,14 +59,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
-import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.MovieArtwork
-import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -91,7 +89,8 @@ import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.async
+import com.uwu.animex.ui.viewmodel.ArtworkGalleryKind
+import com.uwu.animex.ui.viewmodel.ArtworkGalleryViewModel
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
@@ -110,7 +109,17 @@ fun CoverGalleryScreen(
     val backdrop = rememberBlurBackdrop()
     val listState = rememberLazyListState()
 
-    var sort by rememberSaveable(movieId) { mutableStateOf(GallerySort.Top) }
+    val viewModel: ArtworkGalleryViewModel =
+        viewModel(
+            factory = ArtworkGalleryViewModel.factory(movieId, ArtworkGalleryKind.COVER),
+            key = "cover:$movieId",
+        )
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
     var showSortSheet by remember { mutableStateOf(false) }
     val fabExpanded = isListScrollingUp(listState)
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
@@ -118,103 +127,9 @@ fun CoverGalleryScreen(
     val customCoverUrl = artworkOverrides[movieId]?.cover
     val activeCoverUrl = customCoverUrl ?: currentCoverUrl
 
-    var items by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
-    var aniZipItems by remember(movieId) { mutableStateOf<List<MovieArtwork>>(emptyList()) }
-    var aniZipLoaded by remember(movieId) { mutableStateOf(false) }
-    var mine by remember(movieId) { mutableStateOf<MovieArtworkMine?>(null) }
-    val displayItems =
-        remember(items, aniZipItems) {
-            if (aniZipItems.isEmpty()) {
-                items
-            } else {
-                val seen = aniZipItems.mapNotNull { it.image?.trim()?.lowercase() }.toHashSet()
-                aniZipItems + items.filter { it.image?.trim()?.lowercase() !in seen }
-            }
-        }
-    var page by remember(movieId) { mutableIntStateOf(0) }
-    var loading by remember(movieId) { mutableStateOf(true) }
-    var refreshing by remember(movieId) { mutableStateOf(false) }
-    var loadingMore by remember(movieId) { mutableStateOf(false) }
-    var hasMore by remember(movieId) { mutableStateOf(true) }
-    var errorMsg by remember(movieId) { mutableStateOf<String?>(null) }
     var viewerItem by remember { mutableStateOf<Pair<String, MovieArtwork?>?>(null) }
     var saving by remember { mutableStateOf(false) }
     var uploading by remember { mutableStateOf(false) }
-
-    fun loadPage(
-        targetPage: Int,
-        reset: Boolean,
-        isRefresh: Boolean = false,
-    ) {
-        scope.launch {
-            if (reset) {
-                if (isRefresh) refreshing = true else loading = true
-                errorMsg = null
-            } else {
-                loadingMore = true
-            }
-            val fetchAniZip = reset && (isRefresh || !aniZipLoaded)
-            val aniZipDeferred =
-                if (fetchAniZip) {
-                    async {
-                        runSuspendCatching {
-                            if (isRefresh) {
-                                AniZip.refresh(movieId, force = true) ?: AniZip.load(movieId)
-                            } else {
-                                AniZip.load(movieId)
-                            }
-                        }.getOrNull()
-                    }
-                } else {
-                    null
-                }
-            val communityDeferred =
-                async {
-                    runSuspendCatching {
-                        UserApi.movieCovers(movieId, targetPage, sort.apiValue, forceRefresh = isRefresh)
-                    }
-                }
-
-            val aniZipInfo = aniZipDeferred?.await()
-            val communityResult = communityDeferred.await()
-
-            if (fetchAniZip) {
-                aniZipItems = aniZipInfo?.covers?.toAniZipArtworks("cover").orEmpty()
-                aniZipLoaded = true
-            }
-            communityResult
-                .onSuccess { res ->
-                    val merged =
-                        if (reset) {
-                            res.items
-                        } else {
-                            val seen = items.mapNotNull { it.id ?: it.image }.toHashSet()
-                            items + res.items.filter { (it.id ?: it.image) !in seen }
-                        }
-                    items = merged
-                    if (reset || res.mine != null) mine = res.mine
-                    page = targetPage
-                    hasMore = res.items.isNotEmpty()
-                }.onFailure { err ->
-                    val msg = err.toUserMessage()
-                    if (reset && items.isEmpty()) {
-                        errorMsg = msg
-                    } else {
-                        snackbar.show(scope, msg)
-                    }
-                    hasMore = false
-                }
-            loading = false
-            refreshing = false
-            loadingMore = false
-        }
-    }
-
-    LaunchedEffect(movieId, sort) {
-        items = emptyList()
-        hasMore = true
-        loadPage(targetPage = 0, reset = true)
-    }
 
     val pickImage =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -231,7 +146,7 @@ fun CoverGalleryScreen(
                 runSuspendCatching { UserApi.uploadMovieCover(movieId, fileName, bytes) }
                     .onSuccess {
                         snackbar.show(scope, ctx.getString(R.string.gallery_upload_success))
-                        loadPage(targetPage = 0, reset = true, isRefresh = true)
+                        viewModel.onUploaded()
                     }.onFailure { err ->
                         snackbar.show(scope, err.toUserMessage())
                     }
@@ -242,7 +157,7 @@ fun CoverGalleryScreen(
     fun handleUploadClick() {
         if (uploading) return
         if (!requireGalleryLogin(ctx, snackbar, scope, onNeedLogin)) return
-        if (mine != null) {
+        if (ui.mine != null) {
             snackbar.show(scope, ctx.getString(R.string.gallery_upload_exists))
             return
         }
@@ -258,9 +173,9 @@ fun CoverGalleryScreen(
             total > 0 && last >= total - 3
         }
     }
-    LaunchedEffect(nearEnd, loading, loadingMore, hasMore) {
-        if (nearEnd && !loading && !loadingMore && hasMore && items.isNotEmpty()) {
-            loadPage(targetPage = page + 1, reset = false)
+    LaunchedEffect(nearEnd, ui.loading, ui.loadingMore, ui.hasMore, ui.items.size) {
+        if (nearEnd) {
+            viewModel.loadNextPage()
         }
     }
 
@@ -274,8 +189,8 @@ fun CoverGalleryScreen(
         onNeedLogin = onNeedLogin,
         artwork = artwork,
         target = target,
-        getItems = { items },
-        setItems = { items = it },
+        getItems = { viewModel.ui.value.items },
+        setItems = { next -> viewModel.updateItems { next } },
         getViewerItem = { viewerItem },
         setViewerItem = { viewerItem = it },
         voteApi = UserApi::movieCoverAction,
@@ -292,8 +207,7 @@ fun CoverGalleryScreen(
             onNeedLogin = onNeedLogin,
             artworkId = coverId,
             onDeleted = {
-                items = items.filterNot { it.id == coverId }
-                if (mine?.id == coverId) mine = null
+                viewModel.onDeleted(coverId)
                 if (viewerItem?.second?.id == coverId) viewerItem = null
             },
             deleteApi = UserApi::movieCoverDelete,
@@ -351,7 +265,7 @@ fun CoverGalleryScreen(
         },
         floatingActionButton = {
             SortFloatingActionButton(
-                current = sort,
+                current = ui.sort,
                 expanded = fabExpanded,
                 iconOf = { it.icon },
                 labelOf = { stringResource(it.labelRes) },
@@ -362,8 +276,8 @@ fun CoverGalleryScreen(
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = { loadPage(targetPage = 0, reset = true, isRefresh = true) },
+                isRefreshing = ui.refreshing,
+                onRefresh = { viewModel.refresh() },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val topInset = LocalTopInset.current
@@ -380,7 +294,7 @@ fun CoverGalleryScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    mine?.let { m ->
+                    ui.mine?.let { m ->
                         item(key = "mine") {
                             GalleryMineCard(
                                 mine = m,
@@ -392,7 +306,7 @@ fun CoverGalleryScreen(
                     }
 
                     when {
-                        loading && !refreshing -> {
+                        ui.loading && !ui.refreshing -> {
                             items(
                                 count = 4,
                                 key = { "cover-ph-$it" },
@@ -401,7 +315,7 @@ fun CoverGalleryScreen(
                             }
                         }
 
-                        displayItems.isEmpty() -> {
+                        ui.displayItems.isEmpty() -> {
                             item(key = "empty") {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
@@ -411,7 +325,7 @@ fun CoverGalleryScreen(
                                     AnimatedEmptyState(
                                         icon = Icons.Outlined.Collections,
                                         title = stringResource(R.string.gallery_cover_empty_title),
-                                        message = errorMsg ?: stringResource(R.string.gallery_cover_empty_desc),
+                                        message = ui.errorMsg ?: stringResource(R.string.gallery_cover_empty_desc),
                                     )
                                     if (!activeCoverUrl.isNullOrBlank()) {
                                         Poster(
@@ -432,7 +346,7 @@ fun CoverGalleryScreen(
 
                         else -> {
                             itemsIndexed(
-                                items = displayItems,
+                                items = ui.displayItems,
                                 key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
                             ) { _, artwork ->
                                 CoverArtworkCard(
@@ -452,7 +366,7 @@ fun CoverGalleryScreen(
                                 )
                             }
 
-                            if (loadingMore) {
+                            if (ui.loadingMore) {
                                 item(key = "cover-more-ph") {
                                     CoverArtworkCardPlaceholder()
                                 }
@@ -467,12 +381,12 @@ fun CoverGalleryScreen(
     if (showSortSheet) {
         OptionSelectionSheet(
             options = GallerySort.entries,
-            current = sort,
+            current = ui.sort,
             iconOf = { it.icon },
             labelOf = { stringResource(it.labelRes) },
             onDismiss = { showSortSheet = false },
             onSelect = { selected ->
-                sort = selected
+                viewModel.setSort(selected)
                 showSortSheet = false
             },
         )

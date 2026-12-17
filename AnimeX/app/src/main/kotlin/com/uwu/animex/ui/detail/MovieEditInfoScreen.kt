@@ -67,7 +67,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -81,13 +80,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDatePickerDialog
 import com.uwu.animex.ui.common.AppMotion
@@ -110,7 +108,7 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.MovieEditInfoViewModel
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -239,70 +237,34 @@ fun MovieEditInfoScreen(
     movieId: String,
     movieTitle: String?,
     onBack: () -> Unit,
+    viewModel: MovieEditInfoViewModel =
+        viewModel(
+            factory = MovieEditInfoViewModel.factory(movieId, movieTitle),
+            key = movieId,
+        ),
 ) {
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val backdrop = rememberBlurBackdrop()
 
-    var movie by remember(movieId) { mutableStateOf<Movie?>(null) }
-    var loadingMovie by remember(movieId) { mutableStateOf(true) }
-    var loadError by remember(movieId) { mutableStateOf<String?>(null) }
-    var reloadTick by remember(movieId) { mutableIntStateOf(0) }
-
     var selectedField by remember(movieId) { mutableStateOf<MovieEditField?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
     var submitAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-    var genres by remember { mutableStateOf<List<ExploreItem>>(emptyList()) }
-    var genresLoading by remember { mutableStateOf(false) }
-    var genresError by remember { mutableStateOf<String?>(null) }
-    var genreReloadTick by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(movieId, reloadTick) {
-        loadingMovie = true
-        loadError = null
-        runSuspendCatching { Api.detail(movieId) }.fold(
-            onSuccess = { loaded ->
-                movie = loaded ?: Movie(id = movieId, title = movieTitle)
-            },
-            onFailure = { err ->
-                loadError =
-                    err.message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_edit_info_submit_failed)
-            },
-        )
-        loadingMovie = false
-    }
-
-    LaunchedEffect(selectedField, genreReloadTick) {
-        if (selectedField == MovieEditField.GENRE && genres.isEmpty()) {
-            genresLoading = true
-            genresError = null
-            runSuspendCatching { Api.exploreGenres() }.fold(
-                onSuccess = { list ->
-                    genres = list.filter { !it.id.isNullOrBlank() && it.displayName.isNotBlank() }
-                    if (genres.isEmpty()) {
-                        genresError = AppStrings.get(R.string.str_edit_info_genre_load_failed)
-                    }
-                },
-                onFailure = {
-                    genresError =
-                        it.message?.takeIf { m -> m.isNotBlank() }
-                            ?: AppStrings.get(R.string.str_edit_info_genre_load_failed)
-                },
-            )
-            genresLoading = false
+    LaunchedEffect(selectedField) {
+        if (selectedField == MovieEditField.GENRE) {
+            viewModel.loadGenresIfNeeded()
         }
     }
 
     BackHandler(enabled = selectedField != null) {
-        if (!busy) {
-            errorMsg = null
+        if (!ui.submitting) {
+            viewModel.clearSubmitError()
             selectedField = null
         }
     }
 
-    val effectiveTitle = movie?.title?.takeIf { it.isNotBlank() } ?: movieTitle
+    val effectiveTitle = ui.movie?.title?.takeIf { it.isNotBlank() } ?: movieTitle
 
     Scaffold(
         containerColor = screenContainerColor(),
@@ -313,8 +275,8 @@ fun MovieEditInfoScreen(
                 backdrop = backdrop,
                 onBack = {
                     if (selectedField != null) {
-                        if (!busy) {
-                            errorMsg = null
+                        if (!ui.submitting) {
+                            viewModel.clearSubmitError()
                             selectedField = null
                         }
                     } else {
@@ -347,11 +309,11 @@ fun MovieEditInfoScreen(
         },
         floatingActionButton = {
             AnimatedVisibility(
-                visible = selectedField != null && movie != null,
+                visible = selectedField != null && ui.movie != null,
                 enter = AppMotion.popEnter(),
                 exit = AppMotion.popExit(),
             ) {
-                val canSubmit = !busy && !(selectedField == MovieEditField.GENRE && genresLoading)
+                val canSubmit = !ui.submitting && !(selectedField == MovieEditField.GENRE && ui.genresLoading)
                 ExtendedFloatingActionButton(
                     onClick =
                         hapticClick {
@@ -363,7 +325,7 @@ fun MovieEditInfoScreen(
                             .imePadding()
                             .padding(bottom = LocalMiniPlayerInset.current),
                     icon = {
-                        if (busy) {
+                        if (ui.submitting) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
@@ -383,13 +345,13 @@ fun MovieEditInfoScreen(
             val motion = MaterialTheme.motionScheme
 
             when {
-                loadingMovie -> {
+                ui.loadingMovie -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                 }
 
-                loadError != null && movie == null -> {
+                ui.loadError != null && ui.movie == null -> {
                     Column(
                         Modifier
                             .fillMaxSize()
@@ -398,13 +360,13 @@ fun MovieEditInfoScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = loadError.orEmpty(),
+                            text = ui.loadError.orEmpty(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                         )
                         Spacer(Modifier.height(12.dp))
                         TextButton(
-                            onClick = hapticClick { reloadTick++ },
+                            onClick = hapticClick { viewModel.loadMovie() },
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(AppStrings.get(R.string.str_retry))
@@ -413,7 +375,7 @@ fun MovieEditInfoScreen(
                 }
 
                 else -> {
-                    val currentMovie = movie ?: return@BlurContentBox
+                    val currentMovie = ui.movie ?: return@BlurContentBox
                     Column(
                         modifier =
                             Modifier
@@ -438,7 +400,7 @@ fun MovieEditInfoScreen(
                                 MovieEditFieldMenu(
                                     movie = currentMovie,
                                     onSelect = {
-                                        errorMsg = null
+                                        viewModel.clearSubmitError()
                                         selectedField = it
                                     },
                                 )
@@ -446,43 +408,23 @@ fun MovieEditInfoScreen(
                                 MovieEditFieldEditor(
                                     field = field,
                                     currentValue = currentMovie.valueFor(field),
-                                    genres = genres,
-                                    genresLoading = genresLoading,
-                                    genresError = genresError,
-                                    onRetryGenres = { genreReloadTick++ },
-                                    busy = busy,
-                                    errorMsg = errorMsg,
-                                    onClearError = { errorMsg = null },
+                                    genres = ui.genres,
+                                    genresLoading = ui.genresLoading,
+                                    genresError = ui.genresError,
+                                    onRetryGenres = { viewModel.reloadGenres() },
+                                    busy = ui.submitting,
+                                    errorMsg = ui.submitError,
+                                    onClearError = { viewModel.clearSubmitError() },
                                     onBindSubmit = { action -> submitAction = action },
                                     onSubmit = { value ->
-                                        if (busy) return@MovieEditFieldEditor
-                                        scope.launch {
-                                            busy = true
-                                            errorMsg = null
-                                            runSuspendCatching {
-                                                UserApi.editMovieInfo(
-                                                    movieId = movieId,
-                                                    type = field.apiType,
-                                                    value = value,
-                                                )
-                                            }.fold(
-                                                onSuccess = { serverMsg ->
-                                                    busy = false
-                                                    selectedField = null
-                                                    snackbar.show(
-                                                        scope,
-                                                        serverMsg?.takeIf { it.isNotBlank() }
-                                                            ?: AppStrings.get(R.string.str_edit_info_submitted),
-                                                    )
-                                                },
-                                                onFailure = { err ->
-                                                    busy = false
-                                                    errorMsg =
-                                                        err.message?.takeIf { it.isNotBlank() }
-                                                            ?: AppStrings.get(R.string.str_edit_info_submit_failed)
-                                                },
-                                            )
-                                        }
+                                        viewModel.submitEdit(
+                                            apiType = field.apiType,
+                                            value = value,
+                                            onSuccess = { msg ->
+                                                selectedField = null
+                                                snackbar.show(scope, msg)
+                                            },
+                                        )
                                     },
                                 )
                             }

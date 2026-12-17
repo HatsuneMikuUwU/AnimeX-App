@@ -37,11 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,9 +50,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.MovieContributor
 import com.uwu.animex.ui.background.screenContainerColor
@@ -72,8 +68,7 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.profile.formatCount
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.MovieContributorViewModel
 
 private const val CONTRIBUTOR_LOAD_MORE_THRESHOLD = 4
 
@@ -92,65 +87,14 @@ fun MovieContributorScreen(
     movieTitle: String?,
     onBack: () -> Unit,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
+    viewModel: MovieContributorViewModel =
+        viewModel(
+            factory = MovieContributorViewModel.factory(movieId),
+            key = movieId,
+        ),
 ) {
-    val scope = rememberCoroutineScope()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
-
-    var items by remember(movieId) { mutableStateOf<List<MovieContributor>>(emptyList()) }
-    var page by remember(movieId) { mutableIntStateOf(0) }
-    var loading by remember(movieId) { mutableStateOf(true) }
-    var refreshing by remember(movieId) { mutableStateOf(false) }
-    var loadingMore by remember(movieId) { mutableStateOf(false) }
-    var hasMore by remember(movieId) { mutableStateOf(true) }
-    var loadFailed by remember(movieId) { mutableStateOf(false) }
-    var activeJob by remember(movieId) { mutableStateOf<Job?>(null) }
-
-    fun loadPage(
-        targetPage: Int,
-        reset: Boolean,
-        isRefresh: Boolean = false,
-    ) {
-        if (!reset && (loading || loadingMore || !hasMore)) return
-        activeJob?.cancel()
-        loadFailed = false
-        if (reset) {
-            if (isRefresh) refreshing = true else loading = true
-        } else {
-            loadingMore = true
-        }
-        activeJob =
-            scope.launch {
-                val fetched =
-                    runSuspendCatching {
-                        Api.movieContributors(
-                            movieId = movieId,
-                            page = targetPage,
-                            force = isRefresh || targetPage > 1,
-                        )
-                    }
-                fetched
-                    .onSuccess { list ->
-                        if (reset) {
-                            items = list.distinctBy { it.id_user ?: it.id ?: it.username }
-                        } else {
-                            val existing = items.mapTo(HashSet()) { it.id_user ?: it.id ?: it.username }
-                            items = items + list.filter { existing.add(it.id_user ?: it.id ?: it.username) }
-                        }
-                        page = targetPage
-                        hasMore = list.isNotEmpty()
-                        loadFailed = false
-                    }.onFailure {
-                        loadFailed = true
-                    }
-                loading = false
-                refreshing = false
-                loadingMore = false
-            }
-    }
-
-    LaunchedEffect(movieId) {
-        loadPage(targetPage = 1, reset = true)
-    }
 
     val nearEnd by remember(listState) {
         derivedStateOf {
@@ -160,9 +104,9 @@ fun MovieContributorScreen(
             total > 0 && lastVisible >= total - CONTRIBUTOR_LOAD_MORE_THRESHOLD
         }
     }
-    LaunchedEffect(nearEnd, items.size, hasMore, loading, loadingMore, loadFailed) {
-        if (nearEnd && hasMore && !loading && !loadingMore && !loadFailed && page >= 1) {
-            loadPage(targetPage = page + 1, reset = false)
+    LaunchedEffect(nearEnd, ui.items.size, ui.hasMore, ui.loading, ui.loadingMore, ui.loadFailed) {
+        if (nearEnd) {
+            viewModel.loadMore()
         }
     }
 
@@ -198,10 +142,8 @@ fun MovieContributorScreen(
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = {
-                    if (!refreshing) loadPage(targetPage = 1, reset = true, isRefresh = true)
-                },
+                isRefreshing = ui.refreshing,
+                onRefresh = { viewModel.refresh() },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val topInset = LocalTopInset.current
@@ -218,9 +160,9 @@ fun MovieContributorScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (loading && items.isEmpty()) {
+                    if (ui.loading && ui.items.isEmpty()) {
                         items(6) { ContributorPlaceholderCard() }
-                    } else if (items.isEmpty() && !loadFailed) {
+                    } else if (ui.items.isEmpty() && !ui.loadFailed) {
                         item(key = "empty") {
                             Box(
                                 modifier = Modifier.fillMaxWidth().padding(top = 64.dp),
@@ -235,7 +177,7 @@ fun MovieContributorScreen(
                         }
                     } else {
                         itemsIndexed(
-                            items = items,
+                            items = ui.items,
                             key = { index, item -> contributorKey(item, index) },
                             contentType = { _, _ -> "contributor-card" },
                         ) { _, item ->
@@ -244,24 +186,19 @@ fun MovieContributorScreen(
                                 onOpenProfile = onOpenProfile,
                             )
                         }
-                        if (loadingMore && !loadFailed) {
+                        if (ui.loadingMore && !ui.loadFailed) {
                             items(2) { ContributorPlaceholderCard() }
                         }
                     }
 
-                    if (loadFailed) {
+                    if (ui.loadFailed) {
                         item(key = "retry") {
                             TextButton(
-                                onClick = {
-                                    loadPage(
-                                        targetPage = if (items.isEmpty()) 1 else page + 1,
-                                        reset = items.isEmpty(),
-                                    )
-                                },
+                                onClick = { viewModel.retry() },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    if (items.isEmpty()) {
+                                    if (ui.items.isEmpty()) {
                                         AppStrings.get(R.string.str_contributors_load_failed)
                                     } else {
                                         AppStrings.get(R.string.str_failed_to_load_more_try_again)
