@@ -284,7 +284,7 @@ private suspend fun fetchAniListPublicInfoNetwork(
 
     val resolvedAni = fields.id.takeIf { it > 0 }
     val resolvedMal = fields.idMal?.takeIf { it > 0 }
-    val avg = fields.averageScore?.takeIf { it > 0 }
+    val avg = fields.weightedScore?.takeIf { it > 0 }
     val mean = fields.meanScore?.takeIf { it > 0 }
     val members = fields.popularity?.takeIf { it > 0 }
     val source = fields.source?.rawValue?.takeIf { it.isNotBlank() && it != "UNKNOWN__" }

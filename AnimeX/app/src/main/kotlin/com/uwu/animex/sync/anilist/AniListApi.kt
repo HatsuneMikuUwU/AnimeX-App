@@ -133,7 +133,7 @@ class AniListApi : SyncAPI() {
     private fun buildSyncResult(
         id: Int,
         episodes: Int?,
-        averageScore: Int?,
+        weightedScore: Int?,
         description: String?,
         title: MediaTitleFields?,
         posterExtraLarge: String?,
@@ -154,7 +154,7 @@ class AniListApi : SyncAPI() {
             totalEpisodes = episodes?.takeIf { it > 0 },
             synonyms = title.allTitles(),
             posterUrl = posterExtraLarge ?: posterLarge,
-            publicScore = averageScore?.toDouble(),
+            publicScore = weightedScore?.toDouble(),
             synopsis = description,
             myStatus =
                 if (entryId != null) {
@@ -521,7 +521,7 @@ class AniListApi : SyncAPI() {
         return buildSyncResult(
             id = media.id,
             episodes = media.episodes,
-            averageScore = media.averageScore,
+            weightedScore = media.weightedScore,
             description = media.description,
             title = media.title?.mediaTitleFields,
             posterExtraLarge = media.coverImage?.extraLarge,
@@ -613,7 +613,7 @@ class AniListApi : SyncAPI() {
             buildSyncResult(
                 id = media.id,
                 episodes = media.episodes,
-                averageScore = media.averageScore,
+                weightedScore = media.weightedScore,
                 description = media.description,
                 title = media.title?.mediaTitleFields,
                 posterExtraLarge = media.coverImage?.extraLarge,

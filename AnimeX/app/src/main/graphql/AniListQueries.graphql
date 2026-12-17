@@ -45,7 +45,7 @@ fragment ViewerOptionsFields on User {
 fragment PublicMediaFields on Media {
   id
   idMal
-  averageScore
+  weightedScore
   meanScore
   popularity
   source
@@ -395,7 +395,7 @@ query GetMediaForSync($id: Int) {
     id
     idMal
     episodes
-    averageScore
+    weightedScore
     description(asHtml: false)
     title {
       ...MediaTitleFields
@@ -442,7 +442,7 @@ query GetMediaLoadWithEdit($id: Int) {
     id
     idMal
     episodes
-    averageScore
+    weightedScore
     description(asHtml: false)
     title {
       ...MediaTitleFields
