@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 class JsonDiskCache(
     private val dirName: String,
-    private val maxFiles: Int = 256,
+    private val maxFiles: Int = 1024,
     private val gson: Gson = Gson(),
 ) {
     @Volatile

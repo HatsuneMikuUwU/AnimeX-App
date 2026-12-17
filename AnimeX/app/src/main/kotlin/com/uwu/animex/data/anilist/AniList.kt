@@ -54,10 +54,34 @@ data class AniFavorite(
     val synonyms: List<String>? = null,
 )
 
+data class AniProfileFavItem(
+    val id: Int,
+    val name: String,
+    val imageUrl: String? = null,
+    val siteUrl: String? = null,
+)
+
+data class AniProfileFavourites(
+    val anime: List<AniProfileFavItem> = emptyList(),
+    val characters: List<AniProfileFavItem> = emptyList(),
+    val staff: List<AniProfileFavItem> = emptyList(),
+    val studios: List<AniProfileFavItem> = emptyList(),
+) {
+    val isEmpty: Boolean
+        get() = anime.isEmpty() && characters.isEmpty() && staff.isEmpty() && studios.isEmpty()
+}
+
 data class AniListUser(
     val id: Int? = null,
     val name: String? = null,
     val avatar: String? = null,
+    val bannerImage: String? = null,
+    val about: String? = null,
+    val donatorTier: Int? = null,
+    val donatorBadge: String? = null,
+    val moderatorRoles: List<String>? = null,
+    val previousNames: List<String>? = null,
+    val favourites: AniProfileFavourites? = null,
     val createdAt: Long? = null,
     val stats: ListStats? = null,
 )

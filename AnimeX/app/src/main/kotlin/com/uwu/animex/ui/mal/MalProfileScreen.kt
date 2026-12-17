@@ -138,7 +138,15 @@ fun MalProfileScreen(
                         picture = user?.picture,
                         location = user?.location,
                         birthday = user?.birthday?.let { prettyDate(it, "yyyy-MM-dd", "MMM d, yyyy") },
+                        gender = user?.gender?.replaceFirstChar { it.uppercase() },
+                        timeZone = user?.time_zone,
                         joined = user?.joined_at?.let { prettyDate(it, "yyyy-MM-dd'T'HH:mm:ssXXX", "MMM d, yyyy") },
+                        badges =
+                            if (user?.is_supporter == true) {
+                                listOf(AppStrings.get(R.string.str_supporter))
+                            } else {
+                                emptyList()
+                            },
                     ),
                 tab = tab,
                 historyContent = {

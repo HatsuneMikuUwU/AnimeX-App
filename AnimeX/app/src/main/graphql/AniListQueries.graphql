@@ -222,6 +222,59 @@ query GetViewerOverview {
     avatar {
       large
     }
+    bannerImage
+    about(asHtml: false)
+    donatorTier
+    donatorBadge
+    moderatorRoles
+    previousNames {
+      name
+    }
+    favourites {
+      anime(page: 1, perPage: 25) {
+        nodes {
+          id
+          siteUrl
+          title {
+            ...MediaTitleFields
+          }
+          coverImage {
+            large
+          }
+        }
+      }
+      characters(page: 1, perPage: 25) {
+        nodes {
+          id
+          siteUrl
+          name {
+            userPreferred
+          }
+          image {
+            large
+          }
+        }
+      }
+      staff(page: 1, perPage: 25) {
+        nodes {
+          id
+          siteUrl
+          name {
+            userPreferred
+          }
+          image {
+            large
+          }
+        }
+      }
+      studios(page: 1, perPage: 25) {
+        nodes {
+          id
+          name
+          siteUrl
+        }
+      }
+    }
     createdAt
     statistics {
       anime {

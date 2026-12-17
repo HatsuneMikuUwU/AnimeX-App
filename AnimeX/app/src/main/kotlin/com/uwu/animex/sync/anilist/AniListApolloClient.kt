@@ -47,7 +47,7 @@ import kotlin.time.Duration.Companion.days
  *
  * Uses the same two-tier normalized cache architecture as AniSync:
  * 1. Memory cache (10 MB)
- * 2. SQLite normalized cache (`apollo_cache.db`, trimmed to 16 MB in maintenance)
+ * 2. SQLite normalized cache (`apollo_cache.db`, trimmed to 64 MB in maintenance)
  *
  * All network calls flow through [NetworkModule.client] (inheriting DoH, connection pooling,
  * and [com.uwu.animex.core.network.HostRateLimiterInterceptor]) and pass through
@@ -57,7 +57,7 @@ object AniListApolloClient {
     private const val TAG = "AniListApollo"
     private const val ENDPOINT = "https://graphql.anilist.co"
     private const val MEMORY_CACHE_BYTES = 10 * 1024 * 1024 // 10 MB
-    private const val MAX_DISK_CACHE_BYTES = 16L * 1024 * 1024 // 16 MB
+    private const val MAX_DISK_CACHE_BYTES = 64L * 1024 * 1024 // 64 MB
     private const val TRIM_FACTOR = 0.1f
     private const val CACHE_DB_NAME = "apollo_cache.db"
     private val DEFAULT_MAX_AGE = 1.days

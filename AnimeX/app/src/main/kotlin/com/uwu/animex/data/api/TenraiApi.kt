@@ -113,7 +113,7 @@ object TenraiApi {
 
     private val recListType = object : TypeToken<List<TenraiRecommendation>>() {}.type
     private val stringListType = object : TypeToken<List<String>>() {}.type
-    private val disk = JsonDiskCache(dirName = "tenrai_cache", maxFiles = 384)
+    private val disk = JsonDiskCache(dirName = "tenrai_cache", maxFiles = 1024)
     private val etagCache = ConcurrentHashMap<Int, EtagEntry>()
     private val inFlight = ConcurrentHashMap<Int, CompletableDeferred<List<TenraiRecommendation>>>()
     private val flagsInFlight = ConcurrentHashMap<Int, CompletableDeferred<TenraiEpisodeFlags>>()

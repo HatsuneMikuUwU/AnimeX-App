@@ -607,7 +607,7 @@ class MALApi : SyncAPI() {
             "$API/users/@me"
                 .toHttpUrl()
                 .newBuilder()
-                .addQueryParameter("fields", "anime_statistics")
+                .addQueryParameter("fields", "anime_statistics,gender,time_zone,is_supporter")
                 .build()
         return gson.fromJson(call(auth?.token?.accessToken) { it.url(url) }, MalUser::class.java)
     }

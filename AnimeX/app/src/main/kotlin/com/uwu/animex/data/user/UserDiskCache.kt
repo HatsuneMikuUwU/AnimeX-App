@@ -32,10 +32,10 @@ object UserDiskCache {
     private val notificationMem =
         TtlCache<String, List<AnimeinNotification>>(maxEntries = 32, ttlMs = NOTIFICATION_TTL_MS)
 
-    private val otherProfileDisk = JsonDiskCache("user_other_profile_cache", maxFiles = 128)
-    private val otherFavoritesDisk = JsonDiskCache("user_other_favorites_cache", maxFiles = 128)
-    private val discussionDisk = JsonDiskCache("user_discussion_cache", maxFiles = 200)
-    private val notificationDisk = JsonDiskCache("user_notifications_cache", maxFiles = 64)
+    private val otherProfileDisk = JsonDiskCache("user_other_profile_cache", maxFiles = 512)
+    private val otherFavoritesDisk = JsonDiskCache("user_other_favorites_cache", maxFiles = 512)
+    private val discussionDisk = JsonDiskCache("user_discussion_cache", maxFiles = 512)
+    private val notificationDisk = JsonDiskCache("user_notifications_cache", maxFiles = 256)
 
     fun init(context: Context) {
         otherProfileDisk.init(context)

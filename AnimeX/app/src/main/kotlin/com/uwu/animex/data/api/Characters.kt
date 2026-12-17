@@ -39,7 +39,7 @@ internal object TitleNoise {
 
 object CharacterRepo {
     private val listType = object : TypeToken<List<AnimeCharacter>>() {}.type
-    private val disk = JsonDiskCache(dirName = "characters_cache", maxFiles = 128)
+    private val disk = JsonDiskCache(dirName = "characters_cache", maxFiles = 512)
     private val cache =
         TtlCache<String, List<AnimeCharacter>>(maxEntries = 40, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
 

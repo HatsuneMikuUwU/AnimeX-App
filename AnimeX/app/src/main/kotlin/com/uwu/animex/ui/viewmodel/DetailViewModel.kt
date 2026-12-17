@@ -180,7 +180,7 @@ data class AnimeScoreInfo(
 
 object AnimeScoreCache {
     private val ram = TtlCache<String, AnimeScoreInfo>(maxEntries = 256, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
-    private val disk = JsonDiskCache(dirName = "tracker_info_cache_v4", maxFiles = 256)
+    private val disk = JsonDiskCache(dirName = "tracker_info_cache_v4", maxFiles = 1024)
 
     private fun freshTtlMs(): Long = CachePolicy.ttlMs(CacheKind.DETAIL)
 

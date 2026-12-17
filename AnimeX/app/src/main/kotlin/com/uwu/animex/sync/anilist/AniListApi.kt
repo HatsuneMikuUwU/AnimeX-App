@@ -8,6 +8,8 @@ import com.uwu.animex.R
 import com.uwu.animex.core.security.Secrets
 import com.uwu.animex.data.anilist.AniFavorite
 import com.uwu.animex.data.anilist.AniListUser
+import com.uwu.animex.data.anilist.AniProfileFavItem
+import com.uwu.animex.data.anilist.AniProfileFavourites
 import com.uwu.animex.data.history.HISTORY_TODAY
 import com.uwu.animex.data.history.ProfileHistoryItem
 import com.uwu.animex.data.history.historyGroup
@@ -332,6 +334,22 @@ class AniListApi : SyncAPI() {
         return total
     }
 
+    private fun cleanAniListBio(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val cleaned =
+            raw
+                .replace(Regex("~!([\\s\\S]*?)!~"), "")
+                .replace(Regex("!\\[[^\\]]*]\\([^)]*\\)"), "")
+                .replace(Regex("img\\d*%?\\([^)]*\\)", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1")
+                .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+                .replace(Regex("<[^>]+>"), "")
+                .replace(Regex("[*_~`#]+"), "")
+                .replace(Regex("\\n{3,}"), "\n\n")
+                .trim()
+        return cleaned.takeIf { it.isNotBlank() }
+    }
+
     private fun lengthOrder(key: String?): Int = key?.takeWhile { it.isDigit() }?.toIntOrNull() ?: Int.MAX_VALUE
 
     suspend fun profile(
@@ -405,10 +423,70 @@ class AniListApi : SyncAPI() {
                     .filter { it.key != null }
                     .sortedByDescending { it.key?.toIntOrNull() ?: 0 }
 
+            val favs = viewer.favourites
+            val profileFavourites =
+                AniProfileFavourites(
+                    anime =
+                        favs?.anime?.nodes.orEmpty().filterNotNull().mapNotNull { n ->
+                            val title = n.title?.mediaTitleFields.displayRomajiFirst().ifBlank { return@mapNotNull null }
+                            AniProfileFavItem(
+                                id = n.id,
+                                name = title,
+                                imageUrl = n.coverImage?.large,
+                                siteUrl = n.siteUrl ?: "$mainUrl/anime/${n.id}",
+                            )
+                        },
+                    characters =
+                        favs?.characters?.nodes.orEmpty().filterNotNull().mapNotNull { n ->
+                            val name = n.name?.userPreferred?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            AniProfileFavItem(
+                                id = n.id,
+                                name = name,
+                                imageUrl = n.image?.large,
+                                siteUrl = n.siteUrl ?: "$mainUrl/character/${n.id}",
+                            )
+                        },
+                    staff =
+                        favs?.staff?.nodes.orEmpty().filterNotNull().mapNotNull { n ->
+                            val name = n.name?.userPreferred?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            AniProfileFavItem(
+                                id = n.id,
+                                name = name,
+                                imageUrl = n.image?.large,
+                                siteUrl = n.siteUrl ?: "$mainUrl/staff/${n.id}",
+                            )
+                        },
+                    studios =
+                        favs?.studios?.nodes.orEmpty().filterNotNull().mapNotNull { n ->
+                            val name = n.name.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            AniProfileFavItem(
+                                id = n.id,
+                                name = name,
+                                siteUrl = n.siteUrl ?: "$mainUrl/studio/${n.id}",
+                            )
+                        },
+                )
+
             AniListUser(
                 id = viewer.id,
                 name = viewer.name,
                 avatar = viewer.avatar?.large,
+                bannerImage = viewer.bannerImage?.takeIf { it.isNotBlank() },
+                about = cleanAniListBio(viewer.about),
+                donatorTier = viewer.donatorTier?.takeIf { it > 0 },
+                donatorBadge = viewer.donatorBadge?.takeIf { it.isNotBlank() },
+                moderatorRoles =
+                    viewer.moderatorRoles
+                        .orEmpty()
+                        .filterNotNull()
+                        .map { it.rawValue }
+                        .filter { it.isNotBlank() },
+                previousNames =
+                    viewer.previousNames
+                        .orEmpty()
+                        .mapNotNull { it?.name?.trim()?.takeIf { n -> n.isNotBlank() } }
+                        .distinct(),
+                favourites = profileFavourites.takeUnless { it.isEmpty },
                 createdAt = viewer.createdAt?.toLong(),
                 stats =
                     ListStats(

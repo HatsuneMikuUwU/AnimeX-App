@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.anilist.AniListUser
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -115,7 +116,11 @@ fun AniListProfileScreen(
                     ProfileInfo(
                         name = u?.name,
                         picture = u?.avatar,
+                        banner = u?.bannerImage,
+                        bio = u?.about,
                         joined = u?.createdAt?.let { formatEpochSeconds(it, "MMM d, yyyy") },
+                        badges = buildAniListBadges(u),
+                        previousNames = u?.previousNames.orEmpty(),
                     ),
                 tab = tab,
                 historyContent = {
@@ -132,8 +137,10 @@ fun AniListProfileScreen(
             ) {
                 AniListStatsSection(
                     stats = u?.stats,
+                    favourites = u?.favourites,
                     loading = statsLoading,
                     onRetry = { viewModel.refreshUser() },
+                    onOpenUrl = { url -> val _ = runCatching { uriHandler.openUri(url) } },
                 )
             }
         }
@@ -147,3 +154,24 @@ private fun formatEpochSeconds(
     runCatching {
         java.text.SimpleDateFormat(pattern, Locale.getDefault()).format(java.util.Date(seconds * 1000))
     }.getOrNull()?.takeIf { it.isNotBlank() }
+
+private fun buildAniListBadges(user: AniListUser?): List<String> {
+    if (user == null) return emptyList()
+    val out = ArrayList<String>()
+    val donatorBadge = user.donatorBadge?.takeIf { it.isNotBlank() }
+    if (donatorBadge != null) {
+        out.add(donatorBadge)
+    } else if ((user.donatorTier ?: 0) > 0) {
+        out.add(AppStrings.get(R.string.str_donator))
+    }
+    user.moderatorRoles.orEmpty().forEach { role ->
+        val label =
+            role
+                .lowercase(Locale.US)
+                .split('_')
+                .filter { it.isNotBlank() }
+                .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
+        if (label.isNotBlank() && label !in out) out.add(label)
+    }
+    return out
+}

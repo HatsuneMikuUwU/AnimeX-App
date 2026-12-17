@@ -56,9 +56,12 @@ data class MalUser(
     val id: Long? = null,
     val name: String? = null,
     val picture: String? = null,
+    val gender: String? = null,
     val location: String? = null,
     val birthday: String? = null,
     val joined_at: String? = null,
+    val time_zone: String? = null,
+    val is_supporter: Boolean? = null,
     val anime_statistics: MalStats? = null,
 )
 

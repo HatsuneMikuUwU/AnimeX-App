@@ -186,7 +186,7 @@ private val aniListPublicCache =
         maxEntries = 128,
         ttlMs = 30 * 60 * 1000L,
     )
-private val aniListPublicDisk = JsonDiskCache(dirName = "anilist_public_cache_v2", maxFiles = 256)
+private val aniListPublicDisk = JsonDiskCache(dirName = "anilist_public_cache_v2", maxFiles = 1024)
 private val aniListPublicInflight =
     ConcurrentHashMap<String, CompletableDeferred<AniListApi.Companion.PublicAnimeInfo?>>()
 

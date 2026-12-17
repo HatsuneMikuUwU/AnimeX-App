@@ -30,7 +30,7 @@ object SimilarRepo {
     private const val MATCH_CONCURRENCY = 4
 
     private val listType = object : TypeToken<List<SimilarMovie>>() {}.type
-    private val disk = JsonDiskCache(dirName = "similar_cache", maxFiles = 128)
+    private val disk = JsonDiskCache(dirName = "similar_cache", maxFiles = 512)
     private val cache =
         TtlCache<String, List<SimilarMovie>>(maxEntries = 40, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
 

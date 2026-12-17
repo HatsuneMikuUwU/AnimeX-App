@@ -7,6 +7,7 @@
 package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -46,7 +47,10 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PlayCircleOutline
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Star
@@ -63,12 +67,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
@@ -236,10 +242,16 @@ internal fun LoginPrompt(
 internal class ProfileInfo(
     val name: String?,
     val picture: String?,
+    val banner: String? = null,
+    val bio: String? = null,
     val email: String? = null,
     val location: String? = null,
     val birthday: String? = null,
+    val gender: String? = null,
+    val timeZone: String? = null,
     val joined: String? = null,
+    val badges: List<String> = emptyList(),
+    val previousNames: List<String> = emptyList(),
 )
 
 @Composable
@@ -306,55 +318,170 @@ private val profileTabs: List<ProfileTab>
 @Composable
 private fun ProfileHero(user: ProfileInfo) {
     val cs = MaterialTheme.colorScheme
+    val bg = screenContainerColor()
     val pic = user.picture
+    val banner = user.banner?.takeIf { it.isNotBlank() }
     Column(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        RotatingCookieFrame {
-            if (!pic.isNullOrBlank()) {
-                AsyncImage(
-                    model = pic,
-                    contentDescription = AppStrings.get(R.string.settings_profile_photo_cd),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
+        if (banner != null) {
+            Box(
+                Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .height(156.dp)
+                        .clip(RoundedCornerShape(30.dp))
+                        .background(cs.surfaceContainer),
+                ) {
+                    AsyncImage(
+                        model = banner,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    0f to Color.Transparent,
+                                    0.45f to Color.Transparent,
+                                    1f to bg.copy(alpha = 0.6f),
+                                ),
+                            ),
+                    )
+                }
+                Box(
+                    Modifier
+                        .padding(top = 96.dp)
+                        .clip(MaterialShapes.Cookie12Sided.toShape())
+                        .background(bg)
+                        .padding(5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ProfileAvatarFrame(pic)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        } else {
+            ProfileAvatarFrame(pic)
+            Spacer(Modifier.height(20.dp))
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                user.name ?: AppStrings.get(R.string.settings_loading_wait),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = cs.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (user.previousNames.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    AppStrings.get(R.string.fmt_previously_known_as, user.previousNames.joinToString(", ")),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-            } else {
-                Icon(
-                    Icons.Outlined.AccountCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                    tint = cs.onPrimary,
+            }
+            Spacer(Modifier.height(12.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                user.badges.filter { it.isNotBlank() }.forEach { badge ->
+                    InfoPill(Icons.Outlined.Verified, badge, highlighted = true)
+                }
+                user.email?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Email, it) }
+                user.location?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.LocationOn, it) }
+                user.birthday?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Cake, it) }
+                user.gender?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Person, it) }
+                user.timeZone?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Public, it) }
+                InfoPill(
+                    Icons.Outlined.Schedule,
+                    if (user.joined != null) {
+                        AppStrings.get(R.string.fmt_joined_since, user.joined)
+                    } else {
+                        AppStrings.get(R.string.settings_loading_wait)
+                    },
                 )
             }
         }
-        Spacer(Modifier.height(20.dp))
+        user.bio?.takeIf { it.isNotBlank() }?.let { bio ->
+            Spacer(Modifier.height(16.dp))
+            ProfileBioCard(bio)
+        }
+    }
+}
+
+@Composable
+private fun ProfileAvatarFrame(pic: String?) {
+    val cs = MaterialTheme.colorScheme
+    RotatingCookieFrame {
+        if (!pic.isNullOrBlank()) {
+            AsyncImage(
+                model = pic,
+                contentDescription = AppStrings.get(R.string.settings_profile_photo_cd),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                Icons.Outlined.AccountCircle,
+                contentDescription = null,
+                modifier = Modifier.size(64.dp),
+                tint = cs.onPrimary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProfileBioCard(bio: String) {
+    val cs = MaterialTheme.colorScheme
+    var expanded by remember(bio) { mutableStateOf(false) }
+    var canExpand by remember(bio) { mutableStateOf(false) }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(cs.surfaceContainer)
+            .animateContentSize()
+            .then(if (canExpand || expanded) Modifier.hapticClick { expanded = !expanded } else Modifier)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
-            user.name ?: AppStrings.get(R.string.settings_loading_wait),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = cs.onSurface,
+            bio,
+            style = MaterialTheme.typography.bodyMedium,
+            color = cs.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = if (expanded) Int.MAX_VALUE else 3,
             overflow = TextOverflow.Ellipsis,
+            onTextLayout = { result ->
+                if (!expanded && result.hasVisualOverflow) canExpand = true
+            },
         )
-        Spacer(Modifier.height(12.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            user.email?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Email, it) }
-            user.location?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.LocationOn, it) }
-            user.birthday?.let { InfoPill(Icons.Outlined.Cake, it) }
-            InfoPill(
-                Icons.Outlined.Schedule,
-                if (user.joined !=
-                    null
-                ) {
-                    AppStrings.get(R.string.fmt_joined_since, user.joined)
-                } else {
-                    AppStrings.get(R.string.settings_loading_wait)
-                },
+        if (canExpand || expanded) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                AppStrings.get(if (expanded) R.string.str_show_less else R.string.str_read_more),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = cs.primary,
             )
         }
     }
@@ -374,18 +501,22 @@ internal fun prettyDate(
 private fun InfoPill(
     icon: ImageVector,
     text: String,
+    highlighted: Boolean = false,
 ) {
     val cs = MaterialTheme.colorScheme
+    val bg = if (highlighted) cs.secondaryContainer else cs.surfaceContainer
+    val fg = if (highlighted) cs.onSecondaryContainer else cs.onSurface
+    val tint = if (highlighted) cs.onSecondaryContainer else cs.onSurfaceVariant
     Row(
         Modifier
             .clip(CircleShape)
-            .background(cs.surfaceContainer)
+            .background(bg)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = cs.onSurfaceVariant)
+        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)
         Spacer(Modifier.width(6.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = cs.onSurface)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = fg)
     }
 }
 

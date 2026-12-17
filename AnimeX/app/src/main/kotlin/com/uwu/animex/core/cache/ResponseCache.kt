@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 class ResponseCache(
     private val memoryBytes: Int = defaultMemoryBytes(),
-    private val maxStaleMs: Long = 14L * 24 * 60 * 60 * 1000,
+    private val maxStaleMs: Long = 30L * 24 * 60 * 60 * 1000,
     private val maxDiskBytes: Long = DEFAULT_MAX_DISK_BYTES,
 ) {
     init {
@@ -193,7 +193,7 @@ class ResponseCache(
     }
 
     companion object {
-        const val DEFAULT_MAX_DISK_BYTES = 40L * 1024 * 1024
+        const val DEFAULT_MAX_DISK_BYTES = 128L * 1024 * 1024
         private const val MIN_MEMORY_BYTES = 4 * 1024 * 1024
         private const val MAX_MEMORY_BYTES = 16 * 1024 * 1024
         private const val TRIM_EVERY_WRITES = 50

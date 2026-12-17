@@ -1445,4 +1445,9 @@
     <string name="str_pictures">Pictures</string>
     <string name="str_content_classification">Content classification</string>
     <string name="fmt_episode_number">Episode %1$d</string>
+    <string name="str_mal_login_failed">MAL login failed</string>
+    <string name="str_mal_profile_not_loaded_yet">MAL profile hasn\'t loaded yet</string>
+    <string name="str_supporter">Supporter</string>
+    <string name="str_donator">Donator</string>
+    <string name="fmt_previously_known_as">Previously known as %1$s</string>
 </resources>
