@@ -48,10 +48,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,16 +61,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.ArtworkOverrides
-import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.model.AnimeinNotification
-import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserSession
-import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -86,7 +78,7 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.NotificationCenterViewModel
 
 private enum class CenterTab(
     private val labelProvider: () -> String,
@@ -107,13 +99,14 @@ fun NotificationCenterScreen(
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
     onOpenGlobalChat: () -> Unit = {},
+    viewModel: NotificationCenterViewModel = viewModel(),
 ) {
-    val scope = rememberCoroutineScope()
-    val history by NotificationHistory.items.collectAsStateWithLifecycle()
-    val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
-    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
-    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    val session by UserSession.user.collectAsStateWithLifecycle()
+    val history by viewModel.history.collectAsStateWithLifecycle()
+    val alerts by viewModel.alerts.collectAsStateWithLifecycle()
+    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by viewModel.animeinAccountEnabled.collectAsStateWithLifecycle()
+    val session by viewModel.session.collectAsStateWithLifecycle()
+    val inbox by viewModel.inbox.collectAsStateWithLifecycle()
     val loggedIn = animeinAccountEnabled && session?.isAuthenticated == true
 
     var tab by rememberSaveable { mutableStateOf(CenterTab.History.name) }
@@ -123,55 +116,9 @@ fun NotificationCenterScreen(
         }
     val watching = remember(alerts) { alerts.values.sortedByDescending { it.createdAt } }
 
-    var inboxItems by remember { mutableStateOf<List<AnimeinNotification>>(emptyList()) }
-    var inboxLoading by remember { mutableStateOf(false) }
-    var inboxRefreshing by remember { mutableStateOf(false) }
-    var inboxLoadingMore by remember { mutableStateOf(false) }
-    var inboxPage by remember { mutableIntStateOf(1) }
-    var inboxHasMore by remember { mutableStateOf(true) }
-    var inboxError by remember { mutableStateOf<String?>(null) }
-
-    suspend fun loadInbox(reset: Boolean) {
-        if (!loggedIn) {
-            inboxItems = emptyList()
-            inboxLoading = false
-            inboxRefreshing = false
-            return
-        }
-        val targetPage = if (reset) 1 else inboxPage
-        if (reset) {
-            if (inboxItems.isEmpty()) inboxLoading = true else inboxRefreshing = true
-        } else {
-            if (inboxLoadingMore || !inboxHasMore) return
-            inboxLoadingMore = true
-        }
-        inboxError = null
-        val res = runSuspendCatching { UserApi.userNotifications(page = targetPage) }
-        res
-            .onSuccess { list ->
-                if (reset) {
-                    inboxItems = list
-                    inboxPage = 2
-                } else {
-                    val existingIds = inboxItems.mapNotNull { it.id }.toSet()
-                    val appended = list.filter { it.id == null || it.id !in existingIds }
-                    inboxItems = inboxItems + appended
-                    inboxPage = targetPage + 1
-                }
-                inboxHasMore = list.isNotEmpty()
-            }.onFailure { err ->
-                if (reset && inboxItems.isEmpty()) {
-                    inboxError = err.message ?: AppStrings.get(R.string.str_animein_inbox)
-                }
-            }
-        inboxLoading = false
-        inboxRefreshing = false
-        inboxLoadingMore = false
-    }
-
     LaunchedEffect(current, loggedIn) {
-        if (current == CenterTab.Inbox && loggedIn && inboxItems.isEmpty() && !inboxLoading) {
-            loadInbox(reset = true)
+        if (current == CenterTab.Inbox || !loggedIn) {
+            viewModel.ensureInboxLoaded(loggedIn)
         }
     }
 
@@ -186,7 +133,7 @@ fun NotificationCenterScreen(
         mapOf(
             CenterTab.History to history.size,
             CenterTab.Watching to watching.size,
-            CenterTab.Inbox to inboxItems.size,
+            CenterTab.Inbox to inbox.items.size,
         )
 
     val backdrop = rememberBlurBackdrop()
@@ -210,7 +157,7 @@ fun NotificationCenterScreen(
                         null
                     },
                 trailingDescription = AppStrings.get(R.string.str_clear_all_history),
-                onTrailingClick = { NotificationHistory.clear() },
+                onTrailingClick = { viewModel.clearHistory() },
             )
         },
         containerColor = screenContainerColor(),
@@ -282,7 +229,7 @@ fun NotificationCenterScreen(
                                         actionIcon = Icons.Outlined.Close,
                                         actionDescription = AppStrings.get(R.string.str_remove_from_history),
                                         onClick = { onOpen(item.mediaId) },
-                                        onAction = { NotificationHistory.remove(item) },
+                                        onAction = { viewModel.removeHistory(item) },
                                     )
                                 }
                             }
@@ -320,7 +267,7 @@ fun NotificationCenterScreen(
                                         actionIcon = Icons.Outlined.NotificationsOff,
                                         actionDescription = AppStrings.get(R.string.str_stop_watching),
                                         onClick = { onOpen(item.movieId) },
-                                        onAction = { EpisodeAlerts.disable(item.movieId) },
+                                        onAction = { viewModel.disableAlert(item.movieId) },
                                     )
                                 }
                             }
@@ -335,17 +282,17 @@ fun NotificationCenterScreen(
                             )
                         } else {
                             ExpressivePullToRefreshBox(
-                                isRefreshing = inboxRefreshing,
-                                onRefresh = { scope.launch { loadInbox(reset = true) } },
+                                isRefreshing = inbox.refreshing,
+                                onRefresh = { viewModel.refreshInbox(loggedIn) },
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
                                 when {
-                                    inboxLoading && inboxItems.isEmpty() -> {
+                                    inbox.loading && inbox.items.isEmpty() -> {
                                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                             AppLoadingIndicator()
                                         }
                                     }
-                                    inboxError != null && inboxItems.isEmpty() -> {
+                                    inbox.error != null && inbox.items.isEmpty() -> {
                                         Box(
                                             Modifier.fillMaxSize().padding(horizontal = 24.dp),
                                             contentAlignment = Alignment.Center,
@@ -355,12 +302,12 @@ fun NotificationCenterScreen(
                                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                             ) {
                                                 Text(
-                                                    inboxError.orEmpty(),
+                                                    inbox.error.orEmpty(),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
                                                 TextButton(
-                                                    onClick = hapticClick { scope.launch { loadInbox(reset = true) } },
+                                                    onClick = hapticClick { viewModel.refreshInbox(loggedIn) },
                                                     shapes = ButtonDefaults.shapes(),
                                                 ) {
                                                     Text(AppStrings.get(R.string.str_retry))
@@ -368,7 +315,7 @@ fun NotificationCenterScreen(
                                             }
                                         }
                                     }
-                                    inboxItems.isEmpty() -> {
+                                    inbox.items.isEmpty() -> {
                                         AnimatedEmptyState(
                                             icon = CenterTab.Inbox.icon,
                                             title = AppStrings.get(R.string.str_animein_inbox_empty),
@@ -382,7 +329,7 @@ fun NotificationCenterScreen(
                                             verticalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
                                             items(
-                                                inboxItems,
+                                                inbox.items,
                                                 key = { it.id ?: "${it.code}-${it.date}-${it.message.hashCode()}" },
                                             ) { item ->
                                                 AnimeinInboxCard(
@@ -394,21 +341,15 @@ fun NotificationCenterScreen(
                                                     },
                                                 )
                                             }
-                                            if (inboxHasMore) {
+                                            if (inbox.hasMore) {
                                                 item(key = "inbox-load-more") {
                                                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                         TextButton(
-                                                            onClick = hapticClick {
-                                                                scope.launch {
-                                                                    loadInbox(
-                                                                        reset = false,
-                                                                    )
-                                                                }
-                                                            },
-                                                            enabled = !inboxLoadingMore,
+                                                            onClick = hapticClick { viewModel.loadMoreInbox(loggedIn) },
+                                                            enabled = !inbox.loadingMore,
                                                             shapes = ButtonDefaults.shapes(),
                                                         ) {
-                                                            if (inboxLoadingMore) {
+                                                            if (inbox.loadingMore) {
                                                                 AppLoadingIndicator(Modifier.size(18.dp))
                                                             } else {
                                                                 Text(

@@ -67,6 +67,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,10 +85,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.BuildConfig
 import com.uwu.animex.R
-import com.uwu.animex.core.notification.AdminFcmSender
-import com.uwu.animex.core.notification.AdminNotifyPayload
 import com.uwu.animex.core.notification.AdminNotifyType
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.ui.background.screenContainerColor
@@ -111,30 +112,39 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.AdminNotifyViewModel
 
 @Composable
-fun AdminNotifyScreen(onBack: () -> Unit) {
+fun AdminNotifyScreen(
+    onBack: () -> Unit,
+    viewModel: AdminNotifyViewModel = viewModel(factory = AdminNotifyViewModel.factory(LocalContext.current)),
+) {
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
 
-    var config by remember { mutableStateOf(AdminFcmSender.loadConfig(ctx)) }
-    val hasVault = remember { AdminFcmSender.hasEmbeddedVault() }
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
+    val config = ui.config
+    val hasVault = ui.hasVault
+    val unlocking = ui.unlocking
+    val sending = ui.sending
+    val selectedType = ui.selectedType
+
     val codeState = rememberTextFieldState()
     var showCode by remember { mutableStateOf(false) }
-    var unlocking by remember { mutableStateOf(false) }
 
-    var selectedType by remember { mutableStateOf(AdminNotifyType.DEV_ANNOUNCEMENT) }
     val defaultTitle = stringResource(R.string.str_dev_announcement_default_title)
     val titleState = rememberTextFieldState(initialText = defaultTitle)
     val bodyState = rememberTextFieldState()
     val urlState = rememberTextFieldState()
     val versionState = rememberTextFieldState(initialText = BuildConfig.VERSION_NAME)
 
-    var sending by remember { mutableStateOf(false) }
     var showLockDialog by remember { mutableStateOf(false) }
     var showConfirmSend by remember { mutableStateOf(false) }
     var selectedGreetingSlot by remember { mutableStateOf(GreetingTimeSlot.forCurrentHour()) }
@@ -154,25 +164,8 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
     }
 
     fun tryUnlock() {
-        val code = codeState.text.toString().trim()
-        if (code.isEmpty() || unlocking) return
-        unlocking = true
-        scope.launch {
-            val res = AdminFcmSender.unlockVault(ctx, code)
-            unlocking = false
-            res.fold(
-                onSuccess = { saved ->
-                    config = saved
-                    codeState.setTextAndPlaceCursorAtEnd("")
-                    snackbar.show(scope, ctx.getString(R.string.admin_notify_unlocked_ok))
-                },
-                onFailure = { err ->
-                    snackbar.show(
-                        scope,
-                        err.message ?: ctx.getString(R.string.admin_notify_unlock_failed),
-                    )
-                },
-            )
+        viewModel.unlock(codeState.text.toString()) {
+            codeState.setTextAndPlaceCursorAtEnd("")
         }
     }
 
@@ -363,7 +356,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
                                     val active = selectedType == type
                                     ExpressiveChip(
                                         label = label,
-                                        onClick = { selectedType = type },
+                                        onClick = { viewModel.selectType(type) },
                                         modifier = Modifier.weight(weight),
                                         containerColor = if (active) cs.primary else cs.surfaceContainerHighest,
                                         contentColor = if (active) cs.onPrimary else cs.onSurfaceVariant,
@@ -543,9 +536,7 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
             confirmButton = {
                 DialogDestructiveButton(stringResource(R.string.str_lock)) {
                     showLockDialog = false
-                    AdminFcmSender.lock(ctx)
-                    config = AdminFcmSender.loadConfig(ctx)
-                    snackbar.show(scope, ctx.getString(R.string.admin_notify_locked_ok))
+                    viewModel.lock()
                 }
             },
             dismissButton = { DialogCancelButton { showLockDialog = false } },
@@ -592,30 +583,12 @@ fun AdminNotifyScreen(onBack: () -> Unit) {
             confirmButton = {
                 DialogConfirmButton(stringResource(R.string.str_send)) {
                     showConfirmSend = false
-                    sending = true
-                    scope.launch {
-                        val payload =
-                            AdminNotifyPayload(
-                                type = selectedType,
-                                title = titleState.text.toString(),
-                                body = bodyState.text.toString(),
-                                url = urlState.text.toString(),
-                                version = versionState.text.toString(),
-                            )
-                        val result = AdminFcmSender.send(ctx, payload)
-                        sending = false
-                        result.fold(
-                            onSuccess = {
-                                snackbar.show(scope, ctx.getString(R.string.admin_notify_sent_ok, selectedType.topic))
-                            },
-                            onFailure = { err ->
-                                snackbar.show(
-                                    scope,
-                                    err.message ?: ctx.getString(R.string.settings_unknown_error),
-                                )
-                            },
-                        )
-                    }
+                    viewModel.send(
+                        title = titleState.text.toString(),
+                        body = bodyState.text.toString(),
+                        url = urlState.text.toString(),
+                        version = versionState.text.toString(),
+                    )
                 }
             },
             dismissButton = { DialogCancelButton { showConfirmSend = false } },

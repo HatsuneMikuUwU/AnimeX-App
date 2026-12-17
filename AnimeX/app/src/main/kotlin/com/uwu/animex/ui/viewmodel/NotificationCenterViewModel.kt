@@ -1,0 +1,140 @@
+package com.uwu.animex.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.uwu.animex.R
+import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.ArtworkOverrides
+import com.uwu.animex.data.local.EpisodeAlerts
+import com.uwu.animex.data.model.AnimeinNotification
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.notifications.subscription.NotificationHistory
+import com.uwu.animex.notifications.subscription.SubscriptionStore
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class NotificationInboxUi(
+    val items: List<AnimeinNotification> = emptyList(),
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val loadingMore: Boolean = false,
+    val page: Int = 1,
+    val hasMore: Boolean = true,
+    val error: String? = null,
+)
+
+class NotificationCenterViewModel : ViewModel() {
+    val history = NotificationHistory.items
+    val alerts = EpisodeAlerts.alerts
+    val artworkOverrides = ArtworkOverrides.overrides
+    val animeinAccountEnabled = AnimeinAccountPrefs.enabled
+    val session = UserSession.user
+
+    private val _inbox = MutableStateFlow(NotificationInboxUi())
+    val inbox: StateFlow<NotificationInboxUi> = _inbox.asStateFlow()
+
+    private var inboxJob: Job? = null
+
+    fun ensureInboxLoaded(loggedIn: Boolean) {
+        if (!loggedIn) {
+            inboxJob?.cancel()
+            _inbox.value = NotificationInboxUi()
+            return
+        }
+        val cur = _inbox.value
+        if (cur.items.isEmpty() && !cur.loading) {
+            loadInbox(loggedIn = true, reset = true)
+        }
+    }
+
+    fun refreshInbox(loggedIn: Boolean) {
+        loadInbox(loggedIn = loggedIn, reset = true)
+    }
+
+    fun loadMoreInbox(loggedIn: Boolean) {
+        loadInbox(loggedIn = loggedIn, reset = false)
+    }
+
+    fun clearHistory() {
+        NotificationHistory.clear()
+    }
+
+    fun removeHistory(item: SubscriptionStore) {
+        NotificationHistory.remove(item)
+    }
+
+    fun disableAlert(movieId: String) {
+        EpisodeAlerts.disable(movieId)
+    }
+
+    private fun loadInbox(
+        loggedIn: Boolean,
+        reset: Boolean,
+    ) {
+        if (!loggedIn) {
+            inboxJob?.cancel()
+            _inbox.value = NotificationInboxUi()
+            return
+        }
+        val cur = _inbox.value
+        if (!reset && (cur.loadingMore || !cur.hasMore)) return
+        if (reset) {
+            inboxJob?.cancel()
+        }
+        val targetPage = if (reset) 1 else cur.page
+        _inbox.update { state ->
+            state.copy(
+                loading = if (reset && state.items.isEmpty()) true else state.loading,
+                refreshing = if (reset && state.items.isNotEmpty()) true else state.refreshing,
+                loadingMore = if (!reset) true else state.loadingMore,
+                error = null,
+            )
+        }
+        inboxJob =
+            viewModelScope.launch {
+                val res = runSuspendCatching { UserApi.userNotifications(page = targetPage) }
+                res
+                    .onSuccess { list ->
+                        _inbox.update { state ->
+                            val nextItems =
+                                if (reset) {
+                                    list
+                                } else {
+                                    val existingIds = state.items.mapNotNull { it.id }.toSet()
+                                    val appended = list.filter { it.id == null || it.id !in existingIds }
+                                    state.items + appended
+                                }
+                            state.copy(
+                                items = nextItems,
+                                page = if (reset) 2 else targetPage + 1,
+                                hasMore = list.isNotEmpty(),
+                                loading = false,
+                                refreshing = false,
+                                loadingMore = false,
+                            )
+                        }
+                    }.onFailure { err ->
+                        _inbox.update { state ->
+                            state.copy(
+                                error =
+                                    if (reset && state.items.isEmpty()) {
+                                        err.message ?: AppStrings.get(R.string.str_animein_inbox)
+                                    } else {
+                                        state.error
+                                    },
+                                loading = false,
+                                refreshing = false,
+                                loadingMore = false,
+                            )
+                        }
+                    }
+            }
+    }
+}
