@@ -95,6 +95,33 @@ class MALApi : SyncAPI() {
                 .build()
         }
 
+        data class PublicRelation(
+            val id: Int,
+            val title: String,
+            val relationType: String,
+            val isManga: Boolean = false,
+            val coverUrl: String? = null,
+            val siteUrl: String,
+        )
+
+        data class PublicRecommendation(
+            val id: Int,
+            val title: String,
+            val numRecommendations: Int = 0,
+            val coverUrl: String? = null,
+            val siteUrl: String,
+        )
+
+        data class PublicStatusBucket(
+            val status: String,
+            val amount: Int,
+        )
+
+        data class PublicPicture(
+            val medium: String,
+            val large: String,
+        )
+
         data class PublicAnimeInfo(
             val malId: Int? = null,
             val score: Double? = null,
@@ -104,7 +131,12 @@ class MALApi : SyncAPI() {
             val scoringUsers: Int? = null,
             val source: String? = null,
             val rating: String? = null,
+            val nsfw: String? = null,
             val background: String? = null,
+            val relations: List<PublicRelation> = emptyList(),
+            val recommendations: List<PublicRecommendation> = emptyList(),
+            val statusDistribution: List<PublicStatusBucket> = emptyList(),
+            val pictures: List<PublicPicture> = emptyList(),
         )
 
         suspend fun fetchPublicInfo(malId: Int): PublicAnimeInfo? =
@@ -112,10 +144,13 @@ class MALApi : SyncAPI() {
                 val clientId = CLIENT_ID.trim()
                 if (clientId.isEmpty() || malId <= 0) return@withContext null
                 try {
+                    val fields =
+                        "mean,rank,popularity,num_list_users,num_scoring_users,source,rating,nsfw," +
+                            "background,related_anime,related_manga,recommendations,statistics,pictures"
                     val req =
                         Request
                             .Builder()
-                            .url("$API/anime/$malId?fields=mean,rank,popularity,num_list_users,num_scoring_users,source,rating,background")
+                            .url("$API/anime/$malId?fields=$fields")
                             .header("Accept", "application/json")
                             .header("X-MAL-CLIENT-ID", clientId)
                             .get()
@@ -132,12 +167,115 @@ class MALApi : SyncAPI() {
                         val scoringUsers = obj.get("num_scoring_users")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
                         val source = obj.get("source")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
                         val rating = obj.get("rating")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                        val nsfw = obj.get("nsfw")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
                         val background =
                             obj.get("background")
                                 ?.takeIf { !it.isJsonNull }
                                 ?.asString
                                 ?.trim()
                                 ?.takeIf { it.isNotBlank() }
+
+                        fun parseRelations(
+                            key: String,
+                            isManga: Boolean,
+                        ): List<PublicRelation> {
+                            val arr = obj.get(key)?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
+                            val pathPrefix = if (isManga) "manga" else "anime"
+                            return arr.mapNotNull { el ->
+                                val item = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                                val node = item.get("node")?.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                                val rid = node.get("id")?.takeIf { !it.isJsonNull }?.asInt ?: return@mapNotNull null
+                                val title = node.get("title")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                val relType =
+                                    item.get("relation_type_formatted")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?: item.get("relation_type")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                if (rid <= 0 || title.isBlank() || relType.isBlank()) return@mapNotNull null
+                                val pic = node.get("main_picture")?.takeIf { it.isJsonObject }?.asJsonObject
+                                val cover =
+                                    pic?.get("large")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                                        ?: pic?.get("medium")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                                PublicRelation(
+                                    id = rid,
+                                    title = title,
+                                    relationType = relType,
+                                    isManga = isManga,
+                                    coverUrl = cover,
+                                    siteUrl = "https://myanimelist.net/$pathPrefix/$rid",
+                                )
+                            }
+                        }
+
+                        val relations =
+                            (parseRelations("related_anime", false) + parseRelations("related_manga", true))
+                                .distinctBy { Triple(it.id, it.isManga, it.relationType) }
+                                .take(20)
+
+                        val recommendations =
+                            obj.get("recommendations")
+                                ?.takeIf { it.isJsonArray }
+                                ?.asJsonArray
+                                ?.mapNotNull { el ->
+                                    val item = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                                    val node = item.get("node")?.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                                    val rid = node.get("id")?.takeIf { !it.isJsonNull }?.asInt ?: return@mapNotNull null
+                                    val title = node.get("title")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                    if (rid <= 0 || title.isBlank()) return@mapNotNull null
+                                    val numRec = item.get("num_recommendations")?.takeIf { !it.isJsonNull }?.asInt ?: 0
+                                    val pic = node.get("main_picture")?.takeIf { it.isJsonObject }?.asJsonObject
+                                    val cover =
+                                        pic?.get("large")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                                            ?: pic?.get("medium")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                                    PublicRecommendation(
+                                        id = rid,
+                                        title = title,
+                                        numRecommendations = numRec,
+                                        coverUrl = cover,
+                                        siteUrl = "https://myanimelist.net/anime/$rid",
+                                    )
+                                }?.sortedByDescending { it.numRecommendations }
+                                ?.distinctBy { it.id }
+                                ?.take(10)
+                                .orEmpty()
+
+                        val statusDist =
+                            obj.get("statistics")
+                                ?.takeIf { it.isJsonObject }
+                                ?.asJsonObject
+                                ?.get("status")
+                                ?.takeIf { it.isJsonObject }
+                                ?.asJsonObject
+                                ?.let { st ->
+                                    fun parseCount(field: String): Int =
+                                        st.get(field)
+                                            ?.takeIf { !it.isJsonNull }
+                                            ?.let { el -> runCatching { el.asInt }.getOrNull() ?: el.asString.toIntOrNull() }
+                                            ?: 0
+                                    listOf(
+                                        "CURRENT" to parseCount("watching"),
+                                        "COMPLETED" to parseCount("completed"),
+                                        "PLANNING" to parseCount("plan_to_watch"),
+                                        "PAUSED" to parseCount("on_hold"),
+                                        "DROPPED" to parseCount("dropped"),
+                                    ).filter { it.second > 0 }
+                                        .map { PublicStatusBucket(status = it.first, amount = it.second) }
+                                }.orEmpty()
+
+                        val pictures =
+                            obj.get("pictures")
+                                ?.takeIf { it.isJsonArray }
+                                ?.asJsonArray
+                                ?.mapNotNull { el ->
+                                    val pic = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                                    val med = pic.get("medium")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                    val lrg = pic.get("large")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                    val bestMed = med.ifBlank { lrg }
+                                    val bestLrg = lrg.ifBlank { med }
+                                    if (bestMed.isNotBlank()) PublicPicture(medium = bestMed, large = bestLrg) else null
+                                }?.distinctBy { it.large }
+                                ?.take(12)
+                                .orEmpty()
+
                         PublicAnimeInfo(
                             malId = malId,
                             score = score,
@@ -147,7 +285,12 @@ class MALApi : SyncAPI() {
                             scoringUsers = scoringUsers,
                             source = source,
                             rating = rating,
+                            nsfw = nsfw,
                             background = background,
+                            relations = relations,
+                            recommendations = recommendations,
+                            statusDistribution = statusDist,
+                            pictures = pictures,
                         )
                     }
                 } catch (e: CancellationException) {

@@ -186,7 +186,7 @@ private val aniListPublicCache =
         maxEntries = 128,
         ttlMs = 30 * 60 * 1000L,
     )
-private val aniListPublicDisk = JsonDiskCache(dirName = "anilist_public_cache", maxFiles = 256)
+private val aniListPublicDisk = JsonDiskCache(dirName = "anilist_public_cache_v2", maxFiles = 256)
 private val aniListPublicInflight =
     ConcurrentHashMap<String, CompletableDeferred<AniListApi.Companion.PublicAnimeInfo?>>()
 
@@ -282,37 +282,89 @@ private suspend fun fetchAniListPublicInfoNetwork(
             else -> null
         } ?: return null
 
+    fun cleanEnum(raw: String?): String? = raw?.takeIf { it.isNotBlank() && it != "UNKNOWN__" }
+
     val resolvedAni = fields.id.takeIf { it > 0 }
     val resolvedMal = fields.idMal?.takeIf { it > 0 }
     val avg = fields.weightedScore?.takeIf { it > 0 }
     val mean = fields.meanScore?.takeIf { it > 0 }
     val members = fields.popularity?.takeIf { it > 0 }
-    val source = fields.source?.rawValue?.takeIf { it.isNotBlank() && it != "UNKNOWN__" }
+    val favourites = fields.favourites?.takeIf { it > 0 }
+    val trending = fields.trending?.takeIf { it > 0 }
+    val source = cleanEnum(fields.source?.rawValue)
+    val country = fields.countryOfOrigin?.trim()?.takeIf { it.isNotBlank() }
+    val hashtag = fields.hashtag?.trim()?.takeIf { it.isNotBlank() }
+
+    val studioEdges = fields.studios?.edges.orEmpty().filterNotNull()
+    val mainStudioNames =
+        studioEdges
+            .filter { it.isMain || it.node?.isAnimationStudio == true }
+            .mapNotNull { it.node?.name?.trim()?.takeIf(String::isNotBlank) }
+            .toSet()
+    val producerStudios =
+        studioEdges
+            .filter { !it.isMain && it.node?.isAnimationStudio != true }
+            .mapNotNull { it.node?.name?.trim()?.takeIf(String::isNotBlank) }
+            .filter { it !in mainStudioNames }
+            .distinct()
+
+    val nextAiring =
+        fields.nextAiringEpisode?.let { next ->
+            if (next.episode > 0 && next.airingAt > 0) {
+                AniListApi.Companion.PublicAiring(
+                    episode = next.episode,
+                    airingAt = next.airingAt.toLong(),
+                )
+            } else {
+                null
+            }
+        }
 
     var ratedRank: Int? = null
     var popRank: Int? = null
-    for (ranking in fields.rankings.orEmpty()) {
-        if (ranking == null || ranking.allTime != true) continue
-        val rankVal = ranking.rank.takeIf { it > 0 } ?: continue
-        if (ranking.type == MediaRankType.RATED && ratedRank == null) ratedRank = rankVal
-        if (ranking.type == MediaRankType.POPULAR && popRank == null) popRank = rankVal
-    }
+    val allRankings =
+        fields.rankings
+            .orEmpty()
+            .filterNotNull()
+            .mapNotNull { ranking ->
+                val rankVal = ranking.rank.takeIf { it > 0 } ?: return@mapNotNull null
+                if (ranking.allTime == true) {
+                    if (ranking.type == MediaRankType.RATED && ratedRank == null) ratedRank = rankVal
+                    if (ranking.type == MediaRankType.POPULAR && popRank == null) popRank = rankVal
+                }
+                val ctx = ranking.context.trim()
+                if (ctx.isBlank()) return@mapNotNull null
+                AniListApi.Companion.PublicRanking(
+                    rank = rankVal,
+                    type = ranking.type.rawValue,
+                    context = ctx,
+                    year = ranking.year?.takeIf { it > 0 },
+                    season = cleanEnum(ranking.season?.rawValue),
+                    allTime = ranking.allTime == true,
+                )
+            }.distinctBy { Triple(it.rank, it.context, it.year) }
+            .take(8)
 
     val topTags =
         fields.tags
             .orEmpty()
             .filterNotNull()
-            .filter { it.isMediaSpoiler != true && it.isGeneralSpoiler != true }
             .mapNotNull { tag ->
                 val name = tag.name.trim()
                 val rank = tag.rank ?: 0
                 if (name.isNotBlank() && rank > 0) {
-                    AniListApi.Companion.PublicTag(name = name, rank = rank)
+                    AniListApi.Companion.PublicTag(
+                        name = name,
+                        rank = rank,
+                        description = tag.description?.trim()?.takeIf { it.isNotBlank() },
+                        category = tag.category?.trim()?.takeIf { it.isNotBlank() },
+                        isSpoiler = tag.isMediaSpoiler == true || tag.isGeneralSpoiler == true,
+                    )
                 } else {
                     null
                 }
             }.sortedByDescending { it.rank }
-            .take(10)
+            .take(24)
 
     val topStaff =
         fields.staff
@@ -323,39 +375,156 @@ private suspend fun fetchAniListPublicInfoNetwork(
                 val role = edge.role?.trim().orEmpty()
                 val full = edge.node?.name?.full?.trim().orEmpty()
                 if (full.isNotBlank() && role.isNotBlank()) {
-                    AniListApi.Companion.PublicStaff(name = full, role = role)
+                    AniListApi.Companion.PublicStaff(
+                        name = full,
+                        role = role,
+                        imageUrl = edge.node?.image?.medium?.trim()?.takeIf { it.isNotBlank() },
+                    )
                 } else {
                     null
                 }
             }.distinctBy { it.name to it.role }
-            .take(6)
+            .take(12)
+
+    val relations =
+        fields.relations
+            ?.edges
+            .orEmpty()
+            .filterNotNull()
+            .mapNotNull { edge ->
+                val node = edge.node ?: return@mapNotNull null
+                val title = node.title?.mediaTitleFields.displayEnglishFirst().trim()
+                val relType = cleanEnum(edge.relationType?.rawValue) ?: return@mapNotNull null
+                if (node.id <= 0 || title.isBlank()) return@mapNotNull null
+                AniListApi.Companion.PublicRelation(
+                    id = node.id,
+                    title = title,
+                    relationType = relType,
+                    format = cleanEnum(node.format?.rawValue),
+                    status = cleanEnum(node.status?.rawValue),
+                    episodes = node.episodes?.takeIf { it > 0 },
+                    coverUrl = node.coverImage?.large?.trim()?.takeIf { it.isNotBlank() },
+                    siteUrl = node.siteUrl?.trim()?.takeIf { it.isNotBlank() },
+                )
+            }.distinctBy { it.id to it.relationType }
+            .take(20)
+
+    val recommendations =
+        fields.recommendations
+            ?.nodes
+            .orEmpty()
+            .filterNotNull()
+            .mapNotNull { rec ->
+                val media = rec.mediaRecommendation ?: return@mapNotNull null
+                val title = media.title?.mediaTitleFields.displayEnglishFirst().trim()
+                if (media.id <= 0 || title.isBlank()) return@mapNotNull null
+                AniListApi.Companion.PublicRecommendation(
+                    id = media.id,
+                    title = title,
+                    format = cleanEnum(media.format?.rawValue),
+                    score = media.weightedScore?.takeIf { it > 0 },
+                    rating = rec.rating ?: 0,
+                    coverUrl = media.coverImage?.large?.trim()?.takeIf { it.isNotBlank() },
+                    siteUrl = media.siteUrl?.trim()?.takeIf { it.isNotBlank() },
+                )
+            }.distinctBy { it.id }
+            .take(10)
+
+    val scoreDist =
+        fields.stats
+            ?.scoreDistribution
+            .orEmpty()
+            .filterNotNull()
+            .mapNotNull { bucket ->
+                val s = bucket.score?.takeIf { it > 0 } ?: return@mapNotNull null
+                val a = bucket.amount?.takeIf { it > 0 } ?: return@mapNotNull null
+                AniListApi.Companion.PublicScoreBucket(score = s, amount = a)
+            }.sortedBy { it.score }
+
+    val statusOrder = listOf("CURRENT", "COMPLETED", "PLANNING", "PAUSED", "DROPPED")
+    val statusDist =
+        fields.stats
+            ?.statusDistribution
+            .orEmpty()
+            .filterNotNull()
+            .mapNotNull { bucket ->
+                val st = cleanEnum(bucket.status?.rawValue) ?: return@mapNotNull null
+                val a = bucket.amount?.takeIf { it > 0 } ?: return@mapNotNull null
+                AniListApi.Companion.PublicStatusBucket(status = st, amount = a)
+            }.sortedBy { statusOrder.indexOf(it.status).let { idx -> if (idx == -1) Int.MAX_VALUE else idx } }
 
     val topLinks =
         fields.externalLinks
             .orEmpty()
             .filterNotNull()
-            .filter { it.type == ExternalLinkType.INFO || it.type == ExternalLinkType.SOCIAL }
-            .mapNotNull { link ->
+            .filter {
+                it.isDisabled != true &&
+                    (
+                        it.type == ExternalLinkType.INFO ||
+                            it.type == ExternalLinkType.SOCIAL ||
+                            it.type == ExternalLinkType.STREAMING
+                    )
+            }.mapNotNull { link ->
                 val site = link.site.trim()
                 val url = link.url?.trim().orEmpty()
                 if (site.isNotBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
-                    AniListApi.Companion.PublicExternalLink(site = site, url = url)
+                    AniListApi.Companion.PublicExternalLink(
+                        site = site,
+                        url = url,
+                        type = cleanEnum(link.type?.rawValue),
+                        language = link.language?.trim()?.takeIf { it.isNotBlank() },
+                    )
                 } else {
                     null
                 }
             }.distinctBy { it.url }
-            .take(6)
+            .take(16)
+
+    val streamingEpisodes =
+        fields.streamingEpisodes
+            .orEmpty()
+            .filterNotNull()
+            .mapNotNull { ep ->
+                val title = ep.title?.trim().orEmpty()
+                val url = ep.url?.trim().orEmpty()
+                if (title.isNotBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
+                    AniListApi.Companion.PublicStreamingEpisode(
+                        title = title,
+                        url = url,
+                        site = ep.site?.trim()?.takeIf { it.isNotBlank() },
+                        thumbnail = ep.thumbnail?.trim()?.takeIf { it.isNotBlank() },
+                    )
+                } else {
+                    null
+                }
+            }.take(24)
 
     return AniListApi.Companion.PublicAnimeInfo(
         aniId = resolvedAni,
         malId = resolvedMal,
+        siteUrl = fields.siteUrl?.trim()?.takeIf { it.isNotBlank() },
+        countryOfOrigin = country,
+        source = source,
+        hashtag = hashtag,
+        isAdult = fields.isAdult == true,
+        isLicensed = fields.isLicensed,
         score = avg ?: mean,
+        meanScore = mean,
         rank = ratedRank,
         popularityRank = popRank,
         members = members,
-        source = source,
+        favourites = favourites,
+        trending = trending,
+        producers = producerStudios,
+        nextAiring = nextAiring,
+        rankings = allRankings,
         tags = topTags,
         staff = topStaff,
+        relations = relations,
+        recommendations = recommendations,
+        scoreDistribution = scoreDist,
+        statusDistribution = statusDist,
         externalLinks = topLinks,
+        streamingEpisodes = streamingEpisodes,
     )
 }

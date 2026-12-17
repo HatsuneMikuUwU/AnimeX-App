@@ -29,9 +29,7 @@
 }
 -keep class com.uwu.animex.data.model.** { *; }
 -keep class com.uwu.animex.ui.viewmodel.AnimeScoreInfo { *; }
--keep class com.uwu.animex.ui.viewmodel.TrackerTag { *; }
--keep class com.uwu.animex.ui.viewmodel.TrackerStaff { *; }
--keep class com.uwu.animex.ui.viewmodel.TrackerLink { *; }
+-keep class com.uwu.animex.ui.viewmodel.Tracker* { *; }
 
 -keepclassmembers enum com.uwu.animex.** {
     public static **[] values();

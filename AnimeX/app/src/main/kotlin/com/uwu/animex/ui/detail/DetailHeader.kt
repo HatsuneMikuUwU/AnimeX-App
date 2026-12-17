@@ -338,8 +338,8 @@ internal fun StatStrip(
     val hideStats = com.uwu.animex.ui.common
         .rememberHideStats()
     val ongoing = !isWaiting && !isAiredFinished(m.status)
-    val showMalScore = syncSource == SyncSource.MAL || syncSource == SyncSource.LOCAL
-    val showAniScore = syncSource == SyncSource.ANILIST || syncSource == SyncSource.LOCAL
+    val showMalScore = syncSource == SyncSource.MAL
+    val showAniScore = syncSource == SyncSource.ANILIST
     val scorePalette =
         listOf(
             scheme.primaryContainer to scheme.onPrimaryContainer,
@@ -350,7 +350,7 @@ internal fun StatStrip(
         if (showMalScore) {
             scores.malScore?.takeIf { it > 0.0 }?.let { score ->
                 StripItem(
-                    label = AppStrings.get(R.string.fmt_tracker_score, "MAL"),
+                    label = AppStrings.get(R.string.str_score),
                     value = String.format(Locale.US, "%.2f", score),
                     icon = Icons.Outlined.Star,
                     container = scheme.primaryContainer,
@@ -363,26 +363,38 @@ internal fun StatStrip(
     val aniScoreTile =
         if (showAniScore) {
             scores.aniListScore?.takeIf { it > 0 }?.let { score ->
-                val (container, content) =
-                    if (malScoreTile != null) {
-                        scheme.secondaryContainer to scheme.onSecondaryContainer
-                    } else {
-                        scheme.primaryContainer to scheme.onPrimaryContainer
-                    }
                 StripItem(
-                    label = AppStrings.get(R.string.fmt_tracker_score, "AniList"),
+                    label = AppStrings.get(R.string.str_score),
                     value = "$score%",
                     icon = Icons.Outlined.Star,
-                    container = container,
-                    content = content,
+                    container = scheme.primaryContainer,
+                    content = scheme.onPrimaryContainer,
                 )
             }
         } else {
             null
         }
     val scoreCount = (if (malScoreTile != null) 1 else 0) + (if (aniScoreTile != null) 1 else 0)
+    val localScore =
+        if (syncSource == SyncSource.LOCAL) {
+            m.score.cleanInfo()?.takeIf { raw ->
+                val parsed = raw.replace(',', '.').toDoubleOrNull()
+                parsed == null || parsed > 0.0
+            }
+        } else {
+            null
+        }
     val baseItems =
         listOfNotNull(
+            localScore?.let { score ->
+                StripItem(
+                    label = AppStrings.get(R.string.str_score),
+                    value = score,
+                    icon = Icons.Outlined.Star,
+                    container = scheme.primaryContainer,
+                    content = scheme.onPrimaryContainer,
+                )
+            },
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
                     AppStrings.get(R.string.str_views),

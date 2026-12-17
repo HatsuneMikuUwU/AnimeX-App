@@ -45,23 +45,52 @@ fragment ViewerOptionsFields on User {
 fragment PublicMediaFields on Media {
   id
   idMal
+  siteUrl
+  countryOfOrigin
+  source(version: 3)
+  hashtag
+  isAdult
+  isLicensed
   weightedScore
   meanScore
   popularity
-  source
+  favourites
+  trending
+  nextAiringEpisode {
+    id
+    episode
+    airingAt
+    timeUntilAiring
+  }
+  studios(sort: [FAVOURITES_DESC]) {
+    edges {
+      isMain
+      node {
+        id
+        name
+        isAnimationStudio
+      }
+    }
+  }
   rankings {
     id
     rank
     type
+    format
+    year
+    season
     allTime
+    context
   }
   tags {
     name
+    description
+    category
     rank
     isMediaSpoiler
     isGeneralSpoiler
   }
-  staff(sort: [RELEVANCE, ID], perPage: 6) {
+  staff(sort: [RELEVANCE, ID], perPage: 12) {
     edges {
       role
       node {
@@ -69,7 +98,59 @@ fragment PublicMediaFields on Media {
         name {
           full
         }
+        image {
+          medium
+        }
       }
+    }
+  }
+  relations {
+    edges {
+      relationType(version: 2)
+      node {
+        id
+        idMal
+        siteUrl
+        type
+        format
+        status(version: 2)
+        episodes
+        title {
+          ...MediaTitleFields
+        }
+        coverImage {
+          large
+        }
+      }
+    }
+  }
+  recommendations(sort: [RATING_DESC], page: 1, perPage: 10) {
+    nodes {
+      id
+      rating
+      mediaRecommendation {
+        id
+        idMal
+        siteUrl
+        format
+        weightedScore
+        title {
+          ...MediaTitleFields
+        }
+        coverImage {
+          large
+        }
+      }
+    }
+  }
+  stats {
+    scoreDistribution {
+      score
+      amount
+    }
+    statusDistribution {
+      status
+      amount
     }
   }
   externalLinks {
@@ -77,6 +158,14 @@ fragment PublicMediaFields on Media {
     site
     url
     type
+    language
+    isDisabled
+  }
+  streamingEpisodes {
+    title
+    thumbnail
+    url
+    site
   }
 }
 

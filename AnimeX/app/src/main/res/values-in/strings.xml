@@ -183,7 +183,6 @@
     <string name="fmt_running">%1$s lagi jalan</string>
     <string name="fmt_running_as_in_style">%1$s, berjalan sebagai %2$s di gaya %3$s</string>
     <string name="fmt_score">Nilai: %1$s</string>
-    <string name="fmt_tracker_score">Skor %1$s</string>
     <string name="str_rank">Peringkat</string>
     <string name="str_popularity">Popularitas</string>
     <string name="str_members">Anggota</string>
@@ -591,8 +590,6 @@
     <string name="str_longer">Lebih lama</string>
     <string name="str_low">Rendah</string>
     <string name="str_lowest_score">Skor terendah</string>
-    <string name="str_mal_login_failed">Gagal masuk MAL</string>
-    <string name="str_mal_profile_not_loaded_yet">Profil MAL belum termuat</string>
     <string name="str_march">Maret</string>
     <string name="str_mark_an_anime_as_watching_or">Tandai anime sebagai Lagi Ditonton atau Mau Ditonton, atau pasang lonceng di halaman detail.</string>
     <string name="str_mark_as_unwatched">Tandai belum ditonton</string>
@@ -850,7 +847,7 @@
     <string name="str_swipe_up">Geser ke atas</string>
     <string name="str_swipe_volume_past_100_to_boost" formatted="false">Geser volume lagi setelah 100% buat naik sampai 200%. Kalau suara pecah, turunin lagi</string>
     <string name="str_switch_quality_on_load_failure">Ganti kualitas kalau gagal load</string>
-    <string name="str_sync_mal">Sinkron MAL</string>
+    <string name="str_sync_trackers">Sinkron MAL &amp; AniList</string>
     <string name="str_synopsis">Sinopsis</string>
     <string name="str_tap_the_bell_icon_on_an">Ketuk ikon lonceng di halaman detail anime.</string>
     <string name="str_tap_the_save_icon_on_cuplix">Tap ikon simpan di Cuplix buat nyimpen yang kamu suka.</string>
@@ -916,7 +913,7 @@
     <string name="str_want_to_join_the_comments">Mau ikut komentar?</string>
     <string name="str_watch_progress_and_anime_status_will">Progres nonton dan status anime bakal otomatis nyambung ke daftar MAL kamu.</string>
     <string name="str_watch_progress_status_and_ratings_will">"Progres nonton, status, dan rating bakal otomatis nyambung ke daftar AniList kamu. Kalau "</string>
-    <string name="str_watch_progress_syncs_to_myanimelist">Progres nonton nyambung ke MyAnimeList</string>
+    <string name="str_watch_progress_syncs_to_trackers">Progres nonton nyambung ke MyAnimeList &amp; AniList</string>
     <string name="str_watch_something_else">Lanjut nonton yang lain?</string>
     <string name="str_watch_status_saved_on_this_device">Status tontonan yang kesimpen di HP ini juga bakal dihapus.</string>
     <string name="str_watch_year">Tahun nonton</string>
@@ -1430,4 +1427,22 @@
     <string name="str_discord_rpc_logout_title">Putuskan Discord?</string>
     <string name="str_discord_rpc_logout">Putuskan</string>
     <string name="fmt_discord_rpc_logout_desc">Putuskan akun %1$s dari Discord Rich Presence?</string>
+    <string name="str_producers">Produser</string>
+    <string name="str_hashtag">Tagar</string>
+    <string name="str_adult_content">Dewasa (18+)</string>
+    <string name="str_licensed">Berlisensi</string>
+    <string name="str_yes">Ya</string>
+    <string name="str_no">Tidak</string>
+    <string name="str_rankings">Peringkat</string>
+    <string name="str_score_distribution">Distribusi skor</string>
+    <string name="str_relations">Anime terkait</string>
+    <string name="str_recommendations">Rekomendasi</string>
+    <string name="str_official_streaming">Streaming resmi</string>
+    <string name="str_show_spoilers">Tampilkan spoiler (%1$d)</string>
+    <string name="str_hide_spoilers">Sembunyikan spoiler</string>
+    <string name="str_spoiler">Spoiler</string>
+    <string name="str_planning">Rencana</string>
+    <string name="str_pictures">Galeri</string>
+    <string name="str_content_classification">Klasifikasi konten</string>
+    <string name="fmt_episode_number">Episode %1$d</string>
 </resources>

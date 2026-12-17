@@ -187,7 +187,6 @@
     <string name="fmt_running">%1$s running</string>
     <string name="fmt_running_as_in_style">%1$s, running as %2$s in %3$s style</string>
     <string name="fmt_score">Score: %1$s</string>
-    <string name="fmt_tracker_score">%1$s Score</string>
     <string name="str_rank">Rank</string>
     <string name="str_popularity">Popularity</string>
     <string name="str_members">Members</string>
@@ -598,8 +597,6 @@
     <string name="str_longer">Longer</string>
     <string name="str_low">Low</string>
     <string name="str_lowest_score">Lowest score</string>
-    <string name="str_mal_login_failed">MAL login failed</string>
-    <string name="str_mal_profile_not_loaded_yet">MAL profile not loaded yet</string>
     <string name="str_march">March</string>
     <string name="str_mark_an_anime_as_watching_or">Mark an anime as Watching or Plan to Watch, or tap the bell on its detail page.</string>
     <string name="str_mark_as_unwatched">Mark as unwatched</string>
@@ -859,7 +856,7 @@
     <string name="str_swipe_up">Swipe up</string>
     <string name="str_swipe_volume_past_100_to_boost" formatted="false">Swipe volume past 100% to boost up to 200%. Lower it if audio distorts</string>
     <string name="str_switch_quality_on_load_failure">Switch quality on load failure</string>
-    <string name="str_sync_mal">Sync MAL</string>
+    <string name="str_sync_trackers">MAL &amp; AniList sync</string>
     <string name="str_synopsis">Synopsis</string>
     <string name="str_tap_the_bell_icon_on_an">Tap the bell icon on an anime\'s detail page.</string>
     <string name="str_tap_the_save_icon_on_cuplix">Tap the save icon on Cuplix to save the ones you like.</string>
@@ -925,7 +922,7 @@
     <string name="str_want_to_join_the_comments">Want to join the comments?</string>
     <string name="str_watch_progress_and_anime_status_will">Watch progress and anime status will automatically sync to your MAL list.</string>
     <string name="str_watch_progress_status_and_ratings_will">"Watch progress, status, and ratings will automatically sync to your AniList. If "</string>
-    <string name="str_watch_progress_syncs_to_myanimelist">Watch progress syncs to MyAnimeList</string>
+    <string name="str_watch_progress_syncs_to_trackers">Watch progress syncs to MyAnimeList &amp; AniList</string>
     <string name="str_watch_something_else">Watch something else?</string>
     <string name="str_watch_status_saved_on_this_device">Watch status saved on this device will also be removed.</string>
     <string name="str_watch_year">Watch year</string>
@@ -1430,4 +1427,22 @@
     <string name="str_discord_rpc_logout_title">Disconnect Discord?</string>
     <string name="str_discord_rpc_logout">Disconnect</string>
     <string name="fmt_discord_rpc_logout_desc">Disconnect %1$s from Discord Rich Presence?</string>
+    <string name="str_producers">Producers</string>
+    <string name="str_hashtag">Hashtag</string>
+    <string name="str_adult_content">Adult (18+)</string>
+    <string name="str_licensed">Licensed</string>
+    <string name="str_yes">Yes</string>
+    <string name="str_no">No</string>
+    <string name="str_rankings">Rankings</string>
+    <string name="str_score_distribution">Score distribution</string>
+    <string name="str_relations">Relations</string>
+    <string name="str_recommendations">Recommendations</string>
+    <string name="str_official_streaming">Official streaming</string>
+    <string name="str_show_spoilers">Show spoilers (%1$d)</string>
+    <string name="str_hide_spoilers">Hide spoilers</string>
+    <string name="str_spoiler">Spoiler</string>
+    <string name="str_planning">Planning</string>
+    <string name="str_pictures">Pictures</string>
+    <string name="str_content_classification">Content classification</string>
+    <string name="fmt_episode_number">Episode %1$d</string>
 </resources>

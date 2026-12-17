@@ -91,29 +91,103 @@ class AniListApi : SyncAPI() {
         data class PublicTag(
             val name: String,
             val rank: Int,
+            val description: String? = null,
+            val category: String? = null,
+            val isSpoiler: Boolean = false,
         )
 
         data class PublicStaff(
             val name: String,
             val role: String,
+            val imageUrl: String? = null,
         )
 
         data class PublicExternalLink(
             val site: String,
             val url: String,
+            val type: String? = null,
+            val language: String? = null,
+        )
+
+        data class PublicAiring(
+            val episode: Int,
+            val airingAt: Long,
+        )
+
+        data class PublicRanking(
+            val rank: Int,
+            val type: String,
+            val context: String,
+            val year: Int? = null,
+            val season: String? = null,
+            val allTime: Boolean = false,
+        )
+
+        data class PublicRelation(
+            val id: Int,
+            val title: String,
+            val relationType: String,
+            val format: String? = null,
+            val status: String? = null,
+            val episodes: Int? = null,
+            val coverUrl: String? = null,
+            val siteUrl: String? = null,
+        )
+
+        data class PublicRecommendation(
+            val id: Int,
+            val title: String,
+            val format: String? = null,
+            val score: Int? = null,
+            val rating: Int = 0,
+            val coverUrl: String? = null,
+            val siteUrl: String? = null,
+        )
+
+        data class PublicScoreBucket(
+            val score: Int,
+            val amount: Int,
+        )
+
+        data class PublicStatusBucket(
+            val status: String,
+            val amount: Int,
+        )
+
+        data class PublicStreamingEpisode(
+            val title: String,
+            val url: String,
+            val site: String? = null,
+            val thumbnail: String? = null,
         )
 
         data class PublicAnimeInfo(
             val aniId: Int? = null,
             val malId: Int? = null,
+            val siteUrl: String? = null,
+            val countryOfOrigin: String? = null,
+            val source: String? = null,
+            val hashtag: String? = null,
+            val isAdult: Boolean = false,
+            val isLicensed: Boolean? = null,
             val score: Int? = null,
+            val meanScore: Int? = null,
             val rank: Int? = null,
             val popularityRank: Int? = null,
             val members: Int? = null,
-            val source: String? = null,
+            val favourites: Int? = null,
+            val trending: Int? = null,
+            val producers: List<String> = emptyList(),
+            val nextAiring: PublicAiring? = null,
+            val rankings: List<PublicRanking> = emptyList(),
             val tags: List<PublicTag> = emptyList(),
             val staff: List<PublicStaff> = emptyList(),
+            val relations: List<PublicRelation> = emptyList(),
+            val recommendations: List<PublicRecommendation> = emptyList(),
+            val scoreDistribution: List<PublicScoreBucket> = emptyList(),
+            val statusDistribution: List<PublicStatusBucket> = emptyList(),
             val externalLinks: List<PublicExternalLink> = emptyList(),
+            val streamingEpisodes: List<PublicStreamingEpisode> = emptyList(),
         )
 
         suspend fun fetchPublicInfo(

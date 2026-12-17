@@ -73,7 +73,6 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.RotatingCookieFrame
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/AnimeX-App"
@@ -101,8 +100,8 @@ private val HIGHLIGHTS: List<AboutHighlight>
             ),
             AboutHighlight(
                 Icons.Outlined.Sync,
-                AppStrings.get(R.string.str_sync_mal),
-                AppStrings.get(R.string.str_watch_progress_syncs_to_myanimelist),
+                AppStrings.get(R.string.str_sync_trackers),
+                AppStrings.get(R.string.str_watch_progress_syncs_to_trackers),
             ),
             AboutHighlight(
                 Icons.Outlined.Notifications,
@@ -120,11 +119,13 @@ private val STACK =
     listOf(
         "Kotlin",
         "Coroutines",
+        "Kotlinx Serialization",
         "Jetpack Compose",
         "Material 3 Expressive",
         "AndroidX",
         "Media3",
         "Room",
+        "Apollo Kotlin",
         "Coil",
         "OkHttp",
         "Gson",
