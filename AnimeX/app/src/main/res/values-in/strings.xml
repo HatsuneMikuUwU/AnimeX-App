@@ -1442,7 +1442,6 @@
     <string name="str_hide_spoilers">Sembunyikan spoiler</string>
     <string name="str_spoiler">Spoiler</string>
     <string name="str_planning">Rencana</string>
-    <string name="str_pictures">Galeri</string>
     <string name="str_content_classification">Klasifikasi konten</string>
     <string name="fmt_episode_number">Episode %1$d</string>
     <string name="str_mal_login_failed">Login MAL gagal</string>

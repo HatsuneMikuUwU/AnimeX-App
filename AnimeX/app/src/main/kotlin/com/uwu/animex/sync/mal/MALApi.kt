@@ -101,11 +101,6 @@ class MALApi : SyncAPI() {
             val amount: Int,
         )
 
-        data class PublicPicture(
-            val medium: String,
-            val large: String,
-        )
-
         data class PublicAnimeInfo(
             val malId: Int? = null,
             val score: Double? = null,
@@ -120,7 +115,6 @@ class MALApi : SyncAPI() {
             val relations: List<PublicRelation> = emptyList(),
             val recommendations: List<PublicRecommendation> = emptyList(),
             val statusDistribution: List<PublicStatusBucket> = emptyList(),
-            val pictures: List<PublicPicture> = emptyList(),
         )
 
         suspend fun fetchPublicInfo(malId: Int): PublicAnimeInfo? =
@@ -130,7 +124,7 @@ class MALApi : SyncAPI() {
                 try {
                     val fields =
                         "mean,rank,popularity,num_list_users,num_scoring_users,source,rating,nsfw," +
-                            "background,related_anime,related_manga,recommendations,statistics,pictures"
+                            "background,related_anime,related_manga,recommendations,statistics"
                     val body =
                         MalClient.getOrNull(
                             url = "$API/anime/$malId?fields=$fields",
@@ -243,21 +237,6 @@ class MALApi : SyncAPI() {
                                         .map { PublicStatusBucket(status = it.first, amount = it.second) }
                                 }.orEmpty()
 
-                        val pictures =
-                            obj.get("pictures")
-                                ?.takeIf { it.isJsonArray }
-                                ?.asJsonArray
-                                ?.mapNotNull { el ->
-                                    val pic = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
-                                    val med = pic.get("medium")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
-                                    val lrg = pic.get("large")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
-                                    val bestMed = med.ifBlank { lrg }
-                                    val bestLrg = lrg.ifBlank { med }
-                                    if (bestMed.isNotBlank()) PublicPicture(medium = bestMed, large = bestLrg) else null
-                                }?.distinctBy { it.large }
-                                ?.take(12)
-                                .orEmpty()
-
                         PublicAnimeInfo(
                             malId = malId,
                             score = score,
@@ -272,7 +251,6 @@ class MALApi : SyncAPI() {
                             relations = relations,
                             recommendations = recommendations,
                             statusDistribution = statusDist,
-                            pictures = pictures,
                         )
                     }
                 } catch (e: CancellationException) {

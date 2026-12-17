@@ -1442,7 +1442,6 @@
     <string name="str_hide_spoilers">Hide spoilers</string>
     <string name="str_spoiler">Spoiler</string>
     <string name="str_planning">Planning</string>
-    <string name="str_pictures">Pictures</string>
     <string name="str_content_classification">Content classification</string>
     <string name="fmt_episode_number">Episode %1$d</string>
     <string name="str_mal_login_failed">MAL login failed</string>

@@ -128,11 +128,6 @@ data class TrackerStreamingEpisode(
 )
 
 @Keep
-data class TrackerPicture(
-    val medium: String,
-    val large: String,
-)
-
 @Keep
 data class AnimeScoreInfo(
     val malId: Int? = null,
@@ -148,7 +143,6 @@ data class AnimeScoreInfo(
     val malRelations: List<TrackerRelation> = emptyList(),
     val malRecommendations: List<TrackerRecommendation> = emptyList(),
     val malStatusDistribution: List<TrackerStatusBucket> = emptyList(),
-    val malPictures: List<TrackerPicture> = emptyList(),
     val malLoaded: Boolean = false,
     val aniListId: Int? = null,
     val aniListSiteUrl: String? = null,
@@ -234,7 +228,6 @@ object AnimeScoreCache {
             malRelations = base.malRelations.orEmpty(),
             malRecommendations = base.malRecommendations.orEmpty(),
             malStatusDistribution = base.malStatusDistribution.orEmpty(),
-            malPictures = base.malPictures.orEmpty(),
             aniListProducers = base.aniListProducers.orEmpty(),
             rankings = base.rankings.orEmpty(),
             tags = base.tags.orEmpty(),
@@ -902,9 +895,6 @@ class DetailViewModel(
                     malStatusDistribution =
                         m?.statusDistribution?.map { TrackerStatusBucket(it.status, it.amount) }
                             ?.takeIf { it.isNotEmpty() } ?: base.malStatusDistribution,
-                    malPictures =
-                        m?.pictures?.map { TrackerPicture(it.medium, it.large) }
-                            ?.takeIf { it.isNotEmpty() } ?: base.malPictures,
                     malLoaded = (m != null) || base.malLoaded,
                     aniListId = a?.aniId ?: initialAniId ?: base.aniListId,
                     aniListSiteUrl = a?.siteUrl ?: base.aniListSiteUrl,

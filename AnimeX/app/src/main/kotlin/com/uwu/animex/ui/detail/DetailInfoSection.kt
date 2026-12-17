@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +43,6 @@ import androidx.compose.material.icons.outlined.Leaderboard
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Recommend
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tag
@@ -91,7 +91,6 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.TrackerAiring
 import com.uwu.animex.ui.viewmodel.TrackerLink
-import com.uwu.animex.ui.viewmodel.TrackerPicture
 import com.uwu.animex.ui.viewmodel.TrackerRanking
 import com.uwu.animex.ui.viewmodel.TrackerRecommendation
 import com.uwu.animex.ui.viewmodel.TrackerRelation
@@ -141,7 +140,6 @@ internal fun InfoSection(
             else -> emptyList()
         }
     val streamingEpisodes = if (showAni) scores.streamingEpisodes else emptyList()
-    val pictures = if (showMal) scores.malPictures else emptyList()
     val background = if (showMal) scores.malBackground?.takeIf { it.isNotBlank() } else null
     val links = buildTrackerLinks(scores, showMal = showMal, showAni = showAni)
     val aired = airedDates(m)
@@ -200,8 +198,6 @@ internal fun InfoSection(
     if (recommendations.isNotEmpty()) lastRecommendations = recommendations
     var lastStreamingEpisodes by remember { mutableStateOf<List<TrackerStreamingEpisode>>(emptyList()) }
     if (streamingEpisodes.isNotEmpty()) lastStreamingEpisodes = streamingEpisodes
-    var lastPictures by remember { mutableStateOf<List<TrackerPicture>>(emptyList()) }
-    if (pictures.isNotEmpty()) lastPictures = pictures
     var lastBackground by remember { mutableStateOf<String?>(null) }
     if (background != null) lastBackground = background
     var lastLinks by remember { mutableStateOf<List<TrackerLink>>(emptyList()) }
@@ -274,11 +270,6 @@ internal fun InfoSection(
                     episodes = lastStreamingEpisodes,
                     modifier = Modifier.fillMaxWidth(),
                 )
-            }
-        }
-        AnimatedVisibility(visible = pictures.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
-            if (lastPictures.isNotEmpty()) {
-                TrackerPicturesCard(pictures = lastPictures, modifier = Modifier.fillMaxWidth())
             }
         }
         AnimatedVisibility(visible = background != null, enter = sectionEnter, exit = sectionExit) {
@@ -428,8 +419,6 @@ private fun TrackerStatsCard(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(top = 2.dp),
                             )
                         }
@@ -823,15 +812,18 @@ private fun TrackerStaffCard(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    modifier =
+                                        Modifier.basicMarquee(
+                                            iterations = Int.MAX_VALUE,
+                                            repeatDelayMillis = 2_000,
+                                            initialDelayMillis = 1_200,
+                                        ),
                                 )
                                 Text(
                                     text = member.name,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = 2.dp),
                                 )
                             }
@@ -1113,52 +1105,6 @@ private fun TrackerStreamingEpisodesCard(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                             )
                         }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TrackerPicturesCard(
-    pictures: List<TrackerPicture>,
-    modifier: Modifier = Modifier,
-) {
-    val uriHandler = LocalUriHandler.current
-    val ctx = LocalPlatformContext.current
-    Surface(
-        shape = InfoCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier,
-    ) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-            Box(Modifier.padding(horizontal = 16.dp)) {
-                CardLabel(AppStrings.get(R.string.str_pictures), Icons.Outlined.PhotoLibrary)
-            }
-            LazyRow(
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(pictures, key = { it.large }) { pic ->
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier =
-                            Modifier
-                                .width(114.dp)
-                                .aspectRatio(2f / 3f)
-                                .hapticClick(role = Role.Button) {
-                                    val _ = runCatching { uriHandler.openUri(pic.large) }
-                                },
-                    ) {
-                        AsyncImage(
-                            model = ImageRequest.Builder(ctx).data(pic.medium).build(),
-                            contentDescription = AppStrings.get(R.string.str_pictures),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
                     }
                 }
             }
