@@ -188,6 +188,16 @@
     <string name="fmt_running_as_in_style">%1$s, running as %2$s in %3$s style</string>
     <string name="fmt_score">Score: %1$s</string>
     <string name="fmt_tracker_score">%1$s Score</string>
+    <string name="str_rank">Rank</string>
+    <string name="str_popularity">Popularity</string>
+    <string name="str_members">Members</string>
+    <string name="str_source_material">Source</string>
+    <string name="str_age_rating">Age rating</string>
+    <string name="str_scored_by">Scored by</string>
+    <string name="str_tags">Tags</string>
+    <string name="str_staff">Main staff</string>
+    <string name="str_background">Background</string>
+    <string name="str_external_links">External links</string>
     <string name="fmt_search_failed">Search failed: %1$s</string>
     <string name="fmt_season">Season: %1$s</string>
     <string name="fmt_sec">%1$s sec</string>

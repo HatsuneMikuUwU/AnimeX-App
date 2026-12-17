@@ -150,24 +150,52 @@ class AniListApi : SyncAPI() {
                 .build()
         }
 
-        data class PublicScoreResult(
-            val aniId: Int?,
-            val malId: Int?,
-            val score: Int?,
+        data class PublicTag(
+            val name: String,
+            val rank: Int,
         )
 
-        suspend fun fetchPublicScore(
+        data class PublicStaff(
+            val name: String,
+            val role: String,
+        )
+
+        data class PublicExternalLink(
+            val site: String,
+            val url: String,
+        )
+
+        data class PublicAnimeInfo(
+            val aniId: Int? = null,
+            val malId: Int? = null,
+            val score: Int? = null,
+            val rank: Int? = null,
+            val popularityRank: Int? = null,
+            val members: Int? = null,
+            val source: String? = null,
+            val tags: List<PublicTag> = emptyList(),
+            val staff: List<PublicStaff> = emptyList(),
+            val externalLinks: List<PublicExternalLink> = emptyList(),
+        )
+
+        suspend fun fetchPublicInfo(
             aniId: Int?,
             malId: Int?,
-        ): PublicScoreResult? =
+        ): PublicAnimeInfo? =
             withContext(Dispatchers.IO) {
                 if ((aniId == null || aniId <= 0) && (malId == null || malId <= 0)) return@withContext null
                 try {
+                    val fields =
+                        "id idMal averageScore meanScore popularity source " +
+                            "rankings { rank type allTime } " +
+                            "tags { name rank isMediaSpoiler isGeneralSpoiler } " +
+                            "staff(sort: [RELEVANCE, ID], perPage: 6) { edges { role node { name { full } } } } " +
+                            "externalLinks { site url type }"
                     val query =
                         if (aniId != null && aniId > 0) {
-                            "query(\$id: Int) { Media(id: \$id, type: ANIME) { id idMal averageScore meanScore } }"
+                            "query(\$id: Int) { Media(id: \$id, type: ANIME) { $fields } }"
                         } else {
-                            "query(\$idMal: Int) { Media(idMal: \$idMal, type: ANIME) { id idMal averageScore meanScore } }"
+                            "query(\$idMal: Int) { Media(idMal: \$idMal, type: ANIME) { $fields } }"
                         }
                     val vars = JsonObject()
                     if (aniId != null && aniId > 0) {
@@ -202,10 +230,94 @@ class AniListApi : SyncAPI() {
                         val resolvedMal = media.get("idMal")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
                         val avg = media.get("averageScore")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
                         val mean = media.get("meanScore")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
-                        PublicScoreResult(
+                        val members = media.get("popularity")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val source = media.get("source")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+
+                        var ratedRank: Int? = null
+                        var popRank: Int? = null
+                        val rankingsEl = media.get("rankings")
+                        if (rankingsEl != null && rankingsEl.isJsonArray) {
+                            for (el in rankingsEl.asJsonArray) {
+                                if (!el.isJsonObject) continue
+                                val ro = el.asJsonObject
+                                val allTime = ro.get("allTime")?.takeIf { !it.isJsonNull }?.asBoolean == true
+                                if (!allTime) continue
+                                val rType = ro.get("type")?.takeIf { !it.isJsonNull }?.asString
+                                val rVal = ro.get("rank")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                                if (rType == "RATED" && ratedRank == null) ratedRank = rVal
+                                if (rType == "POPULAR" && popRank == null) popRank = rVal
+                            }
+                        }
+
+                        val tags = mutableListOf<PublicTag>()
+                        val tagsEl = media.get("tags")
+                        if (tagsEl != null && tagsEl.isJsonArray) {
+                            for (el in tagsEl.asJsonArray) {
+                                if (!el.isJsonObject) continue
+                                val to = el.asJsonObject
+                                val mediaSpoiler = to.get("isMediaSpoiler")?.takeIf { !it.isJsonNull }?.asBoolean == true
+                                val genSpoiler = to.get("isGeneralSpoiler")?.takeIf { !it.isJsonNull }?.asBoolean == true
+                                if (mediaSpoiler || genSpoiler) continue
+                                val name = to.get("name")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                val rank = to.get("rank")?.takeIf { !it.isJsonNull }?.asInt ?: 0
+                                if (name.isNotBlank() && rank > 0) {
+                                    tags.add(PublicTag(name = name, rank = rank))
+                                }
+                            }
+                        }
+                        val topTags = tags.sortedByDescending { it.rank }.take(10)
+
+                        val staffList = mutableListOf<PublicStaff>()
+                        val staffEl = media.get("staff")
+                        val edgesEl = if (staffEl != null && staffEl.isJsonObject) staffEl.asJsonObject.get("edges") else null
+                        if (edgesEl != null && edgesEl.isJsonArray) {
+                            for (el in edgesEl.asJsonArray) {
+                                if (!el.isJsonObject) continue
+                                val eo = el.asJsonObject
+                                val role = eo.get("role")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                val nodeEl = eo.get("node")
+                                val nameEl = if (nodeEl != null && nodeEl.isJsonObject) nodeEl.asJsonObject.get("name") else null
+                                val full =
+                                    if (nameEl != null && nameEl.isJsonObject) {
+                                        nameEl.asJsonObject.get("full")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                    } else {
+                                        ""
+                                    }
+                                if (full.isNotBlank() && role.isNotBlank()) {
+                                    staffList.add(PublicStaff(name = full, role = role))
+                                }
+                            }
+                        }
+                        val topStaff = staffList.distinctBy { it.name to it.role }.take(6)
+
+                        val extLinks = mutableListOf<PublicExternalLink>()
+                        val linksEl = media.get("externalLinks")
+                        if (linksEl != null && linksEl.isJsonArray) {
+                            for (el in linksEl.asJsonArray) {
+                                if (!el.isJsonObject) continue
+                                val lo = el.asJsonObject
+                                val lType = lo.get("type")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
+                                if (lType != "INFO" && lType != "SOCIAL") continue
+                                val site = lo.get("site")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                val url = lo.get("url")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                if (site.isNotBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
+                                    extLinks.add(PublicExternalLink(site = site, url = url))
+                                }
+                            }
+                        }
+                        val topLinks = extLinks.distinctBy { it.url }.take(6)
+
+                        PublicAnimeInfo(
                             aniId = resolvedAni,
                             malId = resolvedMal,
                             score = avg ?: mean,
+                            rank = ratedRank,
+                            popularityRank = popRank,
+                            members = members,
+                            source = source,
+                            tags = topTags,
+                            staff = topStaff,
+                            externalLinks = topLinks,
                         )
                     }
                 } catch (e: CancellationException) {

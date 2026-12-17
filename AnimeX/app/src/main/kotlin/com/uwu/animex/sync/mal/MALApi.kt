@@ -95,7 +95,19 @@ class MALApi : SyncAPI() {
                 .build()
         }
 
-        suspend fun fetchPublicScore(malId: Int): Double? =
+        data class PublicAnimeInfo(
+            val malId: Int? = null,
+            val score: Double? = null,
+            val rank: Int? = null,
+            val popularity: Int? = null,
+            val members: Int? = null,
+            val scoringUsers: Int? = null,
+            val source: String? = null,
+            val rating: String? = null,
+            val background: String? = null,
+        )
+
+        suspend fun fetchPublicInfo(malId: Int): PublicAnimeInfo? =
             withContext(Dispatchers.IO) {
                 val clientId = CLIENT_ID.trim()
                 if (clientId.isEmpty() || malId <= 0) return@withContext null
@@ -103,7 +115,7 @@ class MALApi : SyncAPI() {
                     val req =
                         Request
                             .Builder()
-                            .url("$API/anime/$malId?fields=mean")
+                            .url("$API/anime/$malId?fields=mean,rank,popularity,num_list_users,num_scoring_users,source,rating,background")
                             .header("Accept", "application/json")
                             .header("X-MAL-CLIENT-ID", clientId)
                             .get()
@@ -112,8 +124,31 @@ class MALApi : SyncAPI() {
                         if (!r.isSuccessful) return@withContext null
                         val root = JsonParser.parseString(r.body.string())
                         if (!root.isJsonObject) return@withContext null
-                        val meanEl = root.asJsonObject.get("mean")
-                        if (meanEl == null || meanEl.isJsonNull) null else meanEl.asDouble.takeIf { it > 0.0 }
+                        val obj = root.asJsonObject
+                        val score = obj.get("mean")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it > 0.0 }
+                        val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val popularity = obj.get("popularity")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val members = obj.get("num_list_users")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val scoringUsers = obj.get("num_scoring_users")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val source = obj.get("source")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                        val rating = obj.get("rating")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                        val background =
+                            obj.get("background")
+                                ?.takeIf { !it.isJsonNull }
+                                ?.asString
+                                ?.trim()
+                                ?.takeIf { it.isNotBlank() }
+                        PublicAnimeInfo(
+                            malId = malId,
+                            score = score,
+                            rank = rank,
+                            popularity = popularity,
+                            members = members,
+                            scoringUsers = scoringUsers,
+                            source = source,
+                            rating = rating,
+                            background = background,
+                        )
                     }
                 } catch (e: CancellationException) {
                     throw e

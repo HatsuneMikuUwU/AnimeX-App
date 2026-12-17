@@ -8,9 +8,11 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -42,6 +45,11 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Leaderboard
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -74,6 +82,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +91,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
+import com.uwu.animex.ui.viewmodel.TrackerLink
+import com.uwu.animex.ui.viewmodel.TrackerStaff
+import com.uwu.animex.ui.viewmodel.TrackerTag
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Episode
@@ -255,7 +267,7 @@ internal fun Header(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
             )
         }
-        InfoSection(m)
+        InfoSection(m, scores = scores, syncSource = syncSource)
     }
 }
 
@@ -723,9 +735,24 @@ internal fun ExpandableSynopsis(
 @Composable
 internal fun InfoSection(
     m: Movie,
+    scores: AnimeScoreInfo = AnimeScoreInfo(),
+    syncSource: SyncSource = SyncSource.LOCAL,
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
 ) {
+    val showMal = syncSource == SyncSource.MAL || syncSource == SyncSource.LOCAL
+    val showAni = syncSource == SyncSource.ANILIST || syncSource == SyncSource.LOCAL
+    val trackerStats = buildTrackerStatEntries(scores, showMal = showMal, showAni = showAni)
+    val trackerTitle =
+        when (syncSource) {
+            SyncSource.MAL -> "MyAnimeList"
+            SyncSource.ANILIST -> "AniList"
+            SyncSource.LOCAL -> "MAL & AniList"
+        }
+    val tags = if (showAni) scores.tags else emptyList()
+    val staff = if (showAni) scores.staff else emptyList()
+    val background = if (showMal) scores.malBackground?.takeIf { it.isNotBlank() } else null
+    val links = buildTrackerLinks(scores, showMal = showMal, showAni = showAni)
     val aired = airedDates(m)
     val period =
         aired?.let {
@@ -746,15 +773,428 @@ internal fun InfoSection(
             ?.map { it.trim() }
             ?.filter { it.isNotEmpty() }
             ?.takeIf { it.isNotEmpty() }
-    if (period == null && synonyms == null) return
+    val hasAnyTracker =
+        trackerStats.isNotEmpty() || tags.isNotEmpty() || staff.isNotEmpty() || background != null || links.isNotEmpty()
+    if (!hasAnyTracker && period == null && synonyms == null) return
+    var lastTrackerStats by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    if (trackerStats.isNotEmpty()) lastTrackerStats = trackerStats
+    var lastTags by remember { mutableStateOf<List<TrackerTag>>(emptyList()) }
+    if (tags.isNotEmpty()) lastTags = tags
+    var lastStaff by remember { mutableStateOf<List<TrackerStaff>>(emptyList()) }
+    if (staff.isNotEmpty()) lastStaff = staff
+    var lastBackground by remember { mutableStateOf<String?>(null) }
+    if (background != null) lastBackground = background
+    var lastLinks by remember { mutableStateOf<List<TrackerLink>>(emptyList()) }
+    if (links.isNotEmpty()) lastLinks = links
+    val sectionEnter = fadeIn(tween(240)) + expandVertically(tween(280))
+    val sectionExit = fadeOut(tween(180)) + shrinkVertically(tween(220))
     Column(
         modifier.fillMaxWidth().padding(horizontal = inset).padding(top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        AnimatedVisibility(visible = trackerStats.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
+            if (lastTrackerStats.isNotEmpty()) {
+                TrackerStatsCard(
+                    title = trackerTitle,
+                    entries = lastTrackerStats,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        AnimatedVisibility(visible = tags.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
+            if (lastTags.isNotEmpty()) {
+                TrackerTagsCard(tags = lastTags, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        AnimatedVisibility(visible = staff.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
+            if (lastStaff.isNotEmpty()) {
+                TrackerStaffCard(staff = lastStaff, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        AnimatedVisibility(visible = background != null, enter = sectionEnter, exit = sectionExit) {
+            lastBackground?.let { bg ->
+                TrackerBackgroundCard(text = bg, modifier = Modifier.fillMaxWidth())
+            }
+        }
         period?.let { (label, value, icon) -> InfoTile(label, value, Modifier.fillMaxWidth(), icon) }
         synonyms?.let { SynonymsTile(it, Modifier.fillMaxWidth()) }
+        AnimatedVisibility(visible = links.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
+            if (lastLinks.isNotEmpty()) {
+                TrackerLinksCard(links = lastLinks, modifier = Modifier.fillMaxWidth())
+            }
+        }
     }
 }
+
+@Composable
+private fun TrackerStatsCard(
+    title: String,
+    entries: List<Pair<String, String>>,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = InfoCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CardLabel(title, Icons.Outlined.Leaderboard)
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                entries.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        pair.forEach { (label, value) ->
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = value,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 2.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackerTagsCard(
+    tags: List<TrackerTag>,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = InfoCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CardLabel(AppStrings.get(R.string.str_tags), Icons.Outlined.Tag)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                tags.forEach { tag ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = tag.name,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "${tag.rank}%",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackerStaffCard(
+    staff: List<TrackerStaff>,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = InfoCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CardLabel(AppStrings.get(R.string.str_staff), Icons.Outlined.Person)
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                staff.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        pair.forEach { member ->
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                                    Text(
+                                        text = member.role,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = member.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 2.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackerBackgroundCard(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by rememberSaveable(text) { mutableStateOf(false) }
+    var overflows by remember(text) { mutableStateOf(false) }
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "bgChevron")
+    Surface(
+        shape = InfoCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CardLabel(AppStrings.get(R.string.str_background), Icons.Outlined.Info)
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (expanded) Int.MAX_VALUE else 4,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { result ->
+                    if (!expanded) overflows = result.hasVisualOverflow
+                },
+                modifier = Modifier.padding(top = 8.dp).animateContentSize(),
+            )
+            if (overflows || expanded) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                        Modifier
+                            .padding(top = 6.dp)
+                            .hapticClick(role = Role.Button) { expanded = !expanded },
+                ) {
+                    Text(
+                        text =
+                            if (expanded) {
+                                AppStrings.get(R.string.str_close_synopsis)
+                            } else {
+                                AppStrings.get(R.string.str_read_more)
+                            },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Icon(
+                        Icons.Outlined.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 2.dp).size(18.dp).rotate(rotation),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackerLinksCard(
+    links: List<TrackerLink>,
+    modifier: Modifier = Modifier,
+) {
+    val uriHandler = LocalUriHandler.current
+    Surface(
+        shape = InfoCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CardLabel(AppStrings.get(R.string.str_external_links), Icons.Outlined.Link)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                links.forEach { link ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        modifier =
+                            Modifier.hapticClick(role = Role.Button) {
+                                runCatching { uriHandler.openUri(link.url) }
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = link.site,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Icon(
+                                Icons.AutoMirrored.Outlined.OpenInNew,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun buildTrackerLinks(
+    info: AnimeScoreInfo,
+    showMal: Boolean,
+    showAni: Boolean,
+): List<TrackerLink> {
+    val out = mutableListOf<TrackerLink>()
+    if (showMal) {
+        info.malId?.takeIf { it > 0 }?.let { id ->
+            out.add(TrackerLink(site = "MyAnimeList", url = "https://myanimelist.net/anime/$id"))
+        }
+    }
+    if (showAni) {
+        info.aniListId?.takeIf { it > 0 }?.let { id ->
+            out.add(TrackerLink(site = "AniList", url = "https://anilist.co/anime/$id"))
+        }
+        out.addAll(info.externalLinks)
+    }
+    return out.distinctBy { it.url.trimEnd('/').lowercase(Locale.US) }
+}
+
+private fun buildTrackerStatEntries(
+    info: AnimeScoreInfo,
+    showMal: Boolean,
+    showAni: Boolean,
+): List<Pair<String, String>> {
+    val both = showMal && showAni
+    val malRank = if (showMal) info.malRank?.let { "#$it" } else null
+    val aniRank = if (showAni) info.aniListRank?.let { "#$it" } else null
+    val rankVal =
+        when {
+            both && malRank != null && aniRank != null -> "MAL $malRank · AL $aniRank"
+            malRank != null -> malRank
+            else -> aniRank
+        }
+
+    val malPop = if (showMal) info.malPopularity?.let { "#$it" } else null
+    val aniPop = if (showAni) info.aniListPopularityRank?.let { "#$it" } else null
+    val popVal =
+        when {
+            both && malPop != null && aniPop != null -> "MAL $malPop · AL $aniPop"
+            malPop != null -> malPop
+            else -> aniPop
+        }
+
+    val malMembers = if (showMal) info.malMembers?.let { fmtNum(it.toString()) } else null
+    val aniMembers = if (showAni) info.aniListMembers?.let { fmtNum(it.toString()) } else null
+    val membersVal =
+        when {
+            both && malMembers != null && aniMembers != null -> "MAL $malMembers · AL $aniMembers"
+            malMembers != null -> malMembers
+            else -> aniMembers
+        }
+
+    val scoredByVal = if (showMal) info.malScoringUsers?.let { fmtNum(it.toString()) } else null
+
+    val rawSource =
+        (if (showMal) info.malSource else null)
+            ?: (if (showAni) info.aniListSource else null)
+    val sourceVal = rawSource?.let(::formatTrackerSource)
+    val ratingVal = if (showMal) info.malRating?.let(::formatMalRating) else null
+
+    return listOfNotNull(
+        rankVal?.let { AppStrings.get(R.string.str_rank) to it },
+        popVal?.let { AppStrings.get(R.string.str_popularity) to it },
+        membersVal?.let { AppStrings.get(R.string.str_members) to it },
+        scoredByVal?.let { AppStrings.get(R.string.str_scored_by) to it },
+        sourceVal?.let { AppStrings.get(R.string.str_source_material) to it },
+        ratingVal?.let { AppStrings.get(R.string.str_age_rating) to it },
+    )
+}
+
+private fun formatTrackerSource(raw: String): String =
+    when (raw.lowercase(Locale.US).trim()) {
+        "manga" -> "Manga"
+        "light_novel" -> "Light Novel"
+        "web_novel" -> "Web Novel"
+        "visual_novel" -> "Visual Novel"
+        "novel" -> "Novel"
+        "original" -> "Original"
+        "video_game", "game" -> "Video Game"
+        "4_koma_manga" -> "4-Koma Manga"
+        "web_manga" -> "Web Manga"
+        "digital_manga" -> "Digital Manga"
+        "music" -> "Music"
+        "card_game" -> "Card Game"
+        "mixed_media", "multimedia_project" -> "Mixed Media"
+        "picture_book" -> "Picture Book"
+        "book" -> "Book"
+        "comic" -> "Comic"
+        "other" -> "Other"
+        else -> raw.replace('_', ' ').toTitleCase()
+    }
+
+private fun formatMalRating(raw: String): String =
+    when (raw.lowercase(Locale.US).trim()) {
+        "g" -> "G (All Ages)"
+        "pg" -> "PG (Children)"
+        "pg_13" -> "PG-13"
+        "r" -> "R - 17+"
+        "r+" -> "R+ (Mild Nudity)"
+        "rx" -> "Rx (Hentai)"
+        else -> raw.uppercase(Locale.US)
+    }
 
 @Composable
 internal fun GalleryEntryRow(
@@ -976,7 +1416,7 @@ internal fun HeaderLandscape(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
-            InfoSection(m, inset = 0.dp)
+            InfoSection(m, scores = scores, syncSource = syncSource, inset = 0.dp)
         }
     }
 }
