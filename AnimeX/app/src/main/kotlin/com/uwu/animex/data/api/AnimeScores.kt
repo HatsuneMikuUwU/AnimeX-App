@@ -102,23 +102,28 @@ object AnimeScores {
         }
 
         val cachedIds = MalIdLookup.cachedIds(movieId)
-        var malId = malIdHint?.takeIf { it > 0 } ?: Mal.malIdFor(movieId) ?: cachedIds?.malId
-        var aniId = aniListIdHint?.takeIf { it > 0 } ?: AniList.aniListIdFor(movieId) ?: cachedIds?.aniId
-
-        if (malId == null && (fetchMal || (fetchAni && aniId == null))) {
-            malId = MalIdLookup.find(movieId)
-        }
+        val initialMalId =
+            malIdHint?.takeIf { it > 0 }
+                ?: Mal.malIdFor(movieId)
+                ?: cachedIds?.malId
+                ?: if (fetchMal || (fetchAni && aniListIdHint?.takeIf { it > 0 } == null && AniList.aniListIdFor(movieId) == null && cachedIds?.aniId == null)) {
+                    MalIdLookup.find(movieId)
+                } else {
+                    null
+                }
+        val initialAniId = aniListIdHint?.takeIf { it > 0 } ?: AniList.aniListIdFor(movieId) ?: cachedIds?.aniId
+        var resolvedMalId = initialMalId
 
         coroutineScope {
             val malDeferred =
-                if (fetchMal && malId != null) {
-                    async { fetchMalScore(malId) }
+                if (fetchMal && initialMalId != null) {
+                    async { fetchMalScore(initialMalId) }
                 } else {
                     null
                 }
             val aniDeferred =
-                if (fetchAni && (aniId != null || malId != null)) {
-                    async { fetchAniListScore(aniId = aniId, malId = malId) }
+                if (fetchAni && (initialAniId != null || initialMalId != null)) {
+                    async { fetchAniListScore(aniId = initialAniId, malId = initialMalId) }
                 } else {
                     null
                 }
@@ -129,14 +134,15 @@ object AnimeScores {
                 if (aniResult.aniId != null || aniResult.malId != null) {
                     MalIdLookup.rememberIds(movieId, malId = aniResult.malId, aniId = aniResult.aniId)
                 }
-                if (malId == null && aniResult.malId != null) {
-                    malId = aniResult.malId
+                if (resolvedMalId == null && aniResult.malId != null) {
+                    resolvedMalId = aniResult.malId
                 }
             }
 
             malScore = malDeferred?.await() ?: malScore
-            if (fetchMal && malScore == null && malId != null && malDeferred == null) {
-                malScore = fetchMalScore(malId)
+            val fallbackMalId = resolvedMalId
+            if (fetchMal && malScore == null && fallbackMalId != null && malDeferred == null) {
+                malScore = fetchMalScore(fallbackMalId)
             }
         }
 
