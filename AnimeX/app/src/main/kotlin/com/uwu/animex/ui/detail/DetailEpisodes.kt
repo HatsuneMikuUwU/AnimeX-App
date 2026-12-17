@@ -608,10 +608,6 @@ internal fun EpisodeListContent(
         if (movie != null) viewModel.loadCharacters(movie)
     }
 
-    LaunchedEffect(movie?.id) {
-        viewModel.loadTrailers(movie?.id)
-    }
-
     val episodeFallbackImage =
         movie?.image_cover?.takeIf { it.isNotBlank() } ?: movie?.image_poster?.takeIf { it.isNotBlank() }
     AnimatedContent(

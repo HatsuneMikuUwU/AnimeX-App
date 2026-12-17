@@ -413,6 +413,13 @@ object Api {
     fun peekEpisodes(id: String): List<Episode>? =
         peek<EpisodeListData>(NativeCore.path(NativeCore.EPISODE_LIST, id), EpisodeListData::class.java)?.episode
 
+    fun peekTrailers(movieId: String): List<Trailer>? =
+        peek<TrailerListData>(
+            NativeCore.path(NativeCore.TRAILER_MOVIE),
+            TrailerListData::class.java,
+            mapOf("id_movie" to movieId),
+        )?.trailer
+
     private val kindRules: List<Pair<String, CacheKind>> by lazy {
         val rules = ArrayList<Pair<String, CacheKind>>()
 
