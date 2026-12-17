@@ -22,22 +22,15 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
@@ -51,40 +44,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Login
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Brightness6
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.HighQuality
-import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PictureInPictureAlt
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.RemoveRedEye
-import androidx.compose.material.icons.outlined.ScreenRotation
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -108,23 +77,14 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -148,30 +108,23 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
-import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.discord.DiscordActivitySnapshot
 import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerPrefs
-import com.uwu.animex.data.tv.TvComment
 import com.uwu.animex.data.tv.TvSource
 import com.uwu.animex.data.tv.TvState
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.FloatingBulletinHost
-import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.PipHelper
-import com.uwu.animex.ui.player.PlayerOptionPanel
 import com.uwu.animex.ui.player.VideoEffectApplier
-import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
 import com.uwu.animex.ui.util.DisplayRefreshRate
@@ -179,8 +132,6 @@ import com.uwu.animex.ui.viewmodel.NobarUiEvent
 import com.uwu.animex.ui.viewmodel.NobarViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import top.yukonga.miuix.kmp.glass.glassPress
-import top.yukonga.miuix.kmp.squircle.squircleClip
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -189,11 +140,6 @@ private const val MAX_VOLUME_BOOST_MB = 1_200
 private const val BROWSER_UA =
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
-
-private val GlassFill = Color(0x78000000)
-private val NobarTextShadow = Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 1f), blurRadius = 6f)
-private val GlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
-private val SleepTimerOptionsMin = listOf(0, 15, 30, 45, 60)
 
 private enum class GestureHudKind { BRIGHTNESS, VOLUME }
 
@@ -1104,961 +1050,121 @@ fun NobarScreen(
                 }
             }
 
-            // Top & Bottom AnimeX Glass Player Controls
-            AnimatedVisibility(
+            NobarControlsOverlay(
                 visible = showControls,
-                enter = fadeIn(tween(220)),
-                exit = fadeOut(tween(220)),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    // Top Bar (hidden while IME keyboard is open to avoid overlapping in landscape)
-                    if (!imeVisible) {
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .align(Alignment.TopCenter)
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent),
-                                        ),
-                                    ).displayCutoutPadding()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            NobarGlassCircleButton(
-                                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = stringResource(R.string.str_back),
-                                onClick = onBack,
-                            )
-
-                            // LIVE / OFF AIR pill (tap to resync live)
-                            Surface(
-                                onClick =
-                                    hapticClick {
-                                        controlsTouchTick++
-                                        resyncLive(forceReload = false)
-                                    },
-                                shape = CircleShape,
-                                color = if (onAir) Color(0xFFE53935) else GlassFill,
-                                border = if (onAir) null else GlassBorder,
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                ) {
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .size(6.dp)
-                                                .clip(CircleShape)
-                                                .background(Color.White),
-                                    )
-                                    Text(
-                                        text =
-                                            if (onAir) {
-                                                stringResource(R.string.nobar_live_badge)
-                                            } else {
-                                                stringResource(R.string.nobar_off_air_badge)
-                                            },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                    )
-                                }
-                            }
-
-                            // Viewer count glass pill
-                            Surface(
-                                shape = CircleShape,
-                                color = GlassFill,
-                                border = GlassBorder,
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.RemoveRedEye,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                    Text(
-                                        text = formatViewerCount(viewerCount),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                }
-                            }
-
-                            // Channel label in Top Bar (current anime info lives above bottom bar)
-                            Text(
-                                text =
-                                    st?.channelTitle?.takeIf { it.isNotBlank() } ?: stringResource(
-                                        R.string.nobar_title,
-                                    ),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-
-                            // Open anime detail pill
-                            val movieId = st?.current?.movieId?.takeIf { it.isNotBlank() }
-                            if (movieId != null) {
-                                NobarGlassCircleButton(
-                                    icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                                    contentDescription = stringResource(R.string.nobar_open_anime),
-                                    onClick = { onOpenDetail(movieId) },
-                                )
-                            }
-
-                            // Toggle floating comments
-                            NobarGlassCircleButton(
-                                icon = Icons.Outlined.ChatBubbleOutline,
-                                contentDescription = stringResource(R.string.nobar_comments_toggle),
-                                tint = if (commentsEnabled) Color.White else Color.White.copy(alpha = 0.42f),
-                                onClick = {
-                                    commentsEnabled = !commentsEnabled
-                                    controlsTouchTick++
-                                },
-                            )
-
-                            // Lock screen button (respects PlayerPrefs.hiddenButtons)
-                            if (PlayerButton.LOCK !in hiddenButtons) {
-                                NobarGlassCircleButton(
-                                    icon = Icons.Outlined.Lock,
-                                    contentDescription = stringResource(R.string.str_lock),
-                                    onClick = {
-                                        locked = true
-                                        controlsVisible = false
-                                        lockTapKey++
-                                    },
-                                )
-                            }
-
-                            // Rotate button (respects PlayerPrefs.hiddenButtons)
-                            if (PlayerButton.ROTATE !in hiddenButtons) {
-                                NobarGlassCircleButton(
-                                    icon = Icons.Outlined.ScreenRotation,
-                                    contentDescription = null,
-                                    onClick = {
-                                        landscapeLocked = !landscapeLocked
-                                        controlsTouchTick++
-                                    },
-                                )
-                            }
-
-                            // Sleep timer button (respects PlayerPrefs.hiddenButtons)
-                            if (PlayerButton.SLEEP !in hiddenButtons) {
-                                NobarGlassPillButton(
-                                    icon = Icons.Outlined.Bedtime,
-                                    label =
-                                        if (sleepRemainingSec > 0) {
-                                            "${(sleepRemainingSec + 59) / 60}m"
-                                        } else {
-                                            stringResource(R.string.str_sleep_timer)
-                                        },
-                                    active = sleepRemainingSec > 0,
-                                    onClick = {
-                                        controlsTouchTick++
-                                        showQualityDialog = false
-                                        showEffectDialog = false
-                                        showSleepDialog = true
-                                    },
-                                )
-                            }
-
-                            // Video Effect button (respects PlayerPrefs.hiddenButtons)
-                            if (VideoEffectsSupported && PlayerButton.VIDEO_EFFECT !in hiddenButtons) {
-                                NobarGlassCircleButton(
-                                    icon = Icons.Outlined.AutoAwesome,
-                                    contentDescription = stringResource(R.string.str_video_effects),
-                                    tint =
-                                        if (videoEffect != VideoEffectPreset.OFF) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            Color.White
-                                        },
-                                    onClick = {
-                                        controlsTouchTick++
-                                        showQualityDialog = false
-                                        showSleepDialog = false
-                                        showEffectDialog = true
-                                    },
-                                )
-                            }
-
-                            // PiP button (respects PlayerPrefs.enablePip)
-                            if (PipHelper.isSupported(activity)) {
-                                NobarGlassCircleButton(
-                                    icon = Icons.Outlined.PictureInPictureAlt,
-                                    contentDescription = null,
-                                    onClick = {
-                                        controlsVisible = false
-                                        PipHelper.enter(activity)
-                                    },
-                                )
-                            }
-
-                            // Quality selector glass pill (respects PlayerPrefs.hiddenButtons)
-                            if (PlayerButton.QUALITY !in hiddenButtons && currentSources.size > 1) {
-                                NobarGlassPillButton(
-                                    icon = Icons.Outlined.HighQuality,
-                                    label = activeSource?.label() ?: "Auto",
-                                    onClick = {
-                                        controlsTouchTick++
-                                        showEffectDialog = false
-                                        showSleepDialog = false
-                                        showQualityDialog = true
-                                    },
-                                )
-                            }
-
-                            // Screen scale glass pill (respects PlayerPrefs.hiddenButtons)
-                            if (PlayerButton.RESIZE !in hiddenButtons) {
-                                NobarGlassPillButton(
-                                    icon = Icons.Outlined.AspectRatio,
-                                    label = resizeModeLabel(resizeMode),
-                                    onClick = ::cycleResizeMode,
-                                )
-                            }
-
-                            // Refresh
-                            NobarGlassCircleButton(
-                                icon = Icons.Outlined.Refresh,
-                                contentDescription = stringResource(R.string.nobar_refresh),
-                                onClick = {
-                                    controlsTouchTick++
-                                    viewModel.fetchHttpState(silent = true)
-                                    viewModel.requestRealtimeState()
-                                },
-                            )
-                        }
+                imeVisible = imeVisible,
+                onAir = onAir,
+                st = st,
+                viewerCount = viewerCount,
+                commentsEnabled = commentsEnabled,
+                hiddenButtons = hiddenButtons,
+                sleepRemainingSec = sleepRemainingSec,
+                videoEffect = videoEffect,
+                activity = activity,
+                currentSources = currentSources,
+                activeSource = activeSource,
+                resizeMode = resizeMode,
+                liveElapsedMs = liveElapsedMs,
+                liveDurationMs = liveDurationMs,
+                isPlaying = isPlaying,
+                muted = muted,
+                loggedIn = loggedIn,
+                commentState = commentState,
+                onBack = onBack,
+                onResyncLive = {
+                    controlsTouchTick++
+                    resyncLive(forceReload = false)
+                },
+                onOpenDetail = onOpenDetail,
+                onToggleComments = {
+                    commentsEnabled = !commentsEnabled
+                    controlsTouchTick++
+                },
+                onLock = {
+                    locked = true
+                    controlsVisible = false
+                    lockTapKey++
+                },
+                onToggleRotate = {
+                    landscapeLocked = !landscapeLocked
+                    controlsTouchTick++
+                },
+                onOpenSleep = {
+                    controlsTouchTick++
+                    showQualityDialog = false
+                    showEffectDialog = false
+                    showSleepDialog = true
+                },
+                onOpenEffects = {
+                    controlsTouchTick++
+                    showQualityDialog = false
+                    showSleepDialog = false
+                    showEffectDialog = true
+                },
+                onEnterPip = {
+                    controlsVisible = false
+                    PipHelper.enter(activity)
+                },
+                onOpenQuality = {
+                    controlsTouchTick++
+                    showEffectDialog = false
+                    showSleepDialog = false
+                    showQualityDialog = true
+                },
+                onCycleResizeMode = ::cycleResizeMode,
+                onRefresh = {
+                    controlsTouchTick++
+                    viewModel.fetchHttpState(silent = true)
+                    viewModel.requestRealtimeState()
+                },
+                onTogglePlayPause = {
+                    controlsTouchTick++
+                    if (player.isPlaying) {
+                        player.pause()
+                    } else {
+                        resyncLive(forceReload = false)
+                        player.play()
                     }
+                },
+                onToggleMute = {
+                    controlsTouchTick++
+                    muted = !muted
+                    player.volume = if (muted) 0f else 1f
+                },
+                onSendComment = ::handleSendComment,
+                onNeedLogin = onNeedLogin,
+                onTapLove = ::handleTapLove,
+            )
 
-                    // Bottom Glass Bar: live timeline + inline comment composer + love button
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.BottomCenter)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f)),
-                                    ),
-                                ).displayCutoutPadding()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (onAir && !imeVisible) {
-                            val currentProg = st.current
-                            val currentMovieId = currentProg?.movieId?.takeIf { it.isNotBlank() }
-                            val currentEp = currentProg?.episodeNumber?.takeIf { it.isNotBlank() }
-                            val currentTitle =
-                                currentProg?.movieTitle?.takeIf { it.isNotBlank() }
-                                    ?: st.channelTitle?.takeIf { it.isNotBlank() }
-                                    ?: stringResource(R.string.nobar_title)
-                            Row(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .then(
-                                            if (currentMovieId != null) {
-                                                Modifier.clickable { onOpenDetail(currentMovieId) }
-                                            } else {
-                                                Modifier
-                                            },
-                                        ),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                val posterUrl = currentProg?.imagePoster?.takeIf { it.isNotBlank() }
-                                if (posterUrl != null) {
-                                    AsyncImage(
-                                        model = posterUrl,
-                                        contentDescription = currentTitle,
-                                        contentScale = ContentScale.Crop,
-                                        modifier =
-                                            Modifier
-                                                .size(width = 44.dp, height = 60.dp)
-                                                .squircleClip(10.dp),
-                                    )
-                                }
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.nobar_now_playing),
-                                        style = MaterialTheme.typography.labelSmall.copy(shadow = NobarTextShadow),
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.8.sp,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                    )
-                                    if (currentEp != null) {
-                                        Text(
-                                            text = stringResource(R.string.nobar_episode_label, currentEp),
-                                            style = MaterialTheme.typography.titleLarge.copy(shadow = NobarTextShadow),
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Text(
-                                            text = currentTitle,
-                                            style = MaterialTheme.typography.bodyMedium.copy(shadow = NobarTextShadow),
-                                            color = Color.White.copy(alpha = 0.9f),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    } else {
-                                        Text(
-                                            text = currentTitle,
-                                            style = MaterialTheme.typography.titleLarge.copy(shadow = NobarTextShadow),
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                            }
-
-                            val nextProg = st.next
-                            val remainingMs =
-                                if (liveDurationMs > 0L) (liveDurationMs - liveElapsedMs).coerceAtLeast(0L) else 0L
-                            if ((nextProg != null && !nextProg.movieTitle.isNullOrBlank()) || remainingMs > 0L) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    if (nextProg != null && !nextProg.movieTitle.isNullOrBlank()) {
-                                        val nextLine =
-                                            buildString {
-                                                append(stringResource(R.string.nobar_next_up))
-                                                nextProg.episodeNumber?.takeIf { it.isNotBlank() }?.let {
-                                                    append(" · ")
-                                                    append(stringResource(R.string.nobar_episode_label, it))
-                                                }
-                                                append(" · ")
-                                                append(nextProg.movieTitle)
-                                            }
-                                        Text(
-                                            text = nextLine,
-                                            style = MaterialTheme.typography.labelSmall.copy(shadow = NobarTextShadow),
-                                            color = Color.White.copy(alpha = 0.78f),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                    } else {
-                                        Spacer(Modifier.weight(1f))
-                                    }
-                                    if (remainingMs > 0L) {
-                                        Text(
-                                            text = stringResource(R.string.nobar_changes_in, formatTimeMs(remainingMs)),
-                                            style = MaterialTheme.typography.labelSmall.copy(shadow = NobarTextShadow),
-                                            color = Color.White.copy(alpha = 0.82f),
-                                            maxLines = 1,
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (liveDurationMs > 0L) {
-                                val progress =
-                                    (liveElapsedMs.toFloat() / liveDurationMs.toFloat()).coerceIn(0f, 1f)
-                                LinearProgressIndicator(
-                                    progress = { progress },
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .height(3.dp)
-                                            .clip(CircleShape),
-                                    color = Color(0xFFE53935),
-                                    trackColor = Color.White.copy(alpha = 0.24f),
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (onAir && !imeVisible) {
-                                NobarGlassCircleButton(
-                                    icon = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                                    contentDescription = null,
-                                    onClick = {
-                                        controlsTouchTick++
-                                        if (player.isPlaying) {
-                                            player.pause()
-                                        } else {
-                                            resyncLive(forceReload = false)
-                                            player.play()
-                                        }
-                                    },
-                                )
-                                NobarGlassCircleButton(
-                                    icon =
-                                        if (muted) {
-                                            Icons.AutoMirrored.Outlined.VolumeOff
-                                        } else {
-                                            Icons.AutoMirrored.Outlined.VolumeUp
-                                        },
-                                    contentDescription = null,
-                                    onClick = {
-                                        controlsTouchTick++
-                                        muted = !muted
-                                        player.volume = if (muted) 0f else 1f
-                                    },
-                                )
-                            }
-
-                            // Inline Glass Comment Input Pill
-                            NobarOverlayInputBar(
-                                loggedIn = loggedIn,
-                                canComment = st?.permissions?.canComment != false,
-                                textState = commentState,
-                                onSend = ::handleSendComment,
-                                onNeedLogin = onNeedLogin,
-                                modifier = Modifier.weight(1f),
-                            )
-
-                            // Love reaction glass circle button
-                            Surface(
-                                onClick = hapticClick(block = ::handleTapLove),
-                                enabled = st?.permissions?.canLove != false,
-                                shape = CircleShape,
-                                color = Color(0xFFFF4D6D).copy(alpha = 0.24f),
-                                border = BorderStroke(1.dp, Color(0xFFFF4D6D).copy(alpha = 0.55f)),
-                                modifier = Modifier.size(40.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector =
-                                            if (loggedIn) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                        contentDescription = stringResource(R.string.nobar_love),
-                                        tint = Color(0xFFFF4D6D),
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Quality Side Panel (matches main player)
-            AnimatedVisibility(
-                visible = showQualityDialog && currentSources.isNotEmpty(),
-                enter = AppMotion.slideInEnd(),
-                exit = AppMotion.slideOutEnd(),
-            ) {
-                val selectedIdx =
-                    currentSources.indexOfFirst { src ->
-                        val qNum = src.qualityNumber()
-                        (preferredQuality > 0 && qNum == preferredQuality) ||
-                            (preferredQuality == 0 && src.url == activeSource?.url)
-                    }
-                PlayerOptionPanel(
-                    title = stringResource(R.string.nobar_quality_title),
-                    options = currentSources.map { it.label() },
-                    selected = selectedIdx,
-                    onDismiss = { showQualityDialog = false },
-                ) { index ->
-                    val src = currentSources.getOrNull(index) ?: return@PlayerOptionPanel
-                    val qNum = src.qualityNumber()
+            NobarOptionPanels(
+                showQualityDialog = showQualityDialog,
+                showEffectDialog = showEffectDialog,
+                showSleepDialog = showSleepDialog,
+                currentSources = currentSources,
+                preferredQuality = preferredQuality,
+                activeSource = activeSource,
+                videoEffect = videoEffect,
+                sleepRemainingSec = sleepRemainingSec,
+                onDismissQuality = { showQualityDialog = false },
+                onSelectQuality = { qNum ->
                     preferredQuality = qNum
                     tvPrefs.edit().putInt(PrefKeys.Tv.QUALITY_HEIGHT, qNum).apply()
                     showQualityDialog = false
                     controlsTouchTick++
-                }
-            }
-
-            // Video Effect Side Panel (matches main player)
-            if (VideoEffectsSupported) {
-                VideoEffectPanel(
-                    visible = showEffectDialog,
-                    selected = videoEffect,
-                    onDismiss = { showEffectDialog = false },
-                    onSelect = { preset ->
-                        PlayerPrefs.setVideoEffect(preset.id)
-                        showEffectDialog = false
-                        controlsTouchTick++
-                    },
-                )
-            }
-
-            // Sleep Timer Side Panel (matches main player)
-            AnimatedVisibility(
-                visible = showSleepDialog,
-                enter = AppMotion.slideInEnd(),
-                exit = AppMotion.slideOutEnd(),
-            ) {
-                val offLabel = stringResource(R.string.str_video_effect_off)
-                val sleepLabels = SleepTimerOptionsMin.map { mins -> if (mins == 0) offLabel else "${mins}m" }
-                val selectedIdx =
-                    SleepTimerOptionsMin.indexOfFirst { mins ->
-                        (mins == 0 && sleepRemainingSec <= 0) ||
-                            (mins > 0 && sleepRemainingSec in ((mins - 1) * 60 + 1)..(mins * 60))
-                    }
-                PlayerOptionPanel(
-                    title = stringResource(R.string.str_sleep_timer),
-                    options = sleepLabels,
-                    selected = selectedIdx,
-                    onDismiss = { showSleepDialog = false },
-                ) { index ->
-                    val mins = SleepTimerOptionsMin.getOrNull(index) ?: return@PlayerOptionPanel
-                    sleepRemainingSec = mins * 60
+                },
+                onDismissEffect = { showEffectDialog = false },
+                onSelectEffect = { preset ->
+                    PlayerPrefs.setVideoEffect(preset.id)
+                    showEffectDialog = false
+                    controlsTouchTick++
+                },
+                onDismissSleep = { showSleepDialog = false },
+                onSelectSleep = { secs ->
+                    sleepRemainingSec = secs
                     showSleepDialog = false
                     controlsTouchTick++
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NobarGlassCircleButton(
-    icon: ImageVector,
-    contentDescription: String?,
-    onClick: () -> Unit,
-    tint: Color = Color.White,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Surface(
-        onClick = hapticClick(block = onClick),
-        shape = CircleShape,
-        color = GlassFill,
-        border = GlassBorder,
-        interactionSource = interactionSource,
-        modifier = Modifier.size(38.dp).glassPress(interactionSource = interactionSource),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = tint,
-                modifier = Modifier.size(19.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun NobarGlassPillButton(
-    icon: ImageVector,
-    label: String,
-    active: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Surface(
-        onClick = hapticClick(block = onClick),
-        shape = RoundedCornerShape(50),
-        color = if (active) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f) else GlassFill,
-        border = GlassBorder,
-        interactionSource = interactionSource,
-        modifier = Modifier.glassPress(interactionSource = interactionSource),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-                modifier = Modifier.size(16.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun NobarFloatingCommentPill(
-    comment: TvComment,
-    onOpenProfile: (userId: String, username: String, avatar: String) -> Unit,
-) {
-    AnimatedVisibility(
-        visible = true,
-        enter = fadeIn(tween(180)) + slideInVertically(tween(180)) { it / 3 },
-    ) {
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color =
-                if (comment.isMine) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
-                } else {
-                    Color(0x8A000000)
                 },
-            border = GlassBorder,
-            modifier =
-                if (!comment.userId.isNullOrBlank()) {
-                    Modifier.clickable {
-                        onOpenProfile(comment.userId, comment.userName, comment.userPokemon.orEmpty())
-                    }
-                } else {
-                    Modifier
-                },
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                UserAvatar(
-                    username = comment.userName,
-                    size = 22.dp,
-                    pokemon = comment.userPokemon,
-                )
-                Text(
-                    text = "${comment.userName}: ${comment.text}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color =
-                        if (comment.isMine) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            Color.White
-                        },
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NobarOverlayInputBar(
-    loggedIn: Boolean,
-    canComment: Boolean,
-    textState: TextFieldState,
-    onSend: () -> Unit,
-    onNeedLogin: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (!loggedIn) {
-        Surface(
-            onClick = hapticClick(block = onNeedLogin),
-            shape = RoundedCornerShape(50),
-            color = GlassFill,
-            border = GlassBorder,
-            modifier = modifier.height(40.dp),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Outlined.Login,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp),
-                )
-                Text(
-                    text = stringResource(R.string.nobar_login_to_chat),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.92f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        return
-    }
-
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = GlassFill,
-            border = GlassBorder,
-            modifier = Modifier.weight(1f).height(40.dp),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (textState.text.isEmpty()) {
-                    Text(
-                        text =
-                            if (canComment) {
-                                stringResource(R.string.nobar_comment_placeholder)
-                            } else {
-                                stringResource(R.string.nobar_comment_disabled)
-                            },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.65f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                BasicTextField(
-                    state = textState,
-                    enabled = canComment,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    textStyle = MaterialTheme.typography.bodySmall.copy(color = Color.White),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    onKeyboardAction = { onSend() },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-
-        val canSubmit = canComment && textState.text.isNotBlank()
-        Surface(
-            onClick = hapticClick(block = onSend),
-            enabled = canSubmit,
-            shape = CircleShape,
-            color =
-                if (canSubmit) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
-                } else {
-                    GlassFill
-                },
-            border = GlassBorder,
-            modifier = Modifier.size(40.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.AutoMirrored.Outlined.Send,
-                    contentDescription = stringResource(R.string.str_send),
-                    tint =
-                        if (canSubmit) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            Color.White.copy(alpha = 0.45f)
-                        },
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NobarOffAirBackdrop(
-    state: TvState?,
-    loggedIn: Boolean,
-    loading: Boolean,
-    error: String?,
-    isMaintenance: Boolean,
-    countdownMs: Long,
-    onNeedLogin: () -> Unit,
-    onRetry: () -> Unit,
-) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(Color(0xFF0E1115)),
-        contentAlignment = Alignment.Center,
-    ) {
-        val poster = state?.next?.imagePoster ?: state?.current?.imagePoster
-        if (!poster.isNullOrBlank()) {
-            AsyncImage(
-                model = poster,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alpha = 0.22f,
-                modifier = Modifier.fillMaxSize(),
             )
         }
-        Column(
-            modifier = Modifier.padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            when {
-                !loggedIn -> {
-                    Icon(
-                        Icons.Outlined.LiveTv,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.82f),
-                        modifier = Modifier.size(38.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.nobar_login_required_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
-                    )
-                    Text(
-                        text = stringResource(R.string.nobar_login_required_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.78f),
-                    )
-                    Button(
-                        onClick = hapticClick(block = onNeedLogin),
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(R.string.nobar_login_action))
-                    }
-                }
-
-                loading -> {
-                    AppLoadingIndicator(modifier = Modifier.size(42.dp))
-                    Text(
-                        text = stringResource(R.string.nobar_loading),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.85f),
-                    )
-                }
-
-                error != null -> {
-                    Text(
-                        text = error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.9f),
-                    )
-                    Button(
-                        onClick = hapticClick(block = onRetry),
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(R.string.str_retry))
-                    }
-                }
-
-                isMaintenance -> {
-                    Icon(
-                        Icons.Outlined.LiveTv,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.82f),
-                        modifier = Modifier.size(38.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.nobar_maintenance_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
-                    )
-                    Text(
-                        text = stringResource(R.string.nobar_maintenance_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.78f),
-                    )
-                }
-
-                else -> {
-                    Icon(
-                        Icons.Outlined.LiveTv,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.82f),
-                        modifier = Modifier.size(38.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.nobar_off_air_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
-                    )
-                    val subtitle =
-                        if (countdownMs > 0L && !state?.next?.movieTitle.isNullOrBlank()) {
-                            stringResource(
-                                R.string.nobar_starts_in,
-                                state.next.movieTitle.orEmpty(),
-                                formatTimeMs(countdownMs),
-                            )
-                        } else {
-                            stringResource(R.string.nobar_off_air_desc)
-                        }
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.78f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NobarDisabledView(onBack: () -> Unit) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(
-            Icons.Outlined.LiveTv,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.7f),
-            modifier = Modifier.size(48.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.global_chat_disabled),
-            style = MaterialTheme.typography.bodyLarge,
-            color = Color.White,
-        )
-        Spacer(Modifier.height(16.dp))
-        FilledTonalButton(
-            onClick = hapticClick(block = onBack),
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Text(stringResource(R.string.str_back))
-        }
-    }
-}
-
-@androidx.annotation.OptIn(UnstableApi::class)
-@Composable
-private fun resizeModeLabel(mode: Int): String =
-    when (mode) {
-        AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> stringResource(R.string.nobar_scale_zoom)
-        AspectRatioFrameLayout.RESIZE_MODE_FILL -> stringResource(R.string.nobar_scale_fill)
-        else -> stringResource(R.string.nobar_scale_fit)
-    }
-
-private fun formatViewerCount(count: Int): String =
-    when {
-        count >= 1_000_000 -> String.format("%.1fM", count / 1_000_000f)
-        count >= 1_000 -> String.format("%.1fK", count / 1_000f)
-        else -> count.toString()
-    }
-
-private fun formatTimeMs(ms: Long): String {
-    val totalSec = (ms / 1_000L).coerceAtLeast(0L)
-    val h = totalSec / 3_600L
-    val m = (totalSec % 3_600L) / 60L
-    val s = totalSec % 60L
-    return if (h > 0L) {
-        String.format("%d:%02d:%02d", h, m, s)
-    } else {
-        String.format("%02d:%02d", m, s)
     }
 }
