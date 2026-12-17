@@ -24,10 +24,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,16 +36,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
+import com.uwu.animex.ui.viewmodel.GoogleWebLoginViewModel
 
 private const val ANIMEIN_WEB_LOGIN_URL = "https://animeinweb.com/login"
 private const val CHROME_MOBILE_UA =
@@ -132,28 +131,18 @@ private const val AUTH_INTERCEPT_JS = """
 fun GoogleWebLoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
+    viewModel: GoogleWebLoginViewModel = viewModel(),
 ) {
-    val scope = rememberCoroutineScope()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnLoggedIn by rememberUpdatedState(onLoggedIn)
 
-    var loading by remember { mutableStateOf(true) }
     var hostContainer by remember { mutableStateOf<FrameLayout?>(null) }
     var mainWebView by remember { mutableStateOf<WebView?>(null) }
     var popupWebView by remember { mutableStateOf<WebView?>(null) }
-    val completed = remember { AtomicBoolean(false) }
 
-    fun handlePayload(rawJson: String) {
-        if (!completed.compareAndSet(false, true)) return
-        scope.launch {
-            try {
-                val profile = UserApi.sessionFromJson(rawJson)
-                UserSession.save(profile)
-                onLoggedIn()
-            } catch (e: CancellationException) {
-                completed.set(false)
-                throw e
-            } catch (_: Exception) {
-                completed.set(false)
-            }
+    LaunchedEffect(viewModel) {
+        viewModel.loggedIn.collect {
+            currentOnLoggedIn()
         }
     }
 
@@ -229,9 +218,7 @@ fun GoogleWebLoginScreen(
                                     ViewGroup.LayoutParams.MATCH_PARENT,
                                 )
                         }
-                    if (!UserSession.isLoggedIn()) {
-                        UserSession.clearWebViewSession()
-                    }
+                    viewModel.prepareWebViewSession()
                     val cookies = CookieManager.getInstance()
                     cookies.setAcceptCookie(true)
 
@@ -250,7 +237,7 @@ fun GoogleWebLoginScreen(
                         object {
                             @JavascriptInterface
                             fun onAuthPayload(json: String) {
-                                handlePayload(json)
+                                viewModel.handleAuthPayload(json)
                             }
                         }
 
@@ -270,7 +257,7 @@ fun GoogleWebLoginScreen(
                                         url: String?,
                                         favicon: android.graphics.Bitmap?,
                                     ) {
-                                        loading = true
+                                        viewModel.setLoading(true)
                                         view?.evaluateJavascript(AUTH_INTERCEPT_JS, null)
                                     }
 
@@ -278,7 +265,7 @@ fun GoogleWebLoginScreen(
                                         view: WebView?,
                                         url: String?,
                                     ) {
-                                        loading = false
+                                        viewModel.setLoading(false)
                                         view?.evaluateJavascript(AUTH_INTERCEPT_JS, null)
                                     }
 
@@ -311,7 +298,7 @@ fun GoogleWebLoginScreen(
                                                             v: WebView?,
                                                             u: String?,
                                                         ) {
-                                                            loading = false
+                                                            viewModel.setLoading(false)
                                                         }
                                                     }
                                                 webChromeClient =
@@ -342,7 +329,7 @@ fun GoogleWebLoginScreen(
                 },
             )
 
-            if (loading) {
+            if (state.loading) {
                 LinearProgressIndicator(
                     modifier =
                         Modifier

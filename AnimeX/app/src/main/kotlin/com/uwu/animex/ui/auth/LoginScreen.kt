@@ -55,7 +55,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,12 +66,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.DefaultAccount
-import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -88,8 +86,7 @@ import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.LoginViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -97,58 +94,23 @@ fun LoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
     onGoogleLogin: () -> Unit = {},
+    viewModel: LoginViewModel = viewModel(),
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val identityState = rememberTextFieldState()
     val passwordState = rememberTextFieldState()
     var showPass by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var notice by remember { mutableStateOf<String?>(null) }
     var showRegisterDialog by remember { mutableStateOf(false) }
     var showForgetDialog by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
 
     fun doLogin() {
-        val identity = identityState.text.toString()
-        val password = passwordState.text.toString()
-        if (identity.isBlank() || password.isBlank()) {
-            error = AppStrings.get(R.string.str_email_username_and_password_are_required)
-            return
-        }
-        busy = true
-        error = null
-        scope.launch {
-            try {
-                val profile = UserApi.login(identity.trim(), password)
-                UserSession.save(profile)
-                onLoggedIn()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                error = e.toUserMessage()
-            } finally {
-                busy = false
-            }
-        }
-    }
-
-    fun useSharedAccount() {
-        busy = true
-        error = null
-        scope.launch {
-            try {
-                UserSession.save(DefaultAccount.signIn())
-                onLoggedIn()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                error = e.toUserMessage()
-            } finally {
-                busy = false
-            }
-        }
+        viewModel.login(
+            identity = identityState.text.toString(),
+            password = passwordState.text.toString(),
+            onSuccess = onLoggedIn,
+        )
     }
 
     Scaffold(
@@ -207,7 +169,7 @@ fun LoginScreen(
                     label = AppStrings.get(R.string.str_email_or_username),
                     state = identityState,
                     index = 0,
-                    enabled = !busy,
+                    enabled = !state.busy,
                     keyboardOptions =
                         KeyboardOptions(
                             keyboardType = KeyboardType.Email,
@@ -219,7 +181,7 @@ fun LoginScreen(
                     label = AppStrings.get(R.string.str_password),
                     state = passwordState,
                     index = 1,
-                    enabled = !busy,
+                    enabled = !state.busy,
                     isPassword = true,
                     showPassword = showPass,
                     trailing = {
@@ -245,7 +207,7 @@ fun LoginScreen(
                 )
 
                 AnimatedVisibility(
-                    visible = error != null,
+                    visible = state.error != null,
                     enter = AppMotion.expandEnter(),
                     exit = AppMotion.expandExit(),
                 ) {
@@ -261,13 +223,13 @@ fun LoginScreen(
                         ) {
                             Icon(Icons.Outlined.ErrorOutline, contentDescription = null)
                             Spacer(Modifier.width(12.dp))
-                            Text(error.orEmpty(), style = MaterialTheme.typography.bodyMedium)
+                            Text(state.error.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
 
                 AnimatedVisibility(
-                    visible = notice != null,
+                    visible = state.notice != null,
                     enter = AppMotion.expandEnter(),
                     exit = AppMotion.expandExit(),
                 ) {
@@ -283,7 +245,7 @@ fun LoginScreen(
                         ) {
                             Icon(Icons.Outlined.CheckCircleOutline, contentDescription = null)
                             Spacer(Modifier.width(12.dp))
-                            Text(notice.orEmpty(), style = MaterialTheme.typography.bodyMedium)
+                            Text(state.notice.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -292,10 +254,10 @@ fun LoginScreen(
                 Button(
                     onClick = hapticClick { doLogin() },
                     shapes = ButtonDefaults.shapes(),
-                    enabled = !busy,
+                    enabled = !state.busy,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
                 ) {
-                    if (busy) {
+                    if (state.busy) {
                         AppLoadingIndicator(Modifier.size(24.dp), color = cs.onPrimary)
                         Spacer(Modifier.width(8.dp))
                         Text(AppStrings.get(R.string.settings_loading_wait))
@@ -307,16 +269,19 @@ fun LoginScreen(
                 FilledTonalButton(
                     onClick = hapticClick(block = onGoogleLogin),
                     shapes = ButtonDefaults.shapes(),
-                    enabled = !busy,
+                    enabled = !state.busy,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
                 ) {
                     Text(AppStrings.get(R.string.str_log_in_with_google), fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
-                    onClick = hapticClick { showRegisterDialog = true },
+                    onClick = hapticClick {
+                        viewModel.clearRegisterError()
+                        showRegisterDialog = true
+                    },
                     shapes = ButtonDefaults.shapes(),
-                    enabled = !busy,
+                    enabled = !state.busy,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
                 ) {
                     Text(AppStrings.get(R.string.str_create_new_account))
@@ -324,9 +289,9 @@ fun LoginScreen(
                 if (DefaultAccount.isConfigured) {
                     Spacer(Modifier.height(8.dp))
                     FilledTonalButton(
-                        onClick = hapticClick { useSharedAccount() },
+                        onClick = hapticClick { viewModel.useSharedAccount(onLoggedIn) },
                         shapes = ButtonDefaults.shapes(),
-                        enabled = !busy,
+                        enabled = !state.busy,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
                     ) {
                         Text(AppStrings.get(R.string.str_use_shared_account))
@@ -334,10 +299,16 @@ fun LoginScreen(
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = hapticClick { showForgetDialog = true }, enabled = !busy) {
+                    TextButton(
+                        onClick = hapticClick {
+                            viewModel.clearForgetError()
+                            showForgetDialog = true
+                        },
+                        enabled = !state.busy,
+                    ) {
                         Text(AppStrings.get(R.string.str_forget_password))
                     }
-                    TextButton(onClick = hapticClick(block = onBack), enabled = !busy) {
+                    TextButton(onClick = hapticClick(block = onBack), enabled = !state.busy) {
                         Text(AppStrings.get(R.string.str_later))
                     }
                 }
@@ -348,13 +319,24 @@ fun LoginScreen(
 
     if (showRegisterDialog) {
         RegisterDialog(
-            onDismiss = { showRegisterDialog = false },
-            onRegistered = { createdUsername, msg ->
+            busy = state.registerBusy,
+            error = state.registerError,
+            onDismiss = {
+                viewModel.clearRegisterError()
                 showRegisterDialog = false
-                error = null
-                notice = msg
-                if (createdUsername.isNotBlank()) {
-                    identityState.setTextAndPlaceCursorAtEnd(createdUsername)
+            },
+            onSubmit = { username, email, pass, confirm, starterPokemon ->
+                viewModel.register(
+                    username = username,
+                    email = email,
+                    password = pass,
+                    confirmPassword = confirm,
+                    starterPokemon = starterPokemon,
+                ) { createdUsername, _ ->
+                    showRegisterDialog = false
+                    if (createdUsername.isNotBlank()) {
+                        identityState.setTextAndPlaceCursorAtEnd(createdUsername)
+                    }
                 }
             },
         )
@@ -366,11 +348,16 @@ fun LoginScreen(
                 .toString()
                 .takeIf { it.contains("@") }
                 .orEmpty(),
-            onDismiss = { showForgetDialog = false },
-            onSent = { msg ->
+            busy = state.forgetBusy,
+            error = state.forgetError,
+            onDismiss = {
+                viewModel.clearForgetError()
                 showForgetDialog = false
-                error = null
-                notice = msg
+            },
+            onSubmit = { email ->
+                viewModel.forgetPassword(email) { _ ->
+                    showForgetDialog = false
+                }
             },
         )
     }
@@ -387,8 +374,16 @@ private val STARTER_POKEMONS =
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun RegisterDialog(
+    busy: Boolean,
+    error: String?,
     onDismiss: () -> Unit,
-    onRegistered: (username: String, message: String) -> Unit,
+    onSubmit: (
+        username: String,
+        email: String,
+        password: String,
+        confirmPassword: String,
+        starterPokemon: String,
+    ) -> Unit,
 ) {
     val usernameState = rememberTextFieldState()
     val emailState = rememberTextFieldState()
@@ -396,37 +391,15 @@ private fun RegisterDialog(
     val confirmState = rememberTextFieldState()
     var selectedPokemon by remember { mutableStateOf("152") }
     var showPass by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var err by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
 
     fun submit() {
-        val u = usernameState.text.toString().trim()
-        val em = emailState.text.toString().trim()
-        val p = passState.text.toString()
-        val c = confirmState.text.toString()
-        if (u.isBlank() || em.isBlank() || p.isBlank()) {
-            err = AppStrings.get(R.string.str_register_fields_required)
-            return
-        }
-        if (p != c) {
-            err = AppStrings.get(R.string.str_register_password_mismatch)
-            return
-        }
-        busy = true
-        err = null
-        scope.launch {
-            try {
-                val msg = UserApi.register(u, em, p, selectedPokemon)
-                onRegistered(u, msg)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                err = e.toUserMessage()
-            } finally {
-                busy = false
-            }
-        }
+        onSubmit(
+            usernameState.text.toString(),
+            emailState.text.toString(),
+            passState.text.toString(),
+            confirmState.text.toString(),
+            selectedPokemon,
+        )
     }
 
     AppDialog(
@@ -499,9 +472,9 @@ private fun RegisterDialog(
                         )
                     }
                 }
-                if (err != null) {
+                if (error != null) {
                     Text(
-                        text = err.orEmpty(),
+                        text = error,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -529,34 +502,15 @@ private fun RegisterDialog(
 @Composable
 private fun ForgetPasswordDialog(
     initialEmail: String,
+    busy: Boolean,
+    error: String?,
     onDismiss: () -> Unit,
-    onSent: (message: String) -> Unit,
+    onSubmit: (email: String) -> Unit,
 ) {
     val emailState = rememberTextFieldState(initialText = initialEmail)
-    var busy by remember { mutableStateOf(false) }
-    var err by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
 
     fun submit() {
-        val em = emailState.text.toString().trim()
-        if (em.isBlank()) {
-            err = AppStrings.get(R.string.str_forget_password_email_required)
-            return
-        }
-        busy = true
-        err = null
-        scope.launch {
-            try {
-                val msg = UserApi.forgetPassword(em)
-                onSent(msg)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                err = e.toUserMessage()
-            } finally {
-                busy = false
-            }
-        }
+        onSubmit(emailState.text.toString())
     }
 
     AppDialog(
@@ -580,9 +534,9 @@ private fun ForgetPasswordDialog(
                     onKeyboardAction = KeyboardActionHandler { submit() },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (err != null) {
+                if (error != null) {
                     Text(
-                        text = err.orEmpty(),
+                        text = error,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
