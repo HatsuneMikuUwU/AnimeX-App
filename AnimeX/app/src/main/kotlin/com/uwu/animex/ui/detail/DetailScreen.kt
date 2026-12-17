@@ -179,6 +179,10 @@ fun DetailScreen(
         }
         wasAnimeinLoggedIn = animeinLoggedIn
     }
+    val aniZipForScores by viewModel.aniZip.collectAsStateWithLifecycle()
+    LaunchedEffect(source, id, movieId, aniZipForScores?.mappings?.malId, aniZipForScores?.mappings?.aniListId) {
+        viewModel.loadScores(movieId, source)
+    }
     LaunchedEffect(source, id) {
         if (source == SyncSource.ANILIST) {
             val _ = runCatching { AniList.refreshFavorites() }

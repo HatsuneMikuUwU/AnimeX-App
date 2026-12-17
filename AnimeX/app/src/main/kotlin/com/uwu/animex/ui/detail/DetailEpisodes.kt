@@ -145,9 +145,6 @@ internal fun EpisodeListContent(
     val oldest = episodeSort == EpisodeSort.Oldest
     val synced = rememberSyncedWatched(id, movie?.id)
     val source = synced.source
-    LaunchedEffect(movie?.id, source, aniZip?.mappings?.malId, aniZip?.mappings?.aniListId) {
-        viewModel.loadScores(movie?.id ?: id, source)
-    }
     val malWatched = synced.watched
     val history by History.items.collectAsStateWithLifecycle()
     val histIdx =
