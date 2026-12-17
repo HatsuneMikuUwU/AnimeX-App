@@ -11,9 +11,11 @@ import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -38,6 +40,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -46,6 +49,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -92,6 +96,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -309,6 +314,12 @@ fun NobarScreen(
         onDispose {
             PipHelper.playerActive = false
             PipHelper.isPlaying = false
+            activity?.window?.let { w ->
+                w.attributes =
+                    w.attributes.apply {
+                        screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    }
+            }
         }
     }
 
@@ -464,6 +475,14 @@ fun NobarScreen(
             loudness?.release()
             loudness = null
         }
+    }
+
+    fun currentBrightness(): Float {
+        val cur = activity?.window?.attributes?.screenBrightness ?: -1f
+        if (cur in 0f..1f) return cur
+        return runCatching {
+            Settings.System.getInt(ctx.contentResolver, Settings.System.SCREEN_BRIGHTNESS) / 255f
+        }.getOrDefault(0.5f).coerceIn(0.01f, 1f)
     }
 
     fun applyBrightness(value: Float) {
@@ -992,8 +1011,7 @@ fun NobarScreen(
                                 val isBrightness = if (swapVolumeBrightness) !leftSide else leftSide
                                 if (isBrightness) {
                                     activeKind = GestureHudKind.BRIGHTNESS
-                                    val cur = activity?.window?.attributes?.screenBrightness ?: -1f
-                                    startValue = if (cur in 0f..1f) cur else 0.5f
+                                    startValue = currentBrightness()
                                 } else {
                                     activeKind = GestureHudKind.VOLUME
                                     val maxVol =
@@ -1005,8 +1023,9 @@ fun NobarScreen(
                                 gestureHudKind = activeKind
                                 gestureHudValue = startValue
                             },
-                            onVerticalDrag = { _, dragAmount ->
+                            onVerticalDrag = { change, dragAmount ->
                                 val kind = activeKind ?: return@detectVerticalDragGestures
+                                change.consume()
                                 val h = size.height.coerceAtLeast(1).toFloat()
                                 dragAccumPx -= dragAmount
                                 when (kind) {
@@ -1092,6 +1111,12 @@ fun NobarScreen(
             }
 
             // Floating Live Comments over bottom-left of video (hidden in PiP)
+            val commentsListState = rememberLazyListState()
+            val commentsScrollable by remember {
+                derivedStateOf {
+                    commentsListState.canScrollForward || commentsListState.canScrollBackward
+                }
+            }
             AnimatedVisibility(
                 visible = !inPip && commentsEnabled && comments.isNotEmpty(),
                 enter = fadeIn(tween(180)),
@@ -1101,13 +1126,14 @@ fun NobarScreen(
                         .align(Alignment.BottomStart)
                         .displayCutoutPadding()
                         .padding(start = 16.dp, bottom = chatBottomInset)
-                        .widthIn(max = 340.dp)
-                        .fillMaxHeight(0.46f),
+                        .widthIn(max = 300.dp)
+                        .heightIn(max = 176.dp),
             ) {
                 LazyColumn(
+                    state = commentsListState,
                     verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
                     reverseLayout = true,
-                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = commentsScrollable,
                 ) {
                     items(comments.takeLast(14).reversed(), key = { it.id }) { msg ->
                         NobarFloatingCommentPill(
