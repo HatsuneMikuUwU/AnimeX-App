@@ -1,24 +1,21 @@
 package com.uwu.animex.data.api
 
 import android.content.Context
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import com.apollographql.apollo.api.Optional
+import com.apollographql.cache.normalized.FetchPolicy
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
-import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Movie
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.util.concurrent.TimeUnit
+import com.uwu.animex.graphql.GetCharactersByMalIdQuery
+import com.uwu.animex.graphql.GetCharactersBySearchQuery
+import com.uwu.animex.graphql.fragment.CharacterMediaFields
+import com.uwu.animex.sync.anilist.AniListApolloClient
+import com.uwu.animex.graphql.type.CharacterRole as GqlCharacterRole
 
 enum class CharacterRole { MAIN, SUPPORTING, BACKGROUND }
 
@@ -41,39 +38,6 @@ internal object TitleNoise {
 }
 
 object CharacterRepo {
-    private const val ENDPOINT = "https://graphql.anilist.co"
-    private val JSON = "application/json".toMediaType()
-
-    private val http =
-        NetworkModule.client
-            .newBuilder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .build()
-
-    private const val FIELDS = """
-        id
-        characters(sort: ROLE, page: 1, perPage: 50) {
-          edges {
-            role
-            voiceActors(language: JAPANESE) {
-              name { userPreferred full native }
-              image { large medium }
-            }
-            node {
-              id
-              name { userPreferred full native }
-              image { large medium }
-            }
-          }
-        }
-    """
-
-    private const val BY_MAL =
-        "query(${'$'}id: Int) { Media(idMal: ${'$'}id, type: ANIME) { $FIELDS } }"
-    private const val BY_SEARCH =
-        "query(${'$'}s: String) { Media(search: ${'$'}s, type: ANIME) { $FIELDS } }"
-
     private val listType = object : TypeToken<List<AnimeCharacter>>() {}.type
     private val disk = JsonDiskCache(dirName = "characters_cache", maxFiles = 128)
     private val cache =
@@ -108,12 +72,24 @@ object CharacterRepo {
 
     private suspend fun fetch(movie: Movie): List<AnimeCharacter> {
         Mal.malIdFor(movie.id)?.let { malId ->
-            val media = queryMedia(BY_MAL, "id" to malId)
+            val media =
+                AniListApolloClient
+                    .queryOrNull(
+                        GetCharactersByMalIdQuery(idMal = Optional.present(malId)),
+                        fetchPolicy = FetchPolicy.CacheFirst,
+                    )?.Media
+                    ?.characterMediaFields
             if (media != null) return parse(media)
         }
 
         for (q in titleQueries(movie.title.orEmpty())) {
-            val media = queryMedia(BY_SEARCH, "s" to q)
+            val media =
+                AniListApolloClient
+                    .queryOrNull(
+                        GetCharactersBySearchQuery(search = Optional.present(q)),
+                        fetchPolicy = FetchPolicy.CacheFirst,
+                    )?.Media
+                    ?.characterMediaFields
             if (media != null) {
                 val list = parse(media)
                 if (list.isNotEmpty()) return list
@@ -131,107 +107,48 @@ object CharacterRepo {
             .distinct()
     }
 
-    private suspend fun queryMedia(
-        q: String,
-        variable: Pair<String, Any>,
-    ): JsonObject? = queryRaw(q, variable)?.get("Media")?.asObjOrNull()
-
-    private suspend fun queryRaw(
-        q: String,
-        variable: Pair<String, Any>,
-    ): JsonObject? =
-        withContext(Dispatchers.IO) {
-            val vars =
-                JsonObject().apply {
-                    when (val v = variable.second) {
-                        is Int -> addProperty(variable.first, v)
-                        else -> addProperty(variable.first, v.toString())
-                    }
-                }
-            val payload =
-                JsonObject()
-                    .apply {
-                        addProperty("query", q)
-                        add("variables", vars)
-                    }.toString()
-            val req =
-                Request
-                    .Builder()
-                    .url(ENDPOINT)
-                    .header("Accept", "application/json")
-                    .post(payload.toRequestBody(JSON))
-                    .build()
-            http.newCall(req).execute().use { r ->
-                val body = r.body.string()
-                if (r.code == 404) return@use null
-                if (!r.isSuccessful) error("AniList HTTP ${r.code}")
-                val root = JsonParser.parseString(body).asJsonObject
-                val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-                val err =
-                    root
-                        .get("errors")
-                        ?.takeIf { it.isJsonArray }
-                        ?.asJsonArray
-                        ?.firstOrNull()
-                        ?.asObjOrNull()
-                        ?.get("message")
-                        ?.takeIf { it.isJsonPrimitive }
-                        ?.asString
-                if (err != null && data == null) error("AniList GraphQL error: $err")
-                data
-            }
-        }
-
-    private fun parse(media: JsonObject): List<AnimeCharacter> {
-        val edges =
-            media
-                .get("characters")
-                ?.asObjOrNull()
-                ?.get("edges")
-                ?.takeIf { it.isJsonArray }
-                ?.asJsonArray ?: return emptyList()
-        return edges.mapNotNull { e ->
-            val edge = e.asObjOrNull() ?: return@mapNotNull null
-            val node = edge.get("node")?.asObjOrNull() ?: return@mapNotNull null
-            val name = node.personName() ?: return@mapNotNull null
-            val id = node.get("id")?.takeIf { !it.isJsonNull }?.asInt
+    private fun parse(media: CharacterMediaFields): List<AnimeCharacter> {
+        val edges = media.characters?.edges ?: return emptyList()
+        return edges.mapNotNull { edge ->
+            val node = edge?.node ?: return@mapNotNull null
+            val name =
+                pickName(node.name?.userPreferred, node.name?.full, node.name?.native)
+                    ?: return@mapNotNull null
+            val charImage = pickImage(node.image?.large, node.image?.medium)
             AnimeCharacter(
-                id = id,
-                character = Person(name, node.personImage()),
+                id = node.id,
+                character = Person(name, charImage),
                 role =
-                    when (edge.get("role")?.takeIf { !it.isJsonNull }?.asString) {
-                        "MAIN" -> CharacterRole.MAIN
-                        "SUPPORTING" -> CharacterRole.SUPPORTING
-                        "BACKGROUND" -> CharacterRole.BACKGROUND
+                    when (edge.role) {
+                        GqlCharacterRole.MAIN -> CharacterRole.MAIN
+                        GqlCharacterRole.SUPPORTING -> CharacterRole.SUPPORTING
+                        GqlCharacterRole.BACKGROUND -> CharacterRole.BACKGROUND
                         else -> null
                     },
                 voiceActor =
-                    edge
-                        .get("voiceActors")
-                        ?.takeIf { it.isJsonArray }
-                        ?.asJsonArray
+                    edge.voiceActors
                         ?.firstNotNullOfOrNull { va ->
-                            val o = va.asObjOrNull() ?: return@firstNotNullOfOrNull null
-                            Person(o.personName() ?: return@firstNotNullOfOrNull null, o.personImage())
+                            if (va == null) return@firstNotNullOfOrNull null
+                            val vaName =
+                                pickName(va.name?.userPreferred, va.name?.full, va.name?.native)
+                                    ?: return@firstNotNullOfOrNull null
+                            Person(vaName, pickImage(va.image?.large, va.image?.medium))
                         },
             )
         }
     }
 
-    private fun JsonElement.asObjOrNull(): JsonObject? = takeIf { it.isJsonObject }?.asJsonObject
+    private fun pickName(
+        userPreferred: String?,
+        full: String?,
+        native: String?,
+    ): String? =
+        userPreferred?.takeIf { it.isNotBlank() }
+            ?: full?.takeIf { it.isNotBlank() }
+            ?: native?.takeIf { it.isNotBlank() }
 
-    private fun JsonObject.str(k: String): String? =
-        get(k)?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
-
-    private fun JsonObject.personName(): String? {
-        val n = get("name")?.asObjOrNull() ?: return null
-        return n.personNameFromObj()
-    }
-
-    private fun JsonObject.personNameFromObj(): String? = str("userPreferred") ?: str("full") ?: str("native")
-
-    private fun JsonObject.personImage(): String? {
-        val i = get("image")?.asObjOrNull() ?: return null
-        return i.str("large") ?: i.str("medium")
-    }
+    private fun pickImage(
+        large: String?,
+        medium: String?,
+    ): String? = large?.takeIf { it.isNotBlank() } ?: medium?.takeIf { it.isNotBlank() }
 }

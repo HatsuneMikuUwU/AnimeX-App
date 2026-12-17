@@ -1,0 +1,608 @@
+fragment FuzzyDateFields on FuzzyDate {
+  year
+  month
+  day
+}
+
+fragment MediaTitleFields on MediaTitle {
+  romaji
+  english
+  native
+}
+
+fragment EditEntryFields on MediaList {
+  id
+  status
+  score
+  progress
+  repeat
+  priority
+  private
+  hiddenFromStatusLists
+  notes
+  advancedScores
+  customLists
+  startedAt {
+    ...FuzzyDateFields
+  }
+  completedAt {
+    ...FuzzyDateFields
+  }
+}
+
+fragment ViewerOptionsFields on User {
+  id
+  mediaListOptions {
+    scoreFormat
+    animeList {
+      advancedScoringEnabled
+      advancedScoring
+      customLists
+    }
+  }
+}
+
+fragment PublicMediaFields on Media {
+  id
+  idMal
+  averageScore
+  meanScore
+  popularity
+  source
+  rankings {
+    id
+    rank
+    type
+    allTime
+  }
+  tags {
+    name
+    rank
+    isMediaSpoiler
+    isGeneralSpoiler
+  }
+  staff(sort: [RELEVANCE, ID], perPage: 6) {
+    edges {
+      role
+      node {
+        id
+        name {
+          full
+        }
+      }
+    }
+  }
+  externalLinks {
+    id
+    site
+    url
+    type
+  }
+}
+
+fragment CharacterMediaFields on Media {
+  id
+  characters(sort: [ROLE], page: 1, perPage: 50) {
+    edges {
+      role
+      voiceActors(language: JAPANESE) {
+        id
+        name {
+          userPreferred
+          full
+          native
+        }
+        image {
+          large
+          medium
+        }
+      }
+      node {
+        id
+        name {
+          userPreferred
+          full
+          native
+        }
+        image {
+          large
+          medium
+        }
+      }
+    }
+  }
+}
+
+query GetViewer {
+  Viewer {
+    id
+    name
+    avatar {
+      large
+    }
+    mediaListOptions {
+      scoreFormat
+    }
+  }
+}
+
+query GetViewerOverview {
+  Viewer {
+    id
+    name
+    avatar {
+      large
+    }
+    createdAt
+    statistics {
+      anime {
+        count
+        episodesWatched
+        minutesWatched
+        meanScore
+        standardDeviation
+        scores(sort: [MEAN_SCORE]) {
+          score
+          count
+          minutesWatched
+          meanScore
+        }
+        lengths {
+          length
+          count
+          minutesWatched
+          meanScore
+        }
+        formats {
+          format
+          count
+          minutesWatched
+          meanScore
+        }
+        statuses {
+          status
+          count
+          minutesWatched
+          meanScore
+        }
+        countries {
+          country
+          count
+          minutesWatched
+          meanScore
+        }
+        releaseYears {
+          releaseYear
+          count
+          minutesWatched
+          meanScore
+        }
+        startYears {
+          startYear
+          count
+          minutesWatched
+          meanScore
+        }
+      }
+    }
+  }
+}
+
+query GetViewerRankings {
+  Viewer {
+    id
+    statistics {
+      anime {
+        genresC: genres(sort: [COUNT_DESC], limit: 10) {
+          genre
+          count
+          minutesWatched
+          meanScore
+        }
+        genresT: genres(sort: [PROGRESS_DESC], limit: 10) {
+          genre
+          count
+          minutesWatched
+          meanScore
+        }
+        genresS: genres(sort: [MEAN_SCORE_DESC], limit: 10) {
+          genre
+          count
+          minutesWatched
+          meanScore
+        }
+        tagsC: tags(sort: [COUNT_DESC], limit: 10) {
+          tag {
+            name
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        tagsT: tags(sort: [PROGRESS_DESC], limit: 10) {
+          tag {
+            name
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        tagsS: tags(sort: [MEAN_SCORE_DESC], limit: 10) {
+          tag {
+            name
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        studiosC: studios(sort: [COUNT_DESC], limit: 10) {
+          studio {
+            id
+            name
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        studiosT: studios(sort: [PROGRESS_DESC], limit: 10) {
+          studio {
+            id
+            name
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        studiosS: studios(sort: [MEAN_SCORE_DESC], limit: 10) {
+          studio {
+            id
+            name
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        staffC: staff(sort: [COUNT_DESC], limit: 10) {
+          staff {
+            id
+            name {
+              userPreferred
+            }
+            image {
+              medium
+            }
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        staffT: staff(sort: [PROGRESS_DESC], limit: 10) {
+          staff {
+            id
+            name {
+              userPreferred
+            }
+            image {
+              medium
+            }
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        staffS: staff(sort: [MEAN_SCORE_DESC], limit: 10) {
+          staff {
+            id
+            name {
+              userPreferred
+            }
+            image {
+              medium
+            }
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        voiceActorsC: voiceActors(sort: [COUNT_DESC], limit: 10) {
+          voiceActor {
+            id
+            name {
+              userPreferred
+            }
+            image {
+              medium
+            }
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        voiceActorsT: voiceActors(sort: [PROGRESS_DESC], limit: 10) {
+          voiceActor {
+            id
+            name {
+              userPreferred
+            }
+            image {
+              medium
+            }
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+        voiceActorsS: voiceActors(sort: [MEAN_SCORE_DESC], limit: 10) {
+          voiceActor {
+            id
+            name {
+              userPreferred
+            }
+            image {
+              medium
+            }
+          }
+          count
+          minutesWatched
+          meanScore
+        }
+      }
+    }
+  }
+}
+
+query GetRewatchChunk($userId: Int, $chunk: Int, $perChunk: Int) {
+  MediaListCollection(
+    userId: $userId
+    type: ANIME
+    sort: [UPDATED_TIME_DESC]
+    chunk: $chunk
+    perChunk: $perChunk
+  ) {
+    hasNextChunk
+    lists {
+      entries {
+        id
+        repeat
+      }
+    }
+  }
+}
+
+query SearchAnime($search: String) {
+  Page(page: 1, perPage: 25) {
+    media(search: $search, type: ANIME) {
+      id
+      format
+      episodes
+      seasonYear
+      startDate {
+        year
+      }
+      title {
+        ...MediaTitleFields
+      }
+      coverImage {
+        large
+        extraLarge
+      }
+    }
+  }
+}
+
+query GetMediaForSync($id: Int) {
+  Media(id: $id, type: ANIME) {
+    id
+    idMal
+    episodes
+    averageScore
+    description(asHtml: false)
+    title {
+      ...MediaTitleFields
+    }
+    coverImage {
+      large
+      extraLarge
+    }
+    mediaListEntry {
+      id
+      status
+      score
+      progress
+      repeat
+      notes
+      startedAt {
+        ...FuzzyDateFields
+      }
+      completedAt {
+        ...FuzzyDateFields
+      }
+    }
+  }
+}
+
+query GetMediaEditData($id: Int) {
+  Viewer {
+    ...ViewerOptionsFields
+  }
+  Media(id: $id, type: ANIME) {
+    id
+    episodes
+    mediaListEntry {
+      ...EditEntryFields
+    }
+  }
+}
+
+query GetMediaLoadWithEdit($id: Int) {
+  Viewer {
+    ...ViewerOptionsFields
+  }
+  Media(id: $id, type: ANIME) {
+    id
+    idMal
+    episodes
+    averageScore
+    description(asHtml: false)
+    title {
+      ...MediaTitleFields
+    }
+    coverImage {
+      large
+      extraLarge
+    }
+    mediaListEntry {
+      ...EditEntryFields
+    }
+  }
+}
+
+query GetMediaEntryId($id: Int) {
+  Media(id: $id, type: ANIME) {
+    id
+    mediaListEntry {
+      id
+    }
+  }
+}
+
+query GetUserHistory($userId: Int) {
+  Page(page: 1, perPage: 50) {
+    activities(userId: $userId, type: MEDIA_LIST, sort: [ID_DESC]) {
+      ... on ListActivity {
+        id
+        status
+        progress
+        createdAt
+        media {
+          id
+          type
+          title {
+            ...MediaTitleFields
+          }
+        }
+      }
+    }
+  }
+}
+
+query GetUserFavorites($userId: Int, $page: Int, $perPage: Int) {
+  User(id: $userId) {
+    id
+    favourites {
+      anime(page: $page, perPage: $perPage) {
+        pageInfo {
+          hasNextPage
+        }
+        nodes {
+          id
+          title {
+            ...MediaTitleFields
+          }
+          synonyms
+          coverImage {
+            large
+            extraLarge
+          }
+        }
+      }
+    }
+  }
+}
+
+query GetMediaIsFavourite($id: Int) {
+  Media(id: $id, type: ANIME) {
+    id
+    isFavourite
+  }
+}
+
+query GetLibraryChunk($userId: Int, $chunk: Int, $perChunk: Int) {
+  MediaListCollection(
+    userId: $userId
+    type: ANIME
+    sort: [UPDATED_TIME_DESC]
+    chunk: $chunk
+    perChunk: $perChunk
+  ) {
+    hasNextChunk
+    lists {
+      isCustomList
+      entries {
+        id
+        status
+        score(format: POINT_10)
+        progress
+        repeat
+        updatedAt
+        startedAt {
+          ...FuzzyDateFields
+        }
+        completedAt {
+          ...FuzzyDateFields
+        }
+        media {
+          id
+          idMal
+          episodes
+          title {
+            ...MediaTitleFields
+          }
+          synonyms
+          coverImage {
+            large
+            extraLarge
+          }
+          startDate {
+            ...FuzzyDateFields
+          }
+        }
+      }
+    }
+  }
+}
+
+query GetPublicAnimeById($id: Int) {
+  Media(id: $id, type: ANIME) {
+    ...PublicMediaFields
+  }
+}
+
+query GetPublicAnimeByMalId($idMal: Int) {
+  Media(idMal: $idMal, type: ANIME) {
+    ...PublicMediaFields
+  }
+}
+
+query GetCharactersByMalId($idMal: Int) {
+  Media(idMal: $idMal, type: ANIME) {
+    ...CharacterMediaFields
+  }
+}
+
+query GetCharactersBySearch($search: String) {
+  Media(search: $search, type: ANIME) {
+    ...CharacterMediaFields
+  }
+}
+
+query GetSeasonChainByMalId($idMal: Int) {
+  Media(idMal: $idMal, type: ANIME) {
+    id
+    idMal
+    episodes
+    format
+    relations {
+      edges {
+        relationType(version: 2)
+        node {
+          id
+          idMal
+          episodes
+          format
+          type
+        }
+      }
+    }
+  }
+}

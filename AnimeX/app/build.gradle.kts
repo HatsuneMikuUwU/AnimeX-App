@@ -9,6 +9,7 @@ import javax.crypto.spec.SecretKeySpec
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.apollo)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
@@ -209,6 +210,21 @@ base {
     archivesName.set("$appName-$appVersion")
 }
 
+apollo {
+    service("anilist") {
+        packageName.set("com.uwu.animex.graphql")
+        generateKotlinModels.set(true)
+        plugin(
+            "com.apollographql.cache:normalized-cache-apollo-compiler-plugin:" +
+                libs.versions.apolloCache.get(),
+        )
+        pluginArgument("com.apollographql.cache.packageName", packageName.get())
+        mapScalar("Json", "kotlin.Any", "com.apollographql.apollo.api.AnyAdapter")
+        mapScalar("CountryCode", "kotlin.String", "com.apollographql.apollo.api.StringAdapter")
+        mapScalar("FuzzyDateInt", "kotlin.Int", "com.apollographql.apollo.api.IntAdapter")
+    }
+}
+
 dependencies {
     // AndroidX Core
     implementation(libs.androidx.core.ktx)
@@ -239,6 +255,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
 
     // Networking, Image & JSON
+    implementation(libs.apollo.runtime)
+    implementation(libs.apollo.cache)
+    implementation(libs.apollo.cache.sqlite)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.gif)

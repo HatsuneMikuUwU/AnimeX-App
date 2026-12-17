@@ -1,0 +1,79 @@
+mutation SaveMediaListEntryBasic(
+  $mediaId: Int
+  $status: MediaListStatus
+  $progress: Int
+  $scoreRaw: Int
+  $repeat: Int
+  $notes: String
+  $startedAt: FuzzyDateInput
+  $completedAt: FuzzyDateInput
+) {
+  SaveMediaListEntry(
+    mediaId: $mediaId
+    status: $status
+    progress: $progress
+    scoreRaw: $scoreRaw
+    repeat: $repeat
+    notes: $notes
+    startedAt: $startedAt
+    completedAt: $completedAt
+  ) {
+    id
+    status
+    progress
+    score
+  }
+}
+
+mutation SaveMediaListEntryFull(
+  $mediaId: Int
+  $status: MediaListStatus
+  $score: Float
+  $progress: Int
+  $startedAt: FuzzyDateInput
+  $completedAt: FuzzyDateInput
+  $repeat: Int
+  $priority: Int
+  $private: Boolean
+  $hiddenFromStatusLists: Boolean
+  $notes: String
+  $advancedScores: [Float]
+  $customLists: [String]
+) {
+  SaveMediaListEntry(
+    mediaId: $mediaId
+    status: $status
+    score: $score
+    progress: $progress
+    startedAt: $startedAt
+    completedAt: $completedAt
+    repeat: $repeat
+    priority: $priority
+    private: $private
+    hiddenFromStatusLists: $hiddenFromStatusLists
+    notes: $notes
+    advancedScores: $advancedScores
+    customLists: $customLists
+  ) {
+    id
+    status
+    progress
+    score
+  }
+}
+
+mutation DeleteMediaListEntry($id: Int) {
+  DeleteMediaListEntry(id: $id) {
+    deleted
+  }
+}
+
+mutation ToggleFavouriteAnime($animeId: Int) {
+  ToggleFavourite(animeId: $animeId) {
+    anime {
+      pageInfo {
+        currentPage
+      }
+    }
+  }
+}

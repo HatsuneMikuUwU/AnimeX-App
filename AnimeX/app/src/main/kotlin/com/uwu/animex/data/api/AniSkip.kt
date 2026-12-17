@@ -1,9 +1,10 @@
 package com.uwu.animex.data.api
 
 import android.content.Context
+import com.apollographql.apollo.api.Optional
+import com.apollographql.cache.normalized.FetchPolicy
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
 import com.uwu.animex.core.cache.CacheKind
@@ -12,6 +13,10 @@ import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.graphql.GetSeasonChainByMalIdQuery
+import com.uwu.animex.graphql.type.MediaFormat
+import com.uwu.animex.graphql.type.MediaRelation
+import com.uwu.animex.sync.anilist.AniListApolloClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -365,7 +370,7 @@ object AniSkip {
                 }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Fetch.Failed(retryable = true)
         }
     }
@@ -402,98 +407,38 @@ object AniSkip {
             val sequel: Int?,
         )
 
-        private const val ENDPOINT = "https://graphql.anilist.co"
         private const val MAX_HOPS = 8
-        private const val QUERY =
-            "query(${'$'}id: Int) { Media(idMal: ${'$'}id, type: ANIME) { idMal episodes format " +
-                "relations { edges { relationType(version: 2) node { idMal episodes format type } } } } }"
-
-        private val JSON = "application/json".toMediaType()
         private val nodes = TtlCache<Int, Node>(maxEntries = 256, ttlMs = TimeUnit.HOURS.toMillis(12))
+        private val SEASON_FORMATS = setOf(MediaFormat.TV, MediaFormat.TV_SHORT, MediaFormat.ONA)
 
-        private val SEASON_FORMATS = setOf("TV", "TV_SHORT", "ONA")
-
-        private data class Edge(
-            @SerializedName("relationType") val relationType: String? = null,
-            val node: EdgeNode? = null,
-        )
-
-        private data class EdgeNode(
-            val idMal: Int? = null,
-            val episodes: Int? = null,
-            val format: String? = null,
-        )
-
-        private data class Edges(
-            val edges: List<Edge>? = null,
-        )
-
-        private data class MediaData(
-            val idMal: Int? = null,
-            val episodes: Int? = null,
-            val relations: Edges? = null,
-        )
-
-        private data class DataNode(
-            @SerializedName("Media") val media: MediaData? = null,
-        )
-
-        private data class GraphError(
-            val message: String? = null,
-        )
-
-        private data class Envelope(
-            val data: DataNode? = null,
-            val errors: List<GraphError>? = null,
-        )
-
-        private fun load(malId: Int): Node? {
+        private suspend fun load(malId: Int): Node? {
             nodes.get(malId)?.let { return it }
-            val payload =
-                JsonObject()
-                    .apply {
-                        addProperty("query", QUERY)
-                        add("variables", JsonObject().apply { addProperty("id", malId) })
-                    }.toString()
-            val req =
-                Request
-                    .Builder()
-                    .url(ENDPOINT)
-                    .header("Accept", "application/json")
-                    .post(payload.toRequestBody(JSON))
-                    .build()
             val media =
-                try {
-                    http.newCall(req).execute().use { r ->
-                        if (!r.isSuccessful) return null
-                        val env = gson.fromJson(r.body.string(), Envelope::class.java) ?: return null
-                        if (!env.errors.isNullOrEmpty() && env.data?.media == null) return null
-                        env.data?.media
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                } ?: return null
+                AniListApolloClient
+                    .queryOrNull(
+                        GetSeasonChainByMalIdQuery(idMal = Optional.present(malId)),
+                        fetchPolicy = FetchPolicy.CacheFirst,
+                    )?.Media ?: return null
 
-            fun pick(type: String): EdgeNode? =
+            fun pick(relation: MediaRelation): Int? =
                 media.relations
                     ?.edges
                     .orEmpty()
-                    .firstOrNull {
-                        it.relationType == type &&
-                            it.node?.format in SEASON_FORMATS &&
-                            it.node?.idMal != null
+                    .firstOrNull { edge ->
+                        edge?.relationType == relation &&
+                            edge.node?.format in SEASON_FORMATS &&
+                            edge.node?.idMal != null
                     }?.node
+                    ?.idMal
 
-            val prequel = pick("PREQUEL")
-            val sequel = pick("SEQUEL")
-            val node = Node(media.idMal ?: malId, media.episodes, prequel?.idMal, sequel?.idMal)
+            val prequel = pick(MediaRelation.PREQUEL)
+            val sequel = pick(MediaRelation.SEQUEL)
+            val node = Node(media.idMal ?: malId, media.episodes, prequel, sequel)
             nodes.put(malId, node)
             return node
         }
 
-        fun candidates(
+        suspend fun candidates(
             malId: Int,
             episode: Int,
         ): List<Candidate> {

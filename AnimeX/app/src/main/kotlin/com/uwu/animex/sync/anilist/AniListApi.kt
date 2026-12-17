@@ -1,11 +1,10 @@
 package com.uwu.animex.sync.anilist
 
 import android.net.Uri
+import com.apollographql.apollo.api.Optional
+import com.apollographql.cache.normalized.FetchPolicy
 import com.google.gson.Gson
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import com.uwu.animex.R
-import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.security.Secrets
 import com.uwu.animex.data.anilist.AniFavorite
 import com.uwu.animex.data.anilist.AniListUser
@@ -16,7 +15,31 @@ import com.uwu.animex.data.history.historyTimeId
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.tracker.ListRank
 import com.uwu.animex.data.tracker.ListRankings
+import com.uwu.animex.data.tracker.ListStat
 import com.uwu.animex.data.tracker.ListStats
+import com.uwu.animex.graphql.DeleteMediaListEntryMutation
+import com.uwu.animex.graphql.GetLibraryChunkQuery
+import com.uwu.animex.graphql.GetMediaEditDataQuery
+import com.uwu.animex.graphql.GetMediaEntryIdQuery
+import com.uwu.animex.graphql.GetMediaForSyncQuery
+import com.uwu.animex.graphql.GetMediaIsFavouriteQuery
+import com.uwu.animex.graphql.GetMediaLoadWithEditQuery
+import com.uwu.animex.graphql.GetRewatchChunkQuery
+import com.uwu.animex.graphql.GetUserFavoritesQuery
+import com.uwu.animex.graphql.GetUserHistoryQuery
+import com.uwu.animex.graphql.GetViewerOverviewQuery
+import com.uwu.animex.graphql.GetViewerQuery
+import com.uwu.animex.graphql.GetViewerRankingsQuery
+import com.uwu.animex.graphql.SaveMediaListEntryBasicMutation
+import com.uwu.animex.graphql.SaveMediaListEntryFullMutation
+import com.uwu.animex.graphql.SearchAnimeQuery
+import com.uwu.animex.graphql.ToggleFavouriteAnimeMutation
+import com.uwu.animex.graphql.fragment.EditEntryFields
+import com.uwu.animex.graphql.fragment.FuzzyDateFields
+import com.uwu.animex.graphql.fragment.MediaTitleFields
+import com.uwu.animex.graphql.fragment.ViewerOptionsFields
+import com.uwu.animex.graphql.type.MediaListStatus
+import com.uwu.animex.graphql.type.MediaType
 import com.uwu.animex.sync.AuthAPI
 import com.uwu.animex.sync.AuthData
 import com.uwu.animex.sync.AuthLoginPage
@@ -34,16 +57,10 @@ import com.uwu.animex.sync.SyncStatus
 import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.sync.isAnimexRedirect
 import com.uwu.animex.sync.unixTime
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 class AniListApi : SyncAPI() {
@@ -52,26 +69,24 @@ class AniListApi : SyncAPI() {
     override val redirectUrlIdentifier: String? = "anilist-auth"
     override val mainUrl = "https://anilist.co"
 
-    override val supportedWatchTypes = setOf(
-        SyncWatchType.WATCHING,
-        SyncWatchType.COMPLETED,
-        SyncWatchType.ONHOLD,
-        SyncWatchType.DROPPED,
-        SyncWatchType.PLANTOWATCH,
-        SyncWatchType.NONE,
-    )
+    override val supportedWatchTypes =
+        setOf(
+            SyncWatchType.WATCHING,
+            SyncWatchType.COMPLETED,
+            SyncWatchType.ONHOLD,
+            SyncWatchType.DROPPED,
+            SyncWatchType.PLANTOWATCH,
+            SyncWatchType.NONE,
+        )
 
     companion object {
         val CLIENT_ID: String get() = Secrets.anilistClientId
         const val REDIRECT_URI = "animex://anilist-auth"
         const val PROFILE_URL = "https://anilist.co/user/"
-        private const val API = "https://graphql.anilist.co"
         private const val LIST_CHUNK_SIZE = 500
         private const val MAX_CHUNKS = 40
         private const val FAVORITE_PAGE_SIZE = 25
         private const val MAX_FAVORITE_PAGES = 40
-        private val JSON = "application/json; charset=utf-8".toMediaType()
-
 
         data class PublicTag(
             val name: String,
@@ -101,7 +116,6 @@ class AniListApi : SyncAPI() {
             val externalLinks: List<PublicExternalLink> = emptyList(),
         )
 
-
         suspend fun fetchPublicInfo(
             aniId: Int?,
             malId: Int?,
@@ -109,63 +123,70 @@ class AniListApi : SyncAPI() {
     }
 
     private val gson = Gson()
-    private val http = NetworkModule.client
-        .newBuilder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .build()
+    private val entryIds = ConcurrentHashMap<Int, Int>()
 
-
-    @Volatile private var scoreFormat: String? = null
+    @Volatile
+    private var scoreFormat: String? = null
 
     private fun scoreToUi(score: Double?): Int? = score?.let { aniScoreToTen(scoreFormat, it) }
 
-    private fun displayTitle(media: AniMedia): String =
-        media.title?.english?.takeIf { it.isNotBlank() }
-            ?: media.title?.romaji?.takeIf { it.isNotBlank() }
-            ?: media.title?.native.orEmpty()
-
-    private fun AniMedia.toResult(): SyncResult {
-        mediaListEntry?.id?.let { entryIds[id] = it }
-        return buildResult()
-    }
-
-    private fun AniMedia.buildResult(): SyncResult =
-        SyncResult(
+    private fun buildSyncResult(
+        id: Int,
+        episodes: Int?,
+        averageScore: Int?,
+        description: String?,
+        title: MediaTitleFields?,
+        posterExtraLarge: String?,
+        posterLarge: String?,
+        entryId: Int?,
+        entryStatus: MediaListStatus?,
+        entryScore: Double?,
+        entryProgress: Int?,
+        entryRepeat: Int?,
+        entryNotes: String?,
+        entryStartedAt: FuzzyDateFields?,
+        entryCompletedAt: FuzzyDateFields?,
+    ): SyncResult {
+        if (entryId != null && entryId > 0) entryIds[id] = entryId
+        return SyncResult(
             id = id.toString(),
-            title = displayTitle(this),
+            title = title.displayEnglishFirst(),
             totalEpisodes = episodes?.takeIf { it > 0 },
-            synonyms = listOfNotNull(title?.romaji, title?.english, title?.native).distinct(),
-            posterUrl = coverImage?.extraLarge ?: coverImage?.large,
+            synonyms = title.allTitles(),
+            posterUrl = posterExtraLarge ?: posterLarge,
             publicScore = averageScore?.toDouble(),
             synopsis = description,
-            myStatus = mediaListEntry?.let { entry ->
-                SyncStatus(
-                    status = watchType(entry.status),
-                    score = scoreToUi(entry.score),
-                    watchedEpisodes = entry.progress,
-                    maxEpisodes = episodes?.takeIf { it > 0 },
-                    startDate = entry.startedAt.toIso(),
-                    finishDate = entry.completedAt.toIso(),
-                    isRewatching = entry.status == "REPEATING",
-                    rewatchCount = entry.repeat,
-                    comments = entry.notes,
-                )
-            },
+            myStatus =
+                if (entryId != null) {
+                    SyncStatus(
+                        status = watchType(entryStatus),
+                        score = scoreToUi(entryScore),
+                        watchedEpisodes = entryProgress,
+                        maxEpisodes = episodes?.takeIf { it > 0 },
+                        startDate = entryStartedAt.toIso(),
+                        finishDate = entryCompletedAt.toIso(),
+                        isRewatching = entryStatus == MediaListStatus.REPEATING,
+                        rewatchCount = entryRepeat,
+                        comments = entryNotes,
+                    )
+                } else {
+                    null
+                },
         )
-
+    }
 
     override fun loginRequest(): AuthLoginPage? {
         if (CLIENT_ID.isBlank()) return null
         val state = AuthAPI.generateCodeVerifier().take(32)
-        val url = "https://anilist.co/api/v2/oauth/authorize"
-            .toHttpUrl()
-            .newBuilder()
-            .addQueryParameter("client_id", CLIENT_ID)
-            .addQueryParameter("response_type", "token")
-            .addQueryParameter("state", state)
-            .build()
-            .toString()
+        val url =
+            "https://anilist.co/api/v2/oauth/authorize"
+                .toHttpUrl()
+                .newBuilder()
+                .addQueryParameter("client_id", CLIENT_ID)
+                .addQueryParameter("response_type", "token")
+                .addQueryParameter("state", state)
+                .build()
+                .toString()
         return AuthLoginPage(url, gson.toJson(OAuthPayload(state)))
     }
 
@@ -189,135 +210,13 @@ class AniListApi : SyncAPI() {
         throw HttpException(401)
     }
 
-    private suspend fun executeWithRetry(
-        request: Request,
-        retrySafe: Boolean,
-    ): okhttp3.Response {
-        var attempt = 0
-        var response = http.newCall(request).execute()
-        while (retrySafe && response.code == 429 && attempt < 2) {
-            val wait = (response.header("Retry-After")?.toLongOrNull() ?: 2L).coerceIn(1L, 15L)
-            response.close()
-            attempt++
-            delay(wait * 1000L)
-            response = http.newCall(request).execute()
-        }
-        return response
-    }
-
-    private suspend fun graph(
-        query: String,
-        variables: JsonObject = JsonObject(),
-        token: String? = null,
-    ): AniData =
-        withContext(Dispatchers.IO) {
-            val requestJson = JsonObject().apply {
-                addProperty("query", query)
-                add("variables", variables)
-            }
-            val request = Request
-                .Builder()
-                .url(API)
-                .header("Accept", "application/json")
-                .apply { if (!token.isNullOrBlank()) header("Authorization", "Bearer $token") }
-                .post(requestJson.toString().toRequestBody(JSON))
-                .build()
-            executeWithRetry(
-                request,
-                retrySafe = query.trimStart().startsWith("query", ignoreCase = true),
-            ).use { response ->
-                val body = response.body.string()
-                if (!response.isSuccessful) throw HttpException(response.code)
-                val envelope = gson.fromJson(body, AniEnvelope::class.java)
-                envelope.errors
-                    ?.firstOrNull()
-                    ?.message
-                    ?.let { throw IllegalStateException(it) }
-                envelope.data ?: throw IllegalStateException(AppStrings.get(R.string.str_empty_anilist_response))
-            }
-        }
-
-    private val entryIds = java.util.concurrent.ConcurrentHashMap<Int, Int>()
-
-    private fun variableInt(value: Int): JsonObject = JsonObject().apply { addProperty("id", value) }
-
-    private suspend fun viewer(token: String?): AniViewer? =
-        graph("query { Viewer { id name avatar { large } mediaListOptions { scoreFormat } } }", token = token).Viewer
+    private suspend fun viewer(token: String?): GetViewerQuery.Viewer? =
+        AniListApolloClient.query(GetViewerQuery(), token = token).Viewer
 
     override suspend fun user(token: AuthToken?): AuthUser? {
         val viewer = viewer(token?.accessToken) ?: return null
-        scoreFormat = viewer.mediaListOptions?.scoreFormat ?: "POINT_100"
+        scoreFormat = viewer.mediaListOptions?.scoreFormat?.rawValue ?: "POINT_100"
         return AuthUser(viewer.name, viewer.id, viewer.avatar?.large)
-    }
-
-
-    private suspend fun graphData(
-        query: String,
-        token: String?,
-        variables: JsonObject = JsonObject(),
-    ): JsonObject =
-        withContext(Dispatchers.IO) {
-            val requestJson = JsonObject().apply {
-                addProperty("query", query)
-                add("variables", variables)
-            }
-            val request = Request
-                .Builder()
-                .url(API)
-                .header("Accept", "application/json")
-                .apply { if (!token.isNullOrBlank()) header("Authorization", "Bearer $token") }
-                .post(requestJson.toString().toRequestBody(JSON))
-                .build()
-            executeWithRetry(
-                request,
-                retrySafe = query.trimStart().startsWith("query", ignoreCase = true),
-            ).use { response ->
-                val body = response.body.string()
-                if (!response.isSuccessful) throw HttpException(response.code)
-                val root = gson.fromJson(body, JsonObject::class.java)
-                root
-                    .list("errors")
-                    .firstOrNull()
-                    ?.str("message")
-                    ?.let { throw IllegalStateException(it) }
-                root.obj("data") ?: throw IllegalStateException(AppStrings.get(R.string.str_empty_anilist_response))
-            }
-        }
-
-    private fun overviewQuery(): String {
-        fun dist(
-            field: String,
-            key: String,
-        ) = "$field { $key count minutesWatched meanScore }"
-        return "query { Viewer { id name avatar { large } createdAt statistics { anime { " +
-            "count episodesWatched minutesWatched meanScore standardDeviation " +
-            dist("scores(sort: MEAN_SCORE)", "score") + " " +
-            dist("lengths", "length") + " " +
-            dist("formats", "format") + " " +
-            dist("statuses", "status") + " " +
-            dist("countries", "country") + " " +
-            dist("releaseYears", "releaseYear") + " " +
-            dist("startYears", "startYear") +
-            " } } } }"
-    }
-
-    private fun rankingsQuery(): String {
-        val sorts = listOf("C" to "COUNT_DESC", "T" to "PROGRESS_DESC", "S" to "MEAN_SCORE_DESC")
-
-        fun ranked(
-            field: String,
-            inner: String,
-        ) = sorts.joinToString(" ") { (suffix, sort) ->
-            "$field$suffix: $field(sort: $sort, limit: 10) { $inner count minutesWatched meanScore }"
-        }
-        val person = "name { userPreferred } image { medium }"
-        return "query { Viewer { statistics { anime { " +
-            ranked("genres", "genre") + " " +
-            ranked("tags", "tag { name }") + " " +
-            ranked("studios", "studio { name }") + " " +
-            ranked("staff", "staff { $person }") + " " +
-            ranked("voiceActors", "voiceActor { $person }") +
-            " } } } }"
     }
 
     private suspend fun totalAnimeRewatches(
@@ -328,75 +227,35 @@ class AniListApi : SyncAPI() {
         var total = 0
         val seenEntryIds = HashSet<Int>()
 
-        val query =
-            "query(\$userId: Int, \$chunk: Int, \$perChunk: Int) { " +
-                "MediaListCollection(userId: \$userId, type: ANIME, " +
-                "sort: UPDATED_TIME_DESC, chunk: \$chunk, perChunk: \$perChunk) { " +
-                "hasNextChunk lists { entries { id repeat } } } }"
         while (true) {
-            val vars =
-                JsonObject().apply {
-                    addProperty("userId", userId)
-                    addProperty("chunk", chunk)
-                    addProperty("perChunk", LIST_CHUNK_SIZE)
-                }
             val collection =
-                graphData(query, token, vars).obj("MediaListCollection")
+                AniListApolloClient
+                    .query(
+                        GetRewatchChunkQuery(
+                            userId = Optional.present(userId),
+                            chunk = Optional.present(chunk),
+                            perChunk = Optional.present(LIST_CHUNK_SIZE),
+                        ),
+                        token = token,
+                    ).MediaListCollection
                     ?: throw IllegalStateException(AppStrings.get(R.string.str_anilist_list_data_is_empty))
 
-            collection
-                .list("lists")
-                .flatMap { it.list("entries") }
+            collection.lists
+                .orEmpty()
+                .filterNotNull()
+                .flatMap { it.entries.orEmpty() }
+                .filterNotNull()
                 .forEach { entry ->
-                    val entryId = entry.int("id")
-                    if (entryId > 0 && seenEntryIds.add(entryId)) {
-                        total += entry.int("repeat")
+                    if (entry.id > 0 && seenEntryIds.add(entry.id)) {
+                        total += entry.repeat ?: 0
                     }
                 }
 
-            val hasNext =
-                collection
-                    .get("hasNextChunk")
-                    ?.takeIf { it.isJsonPrimitive }
-                    ?.asBoolean == true
-            if (!hasNext || chunk >= MAX_CHUNKS) break
+            if (collection.hasNextChunk != true || chunk >= MAX_CHUNKS) break
             chunk++
         }
 
         return total
-    }
-
-    private fun JsonObject.toRank(kind: String): ListRank {
-        val nested = obj(kind)
-        val name =
-            when (kind) {
-                "genre" -> str("genre")
-                "tag", "studio" -> nested?.str("name")
-                else -> nested?.obj("name")?.str("userPreferred")
-            }
-        return ListRank(
-            name = name,
-            image = nested?.obj("image")?.str("medium"),
-            count = int("count"),
-            minutes = int("minutesWatched"),
-            meanScore = dbl("meanScore"),
-        )
-    }
-
-    private fun JsonObject.rankings(
-        field: String,
-        kind: String,
-    ): AniListRankingsHolder {
-        fun by(suffix: String) = list("$field$suffix").map { it.toRank(kind) }
-        return AniListRankingsHolder(by("C"), by("T"), by("S"))
-    }
-
-    private class AniListRankingsHolder(
-        val c: List<ListRank>,
-        val t: List<ListRank>,
-        val s: List<ListRank>,
-    ) {
-        fun toModel() = ListRankings(byCount = c, byTime = t, byScore = s)
     }
 
     private fun lengthOrder(key: String?): Int = key?.takeWhile { it.isDigit() }?.toIntOrNull() ?: Int.MAX_VALUE
@@ -410,62 +269,210 @@ class AniListApi : SyncAPI() {
             val rankingsJob =
                 async {
                     runCatching {
-                        graphData(rankingsQuery(), token).obj("Viewer")?.obj("statistics")?.obj("anime")
+                        AniListApolloClient
+                            .query(GetViewerRankingsQuery(), token = token)
+                            .Viewer
+                            ?.statistics
+                            ?.anime
                     }.getOrNull()
                 }
             val viewer =
-                graphData(overviewQuery(), token).obj("Viewer")
+                AniListApolloClient
+                    .query(GetViewerOverviewQuery(), token = token)
+                    .Viewer
                     ?: throw IllegalStateException(AppStrings.get(R.string.str_empty_anilist_response))
-            val rewatchJob = async { runCatching { totalAnimeRewatches(viewer.int("id"), token) }.getOrNull() }
-            val anime = viewer.obj("statistics")?.obj("anime")
+            val rewatchJob = async { runCatching { totalAnimeRewatches(viewer.id, token) }.getOrNull() }
+            val anime = viewer.statistics?.anime
             val rankings = rankingsJob.await()
             val totalRewatches = rewatchJob.await() ?: previous?.totalRewatches
 
-            fun dist(
-                field: String,
-                key: String,
-            ) = anime?.list(field).orEmpty().map { it.toStat(key) }
+            val statuses =
+                anime?.statuses
+                    .orEmpty()
+                    .filterNotNull()
+                    .map { ListStat(it.status?.rawValue, it.count, it.minutesWatched, it.meanScore) }
+            val scores =
+                anime?.scores
+                    .orEmpty()
+                    .filterNotNull()
+                    .map { ListStat(it.score?.toString(), it.count, it.minutesWatched, it.meanScore) }
+                    .filter { it.key != null }
+                    .sortedBy { it.key?.toDoubleOrNull() ?: 0.0 }
+            val lengths =
+                anime?.lengths
+                    .orEmpty()
+                    .filterNotNull()
+                    .map { ListStat(it.length, it.count, it.minutesWatched, it.meanScore) }
+                    .sortedBy { lengthOrder(it.key) }
+            val formats =
+                anime?.formats
+                    .orEmpty()
+                    .filterNotNull()
+                    .map { ListStat(it.format?.rawValue, it.count, it.minutesWatched, it.meanScore) }
+                    .filter { it.key != null }
+            val countries =
+                anime?.countries
+                    .orEmpty()
+                    .filterNotNull()
+                    .map { ListStat(it.country, it.count, it.minutesWatched, it.meanScore) }
+                    .filter { it.key != null }
+            val releaseYears =
+                anime?.releaseYears
+                    .orEmpty()
+                    .filterNotNull()
+                    .map { ListStat(it.releaseYear?.toString(), it.count, it.minutesWatched, it.meanScore) }
+                    .filter { it.key != null }
+                    .sortedByDescending { it.key?.toIntOrNull() ?: 0 }
+            val startYears =
+                anime?.startYears
+                    .orEmpty()
+                    .filterNotNull()
+                    .map { ListStat(it.startYear?.toString(), it.count, it.minutesWatched, it.meanScore) }
+                    .filter { it.key != null }
+                    .sortedByDescending { it.key?.toIntOrNull() ?: 0 }
 
-            val statuses = dist("statuses", "status")
             AniListUser(
-                id = viewer.int("id"),
-                name = viewer.str("name"),
-                avatar = viewer.obj("avatar")?.str("large"),
-                createdAt = viewer.get("createdAt")?.takeIf { it.isJsonPrimitive }?.asLong,
+                id = viewer.id,
+                name = viewer.name,
+                avatar = viewer.avatar?.large,
+                createdAt = viewer.createdAt?.toLong(),
                 stats =
                     ListStats(
-                        count = anime?.int("count") ?: 0,
-                        episodes = anime?.int("episodesWatched") ?: 0,
+                        count = anime?.count ?: 0,
+                        episodes = anime?.episodesWatched ?: 0,
                         totalRewatches = totalRewatches,
-                        minutes = anime?.int("minutesWatched") ?: 0,
+                        minutes = anime?.minutesWatched ?: 0,
                         plannedMinutes = statuses.firstOrNull { it.key == "PLANNING" }?.minutes ?: 0,
-                        meanScore = anime?.dbl("meanScore") ?: 0.0,
-                        standardDeviation = anime?.dbl("standardDeviation") ?: 0.0,
-                        scores =
-                            dist("scores", "score")
-                                .filter { it.key != null }
-                                .sortedBy { it.key?.toDoubleOrNull() ?: 0.0 },
-                        lengths = dist("lengths", "length").sortedBy { lengthOrder(it.key) },
+                        meanScore = anime?.meanScore ?: 0.0,
+                        standardDeviation = anime?.standardDeviation ?: 0.0,
+                        scores = scores,
+                        lengths = lengths,
                         statuses = statuses.filter { it.key != null },
-                        formats = dist("formats", "format").filter { it.key != null },
-                        countries = dist("countries", "country").filter { it.key != null },
-                        releaseYears =
-                            dist("releaseYears", "releaseYear")
-                                .filter { it.key != null }
-                                .sortedByDescending { it.key?.toIntOrNull() ?: 0 },
-                        startYears =
-                            dist("startYears", "startYear")
-                                .filter { it.key != null }
-                                .sortedByDescending { it.key?.toIntOrNull() ?: 0 },
-                        genres = rankings?.rankings("genres", "genre")?.toModel() ?: previous?.genres ?: ListRankings(),
-                        tags = rankings?.rankings("tags", "tag")?.toModel() ?: previous?.tags ?: ListRankings(),
+                        formats = formats,
+                        countries = countries,
+                        releaseYears = releaseYears,
+                        startYears = startYears,
+                        genres =
+                            rankings?.let { r ->
+                                ListRankings(
+                                    byCount =
+                                        r.genresC.orEmpty().filterNotNull().map {
+                                            ListRank(it.genre, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                    byTime =
+                                        r.genresT.orEmpty().filterNotNull().map {
+                                            ListRank(it.genre, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                    byScore =
+                                        r.genresS.orEmpty().filterNotNull().map {
+                                            ListRank(it.genre, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                )
+                            } ?: previous?.genres ?: ListRankings(),
+                        tags =
+                            rankings?.let { r ->
+                                ListRankings(
+                                    byCount =
+                                        r.tagsC.orEmpty().filterNotNull().map {
+                                            ListRank(it.tag?.name, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                    byTime =
+                                        r.tagsT.orEmpty().filterNotNull().map {
+                                            ListRank(it.tag?.name, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                    byScore =
+                                        r.tagsS.orEmpty().filterNotNull().map {
+                                            ListRank(it.tag?.name, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                )
+                            } ?: previous?.tags ?: ListRankings(),
                         studios =
-                            rankings?.rankings("studios", "studio")?.toModel() ?: previous?.studios ?: ListRankings(),
-                        staff = rankings?.rankings("staff", "staff")?.toModel() ?: previous?.staff ?: ListRankings(),
+                            rankings?.let { r ->
+                                ListRankings(
+                                    byCount =
+                                        r.studiosC.orEmpty().filterNotNull().map {
+                                            ListRank(it.studio?.name, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                    byTime =
+                                        r.studiosT.orEmpty().filterNotNull().map {
+                                            ListRank(it.studio?.name, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                    byScore =
+                                        r.studiosS.orEmpty().filterNotNull().map {
+                                            ListRank(it.studio?.name, null, it.count, it.minutesWatched, it.meanScore)
+                                        },
+                                )
+                            } ?: previous?.studios ?: ListRankings(),
+                        staff =
+                            rankings?.let { r ->
+                                ListRankings(
+                                    byCount =
+                                        r.staffC.orEmpty().filterNotNull().map {
+                                            ListRank(
+                                                it.staff?.name?.userPreferred,
+                                                it.staff?.image?.medium,
+                                                it.count,
+                                                it.minutesWatched,
+                                                it.meanScore,
+                                            )
+                                        },
+                                    byTime =
+                                        r.staffT.orEmpty().filterNotNull().map {
+                                            ListRank(
+                                                it.staff?.name?.userPreferred,
+                                                it.staff?.image?.medium,
+                                                it.count,
+                                                it.minutesWatched,
+                                                it.meanScore,
+                                            )
+                                        },
+                                    byScore =
+                                        r.staffS.orEmpty().filterNotNull().map {
+                                            ListRank(
+                                                it.staff?.name?.userPreferred,
+                                                it.staff?.image?.medium,
+                                                it.count,
+                                                it.minutesWatched,
+                                                it.meanScore,
+                                            )
+                                        },
+                                )
+                            } ?: previous?.staff ?: ListRankings(),
                         voiceActors =
-                            rankings?.rankings("voiceActors", "voiceActor")?.toModel()
-                                ?: previous?.voiceActors
-                                ?: ListRankings(),
+                            rankings?.let { r ->
+                                ListRankings(
+                                    byCount =
+                                        r.voiceActorsC.orEmpty().filterNotNull().map {
+                                            ListRank(
+                                                it.voiceActor?.name?.userPreferred,
+                                                it.voiceActor?.image?.medium,
+                                                it.count,
+                                                it.minutesWatched,
+                                                it.meanScore,
+                                            )
+                                        },
+                                    byTime =
+                                        r.voiceActorsT.orEmpty().filterNotNull().map {
+                                            ListRank(
+                                                it.voiceActor?.name?.userPreferred,
+                                                it.voiceActor?.image?.medium,
+                                                it.count,
+                                                it.minutesWatched,
+                                                it.meanScore,
+                                            )
+                                        },
+                                    byScore =
+                                        r.voiceActorsS.orEmpty().filterNotNull().map {
+                                            ListRank(
+                                                it.voiceActor?.name?.userPreferred,
+                                                it.voiceActor?.image?.medium,
+                                                it.count,
+                                                it.minutesWatched,
+                                                it.meanScore,
+                                            )
+                                        },
+                                )
+                            } ?: previous?.voiceActors ?: ListRankings(),
                     ),
             )
         }
@@ -475,19 +482,21 @@ class AniListApi : SyncAPI() {
         auth: AuthData?,
         query: String,
     ): List<SyncSearchResult>? {
-        val gql =
-            "query(\$search: String) { Page(page: 1, perPage: 25) { media(search: \$search, type: ANIME) { " +
-                "id format episodes seasonYear startDate { year } title { romaji english native } " +
-                "coverImage { large extraLarge } } } }"
-        val vars = JsonObject().apply { addProperty("search", query.take(64)) }
-        return graph(gql, vars, auth?.token?.accessToken).Page?.media.orEmpty().map { media ->
+        val data =
+            AniListApolloClient.query(
+                SearchAnimeQuery(search = Optional.present(query.take(64))),
+                token = auth?.token?.accessToken,
+                fetchPolicy = FetchPolicy.CacheFirst,
+            )
+        return data.Page?.media.orEmpty().filterNotNull().map { media ->
+            val title = media.title?.mediaTitleFields
             SyncSearchResult(
-                name = displayTitle(media),
+                name = title.displayEnglishFirst(),
                 syncId = media.id.toString(),
                 url = "$mainUrl/anime/${media.id}",
                 posterUrl = media.coverImage?.extraLarge ?: media.coverImage?.large,
-                synonyms = listOfNotNull(media.title?.romaji, media.title?.english, media.title?.native).distinct(),
-                type = media.format,
+                synonyms = title.allTitles(),
+                type = media.format?.rawValue,
                 year = (media.seasonYear ?: media.startDate?.year)?.takeIf { it in 1900..2100 },
                 episodes = media.episodes?.takeIf { it > 0 },
             )
@@ -499,14 +508,33 @@ class AniListApi : SyncAPI() {
         id: String,
     ): SyncResult? {
         if (scoreFormat == null && auth?.token?.accessToken != null) {
-            scoreFormat = viewer(auth.token.accessToken)?.mediaListOptions?.scoreFormat ?: "POINT_100"
+            scoreFormat = viewer(auth.token.accessToken)?.mediaListOptions?.scoreFormat?.rawValue ?: "POINT_100"
         }
-        val gql =
-            "query(\$id: Int) { Media(id: \$id, type: ANIME) { id idMal episodes averageScore description(asHtml: " +
-                "false) title { romaji english native } coverImage { large extraLarge } mediaListEntry { id status score " +
-                "progress repeat notes startedAt { year month day } completedAt { year month day } } } }"
-        val data = graph(gql, variableInt(id.toIntOrNull() ?: return null), auth?.token?.accessToken)
-        return data.Media?.toResult()
+        val mediaId = id.toIntOrNull() ?: return null
+        val media =
+            AniListApolloClient
+                .query(
+                    GetMediaForSyncQuery(id = Optional.present(mediaId)),
+                    token = auth?.token?.accessToken,
+                ).Media ?: return null
+        val entry = media.mediaListEntry
+        return buildSyncResult(
+            id = media.id,
+            episodes = media.episodes,
+            averageScore = media.averageScore,
+            description = media.description,
+            title = media.title?.mediaTitleFields,
+            posterExtraLarge = media.coverImage?.extraLarge,
+            posterLarge = media.coverImage?.large,
+            entryId = entry?.id,
+            entryStatus = entry?.status,
+            entryScore = entry?.score,
+            entryProgress = entry?.progress,
+            entryRepeat = entry?.repeat,
+            entryNotes = entry?.notes,
+            entryStartedAt = entry?.startedAt?.fuzzyDateFields,
+            entryCompletedAt = entry?.completedAt?.fuzzyDateFields,
+        )
     }
 
     override suspend fun status(
@@ -520,101 +548,126 @@ class AniListApi : SyncAPI() {
         newStatus: SyncStatus,
     ): Boolean {
         if (newStatus.status == SyncWatchType.NONE) return removeStatus(auth, id)
-
-        val mutation = "mutation(\$mediaId: Int, \$status: MediaListStatus, \$progress: Int, \$scoreRaw: Int, " +
-            "\$repeat: Int, \$notes: String, \$startedAt: FuzzyDateInput, \$completedAt: FuzzyDateInput) { " +
-            "SaveMediaListEntry(mediaId: \$mediaId, status: \$status, progress: \$progress, scoreRaw: \$scoreRaw, " +
-            "repeat: \$repeat, notes: \$notes, startedAt: \$startedAt, completedAt: \$completedAt) { id status " +
-            "progress score } }"
         val mediaId = id.toIntOrNull() ?: return false
-        val vars = JsonObject().apply {
-            addProperty("mediaId", mediaId)
+        val mappedStatus =
             newStatus.status?.let { status ->
-                addProperty(
-                    "status",
-                    if (newStatus.isRewatching == true &&
-                        (status == SyncWatchType.WATCHING || status == SyncWatchType.COMPLETED)
-                    ) {
-                        "REPEATING"
-                    } else {
-                        listStatus(status)
-                    },
-                )
+                if (newStatus.isRewatching == true &&
+                    (status == SyncWatchType.WATCHING || status == SyncWatchType.COMPLETED)
+                ) {
+                    MediaListStatus.REPEATING
+                } else {
+                    listStatusEnum(status)
+                }
             }
-            newStatus.watchedEpisodes?.let { addProperty("progress", it) }
-            newStatus.score?.let { addProperty("scoreRaw", it.coerceIn(0, 10) * 10) }
-            newStatus.rewatchCount?.let { addProperty("repeat", it) }
-            newStatus.comments?.let { addProperty("notes", it) }
-            newStatus.startDate.toFuzzyInput()?.let { add("startedAt", it) }
-            newStatus.finishDate.toFuzzyInput()?.let { add("completedAt", it) }
-        }
-        return graph(mutation, vars, auth?.token?.accessToken).SaveMediaListEntry != null
+        val mutation =
+            SaveMediaListEntryBasicMutation(
+                mediaId = Optional.present(mediaId),
+                status = Optional.presentIfNotNull(mappedStatus),
+                progress = Optional.presentIfNotNull(newStatus.watchedEpisodes),
+                scoreRaw = Optional.presentIfNotNull(newStatus.score?.let { it.coerceIn(0, 10) * 10 }),
+                repeat = Optional.presentIfNotNull(newStatus.rewatchCount),
+                notes = Optional.presentIfNotNull(newStatus.comments),
+                startedAt = Optional.presentIfNotNull(newStatus.startDate.toFuzzyInput()),
+                completedAt = Optional.presentIfNotNull(newStatus.finishDate.toFuzzyInput()),
+            )
+        return AniListApolloClient.mutate(mutation, token = auth?.token?.accessToken).SaveMediaListEntry != null
     }
-
-    private val editEntryFields =
-        "id status score progress repeat priority private hiddenFromStatusLists notes " +
-            "advancedScores customLists startedAt { year month day } completedAt { year month day }"
-    private val viewerOptionsFields =
-        "Viewer { mediaListOptions { scoreFormat animeList { advancedScoringEnabled advancedScoring customLists } } }"
 
     suspend fun editData(
         auth: AuthData?,
         id: Int,
     ): AniListEditData? {
-        val gql = "query(\$id: Int) { $viewerOptionsFields " +
-            "Media(id: \$id, type: ANIME) { id episodes mediaListEntry { $editEntryFields } } }"
-        return buildEditData(graph(gql, variableInt(id), auth?.token?.accessToken))
+        val data =
+            AniListApolloClient.query(
+                GetMediaEditDataQuery(id = Optional.present(id)),
+                token = auth?.token?.accessToken,
+            )
+        val media = data.Media ?: return null
+        return buildEditData(
+            mediaId = media.id,
+            episodes = media.episodes,
+            entry = media.mediaListEntry?.editEntryFields,
+            viewer = data.Viewer?.viewerOptionsFields,
+        )
     }
 
     suspend fun loadWithEdit(
         auth: AuthData?,
         id: Int,
     ): Pair<SyncResult, AniListEditData>? {
-        val gql = "query(\$id: Int) { $viewerOptionsFields " +
-            "Media(id: \$id, type: ANIME) { id idMal episodes averageScore description(asHtml: false) " +
-            "title { romaji english native } coverImage { large extraLarge } mediaListEntry { $editEntryFields } } }"
-        val data = graph(gql, variableInt(id), auth?.token?.accessToken)
-        val edit = buildEditData(data) ?: return null
-        val result = data.Media?.toResult() ?: return null
+        val data =
+            AniListApolloClient.query(
+                GetMediaLoadWithEditQuery(id = Optional.present(id)),
+                token = auth?.token?.accessToken,
+            )
+        val media = data.Media ?: return null
+        val entry = media.mediaListEntry?.editEntryFields
+        val edit =
+            buildEditData(
+                mediaId = media.id,
+                episodes = media.episodes,
+                entry = entry,
+                viewer = data.Viewer?.viewerOptionsFields,
+            )
+        val result =
+            buildSyncResult(
+                id = media.id,
+                episodes = media.episodes,
+                averageScore = media.averageScore,
+                description = media.description,
+                title = media.title?.mediaTitleFields,
+                posterExtraLarge = media.coverImage?.extraLarge,
+                posterLarge = media.coverImage?.large,
+                entryId = entry?.id,
+                entryStatus = entry?.status,
+                entryScore = entry?.score,
+                entryProgress = entry?.progress,
+                entryRepeat = entry?.repeat,
+                entryNotes = entry?.notes,
+                entryStartedAt = entry?.startedAt?.fuzzyDateFields,
+                entryCompletedAt = entry?.completedAt?.fuzzyDateFields,
+            )
         return result to edit
     }
 
-    private fun buildEditData(data: AniData): AniListEditData? {
-        val media = data.Media ?: return null
-        val listOptions = data.Viewer?.mediaListOptions
-        val format = listOptions?.scoreFormat ?: "POINT_100"
+    private fun buildEditData(
+        mediaId: Int,
+        episodes: Int?,
+        entry: EditEntryFields?,
+        viewer: ViewerOptionsFields?,
+    ): AniListEditData {
+        val listOptions = viewer?.mediaListOptions
+        val format = listOptions?.scoreFormat?.rawValue ?: "POINT_100"
         scoreFormat = format
         val anime = listOptions?.animeList
-        val entry = media.mediaListEntry
+        val parsedCustomLists = parseCustomListsMap(entry?.customLists)
         return AniListEditData(
-            mediaId = media.id,
-            totalEpisodes = media.episodes?.takeIf { it > 0 },
+            mediaId = mediaId,
+            totalEpisodes = episodes?.takeIf { it > 0 },
             entry =
                 entry?.let {
                     AniListEditEntry(
-                        status = it.status,
+                        status = it.status?.rawValue,
                         score = it.score,
                         progress = it.progress,
-                        startedAt = it.startedAt.toIso(),
-                        completedAt = it.completedAt.toIso(),
+                        startedAt = it.startedAt?.fuzzyDateFields.toIso(),
+                        completedAt = it.completedAt?.fuzzyDateFields.toIso(),
                         repeat = it.repeat,
                         priority = it.priority,
-                        isPrivate = it.isPrivate,
+                        isPrivate = it.private,
                         hiddenFromStatusLists = it.hiddenFromStatusLists,
                         notes = it.notes,
-                        advancedScores = it.advancedScores.orEmpty(),
-                        customLists = it.customLists
-                            .orEmpty()
-                            .filterValues { on -> on }
-                            .keys,
+                        advancedScores = parseAdvancedScores(it.advancedScores),
+                        customLists = parsedCustomLists.filterValues { on -> on }.keys,
                     )
                 },
             options =
                 AniListEditOptions(
                     scoreFormat = format,
                     advancedScoringEnabled = anime?.advancedScoringEnabled == true,
-                    advancedScoring = anime?.advancedScoring.orEmpty(),
-                    customLists = (anime?.customLists.orEmpty() + entry?.customLists?.keys.orEmpty()).distinct(),
+                    advancedScoring = anime?.advancedScoring.orEmpty().filterNotNull(),
+                    customLists =
+                        (anime?.customLists.orEmpty().filterNotNull() + parsedCustomLists.keys).distinct(),
                 ),
         )
     }
@@ -624,30 +677,23 @@ class AniListApi : SyncAPI() {
         id: Int,
         update: AniListEditUpdate,
     ): Boolean {
-        val mutation = "mutation(\$mediaId: Int, \$status: MediaListStatus, \$score: Float, \$progress: Int, " +
-            "\$startedAt: FuzzyDateInput, \$completedAt: FuzzyDateInput, \$repeat: Int, \$priority: Int, " +
-            "\$private: Boolean, \$hiddenFromStatusLists: Boolean, \$notes: String, \$advancedScores: [Float], " +
-            "\$customLists: [String]) { SaveMediaListEntry(mediaId: \$mediaId, status: \$status, score: \$score, " +
-            "progress: \$progress, startedAt: \$startedAt, completedAt: \$completedAt, repeat: \$repeat, " +
-            "priority: \$priority, private: \$private, hiddenFromStatusLists: \$hiddenFromStatusLists, notes: " +
-            "\$notes, advancedScores: \$advancedScores, customLists: \$customLists) { id status progress score } " +
-            "}"
-        val vars = JsonObject().apply {
-            addProperty("mediaId", id)
-            update.status?.let { addProperty("status", it) }
-            update.score?.let { addProperty("score", it) }
-            update.progress?.let { addProperty("progress", it) }
-            add("startedAt", update.startedAt.toFuzzyOrClear())
-            add("completedAt", update.completedAt.toFuzzyOrClear())
-            update.repeat?.let { addProperty("repeat", it) }
-            update.priority?.let { addProperty("priority", it) }
-            update.isPrivate?.let { addProperty("private", it) }
-            update.hiddenFromStatusLists?.let { addProperty("hiddenFromStatusLists", it) }
-            update.notes?.let { addProperty("notes", it) }
-            update.advancedScores?.let { list -> add("advancedScores", JsonArray().apply { list.forEach { add(it) } }) }
-            update.customLists?.let { list -> add("customLists", JsonArray().apply { list.forEach { add(it) } }) }
-        }
-        return graph(mutation, vars, auth?.token?.accessToken).SaveMediaListEntry != null
+        val mutation =
+            SaveMediaListEntryFullMutation(
+                mediaId = Optional.present(id),
+                status = Optional.presentIfNotNull(update.status?.let { MediaListStatus.safeValueOf(it) }),
+                score = Optional.presentIfNotNull(update.score),
+                progress = Optional.presentIfNotNull(update.progress),
+                startedAt = Optional.present(update.startedAt.toFuzzyOrClear()),
+                completedAt = Optional.present(update.completedAt.toFuzzyOrClear()),
+                repeat = Optional.presentIfNotNull(update.repeat),
+                priority = Optional.presentIfNotNull(update.priority),
+                private = Optional.presentIfNotNull(update.isPrivate),
+                hiddenFromStatusLists = Optional.presentIfNotNull(update.hiddenFromStatusLists),
+                notes = Optional.presentIfNotNull(update.notes),
+                advancedScores = Optional.presentIfNotNull(update.advancedScores),
+                customLists = Optional.presentIfNotNull(update.customLists),
+            )
+        return AniListApolloClient.mutate(mutation, token = auth?.token?.accessToken).SaveMediaListEntry != null
     }
 
     override suspend fun removeStatus(
@@ -656,59 +702,69 @@ class AniListApi : SyncAPI() {
     ): Boolean {
         val mediaId = id.toIntOrNull() ?: return false
         val token = auth?.token?.accessToken
-        val mutation = "mutation(\$id: Int) { DeleteMediaListEntry(id: \$id) { deleted } }"
         val cached = entryIds[mediaId]
         if (cached != null) {
             val done =
                 runCatching {
-                    graph(mutation, variableInt(cached), token).DeleteMediaListEntry?.deleted == true
+                    AniListApolloClient
+                        .mutate(DeleteMediaListEntryMutation(id = Optional.present(cached)), token = token)
+                        .DeleteMediaListEntry
+                        ?.deleted == true
                 }.getOrDefault(false)
             if (done) {
                 entryIds.remove(mediaId)
                 return true
             }
         }
-        val query = "query(\$id: Int) { Media(id: \$id, type: ANIME) { mediaListEntry { id } } }"
-        val entryId = graph(query, variableInt(mediaId), token).Media?.mediaListEntry?.id
+        val entryId =
+            AniListApolloClient
+                .query(
+                    GetMediaEntryIdQuery(id = Optional.present(mediaId)),
+                    token = token,
+                    fetchPolicy = FetchPolicy.NetworkOnly,
+                ).Media
+                ?.mediaListEntry
+                ?.id
         entryIds.remove(mediaId)
         if (entryId == null) return true
-        return graph(mutation, variableInt(entryId), token).DeleteMediaListEntry?.deleted == true
+        return AniListApolloClient
+            .mutate(DeleteMediaListEntryMutation(id = Optional.present(entryId)), token = token)
+            .DeleteMediaListEntry
+            ?.deleted == true
     }
 
     suspend fun history(auth: AuthData?): List<ProfileHistoryItem> {
         val token = auth?.token?.accessToken ?: return emptyList()
         val userId = auth.user.id
-        val query =
-            "query(\$userId: Int) { Page(page: 1, perPage: 50) { activities(userId: \$userId, type: MEDIA_LIST, sort: ID_DESC) { " +
-                "... on ListActivity { id status progress createdAt media { id type title { romaji english native } } } } } }"
-        val vars = JsonObject().apply { addProperty("userId", userId) }
-        return graphData(query, token, vars)
-            .obj("Page")
-            ?.list("activities")
+        return AniListApolloClient
+            .query(
+                GetUserHistoryQuery(userId = Optional.present(userId)),
+                token = token,
+            ).Page
+            ?.activities
             .orEmpty()
-            .mapNotNull { a ->
-                val media = a.obj("media") ?: return@mapNotNull null
-                if (media.str("type") != "ANIME") return@mapNotNull null
-                val mediaId = media.int("id").takeIf { it > 0 } ?: return@mapNotNull null
-                val title = media.obj("title")
-                val name =
-                    title?.str("romaji")?.takeIf { it.isNotBlank() }
-                        ?: title?.str("english")?.takeIf { it.isNotBlank() }
-                        ?: title?.str("native").orEmpty()
-                val status = a.str("status").orEmpty()
-                val progress = a.str("progress")?.takeIf { it.isNotBlank() }
+            .mapNotNull { activity ->
+                val listAct = activity?.onListActivity ?: return@mapNotNull null
+                val media = listAct.media ?: return@mapNotNull null
+                if (media.type != MediaType.ANIME) return@mapNotNull null
+                val mediaId = media.id.takeIf { it > 0 } ?: return@mapNotNull null
+                val name = media.title?.mediaTitleFields.displayRomajiFirst()
+                val status = listAct.status.orEmpty()
+                val progress = listAct.progress?.takeIf { it.isNotBlank() }
 
                 val action =
                     if (progress != null && status.contains("episode", ignoreCase = true)) {
                         "ep. $progress"
                     } else {
-                        listOfNotNull(status.replaceFirstChar { it.uppercase() }.takeIf { it.isNotBlank() }, progress)
-                            .joinToString(" ")
+                        listOfNotNull(
+                            status.replaceFirstChar { it.uppercase() }.takeIf { it.isNotBlank() },
+                            progress,
+                        ).joinToString(" ")
                             .ifBlank { AppStrings.get(R.string.str_updated) }
                     }
-                val epoch = a.get("createdAt")?.takeIf { it.isJsonPrimitive }?.asLong ?: 0L
+                val epoch = listAct.createdAt.toLong()
                 ProfileHistoryItem(
-                    key = "${a.int("id")}",
+                    key = "${listAct.id}",
                     mediaId = mediaId,
                     title = name,
                     action = action,
@@ -724,58 +780,35 @@ class AniListApi : SyncAPI() {
         val userId = auth.user.id
         val seen = HashSet<Int>()
         val out = ArrayList<AniFavorite>()
-        val query =
-            "query(\$userId: Int, \$page: Int, \$perPage: Int) { " +
-                "User(id: \$userId) { favourites { anime(page: \$page, perPage: \$perPage) { " +
-                "pageInfo { hasNextPage } nodes { id title { romaji english native } synonyms " +
-                "coverImage { large extraLarge } } } } } }"
         var page = 1
         while (page <= MAX_FAVORITE_PAGES) {
-            val vars =
-                JsonObject().apply {
-                    addProperty("userId", userId)
-                    addProperty("page", page)
-                    addProperty("perPage", FAVORITE_PAGE_SIZE)
-                }
-            val anime = graphData(query, token, vars).obj("User")?.obj("favourites")?.obj("anime")
-            anime?.list("nodes").orEmpty().forEach { node ->
-                val id = node.int("id").takeIf { it > 0 } ?: return@forEach
+            val anime =
+                AniListApolloClient
+                    .query(
+                        GetUserFavoritesQuery(
+                            userId = Optional.present(userId),
+                            page = Optional.present(page),
+                            perPage = Optional.present(FAVORITE_PAGE_SIZE),
+                        ),
+                        token = token,
+                    ).User
+                    ?.favourites
+                    ?.anime
+            anime?.nodes.orEmpty().filterNotNull().forEach { node ->
+                val id = node.id.takeIf { it > 0 } ?: return@forEach
                 if (!seen.add(id)) return@forEach
-                val title = node.obj("title")
-                val romaji = title?.str("romaji")
-                val english = title?.str("english")
-                val native = title?.str("native")
-                val cover = node.obj("coverImage")
+                val title = node.title?.mediaTitleFields
                 out.add(
                     AniFavorite(
                         id = id,
-                        name =
-                            romaji?.takeIf { it.isNotBlank() }
-                                ?: english?.takeIf { it.isNotBlank() }
-                                ?: native.orEmpty(),
-                        posterUrl = cover?.str("extraLarge") ?: cover?.str("large"),
+                        name = title.displayRomajiFirst(),
+                        posterUrl = node.coverImage?.extraLarge ?: node.coverImage?.large,
                         synonyms =
-                            (
-                                listOfNotNull(romaji, english, native) +
-                                    (
-                                        node
-                                            .get("synonyms")
-                                            ?.takeIf { it.isJsonArray }
-                                            ?.asJsonArray
-                                            ?.mapNotNull { e -> e.takeIf { it.isJsonPrimitive }?.asString }
-                                            .orEmpty()
-                                    )
-                            ).distinct(),
+                            (title.allTitles() + node.synonyms.orEmpty().filterNotNull()).distinct(),
                     ),
                 )
             }
-            val hasNext =
-                anime
-                    ?.obj("pageInfo")
-                    ?.get("hasNextPage")
-                    ?.takeIf { it.isJsonPrimitive }
-                    ?.asBoolean == true
-            if (!hasNext) break
+            if (anime?.pageInfo?.hasNextPage != true) break
             page++
         }
         return out
@@ -785,14 +818,13 @@ class AniListApi : SyncAPI() {
         auth: AuthData?,
         id: Int,
     ): Boolean =
-        graphData(
-            "query(\$id: Int) { Media(id: \$id, type: ANIME) { isFavourite } }",
-            auth?.token?.accessToken,
-            variableInt(id),
-        ).obj("Media")
-            ?.get("isFavourite")
-            ?.takeIf { it.isJsonPrimitive }
-            ?.asBoolean == true
+        AniListApolloClient
+            .query(
+                GetMediaIsFavouriteQuery(id = Optional.present(id)),
+                token = auth?.token?.accessToken,
+                fetchPolicy = FetchPolicy.NetworkOnly,
+            ).Media
+            ?.isFavourite == true
 
     suspend fun setFavourite(
         auth: AuthData?,
@@ -800,90 +832,67 @@ class AniListApi : SyncAPI() {
         favorite: Boolean,
     ): Boolean {
         if (isFavourite(auth, id) == favorite) return true
-        val vars = JsonObject().apply { addProperty("animeId", id) }
-        graphData(
-            "mutation(\$animeId: Int) { ToggleFavourite(animeId: \$animeId) { anime { pageInfo { currentPage } } } }",
-            auth?.token?.accessToken,
-            vars,
-        )
+        val _ =
+            AniListApolloClient.mutate(
+                ToggleFavouriteAnimeMutation(animeId = Optional.present(id)),
+                token = auth?.token?.accessToken,
+            )
         return true
     }
-
 
     override suspend fun library(auth: AuthData?): LibraryMetadata? {
         val token = auth?.token?.accessToken ?: return null
         val userId = auth.user.id
-        val date = "{ year month day }"
         val seen = HashSet<String>()
         val items = ArrayList<LibraryItem>()
 
-        val query =
-            "query(\$userId: Int, \$chunk: Int, \$perChunk: Int) { " +
-                "MediaListCollection(userId: \$userId, type: ANIME, sort: UPDATED_TIME_DESC, " +
-                "chunk: \$chunk, perChunk: \$perChunk) { hasNextChunk lists { isCustomList entries { " +
-                "id status score(format: POINT_10) progress repeat updatedAt startedAt $date completedAt $date " +
-                "media { id idMal episodes title { romaji english native } synonyms " +
-                "coverImage { large extraLarge } startDate $date } } } } }"
         var chunk = 1
         while (true) {
-            val vars =
-                JsonObject().apply {
-                    addProperty("userId", userId)
-                    addProperty("chunk", chunk)
-                    addProperty("perChunk", LIST_CHUNK_SIZE)
-                }
-            val collection = graphData(query, token, vars).obj("MediaListCollection")
+            val collection =
+                AniListApolloClient
+                    .query(
+                        GetLibraryChunkQuery(
+                            userId = Optional.present(userId),
+                            chunk = Optional.present(chunk),
+                            perChunk = Optional.present(LIST_CHUNK_SIZE),
+                        ),
+                        token = token,
+                    ).MediaListCollection
             val lists =
                 collection
-                    ?.list("lists")
+                    ?.lists
                     .orEmpty()
-                    .filter { it.get("isCustomList")?.takeIf { v -> v.isJsonPrimitive }?.asBoolean != true }
-            lists.flatMap { it.list("entries") }.forEach { e ->
-                val media = e.obj("media") ?: return@forEach
-                val id = media.int("id").takeIf { it > 0 } ?: return@forEach
-                val type = watchType(e.str("status")) ?: return@forEach
+                    .filterNotNull()
+                    .filter { it.isCustomList != true }
+            lists.flatMap { it.entries.orEmpty() }.filterNotNull().forEach { e ->
+                val media = e.media ?: return@forEach
+                val id = media.id.takeIf { it > 0 } ?: return@forEach
+                val type = watchType(e.status) ?: return@forEach
                 if (!seen.add(id.toString())) return@forEach
-                e.int("id").takeIf { it > 0 }?.let { entryIds[id] = it }
-                val title = media.obj("title")
-                val romaji = title?.str("romaji")
-                val english = title?.str("english")
-                val native = title?.str("native")
-                val cover = media.obj("coverImage")
+                e.id.takeIf { it > 0 }?.let { entryIds[id] = it }
+                val title = media.title?.mediaTitleFields
                 items.add(
                     LibraryItem(
-                        name =
-                            romaji?.takeIf { it.isNotBlank() }
-                                ?: english?.takeIf { it.isNotBlank() }
-                                ?: native.orEmpty(),
+                        name = title.displayRomajiFirst(),
                         url = "$mainUrl/anime/$id",
                         syncId = id.toString(),
                         status = type,
-                        episodesCompleted = e.int("progress"),
-                        episodesTotal = media.int("episodes").takeIf { it > 0 },
-                        personalRating = e.dbl("score").roundToInt().takeIf { it > 0 },
-                        lastUpdatedUnixTime = e.get("updatedAt")?.takeIf { it.isJsonPrimitive }?.asLong,
-                        posterUrl = cover?.str("extraLarge") ?: cover?.str("large"),
-                        releaseDate = media.fuzzyEpoch("startDate"),
-                        synonyms =
-                            (
-                                listOfNotNull(romaji, english, native) +
-                                    media
-                                        .get("synonyms")
-                                        ?.takeIf { it.isJsonArray }
-                                        ?.asJsonArray
-                                        ?.mapNotNull { it.takeIf { x -> x.isJsonPrimitive }?.asString }
-                                        .orEmpty()
-                            ).distinct(),
-                        startDate = e.fuzzyDate("startedAt"),
-                        finishDate = e.fuzzyDate("completedAt"),
-                        crossMalId = media.int("idMal").takeIf { it > 0 },
-                        rewatching = e.str("status") == "REPEATING",
-                        rewatchCount = e.int("repeat"),
+                        episodesCompleted = e.progress ?: 0,
+                        episodesTotal = media.episodes?.takeIf { it > 0 },
+                        personalRating = e.score?.roundToInt()?.takeIf { it > 0 },
+                        lastUpdatedUnixTime = e.updatedAt?.toLong(),
+                        posterUrl = media.coverImage?.extraLarge ?: media.coverImage?.large,
+                        releaseDate = media.startDate?.fuzzyDateFields.toUtcEpochMs(),
+                        synonyms = (title.allTitles() + media.synonyms.orEmpty().filterNotNull()).distinct(),
+                        startDate = e.startedAt?.fuzzyDateFields.toIso(),
+                        finishDate = e.completedAt?.fuzzyDateFields.toIso(),
+                        crossMalId = media.idMal?.takeIf { it > 0 },
+                        rewatching = e.status == MediaListStatus.REPEATING,
+                        rewatchCount = e.repeat ?: 0,
                     ),
                 )
             }
-            val hasNext = collection?.get("hasNextChunk")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
-            if (!hasNext || chunk >= MAX_CHUNKS) break
+            if (collection?.hasNextChunk != true || chunk >= MAX_CHUNKS) break
             chunk++
         }
         val grouped = items.groupBy { it.status }
