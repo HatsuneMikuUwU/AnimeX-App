@@ -69,7 +69,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -94,6 +96,7 @@ import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.TrackerLink
 import com.uwu.animex.ui.viewmodel.TrackerStaff
 import com.uwu.animex.ui.viewmodel.TrackerTag
+import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Episode
@@ -989,50 +992,115 @@ private fun TrackerBackgroundCard(
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable(text) { mutableStateOf(false) }
-    var overflows by remember(text) { mutableStateOf(false) }
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "bgChevron")
+    var showTranslated by rememberSaveable(text) { mutableStateOf(false) }
+    var translated by remember(text) { mutableStateOf(Translator.cached(text)) }
+    var translating by remember(text) { mutableStateOf(false) }
+    var translateFailed by remember(text) { mutableStateOf(false) }
+
+    LaunchedEffect(showTranslated, text) {
+        if (!showTranslated || translated != null) return@LaunchedEffect
+        translating = true
+        translateFailed = false
+        val result = Translator.toIndonesian(listOf(text)).firstOrNull()
+        if (result != null) {
+            translated = result
+        } else {
+            translateFailed = true
+            showTranslated = false
+        }
+        translating = false
+    }
+
+    val shownText = if (showTranslated) translated ?: text else text
+    var overflowing by remember(shownText) { mutableStateOf(false) }
     Surface(
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier,
+        modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_background), Icons.Outlined.Info)
             Text(
-                text = text,
+                shownText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = if (expanded) Int.MAX_VALUE else 4,
+                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                maxLines = if (expanded) Int.MAX_VALUE else SynopsisCollapsedLines,
                 overflow = TextOverflow.Ellipsis,
-                onTextLayout = { result ->
-                    if (!expanded) overflows = result.hasVisualOverflow
-                },
-                modifier = Modifier.padding(top = 8.dp).animateContentSize(),
+                onTextLayout = { if (!expanded && it.hasVisualOverflow) overflowing = true },
+                modifier = Modifier.padding(top = 8.dp),
             )
-            if (overflows || expanded) {
+            val showTranslateButton = expanded || !overflowing
+            val showExpandButton = overflowing || expanded
+            if (showTranslateButton || showExpandButton) {
                 Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = if (showTranslateButton) 8.dp else 12.dp),
+                    horizontalArrangement = if (showTranslateButton) Arrangement.SpaceBetween else Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier =
-                        Modifier
-                            .padding(top = 6.dp)
-                            .hapticClick(role = Role.Button) { expanded = !expanded },
                 ) {
-                    Text(
-                        text =
-                            if (expanded) {
-                                AppStrings.get(R.string.str_close_synopsis)
+                    if (showTranslateButton) {
+                        TextButton(
+                            onClick =
+                                hapticClick {
+                                    if (translating) return@hapticClick
+                                    if (translateFailed) {
+                                        translateFailed = false
+                                        showTranslated = true
+                                    } else {
+                                        showTranslated = !showTranslated
+                                    }
+                                },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            if (translating) {
+                                AppLoadingIndicator(Modifier.size(18.dp))
                             } else {
-                                AppStrings.get(R.string.str_read_more)
-                            },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Icon(
-                        Icons.Outlined.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 2.dp).size(18.dp).rotate(rotation),
-                    )
+                                Icon(Icons.Outlined.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                when {
+                                    translating -> AppStrings.get(R.string.str_translating)
+                                    translateFailed -> AppStrings.get(R.string.str_failed_try_again)
+                                    showTranslated -> AppStrings.get(R.string.str_show_original_text)
+                                    else -> AppStrings.get(R.string.str_translate)
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                    if (showExpandButton) {
+                        val rotation by animateFloatAsState(
+                            targetValue = if (expanded) 180f else 0f,
+                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                            label = "background-chevron",
+                        )
+                        Surface(
+                            onClick = hapticClick { expanded = !expanded },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ) {
+                            Row(
+                                Modifier.padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    if (expanded) AppStrings.get(R.string.str_close) else AppStrings.get(R.string.str_more),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                                Icon(
+                                    Icons.Outlined.ExpandMore,
+                                    contentDescription =
+                                        if (expanded) {
+                                            AppStrings.get(R.string.str_close_synopsis)
+                                        } else {
+                                            AppStrings.get(R.string.str_read_more)
+                                        },
+                                    modifier = Modifier.padding(start = 2.dp).size(18.dp).rotate(rotation),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
