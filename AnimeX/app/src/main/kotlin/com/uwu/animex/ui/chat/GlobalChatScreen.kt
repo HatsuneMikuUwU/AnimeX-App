@@ -87,7 +87,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -123,19 +122,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
-import com.uwu.animex.notifications.discussion.DiscussionNotificationService
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
@@ -168,9 +165,9 @@ import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
+import com.uwu.animex.ui.viewmodel.GlobalChatEvent
+import com.uwu.animex.ui.viewmodel.GlobalChatViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -193,6 +190,7 @@ fun GlobalChatScreen(
     onOpenDetail: (String) -> Unit,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit,
     onNeedLogin: () -> Unit,
+    viewModel: GlobalChatViewModel = viewModel(),
 ) {
     val cs = MaterialTheme.colorScheme
     val ctx = LocalContext.current
@@ -208,34 +206,66 @@ fun GlobalChatScreen(
     val loggedIn = session?.isAuthenticated == true
     val myUserId = session?.id?.takeIf { it.isNotBlank() }
 
-    var messages by remember { mutableStateOf<List<GlobalChatMessage>>(emptyList()) }
-    var newsBanner by remember { mutableStateOf<String?>(null) }
-    var refreshMs by remember { mutableLongStateOf(5_000L) }
-    var loading by remember { mutableStateOf(true) }
-    var refreshing by remember { mutableStateOf(false) }
-    var loadingOlder by remember { mutableStateOf(false) }
-    var loadOlderError by remember { mutableStateOf(false) }
-    var hasMoreOlder by remember { mutableStateOf(true) }
-    var initialScrollDone by remember { mutableStateOf(false) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val messages = uiState.messages
+    val newsBanner = uiState.newsBanner
+    val loading = uiState.loading
+    val refreshing = uiState.refreshing
+    val loadingOlder = uiState.loadingOlder
+    val loadOlderError = uiState.loadOlderError
+    val hasMoreOlder = uiState.hasMoreOlder
+    val initialScrollDone = uiState.initialScrollDone
+    val errorMsg = uiState.errorMsg
+    val sending = uiState.sending
+    val actionBusy = uiState.actionBusy
+    val replyTarget = uiState.replyTarget
+    val attachedImageName = uiState.attachedImageName
+    val hasAttachedImage = uiState.hasAttachedImage
 
     var draft by rememberSaveable { mutableStateOf("") }
-    var sending by remember { mutableStateOf(false) }
-    var actionBusy by remember { mutableStateOf(false) }
-    var replyTarget by remember { mutableStateOf<GlobalChatMessage?>(null) }
-    var attachedImageName by remember { mutableStateOf<String?>(null) }
-    var attachedImageBytes by remember { mutableStateOf<ByteArray?>(null) }
     var previewImageUrl by remember { mutableStateOf<String?>(null) }
     var logoutDialog by remember { mutableStateOf(false) }
     var barHeightPx by remember { mutableIntStateOf(0) }
     val barHeight = with(density) { barHeightPx.toDp() }
     val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
 
-    BackHandler(enabled = replyTarget != null) { replyTarget = null }
+    BackHandler(enabled = replyTarget != null) { viewModel.setReplyTarget(null) }
 
     LaunchedEffect(replyTarget) {
         if (replyTarget != null) {
             val _ = runCatching { focusRequester.requestFocus() }
+        }
+    }
+
+    LaunchedEffect(animeinAccountEnabled) {
+        viewModel.onAccountEnabledChanged(animeinAccountEnabled)
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is GlobalChatEvent.ShowSnackbar -> snackbar.show(scope, event.message)
+                is GlobalChatEvent.ScrollToIndex -> {
+                    if (event.animate) {
+                        listState.animateScrollToItem(event.index)
+                    } else {
+                        listState.scrollToItem(event.index)
+                    }
+                }
+                is GlobalChatEvent.NewMessagesArrived -> {
+                    val wasNearBottom =
+                        event.prevLastIndex < 0 ||
+                            (
+                                listState.layoutInfo.visibleItemsInfo
+                                    .lastOrNull()
+                                    ?.index ?: 0
+                            ) >= event.prevLastIndex - 2
+                    if (wasNearBottom) {
+                        listState.animateScrollToItem(event.targetIndex)
+                    }
+                }
+                GlobalChatEvent.ClearDraft -> draft = ""
+            }
         }
     }
 
@@ -252,167 +282,10 @@ fun GlobalChatScreen(
                         }.getOrNull()
                     }
                 if (read != null) {
-                    attachedImageName = read.first
-                    attachedImageBytes = read.second
+                    viewModel.setAttachedImage(read.first, read.second)
                 }
             }
         }
-
-    fun mergeMessages(
-        existing: List<GlobalChatMessage>,
-        incoming: List<GlobalChatMessage>,
-        updates: List<GlobalChatMessage> = emptyList(),
-    ): List<GlobalChatMessage> {
-        val byId = LinkedHashMap<String, GlobalChatMessage>(existing.size + incoming.size)
-        var fallbackKey = 0
-        for (m in existing) {
-            val k = m.id?.takeIf { it.isNotBlank() } ?: "local_${fallbackKey++}"
-            byId[k] = m
-        }
-        for (m in incoming) {
-            val k = m.id?.takeIf { it.isNotBlank() } ?: "local_${fallbackKey++}"
-            byId[k] = m
-        }
-        for (u in updates) {
-            val k = u.id?.takeIf { it.isNotBlank() } ?: continue
-            if (byId.containsKey(k)) {
-                byId[k] = u
-            }
-        }
-        return byId.values.sortedBy { it.id?.toLongOrNull() ?: Long.MAX_VALUE }
-    }
-
-    fun highestIdOf(list: List<GlobalChatMessage>): String? =
-        list.mapNotNull { it.id?.toLongOrNull() }.maxOrNull()?.toString()
-            ?: list.lastOrNull()?.id?.takeIf { it.isNotBlank() }
-
-    fun lowestIdOf(list: List<GlobalChatMessage>): String? =
-        list.mapNotNull { it.id?.toLongOrNull() }.minOrNull()?.toString()
-            ?: list.firstOrNull()?.id?.takeIf { it.isNotBlank() }
-
-    suspend fun loadInitial(showRefresh: Boolean = false) {
-        if (!animeinAccountEnabled) {
-            loading = false
-            return
-        }
-        if (showRefresh) {
-            refreshing = true
-        } else if (messages.isEmpty()) {
-            loading = true
-        }
-        errorMsg = null
-        loadOlderError = false
-        val res = runSuspendCatching { UserApi.chatData() }
-        res
-            .onSuccess { feed ->
-                val merged =
-                    withContext(Dispatchers.Default) { mergeMessages(emptyList(), feed.messages, feed.updates) }
-                messages = merged
-                newsBanner = feed.news
-                refreshMs = feed.refreshMs
-                hasMoreOlder = feed.messages.isNotEmpty()
-                if (merged.isNotEmpty()) {
-                    val targetIndex = (if (feed.news != null) 1 else 0) + merged.lastIndex
-                    listState.scrollToItem(targetIndex)
-                    initialScrollDone = true
-                }
-                if (loggedIn) {
-                    DiscussionNotificationService.markGlobalChatRead(
-                        highestId = highestIdOf(merged),
-                        ownMessageIds = merged
-                            .filter {
-                                myUserId != null && it.id_user == myUserId
-                            }.mapNotNull { it.id },
-                    )
-                }
-            }.onFailure { err ->
-                errorMsg = err.message ?: AppStrings.get(R.string.global_chat_load_failed)
-            }
-        loading = false
-        refreshing = false
-    }
-
-    suspend fun pollNew() {
-        if (!animeinAccountEnabled || loading) return
-        val high = highestIdOf(messages)
-        val res = runSuspendCatching { UserApi.chatData(highestId = high) }
-        res.onSuccess { feed ->
-            refreshMs = feed.refreshMs
-            if (feed.news != null) newsBanner = feed.news
-            if (feed.messages.isNotEmpty() || feed.updates.isNotEmpty()) {
-                val prevLastIndex = messages.lastIndex
-                val wasNearBottom =
-                    prevLastIndex < 0 ||
-                        (
-                            listState.layoutInfo.visibleItemsInfo
-                                .lastOrNull()
-                                ?.index ?: 0
-                        ) >= prevLastIndex - 2
-                val prevCount = messages.size
-                val merged = withContext(Dispatchers.Default) { mergeMessages(messages, feed.messages, feed.updates) }
-                if (merged != messages) {
-                    messages = merged
-                }
-                if (wasNearBottom && merged.size > prevCount && merged.isNotEmpty()) {
-                    val targetIndex = (if (newsBanner != null) 1 else 0) + merged.lastIndex
-                    listState.animateScrollToItem(targetIndex)
-                }
-                if (loggedIn) {
-                    DiscussionNotificationService.markGlobalChatRead(
-                        highestId = highestIdOf(merged),
-                        ownMessageIds = merged
-                            .filter {
-                                myUserId != null && it.id_user == myUserId
-                            }.mapNotNull { it.id },
-                    )
-                }
-            }
-        }
-    }
-
-    fun loadOlder() {
-        if (loadingOlder || !hasMoreOlder || messages.isEmpty()) return
-        val low = lowestIdOf(messages) ?: return
-        scope.launch {
-            loadingOlder = true
-            loadOlderError = false
-            val res = runSuspendCatching { UserApi.chatData(lowestId = low) }
-            res
-                .onSuccess { feed ->
-                    if (feed.messages.isEmpty()) {
-                        hasMoreOlder = false
-                    } else {
-                        val prevCount = messages.size
-                        val merged =
-                            withContext(Dispatchers.Default) { mergeMessages(feed.messages, messages, feed.updates) }
-                        if (merged.size == prevCount) {
-                            hasMoreOlder = false
-                        } else {
-                            messages = merged
-                        }
-                    }
-                }.onFailure {
-                    loadOlderError = true
-                }
-            loadingOlder = false
-        }
-    }
-
-    LaunchedEffect(animeinAccountEnabled) {
-        if (animeinAccountEnabled) {
-            loadInitial(showRefresh = false)
-        } else {
-            loading = false
-        }
-    }
-
-    LaunchedEffect(animeinAccountEnabled, refreshMs) {
-        if (!animeinAccountEnabled) return@LaunchedEffect
-        while (isActive) {
-            delay(refreshMs)
-            pollNew()
-        }
-    }
 
     LaunchedEffect(shouldLoadOlder, hasMoreOlder, loadingOlder, loadOlderError, initialScrollDone) {
         if (initialScrollDone &&
@@ -422,49 +295,7 @@ fun GlobalChatScreen(
             !loadOlderError &&
             messages.isNotEmpty()
         ) {
-            loadOlder()
-        }
-    }
-
-    fun submitMessage(text: String) {
-        val imgBytes = attachedImageBytes
-        val imgName = attachedImageName
-        if (sending || (text.isBlank() && imgBytes == null)) return
-        val replyId = replyTarget?.id?.takeIf { it.isNotBlank() }
-        scope.launch {
-            sending = true
-            val res =
-                runSuspendCatching {
-                    UserApi.chatSend(
-                        text = text,
-                        replyToId = replyId,
-                        imageFileName = imgName,
-                        imageBytes = imgBytes,
-                    )
-                }
-            res
-                .onSuccess {
-                    draft = ""
-                    replyTarget = null
-                    attachedImageName = null
-                    attachedImageBytes = null
-                    pollNew()
-                    DiscussionNotificationService.markGlobalChatRead(
-                        highestId = highestIdOf(messages),
-                        ownMessageIds = messages
-                            .filter {
-                                myUserId != null && it.id_user == myUserId
-                            }.mapNotNull { it.id },
-                        hasSentMessage = true,
-                    )
-                    if (messages.isNotEmpty()) {
-                        val targetIndex = (if (newsBanner != null) 1 else 0) + messages.lastIndex
-                        listState.animateScrollToItem(targetIndex)
-                    }
-                }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.global_chat_send_failed))
-                }
-            sending = false
+            viewModel.loadOlder()
         }
     }
 
@@ -488,7 +319,7 @@ fun GlobalChatScreen(
             } else {
                 ExpressivePullToRefreshBox(
                     isRefreshing = refreshing,
-                    onRefresh = { scope.launch { loadInitial(showRefresh = true) } },
+                    onRefresh = { viewModel.loadInitial(showRefresh = true) },
                     modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding(),
                 ) {
                     when {
@@ -508,7 +339,7 @@ fun GlobalChatScreen(
                                         color = cs.onSurfaceVariant,
                                     )
                                     TextButton(
-                                        onClick = hapticClick { scope.launch { loadInitial(showRefresh = false) } },
+                                        onClick = hapticClick { viewModel.loadInitial(showRefresh = false) },
                                         shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Text(stringResource(R.string.str_retry))
@@ -566,7 +397,7 @@ fun GlobalChatScreen(
                                 if (loadOlderError) {
                                     item(key = "chat-load-older-retry") {
                                         TextButton(
-                                            onClick = hapticClick { loadOlder() },
+                                            onClick = hapticClick { viewModel.loadOlder() },
                                             modifier = Modifier.fillMaxWidth(),
                                             shapes = ButtonDefaults.shapes(),
                                         ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
@@ -592,7 +423,7 @@ fun GlobalChatScreen(
                                         currentUserId = myUserId,
                                         loggedIn = loggedIn,
                                         actionBusy = actionBusy || sending,
-                                        onStartReply = { replyTarget = msg },
+                                        onStartReply = { viewModel.setReplyTarget(msg) },
                                         onCopy = { text ->
                                             val cm = ctx.getSystemService(
                                                 Context.CLIPBOARD_SERVICE,
@@ -601,87 +432,13 @@ fun GlobalChatScreen(
                                             snackbar.show(scope, AppStrings.get(R.string.global_chat_copied))
                                         },
                                         onEdit = { item, newText, onComplete ->
-                                            val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
-                                            scope.launch {
-                                                actionBusy = true
-                                                val res =
-                                                    runSuspendCatching {
-                                                        UserApi.chatEdit(
-                                                            chatId = chatId,
-                                                            text = newText,
-                                                        )
-                                                    }
-                                                res
-                                                    .onSuccess {
-                                                        messages =
-                                                            messages.map {
-                                                                if (it.id ==
-                                                                    chatId
-                                                                ) {
-                                                                    it.copy(text = newText, time_updated = "1")
-                                                                } else {
-                                                                    it
-                                                                }
-                                                            }
-                                                        onComplete()
-                                                        snackbar.show(
-                                                            scope,
-                                                            AppStrings.get(R.string.global_chat_updated),
-                                                        )
-                                                    }.onFailure { err ->
-                                                        snackbar.show(
-                                                            scope,
-                                                            err.message
-                                                                ?: AppStrings.get(R.string.global_chat_send_failed),
-                                                        )
-                                                    }
-                                                actionBusy = false
-                                            }
+                                            viewModel.editMessage(item, newText, onComplete)
                                         },
                                         onDelete = { item, onComplete ->
-                                            val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
-                                            scope.launch {
-                                                actionBusy = true
-                                                val res = runSuspendCatching { UserApi.chatDelete(chatId) }
-                                                res
-                                                    .onSuccess {
-                                                        messages = messages.filterNot { it.id == chatId }
-                                                        onComplete()
-                                                        snackbar.show(
-                                                            scope,
-                                                            AppStrings.get(R.string.global_chat_deleted),
-                                                        )
-                                                    }.onFailure { err ->
-                                                        snackbar.show(
-                                                            scope,
-                                                            err.message
-                                                                ?: AppStrings.get(R.string.global_chat_send_failed),
-                                                        )
-                                                    }
-                                                actionBusy = false
-                                            }
+                                            viewModel.deleteMessage(item, onComplete)
                                         },
                                         onReport = { item, onComplete ->
-                                            val chatId = item.id?.takeIf { it.isNotBlank() } ?: return@GlobalChatRow
-                                            scope.launch {
-                                                actionBusy = true
-                                                val res = runSuspendCatching { UserApi.chatReport(chatId) }
-                                                res
-                                                    .onSuccess {
-                                                        onComplete()
-                                                        snackbar.show(
-                                                            scope,
-                                                            AppStrings.get(R.string.global_chat_reported),
-                                                        )
-                                                    }.onFailure { err ->
-                                                        snackbar.show(
-                                                            scope,
-                                                            err.message
-                                                                ?: AppStrings.get(R.string.global_chat_send_failed),
-                                                        )
-                                                    }
-                                                actionBusy = false
-                                            }
+                                            viewModel.reportMessage(item, onComplete)
                                         },
                                         onOpenProfile = onOpenProfile,
                                         onOpenMovie = onOpenDetail,
@@ -736,17 +493,14 @@ fun GlobalChatScreen(
                 backdrop = backdrop,
                 replyTarget = replyTarget,
                 attachedImageName = attachedImageName,
-                hasAttachedImage = attachedImageBytes != null,
-                onCancelReply = { replyTarget = null },
-                onClearImage = {
-                    attachedImageName = null
-                    attachedImageBytes = null
-                },
+                hasAttachedImage = hasAttachedImage,
+                onCancelReply = { viewModel.setReplyTarget(null) },
+                onClearImage = { viewModel.clearAttachedImage() },
                 onPickImage = {
                     imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 focusRequester = focusRequester,
-                onSend = { text -> submitMessage(text) },
+                onSend = { text -> viewModel.submitMessage(text) },
                 onNeedLogin = onNeedLogin,
                 modifier =
                     Modifier
@@ -766,7 +520,7 @@ fun GlobalChatScreen(
             confirmButton = {
                 DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
                     logoutDialog = false
-                    scope.launch { UserApi.logout() }
+                    viewModel.logout()
                 }
             },
             dismissButton = { DialogCancelButton { logoutDialog = false } },

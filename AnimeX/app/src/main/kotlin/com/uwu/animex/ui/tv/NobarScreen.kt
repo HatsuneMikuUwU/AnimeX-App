@@ -100,7 +100,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -134,6 +133,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -151,7 +151,6 @@ import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.discord.DiscordActivitySnapshot
 import com.uwu.animex.data.discord.DiscordRpcManager
@@ -159,14 +158,10 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerPrefs
-import com.uwu.animex.data.tv.TvClock
 import com.uwu.animex.data.tv.TvComment
 import com.uwu.animex.data.tv.TvConnectionState
-import com.uwu.animex.data.tv.TvRealtimeClient
-import com.uwu.animex.data.tv.TvRealtimeEvent
 import com.uwu.animex.data.tv.TvSource
 import com.uwu.animex.data.tv.TvState
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -182,17 +177,16 @@ import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
 import com.uwu.animex.ui.util.DisplayRefreshRate
+import com.uwu.animex.ui.viewmodel.NobarUiEvent
+import com.uwu.animex.ui.viewmodel.NobarViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.glass.glassPress
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
-private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
-private const val MAX_FLOATING_COMMENTS = 40
 private const val MAX_VOLUME_BOOST_MB = 1_200
 private const val BROWSER_UA =
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
@@ -219,6 +213,7 @@ fun NobarScreen(
     onOpenDetail: (String) -> Unit,
     onOpenProfile: (userId: String, username: String, avatar: String) -> Unit,
     onNeedLogin: () -> Unit,
+    viewModel: NobarViewModel = viewModel(),
 ) {
     val ctx = LocalContext.current
     val view = LocalView.current
@@ -249,15 +244,17 @@ fun NobarScreen(
 
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
 
-    val clock = remember { TvClock() }
-    val realtimeClient = remember { TvRealtimeClient(scope = scope, clock = clock) }
-    val connectionState by realtimeClient.connectionState.collectAsStateWithLifecycle()
+    val clock = viewModel.clock
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
     val reactionState = rememberNobarReactionState()
 
-    var tvState by remember { mutableStateOf<TvState?>(null) }
-    var initialLoading by remember { mutableStateOf(true) }
-    var loadError by remember { mutableStateOf<String?>(null) }
-    var viewerCount by remember { mutableIntStateOf(0) }
+    val tvState = uiState.tvState
+    val initialLoading = uiState.initialLoading
+    val loadError = uiState.loadError
+    val viewerCount = uiState.viewerCount
+    val comments = uiState.comments
+    val failedUrls = uiState.failedUrls
 
     var controlsVisible by remember { mutableStateOf(true) }
     var controlsTouchTick by remember { mutableIntStateOf(0) }
@@ -291,19 +288,12 @@ fun NobarScreen(
     var loadedSlotId by remember { mutableStateOf<String?>(null) }
     var loadedRevision by remember { mutableStateOf<String?>(null) }
     var loadedUrl by remember { mutableStateOf<String?>(null) }
-    val failedUrls = remember { mutableStateListOf<String>() }
-    var playbackRefreshAttempts by remember { mutableIntStateOf(0) }
 
     var liveElapsedMs by remember { mutableLongStateOf(0L) }
     var liveDurationMs by remember { mutableLongStateOf(0L) }
     var nextCountdownMs by remember { mutableLongStateOf(0L) }
 
-    val comments = remember { mutableStateListOf<TvComment>() }
-    val seenCommentIds = remember { LinkedHashSet<String>() }
     val commentState = rememberTextFieldState()
-    var lastCommentSentAt by remember { mutableLongStateOf(0L) }
-    var pendingCommentReqId by remember { mutableStateOf<String?>(null) }
-    var pendingLoveCount by remember { mutableIntStateOf(0) }
 
     // Pause any active anime playback session so audio doesn't overlap
     DisposableEffect(Unit) {
@@ -574,37 +564,6 @@ fun NobarScreen(
         lockIconVisible = false
     }
 
-    fun applyState(newState: TvState) {
-        if (newState.serverTimeMs > 0L) clock.seedFromServerTime(newState.serverTimeMs)
-        val oldSlot = tvState?.slotId()
-        if (oldSlot != null && oldSlot != newState.slotId()) {
-            failedUrls.clear()
-            playbackRefreshAttempts = 0
-        }
-        tvState = newState
-        newState.viewerCount?.let { viewerCount = it.coerceAtLeast(0) }
-        initialLoading = false
-        loadError = null
-    }
-
-    fun fetchHttpState(silent: Boolean = false) {
-        scope.launch {
-            if (!silent) {
-                initialLoading = tvState == null
-                loadError = null
-            }
-            val res = runSuspendCatching { UserApi.tvState() }
-            res
-                .onSuccess { applyState(it) }
-                .onFailure { err ->
-                    initialLoading = false
-                    if (tvState == null) {
-                        loadError = err.message ?: AppStrings.get(R.string.nobar_load_failed)
-                    }
-                }
-        }
-    }
-
     fun tuneToSource(
         state: TvState,
         source: TvSource,
@@ -632,14 +591,14 @@ fun NobarScreen(
     }
 
     fun resyncLive(forceReload: Boolean = false) {
-        val st = tvState ?: return
+        val st = viewModel.uiState.value.tvState ?: return
         val now = clock.nowServerMs()
         if (!st.isPlayable(now)) {
-            fetchHttpState(silent = true)
-            realtimeClient.requestState()
+            viewModel.fetchHttpState(silent = true)
+            viewModel.requestRealtimeState()
             return
         }
-        val source = st.pickSource(preferredQuality, failedUrls.toSet()) ?: return
+        val source = st.pickSource(preferredQuality, viewModel.uiState.value.failedUrls) ?: return
         tuneToSource(st, source, forceReload = forceReload)
     }
 
@@ -654,45 +613,23 @@ fun NobarScreen(
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     isBuffering = playbackState == Player.STATE_BUFFERING
                     if (playbackState == Player.STATE_READY) {
-                        playbackRefreshAttempts = 0
+                        viewModel.onPlaybackReady()
                     }
                     if (playbackState == Player.STATE_ENDED) {
-                        fetchHttpState(silent = true)
-                        realtimeClient.requestState()
+                        viewModel.onPlaybackEnded()
                     }
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    val badUrl = loadedUrl
-                    if (!badUrl.isNullOrBlank() && badUrl !in failedUrls) {
-                        failedUrls.add(badUrl)
-                    }
-                    val st = tvState
-                    val fallback = st?.pickSource(preferredQuality, failedUrls.toSet())
-                    if (st != null && fallback != null && fallback.url != badUrl) {
+                    val fallback =
+                        viewModel.onPlayerError(
+                            badUrl = loadedUrl,
+                            preferredQuality = preferredQuality,
+                            errorMessage = error.localizedMessage,
+                        )
+                    val st = viewModel.uiState.value.tvState
+                    if (st != null && fallback != null) {
                         tuneToSource(st, fallback, forceReload = true)
-                    } else {
-                        scope.launch {
-                            val slot = st?.slotId()
-                            if (!slot.isNullOrBlank() && playbackRefreshAttempts < 3) {
-                                val attempt = ++playbackRefreshAttempts
-                                delay(1_500L * attempt)
-                                if (tvState?.slotId() != slot) return@launch
-                                val refreshed = runSuspendCatching { UserApi.tvPlayback(slotId = slot) }.getOrNull()
-                                if (refreshed != null) {
-                                    failedUrls.clear()
-                                    loadedUrl = null
-                                    tvState = st.copy(playback = refreshed)
-                                    return@launch
-                                }
-                            }
-                            if (playbackRefreshAttempts >= 3) {
-                                isBuffering = false
-                                loadError = error.localizedMessage ?: AppStrings.get(R.string.nobar_load_failed)
-                                return@launch
-                            }
-                            fetchHttpState(silent = true)
-                        }
                     }
                 }
             }
@@ -712,7 +649,7 @@ fun NobarScreen(
                         if (!PipHelper.inPip.value) player.playWhenReady = false
                     }
                     Lifecycle.Event.ON_START -> {
-                        val st = tvState
+                        val st = viewModel.uiState.value.tvState
                         if (st != null && st.isPlayable(clock.nowServerMs())) {
                             player.playWhenReady = true
                             resyncLive(forceReload = false)
@@ -727,61 +664,17 @@ fun NobarScreen(
 
     // Initial HTTP load + WebSocket connect (data/tv/* requires authenticated session)
     LaunchedEffect(accountEnabled, loggedIn) {
-        if (!accountEnabled) return@LaunchedEffect
-        if (!loggedIn) {
-            realtimeClient.disconnect()
-            player.stop()
-            loadedUrl = null
-            loadedSlotId = null
-            tvState = null
-            loadError = null
-            initialLoading = false
-            return@LaunchedEffect
-        }
-        fetchHttpState(silent = false)
-        realtimeClient.connect()
+        viewModel.onSessionChanged(accountEnabled = accountEnabled, loggedIn = loggedIn)
     }
 
-    DisposableEffect(realtimeClient) {
-        onDispose { realtimeClient.disconnect() }
-    }
-
-    // Timeout safety for pending comment ack
-    LaunchedEffect(pendingCommentReqId) {
-        val reqId = pendingCommentReqId ?: return@LaunchedEffect
-        delay(COMMENT_ACK_TIMEOUT_MS)
-        if (pendingCommentReqId == reqId) {
-            pendingCommentReqId = null
-        }
-    }
-
-    // Collect realtime WebSocket events
-    LaunchedEffect(realtimeClient) {
-        realtimeClient.events.collect { event ->
+    // Collect ViewModel one-shot UI events
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
             when (event) {
-                is TvRealtimeEvent.Snapshot -> applyState(event.state)
+                is NobarUiEvent.LoveBurst -> reactionState.burst(event.count)
 
-                is TvRealtimeEvent.Presence -> viewerCount = event.viewerCount
-
-                is TvRealtimeEvent.CommentCreated -> {
-                    if (event.comment.clientRequestId != null &&
-                        event.comment.clientRequestId == pendingCommentReqId
-                    ) {
-                        pendingCommentReqId = null
-                    }
-                    if (seenCommentIds.add(event.comment.id)) {
-                        comments.add(event.comment)
-                        if (comments.size > MAX_FLOATING_COMMENTS) {
-                            val removed = comments.removeAt(0)
-                            seenCommentIds.remove(removed.id)
-                        }
-                    }
-                }
-
-                is TvRealtimeEvent.LoveBatch -> reactionState.burst(event.count)
-
-                is TvRealtimeEvent.TimeSynced -> {
-                    val st = tvState
+                is NobarUiEvent.TimeSynced -> {
+                    val st = viewModel.uiState.value.tvState
                     if (st != null && st.isPlayable(event.serverNowMs) && isPlaying) {
                         val target = st.computePositionMs(event.serverNowMs)
                         if (target >= 0L && abs(player.currentPosition - target) > LIVE_DRIFT_TOLERANCE_MS) {
@@ -790,22 +683,19 @@ fun NobarScreen(
                     }
                 }
 
-                is TvRealtimeEvent.StateVersionChanged -> fetchHttpState(silent = true)
+                is NobarUiEvent.ShowSnackbar -> snackbar.show(scope, event.message)
 
-                is TvRealtimeEvent.Ack -> {
-                    if (event.operation == "tv.comment.send" &&
-                        (event.requestId == null || event.requestId == pendingCommentReqId)
-                    ) {
-                        pendingCommentReqId = null
-                    }
+                NobarUiEvent.ClearCommentInput -> commentState.clearText()
+
+                NobarUiEvent.ResetLoadedUrl -> loadedUrl = null
+
+                NobarUiEvent.StopPlayback -> {
+                    player.stop()
+                    loadedUrl = null
+                    loadedSlotId = null
                 }
 
-                is TvRealtimeEvent.Error -> {
-                    pendingCommentReqId = null
-                    if (event.message.isNotBlank()) {
-                        snackbar.show(scope, event.message)
-                    }
-                }
+                NobarUiEvent.PlaybackRefreshExhausted -> isBuffering = false
             }
         }
     }
@@ -815,7 +705,7 @@ fun NobarScreen(
         val st = tvState ?: return@LaunchedEffect
         val now = clock.nowServerMs()
         if (st.isPlayable(now)) {
-            st.pickSource(preferredQuality, failedUrls.toSet())?.let { src ->
+            st.pickSource(preferredQuality, failedUrls)?.let { src ->
                 tuneToSource(st, src, forceReload = false)
             }
         } else if (loadedUrl != null) {
@@ -829,7 +719,7 @@ fun NobarScreen(
     LaunchedEffect(Unit) {
         while (isActive) {
             delay(1_000L)
-            val st = tvState ?: continue
+            val st = viewModel.uiState.value.tvState ?: continue
             val now = clock.nowServerMs()
             if (st.isPlayable(now)) {
                 val targetPos = st.computePositionMs(now)
@@ -852,23 +742,10 @@ fun NobarScreen(
                 val nextStart = st.next?.startsAtMs
                 nextCountdownMs = if (nextStart != null && nextStart > now) nextStart - now else 0L
                 if (st.isOnAir) {
-                    fetchHttpState(silent = true)
-                    realtimeClient.requestState()
+                    viewModel.fetchHttpState(silent = true)
+                    viewModel.requestRealtimeState()
                 }
             }
-        }
-    }
-
-    // Batch rapid love taps respecting server limits
-    LaunchedEffect(pendingLoveCount) {
-        if (pendingLoveCount <= 0) return@LaunchedEffect
-        delay(350L)
-        val slot = tvState?.slotId()
-        val maxBatch = tvState?.limits?.loveBatchMax ?: 20
-        val toSend = pendingLoveCount.coerceAtMost(maxBatch)
-        pendingLoveCount = (pendingLoveCount - toSend).coerceAtLeast(0)
-        if (!slot.isNullOrBlank() && toSend > 0) {
-            realtimeClient.sendLove(slotId = slot, count = toSend)
         }
     }
 
@@ -882,49 +759,17 @@ fun NobarScreen(
 
     fun handleSendComment() {
         controlsTouchTick++
-        val st = tvState
-        val slot = st?.slotId()
-        val text = commentState.text.toString().trim()
-        if (text.isEmpty()) return
-        if (!loggedIn) {
-            onNeedLogin()
-            return
-        }
-        if (pendingCommentReqId != null) {
-            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_pending))
-            return
-        }
-        if (slot.isNullOrBlank() || connectionState != TvConnectionState.CONNECTED) {
-            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_not_ready))
-            return
-        }
-        val maxLen = st.limits?.commentMaxUtf16Units ?: 200
-        if (text.length > maxLen) {
-            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_too_long, maxLen))
-            return
-        }
-        val intervalMs = st.limits?.commentIntervalMs ?: 3_000L
-        val now = System.currentTimeMillis()
-        if (now - lastCommentSentAt < intervalMs) {
-            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_cooldown))
-            return
-        }
-        val sentId = realtimeClient.sendComment(slotId = slot, text = text)
-        if (sentId != null) {
-            pendingCommentReqId = sentId
-            lastCommentSentAt = now
-            commentState.clearText()
-        } else {
-            snackbar.show(scope, AppStrings.get(R.string.nobar_comment_not_ready))
-        }
+        viewModel.sendComment(
+            rawText = commentState.text.toString(),
+            loggedIn = loggedIn,
+            onNeedLogin = onNeedLogin,
+        )
     }
 
     fun handleTapLove() {
         controlsTouchTick++
         reactionState.burst(1)
-        if (!loggedIn) return
-        if (tvState?.permissions?.canLove == false) return
-        pendingLoveCount = (pendingLoveCount + 1).coerceAtMost(50)
+        viewModel.queueLoveTap(loggedIn = loggedIn)
     }
 
     fun cycleResizeMode() {
@@ -1095,8 +940,8 @@ fun NobarScreen(
                     countdownMs = nextCountdownMs,
                     onNeedLogin = onNeedLogin,
                     onRetry = {
-                        fetchHttpState(silent = false)
-                        if (loggedIn) realtimeClient.requestState()
+                        viewModel.fetchHttpState(silent = false)
+                        if (loggedIn) viewModel.requestRealtimeState()
                     },
                 )
             }
@@ -1496,8 +1341,8 @@ fun NobarScreen(
                                 contentDescription = stringResource(R.string.nobar_refresh),
                                 onClick = {
                                     controlsTouchTick++
-                                    fetchHttpState(silent = true)
-                                    realtimeClient.requestState()
+                                    viewModel.fetchHttpState(silent = true)
+                                    viewModel.requestRealtimeState()
                                 },
                             )
                         }
