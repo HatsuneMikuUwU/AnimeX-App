@@ -14,11 +14,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
@@ -28,22 +24,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
@@ -51,7 +44,6 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
-import com.uwu.animex.ui.common.CuplixCardBadge
 import com.uwu.animex.ui.common.CuplixCardPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -63,23 +55,11 @@ import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.isActive
+import com.uwu.animex.ui.viewmodel.MovieCuplixSort
+import com.uwu.animex.ui.viewmodel.MovieCuplixViewModel
 import kotlinx.coroutines.launch
 
 private const val MOVIE_CUPLIX_LOAD_MORE_THRESHOLD = 4
-
-private enum class MovieCuplixSort(
-    val apiValue: String,
-    val labelRes: Int,
-    val icon: ImageVector,
-    val cardBadge: CuplixCardBadge,
-) {
-    Newest("NEW", R.string.str_latest, Icons.Outlined.Update, CuplixCardBadge.Views),
-    Likes("likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp, CuplixCardBadge.Likes),
-    Views("views", R.string.str_cuplix_sort_views, Icons.Outlined.Visibility, CuplixCardBadge.Views),
-    Episode("episode", R.string.str_episode, Icons.Outlined.FormatListNumbered, CuplixCardBadge.Episode),
-}
 
 @Composable
 fun MovieCuplixScreen(
@@ -88,75 +68,18 @@ fun MovieCuplixScreen(
     onBack: () -> Unit,
     onPlay: (Cuplix) -> Unit,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
+    viewModel: MovieCuplixViewModel =
+        viewModel(
+            factory = MovieCuplixViewModel.factory(movieId),
+            key = movieId,
+        ),
 ) {
-    var sort by rememberSaveable(movieId) { mutableStateOf(MovieCuplixSort.Newest) }
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     var showSortSheet by remember { mutableStateOf(false) }
-
-    var clips by remember(movieId, sort) { mutableStateOf<List<Cuplix>>(emptyList()) }
-    var page by remember(movieId, sort) { mutableIntStateOf(0) }
-    var loading by remember(movieId, sort) { mutableStateOf(true) }
-    var loadingMore by remember(movieId, sort) { mutableStateOf(false) }
-    var refreshing by remember(movieId, sort) { mutableStateOf(false) }
-    var hasMore by remember(movieId, sort) { mutableStateOf(true) }
-    var loadFailed by remember(movieId, sort) { mutableStateOf(false) }
 
     val gridState = rememberLazyGridState()
     val fabExpanded = isGridScrollingUp(gridState)
     val scope = rememberCoroutineScope()
-    var activeJob by remember(movieId, sort) { mutableStateOf<Job?>(null) }
-
-    fun loadPage(
-        targetPage: Int,
-        reset: Boolean,
-        isRefresh: Boolean = false,
-    ) {
-        if (!reset && !isRefresh && (loading || loadingMore || refreshing)) return
-        if (reset || isRefresh) {
-            activeJob?.cancel()
-        }
-        activeJob =
-            scope.launch {
-                if (isRefresh) {
-                    refreshing = true
-                } else if (reset) {
-                    loading = true
-                } else {
-                    loadingMore = true
-                }
-                loadFailed = false
-                val fetched =
-                    runSuspendCatching {
-                        Api.movieCuplix(
-                            movieId = movieId,
-                            page = targetPage,
-                            type = sort.apiValue,
-                            force = isRefresh,
-                        )
-                    }
-                if (!isActive) return@launch
-                fetched
-                    .onSuccess { list ->
-                        if (reset) {
-                            clips = list.distinctBy { cuplixKey(it) }
-                        } else {
-                            val existing = clips.mapTo(HashSet()) { cuplixKey(it) }
-                            val merged = clips + list.filter { existing.add(cuplixKey(it)) }
-                            clips = merged
-                        }
-                        page = targetPage
-                        hasMore = list.isNotEmpty()
-                    }.onFailure {
-                        loadFailed = true
-                    }
-                loading = false
-                loadingMore = false
-                refreshing = false
-            }
-    }
-
-    LaunchedEffect(movieId, sort) {
-        loadPage(targetPage = 1, reset = true)
-    }
 
     val nearEnd by remember(gridState) {
         derivedStateOf {
@@ -166,9 +89,9 @@ fun MovieCuplixScreen(
             total > 0 && lastVisible >= total - MOVIE_CUPLIX_LOAD_MORE_THRESHOLD
         }
     }
-    LaunchedEffect(nearEnd, clips.size, hasMore, loading, loadingMore, loadFailed) {
-        if (nearEnd && hasMore && !loading && !loadingMore && !loadFailed && page >= 1) {
-            loadPage(targetPage = page + 1, reset = false)
+    LaunchedEffect(nearEnd, ui.clips.size, ui.hasMore, ui.loading, ui.loadingMore, ui.loadFailed) {
+        if (nearEnd) {
+            viewModel.loadMore()
         }
     }
 
@@ -190,7 +113,7 @@ fun MovieCuplixScreen(
         },
         floatingActionButton = {
             SortFloatingActionButton(
-                current = sort,
+                current = ui.sort,
                 expanded = fabExpanded,
                 iconOf = { it.icon },
                 labelOf = { stringResource(it.labelRes) },
@@ -202,10 +125,8 @@ fun MovieCuplixScreen(
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = {
-                    if (!refreshing) loadPage(targetPage = 1, reset = true, isRefresh = true)
-                },
+                isRefreshing = ui.refreshing,
+                onRefresh = { viewModel.refresh() },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 val topInset = LocalTopInset.current
@@ -224,9 +145,9 @@ fun MovieCuplixScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (loading && clips.isEmpty()) {
+                    if (ui.loading && ui.clips.isEmpty()) {
                         items(6) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
-                    } else if (clips.isEmpty() && !loadFailed) {
+                    } else if (ui.clips.isEmpty() && !ui.loadFailed) {
                         item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                             Box(
                                 modifier = Modifier.fillMaxWidth().padding(top = 64.dp),
@@ -240,34 +161,29 @@ fun MovieCuplixScreen(
                             }
                         }
                     } else {
-                        items(clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
+                        items(ui.clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
                             CuplixCard(
                                 clip = clip,
                                 onPlay = onPlay,
                                 modifier = Modifier.fillMaxWidth(),
                                 showUploader = true,
                                 onOpenProfile = onOpenProfile,
-                                badge = sort.cardBadge,
+                                badge = ui.sort.cardBadge,
                             )
                         }
-                        if (loadingMore && !loadFailed) {
+                        if (ui.loadingMore && !ui.loadFailed) {
                             items(2) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
                         }
                     }
 
-                    if (loadFailed) {
+                    if (ui.loadFailed) {
                         item(key = "retry", span = { GridItemSpan(maxLineSpan) }) {
                             TextButton(
-                                onClick = {
-                                    loadPage(
-                                        targetPage = if (clips.isEmpty()) 1 else page + 1,
-                                        reset = clips.isEmpty(),
-                                    )
-                                },
+                                onClick = { viewModel.retry() },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    if (clips.isEmpty()) {
+                                    if (ui.clips.isEmpty()) {
                                         AppStrings.get(R.string.str_failed_to_load_cuplix_try_again)
                                     } else {
                                         AppStrings.get(R.string.str_failed_to_load_more_try_again)
@@ -284,14 +200,14 @@ fun MovieCuplixScreen(
     if (showSortSheet) {
         OptionSelectionSheet(
             options = MovieCuplixSort.entries,
-            current = sort,
+            current = ui.sort,
             iconOf = { it.icon },
             labelOf = { stringResource(it.labelRes) },
             onDismiss = { showSortSheet = false },
             onSelect = { selected ->
                 showSortSheet = false
-                if (selected != sort) {
-                    sort = selected
+                if (selected != ui.sort) {
+                    viewModel.setSort(selected)
                     scope.launch { gridState.scrollToItem(0) }
                 }
             },

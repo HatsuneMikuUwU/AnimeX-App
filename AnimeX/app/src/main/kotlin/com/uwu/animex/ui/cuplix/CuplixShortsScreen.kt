@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,15 +50,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.AppScope
-import com.uwu.animex.data.api.CuplixFeed
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.CuplixPrefs
-import com.uwu.animex.data.local.CuplixWatched
 import com.uwu.animex.data.model.Cuplix
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -68,8 +63,8 @@ import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.findActivity
+import com.uwu.animex.ui.viewmodel.CuplixShortsViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private const val VIEW_AFTER_MS = 3_000L
 private const val LOAD_MORE_REMAINING = 1
@@ -87,30 +82,22 @@ fun CuplixShortsScreen(
     onPlayEpisode: (Cuplix) -> Unit,
     onNeedLogin: () -> Unit,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
+    viewModel: CuplixShortsViewModel = viewModel(),
 ) {
-    val feed by CuplixFeed.state.collectAsStateWithLifecycle()
+    val feed by viewModel.feed.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val clips = remember(feed.clips) { feed.clips.playable() }
-    var loading by remember {
-        mutableStateOf(
-            CuplixFeed.state.value.clips
-                .isEmpty(),
-        )
-    }
     var positioned by remember { mutableStateOf(false) }
-    val liked = remember { mutableStateMapOf<String, Boolean>() }
-    val viewed = remember { mutableSetOf<String>() }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val showMessage = remember { { message: String -> snackbar.show(scope, message) } }
-    val muted by CuplixPrefs.muted.collectAsStateWithLifecycle()
-    val toggleMute = hapticClick { CuplixPrefs.setMuted(!muted) }
+    val muted by viewModel.muted.collectAsStateWithLifecycle()
+    val toggleMute = hapticClick { viewModel.toggleMute() }
 
     DisposableEffect(Unit) { onDispose { ClipStreamPrefetch.clear() } }
 
     LaunchedEffect(Unit) {
         val _ = runCatching { PlaybackSessions.current?.player?.pause() }
-        CuplixFeed.ensureLoaded()
-        loading = false
     }
 
     val pagerState = rememberPagerState(pageCount = { clips.size })
@@ -139,27 +126,23 @@ fun CuplixShortsScreen(
     LaunchedEffect(currentKey, positioned) {
         if (!positioned || currentKey == null) return@LaunchedEffect
         delay(VIEW_AFTER_MS)
-        clips.firstOrNull { clipKey(it) == currentKey }?.let(CuplixWatched::mark)
-        val viewedId = clips.firstOrNull { clipKey(it) == currentKey }?.id
-        if (!viewedId.isNullOrBlank() && viewed.add(viewedId)) {
-            AppScope.io.launch { val _ = runCatching { UserApi.cuplixView(viewedId) } }
-        }
+        clips.firstOrNull { clipKey(it) == currentKey }?.let(viewModel::markViewed)
     }
 
     LaunchedEffect(clips.isEmpty(), feed.clips.size, feed.hasMore) {
-        if (clips.isEmpty() && feed.clips.isNotEmpty() && feed.hasMore) CuplixFeed.loadMore()
+        if (clips.isEmpty() && feed.clips.isNotEmpty() && feed.hasMore) viewModel.loadMore()
     }
 
     LaunchedEffect(pagerState, positioned) {
         if (!positioned) return@LaunchedEffect
         snapshotFlow { pagerState.currentPage to pagerState.pageCount }.collect { (page, count) ->
-            if (count > 0 && count - page <= LOAD_MORE_REMAINING) CuplixFeed.loadMore()
+            if (count > 0 && count - page <= LOAD_MORE_REMAINING) viewModel.loadMore()
         }
     }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.isScrollInProgress }.collect { scrolling ->
-            if (scrolling && pagerState.currentPage >= pagerState.pageCount - 1) CuplixFeed.retryLoadMore()
+            if (scrolling && pagerState.currentPage >= pagerState.pageCount - 1) viewModel.retryLoadMore()
         }
     }
 
@@ -187,7 +170,7 @@ fun CuplixShortsScreen(
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
-            loading || (clips.isEmpty() && feed.loadingMore) ->
+            ui.loading || (clips.isEmpty() && feed.loadingMore) ->
                 AppLoadingIndicator(Modifier.align(Alignment.Center), color = Color.White)
             clips.isEmpty() && feed.loadMoreFailed ->
                 Column(
@@ -199,7 +182,7 @@ fun CuplixShortsScreen(
                         color = Color.White,
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    TextButton(onClick = CuplixFeed::retryLoadMore) {
+                    TextButton(onClick = viewModel::retryLoadMore) {
                         Text(AppStrings.get(R.string.str_try_again), color = Color.White)
                     }
                 }
@@ -227,20 +210,12 @@ fun CuplixShortsScreen(
                         clip = clip,
                         active = positioned && page == pagerState.currentPage,
                         preload = positioned && page == pagerState.currentPage + 1,
-                        liked = liked[key] ?: clip.likedByMe,
+                        liked = ui.liked[key] ?: clip.likedByMe,
                         onLikedChange = { value ->
                             if (!UserSession.isLoggedIn()) {
                                 onNeedLogin()
                             } else {
-                                val clipId = clip.id
-                                if (!clipId.isNullOrBlank()) {
-                                    val previous = liked[key] ?: clip.likedByMe
-                                    liked[key] = value
-                                    scope.launch {
-                                        runCatching { UserApi.cuplixLike(clipId, value) }
-                                            .onFailure { liked[key] = previous }
-                                    }
-                                }
+                                viewModel.setLiked(clip, value)
                             }
                         },
                         onOpenAnime = { clip.id_movie?.takeIf { it.isNotBlank() }?.let(onOpenAnime) },

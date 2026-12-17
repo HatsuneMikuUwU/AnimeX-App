@@ -14,8 +14,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -32,21 +30,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.data.api.CuplixAllFeed
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
-import com.uwu.animex.ui.common.CuplixCardBadge
 import com.uwu.animex.ui.common.CuplixCardPlaceholder
 import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -60,25 +56,11 @@ import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.CuplixAllSort
+import com.uwu.animex.ui.viewmodel.CuplixAllViewModel
 import kotlinx.coroutines.launch
 
 private const val LOAD_MORE_THRESHOLD = 4
-
-private enum class CuplixAllSort(
-    val apiValue: String,
-    val labelRes: Int,
-    val icon: ImageVector,
-    val cardBadge: CuplixCardBadge,
-) {
-    Likes("scroll_likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp, CuplixCardBadge.Likes),
-    Newest("scroll_new", R.string.str_latest, Icons.Outlined.Update, CuplixCardBadge.Views),
-    Oldest("scroll_old", R.string.str_oldest, Icons.Outlined.History, CuplixCardBadge.Views),
-    ;
-
-    companion object {
-        fun fromApi(value: String?): CuplixAllSort = entries.firstOrNull { it.apiValue == value } ?: Likes
-    }
-}
 
 @Composable
 fun CuplixAllScreen(
@@ -86,17 +68,15 @@ fun CuplixAllScreen(
     onPlay: (Cuplix) -> Unit,
     onOpenSaved: () -> Unit,
     onOpenHistory: () -> Unit,
+    viewModel: CuplixAllViewModel = viewModel(),
 ) {
-    val feed by CuplixAllFeed.state.collectAsStateWithLifecycle()
+    val feed by viewModel.feed.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val clips = feed.clips
     val gridState = rememberLazyGridState()
     val fabExpanded = isGridScrollingUp(gridState)
     val scope = rememberCoroutineScope()
-    var refreshing by remember { mutableStateOf(false) }
-    var sort by remember { mutableStateOf(CuplixAllSort.fromApi(CuplixAllFeed.currentSort())) }
     var showSortSheet by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) { CuplixAllFeed.ensureLoaded() }
 
     val nearEnd by remember(gridState) {
         derivedStateOf {
@@ -108,7 +88,7 @@ fun CuplixAllScreen(
     }
     LaunchedEffect(nearEnd, clips.size, feed.hasMore, feed.loadingMore, feed.loadMoreFailed, feed.clips.size) {
         val starved = clips.isEmpty() && feed.clips.isNotEmpty()
-        if ((nearEnd || starved) && feed.hasMore && !feed.loadingMore && !feed.loadMoreFailed) CuplixAllFeed.loadMore()
+        if ((nearEnd || starved) && feed.hasMore && !feed.loadingMore && !feed.loadMoreFailed) viewModel.loadMore()
     }
 
     val backdrop = rememberBlurBackdrop()
@@ -145,7 +125,7 @@ fun CuplixAllScreen(
         },
         floatingActionButton = {
             SortFloatingActionButton(
-                current = sort,
+                current = ui.sort,
                 expanded = fabExpanded,
                 iconOf = { it.icon },
                 labelOf = { stringResource(it.labelRes) },
@@ -157,19 +137,8 @@ fun CuplixAllScreen(
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = {
-                    if (!refreshing) {
-                        scope.launch {
-                            refreshing = true
-                            try {
-                                CuplixAllFeed.reload()
-                            } finally {
-                                refreshing = false
-                            }
-                        }
-                    }
-                },
+                isRefreshing = ui.refreshing,
+                onRefresh = { viewModel.refresh() },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 LazyVerticalGrid(
@@ -191,7 +160,7 @@ fun CuplixAllScreen(
                             clip = clip,
                             onPlay = onPlay,
                             modifier = Modifier.fillMaxWidth(),
-                            badge = sort.cardBadge,
+                            badge = ui.sort.cardBadge,
                         )
                     }
                     if (clips.isEmpty() && !feed.loadMoreFailed && (feed.clips.isEmpty() || feed.hasMore)) {
@@ -203,7 +172,7 @@ fun CuplixAllScreen(
                     if (feed.loadMoreFailed) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             TextButton(
-                                onClick = CuplixAllFeed::retryLoadMore,
+                                onClick = { viewModel.retryLoadMore() },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
@@ -226,18 +195,15 @@ fun CuplixAllScreen(
     if (showSortSheet) {
         OptionSelectionSheet(
             options = CuplixAllSort.entries,
-            current = sort,
+            current = ui.sort,
             iconOf = { it.icon },
             labelOf = { stringResource(it.labelRes) },
             onDismiss = { showSortSheet = false },
             onSelect = { selected ->
                 showSortSheet = false
-                if (selected != sort) {
-                    sort = selected
-                    scope.launch {
-                        gridState.scrollToItem(0)
-                        CuplixAllFeed.setSort(selected.apiValue)
-                    }
+                if (selected != ui.sort) {
+                    viewModel.setSort(selected)
+                    scope.launch { gridState.scrollToItem(0) }
                 }
             },
         )
