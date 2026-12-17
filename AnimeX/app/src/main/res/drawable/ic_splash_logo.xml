@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <group
+        android:name="bg_group"
+        android:pivotX="144"
+        android:pivotY="144"
+        android:scaleX="0.72"
+        android:scaleY="0.72">
+        <path
+            android:name="bg_circle"
+            android:fillColor="#2196F3"
+            android:pathData="M 70.00,144.00 a 74.00,74.00 0 1,0 148.00,0 a 74.00,74.00 0 1,0 -148.00,0 Z" />
+    </group>
+
+    <group
+        android:name="ring_group"
+        android:pivotX="144"
+        android:pivotY="144"
+        android:rotation="-45">
+        <path
+            android:name="ring_arc"
+            android:pathData="M 126.77,101.35 A 46.0,46.0 0 1,1 98.03,142.39"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="butt"
+            android:strokeWidth="10.2"
+            android:trimPathEnd="0" />
+    </group>
+
+    <group
+        android:name="dot_group"
+        android:pivotX="111.12"
+        android:pivotY="111.12"
+        android:scaleX="0"
+        android:scaleY="0">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M 103.92,111.12 a 7.20,7.20 0 1,0 14.40,0 a 7.20,7.20 0 1,0 -14.40,0 Z" />
+    </group>
+
+    <group
+        android:name="disc_group"
+        android:pivotX="144"
+        android:pivotY="144"
+        android:scaleX="0"
+        android:scaleY="0">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M 113.50,144.00 a 30.50,30.50 0 1,0 61.00,0 a 30.50,30.50 0 1,0 -61.00,0 Z" />
+    </group>
+
+    <group
+        android:name="play_group"
+        android:pivotX="144"
+        android:pivotY="144"
+        android:scaleX="0"
+        android:scaleY="0"
+        android:translateX="-6">
+        <path
+            android:fillColor="#2196F3"
+            android:pathData="M 134.0,125.5 L 164.0,144.0 L 134.0,162.5 Z" />
+    </group>
+
+</vector>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_splash_logo">
+    <target
+        android:name="bg_group"
+        android:animation="@animator/splash_bg_pop" />
+    <target
+        android:name="ring_arc"
+        android:animation="@animator/splash_ring_sweep" />
+    <target
+        android:name="ring_group"
+        android:animation="@animator/splash_ring_rotate" />
+    <target
+        android:name="dot_group"
+        android:animation="@animator/splash_dot_pop" />
+    <target
+        android:name="disc_group"
+        android:animation="@animator/splash_disc_pop" />
+    <target
+        android:name="play_group"
+        android:animation="@animator/splash_play_pop" />
+</animated-vector>

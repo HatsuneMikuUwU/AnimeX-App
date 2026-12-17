@@ -58,7 +58,29 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
+        splashScreen.setOnExitAnimationListener { splashView ->
+            val reduceMotion = runCatching { PlayerPrefs.reduceMotion.value }.getOrDefault(false)
+            if (reduceMotion) {
+                splashView.remove()
+                return@setOnExitAnimationListener
+            }
+            splashView.view
+                .animate()
+                .alpha(0f)
+                .setDuration(240L)
+                .withEndAction { splashView.remove() }
+                .start()
+            runCatching {
+                splashView.iconView
+                    .animate()
+                    .scaleX(1.12f)
+                    .scaleY(1.12f)
+                    .alpha(0f)
+                    .setDuration(240L)
+                    .start()
+            }
+        }
         super.onCreate(savedInstanceState)
         AppLanguagePrefs.init(this)
         AppNotifier.createChannels(this)
