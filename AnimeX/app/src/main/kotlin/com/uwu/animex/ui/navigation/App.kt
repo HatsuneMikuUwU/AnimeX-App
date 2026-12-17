@@ -757,7 +757,18 @@ fun App() {
                 },
             )
 
-            OfflineBanner(Modifier.align(Alignment.TopCenter))
+            OfflineBanner(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                suppressed =
+                    (playerActive && playerExpanded) ||
+                        playerInPip ||
+                        onboarding ||
+                        top is Route.Cuplix ||
+                        top is Route.Nobar,
+                hasFloatingBottomBar = hasFloatingBottomBar,
+                extraBottomPadding = miniPlayerInset,
+                backdrop = playerBackdrop,
+            )
 
             statusTarget?.let { target ->
                 key(target.id) {

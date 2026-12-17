@@ -466,9 +466,9 @@ object AniSkip {
                 try {
                     http.newCall(req).execute().use { r ->
                         if (!r.isSuccessful) return null
-                        val env = gson.fromJson(r.body.string(), Envelope::class.java)
-                        if (!env?.errors.isNullOrEmpty() && env?.data?.media == null) return null
-                        env?.data?.media
+                        val env = gson.fromJson(r.body.string(), Envelope::class.java) ?: return null
+                        if (!env.errors.isNullOrEmpty() && env.data?.media == null) return null
+                        env.data?.media
                     }
                 } catch (e: CancellationException) {
                     throw e

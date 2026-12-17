@@ -2,19 +2,23 @@ package com.uwu.animex.ui.common
 
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -26,14 +30,15 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -132,31 +137,36 @@ fun ErrorState(
 }
 
 @Composable
-fun OfflineBanner(modifier: Modifier = Modifier) {
+fun OfflineBanner(
+    modifier: Modifier = Modifier,
+    suppressed: Boolean = false,
+    hasFloatingBottomBar: Boolean = false,
+    extraBottomPadding: Dp = 0.dp,
+    backdrop: LayerBackdrop? = null,
+) {
     val online by ConnectivityMonitor.online.collectAsStateWithLifecycle()
+    var dismissed by remember { mutableStateOf(false) }
+    LaunchedEffect(online) {
+        if (online) dismissed = false
+    }
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val targetBottom =
+        (if (hasFloatingBottomBar) floatingTabBarSpace() + 10.dp else navBottom + 14.dp) + extraBottomPadding
+    val bottomPadding by animateDpAsState(targetValue = targetBottom, label = "offline_banner_bottom")
+
     AnimatedVisibility(
-        visible = !online,
-        modifier = modifier,
-        enter = AppMotion.expandEnter(),
-        exit = AppMotion.expandExit(),
+        visible = !online && !suppressed && !dismissed,
+        modifier = modifier.padding(bottom = bottomPadding),
+        enter = fadeIn(),
+        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text(
-                    AppStrings.get(R.string.str_offline_showing_cached_data),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-        }
+        FloatingBulletinPill(
+            message = AppStrings.get(R.string.str_offline_showing_cached_data),
+            onDismiss = { dismissed = true },
+            icon = Icons.Outlined.CloudOff,
+            accentColor = MaterialTheme.colorScheme.error,
+            backdrop = backdrop,
+        )
     }
 }
 
