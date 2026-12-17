@@ -84,6 +84,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -830,6 +831,44 @@ internal fun InfoSection(
 }
 
 @Composable
+private fun StaggeredTwoColumnGrid(
+    modifier: Modifier = Modifier,
+    spacing: Dp = 8.dp,
+    content: @Composable () -> Unit,
+) {
+    Layout(
+        content = content,
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val gapPx = spacing.roundToPx()
+        val colWidth = ((constraints.maxWidth - gapPx).coerceAtLeast(0)) / 2
+        val itemConstraints =
+            constraints.copy(
+                minWidth = colWidth,
+                maxWidth = colWidth,
+                minHeight = 0,
+            )
+        val placeables = measurables.map { it.measure(itemConstraints) }
+        val colHeights = IntArray(2)
+        val positions = ArrayList<Pair<Int, Int>>(placeables.size)
+        for (p in placeables) {
+            val col = if (colHeights[0] <= colHeights[1]) 0 else 1
+            val x = col * (colWidth + gapPx)
+            val y = colHeights[col]
+            positions.add(x to y)
+            colHeights[col] = y + p.height + gapPx
+        }
+        val totalHeight = (maxOf(colHeights[0], colHeights[1]) - gapPx).coerceAtLeast(0)
+        layout(constraints.maxWidth, totalHeight) {
+            placeables.forEachIndexed { index, p ->
+                val (x, y) = positions[index]
+                p.placeRelative(x, y)
+            }
+        }
+    }
+}
+
+@Composable
 private fun TrackerStatsCard(
     title: String,
     entries: List<Pair<String, String>>,
@@ -842,40 +881,32 @@ private fun TrackerStatsCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
             CardLabel(title, Icons.Outlined.Leaderboard)
-            Column(
+            StaggeredTwoColumnGrid(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                spacing = 8.dp,
             ) {
-                entries.chunked(2).forEach { pair ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                entries.forEach { (label, value) ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     ) {
-                        pair.forEach { (label, value) ->
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = value,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 2.dp),
-                                    )
-                                }
-                            }
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = value,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
                         }
                     }
                 }
@@ -944,40 +975,32 @@ private fun TrackerStaffCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_main_staff), Icons.Outlined.Person)
-            Column(
+            StaggeredTwoColumnGrid(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                spacing = 8.dp,
             ) {
-                staff.chunked(2).forEach { pair ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                staff.forEach { member ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     ) {
-                        pair.forEach { member ->
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                                    Text(
-                                        text = member.role,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = member.name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 2.dp),
-                                    )
-                                }
-                            }
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                            Text(
+                                text = member.role,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = member.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
                         }
                     }
                 }
@@ -1214,7 +1237,15 @@ private fun buildTrackerStatEntries(
             else -> aniMembers
         }
 
-    val scoredByVal = if (showMal) info.malScoringUsers?.let { fmtNum(it.toString()) } else null
+    val scoredByVal =
+        if (showMal) {
+            info.malScoringUsers?.let {
+                val formatted = fmtNum(it.toString())
+                if (both) "MAL $formatted" else formatted
+            }
+        } else {
+            null
+        }
 
     val rawSource =
         (if (showMal) info.malSource else null)
