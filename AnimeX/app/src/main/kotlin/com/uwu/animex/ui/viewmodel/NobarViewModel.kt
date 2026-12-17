@@ -77,6 +77,7 @@ class NobarViewModel : ViewModel() {
     private var pendingCommentTimeoutJob: Job? = null
     private var pendingLoveCount = 0
     private var loveBatchJob: Job? = null
+    private var sessionConnected = false
 
     init {
         viewModelScope.launch {
@@ -141,19 +142,25 @@ class NobarViewModel : ViewModel() {
         accountEnabled: Boolean,
         loggedIn: Boolean,
     ) {
-        if (!accountEnabled) return
-        if (!loggedIn) {
-            realtimeClient.disconnect()
-            _uiState.update {
-                it.copy(
-                    tvState = null,
-                    loadError = null,
-                    initialLoading = false,
-                )
+        if (!accountEnabled || !loggedIn) {
+            if (sessionConnected) {
+                sessionConnected = false
+                realtimeClient.disconnect()
             }
-            _events.tryEmit(NobarUiEvent.StopPlayback)
+            if (accountEnabled) {
+                _uiState.update {
+                    it.copy(
+                        tvState = null,
+                        loadError = null,
+                        initialLoading = false,
+                    )
+                }
+                _events.tryEmit(NobarUiEvent.StopPlayback)
+            }
             return
         }
+        if (sessionConnected) return
+        sessionConnected = true
         fetchHttpState(silent = false)
         realtimeClient.connect()
     }

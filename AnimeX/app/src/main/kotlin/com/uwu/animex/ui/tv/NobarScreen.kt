@@ -155,11 +155,9 @@ import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.discord.DiscordActivitySnapshot
 import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.tv.TvComment
-import com.uwu.animex.data.tv.TvConnectionState
 import com.uwu.animex.data.tv.TvSource
 import com.uwu.animex.data.tv.TvState
 import com.uwu.animex.data.user.UserSession
@@ -246,7 +244,6 @@ fun NobarScreen(
 
     val clock = viewModel.clock
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
     val reactionState = rememberNobarReactionState()
 
     val tvState = uiState.tvState
