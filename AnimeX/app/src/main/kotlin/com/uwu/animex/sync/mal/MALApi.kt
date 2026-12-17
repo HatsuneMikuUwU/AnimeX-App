@@ -1,6 +1,7 @@
 package com.uwu.animex.sync.mal
 
 import com.google.gson.Gson
+import com.google.gson.JsonParser
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.security.Secrets
@@ -24,6 +25,7 @@ import com.uwu.animex.sync.SyncStatus
 import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.sync.isAnimexRedirect
 import com.uwu.animex.sync.unixTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -84,6 +86,41 @@ class MALApi : SyncAPI() {
             "list_status{start_date,finish_date,num_times_rewatched,is_rewatching,rewatch_value," +
                 "priority,tags,comments},num_episodes,alternative_titles,main_picture,start_date,mean," +
                 "media_type,genres,studios,average_episode_duration"
+
+        private val publicHttp by lazy {
+            NetworkModule.client
+                .newBuilder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(15, TimeUnit.SECONDS)
+                .build()
+        }
+
+        suspend fun fetchPublicScore(malId: Int): Double? =
+            withContext(Dispatchers.IO) {
+                val clientId = CLIENT_ID.trim()
+                if (clientId.isEmpty() || malId <= 0) return@withContext null
+                try {
+                    val req =
+                        Request
+                            .Builder()
+                            .url("$API/anime/$malId?fields=mean")
+                            .header("Accept", "application/json")
+                            .header("X-MAL-CLIENT-ID", clientId)
+                            .get()
+                            .build()
+                    publicHttp.newCall(req).execute().use { r ->
+                        if (!r.isSuccessful) return@withContext null
+                        val root = JsonParser.parseString(r.body.string())
+                        if (!root.isJsonObject) return@withContext null
+                        val meanEl = root.asJsonObject.get("mean")
+                        if (meanEl == null || meanEl.isJsonNull) null else meanEl.asDouble.takeIf { it > 0.0 }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
 
         private val malStatusAsString =
             arrayOf(

@@ -5,6 +5,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
@@ -37,6 +38,7 @@ import com.uwu.animex.sync.SyncStatus
 import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.sync.isAnimexRedirect
 import com.uwu.animex.sync.unixTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -139,6 +141,79 @@ class AniListApi : SyncAPI() {
         private const val FAVORITE_PAGE_SIZE = 25
         private const val MAX_FAVORITE_PAGES = 40
         private val JSON = "application/json; charset=utf-8".toMediaType()
+
+        private val publicHttp by lazy {
+            NetworkModule.client
+                .newBuilder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(15, TimeUnit.SECONDS)
+                .build()
+        }
+
+        data class PublicScoreResult(
+            val aniId: Int?,
+            val malId: Int?,
+            val score: Int?,
+        )
+
+        suspend fun fetchPublicScore(
+            aniId: Int?,
+            malId: Int?,
+        ): PublicScoreResult? =
+            withContext(Dispatchers.IO) {
+                if ((aniId == null || aniId <= 0) && (malId == null || malId <= 0)) return@withContext null
+                try {
+                    val query =
+                        if (aniId != null && aniId > 0) {
+                            "query(\$id: Int) { Media(id: \$id, type: ANIME) { id idMal averageScore meanScore } }"
+                        } else {
+                            "query(\$idMal: Int) { Media(idMal: \$idMal, type: ANIME) { id idMal averageScore meanScore } }"
+                        }
+                    val vars = JsonObject()
+                    if (aniId != null && aniId > 0) {
+                        vars.addProperty("id", aniId)
+                    } else if (malId != null && malId > 0) {
+                        vars.addProperty("idMal", malId)
+                    }
+                    val payload =
+                        JsonObject().apply {
+                            addProperty("query", query)
+                            add("variables", vars)
+                        }
+                    val req =
+                        Request
+                            .Builder()
+                            .url(API)
+                            .header("Accept", "application/json")
+                            .post(payload.toString().toRequestBody(JSON))
+                            .build()
+                    publicHttp.newCall(req).execute().use { r ->
+                        if (!r.isSuccessful) return@withContext null
+                        val rootEl = JsonParser.parseString(r.body.string())
+                        val dataEl = if (rootEl.isJsonObject) rootEl.asJsonObject.get("data") else null
+                        val mediaEl = if (dataEl != null && dataEl.isJsonObject) dataEl.asJsonObject.get("Media") else null
+                        val media =
+                            if (mediaEl != null && mediaEl.isJsonObject) {
+                                mediaEl.asJsonObject
+                            } else {
+                                return@withContext null
+                            }
+                        val resolvedAni = media.get("id")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val resolvedMal = media.get("idMal")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val avg = media.get("averageScore")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        val mean = media.get("meanScore")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
+                        PublicScoreResult(
+                            aniId = resolvedAni,
+                            malId = resolvedMal,
+                            score = avg ?: mean,
+                        )
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
     }
 
     private val gson = Gson()

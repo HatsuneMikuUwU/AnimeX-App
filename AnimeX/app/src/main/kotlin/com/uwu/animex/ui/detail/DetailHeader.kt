@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -54,6 +55,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
-import com.uwu.animex.data.api.AnimeScoreInfo
+import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Episode
@@ -332,34 +334,41 @@ internal fun StatStrip(
     val ongoing = !isWaiting && !isAiredFinished(m.status)
     val showMalScore = syncSource == SyncSource.MAL || syncSource == SyncSource.LOCAL
     val showAniScore = syncSource == SyncSource.ANILIST || syncSource == SyncSource.LOCAL
-    val rawItems =
+    val scorePalette =
+        listOf(
+            scheme.primaryContainer to scheme.onPrimaryContainer,
+            scheme.secondaryContainer to scheme.onSecondaryContainer,
+            scheme.tertiaryContainer to scheme.onTertiaryContainer,
+        )
+    val scoreItems =
         listOfNotNull(
             if (showMalScore) {
                 scores.malScore?.takeIf { it > 0.0 }?.let { score ->
-                    StripItem(
-                        label = AppStrings.get(R.string.fmt_tracker_score, "MAL"),
-                        value = String.format(Locale.US, "%.2f", score),
-                        icon = Icons.Outlined.Star,
-                        container = scheme.primaryContainer,
-                        content = scheme.onPrimaryContainer,
-                    )
+                    AppStrings.get(R.string.fmt_tracker_score, "MAL") to String.format(Locale.US, "%.2f", score)
                 }
             } else {
                 null
             },
             if (showAniScore) {
                 scores.aniListScore?.takeIf { it > 0 }?.let { score ->
-                    StripItem(
-                        label = AppStrings.get(R.string.fmt_tracker_score, "AniList"),
-                        value = "$score%",
-                        icon = Icons.Outlined.Star,
-                        container = scheme.tertiaryContainer,
-                        content = scheme.onTertiaryContainer,
-                    )
+                    AppStrings.get(R.string.fmt_tracker_score, "AniList") to "$score%"
                 }
             } else {
                 null
             },
+        ).mapIndexed { index, (label, value) ->
+            val (container, content) = scorePalette[index % scorePalette.size]
+            StripItem(
+                label = label,
+                value = value,
+                icon = Icons.Outlined.Star,
+                container = container,
+                content = content,
+            )
+        }
+    val items =
+        scoreItems +
+            listOfNotNull(
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
                     AppStrings.get(R.string.str_views),
@@ -428,24 +437,34 @@ internal fun StatStrip(
                     )
                 },
         )
-    if (rawItems.isEmpty()) return
-    val palette =
-        listOf(
-            scheme.primaryContainer to scheme.onPrimaryContainer,
-            scheme.secondaryContainer to scheme.onSecondaryContainer,
-            scheme.tertiaryContainer to scheme.onTertiaryContainer,
-        )
-    val items =
-        rawItems.mapIndexed { index, item ->
-            val (container, content) = palette[index % palette.size]
-            item.copy(container = container, content = content, colored = true)
+    if (items.isEmpty()) return
+    val styledItems =
+        if (scoreItems.isNotEmpty()) {
+            items.mapIndexed { index, item ->
+                val colors = scorePalette.getOrNull(index)
+                if (colors != null) {
+                    item.copy(container = colors.first, content = colors.second, colored = true)
+                } else {
+                    item.copy(container = neutral, content = onNeutral, colored = false)
+                }
+            }
+        } else {
+            items
         }
+    val listState = rememberLazyListState()
+    val scoreKeySignature = scoreItems.joinToString("|") { it.label }
+    LaunchedEffect(scoreKeySignature) {
+        if (scoreItems.isNotEmpty() && listState.firstVisibleItemIndex > 0) {
+            listState.scrollToItem(0)
+        }
+    }
     LazyRow(
+        state = listState,
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = inset),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(items, key = { it.label }, contentType = { "stat" }) { StripTile(it) }
+        items(styledItems, key = { it.label }, contentType = { "stat" }) { StripTile(it) }
     }
 }
 
