@@ -394,6 +394,7 @@ internal fun EpisodePanel(
 internal fun CommentsPanel(
     viewModel: DiscussionViewModel,
     onDismiss: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -512,6 +513,7 @@ internal fun CommentsPanel(
                                     onReport = { _, _ -> },
                                     onReact = { _, _ -> },
                                     readOnly = true,
+                                    onOpenProfile = onOpenProfile,
                                     modifier = animateItemExpressive(),
                                 )
                             }

@@ -763,6 +763,10 @@ fun App() {
                     MiniPlayerController.minimize()
                     nav.push(Route.Login())
                 },
+                onOpenProfile = { uid, uname, av ->
+                    MiniPlayerController.minimize()
+                    openAnimeinProfile(uid, uname, av)
+                },
             )
 
             OfflineBanner(

@@ -237,6 +237,7 @@ internal fun PlayerWatchPage(
     onPickEpisode: (Episode) -> Unit,
     onOpenAnime: (String) -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
     currentPositionMs: () -> Long = { 0L },
     durationMs: () -> Long = { 0L },
     onMetadataResolved: (episodeTitle: String, animeTitle: String, poster: String?) -> Unit = { _, _, _ -> },
@@ -687,6 +688,7 @@ internal fun PlayerWatchPage(
                             viewModel = commentsViewModel,
                             onClose = onCloseComments,
                             onNeedLogin = onNeedLogin,
+                            onOpenProfile = onOpenProfile,
                             modifier = Modifier.fillMaxWidth().weight(1f),
                         )
                     }
@@ -2433,6 +2435,7 @@ private fun EpisodeCommentsPanel(
     viewModel: DiscussionViewModel,
     onClose: () -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -2591,6 +2594,7 @@ private fun EpisodeCommentsPanel(
                                         }
                                     }
                                 },
+                                onOpenProfile = onOpenProfile,
                                 modifier = animateItemExpressive(),
                             )
                         }

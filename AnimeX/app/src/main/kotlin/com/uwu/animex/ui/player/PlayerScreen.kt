@@ -233,6 +233,7 @@ fun PlayerHost(
     backdrop: LayerBackdrop? = null,
     onOpenAnime: (String) -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val req = MiniPlayerController.request ?: return
     val expanded = MiniPlayerController.expanded
@@ -264,6 +265,7 @@ fun PlayerHost(
                 onBack = { MiniPlayerController.close() },
                 onOpenAnime = onOpenAnime,
                 onNeedLogin = onNeedLogin,
+                onOpenProfile = onOpenProfile,
             )
         }
     }
@@ -279,6 +281,7 @@ fun PlayerScreen(
     onBack: () -> Unit,
     onOpenAnime: (String) -> Unit = {},
     onNeedLogin: () -> Unit = {},
+    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
     requestNonce: Long = 0L,
     expanded: Boolean = true,
     miniBottomClearance: Dp = 16.dp,
@@ -1460,6 +1463,7 @@ fun PlayerScreen(
                             onPickEpisode = { switchTo(it, false) },
                             onOpenAnime = onOpenAnime,
                             onNeedLogin = onNeedLogin,
+                            onOpenProfile = onOpenProfile,
                             currentPositionMs = { playerRef?.currentPosition?.coerceAtLeast(0L) ?: 0L },
                             durationMs = { playerRef?.duration?.coerceAtLeast(0L) ?: 0L },
                             onMetadataResolved = { epLbl, animeLbl, poster ->
@@ -2256,6 +2260,10 @@ fun PlayerScreen(
             CommentsPanel(
                 viewModel = commentsViewModel,
                 onDismiss = { showComments = false },
+                onOpenProfile = { uid, uname, av ->
+                    showComments = false
+                    onOpenProfile(uid, uname, av)
+                },
             )
         }
 
