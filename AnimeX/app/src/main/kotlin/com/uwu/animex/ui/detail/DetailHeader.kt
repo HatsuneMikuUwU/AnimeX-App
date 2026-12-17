@@ -1112,6 +1112,7 @@ private fun buildTrackerLinks(
     return out.distinctBy { it.url.trimEnd('/').lowercase(Locale.US) }
 }
 
+@Composable
 private fun buildTrackerStatEntries(
     info: AnimeScoreInfo,
     showMal: Boolean,

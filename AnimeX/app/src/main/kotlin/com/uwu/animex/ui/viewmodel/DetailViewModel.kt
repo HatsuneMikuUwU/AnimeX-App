@@ -699,8 +699,8 @@ class DetailViewModel(
                         null
                     }
             var resolvedMalId = initialMalId
-            var malInfo: MALApi.PublicAnimeInfo? = null
-            var aniInfo: AniListApi.PublicAnimeInfo? = null
+            var malInfo: MALApi.Companion.PublicAnimeInfo? = null
+            var aniInfo: AniListApi.Companion.PublicAnimeInfo? = null
             coroutineScope {
                 val malDeferred =
                     if (fetchMal && initialMalId != null) {
