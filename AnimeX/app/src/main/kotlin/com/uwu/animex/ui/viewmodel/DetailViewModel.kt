@@ -8,6 +8,8 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.AnimeCharacter
+import com.uwu.animex.data.api.AnimeScoreInfo
+import com.uwu.animex.data.api.AnimeScores
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -18,6 +20,7 @@ import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Trailer
+import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.common.UiState
 import kotlinx.coroutines.CancellationException
@@ -98,6 +101,9 @@ class DetailViewModel(
     private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
     val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
 
+    private val _scores = MutableStateFlow(AnimeScores.peek(animeId) ?: AnimeScoreInfo())
+    val scores: StateFlow<AnimeScoreInfo> = _scores.asStateFlow()
+
     private val _animeinFavOverride = MutableStateFlow<Boolean?>(null)
     val animeinFavOverride: StateFlow<Boolean?> = _animeinFavOverride.asStateFlow()
 
@@ -121,6 +127,9 @@ class DetailViewModel(
     private var mergeJob: Job? = null
     private var charactersJob: Job? = null
     private var trailersJob: Job? = null
+    private var scoresJob: Job? = null
+    private var scoresLoadedKey: String? = null
+    private var lastScoresSource: SyncSource? = null
 
     init {
         loadAniZip(animeId)
@@ -389,6 +398,38 @@ class DetailViewModel(
             }
     }
 
+    fun loadScores(
+        movieId: String?,
+        source: SyncSource,
+        force: Boolean = false,
+    ) {
+        val target = movieId?.takeIf { it.isNotBlank() } ?: animeId
+        lastScoresSource = source
+        val mappings = _aniZip.value?.mappings
+        val key = "$target:${source.name}:${mappings?.malId ?: 0}:${mappings?.aniListId ?: 0}"
+        if (!force && scoresLoadedKey == key) return
+        scoresLoadedKey = key
+        scoresJob?.cancel()
+        scoresJob =
+            viewModelScope.launch {
+                val info =
+                    try {
+                        AnimeScores.load(
+                            movieId = target,
+                            source = source,
+                            malIdHint = mappings?.malId,
+                            aniListIdHint = mappings?.aniListId,
+                            force = force,
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        _scores.value
+                    }
+                _scores.value = info
+            }
+    }
+
     fun refreshAll() {
         _animeinFavOverride.value = null
         refresh()
@@ -396,6 +437,7 @@ class DetailViewModel(
         loadTrailers(movieId, force = true)
         loadAniZip(movieId, force = true)
         loadEpisodeFlags(movieId, force = true)
+        lastScoresSource?.let { loadScores(movieId, it, force = true) }
     }
 
     fun loadTrailers(

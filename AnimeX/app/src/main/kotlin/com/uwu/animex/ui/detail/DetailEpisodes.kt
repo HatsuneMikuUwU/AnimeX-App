@@ -125,6 +125,7 @@ internal fun EpisodeListContent(
     val sideUi by viewModel.side.collectAsStateWithLifecycle()
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
     val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
+    val scores by viewModel.scores.collectAsStateWithLifecycle()
     LaunchedEffect(movie?.id) {
         viewModel.loadAniZip(movie?.id)
         viewModel.loadEpisodeFlags(movie?.id)
@@ -144,6 +145,9 @@ internal fun EpisodeListContent(
     val oldest = episodeSort == EpisodeSort.Oldest
     val synced = rememberSyncedWatched(id, movie?.id)
     val source = synced.source
+    LaunchedEffect(movie?.id, source, aniZip?.mappings?.malId, aniZip?.mappings?.aniListId) {
+        viewModel.loadScores(movie?.id ?: id, source)
+    }
     val malWatched = synced.watched
     val history by History.items.collectAsStateWithLifecycle()
     val histIdx =
@@ -644,6 +648,8 @@ internal fun EpisodeListContent(
                             cuplixEnabled = cuplixEnabled,
                             onOpenMovieCuplix = onOpenMovieCuplix,
                             onOpenMovieContributors = onOpenMovieContributors,
+                            scores = scores,
+                            syncSource = source,
                         )
                     }
                     item(key = "trailers", contentType = "trailers") {

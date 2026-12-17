@@ -183,6 +183,7 @@
     <string name="fmt_running">%1$s lagi jalan</string>
     <string name="fmt_running_as_in_style">%1$s, berjalan sebagai %2$s di gaya %3$s</string>
     <string name="fmt_score">Nilai: %1$s</string>
+    <string name="fmt_tracker_score">Skor %1$s</string>
     <string name="fmt_search_failed">Gagal nyari: %1$s</string>
     <string name="fmt_season">Musim: %1$s</string>
     <string name="fmt_sec">%1$s dtk</string>

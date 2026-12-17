@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Tv
@@ -71,10 +72,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
+import com.uwu.animex.data.api.AnimeScoreInfo
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.ExpressiveChip
@@ -89,6 +92,7 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.releaseYearLabel
 import com.uwu.animex.ui.common.resolvedPoster
 import kotlinx.coroutines.flow.map
+import java.util.Locale
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 @Composable
@@ -108,6 +112,8 @@ internal fun Header(
     cuplixEnabled: Boolean = true,
     onOpenMovieCuplix: () -> Unit = {},
     onOpenMovieContributors: () -> Unit = {},
+    scores: AnimeScoreInfo = AnimeScoreInfo(),
+    syncSource: SyncSource = SyncSource.LOCAL,
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
@@ -127,6 +133,8 @@ internal fun Header(
             cuplixEnabled = cuplixEnabled,
             onOpenMovieCuplix = onOpenMovieCuplix,
             onOpenMovieContributors = onOpenMovieContributors,
+            scores = scores,
+            syncSource = syncSource,
         )
         return
     }
@@ -222,7 +230,7 @@ internal fun Header(
                 }
             }
         }
-        StatStrip(m, isWaiting, modifier = Modifier.padding(top = 4.dp))
+        StatStrip(m, isWaiting, scores = scores, syncSource = syncSource, modifier = Modifier.padding(top = 4.dp))
         GalleryEntryRow(
             onOpenPosters = onOpenPosters,
             onOpenCovers = onOpenCovers,
@@ -311,6 +319,8 @@ internal data class StripItem(
 internal fun StatStrip(
     m: Movie,
     isWaiting: Boolean,
+    scores: AnimeScoreInfo = AnimeScoreInfo(),
+    syncSource: SyncSource = SyncSource.LOCAL,
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
 ) {
@@ -320,8 +330,36 @@ internal fun StatStrip(
     val hideStats = com.uwu.animex.ui.common
         .rememberHideStats()
     val ongoing = !isWaiting && !isAiredFinished(m.status)
-    val items =
+    val showMalScore = syncSource == SyncSource.MAL || syncSource == SyncSource.LOCAL
+    val showAniScore = syncSource == SyncSource.ANILIST || syncSource == SyncSource.LOCAL
+    val rawItems =
         listOfNotNull(
+            if (showMalScore) {
+                scores.malScore?.takeIf { it > 0.0 }?.let { score ->
+                    StripItem(
+                        label = AppStrings.get(R.string.fmt_tracker_score, "MAL"),
+                        value = String.format(Locale.US, "%.2f", score),
+                        icon = Icons.Outlined.Star,
+                        container = scheme.primaryContainer,
+                        content = scheme.onPrimaryContainer,
+                    )
+                }
+            } else {
+                null
+            },
+            if (showAniScore) {
+                scores.aniListScore?.takeIf { it > 0 }?.let { score ->
+                    StripItem(
+                        label = AppStrings.get(R.string.fmt_tracker_score, "AniList"),
+                        value = "$score%",
+                        icon = Icons.Outlined.Star,
+                        container = scheme.tertiaryContainer,
+                        content = scheme.onTertiaryContainer,
+                    )
+                }
+            } else {
+                null
+            },
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
                     AppStrings.get(R.string.str_views),
@@ -390,7 +428,18 @@ internal fun StatStrip(
                     )
                 },
         )
-    if (items.isEmpty()) return
+    if (rawItems.isEmpty()) return
+    val palette =
+        listOf(
+            scheme.primaryContainer to scheme.onPrimaryContainer,
+            scheme.secondaryContainer to scheme.onSecondaryContainer,
+            scheme.tertiaryContainer to scheme.onTertiaryContainer,
+        )
+    val items =
+        rawItems.mapIndexed { index, item ->
+            val (container, content) = palette[index % palette.size]
+            item.copy(container = container, content = content, colored = true)
+        }
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = inset),
@@ -743,6 +792,8 @@ internal fun HeaderLandscape(
     cuplixEnabled: Boolean = true,
     onOpenMovieCuplix: () -> Unit = {},
     onOpenMovieContributors: () -> Unit = {},
+    scores: AnimeScoreInfo = AnimeScoreInfo(),
+    syncSource: SyncSource = SyncSource.LOCAL,
 ) {
     val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -820,7 +871,7 @@ internal fun HeaderLandscape(
                     }
                 }
             }
-            StatStrip(m, isWaiting, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
+            StatStrip(m, isWaiting, scores = scores, syncSource = syncSource, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
             GalleryEntryRow(
                 onOpenPosters = onOpenPosters,
                 onOpenCovers = onOpenCovers,

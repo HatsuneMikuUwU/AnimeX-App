@@ -19,6 +19,7 @@ import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
+import com.uwu.animex.data.api.AnimeScores
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
@@ -69,6 +70,7 @@ class AnimeXApp :
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
         MalIdLookup.init(this)
+        AnimeScores.init(this)
         AniZip.init(this)
         AniSkip.init(this)
         TenraiApi.init(this)

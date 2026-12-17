@@ -7,6 +7,7 @@ import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
+import com.uwu.animex.data.api.AnimeScores
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
@@ -58,6 +59,7 @@ object AppCache {
             TenraiApi.clearCache()
             CharacterRepo.clearCache()
             MalIdLookup.clearCache()
+            AnimeScores.clearCache()
             AniSkip.clearCache()
             val _ = runCatching { ClipMediaCache.clear(app) }
             DohDns.clearAnswers()
