@@ -27,6 +27,7 @@ import com.uwu.animex.sync.SyncResult
 import com.uwu.animex.sync.SyncStatus
 import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.sync.mal.MALApi
+import com.uwu.animex.sync.mal.MalClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -188,6 +189,7 @@ object Mal {
         notFound.clear()
         MalLibrary.clear()
         _history.value = ProfileHistoryState()
+        scope.launch { MalClient.clearAuthenticatedCache() }
     }
 
     suspend fun refreshHistory() {

@@ -3,7 +3,6 @@ package com.uwu.animex.sync.mal
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import com.uwu.animex.R
-import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.security.Secrets
 import com.uwu.animex.data.history.ProfileHistoryItem
 import com.uwu.animex.data.local.AppStrings
@@ -27,7 +26,6 @@ import com.uwu.animex.sync.isAnimexRedirect
 import com.uwu.animex.sync.unixTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -36,7 +34,6 @@ import okhttp3.RequestBody
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.TimeUnit
 
 class MALApi : SyncAPI() {
     override val name = "MAL"
@@ -57,12 +54,7 @@ class MALApi : SyncAPI() {
         )
 
     private val gson = Gson()
-    private val http =
-        NetworkModule.client
-            .newBuilder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .build()
+    private val http get() = MalClient.http
 
     companion object {
         val CLIENT_ID: String get() = Secrets.malClientId
@@ -86,14 +78,6 @@ class MALApi : SyncAPI() {
             "list_status{start_date,finish_date,num_times_rewatched,is_rewatching,rewatch_value," +
                 "priority,tags,comments},num_episodes,alternative_titles,main_picture,start_date,mean," +
                 "media_type,genres,studios,average_episode_duration"
-
-        private val publicHttp by lazy {
-            NetworkModule.client
-                .newBuilder()
-                .connectTimeout(10, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .build()
-        }
 
         data class PublicRelation(
             val id: Int,
@@ -147,17 +131,15 @@ class MALApi : SyncAPI() {
                     val fields =
                         "mean,rank,popularity,num_list_users,num_scoring_users,source,rating,nsfw," +
                             "background,related_anime,related_manga,recommendations,statistics,pictures"
-                    val req =
-                        Request
-                            .Builder()
-                            .url("$API/anime/$malId?fields=$fields")
-                            .header("Accept", "application/json")
-                            .header("X-MAL-CLIENT-ID", clientId)
-                            .get()
-                            .build()
-                    publicHttp.newCall(req).execute().use { r ->
-                        if (!r.isSuccessful) return@withContext null
-                        val root = JsonParser.parseString(r.body.string())
+                    val body =
+                        MalClient.getOrNull(
+                            url = "$API/anime/$malId?fields=$fields",
+                            clientId = clientId,
+                            fetchPolicy = MalFetchPolicy.CACHE_FIRST,
+                            maxAgeMs = MalClient.PUBLIC_INFO_MAX_AGE_MS,
+                        ) ?: return@withContext null
+                    run {
+                        val root = JsonParser.parseString(body)
                         if (!root.isJsonObject) return@withContext null
                         val obj = root.asJsonObject
                         val score = obj.get("mean")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it > 0.0 }
@@ -441,33 +423,11 @@ class MALApi : SyncAPI() {
         return runCatching { utcFormat(pattern).parse(value)?.time }.getOrNull()
     }
 
-    private suspend fun call(
+    private suspend fun getJson(
         token: String?,
-        build: (Request.Builder) -> Request.Builder,
-    ): String =
-        withContext(Dispatchers.IO) {
-            val bearer = token ?: throw IllegalStateException(AppStrings.get(R.string.str_you_are_not_logged_in))
-            val request = build(Request.Builder()).header("Authorization", "Bearer $bearer").build()
-            val retrySafe = request.method.equals("GET", ignoreCase = true)
-            for (attempt in 0..2) {
-                var retryAfterSec: Long? = null
-                val result =
-                    http.newCall(request).execute().use { r ->
-                        val text = r.body.string()
-                        if (retrySafe && r.code == 429 && attempt < 2) {
-                            retryAfterSec = (r.header("Retry-After")?.toLongOrNull() ?: 2L).coerceIn(1L, 15L)
-                            null
-                        } else if (!r.isSuccessful) {
-                            throw HttpException(r.code)
-                        } else {
-                            text
-                        }
-                    }
-                if (result != null) return@withContext result
-                delay((retryAfterSec ?: 2L) * 1000L)
-            }
-            throw HttpException(429)
-        }
+        url: String,
+        fetchPolicy: MalFetchPolicy = MalFetchPolicy.NETWORK_FIRST,
+    ): String = MalClient.get(url = url, token = token, fetchPolicy = fetchPolicy)
 
     private suspend fun tokenRequest(body: RequestBody): ResponseToken =
         withContext(Dispatchers.IO) {
@@ -609,12 +569,12 @@ class MALApi : SyncAPI() {
                 .newBuilder()
                 .addQueryParameter("fields", "anime_statistics,gender,time_zone,is_supporter")
                 .build()
-        return gson.fromJson(call(auth?.token?.accessToken) { it.url(url) }, MalUser::class.java)
+        return gson.fromJson(getJson(auth?.token?.accessToken, url.toString()), MalUser::class.java)
     }
 
     override suspend fun user(token: AuthToken?): AuthUser? {
         val url = "$API/users/@me".toHttpUrl()
-        val u = gson.fromJson(call(token?.accessToken) { it.url(url) }, MalUser::class.java)
+        val u = gson.fromJson(getJson(token?.accessToken, url.toString()), MalUser::class.java)
         return AuthUser(
             name = u.name,
             id = u.id?.toInt() ?: return null,
@@ -660,7 +620,7 @@ class MALApi : SyncAPI() {
                 .addQueryParameter("fields", "alternative_titles,main_picture,media_type,start_date,num_episodes")
                 .addQueryParameter("nsfw", "true")
                 .build()
-        val res = gson.fromJson(call(auth?.token?.accessToken) { it.url(url) }, MalSearchResponse::class.java)
+        val res = gson.fromJson(getJson(auth?.token?.accessToken, url.toString()), MalSearchResponse::class.java)
         return res.data.orEmpty().mapNotNull { it.node }.map { n ->
             SyncSearchResult(
                 name = n.title.orEmpty(),
@@ -688,7 +648,7 @@ class MALApi : SyncAPI() {
                 .newBuilder()
                 .addQueryParameter("fields", ANIME_FIELDS)
                 .build()
-        val n = gson.fromJson(call(auth?.token?.accessToken) { it.url(url) }, MalNode::class.java) ?: return null
+        val n = gson.fromJson(getJson(auth?.token?.accessToken, url.toString()), MalNode::class.java) ?: return null
         val total = n.num_episodes?.takeIf { it > 0 }
         return SyncResult(
             id = n.id.toString(),
@@ -729,7 +689,13 @@ class MALApi : SyncAPI() {
                     newStatus.tags?.let { add("tags", it.joinToString(",")) }
                     newStatus.comments?.let { add("comments", it) }
                 }.build()
-        call(auth?.token?.accessToken) { it.url("$API/anime/$id/my_list_status").patch(body) }
+        MalClient.mutate(
+            url = "$API/anime/$id/my_list_status",
+            method = "PATCH",
+            token = auth?.token?.accessToken,
+            body = body,
+            invalidateSubstrings = listOf("/anime/$id", "/users/@me"),
+        )
         return true
     }
 
@@ -738,7 +704,12 @@ class MALApi : SyncAPI() {
         id: String,
     ): Boolean {
         try {
-            call(auth?.token?.accessToken) { it.url("$API/anime/$id/my_list_status").delete() }
+            MalClient.mutate(
+                url = "$API/anime/$id/my_list_status",
+                method = "DELETE",
+                token = auth?.token?.accessToken,
+                invalidateSubstrings = listOf("/anime/$id", "/users/@me"),
+            )
         } catch (e: HttpException) {
             if (e.code != 404) throw e
         }
@@ -761,7 +732,7 @@ class MALApi : SyncAPI() {
                 .toString()
         var pages = 0
         while (true) {
-            val page = gson.fromJson(call(token) { it.url(url) }, MalListResponse::class.java)
+            val page = gson.fromJson(getJson(token, url), MalListResponse::class.java)
             page.data.orEmpty().forEach { d ->
                 d.node?.let { items.add(it.toLibraryItem(d.list_status ?: it.my_list_status)) }
             }

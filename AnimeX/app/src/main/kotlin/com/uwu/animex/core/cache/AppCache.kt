@@ -18,6 +18,7 @@ import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.sync.anilist.AniListApolloClient
+import com.uwu.animex.sync.mal.MalClient
 import com.uwu.animex.sync.anilist.clearAniListPublicCache
 import com.uwu.animex.sync.anilist.initAniListPublicCache
 import com.uwu.animex.sync.anilist.trimAniListPublicCache
@@ -31,6 +32,7 @@ object AppCache {
         val app = context.applicationContext
         FreshnessStore.init(app)
         AniListApolloClient.init(app)
+        MalClient.init(app)
         Api.init(app)
         initAniListPublicCache(app)
         MalIdLookup.init(app)
@@ -55,6 +57,7 @@ object AppCache {
         withContext(Dispatchers.IO) {
             val app = context.applicationContext
             val _ = runCatching { AniListApolloClient.maintain() }
+            val _ = runCatching { MalClient.maintain() }
             val _ = runCatching { Api.trimCache() }
             val _ = runCatching { AniZip.trim() }
             val _ = runCatching { AniSkip.trim() }
@@ -78,6 +81,7 @@ object AppCache {
             loader.diskCache?.clear()
 
             AniListApolloClient.clearCache()
+            MalClient.clearCache()
             Api.clearCache()
             AniZip.clearCache()
             ArtworkGalleryCache.clearCache()
