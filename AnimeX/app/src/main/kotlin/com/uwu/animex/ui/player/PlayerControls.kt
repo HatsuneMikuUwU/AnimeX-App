@@ -1168,6 +1168,7 @@ fun PlayerChrome(
                             },
                             edgeToEdge = true,
                             stamps = stamps,
+                            isPlaying = isPlaying && !reduceMotion,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -1274,6 +1275,7 @@ fun PlayerChrome(
                                     poke++
                                 },
                                 stamps = stamps,
+                                isPlaying = isPlaying && !reduceMotion,
                                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                             )
                             Text(

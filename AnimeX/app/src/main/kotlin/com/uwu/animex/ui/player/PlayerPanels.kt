@@ -3,6 +3,19 @@
 package com.uwu.animex.ui.player
 
 import android.os.SystemClock
+import kotlin.math.sin
+import kotlin.math.PI
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -265,6 +278,7 @@ internal fun SeekBar(
     modifier: Modifier = Modifier,
     edgeToEdge: Boolean = false,
     stamps: List<SkipStamp> = emptyList(),
+    isPlaying: Boolean = true,
 ) {
     val played = MaterialTheme.colorScheme.primary
     val stampColor = Color(0xFFFFCA28)
@@ -273,6 +287,18 @@ internal fun SeekBar(
     val total = duration.coerceAtLeast(1L)
     val frac = drag ?: (position.toFloat() / total).coerceIn(0f, 1f)
     val bufFrac = (buffered.toFloat() / total).coerceIn(0f, 1f)
+    val waveAmp by animateFloatAsState(
+        targetValue = if (isPlaying && drag == null && duration > 0L) 1f else 0f,
+        animationSpec = spring(stiffness = 400f),
+        label = "seek-wave-amp",
+    )
+    val wavePhase by rememberInfiniteTransition(label = "seek-wave").animateFloat(
+        initialValue = 0f,
+        targetValue = (2.0 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing)),
+        label = "seek-wave-phase",
+    )
+    val wavePath = remember { Path() }
     Canvas(
         modifier
             .height(if (edgeToEdge) 24.dp else 20.dp)
@@ -326,19 +352,84 @@ internal fun SeekBar(
         val cy = if (edgeToEdge) size.height - 8.5.dp.toPx() else size.height / 2f
         val top = cy - activeTrackH / 2f
         val radius = if (edgeToEdge) CornerRadius.Zero else CornerRadius(activeTrackH / 2f)
-        drawRoundRect(Color(0x40FFFFFF), Offset(0f, top), Size(size.width, activeTrackH), radius)
-        drawRoundRect(Color(0x73FFFFFF), Offset(0f, top), Size(size.width * bufFrac, activeTrackH), radius)
-        drawRoundRect(played, Offset(0f, top), Size(size.width * frac, activeTrackH), radius)
+        val playedW = size.width * frac
+        val unplayedStart = playedW.coerceIn(0f, size.width)
+        val unplayedW = (size.width - unplayedStart).coerceAtLeast(0f)
+        if (unplayedW > 0f) {
+            drawRoundRect(Color(0x40FFFFFF), Offset(unplayedStart, top), Size(unplayedW, activeTrackH), radius)
+        }
+        val bufEnd = size.width * bufFrac
+        if (bufEnd > unplayedStart) {
+            drawRoundRect(Color(0x73FFFFFF), Offset(unplayedStart, top), Size(bufEnd - unplayedStart, activeTrackH), radius)
+        }
+        val isWavy = waveAmp > 0.01f && playedW > 4.dp.toPx()
+        val wavelength = 24.dp.toPx()
+        val maxAmp = (if (edgeToEdge) 2.2.dp else 2.8.dp).toPx() * waveAmp
+        val step = 2.dp.toPx()
+        val taper = 10.dp.toPx()
+
+        fun drawWaveSegment(
+            startX: Float,
+            endX: Float,
+            color: Color,
+        ) {
+            if (endX <= startX) return
+            wavePath.reset()
+            var x = startX
+            var first = true
+            while (x <= endX) {
+                val endFade = ((playedW - x) / taper).coerceIn(0f, 1f)
+                val y = cy + sin((x / wavelength) * (2.0 * PI) - wavePhase).toFloat() * maxAmp * endFade
+                if (first) {
+                    wavePath.moveTo(x, y)
+                    first = false
+                } else {
+                    wavePath.lineTo(x, y)
+                }
+                if (x == endX) break
+                x = (x + step).coerceAtMost(endX)
+            }
+            drawPath(
+                path = wavePath,
+                color = color,
+                style = Stroke(width = activeTrackH, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+
+        if (isWavy) {
+            drawWaveSegment(0f, playedW, played)
+        } else if (playedW > 0f) {
+            drawRoundRect(played, Offset(0f, top), Size(playedW, activeTrackH), radius)
+        }
         if (duration > 0) {
+            val stampPaint = stampColor.copy(alpha = 0.9f)
+            val minStampW = 3.dp.toPx()
             stamps.forEach { st ->
                 val sx = (st.startMs.toFloat() / total).coerceIn(0f, 1f) * size.width
                 val ex = (st.endMs.toFloat() / total).coerceIn(0f, 1f) * size.width
                 if (ex > sx) {
-                    drawRect(
-                        color = stampColor.copy(alpha = 0.85f),
-                        topLeft = Offset(sx, top),
-                        size = Size((ex - sx).coerceAtLeast(3.dp.toPx()), activeTrackH),
-                    )
+                    val playedStampEnd = ex.coerceAtMost(playedW)
+                    if (playedStampEnd > sx) {
+                        if (isWavy) {
+                            drawWaveSegment(sx, playedStampEnd, stampPaint)
+                        } else {
+                            drawRoundRect(
+                                color = stampPaint,
+                                topLeft = Offset(sx, top),
+                                size = Size((playedStampEnd - sx).coerceAtLeast(minStampW), activeTrackH),
+                                cornerRadius = radius,
+                            )
+                        }
+                    }
+                    val unplayedStampStart = sx.coerceAtLeast(unplayedStart)
+                    if (ex > unplayedStampStart) {
+                        drawRoundRect(
+                            color = stampPaint,
+                            topLeft = Offset(unplayedStampStart, top),
+                            size = Size((ex - unplayedStampStart).coerceAtLeast(minStampW), activeTrackH),
+                            cornerRadius = radius,
+                        )
+                    }
                 }
             }
         }
