@@ -655,7 +655,7 @@ internal fun EpisodeListContent(
                         val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
                         Spacer(
                             Modifier.height(
-                                fabClearance(stacked = if (animeinAccountEnabled) 52.dp else 0.dp) - 4.dp,
+                                fabClearance(stacked = if (animeinAccountEnabled) 52.dp else 0.dp),
                             ),
                         )
                     }
@@ -670,7 +670,7 @@ internal fun EpisodeListContent(
                         contentPadding =
                             androidx.compose.foundation.layout.PaddingValues(
                                 top = 12.dp + LocalTopInset.current,
-                                bottom = fabClearance(stacked = 52.dp) - 4.dp + LocalBottomInset.current,
+                                bottom = fabClearance(stacked = 52.dp) + LocalBottomInset.current,
                             ),
                     ) {
                         items(

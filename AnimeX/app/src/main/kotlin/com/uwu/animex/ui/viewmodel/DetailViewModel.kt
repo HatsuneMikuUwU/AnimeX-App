@@ -9,6 +9,7 @@ import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.AnimeCharacter
 import android.content.Context
+import androidx.annotation.Keep
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.CachePolicy
@@ -43,21 +44,25 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+@Keep
 data class TrackerTag(
     val name: String,
     val rank: Int,
 )
 
+@Keep
 data class TrackerStaff(
     val name: String,
     val role: String,
 )
 
+@Keep
 data class TrackerLink(
     val site: String,
     val url: String,
 )
 
+@Keep
 data class AnimeScoreInfo(
     val malId: Int? = null,
     val malScore: Double? = null,
@@ -83,7 +88,7 @@ data class AnimeScoreInfo(
 
 object AnimeScoreCache {
     private val ram = TtlCache<String, AnimeScoreInfo>(maxEntries = 256, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
-    private val disk = JsonDiskCache(dirName = "tracker_info_cache", maxFiles = 256)
+    private val disk = JsonDiskCache(dirName = "tracker_info_cache_v2", maxFiles = 256)
 
     private fun freshTtlMs(): Long = CachePolicy.ttlMs(CacheKind.DETAIL)
 
@@ -130,9 +135,13 @@ object AnimeScoreCache {
         val preloadedMal = valid.firstNotNullOfOrNull { Mal.preloaded(it)?.publicScore?.takeIf { s -> s > 0.0 } }
         val preloadedAni = valid.firstNotNullOfOrNull { AniList.preloaded(it)?.publicScore?.roundToInt()?.takeIf { s -> s > 0 } }
         if (cached == null && preloadedMal == null && preloadedAni == null) return null
-        return (cached ?: AnimeScoreInfo()).copy(
-            malScore = cached?.malScore ?: preloadedMal,
-            aniListScore = cached?.aniListScore ?: preloadedAni,
+        val base = cached ?: AnimeScoreInfo()
+        return base.copy(
+            malScore = base.malScore ?: preloadedMal,
+            aniListScore = base.aniListScore ?: preloadedAni,
+            tags = base.tags.orEmpty(),
+            staff = base.staff.orEmpty(),
+            externalLinks = base.externalLinks.orEmpty(),
         )
     }
 
