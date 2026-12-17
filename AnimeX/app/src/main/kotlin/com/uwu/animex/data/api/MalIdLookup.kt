@@ -64,7 +64,6 @@ object MalIdLookup {
     )
 
     private const val PREF_NAME = "animex_id_map_cache"
-    private const val ID_CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
     private const val ENDPOINT = "https://api.myanimelist.net/v2/anime"
     private const val FIELDS = "alternative_titles,media_type,num_episodes,start_date,start_season"
     private const val SEARCH_LIMIT = "10"
@@ -73,7 +72,7 @@ object MalIdLookup {
     private const val MAX_SEARCH_ATTEMPTS = 3
 
     private val gson = Gson()
-    private val idsCache = TtlCache<String, Ids>(maxEntries = 512, ttlMs = { ID_CACHE_TTL_MS })
+    private val idsCache = TtlCache<String, Ids>(maxEntries = 512, ttlMs = { Long.MAX_VALUE })
     private val missCache = TtlCache<String, Boolean>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Ids?>>()
 
@@ -88,11 +87,6 @@ object MalIdLookup {
         val raw = prefs?.getString(movieId, null) ?: return null
         val parts = raw.split(':')
         if (parts.size < 2) return null
-        val savedAt = parts.getOrNull(2)?.toLongOrNull()
-        if (savedAt != null && System.currentTimeMillis() - savedAt > ID_CACHE_TTL_MS) {
-            prefs?.edit()?.remove(movieId)?.apply()
-            return null
-        }
         val mal = parts[0].toIntOrNull()?.takeIf { it > 0 }
         val ani = parts[1].toIntOrNull()?.takeIf { it > 0 }
         if (mal == null && ani == null) return null
@@ -105,7 +99,7 @@ object MalIdLookup {
         aniId: Int?,
     ) {
         if (malId == null && aniId == null) return
-        prefs?.edit()?.putString(movieId, "${malId ?: 0}:${aniId ?: 0}:${System.currentTimeMillis()}")?.apply()
+        prefs?.edit()?.putString(movieId, "${malId ?: 0}:${aniId ?: 0}")?.apply()
     }
 
     fun cachedIds(movieId: String?): Ids? {
