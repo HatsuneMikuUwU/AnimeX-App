@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -94,6 +95,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -283,8 +285,6 @@ fun PlayerChrome(
     var dur by remember { mutableLongStateOf(0L) }
 
     var scrubPos by remember { mutableStateOf<Long?>(null) }
-    var pendingSeekTarget by remember { mutableStateOf<Long?>(null) }
-    var pendingSeekAtMs by remember { mutableLongStateOf(0L) }
     var swipeSeek by remember { mutableStateOf<Long?>(null) }
     var holding by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
@@ -342,21 +342,12 @@ fun PlayerChrome(
         showHint(AppStrings.get(R.string.str_sleep_timer_ended))
     }
 
-    fun seekToPosition(target: Long) {
-        val d = player.duration.takeIf { it > 0L } ?: dur
-        val clamped = if (d > 0L) target.coerceIn(0L, d) else target.coerceAtLeast(0L)
-        pendingSeekTarget = clamped
-        pendingSeekAtMs = SystemClock.elapsedRealtime()
-        pos = clamped
-        player.seekTo(clamped)
-    }
-
     fun seekBy(delta: Long) {
         val d = player.duration
         val max = if (d > 0) d else Long.MAX_VALUE
-        val base = pendingSeekTarget ?: player.currentPosition
-        val target = (base + delta).coerceIn(0L, max)
-        seekToPosition(target)
+        val target = (player.currentPosition + delta).coerceIn(0L, max)
+        player.seekTo(target)
+        pos = target
     }
 
     fun togglePlay() {
@@ -479,20 +470,7 @@ fun PlayerChrome(
 
     LaunchedEffect(player, visible, minimized) {
         while (true) {
-            val actualPos = player.currentPosition.coerceAtLeast(0)
-            val pending = pendingSeekTarget
-            if (pending != null) {
-                val elapsed = SystemClock.elapsedRealtime() - pendingSeekAtMs
-                val settled = abs(actualPos - pending) <= 1_500L && player.playbackState != Player.STATE_BUFFERING
-                if (settled || elapsed >= 1_500L) {
-                    pendingSeekTarget = null
-                    pos = actualPos
-                } else {
-                    pos = pending
-                }
-            } else if (!(isPlaying && scrubPos == null && actualPos < pos && pos - actualPos <= 400L)) {
-                pos = actualPos
-            }
+            pos = player.currentPosition.coerceAtLeast(0)
             buffered = player.bufferedPosition.coerceAtLeast(0)
             dur = player.duration.coerceAtLeast(0)
             delay(
@@ -547,7 +525,8 @@ fun PlayerChrome(
         if (shouldAutoSkipActive) {
             autoSkippedStamps = autoSkippedStamps + stamp
             dismissedStamp = stamp
-            seekToPosition(stamp.endMs)
+            player.seekTo(stamp.endMs)
+            pos = stamp.endMs
             showHint(AppStrings.get(R.string.fmt_auto, stamp.type.label))
             return@LaunchedEffect
         }
@@ -615,7 +594,8 @@ fun PlayerChrome(
     val skipOp: () -> Unit = {
         val end = openingStamp?.endMs
         if (end != null && pos < end - 1_000) {
-            seekToPosition(end)
+            player.seekTo(end)
+            pos = end
         } else {
             seekBy(skipIntroMs.toLong())
         }
@@ -682,7 +662,7 @@ fun PlayerChrome(
                     fun finish() {
                         if (mode == 1) {
                             dragEndHaptic()
-                            swipeSeek?.let { seekToPosition(it) }
+                            swipeSeek?.let { player.seekTo(it) }
                             swipeSeek = null
                         } else if (mode == 4) {
                             val shouldMin = accY > pullDownMinimizeThresholdPx
@@ -1184,7 +1164,8 @@ fun PlayerChrome(
                             duration = dur,
                             onScrub = { scrubPos = it },
                             onSeek = { t ->
-                                seekToPosition(t)
+                                player.seekTo(t)
+                                pos = t
                                 poke++
                             },
                             edgeToEdge = true,
@@ -1276,6 +1257,12 @@ fun PlayerChrome(
                         }
                         Spacer(Modifier.height(2.dp))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            val timeStyle =
+                                MaterialTheme.typography.labelLarge.copy(
+                                    shadow = PlayerTextShadow,
+                                    fontFeatureSettings = "tnum",
+                                )
+                            val hasHours = dur >= 3_600_000L
                             Text(
                                 if (invertDuration) {
                                     "-" + formatTime((dur - (scrubPos ?: pos)).coerceAtLeast(0))
@@ -1283,7 +1270,10 @@ fun PlayerChrome(
                                     formatTime(scrubPos ?: pos)
                                 },
                                 color = Color.White,
-                                style = MaterialTheme.typography.labelLarge.copy(shadow = PlayerTextShadow),
+                                style = timeStyle,
+                                softWrap = false,
+                                maxLines = 1,
+                                modifier = Modifier.widthIn(min = if (hasHours) 68.dp else 50.dp),
                             )
                             SeekBar(
                                 position = pos,
@@ -1291,7 +1281,8 @@ fun PlayerChrome(
                                 duration = dur,
                                 onScrub = { scrubPos = it },
                                 onSeek = { t ->
-                                    seekToPosition(t)
+                                    player.seekTo(t)
+                                    pos = t
                                     poke++
                                 },
                                 stamps = stamps,
@@ -1305,7 +1296,11 @@ fun PlayerChrome(
                                     "-" + formatTime((dur - (scrubPos ?: pos)).coerceAtLeast(0))
                                 },
                                 color = Color.White,
-                                style = MaterialTheme.typography.labelLarge.copy(shadow = PlayerTextShadow),
+                                style = timeStyle,
+                                softWrap = false,
+                                maxLines = 1,
+                                textAlign = TextAlign.End,
+                                modifier = Modifier.widthIn(min = if (hasHours) 72.dp else 54.dp),
                             )
                         }
                         Spacer(Modifier.height(2.dp))
@@ -1474,7 +1469,8 @@ fun PlayerChrome(
                 Surface(
                     onClick =
                         hapticClick {
-                            seekToPosition(stamp.endMs)
+                            player.seekTo(stamp.endMs)
+                            pos = stamp.endMs
                             dismissedStamp = stamp
                         },
                     shape = RoundedCornerShape(50),
