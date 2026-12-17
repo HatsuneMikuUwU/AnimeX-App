@@ -285,7 +285,7 @@ internal fun ProfileContent(
     Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
         Spacer(Modifier.height(8.dp + LocalTopInset.current))
         ProfileHero(info)
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(if (!info.bio.isNullOrBlank()) 12.dp else 24.dp))
         AnimatedContent(
             targetState = historyContent != null && tab == 1,
             transitionSpec = { AppMotion.fadeThrough() },
@@ -457,7 +457,7 @@ private fun ProfileBioCard(bio: String) {
             .animateContentSize()
             .then(if (canExpand || expanded) Modifier.hapticClick { expanded = !expanded } else Modifier)
             .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -487,7 +487,6 @@ private fun ProfileBioCard(bio: String) {
         Text(
             bio,
             style = MaterialTheme.typography.bodyMedium,
-            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
             color = cs.onSurface,
             maxLines = if (expanded) Int.MAX_VALUE else 4,
             overflow = TextOverflow.Ellipsis,
