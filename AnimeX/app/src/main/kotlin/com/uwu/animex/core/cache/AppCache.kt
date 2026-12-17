@@ -9,7 +9,6 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarRepo
-import com.uwu.animex.ui.viewmodel.AnimeScoreCache
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
@@ -18,11 +17,28 @@ import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
+import com.uwu.animex.ui.viewmodel.AnimeScoreCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
 object AppCache {
+    fun init(context: Context) {
+        val app = context.applicationContext
+        Api.init(app)
+        MalIdLookup.init(app)
+        AniZip.init(app)
+        AniSkip.init(app)
+        TenraiApi.init(app)
+        CharacterRepo.init(app)
+        SimilarRepo.init(app)
+        AnimeScoreCache.init(app)
+        ArtworkGalleryCache.init(app)
+        AnimeinProfileCache.init(app)
+        UserDiskCache.init(app)
+        Translator.init(app)
+    }
+
     suspend fun sizeBytes(context: Context): Long =
         withContext(Dispatchers.IO) {
             dirSize(context.applicationContext.cacheDir) + Api.oldestEpisodesSizeBytes()

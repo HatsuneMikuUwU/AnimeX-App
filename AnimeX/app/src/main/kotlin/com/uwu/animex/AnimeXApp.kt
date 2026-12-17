@@ -15,15 +15,6 @@ import com.uwu.animex.core.network.DohSettings
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
-import com.uwu.animex.data.api.AniSkip
-import com.uwu.animex.data.api.AniZip
-import com.uwu.animex.data.api.Api
-import com.uwu.animex.data.api.CharacterRepo
-import com.uwu.animex.data.api.MalIdLookup
-import com.uwu.animex.data.api.SimilarRepo
-import com.uwu.animex.ui.viewmodel.AnimeScoreCache
-import com.uwu.animex.data.api.TenraiApi
-import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.ArtworkOverrides
@@ -35,9 +26,6 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.tracker.TrackerOutbox
-import com.uwu.animex.data.user.AnimeinProfileCache
-import com.uwu.animex.data.user.ArtworkGalleryCache
-import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
 import com.uwu.animex.notifications.schedule.EpisodeNotificationService
@@ -63,24 +51,13 @@ class AnimeXApp :
 
         DohSettings.init(this)
         ConnectivityMonitor.init(this)
-        Api.init(this)
         AccountManager.init(this)
         UserSession.init(this)
         SyncSourcePref.init(this)
         AnimeinAccountPrefs.init(this)
         CuplixPrefs.init(this)
         PlayerPrefs.init(this)
-        MalIdLookup.init(this)
-        AniZip.init(this)
-        AniSkip.init(this)
-        TenraiApi.init(this)
-        CharacterRepo.init(this)
-        SimilarRepo.init(this)
-        AnimeScoreCache.init(this)
-        ArtworkGalleryCache.init(this)
-        AnimeinProfileCache.init(this)
-        UserDiskCache.init(this)
-        Translator.init(this)
+        AppCache.init(this)
 
         NotificationPrefs.init(this)
         NotificationHistory.init(this)
