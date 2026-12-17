@@ -292,6 +292,11 @@ internal fun SeekBar(
         animationSpec = spring(stiffness = 400f),
         label = "seek-wave-amp",
     )
+    val dragProgress by animateFloatAsState(
+        targetValue = if (drag != null) 1f else 0f,
+        animationSpec = spring(stiffness = 500f),
+        label = "seek-drag-progress",
+    )
     val wavePhase by rememberInfiniteTransition(label = "seek-wave").animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
@@ -301,7 +306,7 @@ internal fun SeekBar(
     val wavePath = remember { Path() }
     Canvas(
         modifier
-            .height(if (edgeToEdge) 24.dp else 20.dp)
+            .height(26.dp)
             .pointerInput(duration) {
                 detectTapGestures { o ->
                     if (duration > 0) {
@@ -349,11 +354,16 @@ internal fun SeekBar(
                 4.dp
             }
         ).toPx()
-        val cy = if (edgeToEdge) size.height - 8.5.dp.toPx() else size.height / 2f
+        val cy = if (edgeToEdge) size.height - 9.dp.toPx() else size.height / 2f
         val top = cy - activeTrackH / 2f
-        val radius = if (edgeToEdge) CornerRadius.Zero else CornerRadius(activeTrackH / 2f)
-        val playedW = size.width * frac
-        val unplayedStart = playedW.coerceIn(0f, size.width)
+        val radius = CornerRadius(activeTrackH / 2f)
+        val thumbW = ((if (edgeToEdge) 3.5f else 4f) - 1f * dragProgress).dp.toPx()
+        val thumbH = ((if (edgeToEdge) 15f else 18f) + 4f * dragProgress).dp.toPx()
+        val halfThumbW = thumbW / 2f
+        val thumbX = (size.width * frac).coerceIn(halfThumbW, (size.width - halfThumbW).coerceAtLeast(halfThumbW))
+        val trackGap = halfThumbW + 4.dp.toPx()
+        val playedEnd = (thumbX - trackGap).coerceAtLeast(0f)
+        val unplayedStart = (thumbX + trackGap).coerceAtMost(size.width)
         val unplayedW = (size.width - unplayedStart).coerceAtLeast(0f)
         if (unplayedW > 0f) {
             drawRoundRect(Color(0x40FFFFFF), Offset(unplayedStart, top), Size(unplayedW, activeTrackH), radius)
@@ -362,7 +372,7 @@ internal fun SeekBar(
         if (bufEnd > unplayedStart) {
             drawRoundRect(Color(0x73FFFFFF), Offset(unplayedStart, top), Size(bufEnd - unplayedStart, activeTrackH), radius)
         }
-        val isWavy = waveAmp > 0.01f && playedW > 4.dp.toPx()
+        val isWavy = waveAmp > 0.01f && playedEnd > 4.dp.toPx()
         val wavelength = 24.dp.toPx()
         val maxAmp = (if (edgeToEdge) 2.2.dp else 2.8.dp).toPx() * waveAmp
         val step = 2.dp.toPx()
@@ -378,7 +388,7 @@ internal fun SeekBar(
             var x = startX
             var first = true
             while (x <= endX) {
-                val endFade = ((playedW - x) / taper).coerceIn(0f, 1f)
+                val endFade = ((playedEnd - x) / taper).coerceIn(0f, 1f)
                 val y = cy + sin((x / wavelength) * (2.0 * PI) - wavePhase).toFloat() * maxAmp * endFade
                 if (first) {
                     wavePath.moveTo(x, y)
@@ -397,9 +407,9 @@ internal fun SeekBar(
         }
 
         if (isWavy) {
-            drawWaveSegment(0f, playedW, played)
-        } else if (playedW > 0f) {
-            drawRoundRect(played, Offset(0f, top), Size(playedW, activeTrackH), radius)
+            drawWaveSegment(0f, playedEnd, played)
+        } else if (playedEnd > 0f) {
+            drawRoundRect(played, Offset(0f, top), Size(playedEnd, activeTrackH), radius)
         }
         if (duration > 0) {
             val stampPaint = stampColor.copy(alpha = 0.9f)
@@ -408,7 +418,7 @@ internal fun SeekBar(
                 val sx = (st.startMs.toFloat() / total).coerceIn(0f, 1f) * size.width
                 val ex = (st.endMs.toFloat() / total).coerceIn(0f, 1f) * size.width
                 if (ex > sx) {
-                    val playedStampEnd = ex.coerceAtMost(playedW)
+                    val playedStampEnd = ex.coerceAtMost(playedEnd)
                     if (playedStampEnd > sx) {
                         if (isWavy) {
                             drawWaveSegment(sx, playedStampEnd, stampPaint)
@@ -433,17 +443,11 @@ internal fun SeekBar(
                 }
             }
         }
-        val thumbRadius =
-            when {
-                drag != null -> 8.5.dp.toPx()
-                edgeToEdge -> 6.dp.toPx()
-                else -> 7.dp.toPx()
-            }
-        val thumbX = (size.width * frac).coerceIn(thumbRadius, (size.width - thumbRadius).coerceAtLeast(thumbRadius))
-        drawCircle(
+        drawRoundRect(
             color = played,
-            radius = thumbRadius,
-            center = Offset(thumbX, cy),
+            topLeft = Offset(thumbX - halfThumbW, cy - thumbH / 2f),
+            size = Size(thumbW, thumbH),
+            cornerRadius = CornerRadius(halfThumbW, halfThumbW),
         )
     }
 }
