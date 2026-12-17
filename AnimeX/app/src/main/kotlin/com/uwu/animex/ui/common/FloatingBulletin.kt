@@ -61,6 +61,7 @@ fun FloatingBulletinPill(
     onAction: (() -> Unit)? = null,
     backdrop: LayerBackdrop? = null,
     animKey: Any = message,
+    fromTop: Boolean = false,
 ) {
     val cs = MaterialTheme.colorScheme
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
@@ -71,7 +72,9 @@ fun FloatingBulletinPill(
 
     val enterAnim = remember(animKey) { Animatable(0f) }
     val swipeOffsetX = remember(animKey) { Animatable(0f) }
+    val swipeOffsetY = remember(animKey) { Animatable(0f) }
     val dismissThresholdPx = remember(density) { with(density) { 96.dp.toPx() } }
+    val verticalThresholdPx = remember(density) { with(density) { 48.dp.toPx() } }
 
     LaunchedEffect(animKey) {
         enterAnim.animateTo(
@@ -85,7 +88,14 @@ fun FloatingBulletinPill(
     }
 
     val progress = enterAnim.value
-    val dragAlpha = (1f - abs(swipeOffsetX.value) / (dismissThresholdPx * 2f)).coerceIn(0f, 1f)
+    val dragAlphaX = (1f - abs(swipeOffsetX.value) / (dismissThresholdPx * 2f)).coerceIn(0f, 1f)
+    val dragAlphaY =
+        if (fromTop && swipeOffsetY.value < 0f) {
+            (1f - abs(swipeOffsetY.value) / (verticalThresholdPx * 2f)).coerceIn(0f, 1f)
+        } else {
+            1f
+        }
+    val dragAlpha = minOf(dragAlphaX, dragAlphaY)
 
     Row(
         modifier =
@@ -96,7 +106,7 @@ fun FloatingBulletinPill(
                     val scale = 0.88f + 0.12f * progress
                     scaleX = scale
                     scaleY = scale
-                    translationY = (1f - progress) * with(density) { 20.dp.toPx() }
+                    translationY = (1f - progress) * with(density) { (if (fromTop) -20.dp else 20.dp).toPx() } + swipeOffsetY.value
                     translationX = swipeOffsetX.value
                     alpha = progress.coerceIn(0f, 1f) * dragAlpha
                 }.draggable(
@@ -116,6 +126,32 @@ fun FloatingBulletinPill(
                                 )
                             }
                         }
+                    },
+                ).then(
+                    if (fromTop) {
+                        Modifier.draggable(
+                            orientation = Orientation.Vertical,
+                            state =
+                                rememberDraggableState { delta ->
+                                    scope.launch {
+                                        swipeOffsetY.snapTo((swipeOffsetY.value + delta).coerceAtMost(0f))
+                                    }
+                                },
+                            onDragStopped = { velocity ->
+                                if (swipeOffsetY.value < -verticalThresholdPx || velocity < -900f) {
+                                    onDismiss()
+                                } else {
+                                    scope.launch {
+                                        swipeOffsetY.animateTo(
+                                            0f,
+                                            spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium),
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    } else {
+                        Modifier
                     },
                 ).barGlass(
                     style = glassStyle,

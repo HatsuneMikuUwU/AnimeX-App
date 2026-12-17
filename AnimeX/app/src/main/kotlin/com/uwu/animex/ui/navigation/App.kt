@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.CuplixFeed
 import com.uwu.animex.data.api.cuplixKey
@@ -289,9 +290,16 @@ fun App() {
                     )
                 }
             }
+            val online by ConnectivityMonitor.online.collectAsStateWithLifecycle()
+            val suppressOfflineBanner =
+                (playerActive && playerExpanded) ||
+                    playerInPip ||
+                    onboarding ||
+                    top is Route.Cuplix ||
+                    top is Route.Nobar
             val playerBackdrop =
                 rememberBlurBackdrop(
-                    enabled = playerActive && !playerExpanded && !hidePlayerOverlay,
+                    enabled = (playerActive && !playerExpanded && !hidePlayerOverlay) || (!online && !suppressOfflineBanner),
                 )
             val backdropColor = MaterialTheme.colorScheme.background
             val systemCornerRadius = rememberNavSystemCornerRadius()
@@ -758,15 +766,8 @@ fun App() {
             )
 
             OfflineBanner(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                suppressed =
-                    (playerActive && playerExpanded) ||
-                        playerInPip ||
-                        onboarding ||
-                        top is Route.Cuplix ||
-                        top is Route.Nobar,
-                hasFloatingBottomBar = hasFloatingBottomBar,
-                extraBottomPadding = miniPlayerInset,
+                modifier = Modifier.align(Alignment.TopCenter),
+                suppressed = suppressOfflineBanner,
                 backdrop = playerBackdrop,
             )
 

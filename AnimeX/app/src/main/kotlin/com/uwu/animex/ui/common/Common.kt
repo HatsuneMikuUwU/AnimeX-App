@@ -2,7 +2,6 @@ package com.uwu.animex.ui.common
 
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideOutVertically
@@ -13,10 +12,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -140,8 +136,6 @@ fun ErrorState(
 fun OfflineBanner(
     modifier: Modifier = Modifier,
     suppressed: Boolean = false,
-    hasFloatingBottomBar: Boolean = false,
-    extraBottomPadding: Dp = 0.dp,
     backdrop: LayerBackdrop? = null,
 ) {
     val online by ConnectivityMonitor.online.collectAsStateWithLifecycle()
@@ -149,16 +143,13 @@ fun OfflineBanner(
     LaunchedEffect(online) {
         if (online) dismissed = false
     }
-    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val targetBottom =
-        (if (hasFloatingBottomBar) floatingTabBarSpace() + 10.dp else navBottom + 14.dp) + extraBottomPadding
-    val bottomPadding by animateDpAsState(targetValue = targetBottom, label = "offline_banner_bottom")
+    val topOffset = stableStatusBarTopPadding() + 68.dp
 
     AnimatedVisibility(
         visible = !online && !suppressed && !dismissed,
-        modifier = modifier.padding(bottom = bottomPadding),
+        modifier = modifier.padding(top = topOffset),
         enter = fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+        exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
     ) {
         FloatingBulletinPill(
             message = AppStrings.get(R.string.str_offline_showing_cached_data),
@@ -166,6 +157,7 @@ fun OfflineBanner(
             icon = Icons.Outlined.CloudOff,
             accentColor = MaterialTheme.colorScheme.error,
             backdrop = backdrop,
+            fromTop = true,
         )
     }
 }
