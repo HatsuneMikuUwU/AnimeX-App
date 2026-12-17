@@ -77,8 +77,8 @@ class AnimeinUserProfileViewModel(
             try {
                 val cur = _ui.value
                 coroutineScope {
-                    launch { loadProfile(silent = cur.profile != null) }
-                    launch { loadFavorites(reset = true, silent = cur.favLoaded) }
+                    launch { loadProfile(silent = cur.profile != null, force = true) }
+                    launch { loadFavorites(reset = true, silent = cur.favLoaded, force = true) }
                 }
             } finally {
                 _ui.update { it.copy(pullRefreshing = false) }
@@ -148,12 +148,15 @@ class AnimeinUserProfileViewModel(
         }
     }
 
-    private suspend fun loadProfile(silent: Boolean = false) {
+    private suspend fun loadProfile(
+        silent: Boolean = false,
+        force: Boolean = false,
+    ) {
         if (!silent) {
             _ui.update { it.copy(profileLoading = true, profileError = null) }
         }
         try {
-            val loaded = UserApi.fetchOtherProfile(userId)
+            val loaded = UserApi.fetchOtherProfile(userId, force = force)
             _ui.update { it.copy(profile = loaded, profileError = null) }
         } catch (e: CancellationException) {
             throw e
@@ -171,6 +174,7 @@ class AnimeinUserProfileViewModel(
     private suspend fun loadFavorites(
         reset: Boolean,
         silent: Boolean = false,
+        force: Boolean = false,
     ) {
         val cur = _ui.value
         if (reset && cur.favLoading) return
@@ -184,7 +188,7 @@ class AnimeinUserProfileViewModel(
             _ui.update { it.copy(favLoadingMore = true) }
         }
         try {
-            val pageItems = UserApi.otherProfileFavorites(userId, nextPage)
+            val pageItems = UserApi.otherProfileFavorites(userId, nextPage, force = force)
             val nextHasMore = pageItems.size >= 15
             _ui.update { state ->
                 val nextList =

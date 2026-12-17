@@ -10,6 +10,7 @@ import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.notifications.subscription.SubscriptionStore
@@ -50,16 +51,26 @@ class NotificationCenterViewModel : ViewModel() {
         }
         val cur = _inbox.value
         if (cur.items.isEmpty() && !cur.loading) {
-            loadInbox(loggedIn = true, reset = true)
+            val cached = UserDiskCache.peekNotifications(UserSession.userId(), page = 1)
+            if (!cached.isNullOrEmpty()) {
+                _inbox.update {
+                    it.copy(
+                        items = cached,
+                        page = 2,
+                        hasMore = true,
+                    )
+                }
+            }
+            loadInbox(loggedIn = true, reset = true, force = false)
         }
     }
 
     fun refreshInbox(loggedIn: Boolean) {
-        loadInbox(loggedIn = loggedIn, reset = true)
+        loadInbox(loggedIn = loggedIn, reset = true, force = true)
     }
 
     fun loadMoreInbox(loggedIn: Boolean) {
-        loadInbox(loggedIn = loggedIn, reset = false)
+        loadInbox(loggedIn = loggedIn, reset = false, force = false)
     }
 
     fun clearHistory() {
@@ -77,6 +88,7 @@ class NotificationCenterViewModel : ViewModel() {
     private fun loadInbox(
         loggedIn: Boolean,
         reset: Boolean,
+        force: Boolean,
     ) {
         if (!loggedIn) {
             inboxJob?.cancel()
@@ -99,7 +111,7 @@ class NotificationCenterViewModel : ViewModel() {
         }
         inboxJob =
             viewModelScope.launch {
-                val res = runSuspendCatching { UserApi.userNotifications(page = targetPage) }
+                val res = runSuspendCatching { UserApi.userNotifications(page = targetPage, force = force) }
                 res
                     .onSuccess { list ->
                         _inbox.update { state ->

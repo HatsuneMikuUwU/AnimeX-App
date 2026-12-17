@@ -17,6 +17,7 @@ import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserDiskCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -38,6 +39,7 @@ object AppCache {
             val _ = runCatching { SimilarRepo.trim() }
             val _ = runCatching { AnimeScoreCache.trim() }
             val _ = runCatching { ArtworkGalleryCache.trim() }
+            val _ = runCatching { UserDiskCache.trim() }
             runCatching { DbMaintenance.run(app) }
         }
 
@@ -55,6 +57,7 @@ object AppCache {
             ArtworkGalleryCache.clearCache()
             AnimeinProfileCache.clear()
             UserApi.clearProfileCaches()
+            UserDiskCache.clearAll()
             Translator.clearCache()
             SimilarRepo.clearCache()
             AnimeScoreCache.clearCache()

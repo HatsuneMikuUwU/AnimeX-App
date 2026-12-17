@@ -110,6 +110,7 @@ object UserApi {
     fun clearFavoriteCache() {
         _favoriteCache.value = emptyMap()
         AnimeinProfileCache.clear()
+        UserDiskCache.clearAll()
     }
 
     @Volatile
@@ -545,16 +546,11 @@ object UserApi {
         }
     }
 
-    private val otherProfileCache =
-        TtlCache<String, OtherUserProfile>(maxEntries = 64, ttlMs = TimeUnit.MINUTES.toMillis(5))
-    private val otherFavoritesCache =
-        TtlCache<String, List<Movie>>(maxEntries = 64, ttlMs = TimeUnit.MINUTES.toMillis(5))
     private val activePokemonCache =
         TtlCache<String, String>(maxEntries = 32, ttlMs = TimeUnit.MINUTES.toMillis(30))
 
     fun clearProfileCaches() {
-        otherProfileCache.clear()
-        otherFavoritesCache.clear()
+        UserDiskCache.clearProfileCaches()
         activePokemonCache.clear()
     }
 
@@ -651,11 +647,16 @@ object UserApi {
         )
     }
 
-    suspend fun fetchOtherProfile(userId: String): OtherUserProfile {
+    suspend fun fetchOtherProfile(
+        userId: String,
+        force: Boolean = false,
+    ): OtherUserProfile {
         val targetId = userId.trim()
         require(targetId.isNotEmpty()) { AppStrings.get(R.string.str_profile_not_found) }
         val cacheKey = "${UserSession.userId() ?: "0"}:$targetId"
-        otherProfileCache.get(cacheKey)?.let { return it }
+        if (!force) {
+            UserDiskCache.getOtherProfile(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 "GET",
@@ -687,18 +688,21 @@ object UserApi {
                 likedByMe = likedFlag,
                 favoriteCount = favCount,
             )
-        otherProfileCache.put(cacheKey, profile)
+        UserDiskCache.putOtherProfile(cacheKey, profile)
         return profile
     }
 
     suspend fun otherProfileFavorites(
         userId: String,
         page: Int = 0,
+        force: Boolean = false,
     ): List<Movie> {
         val targetId = userId.trim()
         if (targetId.isEmpty()) return emptyList()
         val cacheKey = "${UserSession.userId() ?: "0"}:$targetId:$page"
-        otherFavoritesCache.get(cacheKey)?.let { return it }
+        if (!force) {
+            UserDiskCache.getOtherFavorites(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 "GET",
@@ -712,7 +716,7 @@ object UserApi {
                 authed = UserSession.isLoggedIn(),
             )
         val items = parseList(root, Movie::class.java)
-        otherFavoritesCache.put(cacheKey, items)
+        UserDiskCache.putOtherFavorites(cacheKey, items)
         return items
     }
 
@@ -732,7 +736,7 @@ object UserApi {
                 ),
             authed = true,
         )
-        otherProfileCache.remove("${UserSession.userId() ?: "0"}:$targetId")
+        UserDiskCache.removeOtherProfile("${UserSession.userId() ?: "0"}:$targetId")
     }
 
     suspend fun viewOtherProfile(userId: String) {
@@ -955,7 +959,12 @@ object UserApi {
     suspend fun discussionList(
         movieId: String,
         page: Int = 1,
+        force: Boolean = false,
     ): List<Discussion> {
+        val cacheKey = "${UserSession.userId() ?: "0"}:movie:$movieId:$page"
+        if (!force) {
+            UserDiskCache.getDiscussions(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 "GET",
@@ -967,7 +976,7 @@ object UserApi {
                     ),
                 authed = UserSession.isLoggedIn(),
             )
-        return parseList(root, Discussion::class.java)
+        return parseList(root, Discussion::class.java).also { UserDiskCache.putDiscussions(cacheKey, it) }
     }
 
     suspend fun discussionPost(
@@ -982,6 +991,7 @@ object UserApi {
                 multipartForm = true,
                 authed = true,
             )
+        UserDiskCache.clearDiscussions()
         val data = dataOf(root) ?: root
         return gson.fromJson(data, Discussion::class.java)
     }
@@ -993,6 +1003,7 @@ object UserApi {
             form = mapOf("id_movie_discussion" to id),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun discussionEdit(
@@ -1006,6 +1017,7 @@ object UserApi {
             form = mapOf("text" to text, "id_movie_discussion" to id, "id_movie" to movieId),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun discussionReport(id: String) {
@@ -1021,7 +1033,12 @@ object UserApi {
         episodeId: String,
         page: Int = 0,
         sort: String = "new",
+        force: Boolean = false,
     ): List<Discussion> {
+        val cacheKey = "${UserSession.userId() ?: "0"}:episode:$episodeId:$page:$sort"
+        if (!force) {
+            UserDiskCache.getDiscussions(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 "GET",
@@ -1034,7 +1051,7 @@ object UserApi {
                     ),
                 authed = UserSession.isLoggedIn(),
             )
-        return parseList(root, Discussion::class.java)
+        return parseList(root, Discussion::class.java).also { UserDiskCache.putDiscussions(cacheKey, it) }
     }
 
     suspend fun episodeCommentPost(
@@ -1048,6 +1065,7 @@ object UserApi {
             multipartForm = true,
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun episodeCommentDelete(id: String) {
@@ -1057,6 +1075,7 @@ object UserApi {
             form = mapOf("id_comment" to id),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun episodeCommentEdit(
@@ -1070,6 +1089,7 @@ object UserApi {
             form = mapOf("text" to text, "id_comment" to id, "id_episode" to episodeId),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun episodeCommentReport(id: String) {
@@ -1223,7 +1243,14 @@ object UserApi {
         )
     }
 
-    suspend fun cuplixCommentList(clipId: String): List<Discussion> {
+    suspend fun cuplixCommentList(
+        clipId: String,
+        force: Boolean = false,
+    ): List<Discussion> {
+        val cacheKey = "${UserSession.userId() ?: "0"}:cuplix:$clipId"
+        if (!force) {
+            UserDiskCache.getDiscussions(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 "GET",
@@ -1231,7 +1258,7 @@ object UserApi {
                 query = mapOf("id_fyp" to clipId),
                 authed = UserSession.isLoggedIn(),
             )
-        return parseList(root, Discussion::class.java)
+        return parseList(root, Discussion::class.java).also { UserDiskCache.putDiscussions(cacheKey, it) }
     }
 
     suspend fun cuplixCommentPost(
@@ -1244,6 +1271,7 @@ object UserApi {
             form = mapOf("id_fyp" to clipId, "comment" to text),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun cuplixCommentEdit(
@@ -1262,6 +1290,7 @@ object UserApi {
                 ),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun cuplixCommentDelete(commentId: String) {
@@ -1271,6 +1300,7 @@ object UserApi {
             form = mapOf("id_fyp_comment" to commentId),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun cuplixCommentReport(commentId: String) {
@@ -1328,6 +1358,7 @@ object UserApi {
             form = mapOf("id_comment" to commentId, "type" to type),
             authed = true,
         )
+        UserDiskCache.clearDiscussions()
     }
 
     suspend fun episodeCommentReplies(
@@ -1781,7 +1812,14 @@ object UserApi {
         )
     }
 
-    suspend fun userNotifications(page: Int = 1): List<AnimeinNotification> {
+    suspend fun userNotifications(
+        page: Int = 1,
+        force: Boolean = false,
+    ): List<AnimeinNotification> {
+        val cacheKey = "${UserSession.userId() ?: "0"}:$page"
+        if (!force) {
+            UserDiskCache.getNotifications(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 "GET",
@@ -1792,7 +1830,9 @@ object UserApi {
         val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
         val arr = data?.get("notification")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
         val type = TypeToken.getParameterized(List::class.java, AnimeinNotification::class.java).type
-        return runCatching { gson.fromJson<List<AnimeinNotification>>(arr, type) }.getOrNull().orEmpty()
+        val parsed = runCatching { gson.fromJson<List<AnimeinNotification>>(arr, type) }.getOrNull().orEmpty()
+        UserDiskCache.putNotifications(cacheKey, parsed)
+        return parsed
     }
 
     private fun parseJsonObject(text: String): JsonObject? {

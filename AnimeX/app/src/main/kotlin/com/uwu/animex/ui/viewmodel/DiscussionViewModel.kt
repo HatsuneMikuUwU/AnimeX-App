@@ -36,19 +36,22 @@ private class DiscussionPager(
     var onReset: (() -> Unit)? = null
     var onFirstPage: ((Int) -> Unit)? = null
 
-    suspend fun loadPage(page: Int): List<UserApi.Discussion> {
+    suspend fun loadPage(
+        page: Int,
+        force: Boolean = false,
+    ): List<UserApi.Discussion> {
         if (!AnimeinAccountPrefs.enabled.value) return emptyList()
         return when (scope) {
-            DiscussionScope.Movie -> UserApi.discussionList(targetId, page)
-            DiscussionScope.Episode -> UserApi.episodeCommentList(targetId, page)
+            DiscussionScope.Movie -> UserApi.discussionList(targetId, page, force = force)
+            DiscussionScope.Episode -> UserApi.episodeCommentList(targetId, page, force = force)
             DiscussionScope.Cuplix ->
-                if (page == initialPage) UserApi.cuplixCommentList(targetId) else emptyList()
+                if (page == initialPage) UserApi.cuplixCommentList(targetId, force = force) else emptyList()
         }
     }
 
     suspend fun loadFirst(force: Boolean): List<UserApi.Discussion> {
         if (force) reset()
-        return loadPage(initialPage).also { onFirstPage?.invoke(it.size) }
+        return loadPage(initialPage, force = force).also { onFirstPage?.invoke(it.size) }
     }
 
     suspend fun reloadLoadedPages(): List<UserApi.Discussion> {
@@ -56,7 +59,7 @@ private class DiscussionPager(
         val seen = HashSet<String>()
         val merged = ArrayList<UserApi.Discussion>()
         for (i in 0 until pageCount) {
-            for (item in loadPage(initialPage + i)) {
+            for (item in loadPage(initialPage + i, force = true)) {
                 if (item.id == null || seen.add(item.id)) merged += item
             }
         }

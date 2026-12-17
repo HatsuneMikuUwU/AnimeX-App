@@ -37,6 +37,7 @@ import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.tracker.TrackerOutbox
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
+import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
 import com.uwu.animex.notifications.schedule.EpisodeNotificationService
@@ -78,6 +79,7 @@ class AnimeXApp :
         AnimeScoreCache.init(this)
         ArtworkGalleryCache.init(this)
         AnimeinProfileCache.init(this)
+        UserDiskCache.init(this)
         Translator.init(this)
 
         NotificationPrefs.init(this)
