@@ -128,7 +128,6 @@ data class TrackerStreamingEpisode(
 )
 
 @Keep
-@Keep
 data class AnimeScoreInfo(
     val malId: Int? = null,
     val malScore: Double? = null,

@@ -173,7 +173,6 @@ internal fun InfoSection(
             relations.isNotEmpty() ||
             recommendations.isNotEmpty() ||
             streamingEpisodes.isNotEmpty() ||
-            pictures.isNotEmpty() ||
             background != null ||
             links.isNotEmpty()
     if (!hasAnyTracker && period == null && synonyms == null) return
