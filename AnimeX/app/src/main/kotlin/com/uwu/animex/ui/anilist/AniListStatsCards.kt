@@ -232,7 +232,6 @@ private fun AniListFavouritesCard(
                     Column(
                         Modifier
                             .width(92.dp)
-                            .clip(RoundedCornerShape(18.dp))
                             .then(
                                 item.siteUrl?.let { url -> Modifier.hapticClick { onOpenUrl(url) } } ?: Modifier,
                             ),

@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
@@ -357,11 +358,7 @@ private fun ProfileHero(user: ProfileInfo) {
                     )
                 }
                 Box(
-                    Modifier
-                        .padding(top = 96.dp)
-                        .clip(MaterialShapes.Cookie12Sided.toShape())
-                        .background(bg)
-                        .padding(5.dp),
+                    Modifier.padding(top = 84.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     ProfileAvatarFrame(pic)
@@ -392,8 +389,6 @@ private fun ProfileHero(user: ProfileInfo) {
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -457,29 +452,53 @@ private fun ProfileBioCard(bio: String) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(32.dp))
             .background(cs.surfaceContainer)
             .animateContentSize()
             .then(if (canExpand || expanded) Modifier.hapticClick { expanded = !expanded } else Modifier)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(34.dp)
+                    .clip(MaterialShapes.Cookie9Sided.toShape())
+                    .background(cs.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Outlined.FormatQuote,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = cs.onPrimaryContainer,
+                )
+            }
+            Text(
+                AppStrings.get(R.string.settings_about),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = cs.primary,
+            )
+        }
         Text(
             bio,
             style = MaterialTheme.typography.bodyMedium,
-            color = cs.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            maxLines = if (expanded) Int.MAX_VALUE else 3,
+            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+            color = cs.onSurface,
+            maxLines = if (expanded) Int.MAX_VALUE else 4,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { result ->
                 if (!expanded && result.hasVisualOverflow) canExpand = true
             },
         )
         if (canExpand || expanded) {
-            Spacer(Modifier.height(6.dp))
             Text(
                 AppStrings.get(if (expanded) R.string.str_show_less else R.string.str_read_more),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = cs.primary,
             )
