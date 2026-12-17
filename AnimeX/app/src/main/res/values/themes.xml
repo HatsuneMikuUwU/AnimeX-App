@@ -12,7 +12,7 @@
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
-        <item name="windowSplashScreenAnimationDuration">750</item>
+        <item name="windowSplashScreenAnimationDuration">620</item>
         <item name="postSplashScreenTheme">@style/Theme.AnimeX</item>
     </style>
 </resources>

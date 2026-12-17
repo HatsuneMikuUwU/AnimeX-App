@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.view.View
+import android.view.animation.PathInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -60,19 +62,53 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         splashScreen.setOnExitAnimationListener { splashView ->
+            val remainingMs =
+                if (splashView.iconAnimationStartMillis > 0L && splashView.iconAnimationDurationMillis > 0L) {
+                    val endMs = splashView.iconAnimationStartMillis + splashView.iconAnimationDurationMillis
+                    (endMs - System.currentTimeMillis()).coerceIn(0L, 620L)
+                } else {
+                    0L
+                }
+            val emphasizedDecelerate = PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f)
+            val standardDecelerate = PathInterpolator(0.2f, 0.0f, 0.0f, 1.0f)
+
+            try {
+                splashView.iconView
+                    .animate()
+                    .scaleX(1.18f)
+                    .scaleY(1.18f)
+                    .alpha(0f)
+                    .setStartDelay(remainingMs)
+                    .setDuration(300L)
+                    .setInterpolator(standardDecelerate)
+                    .withLayer()
+                    .start()
+            } catch (_: Throwable) {
+                // Some OEM splash implementations omit iconView
+            }
+
+            val bgDelayMs = remainingMs + 40L
             splashView.view
                 .animate()
                 .alpha(0f)
-                .setDuration(240L)
+                .setStartDelay(bgDelayMs)
+                .setDuration(360L)
+                .setInterpolator(standardDecelerate)
+                .withLayer()
                 .withEndAction { splashView.remove() }
                 .start()
-            runCatching {
-                splashView.iconView
+
+            findViewById<View>(android.R.id.content)?.let { contentView ->
+                contentView.scaleX = 0.96f
+                contentView.scaleY = 0.96f
+                contentView
                     .animate()
-                    .scaleX(1.12f)
-                    .scaleY(1.12f)
-                    .alpha(0f)
-                    .setDuration(240L)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setStartDelay(bgDelayMs)
+                    .setDuration(400L)
+                    .setInterpolator(emphasizedDecelerate)
+                    .withLayer()
                     .start()
             }
         }
