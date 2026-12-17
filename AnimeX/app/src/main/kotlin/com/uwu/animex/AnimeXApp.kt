@@ -21,6 +21,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarRepo
+import com.uwu.animex.ui.viewmodel.AnimeScoreCache
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AnimeinAccountPrefs
@@ -74,6 +75,7 @@ class AnimeXApp :
         TenraiApi.init(this)
         CharacterRepo.init(this)
         SimilarRepo.init(this)
+        AnimeScoreCache.init(this)
         ArtworkGalleryCache.init(this)
         AnimeinProfileCache.init(this)
         Translator.init(this)

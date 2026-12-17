@@ -8,7 +8,9 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.AnimeCharacter
+import android.content.Context
 import com.uwu.animex.core.cache.CacheKind
+import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.data.anilist.AniList
@@ -77,18 +79,57 @@ data class AnimeScoreInfo(
     val aniListLoaded: Boolean = false,
 )
 
-private val scoreCache = TtlCache<String, AnimeScoreInfo>(maxEntries = 256, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
+object AnimeScoreCache {
+    private val ram = TtlCache<String, AnimeScoreInfo>(maxEntries = 256, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
+    private val disk = JsonDiskCache(dirName = "tracker_info_cache", maxFiles = 256)
 
-private fun peekScore(movieId: String?): AnimeScoreInfo? {
-    if (movieId.isNullOrBlank()) return null
-    val cached = scoreCache.get(movieId)
-    val preloadedMal = Mal.preloaded(movieId)?.publicScore?.takeIf { it > 0.0 }
-    val preloadedAni = AniList.preloaded(movieId)?.publicScore?.roundToInt()?.takeIf { it > 0 }
-    if (cached == null && preloadedMal == null && preloadedAni == null) return null
-    return (cached ?: AnimeScoreInfo()).copy(
-        malScore = cached?.malScore ?: preloadedMal,
-        aniListScore = cached?.aniListScore ?: preloadedAni,
-    )
+    fun init(context: Context) {
+        disk.init(context)
+    }
+
+    fun trim() {
+        disk.trim(CachePolicy.ttlMs(CacheKind.DETAIL))
+    }
+
+    fun clearCache() {
+        ram.clear()
+        disk.clear()
+    }
+
+    fun peek(vararg keys: String?): AnimeScoreInfo? {
+        val valid = keys.filterNotNull().filter { it.isNotBlank() }.distinct()
+        if (valid.isEmpty()) return null
+        var cached: AnimeScoreInfo? = null
+        val ttl = CachePolicy.ttlMs(CacheKind.DETAIL)
+        for (k in valid) {
+            cached = ram.get(k)
+            if (cached != null) break
+            val fromDisk = disk.peek<AnimeScoreInfo>(k, AnimeScoreInfo::class.java, ttl)
+            if (fromDisk != null) {
+                valid.forEach { ram.put(it, fromDisk) }
+                cached = fromDisk
+                break
+            }
+        }
+        val preloadedMal = valid.firstNotNullOfOrNull { Mal.preloaded(it)?.publicScore?.takeIf { s -> s > 0.0 } }
+        val preloadedAni = valid.firstNotNullOfOrNull { AniList.preloaded(it)?.publicScore?.roundToInt()?.takeIf { s -> s > 0 } }
+        if (cached == null && preloadedMal == null && preloadedAni == null) return null
+        return (cached ?: AnimeScoreInfo()).copy(
+            malScore = cached?.malScore ?: preloadedMal,
+            aniListScore = cached?.aniListScore ?: preloadedAni,
+        )
+    }
+
+    suspend fun put(
+        info: AnimeScoreInfo,
+        vararg keys: String?,
+    ) {
+        val valid = keys.filterNotNull().filter { it.isNotBlank() }.distinct()
+        for (k in valid) {
+            ram.put(k, info)
+            disk.write(k, info)
+        }
+    }
 }
 
 data class DetailPayload(
@@ -158,7 +199,7 @@ class DetailViewModel(
     private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
     val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
 
-    private val _scores = MutableStateFlow(peekScore(animeId) ?: AnimeScoreInfo())
+    private val _scores = MutableStateFlow(AnimeScoreCache.peek(animeId) ?: AnimeScoreInfo())
     val scores: StateFlow<AnimeScoreInfo> = _scores.asStateFlow()
 
     private val _animeinFavOverride = MutableStateFlow<Boolean?>(null)
@@ -466,107 +507,109 @@ class DetailViewModel(
         val key = "$target:${source.name}:${mappings?.malId ?: 0}:${mappings?.aniListId ?: 0}"
         if (!force && scoresLoadedKey == key) return
         scoresLoadedKey = key
+
+        val needMal = source == SyncSource.MAL || source == SyncSource.LOCAL
+        val needAni = source == SyncSource.ANILIST || source == SyncSource.LOCAL
+        val syncCached = if (force) null else AnimeScoreCache.peek(target, animeId)
+        if (syncCached != null) {
+            _scores.value = syncCached
+        }
+        val fetchMal = needMal && (force || syncCached?.malLoaded != true)
+        val fetchAni = needAni && (force || syncCached?.aniListLoaded != true)
+        if (!fetchMal && !fetchAni && syncCached != null) {
+            scoresJob?.cancel()
+            return
+        }
+
         scoresJob?.cancel()
         scoresJob =
             viewModelScope.launch {
                 val info =
                     try {
-                        val needMal = source == SyncSource.MAL || source == SyncSource.LOCAL
-                        val needAni = source == SyncSource.ANILIST || source == SyncSource.LOCAL
-                        val cached = if (force) null else scoreCache.get(target)
+                        val fallback = syncCached ?: _scores.value
                         val preloadedMal = if (force) null else Mal.preloaded(target)?.publicScore?.takeIf { it > 0.0 }
                         val preloadedAni = if (force) null else AniList.preloaded(target)?.publicScore?.roundToInt()?.takeIf { it > 0 }
-
-                        val fetchMal = needMal && cached?.malLoaded != true
-                        val fetchAni = needAni && cached?.aniListLoaded != true
-                        if (!fetchMal && !fetchAni && cached != null) {
-                            cached.copy(
-                                malScore = cached.malScore ?: preloadedMal,
-                                aniListScore = cached.aniListScore ?: preloadedAni,
-                            )
-                        } else {
-                            val cachedIds = MalIdLookup.cachedIds(target)
-                            val initialAniId =
-                                mappings?.aniListId?.takeIf { it > 0 }
-                                    ?: AniList.aniListIdFor(target)
-                                    ?: cachedIds?.aniId
-                            val initialMalId =
-                                mappings?.malId?.takeIf { it > 0 }
-                                    ?: Mal.malIdFor(target)
-                                    ?: cachedIds?.malId
-                                    ?: if (fetchMal || (fetchAni && initialAniId == null)) {
-                                        MalIdLookup.find(target)
-                                    } else {
-                                        null
-                                    }
-                            var resolvedMalId = initialMalId
-                            var malInfo: MALApi.PublicAnimeInfo? = null
-                            var aniInfo: AniListApi.PublicAnimeInfo? = null
-                            coroutineScope {
-                                val malDeferred =
-                                    if (fetchMal && initialMalId != null) {
-                                        async { MALApi.fetchPublicInfo(initialMalId) }
-                                    } else {
-                                        null
-                                    }
-                                val aniDeferred =
-                                    if (fetchAni && (initialAniId != null || initialMalId != null)) {
-                                        async { AniListApi.fetchPublicInfo(aniId = initialAniId, malId = initialMalId) }
-                                    } else {
-                                        null
-                                    }
-                                aniInfo = aniDeferred?.await()
-                                val ani = aniInfo
-                                if (ani != null) {
-                                    if (ani.aniId != null || ani.malId != null) {
-                                        MalIdLookup.rememberIds(target, malId = ani.malId, aniId = ani.aniId)
-                                    }
-                                    if (resolvedMalId == null && ani.malId != null) {
-                                        resolvedMalId = ani.malId
-                                    }
+                        val cachedIds = MalIdLookup.cachedIds(target)
+                        val initialAniId =
+                            mappings?.aniListId?.takeIf { it > 0 }
+                                ?: AniList.aniListIdFor(target)
+                                ?: cachedIds?.aniId
+                        val initialMalId =
+                            mappings?.malId?.takeIf { it > 0 }
+                                ?: Mal.malIdFor(target)
+                                ?: cachedIds?.malId
+                                ?: if (fetchMal || (fetchAni && initialAniId == null)) {
+                                    MalIdLookup.find(target)
+                                } else {
+                                    null
                                 }
-                                malInfo = malDeferred?.await()
-                                val fallbackMalId = resolvedMalId
-                                if (fetchMal && malInfo == null && fallbackMalId != null && malDeferred == null) {
-                                    malInfo = MALApi.fetchPublicInfo(fallbackMalId)
+                        var resolvedMalId = initialMalId
+                        var malInfo: MALApi.PublicAnimeInfo? = null
+                        var aniInfo: AniListApi.PublicAnimeInfo? = null
+                        coroutineScope {
+                            val malDeferred =
+                                if (fetchMal && initialMalId != null) {
+                                    async { MALApi.fetchPublicInfo(initialMalId) }
+                                } else {
+                                    null
+                                }
+                            val aniDeferred =
+                                if (fetchAni && (initialAniId != null || initialMalId != null)) {
+                                    async { AniListApi.fetchPublicInfo(aniId = initialAniId, malId = initialMalId) }
+                                } else {
+                                    null
+                                }
+                            aniInfo = aniDeferred?.await()
+                            val ani = aniInfo
+                            if (ani != null) {
+                                if (ani.aniId != null || ani.malId != null) {
+                                    MalIdLookup.rememberIds(target, malId = ani.malId, aniId = ani.aniId)
+                                }
+                                if (resolvedMalId == null && ani.malId != null) {
+                                    resolvedMalId = ani.malId
                                 }
                             }
-                            val m = malInfo
-                            val a = aniInfo
-                            val merged =
-                                AnimeScoreInfo(
-                                    malId = m?.malId ?: resolvedMalId ?: a?.malId ?: cached?.malId,
-                                    malScore = m?.score ?: cached?.malScore ?: preloadedMal,
-                                    malRank = m?.rank ?: cached?.malRank,
-                                    malPopularity = m?.popularity ?: cached?.malPopularity,
-                                    malMembers = m?.members ?: cached?.malMembers,
-                                    malScoringUsers = m?.scoringUsers ?: cached?.malScoringUsers,
-                                    malSource = m?.source ?: cached?.malSource,
-                                    malRating = m?.rating ?: cached?.malRating,
-                                    malBackground = m?.background ?: cached?.malBackground,
-                                    malLoaded = (m != null) || (cached?.malLoaded == true),
-                                    aniListId = a?.aniId ?: initialAniId ?: cached?.aniListId,
-                                    aniListScore = a?.score ?: cached?.aniListScore ?: preloadedAni,
-                                    aniListRank = a?.rank ?: cached?.aniListRank,
-                                    aniListPopularityRank = a?.popularityRank ?: cached?.aniListPopularityRank,
-                                    aniListMembers = a?.members ?: cached?.aniListMembers,
-                                    aniListSource = a?.source ?: cached?.aniListSource,
-                                    tags =
-                                        a?.tags?.map { TrackerTag(it.name, it.rank) }?.takeIf { it.isNotEmpty() }
-                                            ?: cached?.tags.orEmpty(),
-                                    staff =
-                                        a?.staff?.map { TrackerStaff(it.name, it.role) }?.takeIf { it.isNotEmpty() }
-                                            ?: cached?.staff.orEmpty(),
-                                    externalLinks =
-                                        a?.externalLinks?.map { TrackerLink(it.site, it.url) }?.takeIf { it.isNotEmpty() }
-                                            ?: cached?.externalLinks.orEmpty(),
-                                    aniListLoaded = (a != null) || (cached?.aniListLoaded == true),
-                                )
-                            if (merged.malLoaded || merged.aniListLoaded) {
-                                scoreCache.put(target, merged)
+                            malInfo = malDeferred?.await()
+                            val fallbackMalId = resolvedMalId
+                            if (fetchMal && malInfo == null && fallbackMalId != null && malDeferred == null) {
+                                malInfo = MALApi.fetchPublicInfo(fallbackMalId)
                             }
-                            merged
                         }
+                        val m = malInfo
+                        val a = aniInfo
+                        val merged =
+                            AnimeScoreInfo(
+                                malId = m?.malId ?: resolvedMalId ?: a?.malId ?: fallback.malId,
+                                malScore = m?.score ?: fallback.malScore ?: preloadedMal,
+                                malRank = m?.rank ?: fallback.malRank,
+                                malPopularity = m?.popularity ?: fallback.malPopularity,
+                                malMembers = m?.members ?: fallback.malMembers,
+                                malScoringUsers = m?.scoringUsers ?: fallback.malScoringUsers,
+                                malSource = m?.source ?: fallback.malSource,
+                                malRating = m?.rating ?: fallback.malRating,
+                                malBackground = m?.background ?: fallback.malBackground,
+                                malLoaded = (m != null) || fallback.malLoaded,
+                                aniListId = a?.aniId ?: initialAniId ?: fallback.aniListId,
+                                aniListScore = a?.score ?: fallback.aniListScore ?: preloadedAni,
+                                aniListRank = a?.rank ?: fallback.aniListRank,
+                                aniListPopularityRank = a?.popularityRank ?: fallback.aniListPopularityRank,
+                                aniListMembers = a?.members ?: fallback.aniListMembers,
+                                aniListSource = a?.source ?: fallback.aniListSource,
+                                tags =
+                                    a?.tags?.map { TrackerTag(it.name, it.rank) }?.takeIf { it.isNotEmpty() }
+                                        ?: fallback.tags,
+                                staff =
+                                    a?.staff?.map { TrackerStaff(it.name, it.role) }?.takeIf { it.isNotEmpty() }
+                                        ?: fallback.staff,
+                                externalLinks =
+                                    a?.externalLinks?.map { TrackerLink(it.site, it.url) }?.takeIf { it.isNotEmpty() }
+                                        ?: fallback.externalLinks,
+                                aniListLoaded = (a != null) || fallback.aniListLoaded,
+                            )
+                        if (merged.malLoaded || merged.aniListLoaded) {
+                            AnimeScoreCache.put(merged, target, animeId)
+                        }
+                        merged
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {

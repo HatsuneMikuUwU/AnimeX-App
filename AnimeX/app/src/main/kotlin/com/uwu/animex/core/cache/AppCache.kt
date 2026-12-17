@@ -9,6 +9,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarRepo
+import com.uwu.animex.ui.viewmodel.AnimeScoreCache
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
@@ -35,6 +36,7 @@ object AppCache {
             val _ = runCatching { TenraiApi.trim() }
             val _ = runCatching { CharacterRepo.trim() }
             val _ = runCatching { SimilarRepo.trim() }
+            val _ = runCatching { AnimeScoreCache.trim() }
             val _ = runCatching { ArtworkGalleryCache.trim() }
             runCatching { DbMaintenance.run(app) }
         }
@@ -55,6 +57,7 @@ object AppCache {
             UserApi.clearProfileCaches()
             Translator.clearCache()
             SimilarRepo.clearCache()
+            AnimeScoreCache.clearCache()
             TenraiApi.clearCache()
             CharacterRepo.clearCache()
             MalIdLookup.clearCache()
