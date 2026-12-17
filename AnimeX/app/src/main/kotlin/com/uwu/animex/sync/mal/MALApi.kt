@@ -234,8 +234,7 @@ class MALApi : SyncAPI() {
             val bearer = token ?: throw IllegalStateException(AppStrings.get(R.string.str_you_are_not_logged_in))
             val request = build(Request.Builder()).header("Authorization", "Bearer $bearer").build()
             val retrySafe = request.method.equals("GET", ignoreCase = true)
-            var attempt = 0
-            while (true) {
+            for (attempt in 0..2) {
                 var retryAfterSec: Long? = null
                 val result =
                     http.newCall(request).execute().use { r ->
@@ -250,9 +249,9 @@ class MALApi : SyncAPI() {
                         }
                     }
                 if (result != null) return@withContext result
-                attempt++
                 delay((retryAfterSec ?: 2L) * 1000L)
             }
+            throw HttpException(429)
         }
 
     private suspend fun tokenRequest(body: RequestBody): ResponseToken =
