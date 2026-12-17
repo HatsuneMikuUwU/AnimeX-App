@@ -1,6 +1,8 @@
 package com.uwu.animex.ui.auth
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material3.IconButtonDefaults
+import com.uwu.animex.ui.common.ExpressiveToggleChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,7 +42,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -185,7 +186,7 @@ fun LoginScreen(
                     isPassword = true,
                     showPassword = showPass,
                     trailing = {
-                        IconButton(onClick = hapticClick { showPass = !showPass }) {
+                        IconButton(onClick = hapticClick { showPass = !showPass }, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = if (showPass) {
@@ -304,11 +305,12 @@ fun LoginScreen(
                             viewModel.clearForgetError()
                             showForgetDialog = true
                         },
+                        shapes = ButtonDefaults.shapes(),
                         enabled = !state.busy,
                     ) {
                         Text(AppStrings.get(R.string.str_forget_password))
                     }
-                    TextButton(onClick = hapticClick(block = onBack), enabled = !state.busy) {
+                    TextButton(onClick = hapticClick(block = onBack), shapes = ButtonDefaults.shapes(), enabled = !state.busy) {
                         Text(AppStrings.get(R.string.str_later))
                     }
                 }
@@ -434,7 +436,7 @@ private fun RegisterDialog(
                     textObfuscationMode =
                         if (showPass) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                     trailingIcon = {
-                        IconButton(onClick = hapticClick { showPass = !showPass }) {
+                        IconButton(onClick = hapticClick { showPass = !showPass }, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = null,
@@ -464,11 +466,11 @@ private fun RegisterDialog(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     STARTER_POKEMONS.forEach { (id, name) ->
-                        FilterChip(
+                        ExpressiveToggleChip(
                             selected = selectedPokemon == id,
-                            onClick = hapticClick { selectedPokemon = id },
+                            onClick = { selectedPokemon = id },
+                            label = name,
                             enabled = !busy,
-                            label = { Text(name) },
                         )
                     }
                 }

@@ -33,8 +33,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -119,6 +117,19 @@ fun WavyLinearProgress(
 }
 
 @Composable
+fun WavyLinearProgress(
+    modifier: Modifier = Modifier,
+    color: Color = WavyProgressIndicatorDefaults.indicatorColor,
+    trackColor: Color = WavyProgressIndicatorDefaults.trackColor,
+) {
+    LinearWavyProgressIndicator(
+        modifier = modifier,
+        color = color,
+        trackColor = trackColor,
+    )
+}
+
+@Composable
 fun ExpressivePullToRefreshBox(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
@@ -163,12 +174,14 @@ fun ExpressiveToggleChip(
     label: String,
     modifier: Modifier = Modifier,
     count: Int? = null,
+    enabled: Boolean = true,
 ) {
     val hapticOnClick = hapticToggle(checked = selected, block = onClick)
     ToggleButton(
         checked = selected,
         onCheckedChange = { hapticOnClick() },
         modifier = modifier,
+        enabled = enabled,
         colors =
             ToggleButtonDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,

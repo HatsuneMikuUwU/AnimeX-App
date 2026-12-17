@@ -6,6 +6,7 @@
 package com.uwu.animex.ui.tv
 
 import android.app.Activity
+import com.uwu.animex.ui.common.WavyLinearProgress
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -46,10 +47,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.RemoveRedEye
 import androidx.compose.material.icons.outlined.ScreenRotation
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -443,13 +441,9 @@ internal fun NobarControlsOverlay(
                     if (liveDurationMs > 0L) {
                         val progress =
                             (liveElapsedMs.toFloat() / liveDurationMs.toFloat()).coerceIn(0f, 1f)
-                        LinearProgressIndicator(
+                        WavyLinearProgress(
                             progress = { progress },
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(3.dp)
-                                    .clip(CircleShape),
+                            modifier = Modifier.fillMaxWidth(),
                             color = Color(0xFFE53935),
                             trackColor = Color.White.copy(alpha = 0.24f),
                         )

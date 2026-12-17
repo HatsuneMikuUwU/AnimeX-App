@@ -7,13 +7,14 @@
 package com.uwu.animex.ui.detail
 
 import androidx.activity.compose.BackHandler
+import com.uwu.animex.ui.common.ExpressiveToggleChip
+import com.uwu.animex.ui.common.AppLoadingIndicator
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,12 +49,8 @@ import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -326,10 +323,7 @@ fun MovieEditInfoScreen(
                             .padding(bottom = LocalMiniPlayerInset.current),
                     icon = {
                         if (ui.submitting) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                            )
+                            AppLoadingIndicator(modifier = Modifier.size(20.dp))
                         } else {
                             Icon(Icons.Outlined.Check, contentDescription = null)
                         }
@@ -347,7 +341,7 @@ fun MovieEditInfoScreen(
             when {
                 ui.loadingMovie -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        AppLoadingIndicator()
                     }
                 }
 
@@ -868,7 +862,7 @@ private fun MovieEditFieldEditor(
                                     .padding(vertical = 28.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.5.dp)
+                                AppLoadingIndicator(modifier = Modifier.size(32.dp))
                             }
                         }
 
@@ -906,30 +900,18 @@ private fun MovieEditFieldEditor(
                                 genres.forEach { genreItem ->
                                     val gid = genreItem.id?.trim().orEmpty()
                                     val selected = gid in selectedGenreIds
-                                    FilterChip(
+                                    ExpressiveToggleChip(
                                         selected = selected,
-                                        onClick =
-                                            hapticClick {
-                                                if (!busy && gid.isNotEmpty()) {
-                                                    selectedGenreIds =
-                                                        if (selected) selectedGenreIds - gid else selectedGenreIds + gid
-                                                    localValidationError = null
-                                                    onClearError()
-                                                }
-                                            },
-                                        label = { Text(genreItem.displayName) },
-                                        leadingIcon =
-                                            if (selected) {
-                                                {
-                                                    Icon(
-                                                        Icons.Outlined.Check,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(16.dp),
-                                                    )
-                                                }
-                                            } else {
-                                                null
-                                            },
+                                        onClick = {
+                                            if (!busy && gid.isNotEmpty()) {
+                                                selectedGenreIds =
+                                                    if (selected) selectedGenreIds - gid else selectedGenreIds + gid
+                                                localValidationError = null
+                                                onClearError()
+                                            }
+                                        },
+                                        label = genreItem.displayName,
+                                        enabled = !busy,
                                     )
                                 }
                             }

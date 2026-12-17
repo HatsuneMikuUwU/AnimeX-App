@@ -3,6 +3,7 @@
 package com.uwu.animex.ui.auth
 
 import android.annotation.SuppressLint
+import com.uwu.animex.ui.common.WavyLinearProgress
 import android.os.Message
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -17,9 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -330,7 +328,7 @@ fun GoogleWebLoginScreen(
             )
 
             if (state.loading) {
-                LinearProgressIndicator(
+                WavyLinearProgress(
                     modifier =
                         Modifier
                             .align(Alignment.TopCenter)

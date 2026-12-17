@@ -6,6 +6,7 @@
 package com.uwu.animex.ui.tv
 
 import android.app.Activity
+import com.uwu.animex.ui.common.WavyLinearProgress
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
@@ -52,10 +53,7 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Brightness6
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -76,7 +74,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -1025,13 +1022,9 @@ fun NobarScreen(
                             },
                             modifier = Modifier.size(20.dp),
                         )
-                        LinearProgressIndicator(
+                        WavyLinearProgress(
                             progress = { barFraction },
-                            modifier =
-                                Modifier
-                                    .width(108.dp)
-                                    .height(5.dp)
-                                    .clip(CircleShape),
+                            modifier = Modifier.width(108.dp),
                             color =
                                 if (kind == GestureHudKind.VOLUME && gestureHudValue > 1f) {
                                     Color(0xFFFFB74D)
