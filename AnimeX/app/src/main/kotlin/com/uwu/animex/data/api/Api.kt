@@ -87,7 +87,6 @@ object Api {
         val latest: Int,
     )
 
-
     fun cachedOldestEpisodes(id: String): OldestEpisodes? = ApiTransport.cachedOldestEpisodes(id)
 
     fun cacheOldestEpisodes(
@@ -109,7 +108,6 @@ object Api {
 
     @Volatile
     private var homeMemAt = 0L
-
 
     fun init(context: Context) = ApiTransport.init(context)
 
@@ -153,7 +151,6 @@ object Api {
             TrailerListData::class.java,
             mapOf("id_movie" to movieId),
         )?.trailer
-
 
     fun oldestEpisodesSizeBytes(): Long = ApiTransport.oldestEpisodesSizeBytes()
 

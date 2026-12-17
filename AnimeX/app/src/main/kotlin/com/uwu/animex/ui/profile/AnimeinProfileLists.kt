@@ -565,7 +565,6 @@ private fun AnimeinHistoryListPlaceholder(count: Int = 6) {
     }
 }
 
-
 @Composable
 internal fun AnimeinMyCuplixSection(
     items: List<Cuplix>,

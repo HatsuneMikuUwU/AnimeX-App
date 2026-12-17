@@ -18,7 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class CuplixShortsUi(
-    val loading: Boolean = CuplixFeed.state.value.clips.isEmpty(),
+    val loading: Boolean = CuplixFeed.state.value.clips
+        .isEmpty(),
     val liked: Map<String, Boolean> = emptyMap(),
 )
 

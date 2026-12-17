@@ -295,17 +295,28 @@ private suspend fun fetchAniListPublicInfoNetwork(
     val country = fields.countryOfOrigin?.trim()?.takeIf { it.isNotBlank() }
     val hashtag = fields.hashtag?.trim()?.takeIf { it.isNotBlank() }
 
-    val studioEdges = fields.studios?.edges.orEmpty().filterNotNull()
+    val studioEdges = fields.studios
+        ?.edges
+        .orEmpty()
+        .filterNotNull()
     val mainStudioNames =
         studioEdges
             .filter { it.isMain || it.node?.isAnimationStudio == true }
-            .mapNotNull { it.node?.name?.trim()?.takeIf(String::isNotBlank) }
-            .toSet()
+            .mapNotNull {
+                it.node
+                    ?.name
+                    ?.trim()
+                    ?.takeIf(String::isNotBlank)
+            }.toSet()
     val producerStudios =
         studioEdges
             .filter { !it.isMain && it.node?.isAnimationStudio != true }
-            .mapNotNull { it.node?.name?.trim()?.takeIf(String::isNotBlank) }
-            .filter { it !in mainStudioNames }
+            .mapNotNull {
+                it.node
+                    ?.name
+                    ?.trim()
+                    ?.takeIf(String::isNotBlank)
+            }.filter { it !in mainStudioNames }
             .distinct()
 
     val nextAiring =
@@ -373,12 +384,20 @@ private suspend fun fetchAniListPublicInfoNetwork(
             .filterNotNull()
             .mapNotNull { edge ->
                 val role = edge.role?.trim().orEmpty()
-                val full = edge.node?.name?.full?.trim().orEmpty()
+                val full = edge.node
+                    ?.name
+                    ?.full
+                    ?.trim()
+                    .orEmpty()
                 if (full.isNotBlank() && role.isNotBlank()) {
                     AniListApi.Companion.PublicStaff(
                         name = full,
                         role = role,
-                        imageUrl = edge.node?.image?.medium?.trim()?.takeIf { it.isNotBlank() },
+                        imageUrl = edge.node
+                            ?.image
+                            ?.medium
+                            ?.trim()
+                            ?.takeIf { it.isNotBlank() },
                     )
                 } else {
                     null
@@ -393,7 +412,10 @@ private suspend fun fetchAniListPublicInfoNetwork(
             .filterNotNull()
             .mapNotNull { edge ->
                 val node = edge.node ?: return@mapNotNull null
-                val title = node.title?.mediaTitleFields.displayEnglishFirst().trim()
+                val title = node.title
+                    ?.mediaTitleFields
+                    .displayEnglishFirst()
+                    .trim()
                 val relType = cleanEnum(edge.relationType?.rawValue) ?: return@mapNotNull null
                 if (node.id <= 0 || title.isBlank()) return@mapNotNull null
                 AniListApi.Companion.PublicRelation(
@@ -403,7 +425,10 @@ private suspend fun fetchAniListPublicInfoNetwork(
                     format = cleanEnum(node.format?.rawValue),
                     status = cleanEnum(node.status?.rawValue),
                     episodes = node.episodes?.takeIf { it > 0 },
-                    coverUrl = node.coverImage?.large?.trim()?.takeIf { it.isNotBlank() },
+                    coverUrl = node.coverImage
+                        ?.large
+                        ?.trim()
+                        ?.takeIf { it.isNotBlank() },
                     siteUrl = node.siteUrl?.trim()?.takeIf { it.isNotBlank() },
                 )
             }.distinctBy { it.id to it.relationType }
@@ -416,7 +441,10 @@ private suspend fun fetchAniListPublicInfoNetwork(
             .filterNotNull()
             .mapNotNull { rec ->
                 val media = rec.mediaRecommendation ?: return@mapNotNull null
-                val title = media.title?.mediaTitleFields.displayEnglishFirst().trim()
+                val title = media.title
+                    ?.mediaTitleFields
+                    .displayEnglishFirst()
+                    .trim()
                 if (media.id <= 0 || title.isBlank()) return@mapNotNull null
                 AniListApi.Companion.PublicRecommendation(
                     id = media.id,
@@ -424,7 +452,10 @@ private suspend fun fetchAniListPublicInfoNetwork(
                     format = cleanEnum(media.format?.rawValue),
                     score = media.weightedScore?.takeIf { it > 0 },
                     rating = rec.rating ?: 0,
-                    coverUrl = media.coverImage?.large?.trim()?.takeIf { it.isNotBlank() },
+                    coverUrl = media.coverImage
+                        ?.large
+                        ?.trim()
+                        ?.takeIf { it.isNotBlank() },
                     siteUrl = media.siteUrl?.trim()?.takeIf { it.isNotBlank() },
                 )
             }.distinctBy { it.id }

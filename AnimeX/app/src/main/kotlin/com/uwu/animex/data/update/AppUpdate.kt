@@ -165,7 +165,11 @@ object AppUpdate {
             val now = System.currentTimeMillis()
             val cached = cachedReleases
             val (latest, older) =
-                if (!force && cached != null && cachedPrereleases == allowPre && now - cachedReleasesAt < RELEASE_CACHE_TTL_MS) {
+                if (!force &&
+                    cached != null &&
+                    cachedPrereleases == allowPre &&
+                    now - cachedReleasesAt < RELEASE_CACHE_TTL_MS
+                ) {
                     cached
                 } else {
                     withContext(Dispatchers.IO) { fetchReleases() }.also {

@@ -136,16 +136,48 @@ class MALApi : SyncAPI() {
                         val root = JsonParser.parseString(body)
                         if (!root.isJsonObject) return@withContext null
                         val obj = root.asJsonObject
-                        val score = obj.get("mean")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it > 0.0 }
-                        val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
-                        val popularity = obj.get("popularity")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
-                        val members = obj.get("num_list_users")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
-                        val scoringUsers = obj.get("num_scoring_users")?.takeIf { !it.isJsonNull }?.asInt?.takeIf { it > 0 }
-                        val source = obj.get("source")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
-                        val rating = obj.get("rating")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
-                        val nsfw = obj.get("nsfw")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                        val score = obj
+                            .get("mean")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asDouble
+                            ?.takeIf { it > 0.0 }
+                        val rank = obj
+                            .get("rank")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asInt
+                            ?.takeIf { it > 0 }
+                        val popularity = obj
+                            .get("popularity")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asInt
+                            ?.takeIf { it > 0 }
+                        val members = obj
+                            .get("num_list_users")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asInt
+                            ?.takeIf { it > 0 }
+                        val scoringUsers = obj.get("num_scoring_users")?.takeIf { !it.isJsonNull }?.asInt?.takeIf {
+                            it >
+                                0
+                        }
+                        val source = obj
+                            .get("source")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asString
+                            ?.takeIf { it.isNotBlank() }
+                        val rating = obj
+                            .get("rating")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asString
+                            ?.takeIf { it.isNotBlank() }
+                        val nsfw = obj
+                            .get("nsfw")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asString
+                            ?.takeIf { it.isNotBlank() }
                         val background =
-                            obj.get("background")
+                            obj
+                                .get("background")
                                 ?.takeIf { !it.isJsonNull }
                                 ?.asString
                                 ?.trim()
@@ -159,18 +191,43 @@ class MALApi : SyncAPI() {
                             val pathPrefix = if (isManga) "manga" else "anime"
                             return arr.mapNotNull { el ->
                                 val item = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
-                                val node = item.get("node")?.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                                val node =
+                                    item.get("node")?.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
                                 val rid = node.get("id")?.takeIf { !it.isJsonNull }?.asInt ?: return@mapNotNull null
-                                val title = node.get("title")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                val title = node
+                                    .get("title")
+                                    ?.takeIf { !it.isJsonNull }
+                                    ?.asString
+                                    ?.trim()
+                                    .orEmpty()
                                 val relType =
-                                    item.get("relation_type_formatted")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                                    item
+                                        .get("relation_type_formatted")
+                                        ?.takeIf { !it.isJsonNull }
+                                        ?.asString
+                                        ?.trim()
                                         ?.takeIf { it.isNotBlank() }
-                                        ?: item.get("relation_type")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                        ?: item
+                                            .get(
+                                                "relation_type",
+                                            )?.takeIf { !it.isJsonNull }
+                                            ?.asString
+                                            ?.trim()
+                                            .orEmpty()
                                 if (rid <= 0 || title.isBlank() || relType.isBlank()) return@mapNotNull null
                                 val pic = node.get("main_picture")?.takeIf { it.isJsonObject }?.asJsonObject
                                 val cover =
-                                    pic?.get("large")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
-                                        ?: pic?.get("medium")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                                    pic
+                                        ?.get("large")
+                                        ?.takeIf { !it.isJsonNull }
+                                        ?.asString
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?: pic
+                                            ?.get(
+                                                "medium",
+                                            )?.takeIf { !it.isJsonNull }
+                                            ?.asString
+                                            ?.takeIf { it.isNotBlank() }
                                 PublicRelation(
                                     id = rid,
                                     title = title,
@@ -188,20 +245,38 @@ class MALApi : SyncAPI() {
                                 .take(20)
 
                         val recommendations =
-                            obj.get("recommendations")
+                            obj
+                                .get("recommendations")
                                 ?.takeIf { it.isJsonArray }
                                 ?.asJsonArray
                                 ?.mapNotNull { el ->
                                     val item = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
-                                    val node = item.get("node")?.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                                    val node =
+                                        item.get("node")?.takeIf { it.isJsonObject }?.asJsonObject
+                                            ?: return@mapNotNull null
                                     val rid = node.get("id")?.takeIf { !it.isJsonNull }?.asInt ?: return@mapNotNull null
-                                    val title = node.get("title")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                                    val title = node
+                                        .get("title")
+                                        ?.takeIf { !it.isJsonNull }
+                                        ?.asString
+                                        ?.trim()
+                                        .orEmpty()
                                     if (rid <= 0 || title.isBlank()) return@mapNotNull null
                                     val numRec = item.get("num_recommendations")?.takeIf { !it.isJsonNull }?.asInt ?: 0
                                     val pic = node.get("main_picture")?.takeIf { it.isJsonObject }?.asJsonObject
                                     val cover =
-                                        pic?.get("large")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
-                                            ?: pic?.get("medium")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+                                        pic
+                                            ?.get(
+                                                "large",
+                                            )?.takeIf { !it.isJsonNull }
+                                            ?.asString
+                                            ?.takeIf { it.isNotBlank() }
+                                            ?: pic
+                                                ?.get(
+                                                    "medium",
+                                                )?.takeIf { !it.isJsonNull }
+                                                ?.asString
+                                                ?.takeIf { it.isNotBlank() }
                                     PublicRecommendation(
                                         id = rid,
                                         title = title,
@@ -215,7 +290,8 @@ class MALApi : SyncAPI() {
                                 .orEmpty()
 
                         val statusDist =
-                            obj.get("statistics")
+                            obj
+                                .get("statistics")
                                 ?.takeIf { it.isJsonObject }
                                 ?.asJsonObject
                                 ?.get("status")
@@ -223,9 +299,13 @@ class MALApi : SyncAPI() {
                                 ?.asJsonObject
                                 ?.let { st ->
                                     fun parseCount(field: String): Int =
-                                        st.get(field)
+                                        st
+                                            .get(field)
                                             ?.takeIf { !it.isJsonNull }
-                                            ?.let { el -> runCatching { el.asInt }.getOrNull() ?: el.asString.toIntOrNull() }
+                                            ?.let { el ->
+                                                runCatching { el.asInt }.getOrNull()
+                                                    ?: el.asString.toIntOrNull()
+                                            }
                                             ?: 0
                                     listOf(
                                         "CURRENT" to parseCount("watching"),

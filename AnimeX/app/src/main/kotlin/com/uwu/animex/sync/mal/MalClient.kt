@@ -172,20 +172,21 @@ object MalClient {
                     val targetBytes = (MAX_DISK_CACHE_BYTES * (1f - TRIM_FACTOR)).toLong()
                     var current = totalBytes
                     val toDelete = ArrayList<String>()
-                    db.query(
-                        TABLE,
-                        arrayOf(COL_KEY, COL_SIZE),
-                        null,
-                        null,
-                        null,
-                        null,
-                        "$COL_SAVED_AT ASC",
-                    ).use { cursor ->
-                        while (cursor.moveToNext() && current > targetBytes) {
-                            toDelete.add(cursor.getString(0))
-                            current -= cursor.getLong(1)
+                    db
+                        .query(
+                            TABLE,
+                            arrayOf(COL_KEY, COL_SIZE),
+                            null,
+                            null,
+                            null,
+                            null,
+                            "$COL_SAVED_AT ASC",
+                        ).use { cursor ->
+                            while (cursor.moveToNext() && current > targetBytes) {
+                                toDelete.add(cursor.getString(0))
+                                current -= cursor.getLong(1)
+                            }
                         }
-                    }
                     if (toDelete.isNotEmpty()) {
                         db.beginTransaction()
                         try {
@@ -311,22 +312,23 @@ object MalClient {
     private fun readDisk(key: String): CacheEntry? =
         try {
             val db = readableDb() ?: return null
-            db.query(
-                TABLE,
-                arrayOf(COL_BODY, COL_SAVED_AT),
-                "$COL_KEY = ?",
-                arrayOf(key),
-                null,
-                null,
-                null,
-                "1",
-            ).use { cursor ->
-                if (cursor.moveToFirst()) {
-                    CacheEntry(body = cursor.getString(0), savedAt = cursor.getLong(1))
-                } else {
-                    null
+            db
+                .query(
+                    TABLE,
+                    arrayOf(COL_BODY, COL_SAVED_AT),
+                    "$COL_KEY = ?",
+                    arrayOf(key),
+                    null,
+                    null,
+                    null,
+                    "1",
+                ).use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        CacheEntry(body = cursor.getString(0), savedAt = cursor.getLong(1))
+                    } else {
+                        null
+                    }
                 }
-            }
         } catch (_: Exception) {
             null
         }

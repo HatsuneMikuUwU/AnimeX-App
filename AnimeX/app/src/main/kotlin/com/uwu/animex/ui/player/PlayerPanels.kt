@@ -3,20 +3,14 @@
 package com.uwu.animex.ui.player
 
 import android.os.SystemClock
-import kotlin.math.sin
-import kotlin.math.PI
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -58,6 +52,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -71,6 +69,8 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import top.yukonga.miuix.kmp.glass.glassPress
+import kotlin.math.PI
+import kotlin.math.sin
 
 private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 
@@ -370,7 +370,12 @@ internal fun SeekBar(
         }
         val bufEnd = size.width * bufFrac
         if (bufEnd > unplayedStart) {
-            drawRoundRect(Color(0x73FFFFFF), Offset(unplayedStart, top), Size(bufEnd - unplayedStart, activeTrackH), radius)
+            drawRoundRect(
+                Color(0x73FFFFFF),
+                Offset(unplayedStart, top),
+                Size(bufEnd - unplayedStart, activeTrackH),
+                radius,
+            )
         }
         val isWavy = waveAmp > 0.01f && playedEnd > 4.dp.toPx()
         val wavelength = 24.dp.toPx()

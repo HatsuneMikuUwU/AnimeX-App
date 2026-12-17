@@ -1,20 +1,20 @@
 package com.uwu.animex.ui.viewmodel
 
+import android.content.Context
+import androidx.annotation.Keep
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.uwu.animex.core.cache.CacheKind
+import com.uwu.animex.core.cache.CachePolicy
+import com.uwu.animex.core.cache.JsonDiskCache
+import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.AnimeCharacter
-import android.content.Context
-import androidx.annotation.Keep
-import com.uwu.animex.core.cache.CacheKind
-import com.uwu.animex.core.cache.JsonDiskCache
-import com.uwu.animex.core.cache.CachePolicy
-import com.uwu.animex.core.cache.TtlCache
-import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -30,7 +30,6 @@ import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.sync.anilist.AniListApi
 import com.uwu.animex.sync.mal.MALApi
-import kotlin.math.roundToInt
 import com.uwu.animex.ui.common.UiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -43,6 +42,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 
 @Keep
 data class TrackerTag(
@@ -172,7 +172,8 @@ data class AnimeScoreInfo(
 )
 
 object AnimeScoreCache {
-    private val ram = TtlCache<String, AnimeScoreInfo>(maxEntries = 256, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
+    private val ram =
+        TtlCache<String, AnimeScoreInfo>(maxEntries = 256, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
     private val disk = JsonDiskCache(dirName = "tracker_info_cache_v4", maxFiles = 1024)
 
     private fun freshTtlMs(): Long = CachePolicy.ttlMs(CacheKind.DETAIL)
@@ -218,7 +219,12 @@ object AnimeScoreCache {
             }
         }
         val preloadedMal = valid.firstNotNullOfOrNull { Mal.preloaded(it)?.publicScore?.takeIf { s -> s > 0.0 } }
-        val preloadedAni = valid.firstNotNullOfOrNull { AniList.preloaded(it)?.publicScore?.roundToInt()?.takeIf { s -> s > 0 } }
+        val preloadedAni = valid.firstNotNullOfOrNull {
+            AniList.preloaded(it)?.publicScore?.roundToInt()?.takeIf { s ->
+                s >
+                    0
+            }
+        }
         if (cached == null && preloadedMal == null && preloadedAni == null) return null
         val base = cached ?: AnimeScoreInfo()
         return base.copy(
@@ -808,7 +814,14 @@ class DetailViewModel(
             if (!fetchMal && !fetchAni) return base
 
             val preloadedMal = if (force) null else Mal.preloaded(target)?.publicScore?.takeIf { it > 0.0 }
-            val preloadedAni = if (force) null else AniList.preloaded(target)?.publicScore?.roundToInt()?.takeIf { it > 0 }
+            val preloadedAni = if (force) {
+                null
+            } else {
+                AniList.preloaded(target)?.publicScore?.roundToInt()?.takeIf {
+                    it >
+                        0
+                }
+            }
             val mappings = aniZip?.mappings
             val cachedIds = MalIdLookup.cachedIds(target)
             val initialAniId =
@@ -871,28 +884,34 @@ class DetailViewModel(
                     malNsfw = m?.nsfw ?: base.malNsfw,
                     malBackground = m?.background ?: base.malBackground,
                     malRelations =
-                        m?.relations?.map {
-                            TrackerRelation(
-                                id = it.id,
-                                title = it.title,
-                                relationType = it.relationType,
-                                format = if (it.isManga) "MANGA" else "ANIME",
-                                coverUrl = it.coverUrl,
-                                siteUrl = it.siteUrl,
-                            )
-                        }?.takeIf { it.isNotEmpty() } ?: base.malRelations,
+                        m
+                            ?.relations
+                            ?.map {
+                                TrackerRelation(
+                                    id = it.id,
+                                    title = it.title,
+                                    relationType = it.relationType,
+                                    format = if (it.isManga) "MANGA" else "ANIME",
+                                    coverUrl = it.coverUrl,
+                                    siteUrl = it.siteUrl,
+                                )
+                            }?.takeIf { it.isNotEmpty() } ?: base.malRelations,
                     malRecommendations =
-                        m?.recommendations?.map {
-                            TrackerRecommendation(
-                                id = it.id,
-                                title = it.title,
-                                rating = it.numRecommendations,
-                                coverUrl = it.coverUrl,
-                                siteUrl = it.siteUrl,
-                            )
-                        }?.takeIf { it.isNotEmpty() } ?: base.malRecommendations,
+                        m
+                            ?.recommendations
+                            ?.map {
+                                TrackerRecommendation(
+                                    id = it.id,
+                                    title = it.title,
+                                    rating = it.numRecommendations,
+                                    coverUrl = it.coverUrl,
+                                    siteUrl = it.siteUrl,
+                                )
+                            }?.takeIf { it.isNotEmpty() } ?: base.malRecommendations,
                     malStatusDistribution =
-                        m?.statusDistribution?.map { TrackerStatusBucket(it.status, it.amount) }
+                        m
+                            ?.statusDistribution
+                            ?.map { TrackerStatusBucket(it.status, it.amount) }
                             ?.takeIf { it.isNotEmpty() } ?: base.malStatusDistribution,
                     malLoaded = (m != null) || base.malLoaded,
                     aniListId = a?.aniId ?: initialAniId ?: base.aniListId,
@@ -914,54 +933,70 @@ class DetailViewModel(
                         a?.nextAiring?.let { TrackerAiring(it.episode, it.airingAt) }
                             ?: base.nextAiring,
                     rankings =
-                        a?.rankings?.map {
-                            TrackerRanking(it.rank, it.type, it.context, it.year, it.season, it.allTime)
-                        }?.takeIf { it.isNotEmpty() } ?: base.rankings,
+                        a
+                            ?.rankings
+                            ?.map {
+                                TrackerRanking(it.rank, it.type, it.context, it.year, it.season, it.allTime)
+                            }?.takeIf { it.isNotEmpty() } ?: base.rankings,
                     tags =
-                        a?.tags?.map {
-                            TrackerTag(it.name, it.rank, it.description, it.category, it.isSpoiler)
-                        }?.takeIf { it.isNotEmpty() } ?: base.tags,
+                        a
+                            ?.tags
+                            ?.map {
+                                TrackerTag(it.name, it.rank, it.description, it.category, it.isSpoiler)
+                            }?.takeIf { it.isNotEmpty() } ?: base.tags,
                     staff =
                         a?.staff?.map { TrackerStaff(it.name, it.role, it.imageUrl) }?.takeIf { it.isNotEmpty() }
                             ?: base.staff,
                     relations =
-                        a?.relations?.map {
-                            TrackerRelation(
-                                id = it.id,
-                                title = it.title,
-                                relationType = it.relationType,
-                                format = it.format,
-                                status = it.status,
-                                episodes = it.episodes,
-                                coverUrl = it.coverUrl,
-                                siteUrl = it.siteUrl,
-                            )
-                        }?.takeIf { it.isNotEmpty() } ?: base.relations,
+                        a
+                            ?.relations
+                            ?.map {
+                                TrackerRelation(
+                                    id = it.id,
+                                    title = it.title,
+                                    relationType = it.relationType,
+                                    format = it.format,
+                                    status = it.status,
+                                    episodes = it.episodes,
+                                    coverUrl = it.coverUrl,
+                                    siteUrl = it.siteUrl,
+                                )
+                            }?.takeIf { it.isNotEmpty() } ?: base.relations,
                     recommendations =
-                        a?.recommendations?.map {
-                            TrackerRecommendation(
-                                id = it.id,
-                                title = it.title,
-                                format = it.format,
-                                score = it.score,
-                                rating = it.rating,
-                                coverUrl = it.coverUrl,
-                                siteUrl = it.siteUrl,
-                            )
-                        }?.takeIf { it.isNotEmpty() } ?: base.recommendations,
+                        a
+                            ?.recommendations
+                            ?.map {
+                                TrackerRecommendation(
+                                    id = it.id,
+                                    title = it.title,
+                                    format = it.format,
+                                    score = it.score,
+                                    rating = it.rating,
+                                    coverUrl = it.coverUrl,
+                                    siteUrl = it.siteUrl,
+                                )
+                            }?.takeIf { it.isNotEmpty() } ?: base.recommendations,
                     scoreDistribution =
-                        a?.scoreDistribution?.map { TrackerScoreBucket(it.score, it.amount) }
+                        a
+                            ?.scoreDistribution
+                            ?.map { TrackerScoreBucket(it.score, it.amount) }
                             ?.takeIf { it.isNotEmpty() } ?: base.scoreDistribution,
                     statusDistribution =
-                        a?.statusDistribution?.map { TrackerStatusBucket(it.status, it.amount) }
+                        a
+                            ?.statusDistribution
+                            ?.map { TrackerStatusBucket(it.status, it.amount) }
                             ?.takeIf { it.isNotEmpty() } ?: base.statusDistribution,
                     externalLinks =
-                        a?.externalLinks?.map { TrackerLink(it.site, it.url, it.type, it.language) }
+                        a
+                            ?.externalLinks
+                            ?.map { TrackerLink(it.site, it.url, it.type, it.language) }
                             ?.takeIf { it.isNotEmpty() } ?: base.externalLinks,
                     streamingEpisodes =
-                        a?.streamingEpisodes?.map {
-                            TrackerStreamingEpisode(it.title, it.url, it.site, it.thumbnail)
-                        }?.takeIf { it.isNotEmpty() } ?: base.streamingEpisodes,
+                        a
+                            ?.streamingEpisodes
+                            ?.map {
+                                TrackerStreamingEpisode(it.title, it.url, it.site, it.thumbnail)
+                            }?.takeIf { it.isNotEmpty() } ?: base.streamingEpisodes,
                     aniListLoaded = (a != null) || base.aniListLoaded,
                 )
             if (merged.malLoaded || merged.aniListLoaded) {

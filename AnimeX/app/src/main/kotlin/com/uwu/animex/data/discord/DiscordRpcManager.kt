@@ -100,6 +100,7 @@ object DiscordRpcManager {
             }
         }
     }
+
     private val externalAssetCache = ConcurrentHashMap<String, String>()
     private val sequence = AtomicInteger(-1)
     private val random = SecureRandom()

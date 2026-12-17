@@ -75,7 +75,6 @@ internal val NobarTextShadow = Shadow(color = Color.Black.copy(alpha = 0.55f), o
 internal val GlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
 internal val SleepTimerOptionsMin = listOf(0, 15, 30, 45, 60)
 
-
 @Composable
 internal fun NobarGlassCircleButton(
     icon: ImageVector,

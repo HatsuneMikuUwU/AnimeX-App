@@ -379,44 +379,51 @@ class AniListApi : SyncAPI() {
             val totalRewatches = rewatchJob.await() ?: previous?.totalRewatches
 
             val statuses =
-                anime?.statuses
+                anime
+                    ?.statuses
                     .orEmpty()
                     .filterNotNull()
                     .map { ListStat(it.status?.rawValue, it.count, it.minutesWatched, it.meanScore) }
             val scores =
-                anime?.scores
+                anime
+                    ?.scores
                     .orEmpty()
                     .filterNotNull()
                     .map { ListStat(it.score?.toString(), it.count, it.minutesWatched, it.meanScore) }
                     .filter { it.key != null }
                     .sortedBy { it.key?.toDoubleOrNull() ?: 0.0 }
             val lengths =
-                anime?.lengths
+                anime
+                    ?.lengths
                     .orEmpty()
                     .filterNotNull()
                     .map { ListStat(it.length, it.count, it.minutesWatched, it.meanScore) }
                     .sortedBy { lengthOrder(it.key) }
             val formats =
-                anime?.formats
+                anime
+                    ?.formats
                     .orEmpty()
                     .filterNotNull()
                     .map { ListStat(it.format?.rawValue, it.count, it.minutesWatched, it.meanScore) }
                     .filter { it.key != null }
             val countries =
-                anime?.countries
+                anime
+                    ?.countries
                     .orEmpty()
                     .filterNotNull()
                     .map { ListStat(it.country, it.count, it.minutesWatched, it.meanScore) }
                     .filter { it.key != null }
             val releaseYears =
-                anime?.releaseYears
+                anime
+                    ?.releaseYears
                     .orEmpty()
                     .filterNotNull()
                     .map { ListStat(it.releaseYear?.toString(), it.count, it.minutesWatched, it.meanScore) }
                     .filter { it.key != null }
                     .sortedByDescending { it.key?.toIntOrNull() ?: 0 }
             val startYears =
-                anime?.startYears
+                anime
+                    ?.startYears
                     .orEmpty()
                     .filterNotNull()
                     .map { ListStat(it.startYear?.toString(), it.count, it.minutesWatched, it.meanScore) }
@@ -428,7 +435,10 @@ class AniListApi : SyncAPI() {
                 AniProfileFavourites(
                     anime =
                         favs?.anime?.nodes.orEmpty().filterNotNull().mapNotNull { n ->
-                            val title = n.title?.mediaTitleFields.displayRomajiFirst().ifBlank { return@mapNotNull null }
+                            val title = n.title
+                                ?.mediaTitleFields
+                                .displayRomajiFirst()
+                                .ifBlank { return@mapNotNull null }
                             AniProfileFavItem(
                                 id = n.id,
                                 name = title,

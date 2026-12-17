@@ -58,7 +58,6 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.StarBadge
@@ -70,6 +69,7 @@ import com.uwu.animex.ui.common.distinctById
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.formatGenres
 import com.uwu.animex.ui.common.formatReadableDate
+import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.listKey

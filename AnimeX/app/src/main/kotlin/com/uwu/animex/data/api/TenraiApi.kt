@@ -169,10 +169,15 @@ object TenraiApi {
     suspend fun episodeFlags(malId: Int): TenraiEpisodeFlags {
         if (malId <= 0) return TenraiEpisodeFlags()
         flagsCache.get(malId)?.let { return it }
-        disk.read<TenraiEpisodeFlags>("flags:$malId", TenraiEpisodeFlags::class.java, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
-            flagsCache.put(malId, it)
-            return it
-        }
+        disk
+            .read<TenraiEpisodeFlags>(
+                "flags:$malId",
+                TenraiEpisodeFlags::class.java,
+                CachePolicy.ttlMs(CacheKind.STABLE),
+            )?.let {
+                flagsCache.put(malId, it)
+                return it
+            }
 
         val fresh = CompletableDeferred<TenraiEpisodeFlags>()
         val existing = flagsInFlight.putIfAbsent(malId, fresh)
@@ -203,10 +208,15 @@ object TenraiApi {
         if (malId <= 0) return TenraiEpisodes()
         if (!forceRefresh) {
             episodesCache.get(malId)?.let { return it }
-            disk.read<TenraiEpisodes>("eps:$malId", TenraiEpisodes::class.java, CachePolicy.ttlMs(CacheKind.STABLE))?.let {
-                episodesCache.put(malId, it)
-                return it
-            }
+            disk
+                .read<TenraiEpisodes>(
+                    "eps:$malId",
+                    TenraiEpisodes::class.java,
+                    CachePolicy.ttlMs(CacheKind.STABLE),
+                )?.let {
+                    episodesCache.put(malId, it)
+                    return it
+                }
         }
 
         val fresh = CompletableDeferred<TenraiEpisodes>()

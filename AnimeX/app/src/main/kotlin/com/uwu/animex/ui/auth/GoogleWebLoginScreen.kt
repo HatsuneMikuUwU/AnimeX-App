@@ -3,9 +3,6 @@
 package com.uwu.animex.ui.auth
 
 import android.annotation.SuppressLint
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExperimentalMaterial3Api
-import com.uwu.animex.ui.common.WavyLinearProgress
 import android.os.Message
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -20,6 +17,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +42,7 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.viewmodel.GoogleWebLoginViewModel
 
 private const val ANIMEIN_WEB_LOGIN_URL = "https://animeinweb.com/login"

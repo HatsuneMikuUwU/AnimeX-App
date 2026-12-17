@@ -123,7 +123,8 @@ object AniSkip {
 
     private val stampListType = object : TypeToken<List<SkipStamp>>() {}.type
     private val disk = JsonDiskCache(dirName = "aniskip_cache", maxFiles = 1024, gson = gson)
-    private val hits = TtlCache<String, List<SkipStamp>>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
+    private val hits =
+        TtlCache<String, List<SkipStamp>>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
     private val misses = TtlCache<String, Boolean>(maxEntries = 256, ttlMs = MISS_TTL_MS)
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Outcome>>()
 

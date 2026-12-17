@@ -106,7 +106,8 @@ fun FloatingBulletinPill(
                     val scale = 0.88f + 0.12f * progress
                     scaleX = scale
                     scaleY = scale
-                    translationY = (1f - progress) * with(density) { (if (fromTop) -20.dp else 20.dp).toPx() } + swipeOffsetY.value
+                    translationY =
+                        (1f - progress) * with(density) { (if (fromTop) -20.dp else 20.dp).toPx() } + swipeOffsetY.value
                     translationX = swipeOffsetX.value
                     alpha = progress.coerceIn(0f, 1f) * dragAlpha
                 }.draggable(

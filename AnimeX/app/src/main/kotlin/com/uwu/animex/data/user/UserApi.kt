@@ -92,12 +92,9 @@ object UserApi {
         UserDiskCache.clearAll()
     }
 
+    suspend fun ensureGuestToken(forceRefresh: Boolean = false): String? = UserApiCore.ensureGuestToken(forceRefresh)
 
-    suspend fun ensureGuestToken(forceRefresh: Boolean = false): String? =
-        UserApiCore.ensureGuestToken(forceRefresh)
-
-    suspend fun ensureAccessToken(forceRefresh: Boolean = false): String? =
-        UserApiCore.ensureAccessToken(forceRefresh)
+    suspend fun ensureAccessToken(forceRefresh: Boolean = false): String? = UserApiCore.ensureAccessToken(forceRefresh)
 
     suspend fun refreshAccessToken(expectedToken: String? = null): String? =
         UserApiCore.refreshAccessToken(expectedToken)
@@ -174,7 +171,6 @@ object UserApi {
             )
         return messageOf(root) ?: AppStrings.get(R.string.str_forget_password_sent)
     }
-
 
     fun clearProfileCaches() {
         UserDiskCache.clearProfileCaches()
@@ -545,7 +541,6 @@ object UserApi {
         fun body(): String = text ?: message ?: content ?: ""
     }
 
-
     suspend fun setFavorite(
         movieId: String,
         favorite: Boolean,
@@ -666,7 +661,6 @@ object UserApi {
         )
         UserSession.update { it.copy(shareFavorites = shared) }
     }
-
 
     suspend fun discussionList(
         movieId: String,

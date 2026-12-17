@@ -1,8 +1,6 @@
 package com.uwu.animex.ui.auth
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.material3.IconButtonDefaults
-import com.uwu.animex.ui.common.ExpressiveToggleChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -44,6 +42,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
@@ -78,6 +77,7 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -186,7 +186,10 @@ fun LoginScreen(
                     isPassword = true,
                     showPassword = showPass,
                     trailing = {
-                        IconButton(onClick = hapticClick { showPass = !showPass }, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = hapticClick { showPass = !showPass },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = if (showPass) {
@@ -310,7 +313,11 @@ fun LoginScreen(
                     ) {
                         Text(AppStrings.get(R.string.str_forget_password))
                     }
-                    TextButton(onClick = hapticClick(block = onBack), shapes = ButtonDefaults.shapes(), enabled = !state.busy) {
+                    TextButton(
+                        onClick = hapticClick(block = onBack),
+                        shapes = ButtonDefaults.shapes(),
+                        enabled = !state.busy,
+                    ) {
                         Text(AppStrings.get(R.string.str_later))
                     }
                 }
@@ -436,7 +443,10 @@ private fun RegisterDialog(
                     textObfuscationMode =
                         if (showPass) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                     trailingIcon = {
-                        IconButton(onClick = hapticClick { showPass = !showPass }, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = hapticClick { showPass = !showPass },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = null,

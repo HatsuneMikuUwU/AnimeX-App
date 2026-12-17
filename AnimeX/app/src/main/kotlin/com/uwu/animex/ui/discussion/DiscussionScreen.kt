@@ -745,4 +745,3 @@ private fun DiscussionInputBar(
         }
     }
 }
-

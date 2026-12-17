@@ -1182,7 +1182,11 @@ private fun TrackerBackgroundCard(
                             if (translating) {
                                 AppLoadingIndicator(Modifier.size(18.dp))
                             } else {
-                                Icon(Icons.Outlined.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    Icons.Outlined.Translate,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             }
                             Spacer(Modifier.width(8.dp))
                             Text(
@@ -1213,7 +1217,13 @@ private fun TrackerBackgroundCard(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    if (expanded) AppStrings.get(R.string.str_close) else AppStrings.get(R.string.str_more),
+                                    if (expanded) {
+                                        AppStrings.get(
+                                            R.string.str_close,
+                                        )
+                                    } else {
+                                        AppStrings.get(R.string.str_more)
+                                    },
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                                 Icon(

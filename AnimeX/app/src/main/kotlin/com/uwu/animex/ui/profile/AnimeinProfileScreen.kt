@@ -681,7 +681,6 @@ private fun PasswordChangeDialog(
     )
 }
 
-
 internal fun formatCount(value: Long): String =
     runCatching { NumberFormat.getIntegerInstance(Locale.getDefault()).format(value) }
         .getOrDefault(value.toString())
@@ -696,4 +695,3 @@ internal fun formatAnimeinJoinDate(raw: String): String {
     }
     return trimmed
 }
-

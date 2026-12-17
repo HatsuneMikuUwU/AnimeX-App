@@ -32,7 +32,8 @@ class CacheMaintenanceWorker(
             val request =
                 PeriodicWorkRequestBuilder<CacheMaintenanceWorker>(1, TimeUnit.DAYS)
                     .setConstraints(
-                        Constraints.Builder()
+                        Constraints
+                            .Builder()
                             .setRequiresBatteryNotLow(true)
                             .build(),
                     ).build()

@@ -495,7 +495,6 @@ fun GlobalChatScreen(
     }
 }
 
-
 private fun resolveDisplayName(
     context: Context,
     uri: Uri,

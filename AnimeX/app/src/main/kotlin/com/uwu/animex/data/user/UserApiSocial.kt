@@ -224,7 +224,6 @@ internal object UserApiSocial {
         )
     }
 
-
     suspend fun cuplixLike(
         clipId: String,
         liked: Boolean,
@@ -574,7 +573,6 @@ internal object UserApiSocial {
         ArtworkGalleryCache.invalidateMovie("cover", movieId)
     }
 
-
     suspend fun chatData(
         highestId: String? = null,
         lowestId: String? = null,
@@ -738,7 +736,6 @@ internal object UserApiSocial {
         return parsed
     }
 
-
     suspend fun tvState(channelId: String = TvState.DEFAULT_CHANNEL_ID): TvState {
         val root =
             request(
@@ -786,5 +783,4 @@ internal object UserApiSocial {
             extraHeaders = mapOf("Cache-Control" to "no-store"),
         )
     }
-
 }

@@ -319,7 +319,12 @@ class NobarViewModel : ViewModel() {
 
     fun queueLoveTap(loggedIn: Boolean) {
         if (!loggedIn) return
-        if (_uiState.value.tvState?.permissions?.canLove == false) return
+        if (_uiState.value.tvState
+                ?.permissions
+                ?.canLove == false
+        ) {
+            return
+        }
         pendingLoveCount = (pendingLoveCount + 1).coerceAtMost(50)
         scheduleLoveBatch()
     }

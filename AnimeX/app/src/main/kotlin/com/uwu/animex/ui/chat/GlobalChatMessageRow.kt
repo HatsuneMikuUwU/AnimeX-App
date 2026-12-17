@@ -605,4 +605,3 @@ private fun AttachedMovieCard(
         }
     }
 }
-

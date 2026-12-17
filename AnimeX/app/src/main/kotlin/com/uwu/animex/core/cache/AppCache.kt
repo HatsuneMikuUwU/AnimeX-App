@@ -18,10 +18,10 @@ import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.sync.anilist.AniListApolloClient
-import com.uwu.animex.sync.mal.MalClient
 import com.uwu.animex.sync.anilist.clearAniListPublicCache
 import com.uwu.animex.sync.anilist.initAniListPublicCache
 import com.uwu.animex.sync.anilist.trimAniListPublicCache
+import com.uwu.animex.sync.mal.MalClient
 import com.uwu.animex.ui.viewmodel.AnimeScoreCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

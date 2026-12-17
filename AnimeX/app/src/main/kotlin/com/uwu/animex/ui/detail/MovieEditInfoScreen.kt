@@ -7,17 +7,13 @@
 package com.uwu.animex.ui.detail
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import com.uwu.animex.ui.common.ExpressiveToggleChip
-import com.uwu.animex.ui.common.AppLoadingIndicator
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +49,8 @@ import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,11 +86,13 @@ import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDatePickerDialog
+import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
+import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -592,72 +592,72 @@ private fun MovieEditFieldEditor(
 
     SideEffect {
         onBindSubmit {
-        localValidationError = null
-        onClearError()
-        val payloadValue =
-            when (field) {
-                MovieEditField.TITLE,
-                MovieEditField.SYNONYMS,
-                MovieEditField.SYNOPSIS,
-                MovieEditField.STUDIO,
-                -> {
-                    val v = textState.text.toString().trim()
-                    if (v.isEmpty()) {
-                        localValidationError = AppStrings.get(R.string.str_edit_info_validation_empty)
-                        null
-                    } else {
-                        v
+            localValidationError = null
+            onClearError()
+            val payloadValue =
+                when (field) {
+                    MovieEditField.TITLE,
+                    MovieEditField.SYNONYMS,
+                    MovieEditField.SYNOPSIS,
+                    MovieEditField.STUDIO,
+                    -> {
+                        val v = textState.text.toString().trim()
+                        if (v.isEmpty()) {
+                            localValidationError = AppStrings.get(R.string.str_edit_info_validation_empty)
+                            null
+                        } else {
+                            v
+                        }
                     }
-                }
 
-                MovieEditField.TYPE -> selectedType
+                    MovieEditField.TYPE -> selectedType
 
-                MovieEditField.AIRED_START,
-                MovieEditField.AIRED_END,
-                -> {
-                    val dStr = dayState.text.toString().trim()
-                    val mStr = monthState.text.toString().trim()
-                    val yStr = yearState.text.toString().trim()
-                    if (dStr.isEmpty() && mStr.isEmpty() && yStr.isEmpty()) {
-                        localValidationError = AppStrings.get(R.string.str_edit_info_validation_date)
-                        null
-                    } else {
-                        val d = dStr.toIntOrNull() ?: 0
-                        val m = mStr.toIntOrNull() ?: 0
-                        val y = yStr.toIntOrNull() ?: 0
-                        if ((dStr.isNotEmpty() && d !in 1..31) ||
-                            (mStr.isNotEmpty() && m !in 1..12) ||
-                            (yStr.isNotEmpty() && y !in 1900..2100)
-                        ) {
+                    MovieEditField.AIRED_START,
+                    MovieEditField.AIRED_END,
+                    -> {
+                        val dStr = dayState.text.toString().trim()
+                        val mStr = monthState.text.toString().trim()
+                        val yStr = yearState.text.toString().trim()
+                        if (dStr.isEmpty() && mStr.isEmpty() && yStr.isEmpty()) {
                             localValidationError = AppStrings.get(R.string.str_edit_info_validation_date)
                             null
                         } else {
-                            String.format(Locale.US, "%04d-%02d-%02d", y, m, d)
+                            val d = dStr.toIntOrNull() ?: 0
+                            val m = mStr.toIntOrNull() ?: 0
+                            val y = yStr.toIntOrNull() ?: 0
+                            if ((dStr.isNotEmpty() && d !in 1..31) ||
+                                (mStr.isNotEmpty() && m !in 1..12) ||
+                                (yStr.isNotEmpty() && y !in 1900..2100)
+                            ) {
+                                localValidationError = AppStrings.get(R.string.str_edit_info_validation_date)
+                                null
+                            } else {
+                                String.format(Locale.US, "%04d-%02d-%02d", y, m, d)
+                            }
                         }
                     }
-                }
 
-                MovieEditField.GENRE -> {
-                    val chosen = genres.filter { it.id?.trim() in selectedGenreIds }
-                    if (chosen.isEmpty()) {
-                        localValidationError = AppStrings.get(R.string.str_edit_info_validation_genre)
-                        null
-                    } else {
-                        val arr = JSONArray()
-                        chosen.forEach { item ->
-                            arr.put(
-                                JSONObject()
-                                    .put("id", item.id?.trim().orEmpty())
-                                    .put("name", item.displayName),
-                            )
+                    MovieEditField.GENRE -> {
+                        val chosen = genres.filter { it.id?.trim() in selectedGenreIds }
+                        if (chosen.isEmpty()) {
+                            localValidationError = AppStrings.get(R.string.str_edit_info_validation_genre)
+                            null
+                        } else {
+                            val arr = JSONArray()
+                            chosen.forEach { item ->
+                                arr.put(
+                                    JSONObject()
+                                        .put("id", item.id?.trim().orEmpty())
+                                        .put("name", item.displayName),
+                                )
+                            }
+                            arr.toString()
                         }
-                        arr.toString()
                     }
                 }
+            if (payloadValue != null) {
+                onSubmit(payloadValue)
             }
-        if (payloadValue != null) {
-            onSubmit(payloadValue)
-        }
         }
     }
 

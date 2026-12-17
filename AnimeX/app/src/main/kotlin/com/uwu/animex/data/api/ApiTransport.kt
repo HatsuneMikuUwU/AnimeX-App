@@ -1,7 +1,6 @@
 package com.uwu.animex.data.api
 
 import android.content.Context
-import com.uwu.animex.core.network.UrlSecurity
 import android.content.SharedPreferences
 import android.os.SystemClock
 import com.google.gson.Gson
@@ -19,6 +18,7 @@ import com.uwu.animex.core.cache.canonicalCacheKey
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.UrlSecurity
 import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.core.security.Secrets
@@ -106,7 +106,6 @@ internal object ApiTransport {
     private var restoring = false
     private val mutex = Mutex()
 
-
     private val oldestCache = TtlCache<String, Api.OldestEpisodes>(maxEntries = 16, ttlMs = Long.MAX_VALUE)
 
     @Volatile
@@ -152,7 +151,6 @@ internal object ApiTransport {
 
     private val inflight = HashMap<String, Deferred<String>>()
 
-
     @Synchronized
     fun init(context: Context) {
         if (prefs != null) return
@@ -176,7 +174,6 @@ internal object ApiTransport {
         mainDomain = activeDomain
         alphaDomain = fallback
     }
-
 
     fun clearTransportCache() {
         cache.clear()
@@ -318,7 +315,6 @@ internal object ApiTransport {
             null
         }
     }
-
 
     private val kindRules: List<Pair<String, CacheKind>> by lazy {
         val rules = ArrayList<Pair<String, CacheKind>>()
@@ -750,7 +746,6 @@ internal object ApiTransport {
     ) {
         withContext(Dispatchers.IO) { cache.remove(cacheKey(path, params)) }
     }
-
 
     fun absUrl(path: String?): String? {
         val raw = path?.trim()?.takeIf { it.isNotEmpty() } ?: return null

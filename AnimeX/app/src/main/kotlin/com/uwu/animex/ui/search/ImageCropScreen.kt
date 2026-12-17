@@ -53,15 +53,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.uwu.animex.ui.cropview.CropType
-import com.uwu.animex.ui.cropview.EdgeType
-import com.uwu.animex.ui.cropview.ImageCropView
-import com.uwu.animex.ui.cropview.rememberSaveableImageCrop
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.cropview.CropType
+import com.uwu.animex.ui.cropview.EdgeType
+import com.uwu.animex.ui.cropview.ImageCropView
+import com.uwu.animex.ui.cropview.rememberSaveableImageCrop
 import com.uwu.animex.ui.theme.UiScaled
 
 private val cropOptions =

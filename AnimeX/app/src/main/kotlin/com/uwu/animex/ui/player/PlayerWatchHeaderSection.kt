@@ -649,7 +649,6 @@ internal fun YouTubeFilterChipsRow(
     }
 }
 
-
 @Composable
 internal fun WatchSortButton(
     newestFirst: Boolean,
@@ -698,4 +697,3 @@ internal fun WatchSortButton(
         )
     }
 }
-

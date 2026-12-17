@@ -61,9 +61,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,7 +80,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
-import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Episode
@@ -99,9 +98,10 @@ import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.releaseYearLabel
 import com.uwu.animex.ui.common.resolvedPoster
+import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import kotlinx.coroutines.flow.map
-import java.util.Locale
 import top.yukonga.miuix.kmp.squircle.squircleSurface
+import java.util.Locale
 
 @Composable
 internal fun Header(
@@ -731,7 +731,6 @@ internal fun ExpandableSynopsis(
     }
 }
 
-
 @Composable
 internal fun GalleryEntryRow(
     onOpenPosters: () -> Unit,
@@ -934,7 +933,14 @@ internal fun HeaderLandscape(
                     }
                 }
             }
-            StatStrip(m, isWaiting, scores = scores, syncSource = syncSource, modifier = Modifier.padding(top = 16.dp), inset = 0.dp)
+            StatStrip(
+                m,
+                isWaiting,
+                scores = scores,
+                syncSource = syncSource,
+                modifier = Modifier.padding(top = 16.dp),
+                inset = 0.dp,
+            )
             GalleryEntryRow(
                 onOpenPosters = onOpenPosters,
                 onOpenCovers = onOpenCovers,

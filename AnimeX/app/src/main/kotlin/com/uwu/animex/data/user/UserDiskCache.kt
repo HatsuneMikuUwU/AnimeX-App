@@ -72,11 +72,12 @@ object UserDiskCache {
     suspend fun getOtherFavorites(key: String): List<Movie>? {
         otherFavoritesMem.get(key)?.let { return it }
         val fromDisk =
-            otherFavoritesDisk.read<OtherFavoritesDiskEnvelope>(
-                key = key,
-                type = OtherFavoritesDiskEnvelope::class.java,
-                ttlMs = PROFILE_TTL_MS,
-            )?.items ?: return null
+            otherFavoritesDisk
+                .read<OtherFavoritesDiskEnvelope>(
+                    key = key,
+                    type = OtherFavoritesDiskEnvelope::class.java,
+                    ttlMs = PROFILE_TTL_MS,
+                )?.items ?: return null
         otherFavoritesMem.put(key, fromDisk)
         return fromDisk
     }
@@ -92,11 +93,12 @@ object UserDiskCache {
     suspend fun getDiscussions(key: String): List<UserApi.Discussion>? {
         discussionMem.get(key)?.let { return it }
         val fromDisk =
-            discussionDisk.read<DiscussionListDiskEnvelope>(
-                key = key,
-                type = DiscussionListDiskEnvelope::class.java,
-                ttlMs = DISCUSSION_TTL_MS,
-            )?.items ?: return null
+            discussionDisk
+                .read<DiscussionListDiskEnvelope>(
+                    key = key,
+                    type = DiscussionListDiskEnvelope::class.java,
+                    ttlMs = DISCUSSION_TTL_MS,
+                )?.items ?: return null
         discussionMem.put(key, fromDisk)
         return fromDisk
     }
@@ -120,21 +122,23 @@ object UserDiskCache {
     ): List<AnimeinNotification>? {
         val key = "${userId ?: "0"}:$page"
         notificationMem.get(key)?.let { return it }
-        return notificationDisk.peek<NotificationListDiskEnvelope>(
-            key = key,
-            type = NotificationListDiskEnvelope::class.java,
-            ttlMs = NOTIFICATION_STALE_PEEK_MS,
-        )?.items
+        return notificationDisk
+            .peek<NotificationListDiskEnvelope>(
+                key = key,
+                type = NotificationListDiskEnvelope::class.java,
+                ttlMs = NOTIFICATION_STALE_PEEK_MS,
+            )?.items
     }
 
     suspend fun getNotifications(key: String): List<AnimeinNotification>? {
         notificationMem.get(key)?.let { return it }
         val fromDisk =
-            notificationDisk.read<NotificationListDiskEnvelope>(
-                key = key,
-                type = NotificationListDiskEnvelope::class.java,
-                ttlMs = NOTIFICATION_TTL_MS,
-            )?.items ?: return null
+            notificationDisk
+                .read<NotificationListDiskEnvelope>(
+                    key = key,
+                    type = NotificationListDiskEnvelope::class.java,
+                    ttlMs = NOTIFICATION_TTL_MS,
+                )?.items ?: return null
         notificationMem.put(key, fromDisk)
         return fromDisk
     }

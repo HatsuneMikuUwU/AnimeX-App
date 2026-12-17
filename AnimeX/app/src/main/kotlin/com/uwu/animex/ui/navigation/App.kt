@@ -299,7 +299,8 @@ fun App() {
                     top is Route.Nobar
             val playerBackdrop =
                 rememberBlurBackdrop(
-                    enabled = (playerActive && !playerExpanded && !hidePlayerOverlay) || (!online && !suppressOfflineBanner),
+                    enabled =
+                        (playerActive && !playerExpanded && !hidePlayerOverlay) || (!online && !suppressOfflineBanner),
                 )
             val backdropColor = MaterialTheme.colorScheme.background
             val systemCornerRadius = rememberNavSystemCornerRadius()

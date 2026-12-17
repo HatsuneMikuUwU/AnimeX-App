@@ -73,7 +73,6 @@ internal fun parseAuthTokens(
     )
 }
 
-
 internal object UserApiCore {
     private const val GUEST_APP_ID = "animein-apk"
     private const val GUEST_PACKAGE_NAME = "okeko.animein.stream"
@@ -238,7 +237,6 @@ internal object UserApiCore {
                 null
             }
         }
-
 
     internal suspend fun request(
         method: String,
@@ -450,7 +448,6 @@ internal object UserApiCore {
     private val activePokemonCache =
         TtlCache<String, String>(maxEntries = 32, ttlMs = TimeUnit.MINUTES.toMillis(30))
 
-
     internal fun clearActivePokemonCache() {
         activePokemonCache.clear()
     }
@@ -492,7 +489,6 @@ internal object UserApiCore {
         if (!resolved.isNullOrBlank()) activePokemonCache.put(userId, resolved)
         return resolved
     }
-
 
     internal suspend fun uploadMultipart(
         path: String,
@@ -586,7 +582,6 @@ internal object UserApiCore {
             obj ?: if (allowNonJsonSuccess) JsonObject() else throw ApiException.Parse()
         }
 
-
     internal fun parseJsonObject(text: String): JsonObject? {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return null
@@ -602,7 +597,6 @@ internal object UserApiCore {
         }
         return null
     }
-
 
     internal fun <T> parseList(
         root: JsonObject,

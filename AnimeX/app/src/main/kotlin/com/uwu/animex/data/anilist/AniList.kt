@@ -123,6 +123,7 @@ object AniList {
     val favorites: StateFlow<List<AniFavorite>> = _favorites.asStateFlow()
     private val favoritesType = object : TypeToken<List<AniFavorite>>() {}.type
     private val favoritesMutex = Mutex()
+
     @Volatile private var favoritesFetchedAtMs = 0L
     private val preloadCache = ConcurrentHashMap<String, SyncResult>()
     private val preloadAtMs = ConcurrentHashMap<String, Long>()
@@ -269,7 +270,14 @@ object AniList {
         _statsLoading.value = statsInflight.incrementAndGet() > 0
         try {
             val u =
-                runSuspendCatching { repo.withAuth { (repo.api as AniListApi).profile(it, previous?.stats) } }.getOrNull()
+                runSuspendCatching {
+                    repo.withAuth {
+                        (repo.api as AniListApi).profile(
+                            it,
+                            previous?.stats,
+                        )
+                    }
+                }.getOrNull()
                     ?: previous?.copy(id = fallback.id, name = fallback.name, avatar = fallback.avatar)
                     ?: fallback
             if (_loggedIn.value) {
