@@ -60,11 +60,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         splashScreen.setOnExitAnimationListener { splashView ->
-            val reduceMotion = runCatching { PlayerPrefs.reduceMotion.value }.getOrDefault(false)
-            if (reduceMotion) {
-                splashView.remove()
-                return@setOnExitAnimationListener
-            }
             splashView.view
                 .animate()
                 .alpha(0f)
