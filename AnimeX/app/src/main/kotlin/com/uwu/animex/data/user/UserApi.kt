@@ -1,100 +1,71 @@
 package com.uwu.animex.data.user
 
-import android.os.Build
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
-import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.ApiException
-import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.AnimeinNotification
-import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.data.model.MovieArtwork
-import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.model.MovieArtworkPage
 import com.uwu.animex.data.tv.TvPlayback
 import com.uwu.animex.data.tv.TvState
-import com.uwu.animex.ui.common.PokemonAvatar
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.job
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import okhttp3.FormBody
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
-import java.util.concurrent.TimeUnit
-
-internal data class AuthTokenBundle(
-    val guestToken: String? = null,
-    val accessToken: String? = null,
-    val refreshToken: String? = null,
-    val expiresAtMs: Long = 0L,
-    val refreshAtMs: Long = 0L,
-)
-
-internal fun parseAuthTokens(
-    root: JsonObject?,
-    nowMs: Long = System.currentTimeMillis(),
-): AuthTokenBundle {
-    val data = root?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject ?: return AuthTokenBundle()
-    val tokens = data.get("tokens")?.takeIf { it.isJsonObject }?.asJsonObject ?: data
-
-    fun JsonObject.str(key: String): String? =
-        get(key)
-            ?.takeIf { it.isJsonPrimitive }
-            ?.asString
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-
-    fun JsonObject.longVal(key: String): Long? =
-        get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->
-            runCatching { prim.asLong }.getOrNull() ?: prim.asString.trim().toLongOrNull()
-        }
-
-    val expiresInSec = tokens.longVal("expires_in")?.takeIf { it > 0L } ?: 600L
-    val refreshAfterSec =
-        tokens.longVal("refresh_after")?.takeIf { it > 0L }
-            ?: (expiresInSec - 60L).coerceAtLeast(expiresInSec / 2L).coerceAtLeast(30L)
-
-    return AuthTokenBundle(
-        guestToken = tokens.str("guest_token"),
-        accessToken = tokens.str("access_token"),
-        refreshToken = tokens.str("refresh_token"),
-        expiresAtMs = nowMs + expiresInSec * 1_000L,
-        refreshAtMs = nowMs + refreshAfterSec * 1_000L,
-    )
-}
 
 object UserApi {
-    const val APK_VER = "5.3.0"
-    private const val GUEST_APP_ID = "animein-apk"
-    private const val GUEST_PACKAGE_NAME = "okeko.animein.stream"
+    private val gson: Gson get() = UserApiCore.gson
 
-    private val gson = Gson()
-    private val jsonMedia = "application/json; charset=utf-8".toMediaType()
-    private val textMedia = "text/plain".toMediaType()
-    private val http get() = NetworkModule.apiClient
+    private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
 
-    private val guestMutex = Mutex()
-    private val refreshMutex = Mutex()
+    private fun dataOf(obj: JsonObject?): JsonObject? = UserApiCore.dataOf(obj)
+
+    private fun messageOf(obj: JsonObject?): String? = UserApiCore.messageOf(obj)
+
+    private fun pokemonFrom(obj: JsonObject?): String? = UserApiCore.pokemonFrom(obj)
+
+    private fun avatarOf(
+        user: JsonObject,
+        container: JsonObject? = null,
+    ): String? = UserApiCore.avatarOf(user, container)
+
+    private suspend fun fetchActivePokemonUrl(
+        userId: String,
+        key: String?,
+        accessToken: String?,
+    ): String? = UserApiCore.fetchActivePokemonUrl(userId, key, accessToken)
+
+    private fun <T> parseList(
+        root: JsonObject,
+        clazz: Class<T>,
+    ): List<T> = UserApiCore.parseList(root, clazz)
+
+    private suspend fun request(
+        path: String,
+        method: String = "GET",
+        query: Map<String, String> = emptyMap(),
+        form: Map<String, String>? = null,
+        jsonBody: JsonObject? = null,
+        authenticated: Boolean = false,
+        readOnly: Boolean = false,
+        allowNonJsonSuccess: Boolean = false,
+    ): JsonObject =
+        UserApiCore.request(
+            path = path,
+            method = method,
+            query = query,
+            form = form,
+            jsonBody = jsonBody,
+            authenticated = authenticated,
+            readOnly = readOnly,
+            allowNonJsonSuccess = allowNonJsonSuccess,
+        )
+
     private val _favoriteCache = MutableStateFlow<Map<String, Boolean>>(emptyMap())
     val favoriteCache: StateFlow<Map<String, Boolean>> = _favoriteCache.asStateFlow()
 
@@ -113,158 +84,15 @@ object UserApi {
         UserDiskCache.clearAll()
     }
 
-    @Volatile
-    private var guestToken: String? = null
 
-    @Volatile
-    private var guestRefreshAtMs: Long = 0L
+    suspend fun ensureGuestToken(forceRefresh: Boolean = false): String? =
+        UserApiCore.ensureGuestToken(forceRefresh)
 
-    private suspend fun domain(): String {
-        if (Api.activeDomain.isBlank()) Api.ensureReady()
-        val d = Api.activeDomain.trimEnd('/')
-        if (d.isBlank()) throw ApiException.Config(AppStrings.get(R.string.str_api_domain_is_not_ready_yet))
-        return "$d/"
-    }
-
-    private fun JsonObject.str(name: String): String? =
-        get(name)
-            ?.takeIf { it.isJsonPrimitive }
-            ?.asString
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-
-    private fun dataOf(obj: JsonObject?): JsonObject? = obj?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-
-    private fun messageOf(obj: JsonObject?): String? = obj?.str("message") ?: dataOf(obj)?.str("message")
-
-    private fun codeOf(obj: JsonObject?): String? = obj?.str("code") ?: dataOf(obj)?.str("code")
-
-    private fun deviceName(): String =
-        runCatching {
-            listOfNotNull(Build.MANUFACTURER?.trim(), Build.MODEL?.trim())
-                .filter { it.isNotEmpty() }
-                .distinct()
-                .joinToString(" ")
-                .ifBlank { "Android" }
-        }.getOrDefault("Android")
-
-    private fun authParams(forQuery: Boolean = false): Map<String, String> =
-        if (forQuery) mapOf("apk_ver" to APK_VER) else emptyMap()
-
-    private fun cacheGuestToken(bundle: AuthTokenBundle) {
-        val token = bundle.guestToken?.takeIf { it.isNotBlank() } ?: return
-        guestToken = token
-        guestRefreshAtMs = bundle.refreshAtMs
-    }
-
-    suspend fun ensureGuestToken(forceRefresh: Boolean = false): String? {
-        val now = System.currentTimeMillis()
-        val cached = guestToken
-        if (!forceRefresh && !cached.isNullOrBlank() && now < guestRefreshAtMs) {
-            return cached
-        }
-        return guestMutex.withLock {
-            val lockedNow = System.currentTimeMillis()
-            val lockedCached = guestToken
-            if (!forceRefresh && !lockedCached.isNullOrBlank() && lockedNow < guestRefreshAtMs) {
-                return@withLock lockedCached
-            }
-            val payload =
-                mapOf(
-                    "app_id" to GUEST_APP_ID,
-                    "package_name" to GUEST_PACKAGE_NAME,
-                    "timestamp" to (lockedNow / 1_000L),
-                )
-            val fetched =
-                runSuspendCatching {
-                    val root =
-                        request(
-                            method = "POST",
-                            path = NativeCore.path(NativeCore.AUTH_GUEST),
-                            jsonBody = payload,
-                            authed = false,
-                            includeGuestToken = false,
-                            allowAuthRetry = false,
-                        )
-                    parseAuthTokens(root, System.currentTimeMillis())
-                }.getOrNull()
-            if (fetched != null && !fetched.guestToken.isNullOrBlank()) {
-                cacheGuestToken(fetched)
-                fetched.guestToken
-            } else if (!forceRefresh) {
-                guestToken
-            } else {
-                null
-            }
-        }
-    }
-
-    suspend fun ensureAccessToken(forceRefresh: Boolean = false): String? {
-        val current = UserSession.accessToken() ?: return null
-        if (!forceRefresh && !UserSession.needsTokenRefresh()) return current
-        val refreshed = refreshAccessToken(expectedToken = current)
-        return refreshed ?: if (!forceRefresh) UserSession.accessToken() else null
-    }
+    suspend fun ensureAccessToken(forceRefresh: Boolean = false): String? =
+        UserApiCore.ensureAccessToken(forceRefresh)
 
     suspend fun refreshAccessToken(expectedToken: String? = null): String? =
-        refreshMutex.withLock {
-            val latest = UserSession.accessToken()
-            if (expectedToken != null &&
-                !latest.isNullOrBlank() &&
-                latest != expectedToken &&
-                !UserSession.needsTokenRefresh()
-            ) {
-                return@withLock latest
-            }
-            val refresh = UserSession.refreshToken() ?: return@withLock null
-            try {
-                val root =
-                    request(
-                        method = "POST",
-                        path = NativeCore.path(NativeCore.AUTH_REFRESH),
-                        jsonBody = mapOf("refresh_token" to refresh),
-                        authed = false,
-                        includeGuestToken = false,
-                        allowAuthRetry = false,
-                    )
-                val bundle = parseAuthTokens(root, System.currentTimeMillis())
-                cacheGuestToken(bundle)
-                val newAccess = bundle.accessToken ?: return@withLock null
-                UserSession.updateTokens(
-                    accessToken = newAccess,
-                    refreshToken = bundle.refreshToken,
-                    expiresAtMs = bundle.expiresAtMs,
-                    refreshAtMs = bundle.refreshAtMs,
-                )
-                newAccess
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: ApiException.Http) {
-                if (e.code == 401 || e.code == 403) {
-                    UserSession.clear()
-                    clearFavoriteCache()
-                }
-                null
-            } catch (e: ApiException.Remote) {
-                val msg = e.message.orEmpty()
-                if (msg.contains("refresh_token", ignoreCase = true) ||
-                    msg.contains("refresh token", ignoreCase = true) ||
-                    msg.contains("sesi tidak valid", ignoreCase = true) ||
-                    msg.contains("invalid session", ignoreCase = true) ||
-                    msg.contains("invalid token", ignoreCase = true) ||
-                    msg.contains("kedaluwarsa", ignoreCase = true) ||
-                    msg.contains("expired", ignoreCase = true) ||
-                    msg.contains("revoked", ignoreCase = true) ||
-                    msg.contains("unauthorized", ignoreCase = true)
-                ) {
-                    UserSession.clear()
-                    clearFavoriteCache()
-                }
-                null
-            } catch (_: Exception) {
-                null
-            }
-        }
+        UserApiCore.refreshAccessToken(expectedToken)
 
     suspend fun logout() {
         val token = UserSession.accessToken()
@@ -339,257 +167,10 @@ object UserApi {
         return messageOf(root) ?: AppStrings.get(R.string.str_forget_password_sent)
     }
 
-    private suspend fun request(
-        method: String,
-        path: String,
-        query: Map<String, String> = emptyMap(),
-        form: Map<String, String>? = null,
-        jsonBody: Any? = null,
-        multipartForm: Boolean = false,
-        authed: Boolean = false,
-        includeGuestToken: Boolean = true,
-        allowAuthRetry: Boolean = true,
-        extraHeaders: Map<String, String> = emptyMap(),
-        allowNonJsonSuccess: Boolean = false,
-    ): JsonObject =
-        withContext(Dispatchers.IO) {
-            val readOnly = method == "GET" || method == "DELETE"
-            val creds =
-                when {
-                    jsonBody != null -> emptyMap()
-                    authed -> authParams(forQuery = readOnly)
-                    readOnly -> mapOf("apk_ver" to APK_VER)
-                    else -> emptyMap()
-                }
-            val finalQuery = if (readOnly) query + creds else query
-            val finalForm =
-                when {
-                    readOnly || jsonBody != null -> form
-                    creds.isNotEmpty() -> form.orEmpty() + creds
-                    else -> form
-                }
-
-            val body =
-                when {
-                    jsonBody != null -> gson.toJson(jsonBody).toRequestBody(jsonMedia)
-                    multipartForm ->
-                        MultipartBody
-                            .Builder()
-                            .setType(MultipartBody.FORM)
-                            .apply {
-                                finalForm.orEmpty().forEach { (k, v) ->
-                                    addFormDataPart(k, null, v.toRequestBody(textMedia))
-                                }
-                            }.build()
-                    finalForm != null ->
-                        FormBody.Builder().apply { finalForm.forEach { (k, v) -> add(k, v) } }.build()
-                    method == "POST" || method == "PUT" ->
-                        ByteArray(0).toRequestBody(null)
-                    else -> null
-                }
-
-            fun build(
-                domain: String,
-                guest: String?,
-                bearer: String?,
-            ): Request {
-                val url =
-                    (domain.trimEnd('/') + "/" + path.trimStart('/'))
-                        .toHttpUrl()
-                        .newBuilder()
-                        .apply { finalQuery.forEach { (k, v) -> addQueryParameter(k, v) } }
-                        .build()
-                return Request
-                    .Builder()
-                    .url(url)
-                    .apply {
-                        header("Accept", "application/json")
-                        if (!guest.isNullOrBlank()) header("X-Guest-Token", guest)
-                        if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer")
-                        extraHeaders.forEach { (k, v) -> header(k, v) }
-                    }.method(method, body)
-                    .build()
-            }
-
-            suspend fun executeOnce(
-                domain: String,
-                guest: String?,
-                bearer: String?,
-            ): Pair<Int, JsonObject?> {
-                val call = http.newCall(build(domain, guest, bearer))
-                val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
-                return try {
-                    call.execute().use { r ->
-                        val text = r.body.string()
-                        val obj = parseJsonObject(text)
-                        r.code to obj
-                    }
-                } catch (e: IOException) {
-                    throw e.toApiException()
-                } finally {
-                    handle.dispose()
-                }
-            }
-
-            val authEndpoint = NativeCore.isAuthPath(path)
-            val sendGuestToken =
-                includeGuestToken &&
-                    (method == "GET" || method == "HEAD") &&
-                    !authEndpoint &&
-                    !NativeCore.isPrivatePath(path)
-
-            suspend fun send(domain: String): JsonObject {
-                var guest = if (sendGuestToken) ensureGuestToken() else null
-                var bearer = if (authed && !authEndpoint) ensureAccessToken() else null
-
-                var (code, obj) = executeOnce(domain, guest, bearer)
-                val initialMessage = messageOf(obj)
-                val authRequired =
-                    code == 401 ||
-                        code == 403 ||
-                        codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true) ||
-                        (
-                            authed &&
-                                initialMessage != null &&
-                                (
-                                    initialMessage.contains("login", ignoreCase = true) ||
-                                        initialMessage.contains("token", ignoreCase = true) ||
-                                        initialMessage.contains("sesi", ignoreCase = true)
-                                )
-                        )
-
-                if (authRequired && allowAuthRetry) {
-                    var retried = false
-                    if (authed) {
-                        val refreshed =
-                            if (!UserSession.refreshToken().isNullOrBlank()) {
-                                refreshAccessToken(expectedToken = bearer)
-                            } else {
-                                null
-                            }
-                        if (!refreshed.isNullOrBlank()) {
-                            bearer = refreshed
-                            retried = true
-                        } else if (sendGuestToken && !bearer.isNullOrBlank()) {
-                            bearer = null
-                            retried = true
-                        }
-                    }
-                    if (sendGuestToken) {
-                        val refreshedGuest = ensureGuestToken(forceRefresh = true)
-                        if (!refreshedGuest.isNullOrBlank() && refreshedGuest != guest) {
-                            guest = refreshedGuest
-                            retried = true
-                        }
-                    }
-                    if (retried) {
-                        val retryResult = executeOnce(domain, guest, bearer)
-                        code = retryResult.first
-                        obj = retryResult.second
-                    }
-                }
-
-                val errEl = obj?.get("error")
-                val flagged =
-                    errEl != null &&
-                        errEl.isJsonPrimitive &&
-                        (
-                            (errEl.asJsonPrimitive.isBoolean && errEl.asBoolean) ||
-                                errEl.asString.equals("true", ignoreCase = true) ||
-                                errEl.asString == "1"
-                        )
-                val message = messageOf(obj)
-                val isSuccessful = code in 200..299
-                when {
-                    !isSuccessful && message == null -> throw ApiException.Http(code)
-                    !isSuccessful || flagged -> throw ApiException.Remote(message ?: "API error")
-                }
-                return obj ?: if (allowNonJsonSuccess) JsonObject() else throw ApiException.Parse()
-            }
-
-            val current = domain()
-            if (readOnly) Api.withFallback { send(it) } else send(current)
-        }
-
-    private fun pokemonFrom(obj: JsonObject?): String? {
-        if (obj == null) return null
-        val active = obj.get("pokemon_active")
-        if (active != null && !active.isJsonNull) {
-            if (active.isJsonObject) {
-                val activeObj = active.asJsonObject
-                val id = activeObj.str("no") ?: activeObj.str("pokemon") ?: activeObj.str("id")
-                if (id != null) return id
-            } else if (active.isJsonPrimitive) {
-                val id = active.asString.trim().takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
-                if (id != null) return id
-            }
-        }
-        return obj.str("user_pokemon") ?: obj.str("pokemon")
-    }
-
-    private fun avatarOf(
-        user: JsonObject,
-        container: JsonObject? = null,
-    ): String? {
-        val pokemon = pokemonFrom(container) ?: pokemonFrom(user)
-        if (pokemon != null) {
-            PokemonAvatar.resolveUrl(pokemon)?.let { return it }
-        }
-        val avatar = user.str("avatar")
-        if (avatar != null) return avatar
-        val image = user.str("image")
-        val name = user.str("image_name")
-        return when {
-            name != null && image != null -> if (image.endsWith("/")) image + name else "$image/$name"
-            image != null && !image.endsWith("/") -> image
-            else -> user.str("image_masukotto")
-        }
-    }
-
-    private val activePokemonCache =
-        TtlCache<String, String>(maxEntries = 32, ttlMs = TimeUnit.MINUTES.toMillis(30))
 
     fun clearProfileCaches() {
         UserDiskCache.clearProfileCaches()
-        activePokemonCache.clear()
-    }
-
-    private suspend fun fetchActivePokemonUrl(
-        userId: String,
-        key: String?,
-        accessToken: String?,
-    ): String? {
-        activePokemonCache.get(userId)?.let { return it }
-        val query =
-            buildMap {
-                put("id_user_view", userId)
-                if (accessToken.isNullOrBlank()) {
-                    put("id_user", userId)
-                    if (!key.isNullOrBlank()) put("key_client", key)
-                }
-                put("apk_ver", APK_VER)
-            }
-        val extraHeaders =
-            if (!accessToken.isNullOrBlank()) {
-                mapOf("Authorization" to "Bearer $accessToken")
-            } else {
-                emptyMap()
-            }
-        val root =
-            runSuspendCatching {
-                request(
-                    "GET",
-                    NativeCore.path(NativeCore.USER_PROFILE),
-                    query = query,
-                    extraHeaders = extraHeaders,
-                )
-            }.getOrNull() ?: return null
-        val data = dataOf(root) ?: root
-        val user = data.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
-        val raw = pokemonFrom(data) ?: pokemonFrom(user)
-        val resolved = PokemonAvatar.resolveUrl(raw)
-        if (!resolved.isNullOrBlank()) activePokemonCache.put(userId, resolved)
-        return resolved
+        UserApiCore.clearActivePokemonCache()
     }
 
     private suspend fun fetchProfile(
@@ -845,7 +426,7 @@ object UserApi {
         fallbackMessage: String,
     ): UserProfile {
         val tokens = parseAuthTokens(root, System.currentTimeMillis())
-        cacheGuestToken(tokens)
+        UserApiCore.cacheGuestToken(tokens)
 
         val user = dataOf(root)?.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
         val id = user?.str("id")
@@ -914,7 +495,7 @@ object UserApi {
                     mapOf(
                         "username_or_email" to usernameOrEmail,
                         "password" to password,
-                        "device_name" to deviceName(),
+                        "device_name" to UserApiCore.deviceName(),
                     ),
                 includeGuestToken = false,
             )
@@ -956,159 +537,6 @@ object UserApi {
         fun body(): String = text ?: message ?: content ?: ""
     }
 
-    suspend fun discussionList(
-        movieId: String,
-        page: Int = 1,
-        force: Boolean = false,
-    ): List<Discussion> {
-        val cacheKey = "${UserSession.userId() ?: "0"}:movie:$movieId:$page"
-        if (!force) {
-            UserDiskCache.getDiscussions(cacheKey)?.let { return it }
-        }
-        val root =
-            request(
-                "GET",
-                NativeCore.path(NativeCore.DISCUSSION_LIST),
-                query =
-                    mapOf(
-                        "id_movie" to movieId,
-                        "page" to page.toString(),
-                    ),
-                authed = UserSession.isLoggedIn(),
-            )
-        return parseList(root, Discussion::class.java).also { UserDiskCache.putDiscussions(cacheKey, it) }
-    }
-
-    suspend fun discussionPost(
-        movieId: String,
-        text: String,
-    ): Discussion {
-        val root =
-            request(
-                "POST",
-                NativeCore.path(NativeCore.DISCUSSION_POST),
-                form = mapOf("text" to text, "id_movie" to movieId),
-                multipartForm = true,
-                authed = true,
-            )
-        UserDiskCache.clearDiscussions()
-        val data = dataOf(root) ?: root
-        return gson.fromJson(data, Discussion::class.java)
-    }
-
-    suspend fun discussionDelete(id: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.DISCUSSION_DELETE),
-            form = mapOf("id_movie_discussion" to id),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
-
-    suspend fun discussionEdit(
-        movieId: String,
-        id: String,
-        text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.DISCUSSION_EDIT),
-            form = mapOf("text" to text, "id_movie_discussion" to id, "id_movie" to movieId),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
-
-    suspend fun discussionReport(id: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.DISCUSSION_REPORT),
-            form = mapOf("id_discussion" to id),
-            authed = true,
-        )
-    }
-
-    suspend fun episodeCommentList(
-        episodeId: String,
-        page: Int = 0,
-        sort: String = "new",
-        force: Boolean = false,
-    ): List<Discussion> {
-        val cacheKey = "${UserSession.userId() ?: "0"}:episode:$episodeId:$page:$sort"
-        if (!force) {
-            UserDiskCache.getDiscussions(cacheKey)?.let { return it }
-        }
-        val root =
-            request(
-                "GET",
-                NativeCore.path(NativeCore.COMMENT_LIST),
-                query =
-                    mapOf(
-                        "id_episode" to episodeId,
-                        "page" to page.toString(),
-                        "sort" to sort,
-                    ),
-                authed = UserSession.isLoggedIn(),
-            )
-        return parseList(root, Discussion::class.java).also { UserDiskCache.putDiscussions(cacheKey, it) }
-    }
-
-    suspend fun episodeCommentPost(
-        episodeId: String,
-        text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.COMMENT_POST),
-            form = mapOf("text" to text, "id_episode" to episodeId),
-            multipartForm = true,
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
-
-    suspend fun episodeCommentDelete(id: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.COMMENT_DELETE),
-            form = mapOf("id_comment" to id),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
-
-    suspend fun episodeCommentEdit(
-        episodeId: String,
-        id: String,
-        text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.COMMENT_EDIT),
-            form = mapOf("text" to text, "id_comment" to id, "id_episode" to episodeId),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
-
-    suspend fun episodeCommentReport(id: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.COMMENT_REPORT),
-            form = mapOf("id_comment" to id),
-            authed = true,
-        )
-    }
-
-    suspend fun cuplixView(clipId: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.FYP_VIEW),
-            form = mapOf("id_fyp" to clipId),
-            authed = UserSession.isLoggedIn(),
-        )
-    }
 
     suspend fun setFavorite(
         movieId: String,
@@ -1231,86 +659,76 @@ object UserApi {
         UserSession.update { it.copy(shareFavorites = shared) }
     }
 
+
+    suspend fun discussionList(
+        movieId: String,
+        page: Int = 1,
+        force: Boolean = false,
+    ): List<Discussion> = UserApiSocial.discussionList(movieId, page, force)
+
+    suspend fun discussionPost(
+        movieId: String,
+        text: String,
+    ): Discussion = UserApiSocial.discussionPost(movieId, text)
+
+    suspend fun discussionDelete(id: String) = UserApiSocial.discussionDelete(id)
+
+    suspend fun discussionEdit(
+        movieId: String,
+        id: String,
+        text: String,
+    ) = UserApiSocial.discussionEdit(movieId, id, text)
+
+    suspend fun discussionReport(id: String) = UserApiSocial.discussionReport(id)
+
+    suspend fun episodeCommentList(
+        episodeId: String,
+        page: Int = 0,
+        sort: String = "new",
+        force: Boolean = false,
+    ): List<Discussion> = UserApiSocial.episodeCommentList(episodeId, page, sort, force)
+
+    suspend fun episodeCommentPost(
+        episodeId: String,
+        text: String,
+    ) = UserApiSocial.episodeCommentPost(episodeId, text)
+
+    suspend fun episodeCommentDelete(id: String) = UserApiSocial.episodeCommentDelete(id)
+
+    suspend fun episodeCommentEdit(
+        episodeId: String,
+        id: String,
+        text: String,
+    ) = UserApiSocial.episodeCommentEdit(episodeId, id, text)
+
+    suspend fun episodeCommentReport(id: String) = UserApiSocial.episodeCommentReport(id)
+
+    suspend fun cuplixView(clipId: String) = UserApiSocial.cuplixView(clipId)
+
     suspend fun cuplixLike(
         clipId: String,
         liked: Boolean,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.FYP_LIKE),
-            form = mapOf("id_fyp" to clipId, "action" to if (liked) "Y" else "N"),
-            authed = true,
-        )
-    }
+    ) = UserApiSocial.cuplixLike(clipId, liked)
 
     suspend fun cuplixCommentList(
         clipId: String,
         force: Boolean = false,
-    ): List<Discussion> {
-        val cacheKey = "${UserSession.userId() ?: "0"}:cuplix:$clipId"
-        if (!force) {
-            UserDiskCache.getDiscussions(cacheKey)?.let { return it }
-        }
-        val root =
-            request(
-                "GET",
-                NativeCore.path(NativeCore.FYP_COMMENT_LIST),
-                query = mapOf("id_fyp" to clipId),
-                authed = UserSession.isLoggedIn(),
-            )
-        return parseList(root, Discussion::class.java).also { UserDiskCache.putDiscussions(cacheKey, it) }
-    }
+    ): List<Discussion> = UserApiSocial.cuplixCommentList(clipId, force)
 
     suspend fun cuplixCommentPost(
         clipId: String,
         text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.FYP_COMMENT_POST),
-            form = mapOf("id_fyp" to clipId, "comment" to text),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
+    ) = UserApiSocial.cuplixCommentPost(clipId, text)
 
     suspend fun cuplixCommentEdit(
         clipId: String,
         commentId: String,
         text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.FYP_COMMENT_EDIT),
-            form =
-                mapOf(
-                    "id_fyp" to clipId,
-                    "id_fyp_comment" to commentId,
-                    "comment" to text,
-                ),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
+    ) = UserApiSocial.cuplixCommentEdit(clipId, commentId, text)
 
-    suspend fun cuplixCommentDelete(commentId: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.FYP_COMMENT_DELETE),
-            form = mapOf("id_fyp_comment" to commentId),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
+    suspend fun cuplixCommentDelete(commentId: String) = UserApiSocial.cuplixCommentDelete(commentId)
 
-    suspend fun cuplixCommentReport(commentId: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.FYP_COMMENT_REPORT),
-            form = mapOf("id_comment" to commentId),
-            authed = true,
-        )
-    }
+    suspend fun cuplixCommentReport(commentId: String) = UserApiSocial.cuplixCommentReport(commentId)
 
     suspend fun userCuplixSave(
         episodeId: String,
@@ -1318,117 +736,39 @@ object UserApi {
         endMs: Long,
         caption: String,
         thumbnailBytes: ByteArray,
-    ) {
-        val cleanId = episodeId.trim()
-        val cleanCaption = caption.trim()
-        if (cleanId.isEmpty() || cleanCaption.isEmpty()) return
-        uploadMultipart(
-            path = NativeCore.path(NativeCore.USER_FYP_SAVE),
-            fields =
-                mapOf(
-                    "id_episode" to cleanId,
-                    "time_start" to startMs.coerceAtLeast(0L).toString(),
-                    "time_end" to endMs.coerceAtLeast(startMs + 1_000L).toString(),
-                    "caption" to cleanCaption,
-                ),
-            fileField = "thumbnail",
-            fileName = "temp_bitmap.png",
-            bytes = thumbnailBytes,
-        )
-    }
+    ) = UserApiSocial.userCuplixSave(episodeId, startMs, endMs, caption, thumbnailBytes)
 
-    suspend fun userCuplixDelete(fypId: String) {
-        val cleanId = fypId.trim()
-        if (cleanId.isEmpty()) return
-        request(
-            "POST",
-            NativeCore.path(NativeCore.USER_FYP_DELETE),
-            form = mapOf("id_fyp" to cleanId),
-            authed = true,
-        )
-    }
+    suspend fun userCuplixDelete(fypId: String) = UserApiSocial.userCuplixDelete(fypId)
 
     suspend fun episodeCommentAction(
         commentId: String,
         type: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.COMMENT_ACTION),
-            form = mapOf("id_comment" to commentId, "type" to type),
-            authed = true,
-        )
-        UserDiskCache.clearDiscussions()
-    }
+    ) = UserApiSocial.episodeCommentAction(commentId, type)
 
     suspend fun episodeCommentReplies(
         commentId: String,
         page: Int = 1,
         sort: String = "new",
-    ): List<Discussion> {
-        val root = request(
-            "GET",
-            NativeCore.path(NativeCore.REPLY_LIST),
-            query = mapOf("id_comment" to commentId, "page" to page.toString(), "sort" to sort),
-            authed = UserSession.isLoggedIn(),
-        )
-        return parseList(root, Discussion::class.java)
-    }
+    ): List<Discussion> = UserApiSocial.episodeCommentReplies(commentId, page, sort)
 
     suspend fun episodeCommentReply(
         commentId: String,
         text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.REPLY_POST),
-            form = mapOf("id_comment" to commentId, "text" to text),
-            multipartForm = true,
-            authed = true,
-        )
-    }
+    ) = UserApiSocial.episodeCommentReply(commentId, text)
 
     suspend fun episodeReplyAction(
         replyId: String,
         type: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.REPLY_ACTION),
-            form = mapOf("id_comment_replay" to replyId, "type" to type),
-            authed = true,
-        )
-    }
+    ) = UserApiSocial.episodeReplyAction(replyId, type)
 
     suspend fun episodeReplyEdit(
         replyId: String,
         text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.REPLY_EDIT),
-            form = mapOf("id_comment_replay" to replyId, "text" to text),
-            authed = true,
-        )
-    }
+    ) = UserApiSocial.episodeReplyEdit(replyId, text)
 
-    suspend fun episodeReplyDelete(replyId: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.REPLY_DELETE),
-            form = mapOf("id_comment_replay" to replyId),
-            authed = true,
-        )
-    }
+    suspend fun episodeReplyDelete(replyId: String) = UserApiSocial.episodeReplyDelete(replyId)
 
-    suspend fun episodeReplyReport(replyId: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.REPLY_REPORT),
-            form = mapOf("id_comment_replay" to replyId),
-            authed = true,
-        )
-    }
+    suspend fun episodeReplyReport(replyId: String) = UserApiSocial.episodeReplyReport(replyId)
 
     suspend fun moviePosters(
         movieId: String,
@@ -1453,298 +793,42 @@ object UserApi {
         page: Int,
         sort: String,
         forceRefresh: Boolean,
-    ): MovieArtworkPage {
-        val cacheKey = ArtworkGalleryCache.key(listKey, movieId, sort, page, UserSession.userId())
-        if (!forceRefresh) {
-            ArtworkGalleryCache.get(cacheKey)?.let { return it }
-        }
-        val root =
-            request(
-                method = "GET",
-                path = path,
-                query =
-                    mapOf(
-                        "id_movie" to movieId,
-                        "page" to page.coerceAtLeast(0).toString(),
-                        "sort" to sort,
-                    ),
-                authed = UserSession.isLoggedIn(),
-            )
-        val data = dataOf(root)
-        val arr = data?.get(listKey)?.takeIf { it.isJsonArray }?.asJsonArray
-        val items =
-            if (arr != null) {
-                val type = TypeToken.getParameterized(List::class.java, MovieArtwork::class.java).type
-                runCatching { gson.fromJson<List<MovieArtwork>>(arr, type) }.getOrNull().orEmpty()
-            } else {
-                emptyList()
-            }
-        val mineEl = data?.get("mine")?.takeIf { it.isJsonObject }?.asJsonObject
-        val mine = mineEl?.let { runCatching { gson.fromJson(it, MovieArtworkMine::class.java) }.getOrNull() }
-        val result = MovieArtworkPage(items = items, mine = mine)
-        ArtworkGalleryCache.put(cacheKey, result)
-        return result
-    }
+    ): MovieArtworkPage = UserApiSocial.moviePosters(movieId, page, sort, forceRefresh, page, sort, forceRefresh, listKey, movieId, page, sort, forceRefresh)
 
     suspend fun moviePosterAction(
         posterId: String,
         type: String,
-    ) {
-        request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MOVIE_POSTER_ACTION),
-            form = mapOf("id_movie_poster" to posterId, "type" to type),
-            authed = true,
-        )
-        ArtworkGalleryCache.invalidateKind("poster")
-    }
+    ) = UserApiSocial.moviePosterAction(posterId, type)
 
     suspend fun movieCoverAction(
         coverId: String,
         type: String,
-    ) {
-        request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MOVIE_COVER_ACTION),
-            form = mapOf("id_movie_cover" to coverId, "type" to type),
-            authed = true,
-        )
-        ArtworkGalleryCache.invalidateKind("cover")
-    }
+    ) = UserApiSocial.movieCoverAction(coverId, type)
 
-    suspend fun moviePosterReport(posterId: String) {
-        request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MOVIE_POSTER_REPORT),
-            form = mapOf("id_movie_poster" to posterId),
-            authed = true,
-        )
-    }
+    suspend fun moviePosterReport(posterId: String) = UserApiSocial.moviePosterReport(posterId)
 
-    suspend fun movieCoverReport(coverId: String) {
-        request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MOVIE_COVER_REPORT),
-            form = mapOf("id_movie_cover" to coverId),
-            authed = true,
-        )
-    }
+    suspend fun movieCoverReport(coverId: String) = UserApiSocial.movieCoverReport(coverId)
 
-    suspend fun moviePosterDelete(posterId: String) {
-        request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MOVIE_POSTER_DELETE),
-            form = mapOf("id_movie_poster" to posterId),
-            authed = true,
-        )
-        ArtworkGalleryCache.invalidateKind("poster")
-    }
+    suspend fun moviePosterDelete(posterId: String) = UserApiSocial.moviePosterDelete(posterId)
 
-    suspend fun movieCoverDelete(coverId: String) {
-        request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MOVIE_COVER_DELETE),
-            form = mapOf("id_movie_cover" to coverId),
-            authed = true,
-        )
-        ArtworkGalleryCache.invalidateKind("cover")
-    }
+    suspend fun movieCoverDelete(coverId: String) = UserApiSocial.movieCoverDelete(coverId)
 
     suspend fun uploadMoviePoster(
         movieId: String,
         fileName: String,
         bytes: ByteArray,
-    ) {
-        uploadMultipart(
-            path = NativeCore.path(NativeCore.MOVIE_POSTER_UPLOAD),
-            fields = mapOf("id_movie" to movieId),
-            fileField = "userfile",
-            fileName = fileName,
-            bytes = bytes,
-        )
-        ArtworkGalleryCache.invalidateMovie("poster", movieId)
-    }
+    ) = UserApiSocial.uploadMoviePoster(movieId, fileName, bytes)
 
     suspend fun uploadMovieCover(
         movieId: String,
         fileName: String,
         bytes: ByteArray,
-    ) {
-        uploadMultipart(
-            path = NativeCore.path(NativeCore.MOVIE_COVER_UPLOAD),
-            fields = mapOf("id_movie" to movieId),
-            fileField = "userfile",
-            fileName = fileName,
-            bytes = bytes,
-        )
-        ArtworkGalleryCache.invalidateMovie("cover", movieId)
-    }
-
-    private suspend fun uploadMultipart(
-        path: String,
-        fields: Map<String, String>,
-        fileField: String,
-        fileName: String,
-        bytes: ByteArray,
-        allowNonJsonSuccess: Boolean = false,
-    ): JsonObject =
-        withContext(Dispatchers.IO) {
-            val d = domain()
-            val creds = authParams()
-            val allFields = fields + creds
-            val media = "application/octet-stream".toMediaType()
-            val body =
-                MultipartBody
-                    .Builder()
-                    .setType(MultipartBody.FORM)
-                    .apply {
-                        allFields.forEach { (k, v) ->
-                            addFormDataPart(k, null, v.toRequestBody(textMedia))
-                        }
-                        addFormDataPart(fileField, fileName, bytes.toRequestBody(media))
-                    }.build()
-
-            suspend fun executeOnce(bearer: String?): Pair<Int, JsonObject?> {
-                val url = (d.trimEnd('/') + "/" + path.trimStart('/')).toHttpUrl()
-                val req =
-                    Request
-                        .Builder()
-                        .url(url)
-                        .apply {
-                            header("Accept", "application/json")
-                            if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer")
-                        }.post(body)
-                        .build()
-                val call = http.newCall(req)
-                val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
-                return try {
-                    call.execute().use { r ->
-                        val text = r.body.string()
-                        val obj = parseJsonObject(text)
-                        r.code to obj
-                    }
-                } catch (e: IOException) {
-                    throw e.toApiException()
-                } finally {
-                    handle.dispose()
-                }
-            }
-
-            var bearer = ensureAccessToken()
-            var (code, obj) = executeOnce(bearer)
-            val initialMessage = messageOf(obj)
-            val authRequired =
-                code == 401 ||
-                    code == 403 ||
-                    codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true) ||
-                    (
-                        initialMessage != null &&
-                            (
-                                initialMessage.contains("login", ignoreCase = true) ||
-                                    initialMessage.contains("token", ignoreCase = true) ||
-                                    initialMessage.contains("sesi", ignoreCase = true)
-                            )
-                    )
-            if (authRequired && !UserSession.refreshToken().isNullOrBlank()) {
-                val refreshed = refreshAccessToken(expectedToken = bearer)
-                if (!refreshed.isNullOrBlank()) {
-                    bearer = refreshed
-                    val retryRes = executeOnce(bearer)
-                    code = retryRes.first
-                    obj = retryRes.second
-                }
-            }
-
-            val errEl = obj?.get("error")
-            val flagged =
-                errEl != null &&
-                    !errEl.isJsonNull &&
-                    (
-                        (errEl.isJsonPrimitive && errEl.asJsonPrimitive.isBoolean && errEl.asBoolean) ||
-                            (errEl.isJsonPrimitive && errEl.asString.equals("true", ignoreCase = true))
-                    )
-            val message = messageOf(obj)
-            val isSuccessful = code in 200..299
-            when {
-                !isSuccessful && message == null -> throw ApiException.Http(code)
-                !isSuccessful || flagged -> throw ApiException.Remote(message ?: "API error")
-            }
-            obj ?: if (allowNonJsonSuccess) JsonObject() else throw ApiException.Parse()
-        }
+    ) = UserApiSocial.uploadMovieCover(movieId, fileName, bytes)
 
     suspend fun chatData(
         highestId: String? = null,
         lowestId: String? = null,
-    ): GlobalChatFeed {
-        val query =
-            buildMap {
-                highestId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("highest_id", it) }
-                lowestId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("lowest_id", it) }
-            }
-        val root =
-            request(
-                "GET",
-                NativeCore.path(NativeCore.CHAT_DATA),
-                query = query,
-                authed = UserSession.isLoggedIn(),
-            )
-        return withContext(Dispatchers.Default) {
-            val dataObj = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-            val listType = TypeToken.getParameterized(List::class.java, GlobalChatMessage::class.java).type
-
-            fun parseArray(key: String): List<GlobalChatMessage> {
-                val arr =
-                    dataObj?.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
-                        ?: root.get(key)?.takeIf { it.isJsonArray }?.asJsonArray
-                        ?: return emptyList()
-                return runCatching { gson.fromJson<List<GlobalChatMessage>>(arr, listType) }.getOrNull().orEmpty()
-            }
-
-            val newsEl = dataObj?.get("news") ?: root.get("news")
-            val newsText =
-                when {
-                    newsEl == null || newsEl.isJsonNull -> null
-                    newsEl.isJsonPrimitive -> newsEl.asString.trim().takeIf {
-                        it.isNotEmpty() &&
-                            !it.equals("null", true)
-                    }
-                    newsEl.isJsonObject ->
-                        newsEl.asJsonObject
-                            .get("value")
-                            ?.takeIf { it.isJsonPrimitive }
-                            ?.asString
-                            ?.trim()
-                            ?.takeIf { it.isNotEmpty() && !it.equals("null", true) }
-                    else -> null
-                }
-            val refreshRaw =
-                dataObj
-                    ?.get("refresh")
-                    ?.takeIf { it.isJsonPrimitive }
-                    ?.asString
-                    ?.trim()
-                    ?.toLongOrNull()
-                    ?: root
-                        .get("refresh")
-                        ?.takeIf { it.isJsonPrimitive }
-                        ?.asString
-                        ?.trim()
-                        ?.toLongOrNull()
-            val refreshMs =
-                when {
-                    refreshRaw == null || refreshRaw <= 0L -> 5_000L
-                    refreshRaw < 1_000L -> refreshRaw * 1_000L
-                    else -> refreshRaw
-                }.coerceIn(4_000L, 30_000L)
-
-            GlobalChatFeed(
-                messages = parseArray("chat"),
-                updates = parseArray("chat_update"),
-                news = newsText,
-                refreshMs = refreshMs,
-            )
-        }
-    }
+    ): GlobalChatFeed = UserApiSocial.chatData(highestId, lowestId)
 
     suspend fun chatSend(
         text: String,
@@ -1752,220 +836,28 @@ object UserApi {
         movieId: String? = null,
         imageFileName: String? = null,
         imageBytes: ByteArray? = null,
-    ) {
-        val fields =
-            buildMap {
-                put("text", text)
-                put("id_chat_replay", replyToId?.trim()?.takeIf { it.isNotEmpty() } ?: "0")
-                movieId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("id_movie", it) }
-            }
-        val path = NativeCore.path(NativeCore.CHAT_SEND)
-        if (imageBytes != null && imageBytes.isNotEmpty()) {
-            uploadMultipart(
-                path = path,
-                fields = fields,
-                fileField = "image",
-                fileName = imageFileName?.takeIf { it.isNotBlank() } ?: "chat.jpg",
-                bytes = imageBytes,
-            )
-        } else {
-            request(
-                "POST",
-                path,
-                form = fields,
-                multipartForm = true,
-                authed = true,
-            )
-        }
-    }
+    ) = UserApiSocial.chatSend(text, replyToId, movieId, imageFileName, imageBytes)
 
     suspend fun chatEdit(
         chatId: String,
         text: String,
-    ) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.CHAT_EDIT),
-            form = mapOf("id_chat" to chatId, "text" to text),
-            authed = true,
-            allowNonJsonSuccess = true,
-        )
-    }
+    ) = UserApiSocial.chatEdit(chatId, text)
 
-    suspend fun chatDelete(chatId: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.CHAT_DELETE),
-            form = mapOf("id_chat" to chatId),
-            authed = true,
-            allowNonJsonSuccess = true,
-        )
-    }
+    suspend fun chatDelete(chatId: String) = UserApiSocial.chatDelete(chatId)
 
-    suspend fun chatReport(chatId: String) {
-        request(
-            "POST",
-            NativeCore.path(NativeCore.CHAT_REPORT),
-            form = mapOf("id_chat" to chatId),
-            authed = true,
-            allowNonJsonSuccess = true,
-        )
-    }
+    suspend fun chatReport(chatId: String) = UserApiSocial.chatReport(chatId)
 
     suspend fun userNotifications(
         page: Int = 1,
         force: Boolean = false,
-    ): List<AnimeinNotification> {
-        val cacheKey = "${UserSession.userId() ?: "0"}:$page"
-        if (!force) {
-            UserDiskCache.getNotifications(cacheKey)?.let { return it }
-        }
-        val root =
-            request(
-                "GET",
-                NativeCore.path(NativeCore.USER_NOTIFICATION_LIST),
-                query = mapOf("page" to page.toString()),
-                authed = true,
-            )
-        val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-        val arr = data?.get("notification")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
-        val type = TypeToken.getParameterized(List::class.java, AnimeinNotification::class.java).type
-        val parsed = runCatching { gson.fromJson<List<AnimeinNotification>>(arr, type) }.getOrNull().orEmpty()
-        UserDiskCache.putNotifications(cacheKey, parsed)
-        return parsed
-    }
+    ): List<AnimeinNotification> = UserApiSocial.userNotifications(page, force)
 
-    private fun parseJsonObject(text: String): JsonObject? {
-        val trimmed = text.trim()
-        if (trimmed.isEmpty()) return null
-        runCatching {
-            JsonParser.parseString(trimmed).takeIf { it.isJsonObject }?.asJsonObject
-        }.getOrNull()?.let { return it }
-        val start = trimmed.indexOf('{')
-        val end = trimmed.lastIndexOf('}')
-        if (start >= 0 && end > start) {
-            return runCatching {
-                JsonParser.parseString(trimmed.substring(start, end + 1)).takeIf { it.isJsonObject }?.asJsonObject
-            }.getOrNull()
-        }
-        return null
-    }
-
-    suspend fun tvState(channelId: String = TvState.DEFAULT_CHANNEL_ID): TvState {
-        val root =
-            request(
-                method = "GET",
-                path = NativeCore.path(NativeCore.TV_STATE),
-                query = mapOf("channel_id" to channelId),
-                authed = UserSession.isLoggedIn(),
-                extraHeaders = mapOf("Cache-Control" to "no-store"),
-            )
-        val data =
-            root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-                ?: root
-        return gson.fromJson(data, TvState::class.java) ?: TvState(channelId = channelId)
-    }
+    suspend fun tvState(channelId: String = TvState.DEFAULT_CHANNEL_ID): TvState = UserApiSocial.tvState(channelId)
 
     suspend fun tvPlayback(
         channelId: String = TvState.DEFAULT_CHANNEL_ID,
         slotId: String,
-    ): TvPlayback? {
-        val root =
-            request(
-                method = "GET",
-                path = NativeCore.path(NativeCore.TV_PLAYBACK),
-                query = mapOf("channel_id" to channelId, "slot_id" to slotId),
-                authed = UserSession.isLoggedIn(),
-                extraHeaders = mapOf("Cache-Control" to "no-store"),
-            )
-        val data =
-            root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-                ?: root
-        val playbackObj =
-            data.get("playback")?.takeIf { it.isJsonObject }?.asJsonObject
-                ?: data
-        return runCatching { gson.fromJson(playbackObj, TvPlayback::class.java) }.getOrNull()
-    }
+    ): TvPlayback? = UserApiSocial.tvPlayback(channelId, slotId)
 
-    suspend fun reportUseServerUser(episodeServerId: String) {
-        val serverId = episodeServerId.trim()
-        if (serverId.isEmpty()) return
-        request(
-            method = "GET",
-            path = NativeCore.path(NativeCore.MOVIE_STREAM_USE_SERVER_USER),
-            query = mapOf("id_episode_server" to serverId),
-            authed = UserSession.isLoggedIn(),
-            extraHeaders = mapOf("Cache-Control" to "no-store"),
-        )
-    }
-
-    private fun <T> parseList(
-        root: JsonObject,
-        clazz: Class<T>,
-    ): List<T> = parseUserApiList(gson, root, clazz)
-}
-
-data class GlobalChatFeed(
-    val messages: List<GlobalChatMessage> = emptyList(),
-    val updates: List<GlobalChatMessage> = emptyList(),
-    val news: String? = null,
-    val refreshMs: Long = 5_000L,
-)
-
-data class OtherUserProfile(
-    val id: String,
-    val username: String? = null,
-    val image: String? = null,
-    val views: Long = 0L,
-    val likes: Long = 0L,
-    val contribs: Long = 0L,
-    val dateJoin: String? = null,
-    val rankBattle: Int = 0,
-    val likedByMe: Boolean = false,
-    val favoriteCount: Int = 0,
-)
-
-data class AnimeinHistoryItem(
-    val id_history: String? = null,
-    val movie: String? = null,
-    val key_time_stream: String? = null,
-    val id: String? = null,
-    val index: String? = null,
-    val title: String? = null,
-    val image: String? = null,
-    val views: String? = null,
-    val key_time: String? = null,
-    val id_movie: String? = null,
-)
-
-internal fun <T> parseUserApiList(
-    gson: Gson,
-    root: JsonObject,
-    clazz: Class<T>,
-): List<T> {
-    fun JsonObject.safeArray(key: String) = get(key)?.takeIf { it.isJsonArray }?.asJsonArray
-
-    val data = root.get("data")
-    val arr =
-        when {
-            data == null || data.isJsonNull -> null
-            data.isJsonArray -> data.asJsonArray
-            data.isJsonObject -> {
-                val o = data.asJsonObject
-                o.safeArray("list")
-                    ?: o.safeArray("data")
-                    ?: o.safeArray("items")
-                    ?: o.safeArray("discussion")
-                    ?: o.safeArray("movie_discussion")
-                    ?: o.safeArray("comment")
-                    ?: o.safeArray("comment_replay")
-                    ?: o.safeArray("movie")
-                    ?: o.safeArray("episode")
-                    ?: o.safeArray("fyp")
-            }
-            else -> null
-        } ?: root.safeArray("list")
-    if (arr == null) return emptyList()
-    val type = TypeToken.getParameterized(List::class.java, clazz).type
-    return runCatching { gson.fromJson<List<T>>(arr, type) }.getOrNull().orEmpty()
+    suspend fun reportUseServerUser(episodeServerId: String) = UserApiSocial.reportUseServerUser(episodeServerId)
 }
