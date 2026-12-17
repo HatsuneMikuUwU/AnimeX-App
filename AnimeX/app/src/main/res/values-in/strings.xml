@@ -191,7 +191,7 @@
     <string name="str_age_rating">Rating usia</string>
     <string name="str_scored_by">Dinilai oleh</string>
     <string name="str_tags">Tag</string>
-    <string name="str_staff">Staf utama</string>
+    <string name="str_main_staff">Staf utama</string>
     <string name="str_background">Latar belakang</string>
     <string name="str_external_links">Tautan eksternal</string>
     <string name="fmt_search_failed">Gagal nyari: %1$s</string>

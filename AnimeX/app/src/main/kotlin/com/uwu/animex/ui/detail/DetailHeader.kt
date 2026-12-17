@@ -940,7 +940,7 @@ private fun TrackerStaffCard(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_staff), Icons.Outlined.Person)
+            CardLabel(AppStrings.get(R.string.str_main_staff), Icons.Outlined.Person)
             Column(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

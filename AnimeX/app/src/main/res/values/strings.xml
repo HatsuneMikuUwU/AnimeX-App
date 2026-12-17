@@ -195,7 +195,7 @@
     <string name="str_age_rating">Age rating</string>
     <string name="str_scored_by">Scored by</string>
     <string name="str_tags">Tags</string>
-    <string name="str_staff">Main staff</string>
+    <string name="str_main_staff">Main staff</string>
     <string name="str_background">Background</string>
     <string name="str_external_links">External links</string>
     <string name="fmt_search_failed">Search failed: %1$s</string>
