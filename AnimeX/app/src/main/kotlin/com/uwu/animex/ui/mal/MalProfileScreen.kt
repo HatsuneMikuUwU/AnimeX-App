@@ -19,16 +19,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.mal.Mal
-import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.mal.hasStatsData
 import com.uwu.animex.data.mal.toListStats
 import com.uwu.animex.ui.common.AppDialog
@@ -42,36 +41,26 @@ import com.uwu.animex.ui.profile.ProfileInfo
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.profile.prettyDate
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.MalProfileViewModel
 
 @Composable
 fun MalProfileScreen(
     onBack: () -> Unit = {},
     onOpenDetail: (String) -> Unit = {},
+    viewModel: MalProfileViewModel = viewModel(),
 ) {
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
     val snackbar = remember { SnackbarHostState() }
     var confirmLogout by remember { mutableStateOf(false) }
 
-    val loggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
-    val message by Mal.message.collectAsStateWithLifecycle()
+    val loggedIn by viewModel.loggedIn.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
 
-    LaunchedEffect(loggedIn) {
-        if (loggedIn) {
-            val _ = runCatching { Mal.refreshUser() }
-        }
-    }
-    LaunchedEffect(loggedIn) {
-        if (loggedIn) {
-            val _ = runCatching { MalLibrary.refresh(force = MalLibrary.lacksStatsData()) }
-        }
-    }
     LaunchedEffect(message) {
         message?.let {
             snackbar.showSnackbar(it)
-            Mal.clearMessage()
+            viewModel.clearMessage()
         }
     }
 
@@ -88,7 +77,7 @@ fun MalProfileScreen(
             },
             confirmButton = {
                 DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
-                    Mal.logout()
+                    viewModel.logout()
                     confirmLogout = false
                 }
             },
@@ -96,18 +85,17 @@ fun MalProfileScreen(
         )
     }
 
-    val busy by Mal.busy.collectAsStateWithLifecycle()
-    val userState by Mal.user.collectAsStateWithLifecycle()
-    val libraryItems by MalLibrary.items.collectAsStateWithLifecycle()
-    val libraryRefreshing by MalLibrary.refreshing.collectAsStateWithLifecycle()
-    val libraryError by MalLibrary.error.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val userState by viewModel.user.collectAsStateWithLifecycle()
+    val libraryItems by viewModel.libraryItems.collectAsStateWithLifecycle()
+    val libraryRefreshing by viewModel.libraryRefreshing.collectAsStateWithLifecycle()
+    val libraryError by viewModel.libraryError.collectAsStateWithLifecycle()
+    val pullRefreshing by viewModel.pullRefreshing.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var pullRefreshing by remember { mutableStateOf(false) }
     val listStats = remember(libraryItems) { libraryItems.toListStats() }
     val libraryReady =
         libraryItems.hasStatsData() ||
-            (libraryItems.isEmpty() && MalLibrary.loaded && libraryError == null)
+            (libraryItems.isEmpty() && viewModel.libraryLoaded && libraryError == null)
     val libraryFailed = !libraryReady && !libraryRefreshing && libraryError != null
     val libraryLoading = !libraryReady && !libraryFailed
     ProfileScaffold(
@@ -130,25 +118,7 @@ fun MalProfileScreen(
             },
         tabs = if (loggedIn) ProfileTabState(tab) { tab = it } else null,
         refreshing = pullRefreshing,
-        onRefresh =
-            if (loggedIn) {
-                {
-                    scope.launch {
-                        pullRefreshing = true
-                        try {
-                            coroutineScope {
-                                launch { val _ = runCatching { Mal.refreshUser() } }
-                                launch { val _ = runCatching { MalLibrary.refresh(force = true) } }
-                                launch { val _ = runCatching { Mal.refreshHistory() } }
-                            }
-                        } finally {
-                            pullRefreshing = false
-                        }
-                    }
-                }
-            } else {
-                null
-            },
+        onRefresh = if (loggedIn) ({ viewModel.refreshAll() }) else null,
     ) {
         if (!loggedIn) {
             LoginPrompt(
@@ -156,11 +126,11 @@ fun MalProfileScreen(
                 description = AppStrings.get(R.string.str_watch_progress_and_anime_status_will),
                 buttonText = AppStrings.get(R.string.str_log_in_with_mal),
                 busy = busy,
-                onLogin = { Mal.startLogin(ctx) },
+                onLogin = { viewModel.startLogin(ctx) },
             )
         } else {
             val user = userState
-            val historyState by Mal.history.collectAsStateWithLifecycle()
+            val historyState by viewModel.history.collectAsStateWithLifecycle()
             ProfileContent(
                 info =
                     ProfileInfo(
@@ -174,10 +144,10 @@ fun MalProfileScreen(
                 historyContent = {
                     ProfileHistorySection(
                         state = historyState,
-                        onLoad = { scope.launch { Mal.refreshHistory() } },
+                        onLoad = { viewModel.refreshHistory() },
                         onOpenDetail = onOpenDetail,
-                        movieIdFor = { Mal.movieIdFor(it) },
-                        link = { movieId, malId -> Mal.link(movieId, malId) },
+                        movieIdFor = { viewModel.movieIdFor(it) },
+                        link = { movieId, malId -> viewModel.link(movieId, malId) },
                         snackbar = snackbar,
                         failedMessage = AppStrings.get(R.string.str_failed_to_load_mal_history),
                     )
@@ -188,14 +158,7 @@ fun MalProfileScreen(
                     s = listStats,
                     libraryLoading = libraryLoading,
                     libraryFailed = libraryFailed,
-                    onRetry = {
-                        scope.launch {
-                            coroutineScope {
-                                launch { val _ = runCatching { Mal.refreshUser() } }
-                                launch { val _ = runCatching { MalLibrary.refresh(force = true) } }
-                            }
-                        }
-                    },
+                    onRetry = { viewModel.retryStats() },
                 )
             }
         }

@@ -46,17 +46,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.Api
-import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.ArtworkOverrides
-import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.OtherUserProfile
-import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -65,10 +59,8 @@ import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
+import com.uwu.animex.ui.viewmodel.AnimeinUserProfileViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 
 @Composable
 fun AnimeinUserProfileScreen(
@@ -78,129 +70,50 @@ fun AnimeinUserProfileScreen(
     onBack: () -> Unit,
     onOpenDetail: (String) -> Unit,
     onNeedLogin: () -> Unit,
+    viewModel: AnimeinUserProfileViewModel =
+        viewModel(
+            factory = AnimeinUserProfileViewModel.factory(userId),
+            key = userId,
+        ),
 ) {
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val scrollState = rememberScrollState()
-    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    val session by UserSession.user.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by viewModel.animeinAccountEnabled.collectAsStateWithLifecycle()
+    val session by viewModel.session.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     val isSelf = loggedIn && !session?.id.isNullOrBlank() && session?.id == userId
-    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
 
     var tab by rememberSaveable(userId) { mutableIntStateOf(0) }
-    var profile by remember(userId) { mutableStateOf<OtherUserProfile?>(null) }
-    var profileLoading by remember(userId) { mutableStateOf(true) }
-    var profileError by remember(userId) { mutableStateOf<String?>(null) }
-    var likeBusy by remember(userId) { mutableStateOf(false) }
     var reportDialog by remember(userId) { mutableStateOf(false) }
-    var reportBusy by remember(userId) { mutableStateOf(false) }
     var reportReasonIndex by remember(userId) { mutableIntStateOf(0) }
     var reportCustomReason by remember(userId) { mutableStateOf("") }
-    var pullRefreshing by remember(userId) { mutableStateOf(false) }
 
-    var favorites by remember(userId) { mutableStateOf<List<Movie>>(emptyList()) }
-    var favLoading by remember(userId) { mutableStateOf(false) }
-    var favLoadingMore by remember(userId) { mutableStateOf(false) }
-    var favLoaded by remember(userId) { mutableStateOf(false) }
-    var favHasMore by remember(userId) { mutableStateOf(false) }
-    var favPage by remember(userId) { mutableIntStateOf(0) }
-    var favError by remember(userId) { mutableStateOf<String?>(null) }
-
-    suspend fun loadProfile(silent: Boolean = false) {
-        if (!silent) {
-            profileLoading = true
-            profileError = null
-        }
-        try {
-            profile = UserApi.fetchOtherProfile(userId)
-            profileError = null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (profile == null) {
-                profileError = e.toUserMessage()
-            } else {
-                snackbar.show(scope, e.toUserMessage())
-            }
-        } finally {
-            profileLoading = false
-        }
-    }
-
-    suspend fun loadFavorites(
-        reset: Boolean,
-        silent: Boolean = false,
-    ) {
-        if (reset && favLoading) return
-        if (!reset && (favLoading || favLoadingMore || !favHasMore)) return
-        val nextPage = if (reset) 0 else favPage + 1
-        if (reset) {
-            if (!silent) {
-                favLoading = true
-                favError = null
-            }
-        } else {
-            favLoadingMore = true
-        }
-        try {
-            val pageItems = UserApi.otherProfileFavorites(userId, nextPage)
-            val nextList =
-                if (reset) {
-                    pageItems
-                } else {
-                    val existing = favorites.mapNotNull { it.id }.toSet()
-                    favorites + pageItems.filter { it.id == null || it.id !in existing }
-                }
-            val nextHasMore = pageItems.size >= 15
-            favorites = nextList
-            favPage = nextPage
-            favHasMore = nextHasMore
-            favLoaded = true
-            favError = null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (reset && favorites.isEmpty()) {
-                favError = e.toUserMessage()
-            } else {
-                snackbar.show(scope, e.toUserMessage())
-            }
-        } finally {
-            favLoading = false
-            favLoadingMore = false
-        }
-    }
-
-    LaunchedEffect(userId) {
-        coroutineScope {
-            launch { loadProfile() }
-            launch { loadFavorites(reset = true) }
-            if (loggedIn && !isSelf) {
-                launch { val _ = runSuspendCatching { UserApi.viewOtherProfile(userId) } }
-            }
-        }
-    }
-
-    LaunchedEffect(tab, favLoaded, favHasMore, scrollState) {
-        if (tab != 1 || !favLoaded || !favHasMore) return@LaunchedEffect
+    LaunchedEffect(tab, ui.favLoaded, ui.favHasMore, scrollState) {
+        if (tab != 1 || !ui.favLoaded || !ui.favHasMore) return@LaunchedEffect
         snapshotFlow {
             scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - 400
         }.distinctUntilChanged().collect { nearEnd ->
-            if (nearEnd && !favLoading && !favLoadingMore && favHasMore) {
-                loadFavorites(reset = false)
+            if (nearEnd) {
+                viewModel.loadMoreFavorites()
             }
         }
     }
 
     val resolvedTitle =
-        profile?.username?.takeIf { it.isNotBlank() }
+        ui.profile?.username?.takeIf { it.isNotBlank() }
             ?: initialUsername?.takeIf { it.isNotBlank() }
             ?: AppStrings.get(R.string.str_user)
     val resolvedAvatar =
-        remember(profile?.image, initialAvatar, Api.activeDomain) {
-            profile?.image?.takeIf { it.isNotBlank() }
+        remember(ui.profile?.image, initialAvatar, Api.activeDomain) {
+            ui.profile?.image?.takeIf { it.isNotBlank() }
                 ?: PokemonAvatar.resolveUrl(initialAvatar)
                 ?: initialAvatar?.takeIf { it.isNotBlank() }
         }
@@ -236,34 +149,18 @@ fun AnimeinUserProfileScreen(
         onBack = onBack,
         snackbar = snackbar,
         actions =
-            if (animeinAccountEnabled && !isSelf && profile != null) {
+            if (animeinAccountEnabled && !isSelf && ui.profile != null) {
                 {
-                    val liked = profile?.likedByMe == true
+                    val liked = ui.profile?.likedByMe == true
                     DetailActionButton(
-                        enabled = !likeBusy,
+                        enabled = !ui.likeBusy,
                         onClick =
                             hapticClick {
                                 if (!loggedIn) {
                                     onNeedLogin()
                                     return@hapticClick
                                 }
-                                val cur = profile ?: return@hapticClick
-                                val nextLiked = !cur.likedByMe
-                                val nextLikes = (cur.likes + if (nextLiked) 1L else -1L).coerceAtLeast(0L)
-                                profile = cur.copy(likedByMe = nextLiked, likes = nextLikes)
-                                likeBusy = true
-                                scope.launch {
-                                    try {
-                                        UserApi.likeOtherProfile(userId, nextLiked)
-                                    } catch (e: CancellationException) {
-                                        throw e
-                                    } catch (e: Exception) {
-                                        profile = cur
-                                        snackbar.show(scope, e.toUserMessage())
-                                    } finally {
-                                        likeBusy = false
-                                    }
-                                }
+                                viewModel.toggleLike()
                             },
                     ) {
                         Icon(
@@ -273,7 +170,7 @@ fun AnimeinUserProfileScreen(
                         )
                     }
                     DetailActionButton(
-                        enabled = !reportBusy,
+                        enabled = !ui.reportBusy,
                         onClick =
                             hapticClick {
                                 if (!loggedIn) {
@@ -297,26 +194,14 @@ fun AnimeinUserProfileScreen(
             },
         tabs = ProfileTabState(tab) { tab = it },
         tabItems = userTabs,
-        refreshing = pullRefreshing,
-        onRefresh = {
-            scope.launch {
-                pullRefreshing = true
-                try {
-                    coroutineScope {
-                        launch { loadProfile(silent = profile != null) }
-                        launch { loadFavorites(reset = true, silent = favLoaded) }
-                    }
-                } finally {
-                    pullRefreshing = false
-                }
-            }
-        },
+        refreshing = ui.pullRefreshing,
+        onRefresh = { viewModel.refresh() },
     ) {
-        val current = profile
-        if (current == null && profileError != null) {
+        val current = ui.profile
+        if (current == null && ui.profileError != null) {
             StatsPlaceholder(
                 loading = false,
-                onRetry = { scope.launch { loadProfile() } },
+                onRetry = { viewModel.retryProfile() },
                 message = AppStrings.get(R.string.str_failed_to_load_profile),
             )
         } else {
@@ -331,22 +216,22 @@ fun AnimeinUserProfileScreen(
                 scrollState = scrollState,
                 historyContent = {
                     AnimeinMovieListSection(
-                        items = favorites,
+                        items = ui.favorites,
                         artworkOverrides = artworkOverrides,
-                        loading = favLoading,
-                        loaded = favLoaded,
-                        error = favError,
-                        loadingMore = favLoadingMore,
+                        loading = ui.favLoading,
+                        loaded = ui.favLoaded,
+                        error = ui.favError,
+                        loadingMore = ui.favLoadingMore,
                         emptyIcon = Icons.Outlined.FavoriteBorder,
                         emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
                         emptyDescription = AppStrings.get(R.string.str_no_public_favorites_desc),
                         errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
-                        onRetry = { scope.launch { loadFavorites(reset = true) } },
+                        onRetry = { viewModel.retryFavorites() },
                         onOpenDetail = onOpenDetail,
                     )
                 },
             ) {
-                if (current == null && profileLoading) {
+                if (current == null && ui.profileLoading) {
                     StatsPlaceholder(
                         loading = true,
                         onRetry = {},
@@ -355,8 +240,8 @@ fun AnimeinUserProfileScreen(
                 } else if (current != null) {
                     OtherUserStatsSection(
                         profile = current,
-                        loadedFavorites = if (favLoaded) favorites.size else null,
-                        hasMoreFavorites = favHasMore,
+                        loadedFavorites = if (ui.favLoaded) ui.favorites.size else null,
+                        hasMoreFavorites = ui.favHasMore,
                     )
                 }
             }
@@ -368,7 +253,7 @@ fun AnimeinUserProfileScreen(
         AppDialog(
             icon = Icons.Outlined.Flag,
             title = AppStrings.get(R.string.str_report_profile),
-            onDismiss = { if (!reportBusy) reportDialog = false },
+            onDismiss = { if (!ui.reportBusy) reportDialog = false },
             text = {
                 Column(
                     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -378,7 +263,7 @@ fun AnimeinUserProfileScreen(
                         DialogOptionRow(
                             label = label,
                             selected = reportReasonIndex == index,
-                            onClick = { if (!reportBusy) reportReasonIndex = index },
+                            onClick = { if (!ui.reportBusy) reportReasonIndex = index },
                         )
                     }
                     if (isOther) {
@@ -390,7 +275,7 @@ fun AnimeinUserProfileScreen(
                             state = reasonState,
                             placeholder = { Text(AppStrings.get(R.string.str_report_reason_hint)) },
                             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
-                            enabled = !reportBusy,
+                            enabled = !ui.reportBusy,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                         )
                     }
@@ -398,30 +283,19 @@ fun AnimeinUserProfileScreen(
             },
             confirmButton = {
                 DialogDestructiveButton(AppStrings.get(R.string.str_report)) {
-                    if (reportBusy) return@DialogDestructiveButton
+                    if (ui.reportBusy) return@DialogDestructiveButton
                     val reason =
                         if (isOther) {
                             reportCustomReason.trim().ifEmpty { reportReasons[reportReasonIndex] }
                         } else {
                             reportReasons[reportReasonIndex]
                         }
-                    reportBusy = true
-                    scope.launch {
-                        try {
-                            UserApi.reportOtherProfile(userId, reason)
-                            reportDialog = false
-                            snackbar.show(scope, AppStrings.get(R.string.str_report_sent))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            snackbar.show(scope, e.toUserMessage())
-                        } finally {
-                            reportBusy = false
-                        }
+                    viewModel.reportProfile(reason) {
+                        reportDialog = false
                     }
                 }
             },
-            dismissButton = { DialogCancelButton { if (!reportBusy) reportDialog = false } },
+            dismissButton = { DialogCancelButton { if (!ui.reportBusy) reportDialog = false } },
         )
     }
 }

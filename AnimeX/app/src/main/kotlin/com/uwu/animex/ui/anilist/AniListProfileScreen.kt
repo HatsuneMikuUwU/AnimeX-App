@@ -10,12 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.AppStrings
@@ -29,37 +29,31 @@ import com.uwu.animex.ui.profile.ProfileHistorySection
 import com.uwu.animex.ui.profile.ProfileInfo
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.AniListProfileViewModel
 import java.util.Locale
 
 @Composable
 fun AniListProfileScreen(
     onBack: () -> Unit,
     onOpenDetail: (String) -> Unit = {},
+    viewModel: AniListProfileViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val loggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
-    val user by AniList.user.collectAsStateWithLifecycle()
-    val busy by AniList.busy.collectAsStateWithLifecycle()
-    val statsLoading by AniList.statsLoading.collectAsStateWithLifecycle()
-    val message by AniList.message.collectAsStateWithLifecycle()
+    val loggedIn by viewModel.loggedIn.collectAsStateWithLifecycle()
+    val user by viewModel.user.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val statsLoading by viewModel.statsLoading.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val pullRefreshing by viewModel.pullRefreshing.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var pullRefreshing by remember { mutableStateOf(false) }
 
-    LaunchedEffect(loggedIn) {
-        if (loggedIn) {
-            val _ = runCatching { AniList.refreshUser() }
-        }
-    }
     LaunchedEffect(message) {
         message?.let {
             snackbar.showSnackbar(it)
-            AniList.clearMessage()
+            viewModel.clearMessage()
         }
     }
 
@@ -73,7 +67,7 @@ fun AniListProfileScreen(
             },
             confirmButton = {
                 DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
-                    AniList.logout()
+                    viewModel.logout()
                     confirmLogout = false
                 }
             },
@@ -101,24 +95,7 @@ fun AniListProfileScreen(
             },
         tabs = if (loggedIn) ProfileTabState(tab) { tab = it } else null,
         refreshing = pullRefreshing,
-        onRefresh =
-            if (loggedIn) {
-                {
-                    scope.launch {
-                        pullRefreshing = true
-                        try {
-                            coroutineScope {
-                                launch { val _ = runCatching { AniList.refreshUser() } }
-                                launch { val _ = runCatching { AniList.refreshHistory() } }
-                            }
-                        } finally {
-                            pullRefreshing = false
-                        }
-                    }
-                }
-            } else {
-                null
-            },
+        onRefresh = if (loggedIn) ({ viewModel.refreshAll() }) else null,
     ) {
         if (!loggedIn) {
             LoginPrompt(
@@ -128,11 +105,11 @@ fun AniListProfileScreen(
                         AppStrings.get(R.string.str_your_mal_account_is_also_connected),
                 buttonText = AppStrings.get(R.string.str_log_in_with_anilist),
                 busy = busy,
-                onLogin = { AniList.startLogin(context) },
+                onLogin = { viewModel.startLogin(context) },
             )
         } else {
             val u = user
-            val historyState by AniList.history.collectAsStateWithLifecycle()
+            val historyState by viewModel.history.collectAsStateWithLifecycle()
             ProfileContent(
                 info =
                     ProfileInfo(
@@ -144,10 +121,10 @@ fun AniListProfileScreen(
                 historyContent = {
                     ProfileHistorySection(
                         state = historyState,
-                        onLoad = { scope.launch { AniList.refreshHistory() } },
+                        onLoad = { viewModel.refreshHistory() },
                         onOpenDetail = onOpenDetail,
-                        movieIdFor = { AniList.movieIdFor(it) },
-                        link = { movieId, aniId -> AniList.link(movieId, aniId) },
+                        movieIdFor = { viewModel.movieIdFor(it) },
+                        link = { movieId, aniId -> viewModel.link(movieId, aniId) },
                         snackbar = snackbar,
                         failedMessage = AppStrings.get(R.string.str_failed_to_load_anilist_history),
                     )
@@ -156,7 +133,7 @@ fun AniListProfileScreen(
                 AniListStatsSection(
                     stats = u?.stats,
                     loading = statsLoading,
-                    onRetry = { scope.launch { val _ = runCatching { AniList.refreshUser() } } },
+                    onRetry = { viewModel.refreshUser() },
                 )
             }
         }

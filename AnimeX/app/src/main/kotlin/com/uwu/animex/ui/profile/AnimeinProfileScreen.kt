@@ -79,23 +79,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.core.network.toUserMessage
-import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
-import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverride
-import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
-import com.uwu.animex.data.user.AnimeinProfileCache
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserProfile
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DetailActionButton
@@ -111,16 +104,12 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.show
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import com.uwu.animex.ui.viewmodel.AnimeinProfileViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import java.text.NumberFormat
 import java.util.Locale
 
-private const val FAVORITE_PAGE_MIN_SIZE = 10
 private const val LOAD_MORE_THRESHOLD_PX = 400
 
 private enum class AccountDialog {
@@ -136,242 +125,52 @@ fun AnimeinProfileScreen(
     onOpenDetail: (String) -> Unit = {},
     onPlay: (String, String, String?, String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
+    viewModel: AnimeinProfileViewModel = viewModel(),
 ) {
     val cs = MaterialTheme.colorScheme
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
-    val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
-    val user by UserSession.user.collectAsStateWithLifecycle()
-    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val loggedIn by viewModel.loggedIn.collectAsStateWithLifecycle()
+    val user by viewModel.user.collectAsStateWithLifecycle()
+    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
     var confirmLogout by remember { mutableStateOf(false) }
     var activeDialog by remember { mutableStateOf<AccountDialog?>(null) }
-    var accountBusy by remember { mutableStateOf(false) }
-    var shareBusy by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var pullRefreshing by remember { mutableStateOf(false) }
-
-    val initialSnapshot = remember(user?.id) { AnimeinProfileCache.peek(user?.id) }
-    var favorites by remember(user?.id) { mutableStateOf(initialSnapshot.favorites) }
-    var favLoading by remember(user?.id) { mutableStateOf(false) }
-    var favLoaded by remember(user?.id) { mutableStateOf(initialSnapshot.favLoaded) }
-    var favError by remember(user?.id) { mutableStateOf<String?>(null) }
-    var favPage by remember(user?.id) { mutableIntStateOf(initialSnapshot.favPage) }
-    var favHasMore by remember(user?.id) { mutableStateOf(initialSnapshot.favHasMore) }
-    var favLoadingMore by remember(user?.id) { mutableStateOf(false) }
-
-    var history by remember(user?.id) { mutableStateOf(initialSnapshot.history) }
-    var historyMovies by remember(user?.id) { mutableStateOf(initialSnapshot.historyMovies) }
-    var histLoading by remember(user?.id) { mutableStateOf(false) }
-    var histLoaded by remember(user?.id) { mutableStateOf(initialSnapshot.histLoaded) }
-    var histError by remember(user?.id) { mutableStateOf<String?>(null) }
-    var removingHistoryIds by remember(user?.id) { mutableStateOf<Set<String>>(emptySet()) }
-    var historyAniZip by remember(user?.id) { mutableStateOf<Map<String, AniZipInfo>>(emptyMap()) }
-    var histRefreshedSession by remember(user?.id) { mutableStateOf(false) }
-
-    var myCuplix by remember(user?.id) { mutableStateOf<List<Cuplix>>(emptyList()) }
-    var myCuplixLoading by remember(user?.id) { mutableStateOf(false) }
-    var myCuplixLoaded by remember(user?.id) { mutableStateOf(false) }
-    var myCuplixError by remember(user?.id) { mutableStateOf<String?>(null) }
-    var myCuplixCursor by remember(user?.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
-    var myCuplixHasMore by remember(user?.id) { mutableStateOf(false) }
-    var myCuplixLoadingMore by remember(user?.id) { mutableStateOf(false) }
-    var deletingCuplixIds by remember(user?.id) { mutableStateOf<Set<String>>(emptySet()) }
     var deleteCuplixTarget by remember { mutableStateOf<Cuplix?>(null) }
 
-    suspend fun loadFavorites(
-        reset: Boolean,
-        silent: Boolean = false,
-    ) {
-        if (!reset && (favLoading || favLoadingMore || !favHasMore)) return
-        if (reset) {
-            if (!silent) favLoading = true
-            favError = null
-        } else {
-            favLoadingMore = true
-        }
-        try {
-            val targetPage = if (reset) 0 else favPage + 1
-            val pageItems = UserApi.favoriteMovies(targetPage)
-            val nextList =
-                if (reset) {
-                    pageItems
-                } else {
-                    val seen = favorites.mapNotNull { it.id }.toHashSet()
-                    favorites + pageItems.filter { it.id == null || it.id !in seen }
-                }
-            val nextPage = if (reset) 0 else targetPage
-            val nextHasMore = pageItems.size >= FAVORITE_PAGE_MIN_SIZE
-            favorites = nextList
-            favPage = nextPage
-            favHasMore = nextHasMore
-            favLoaded = true
-            favError = null
-            AnimeinProfileCache.saveFavorites(UserSession.userId(), nextList, nextPage, nextHasMore)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (reset) {
-                if (!favLoaded) favError = e.toUserMessage()
-            } else {
-                snackbar.show(scope, AppStrings.get(R.string.str_failed_to_load_animein_favorites))
-            }
-        } finally {
-            favLoading = false
-            favLoadingMore = false
-        }
-    }
-
-    suspend fun loadHistory(silent: Boolean = false) {
-        if (!silent) histLoading = true
-        histError = null
-        try {
-            val (episodes, movies) =
-                coroutineScope {
-                    val epDeferred = async { runSuspendCatching { UserApi.historyEpisodes() } }
-                    val movDeferred = async { runSuspendCatching { UserApi.historyMovies() } }
-                    val epRes = epDeferred.await()
-                    val movRes = movDeferred.await()
-                    if (epRes.isFailure && movRes.isFailure) {
-                        throw (movRes.exceptionOrNull() ?: epRes.exceptionOrNull()!!)
-                    }
-                    epRes.getOrDefault(emptyList()) to movRes.getOrDefault(emptyList())
-                }
-            history = episodes
-            historyMovies = movies
-            histLoaded = true
-            histRefreshedSession = true
-            histError = null
-            AnimeinProfileCache.saveHistory(UserSession.userId(), episodes, movies)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (!histLoaded) histError = e.toUserMessage()
-        } finally {
-            histLoading = false
-        }
-    }
-
-    suspend fun loadMyCuplix(
-        reset: Boolean,
-        silent: Boolean = false,
-    ) {
-        val uid = UserSession.userId().orEmpty()
-        if (uid.isBlank()) return
-        if (!reset && (myCuplixLoading || myCuplixLoadingMore || !myCuplixHasMore)) return
-        if (reset) {
-            if (!silent) myCuplixLoading = true
-            myCuplixError = null
-        } else {
-            myCuplixLoadingMore = true
-        }
-        try {
-            val page =
-                Api.cuplixScroll(
-                    sort = "new",
-                    cursor = if (reset) emptyMap() else myCuplixCursor,
-                    keyIdFyp = "",
-                    idUserFyp = uid,
-                    force = true,
-                )
-            val nextList =
-                if (reset) {
-                    page.clips
-                } else {
-                    val seen = myCuplix.mapNotNull { it.id }.toHashSet()
-                    myCuplix + page.clips.filter { it.id == null || it.id !in seen }
-                }
-            myCuplix = nextList
-            myCuplixCursor = page.cursor
-            myCuplixHasMore = page.clips.isNotEmpty() && page.cursor.isNotEmpty()
-            myCuplixLoaded = true
-            myCuplixError = null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (reset) {
-                if (!myCuplixLoaded) myCuplixError = e.toUserMessage()
-            } else {
-                snackbar.show(scope, AppStrings.get(R.string.str_failed_to_load_cuplix))
-            }
-        } finally {
-            myCuplixLoading = false
-            myCuplixLoadingMore = false
-        }
-    }
-
-    LaunchedEffect(loggedIn) {
-        if (loggedIn) {
-            coroutineScope {
-                launch { val _ = runSuspendCatching { UserApi.refreshCurrentProfile() } }
-                launch { loadFavorites(reset = true, silent = favLoaded) }
-            }
-        } else {
-            AnimeinProfileCache.clear()
-            favorites = emptyList()
-            favLoaded = false
-            favError = null
-            favPage = 0
-            favHasMore = false
-            history = emptyList()
-            historyMovies = emptyList()
-            histLoaded = false
-            histRefreshedSession = false
-            histError = null
-            historyAniZip = emptyMap()
-            myCuplix = emptyList()
-            myCuplixLoaded = false
-            myCuplixError = null
-            myCuplixCursor = emptyMap()
-            myCuplixHasMore = false
-        }
-    }
-
     LaunchedEffect(loggedIn, tab) {
-        if (loggedIn && tab == 2 && !histRefreshedSession && !histLoading) {
-            loadHistory(silent = histLoaded)
-        }
-        if (loggedIn && tab == 3 && !myCuplixLoaded && !myCuplixLoading) {
-            loadMyCuplix(reset = true, silent = myCuplixLoaded)
+        if (loggedIn) {
+            viewModel.onTabSelected(tab)
         }
     }
 
-    LaunchedEffect(loggedIn, tab, myCuplixHasMore, myCuplixLoading, myCuplixLoadingMore, scrollState) {
-        if (!loggedIn || tab != 3 || !myCuplixHasMore || myCuplixLoading || myCuplixLoadingMore) return@LaunchedEffect
+    LaunchedEffect(loggedIn, tab, ui.myCuplixHasMore, ui.myCuplixLoading, ui.myCuplixLoadingMore, scrollState) {
+        if (!loggedIn || tab != 3 || !ui.myCuplixHasMore || ui.myCuplixLoading || ui.myCuplixLoadingMore) {
+            return@LaunchedEffect
+        }
         snapshotFlow {
             scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - LOAD_MORE_THRESHOLD_PX
         }.distinctUntilChanged().collect { nearEnd ->
             if (nearEnd) {
-                loadMyCuplix(reset = false)
+                viewModel.loadMoreMyCuplix()
             }
         }
     }
 
-    LaunchedEffect(loggedIn, tab, history) {
-        if (!loggedIn || tab != 2 || history.isEmpty()) return@LaunchedEffect
-        val movieIds =
-            history
-                .mapNotNull { it.id_movie?.takeIf { id -> id.isNotBlank() } }
-                .distinct()
-                .filterNot { it in historyAniZip }
-        if (movieIds.isEmpty()) return@LaunchedEffect
-        coroutineScope {
-            movieIds.forEach { mId ->
-                launch {
-                    val info = runSuspendCatching { AniZip.load(mId) }.getOrNull() ?: return@launch
-                    historyAniZip = historyAniZip + (mId to info)
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(loggedIn, tab, favHasMore, favLoading, favLoadingMore, scrollState) {
-        if (!loggedIn || tab != 1 || !favHasMore || favLoading || favLoadingMore) return@LaunchedEffect
+    LaunchedEffect(loggedIn, tab, ui.favHasMore, ui.favLoading, ui.favLoadingMore, scrollState) {
+        if (!loggedIn || tab != 1 || !ui.favHasMore || ui.favLoading || ui.favLoadingMore) return@LaunchedEffect
         snapshotFlow {
             scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - LOAD_MORE_THRESHOLD_PX
         }.distinctUntilChanged().collect { nearEnd ->
             if (nearEnd) {
-                loadFavorites(reset = false)
+                viewModel.loadMoreFavorites()
             }
         }
     }
@@ -415,10 +214,7 @@ fun AnimeinProfileScreen(
                     },
                 ) {
                     confirmLogout = false
-                    val all = logoutAllDevices
-                    scope.launch {
-                        if (all) UserApi.logoutAll() else UserApi.logout()
-                    }
+                    viewModel.logout(logoutAllDevices)
                 }
             },
             dismissButton = { DialogCancelButton { confirmLogout = false } },
@@ -431,23 +227,10 @@ fun AnimeinProfileScreen(
                 icon = Icons.Outlined.Person,
                 title = AppStrings.get(R.string.str_change_username),
                 initial = user?.username.orEmpty(),
-                busy = accountBusy,
-                onDismiss = { if (!accountBusy) activeDialog = null },
+                busy = ui.accountBusy,
+                onDismiss = { if (!ui.accountBusy) activeDialog = null },
                 onSubmit = { value ->
-                    scope.launch {
-                        accountBusy = true
-                        try {
-                            UserApi.updateUsername(value)
-                            activeDialog = null
-                            snackbar.show(scope, AppStrings.get(R.string.str_username_updated))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            snackbar.show(scope, e.toUserMessage())
-                        } finally {
-                            accountBusy = false
-                        }
-                    }
+                    viewModel.updateUsername(value) { activeDialog = null }
                 },
             )
         }
@@ -457,45 +240,19 @@ fun AnimeinProfileScreen(
                 title = AppStrings.get(R.string.str_change_email),
                 initial = user?.email.orEmpty(),
                 keyboardType = KeyboardType.Email,
-                busy = accountBusy,
-                onDismiss = { if (!accountBusy) activeDialog = null },
+                busy = ui.accountBusy,
+                onDismiss = { if (!ui.accountBusy) activeDialog = null },
                 onSubmit = { value ->
-                    scope.launch {
-                        accountBusy = true
-                        try {
-                            UserApi.updateEmail(value)
-                            activeDialog = null
-                            snackbar.show(scope, AppStrings.get(R.string.str_email_updated))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            snackbar.show(scope, e.toUserMessage())
-                        } finally {
-                            accountBusy = false
-                        }
-                    }
+                    viewModel.updateEmail(value) { activeDialog = null }
                 },
             )
         }
         AccountDialog.PASSWORD -> {
             PasswordChangeDialog(
-                busy = accountBusy,
-                onDismiss = { if (!accountBusy) activeDialog = null },
+                busy = ui.accountBusy,
+                onDismiss = { if (!ui.accountBusy) activeDialog = null },
                 onSubmit = { oldPass, newPass ->
-                    scope.launch {
-                        accountBusy = true
-                        try {
-                            UserApi.updatePassword(oldPass, newPass)
-                            activeDialog = null
-                            snackbar.show(scope, AppStrings.get(R.string.str_password_updated))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            snackbar.show(scope, e.toUserMessage())
-                        } finally {
-                            accountBusy = false
-                        }
-                    }
+                    viewModel.updatePassword(oldPass, newPass) { activeDialog = null }
                 },
             )
         }
@@ -504,7 +261,7 @@ fun AnimeinProfileScreen(
 
     deleteCuplixTarget?.let { target ->
         val clipId = target.id.orEmpty()
-        val busy = clipId in deletingCuplixIds
+        val busy = clipId in ui.deletingCuplixIds
         AppDialog(
             icon = Icons.Outlined.Delete,
             onDismiss = { if (!busy) deleteCuplixTarget = null },
@@ -512,22 +269,7 @@ fun AnimeinProfileScreen(
             text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
             confirmButton = {
                 DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
-                    if (clipId.isBlank() || busy) return@DialogDestructiveButton
-                    deletingCuplixIds = deletingCuplixIds + clipId
-                    scope.launch {
-                        try {
-                            UserApi.userCuplixDelete(clipId)
-                            myCuplix = myCuplix.filterNot { it.id == clipId }
-                            deleteCuplixTarget = null
-                            snackbar.show(scope, AppStrings.get(R.string.str_cuplix_deleted_server))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            snackbar.show(scope, e.toUserMessage())
-                        } finally {
-                            deletingCuplixIds = deletingCuplixIds - clipId
-                        }
-                    }
+                    viewModel.deleteMyCuplix(clipId) { deleteCuplixTarget = null }
                 }
             },
             dismissButton = { DialogCancelButton { if (!busy) deleteCuplixTarget = null } },
@@ -580,31 +322,8 @@ fun AnimeinProfileScreen(
             },
         tabs = if (loggedIn) ProfileTabState(tab) { tab = it } else null,
         tabItems = animeinTabs,
-        refreshing = pullRefreshing,
-        onRefresh =
-            if (loggedIn) {
-                {
-                    scope.launch {
-                        pullRefreshing = true
-                        try {
-                            coroutineScope {
-                                launch { val _ = runSuspendCatching { UserApi.refreshCurrentProfile() } }
-                                launch { loadFavorites(reset = true, silent = favLoaded) }
-                                if (histLoaded || tab == 2) {
-                                    launch { loadHistory(silent = histLoaded) }
-                                }
-                                if (myCuplixLoaded || tab == 3) {
-                                    launch { loadMyCuplix(reset = true, silent = myCuplixLoaded) }
-                                }
-                            }
-                        } finally {
-                            pullRefreshing = false
-                        }
-                    }
-                }
-            } else {
-                null
-            },
+        refreshing = ui.pullRefreshing,
+        onRefresh = if (loggedIn) ({ viewModel.refresh(tab) }) else null,
     ) {
         if (!loggedIn) {
             LoginPrompt(
@@ -634,27 +353,27 @@ fun AnimeinProfileScreen(
                     ) { currentTab ->
                         if (currentTab == 3) {
                             AnimeinMyCuplixSection(
-                                items = myCuplix,
-                                loading = myCuplixLoading,
-                                loaded = myCuplixLoaded,
-                                loadingMore = myCuplixLoadingMore,
-                                error = myCuplixError,
-                                deletingIds = deletingCuplixIds,
-                                onRetry = { scope.launch { loadMyCuplix(reset = true) } },
+                                items = ui.myCuplix,
+                                loading = ui.myCuplixLoading,
+                                loaded = ui.myCuplixLoaded,
+                                loadingMore = ui.myCuplixLoadingMore,
+                                error = ui.myCuplixError,
+                                deletingIds = ui.deletingCuplixIds,
+                                onRetry = { viewModel.retryMyCuplix() },
                                 onPlay = onPlayCuplix,
                                 onDelete = { clip -> deleteCuplixTarget = clip },
                             )
                         } else if (currentTab == 2) {
                             AnimeinHistoryListSection(
-                                items = history,
-                                movies = historyMovies,
-                                aniZipMap = historyAniZip,
+                                items = ui.history,
+                                movies = ui.historyMovies,
+                                aniZipMap = ui.historyAniZip,
                                 artworkOverrides = artworkOverrides,
-                                loading = histLoading,
-                                loaded = histLoaded,
-                                error = histError,
-                                removingIds = removingHistoryIds,
-                                onRetry = { scope.launch { loadHistory() } },
+                                loading = ui.histLoading,
+                                loaded = ui.histLoaded,
+                                error = ui.histError,
+                                removingIds = ui.removingHistoryIds,
+                                onRetry = { viewModel.retryHistory() },
                                 onOpenMovie = onOpenDetail,
                                 onOpenItem = { item ->
                                     val epId = item.id?.takeIf { it.isNotBlank() }
@@ -680,47 +399,21 @@ fun AnimeinProfileScreen(
                                         onOpenDetail(movieId)
                                     }
                                 },
-                                onRemoveItem = { item ->
-                                    val hid =
-                                        item.id_history?.takeIf { it.isNotBlank() } ?: return@AnimeinHistoryListSection
-                                    if (hid in removingHistoryIds) return@AnimeinHistoryListSection
-                                    val previous = history
-                                    val updated = history.filterNot { it.id_history == hid }
-                                    removingHistoryIds = removingHistoryIds + hid
-                                    history = updated
-                                    AnimeinProfileCache.saveHistory(UserSession.userId(), updated, historyMovies)
-                                    scope.launch {
-                                        try {
-                                            UserApi.removeHistory(hid)
-                                        } catch (e: CancellationException) {
-                                            throw e
-                                        } catch (e: Exception) {
-                                            history = previous
-                                            AnimeinProfileCache.saveHistory(
-                                                UserSession.userId(),
-                                                previous,
-                                                historyMovies,
-                                            )
-                                            snackbar.show(scope, e.toUserMessage())
-                                        } finally {
-                                            removingHistoryIds = removingHistoryIds - hid
-                                        }
-                                    }
-                                },
+                                onRemoveItem = { item -> viewModel.removeHistoryItem(item) },
                             )
                         } else {
                             AnimeinMovieListSection(
-                                items = favorites,
+                                items = ui.favorites,
                                 artworkOverrides = artworkOverrides,
-                                loading = favLoading,
-                                loaded = favLoaded,
-                                error = favError,
-                                loadingMore = favLoadingMore,
+                                loading = ui.favLoading,
+                                loaded = ui.favLoaded,
+                                error = ui.favError,
+                                loadingMore = ui.favLoadingMore,
                                 emptyIcon = Icons.Outlined.FavoriteBorder,
                                 emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
                                 emptyDescription = AppStrings.get(R.string.str_no_animein_favorites_desc),
                                 errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
-                                onRetry = { scope.launch { loadFavorites(reset = true) } },
+                                onRetry = { viewModel.retryFavorites() },
                                 onOpenDetail = onOpenDetail,
                             )
                         }
@@ -730,31 +423,16 @@ fun AnimeinProfileScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     AnimeinStatsSection(
                         user = u,
-                        favoriteCount = if (favLoaded) favorites.size else null,
-                        hasMoreFavorites = favHasMore,
+                        favoriteCount = if (ui.favLoaded) ui.favorites.size else null,
+                        hasMoreFavorites = ui.favHasMore,
                     )
                     AnimeinAccountSettingsSection(
                         user = u,
-                        shareBusy = shareBusy,
+                        shareBusy = ui.shareBusy,
                         onEditUsername = { activeDialog = AccountDialog.USERNAME },
                         onEditEmail = { activeDialog = AccountDialog.EMAIL },
                         onEditPassword = { activeDialog = AccountDialog.PASSWORD },
-                        onToggleShareFavorites = { next ->
-                            if (!shareBusy) {
-                                scope.launch {
-                                    shareBusy = true
-                                    try {
-                                        UserApi.setFavoriteShare(next)
-                                    } catch (e: CancellationException) {
-                                        throw e
-                                    } catch (e: Exception) {
-                                        snackbar.show(scope, e.toUserMessage())
-                                    } finally {
-                                        shareBusy = false
-                                    }
-                                }
-                            }
-                        },
+                        onToggleShareFavorites = { next -> viewModel.setFavoriteShare(next) },
                     )
                 }
             }
