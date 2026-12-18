@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
 import com.uwu.animex.ui.liquid.liquidGlass
+import com.uwu.animex.ui.navigation.LocalPageActive
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurDefaults
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -31,7 +32,8 @@ fun rememberBlurBackdrop(
     onDrawUnderlay: (DrawScope.() -> Unit)? = null,
 ): LayerBackdrop? {
     val blurSetting by Appearance.settings.collectAsStateWithLifecycle()
-    if (!enabled || !blurSetting.blur || !isRuntimeShaderSupported()) {
+    val pageActive = LocalPageActive.current
+    if (!enabled || !pageActive || !blurSetting.blur || !isRuntimeShaderSupported()) {
         return null
     }
     return rememberLayerBackdrop(
