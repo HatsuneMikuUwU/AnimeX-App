@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package com.uwu.animex.ui.explore
+package com.uwu.animex.ui.search
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade

@@ -57,8 +57,6 @@ import com.uwu.animex.ui.detail.MovieContributorScreen
 import com.uwu.animex.ui.detail.MovieEditInfoScreen
 import com.uwu.animex.ui.discussion.DiscussionScreen
 import com.uwu.animex.ui.download.DownloadsPage
-import com.uwu.animex.ui.explore.ExploreCharScreen
-import com.uwu.animex.ui.explore.ExploreCharTalkScreen
 import com.uwu.animex.ui.gallery.CoverGalleryScreen
 import com.uwu.animex.ui.gallery.PosterGalleryScreen
 import com.uwu.animex.ui.list.FilterListScreen
@@ -77,6 +75,8 @@ import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.profile.WaifuScreen
 import com.uwu.animex.ui.search.CategoryScreen
+import com.uwu.animex.ui.search.CharacterScreen
+import com.uwu.animex.ui.search.ExploreCharTalkScreen
 import com.uwu.animex.ui.search.StudioScreen
 import com.uwu.animex.ui.search.TypeScreen
 import com.uwu.animex.ui.search.YearScreen
@@ -391,6 +391,9 @@ fun App() {
                                     onOpenYear = { nav.push(Route.Year()) },
                                     onOpenType = { nav.push(Route.Type()) },
                                     onOpenExploreChar = { nav.push(Route.ExploreChar()) },
+                                    onOpenCharTalk = { npcId, npcName, npcImage ->
+                                        nav.push(Route.ExploreCharTalk(npcId, npcName, npcImage))
+                                    },
                                     onPlay = { epId, title, movieId, epIndex ->
                                         openPlayer(epId, title, movieId, epIndex, null)
                                     },
@@ -468,7 +471,7 @@ fun App() {
                         }
                         entry<Route.ExploreChar>(swipeDismiss = NavSwipeDirection.None) { key ->
                             pages.Page(key) {
-                                ExploreCharScreen(
+                                CharacterScreen(
                                     onBack = { nav.pop() },
                                     onOpenTalk = { npcId, npcName, npcImage ->
                                         nav.push(Route.ExploreCharTalk(npcId, npcName, npcImage))

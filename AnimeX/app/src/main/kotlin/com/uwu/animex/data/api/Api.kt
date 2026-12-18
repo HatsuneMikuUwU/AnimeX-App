@@ -934,6 +934,7 @@ object Api {
                 genre = d.exploreItems("genre", "genres", "kategori"),
                 studio = d.exploreItems("studio", "studios"),
                 year = d.exploreItems("year", "years", "tahun"),
+                character = d.exploreItems("character", "characters", "manra_npc", "karakter"),
             )
         }
 

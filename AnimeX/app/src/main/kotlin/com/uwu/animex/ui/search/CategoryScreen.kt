@@ -39,6 +39,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.CharactersViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.GenresViewModel
 import com.uwu.animex.ui.viewmodel.LoadViewModel
@@ -128,6 +129,30 @@ fun YearScreen(
     ) { item ->
         YearCard(item, modifier = Modifier.fillMaxWidth()) {
             onFilter("year", item.displayName, item.displayName)
+        }
+    }
+}
+
+@Composable
+fun CharacterScreen(
+    onBack: () -> Unit,
+    onOpenTalk: (npcId: String, npcName: String, npcImage: String) -> Unit,
+) {
+    val vm: CharactersViewModel = viewModel(factory = ExploreViewModels.charactersFactory())
+    ExploreListScaffold(
+        title = "Karakter",
+        onBack = onBack,
+        emptyMessage = "Belum ada karakter",
+        viewModel = vm,
+    ) { item ->
+        CharacterCard(
+            name = item.displayName,
+            imageUrl = item.imageUrl,
+            subtitle = item.subtitle,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            val npcId = item.id?.takeIf { it.isNotBlank() } ?: return@CharacterCard
+            onOpenTalk(npcId, item.displayName, item.imageUrl.orEmpty())
         }
     }
 }

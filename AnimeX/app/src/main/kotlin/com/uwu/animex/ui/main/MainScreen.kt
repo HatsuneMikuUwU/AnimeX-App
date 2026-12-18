@@ -236,6 +236,7 @@ fun MainScreen(
     onOpenYear: () -> Unit = {},
     onOpenType: () -> Unit = {},
     onOpenExploreChar: () -> Unit = {},
+    onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
     onOpenProfile: () -> Unit = {},
@@ -550,6 +551,7 @@ fun MainScreen(
                                                 onOpenYear = onOpenYear,
                                                 onOpenType = onOpenType,
                                                 onOpenExploreChar = onOpenExploreChar,
+                                                onOpenCharTalk = onOpenCharTalk,
                                             )
                                         else -> BookmarkScreen(onOpen)
                                     }

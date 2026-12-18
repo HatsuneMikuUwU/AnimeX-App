@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -69,11 +70,13 @@ internal fun CategoryContent(
     onOpenYear: () -> Unit,
     onOpenType: () -> Unit,
     onOpenExploreChar: () -> Unit = {},
+    onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
 ) {
     val types = data.typeOrDefault
     val genres = data.genre.take(PREVIEW_LIMIT)
     val studios = data.studio
     val years = data.year.take(PREVIEW_LIMIT)
+    val characters = data.character.take(PREVIEW_LIMIT)
 
     LazyColumn(
         state = listState,
@@ -84,16 +87,6 @@ internal fun CategoryContent(
                 bottom = fabClearance() + LocalBottomInset.current,
             ),
     ) {
-        item(key = "explore-characters-banner") {
-            TypeCard(
-                label = "Explore Karakter",
-                supporting = "Jelajahi karakter Animein & Character Talk",
-                showTrailing = true,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                onClick = onOpenExploreChar,
-            )
-        }
-
         if (genres.isNotEmpty()) {
             item {
                 SectionHeader(
@@ -186,6 +179,47 @@ internal fun CategoryContent(
                         onFilter("type", item.displayName, label)
                     }
                 }
+            }
+        }
+
+        item {
+            SectionHeader(
+                "Karakter",
+                onMore = onOpenExploreChar,
+                icon = Icons.Outlined.Face,
+            )
+        }
+        if (characters.isNotEmpty()) {
+            itemsIndexed(characters, key = { idx, item -> "char-${item.id ?: idx}" }) { index, item ->
+                CharacterCard(
+                    name = item.displayName,
+                    imageUrl = item.imageUrl,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = 16.dp,
+                                end = 16.dp,
+                                bottom = if (index == characters.lastIndex) 0.dp else 8.dp,
+                            ),
+                ) {
+                    val npcId = item.id?.takeIf { it.isNotBlank() }
+                    if (npcId != null) {
+                        onOpenCharTalk(npcId, item.displayName, item.imageUrl.orEmpty())
+                    } else {
+                        onOpenExploreChar()
+                    }
+                }
+            }
+        } else {
+            item(key = "char-empty-entry") {
+                CharacterCard(
+                    name = "Jelajahi Karakter",
+                    imageUrl = null,
+                    subtitle = "Lihat semua karakter Animein & Character Talk",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    onClick = onOpenExploreChar,
+                )
             }
         }
     }

@@ -280,6 +280,7 @@ data class ExploreData(
     val genre: List<ExploreItem> = emptyList(),
     val studio: List<ExploreItem> = emptyList(),
     val year: List<ExploreItem> = emptyList(),
+    val character: List<ExploreItem> = emptyList(),
 ) {
     val typeOrDefault: List<ExploreItem>
         get() = type.ifEmpty { DEFAULT_TYPES }

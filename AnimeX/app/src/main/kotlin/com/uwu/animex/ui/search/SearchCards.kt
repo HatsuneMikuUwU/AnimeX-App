@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -327,4 +329,76 @@ private fun parseColor(hex: String?): Color? {
             else -> null
         }
     }.getOrNull()
+}
+
+@Composable
+fun CharacterCard(
+    name: String,
+    imageUrl: String?,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val bg = cs.surfaceContainer
+    Box(
+        modifier
+            .height(92.dp)
+            .hapticClick(onClick = onClick)
+            .squircleSurface(color = bg, cornerRadius = 26.dp),
+    ) {
+        if (!imageUrl.isNullOrBlank()) {
+            Box(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .fillMaxWidth(0.46f),
+            ) {
+                AsyncImage(
+                    model = Api.absUrl(imageUrl) ?: imageUrl,
+                    contentDescription = name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                0.0f to bg,
+                                0.34f to bg.copy(alpha = 0.55f),
+                                0.72f to Color.Transparent,
+                                1.0f to Color.Transparent,
+                            ),
+                        ),
+                )
+            }
+        }
+        Column(
+            Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxWidth(0.62f)
+                .padding(start = 20.dp, end = 8.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = name,
+                fontWeight = FontWeight.Bold,
+                fontSize = 22.sp,
+                color = cs.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
 }
