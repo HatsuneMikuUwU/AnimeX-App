@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -103,16 +102,13 @@ import kotlinx.coroutines.launch
 
 private const val TYPEWRITER_CHAR_DELAY_MS = 22L
 
-private val NarrationBorderColor = Color(0xFFD95B2B)
-private val ChoiceCardBg = Color(0xD924272B)
-private val HeartRed = Color(0xFFE53935)
-
 private data class TalkLogEntry(
     val speaker: String,
     val text: String,
     val isUser: Boolean = false,
 )
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun ExploreCharTalkScreen(
     npcId: String,
@@ -169,7 +165,12 @@ fun ExploreCharTalkScreen(
                     lineIndex = 0
                     next.lines.firstOrNull()?.let { first ->
                         if (!first.imageBg.isNullOrBlank()) lastBg = first.imageBg
-                        lastSprite = first.npcImage?.takeIf { it.isNotBlank() }
+                        lastSprite =
+                            if (first.type in setOf("NPC_DIALOG", "NPC_ACTION", "NPC_ONLY")) {
+                                first.npcImage?.takeIf { it.isNotBlank() }
+                            } else {
+                                null
+                            }
                     }
                     appendLinesToLog(next.lines)
                 }.onFailure { err ->
@@ -246,15 +247,15 @@ fun ExploreCharTalkScreen(
     val currentLines = session?.lines.orEmpty()
     val currentLine = currentLines.getOrNull(lineIndex)
 
-    LaunchedEffect(currentLine) {
-        if (currentLine == null) return@LaunchedEffect
-        currentLine.imageBg?.takeIf { it.isNotBlank() }?.let { lastBg = it }
-        when (currentLine.type) {
-            "NARRATION", "ATMOSPHERIC", "BG_ONLY", "CHOOSE" -> {
-                lastSprite = currentLine.npcImage?.takeIf { it.isNotBlank() }
+    LaunchedEffect(session, lineIndex) {
+        val line = session?.lines?.getOrNull(lineIndex) ?: return@LaunchedEffect
+        line.imageBg?.takeIf { it.isNotBlank() }?.let { lastBg = it }
+        when (line.type) {
+            "NPC_DIALOG", "NPC_ACTION", "NPC_ONLY" -> {
+                line.npcImage?.takeIf { it.isNotBlank() }?.let { lastSprite = it }
             }
             else -> {
-                currentLine.npcImage?.takeIf { it.isNotBlank() }?.let { lastSprite = it }
+                lastSprite = null
             }
         }
     }
@@ -275,7 +276,7 @@ fun ExploreCharTalkScreen(
     val resolvedSpeaker =
         currentLine?.npcName?.takeIf { it.isNotBlank() }
             ?: currentLine?.speakerName?.takeIf { it.isNotBlank() }
-            ?: npcName.ifBlank { npcImage.takeIf { false }.orEmpty() }
+            ?: npcName
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset =
@@ -283,6 +284,9 @@ fun ExploreCharTalkScreen(
             .union(WindowInsets.ime)
             .asPaddingValues()
             .calculateBottomPadding()
+
+    val glassSurface = cs.surfaceContainer.copy(alpha = 0.80f)
+    val glassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
 
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
         when {
@@ -327,9 +331,13 @@ fun ExploreCharTalkScreen(
                         currentLine.type != "BG_ONLY" &&
                         currentLine.type != "NPC_ONLY" &&
                         currentLine.text.isNotBlank()
+                val isNpcVisibleType =
+                    currentLine?.type == "NPC_DIALOG" ||
+                        currentLine?.type == "NPC_ACTION" ||
+                        currentLine?.type == "NPC_ONLY"
                 val showSprite =
                     pendingPlayerText == null &&
-                        currentLine?.type != "BG_ONLY" &&
+                        isNpcVisibleType &&
                         !lastSprite.isNullOrBlank()
 
                 fun handleScreenTap() {
@@ -372,13 +380,13 @@ fun ExploreCharTalkScreen(
                             Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
-                                .fillMaxHeight(0.76f),
+                                .fillMaxHeight(0.64f),
                     ) { spriteUrl ->
                         AsyncImage(
                             model = spriteUrl,
                             contentDescription = resolvedSpeaker,
-                            contentScale = ContentScale.Fit,
-                            alignment = Alignment.BottomCenter,
+                            contentScale = ContentScale.Crop,
+                            alignment = Alignment.TopCenter,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -404,7 +412,7 @@ fun ExploreCharTalkScreen(
                                 .align(Alignment.Center)
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         activeChoices.forEach { choice ->
                             ChoiceCard(
@@ -434,7 +442,7 @@ fun ExploreCharTalkScreen(
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
                                 .padding(
-                                    top = statusTop + 136.dp,
+                                    top = statusTop + 132.dp,
                                     start = 20.dp,
                                     end = 20.dp,
                                 ),
@@ -443,6 +451,7 @@ fun ExploreCharTalkScreen(
                             speaker = resolvedSpeaker,
                             text = shownText,
                             isAction = currentLine?.type == "NPC_ACTION",
+                            heartLevel = activeSession?.heartLevel ?: 0,
                         )
                     }
                 }
@@ -466,9 +475,9 @@ fun ExploreCharTalkScreen(
                 ) {
                     FloatingActionButton(
                         onClick = hapticClick { showChatInput = true },
-                        shape = CircleShape,
-                        containerColor = Color(0xE61A2026),
-                        contentColor = Color.White,
+                        shape = RoundedCornerShape(20.dp),
+                        containerColor = cs.primaryContainer,
+                        contentColor = cs.onPrimaryContainer,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Outlined.Chat,
@@ -490,6 +499,8 @@ fun ExploreCharTalkScreen(
                     Surface(
                         color = cs.surfaceContainerHigh.copy(alpha = 0.96f),
                         shape = RoundedCornerShape(28.dp),
+                        border = glassBorder,
+                        shadowElevation = 8.dp,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -505,7 +516,9 @@ fun ExploreCharTalkScreen(
                             }
                             OutlinedTextField(
                                 state = draftState,
-                                placeholder = { Text("Ngobrol dengan ${resolvedSpeaker.ifBlank { "karakter" }}...") },
+                                placeholder = {
+                                    Text("Ngobrol dengan ${resolvedSpeaker.ifBlank { "karakter" }}...")
+                                },
                                 lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                                 onKeyboardAction = { submitMessage() },
@@ -531,75 +544,83 @@ fun ExploreCharTalkScreen(
             }
         }
 
-        // Minimal top overlay matching Animein visual novel chrome
+        // AnimeX floating glass pill top chrome
         Row(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .padding(top = statusTop + 8.dp, start = 12.dp, end = 12.dp),
+                    .padding(top = statusTop + 8.dp, start = 14.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            IconButton(
-                onClick = hapticClick(block = onBack),
-                modifier =
-                    Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.28f)),
+            Surface(
+                color = glassSurface,
+                shape = CircleShape,
+                border = glassBorder,
+                shadowElevation = 4.dp,
             ) {
-                Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Kembali",
-                    tint = Color.White,
-                )
+                IconButton(
+                    onClick = hapticClick(block = onBack),
+                    modifier = Modifier.size(42.dp),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = "Kembali",
+                        tint = cs.onSurface,
+                    )
+                }
             }
             Spacer(Modifier.weight(1f))
             if (sending) {
                 Surface(
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = glassSurface,
                     shape = CircleShape,
-                    modifier = Modifier.size(34.dp),
+                    border = glassBorder,
+                    modifier = Modifier.size(38.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        LoadingIndicator(Modifier.size(20.dp), color = NarrationBorderColor)
+                        LoadingIndicator(Modifier.size(20.dp), color = cs.primary)
                     }
                 }
-                Spacer(Modifier.width(8.dp))
             }
             if (log.isNotEmpty()) {
-                IconButton(
-                    onClick = hapticClick { showLogSheet = true },
-                    modifier =
-                        Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.35f)),
+                Surface(
+                    color = glassSurface,
+                    shape = CircleShape,
+                    border = glassBorder,
+                    shadowElevation = 4.dp,
                 ) {
-                    Icon(
-                        Icons.Outlined.History,
-                        contentDescription = "Riwayat dialog",
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp),
-                    )
+                    IconButton(
+                        onClick = hapticClick { showLogSheet = true },
+                        modifier = Modifier.size(42.dp),
+                    ) {
+                        Icon(
+                            Icons.Outlined.History,
+                            contentDescription = "Riwayat dialog",
+                            tint = cs.onSurface,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
-                Spacer(Modifier.width(8.dp))
             }
             session?.let { active ->
                 Surface(
-                    color = Color(0xCC181B1F),
-                    shape = RoundedCornerShape(10.dp),
+                    color = glassSurface,
+                    shape = RoundedCornerShape(999.dp),
+                    border = glassBorder,
+                    shadowElevation = 4.dp,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Icon(
                             Icons.Filled.Favorite,
                             contentDescription = null,
-                            tint = HeartRed,
-                            modifier = Modifier.size(18.dp),
+                            tint = cs.primary,
+                            modifier = Modifier.size(16.dp),
                         )
                         Text(
                             text =
@@ -610,16 +631,23 @@ fun ExploreCharTalkScreen(
                                 },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
+                            color = cs.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (active.maxHeartUsername.isNotBlank() && active.heartLevel > 0) {
-                            Text(
-                                text = "Lv.${active.heartLevel}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.72f),
-                            )
+                            Surface(
+                                color = cs.primaryContainer,
+                                shape = RoundedCornerShape(999.dp),
+                            ) {
+                                Text(
+                                    text = "Lv.${active.heartLevel}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -631,7 +659,7 @@ fun ExploreCharTalkScreen(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = statusTop + 56.dp),
+                    .padding(top = statusTop + 60.dp),
         )
     }
 
@@ -696,19 +724,20 @@ private fun NarrationBox(
     text: String,
     isItalic: Boolean,
 ) {
+    val cs = MaterialTheme.colorScheme
     Surface(
-        color = Color(0xF5FFFFFF),
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(2.dp, NarrationBorderColor),
-        shadowElevation = 6.dp,
+        color = cs.surfaceContainerHigh.copy(alpha = 0.92f),
+        shape = RoundedCornerShape(26.dp),
+        border = BorderStroke(1.2.dp, cs.primary.copy(alpha = 0.42f)),
+        shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 23.sp),
             fontStyle = if (isItalic) FontStyle.Italic else FontStyle.Normal,
-            color = Color(0xFF1A1C1E),
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+            color = cs.onSurface,
+            modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
         )
     }
 }
@@ -719,11 +748,12 @@ private fun ChoiceCard(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val cs = MaterialTheme.colorScheme
     Surface(
-        color = ChoiceCardBg,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.5.dp, NarrationBorderColor.copy(alpha = 0.85f)),
-        shadowElevation = 4.dp,
+        color = cs.surfaceContainerHigh.copy(alpha = 0.90f),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.2.dp, cs.primary.copy(alpha = 0.45f)),
+        shadowElevation = 6.dp,
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -737,17 +767,23 @@ private fun ChoiceCard(
                 text = choice.text.ifBlank { choice.flag },
                 style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
                 fontWeight = FontWeight.Medium,
-                color = Color.White,
+                color = cs.onSurface,
                 modifier = Modifier.weight(1f),
             )
             if (choice.affectionPoint > 0) {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "+${choice.affectionPoint}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFFFFB74D),
-                )
+                Spacer(Modifier.width(10.dp))
+                Surface(
+                    color = cs.primaryContainer,
+                    shape = RoundedCornerShape(999.dp),
+                ) {
+                    Text(
+                        text = "+${choice.affectionPoint}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
             }
         }
     }
@@ -758,55 +794,98 @@ private fun NpcSpeechBubble(
     speaker: String,
     text: String,
     isAction: Boolean,
+    heartLevel: Int,
 ) {
+    val cs = MaterialTheme.colorScheme
+    val bubbleFill = cs.surfaceContainerHigh.copy(alpha = 0.94f)
+    val bubbleBorder = cs.primary.copy(alpha = 0.50f)
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Surface(
-            color = Color(0xFAFFFFFF),
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(2.dp, Color(0xFF1A1C1E)),
-            shadowElevation = 8.dp,
+            color = bubbleFill,
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.4.dp, bubbleBorder),
+            shadowElevation = 10.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = text,
                     style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
                     fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal,
-                    color = Color(0xFF1A1C1E),
+                    color = cs.onSurface,
                 )
-                if (speaker.isNotBlank()) {
-                    Text(
-                        text = speaker,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0097A7),
+                if (!isAction && speaker.isNotBlank()) {
+                    Row(
                         modifier = Modifier.align(Alignment.End),
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (heartLevel > 0) {
+                            Surface(
+                                color = cs.tertiaryContainer,
+                                shape = RoundedCornerShape(999.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Favorite,
+                                        contentDescription = null,
+                                        tint = cs.onTertiaryContainer,
+                                        modifier = Modifier.size(12.dp),
+                                    )
+                                    Text(
+                                        text = heartLevel.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = cs.onTertiaryContainer,
+                                    )
+                                }
+                            }
+                        }
+                        Surface(
+                            color = cs.primaryContainer,
+                            shape = RoundedCornerShape(999.dp),
+                        ) {
+                            Text(
+                                text = speaker,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
-        Canvas(modifier = Modifier.size(width = 24.dp, height = 14.dp)) {
-            val fillPath =
-                Path().apply {
-                    moveTo(0f, 0f)
-                    lineTo(size.width, 0f)
-                    lineTo(size.width / 2f, size.height)
-                    close()
-                }
-            val borderPath =
-                Path().apply {
-                    moveTo(0f, 0f)
-                    lineTo(size.width / 2f, size.height)
-                    lineTo(size.width, 0f)
-                }
-            drawPath(fillPath, color = Color(0xFAFFFFFF))
-            drawPath(borderPath, color = Color(0xFF1A1C1E), style = Stroke(width = 2.dp.toPx()))
+        if (!isAction) {
+            Canvas(modifier = Modifier.size(width = 24.dp, height = 14.dp)) {
+                val fillPath =
+                    Path().apply {
+                        moveTo(0f, 0f)
+                        lineTo(size.width, 0f)
+                        lineTo(size.width / 2f, size.height)
+                        close()
+                    }
+                val borderPath =
+                    Path().apply {
+                        moveTo(0f, 0f)
+                        lineTo(size.width / 2f, size.height)
+                        lineTo(size.width, 0f)
+                    }
+                drawPath(fillPath, color = bubbleFill)
+                drawPath(borderPath, color = bubbleBorder, style = Stroke(width = 1.4.dp.toPx()))
+            }
         }
     }
 }

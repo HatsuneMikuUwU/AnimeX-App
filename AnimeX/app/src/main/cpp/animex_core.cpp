@@ -352,6 +352,20 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("auth/logout_all");
   case MOVIE_STREAM_USE_SERVER_USER:
     return OBFUSCATED_TEXT("data/movie/stream/use_server_user");
+  case USER_WAIFU:
+    return OBFUSCATED_TEXT("data/user/waifu");
+  case USER_WAIFU_UPDATE:
+    return OBFUSCATED_TEXT("data/user/waifu/update");
+  case PROFILE_WAIFU:
+    return OBFUSCATED_TEXT("data/profile/waifu");
+  case EXPLORE_MANRA_NPC:
+    return OBFUSCATED_TEXT("3/2/explore/manra_npc");
+  case MANRA_NPC_TALK_INIT:
+    return OBFUSCATED_TEXT("data/manra/npc_talk/init");
+  case MANRA_NPC_TALK_SEND:
+    return OBFUSCATED_TEXT("data/manra/npc_talk/talk");
+  case MANRA_NPC_TALK_CHOOSE:
+    return OBFUSCATED_TEXT("data/manra/npc_talk/choose");
 
   default:
     return "";
@@ -361,6 +375,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
 bool isVolatilePath(const std::string &path) {
   return path.find(OBFUSCATED_TEXT("streamnew")) != std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/tv/")) != std::string::npos ||
+         path.find(OBFUSCATED_TEXT("data/manra/npc_talk/")) !=
+             std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/movie/stream/use_server_user")) !=
              std::string::npos;
 }
@@ -402,6 +418,7 @@ bool isPrivatePath(const std::string &path) {
          trimmed == OBFUSCATED_TEXT("data/community/home_playing") ||
          trimmed == OBFUSCATED_TEXT("data/community/home_bag") ||
          trimmed == OBFUSCATED_TEXT("3/2/episode/updater") ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("data/manra/npc_talk/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("data/updater/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("transaction_external/"));
 }

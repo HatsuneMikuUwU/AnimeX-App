@@ -6,7 +6,6 @@
 
 package com.uwu.animex.ui.profile
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,22 +14,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
@@ -51,11 +47,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -75,11 +69,12 @@ import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.ui.common.AppDialog
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import com.uwu.animex.ui.common.LocalBottomInset
+import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.groupedItemShape
@@ -102,9 +97,9 @@ private enum class AccountDialog {
 fun AnimeinProfileScreen(
     onBack: () -> Unit,
     onLogin: () -> Unit,
-    onOpenDetail: (String) -> Unit = {},
-    onPlay: (String, String, String?, String?) -> Unit = { _, _, _, _ -> },
-    onPlayCuplix: (Cuplix) -> Unit = {},
+    onOpenFavorites: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
+    onOpenCuplix: () -> Unit = {},
     onOpenWaifu: () -> Unit = {},
     viewModel: AnimeinProfileViewModel = viewModel(),
 ) {
@@ -114,7 +109,6 @@ fun AnimeinProfileScreen(
     val scrollState = rememberScrollState()
     val loggedIn by viewModel.loggedIn.collectAsStateWithLifecycle()
     val user by viewModel.user.collectAsStateWithLifecycle()
-    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
@@ -123,38 +117,6 @@ fun AnimeinProfileScreen(
 
     var confirmLogout by remember { mutableStateOf(false) }
     var activeDialog by remember { mutableStateOf<AccountDialog?>(null) }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    var deleteCuplixTarget by remember { mutableStateOf<Cuplix?>(null) }
-
-    LaunchedEffect(loggedIn, tab) {
-        if (loggedIn) {
-            viewModel.onTabSelected(tab)
-        }
-    }
-
-    LaunchedEffect(loggedIn, tab, ui.myCuplixHasMore, ui.myCuplixLoading, ui.myCuplixLoadingMore, scrollState) {
-        if (!loggedIn || tab != 3 || !ui.myCuplixHasMore || ui.myCuplixLoading || ui.myCuplixLoadingMore) {
-            return@LaunchedEffect
-        }
-        snapshotFlow {
-            scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - LOAD_MORE_THRESHOLD_PX
-        }.distinctUntilChanged().collect { nearEnd ->
-            if (nearEnd) {
-                viewModel.loadMoreMyCuplix()
-            }
-        }
-    }
-
-    LaunchedEffect(loggedIn, tab, ui.favHasMore, ui.favLoading, ui.favLoadingMore, scrollState) {
-        if (!loggedIn || tab != 1 || !ui.favHasMore || ui.favLoading || ui.favLoadingMore) return@LaunchedEffect
-        snapshotFlow {
-            scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - LOAD_MORE_THRESHOLD_PX
-        }.distinctUntilChanged().collect { nearEnd ->
-            if (nearEnd) {
-                viewModel.loadMoreFavorites()
-            }
-        }
-    }
 
     if (confirmLogout) {
         var logoutAllDevices by remember { mutableStateOf(false) }
@@ -240,49 +202,6 @@ fun AnimeinProfileScreen(
         null -> Unit
     }
 
-    deleteCuplixTarget?.let { target ->
-        val clipId = target.id.orEmpty()
-        val busy = clipId in ui.deletingCuplixIds
-        AppDialog(
-            icon = Icons.Outlined.Delete,
-            onDismiss = { if (!busy) deleteCuplixTarget = null },
-            title = AppStrings.get(R.string.str_delete_cuplix_confirm),
-            text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
-            confirmButton = {
-                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
-                    viewModel.deleteMyCuplix(clipId) { deleteCuplixTarget = null }
-                }
-            },
-            dismissButton = { DialogCancelButton { if (!busy) deleteCuplixTarget = null } },
-        )
-    }
-
-    val animeinTabs =
-        remember {
-            listOf(
-                ProfileTab(
-                    AppStrings.get(R.string.str_statistics),
-                    Icons.Outlined.BarChart,
-                    Icons.Filled.BarChart,
-                ),
-                ProfileTab(
-                    AppStrings.get(R.string.str_favorites),
-                    Icons.Outlined.FavoriteBorder,
-                    Icons.Filled.Favorite,
-                ),
-                ProfileTab(
-                    AppStrings.get(R.string.str_history),
-                    Icons.Outlined.History,
-                    Icons.Filled.History,
-                ),
-                ProfileTab(
-                    AppStrings.get(R.string.str_cuplix),
-                    Icons.Outlined.Movie,
-                    Icons.Filled.Movie,
-                ),
-            )
-        }
-
     ProfileScaffold(
         title = "Animein",
         onBack = onBack,
@@ -301,10 +220,9 @@ fun AnimeinProfileScreen(
             } else {
                 null
             },
-        tabs = if (loggedIn) ProfileTabState(tab) { tab = it } else null,
-        tabItems = animeinTabs,
+        tabs = null,
         refreshing = ui.pullRefreshing,
-        onRefresh = if (loggedIn) ({ viewModel.refresh(tab) }) else null,
+        onRefresh = if (loggedIn) ({ viewModel.refresh(0) }) else null,
     ) {
         if (!loggedIn) {
             LoginPrompt(
@@ -324,82 +242,8 @@ fun AnimeinProfileScreen(
                         email = u?.email,
                         joined = u?.dateJoin?.let(::formatAnimeinJoinDate),
                     ),
-                tab = if (tab == 0) 0 else 1,
+                tab = 0,
                 scrollState = scrollState,
-                historyContent = {
-                    AnimatedContent(
-                        targetState = tab,
-                        transitionSpec = { AppMotion.fadeThrough() },
-                        label = "animein-subtab",
-                    ) { currentTab ->
-                        if (currentTab == 3) {
-                            AnimeinMyCuplixSection(
-                                items = ui.myCuplix,
-                                loading = ui.myCuplixLoading,
-                                loaded = ui.myCuplixLoaded,
-                                loadingMore = ui.myCuplixLoadingMore,
-                                error = ui.myCuplixError,
-                                deletingIds = ui.deletingCuplixIds,
-                                onRetry = { viewModel.retryMyCuplix() },
-                                onPlay = onPlayCuplix,
-                                onDelete = { clip -> deleteCuplixTarget = clip },
-                            )
-                        } else if (currentTab == 2) {
-                            AnimeinHistoryListSection(
-                                items = ui.history,
-                                movies = ui.historyMovies,
-                                aniZipMap = ui.historyAniZip,
-                                artworkOverrides = artworkOverrides,
-                                loading = ui.histLoading,
-                                loaded = ui.histLoaded,
-                                error = ui.histError,
-                                removingIds = ui.removingHistoryIds,
-                                onRetry = { viewModel.retryHistory() },
-                                onOpenMovie = onOpenDetail,
-                                onOpenItem = { item ->
-                                    val epId = item.id?.takeIf { it.isNotBlank() }
-                                    val movieId = item.id_movie?.takeIf { it.isNotBlank() }
-                                    if (epId != null) {
-                                        val epIdx = item.index?.takeIf { it.isNotBlank() }
-                                        val movieTitle = item.movie?.takeIf { it.isNotBlank() }
-                                        val fullTitle =
-                                            when {
-                                                movieTitle != null && epIdx != null -> "$movieTitle - Ep $epIdx"
-                                                movieTitle != null -> movieTitle
-                                                else -> item.title.orEmpty()
-                                            }
-                                        if (movieId != null) {
-                                            History.stage(
-                                                Movie(id = movieId, title = movieTitle, image_poster = item.image),
-                                                epIdx,
-                                                epId,
-                                            )
-                                        }
-                                        onPlay(epId, fullTitle, movieId, epIdx)
-                                    } else if (movieId != null) {
-                                        onOpenDetail(movieId)
-                                    }
-                                },
-                                onRemoveItem = { item -> viewModel.removeHistoryItem(item) },
-                            )
-                        } else {
-                            AnimeinMovieListSection(
-                                items = ui.favorites,
-                                artworkOverrides = artworkOverrides,
-                                loading = ui.favLoading,
-                                loaded = ui.favLoaded,
-                                error = ui.favError,
-                                loadingMore = ui.favLoadingMore,
-                                emptyIcon = Icons.Outlined.FavoriteBorder,
-                                emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
-                                emptyDescription = AppStrings.get(R.string.str_no_animein_favorites_desc),
-                                errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
-                                onRetry = { viewModel.retryFavorites() },
-                                onOpenDetail = onOpenDetail,
-                            )
-                        }
-                    }
-                },
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     AnimeinStatsSection(
@@ -407,11 +251,42 @@ fun AnimeinProfileScreen(
                         favoriteCount = if (ui.favLoaded) ui.favorites.size else null,
                         hasMoreFavorites = ui.favHasMore,
                     )
-                    Column(Modifier.padding(horizontal = 16.dp)) {
+                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "Koleksi & Aktivitas",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = cs.primary,
+                            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
+                        )
                         AccountActionRow(
                             index = 0,
-                            count = 1,
+                            count = 4,
                             icon = Icons.Outlined.FavoriteBorder,
+                            title = AppStrings.get(R.string.str_favorites),
+                            subtitle = "Daftar anime favorit akun Animein",
+                            onClick = onOpenFavorites,
+                        )
+                        AccountActionRow(
+                            index = 1,
+                            count = 4,
+                            icon = Icons.Outlined.History,
+                            title = AppStrings.get(R.string.str_history),
+                            subtitle = "Riwayat tontonan akun Animein",
+                            onClick = onOpenHistory,
+                        )
+                        AccountActionRow(
+                            index = 2,
+                            count = 4,
+                            icon = Icons.Outlined.Movie,
+                            title = AppStrings.get(R.string.str_cuplix),
+                            subtitle = "Klip video yang kamu unggah",
+                            onClick = onOpenCuplix,
+                        )
+                        AccountActionRow(
+                            index = 3,
+                            count = 4,
+                            icon = Icons.Outlined.Face,
                             title = "Koleksi Waifu",
                             subtitle = "Atur urutan & visibilitas Waifu profil Animein",
                             onClick = onOpenWaifu,
@@ -427,6 +302,211 @@ fun AnimeinProfileScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun AnimeinFavoritesScreen(
+    onBack: () -> Unit,
+    onOpenDetail: (String) -> Unit,
+    viewModel: AnimeinProfileViewModel = viewModel(),
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
+    LaunchedEffect(ui.favHasMore, ui.favLoading, ui.favLoadingMore, scrollState) {
+        if (!ui.favHasMore || ui.favLoading || ui.favLoadingMore) return@LaunchedEffect
+        snapshotFlow {
+            scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - LOAD_MORE_THRESHOLD_PX
+        }.distinctUntilChanged().collect { nearEnd ->
+            if (nearEnd) viewModel.loadMoreFavorites()
+        }
+    }
+
+    ProfileScaffold(
+        title = AppStrings.get(R.string.str_favorites),
+        onBack = onBack,
+        snackbar = snackbar,
+        tabs = null,
+        refreshing = ui.pullRefreshing,
+        onRefresh = { viewModel.refresh(1) },
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(top = LocalTopInset.current + 12.dp, bottom = LocalBottomInset.current + 24.dp),
+        ) {
+            AnimeinMovieListSection(
+                items = ui.favorites,
+                artworkOverrides = artworkOverrides,
+                loading = ui.favLoading,
+                loaded = ui.favLoaded,
+                error = ui.favError,
+                loadingMore = ui.favLoadingMore,
+                emptyIcon = Icons.Outlined.FavoriteBorder,
+                emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
+                emptyDescription = AppStrings.get(R.string.str_no_animein_favorites_desc),
+                errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
+                onRetry = { viewModel.retryFavorites() },
+                onOpenDetail = onOpenDetail,
+            )
+        }
+    }
+}
+
+@Composable
+fun AnimeinHistoryScreen(
+    onBack: () -> Unit,
+    onOpenDetail: (String) -> Unit,
+    onPlay: (String, String, String?, String?) -> Unit,
+    viewModel: AnimeinProfileViewModel = viewModel(),
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.onTabSelected(2)
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
+    ProfileScaffold(
+        title = AppStrings.get(R.string.str_history),
+        onBack = onBack,
+        snackbar = snackbar,
+        tabs = null,
+        refreshing = ui.pullRefreshing,
+        onRefresh = { viewModel.refresh(2) },
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(top = LocalTopInset.current + 12.dp, bottom = LocalBottomInset.current + 24.dp),
+        ) {
+            AnimeinHistoryListSection(
+                items = ui.history,
+                movies = ui.historyMovies,
+                aniZipMap = ui.historyAniZip,
+                artworkOverrides = artworkOverrides,
+                loading = ui.histLoading,
+                loaded = ui.histLoaded,
+                error = ui.histError,
+                removingIds = ui.removingHistoryIds,
+                onRetry = { viewModel.retryHistory() },
+                onOpenMovie = onOpenDetail,
+                onOpenItem = { item ->
+                    val epId = item.id?.takeIf { it.isNotBlank() }
+                    val movieId = item.id_movie?.takeIf { it.isNotBlank() }
+                    if (epId != null) {
+                        val epIdx = item.index?.takeIf { it.isNotBlank() }
+                        val movieTitle = item.movie?.takeIf { it.isNotBlank() }
+                        val fullTitle =
+                            when {
+                                movieTitle != null && epIdx != null -> "$movieTitle - Ep $epIdx"
+                                movieTitle != null -> movieTitle
+                                else -> item.title.orEmpty()
+                            }
+                        if (movieId != null) {
+                            History.stage(
+                                Movie(id = movieId, title = movieTitle, image_poster = item.image),
+                                epIdx,
+                                epId,
+                            )
+                        }
+                        onPlay(epId, fullTitle, movieId, epIdx)
+                    } else if (movieId != null) {
+                        onOpenDetail(movieId)
+                    }
+                },
+                onRemoveItem = { item -> viewModel.removeHistoryItem(item) },
+            )
+        }
+    }
+}
+
+@Composable
+fun AnimeinMyCuplixScreen(
+    onBack: () -> Unit,
+    onPlayCuplix: (Cuplix) -> Unit,
+    viewModel: AnimeinProfileViewModel = viewModel(),
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+    var deleteCuplixTarget by remember { mutableStateOf<Cuplix?>(null) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.onTabSelected(3)
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
+    LaunchedEffect(ui.myCuplixHasMore, ui.myCuplixLoading, ui.myCuplixLoadingMore, scrollState) {
+        if (!ui.myCuplixHasMore || ui.myCuplixLoading || ui.myCuplixLoadingMore) return@LaunchedEffect
+        snapshotFlow {
+            scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - LOAD_MORE_THRESHOLD_PX
+        }.distinctUntilChanged().collect { nearEnd ->
+            if (nearEnd) viewModel.loadMoreMyCuplix()
+        }
+    }
+
+    deleteCuplixTarget?.let { target ->
+        val clipId = target.id.orEmpty()
+        val busy = clipId in ui.deletingCuplixIds
+        AppDialog(
+            icon = Icons.Outlined.Delete,
+            onDismiss = { if (!busy) deleteCuplixTarget = null },
+            title = AppStrings.get(R.string.str_delete_cuplix_confirm),
+            text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
+            confirmButton = {
+                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
+                    viewModel.deleteMyCuplix(clipId) { deleteCuplixTarget = null }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!busy) deleteCuplixTarget = null } },
+        )
+    }
+
+    ProfileScaffold(
+        title = AppStrings.get(R.string.str_cuplix),
+        onBack = onBack,
+        snackbar = snackbar,
+        tabs = null,
+        refreshing = ui.pullRefreshing,
+        onRefresh = { viewModel.refresh(3) },
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(top = LocalTopInset.current + 12.dp, bottom = LocalBottomInset.current + 24.dp),
+        ) {
+            AnimeinMyCuplixSection(
+                items = ui.myCuplix,
+                loading = ui.myCuplixLoading,
+                loaded = ui.myCuplixLoaded,
+                loadingMore = ui.myCuplixLoadingMore,
+                error = ui.myCuplixError,
+                deletingIds = ui.deletingCuplixIds,
+                onRetry = { viewModel.retryMyCuplix() },
+                onPlay = onPlayCuplix,
+                onDelete = { clip -> deleteCuplixTarget = clip },
+            )
         }
     }
 }

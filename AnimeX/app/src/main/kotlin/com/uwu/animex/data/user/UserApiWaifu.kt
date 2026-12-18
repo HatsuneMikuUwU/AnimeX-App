@@ -2,6 +2,7 @@ package com.uwu.animex.data.user
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 
 data class WaifuItem(
@@ -69,14 +70,6 @@ data class NpcTalkSession(
 )
 
 internal object UserApiWaifu {
-    private const val PATH_USER_WAIFU = "data/user/waifu"
-    private const val PATH_USER_WAIFU_UPDATE = "data/user/waifu/update"
-    private const val PATH_PROFILE_WAIFU = "data/profile/waifu"
-    private const val PATH_EXPLORE_CHAR = "3/2/explore/manra_npc"
-    private const val PATH_NPC_TALK_INIT = "data/manra/npc_talk/init"
-    private const val PATH_NPC_TALK_SEND = "data/manra/npc_talk/talk"
-    private const val PATH_NPC_TALK_CHOOSE = "data/manra/npc_talk/choose"
-
     private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
 
     private fun JsonObject.intVal(name: String): Int =
@@ -192,7 +185,7 @@ internal object UserApiWaifu {
                     ),
                 )
             }
-        }.sortedBy { it.sequence }
+        }
     }
 
     private fun parseTalkSession(
@@ -208,15 +201,20 @@ internal object UserApiWaifu {
             } else {
                 fallback?.canTalk ?: false
             }
+        val talkObj = data.get("talk")?.takeIf { it.isJsonObject }?.asJsonObject
         val heartLevel =
-            if (data.has("heart_lv")) {
-                data.intVal("heart_lv")
-            } else {
-                fallback?.heartLevel ?: 0
+            when {
+                data.has("heart_lv") -> data.intVal("heart_lv")
+                talkObj?.has("heart_lv") == true -> talkObj.intVal("heart_lv")
+                else -> fallback?.heartLevel ?: 0
             }
         val maxHeartUserId = data.str("user_max_heart_id") ?: fallback?.maxHeartUserId.orEmpty()
         val maxHeartUsername = data.str("user_max_heart_username") ?: fallback?.maxHeartUsername.orEmpty()
-        val lines = parseTalkLines(data.arrayOf("line", "lines", "talk"))
+        val rawLines =
+            data.arrayOf("line", "lines")
+                ?: talkObj?.arrayOf("line", "lines")
+                ?: data.arrayOf("talk")
+        val lines = parseTalkLines(rawLines)
         return NpcTalkSession(
             canTalk = canTalk,
             heartLevel = heartLevel,
@@ -231,7 +229,7 @@ internal object UserApiWaifu {
         val root =
             UserApiCore.request(
                 method = "GET",
-                path = PATH_USER_WAIFU,
+                path = NativeCore.path(NativeCore.USER_WAIFU),
                 authed = true,
             )
         return parseWaifuCollection(root)
@@ -258,7 +256,7 @@ internal object UserApiWaifu {
         val root =
             UserApiCore.request(
                 method = "POST",
-                path = PATH_USER_WAIFU_UPDATE,
+                path = NativeCore.path(NativeCore.USER_WAIFU_UPDATE),
                 jsonBody = payload,
                 authed = true,
             )
@@ -278,7 +276,7 @@ internal object UserApiWaifu {
         val root =
             UserApiCore.request(
                 method = "GET",
-                path = PATH_PROFILE_WAIFU,
+                path = NativeCore.path(NativeCore.PROFILE_WAIFU),
                 query = query,
                 authed = UserSession.isLoggedIn(),
                 includeGuestToken = true,
@@ -292,7 +290,7 @@ internal object UserApiWaifu {
         val root =
             UserApiCore.request(
                 method = "GET",
-                path = PATH_EXPLORE_CHAR,
+                path = NativeCore.path(NativeCore.EXPLORE_MANRA_NPC),
                 query = query,
                 authed = UserSession.isLoggedIn(),
                 includeGuestToken = true,
@@ -322,7 +320,7 @@ internal object UserApiWaifu {
         val root =
             UserApiCore.request(
                 method = "GET",
-                path = PATH_NPC_TALK_INIT,
+                path = NativeCore.path(NativeCore.MANRA_NPC_TALK_INIT),
                 query = mapOf("id_manra_npc" to npcId.trim()),
                 authed = true,
             )
@@ -344,7 +342,7 @@ internal object UserApiWaifu {
         val root =
             UserApiCore.request(
                 method = "POST",
-                path = PATH_NPC_TALK_SEND,
+                path = NativeCore.path(NativeCore.MANRA_NPC_TALK_SEND),
                 form = form,
                 authed = true,
             )
@@ -366,7 +364,7 @@ internal object UserApiWaifu {
         val root =
             UserApiCore.request(
                 method = "POST",
-                path = PATH_NPC_TALK_CHOOSE,
+                path = NativeCore.path(NativeCore.MANRA_NPC_TALK_CHOOSE),
                 form = form,
                 authed = true,
             )

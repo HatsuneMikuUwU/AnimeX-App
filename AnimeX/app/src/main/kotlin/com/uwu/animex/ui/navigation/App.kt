@@ -71,6 +71,9 @@ import com.uwu.animex.ui.player.MiniPlayerDockedSpace
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.player.PlayerHost
 import com.uwu.animex.ui.profile.AboutScreen
+import com.uwu.animex.ui.profile.AnimeinFavoritesScreen
+import com.uwu.animex.ui.profile.AnimeinHistoryScreen
+import com.uwu.animex.ui.profile.AnimeinMyCuplixScreen
 import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.profile.WaifuScreen
@@ -257,7 +260,6 @@ fun App() {
                     top is Route.Detail ||
                     top is Route.Mal ||
                     top is Route.AniList ||
-                    top is Route.Animein ||
                     top is Route.AnimeinUser
             )
 
@@ -432,15 +434,40 @@ fun App() {
                                 AnimeinProfileScreen(
                                     onBack = { nav.pop() },
                                     onLogin = openAnimeinLogin,
+                                    onOpenFavorites = { nav.push(Route.AnimeinFavorites()) },
+                                    onOpenHistory = { nav.push(Route.AnimeinHistory()) },
+                                    onOpenCuplix = { nav.push(Route.AnimeinCuplix()) },
+                                    onOpenWaifu = { nav.push(Route.Waifu()) },
+                                )
+                            }
+                        }
+                        entry<Route.AnimeinFavorites>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AnimeinFavoritesScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
+                                )
+                            }
+                        }
+                        entry<Route.AnimeinHistory>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AnimeinHistoryScreen(
+                                    onBack = { nav.pop() },
                                     onOpenDetail = { nav.push(Route.Detail(it)) },
                                     onPlay = { epId, title, movieId, epIndex ->
                                         openPlayer(epId, title, movieId, epIndex, null)
                                     },
+                                )
+                            }
+                        }
+                        entry<Route.AnimeinCuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AnimeinMyCuplixScreen(
+                                    onBack = { nav.pop() },
                                     onPlayCuplix = { clip ->
                                         CuplixFeed.start(clip)
                                         nav.push(Route.Cuplix(cuplixKey(clip)))
                                     },
-                                    onOpenWaifu = { nav.push(Route.Waifu()) },
                                 )
                             }
                         }

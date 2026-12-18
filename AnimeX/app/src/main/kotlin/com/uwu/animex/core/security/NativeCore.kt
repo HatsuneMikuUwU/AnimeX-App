@@ -100,6 +100,13 @@ object NativeCore {
     const val AUTH_FORGET = 92
     const val AUTH_LOGOUT_ALL = 93
     const val MOVIE_STREAM_USE_SERVER_USER = 94
+    const val USER_WAIFU = 95
+    const val USER_WAIFU_UPDATE = 96
+    const val PROFILE_WAIFU = 97
+    const val EXPLORE_MANRA_NPC = 98
+    const val MANRA_NPC_TALK_INIT = 99
+    const val MANRA_NPC_TALK_SEND = 100
+    const val MANRA_NPC_TALK_CHOOSE = 101
 
     init {
         System.loadLibrary("animexcore")

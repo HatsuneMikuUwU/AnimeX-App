@@ -107,6 +107,13 @@ enum EndpointOperation {
   AUTH_FORGET = 92,
   AUTH_LOGOUT_ALL = 93,
   MOVIE_STREAM_USE_SERVER_USER = 94,
+  USER_WAIFU = 95,
+  USER_WAIFU_UPDATE = 96,
+  PROFILE_WAIFU = 97,
+  EXPLORE_MANRA_NPC = 98,
+  MANRA_NPC_TALK_INIT = 99,
+  MANRA_NPC_TALK_SEND = 100,
+  MANRA_NPC_TALK_CHOOSE = 101,
 };
 
 std::string decodeSecret(const char *maskedHexText);
