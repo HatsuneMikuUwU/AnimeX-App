@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,6 +50,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -567,6 +569,7 @@ internal fun PlayerLoadError(
         return
     }
     Box(Modifier.fillMaxSize()) {
+        val cs = MaterialTheme.colorScheme
         Column(
             Modifier
                 .fillMaxSize()
@@ -575,6 +578,23 @@ internal fun PlayerLoadError(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (!compact) {
+                Box(
+                    Modifier
+                        .size(64.dp)
+                        .clip(MaterialShapes.Cookie9Sided.toShape())
+                        .background(cs.errorContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.CloudOff,
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp),
+                        tint = cs.error,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+            }
             Text(
                 message,
                 color = Color.White,

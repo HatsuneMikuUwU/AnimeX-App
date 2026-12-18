@@ -36,7 +36,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -66,6 +65,7 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -268,17 +268,10 @@ fun UpdateScreen(onBack: () -> Unit) {
                 when (val s = state) {
                     is AppUpdate.State.Checking -> AppLoadingIndicator()
                     is AppUpdate.State.Error ->
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                s.message,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            FilledTonalButton(
-                                onClick = hapticClick { scope.launch { AppUpdate.check() } },
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(AppStrings.get(R.string.str_try_again)) }
-                        }
+                        ErrorState(
+                            message = s.message,
+                            onRetry = { scope.launch { AppUpdate.check() } },
+                        )
                     else ->
                         Text(
                             AppStrings.get(R.string.fmt_no_updates_available_you_are_on, BuildConfig.VERSION_NAME),

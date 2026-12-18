@@ -45,6 +45,7 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
 import com.uwu.animex.ui.common.CuplixCardPlaceholder
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -178,17 +179,20 @@ fun MovieCuplixScreen(
 
                     if (ui.loadFailed) {
                         item(key = "retry", span = { GridItemSpan(maxLineSpan) }) {
-                            TextButton(
-                                onClick = { viewModel.retry() },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    if (ui.clips.isEmpty()) {
-                                        AppStrings.get(R.string.str_failed_to_load_cuplix_try_again)
-                                    } else {
-                                        AppStrings.get(R.string.str_failed_to_load_more_try_again)
-                                    },
+                            if (ui.clips.isEmpty()) {
+                                ErrorState(
+                                    message =
+                                        ui.loadError?.takeIf { it.isNotBlank() }
+                                            ?: AppStrings.get(R.string.str_failed_to_load_cuplix),
+                                    onRetry = { viewModel.retry() },
                                 )
+                            } else {
+                                TextButton(
+                                    onClick = { viewModel.retry() },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(AppStrings.get(R.string.str_failed_to_load_more_try_again))
+                                }
                             }
                         }
                     }

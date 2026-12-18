@@ -102,6 +102,7 @@ import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fmtNum
+import com.uwu.animex.ui.common.CompactErrorState
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.rememberHideStats
@@ -562,20 +563,23 @@ internal fun WatchMessage(
     message: String,
     onRetry: (() -> Unit)?,
 ) {
-    Column(
-        Modifier.fillMaxWidth().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+    if (onRetry != null) {
+        CompactErrorState(
+            title = AppStrings.get(R.string.str_oops_something_went_wrong),
+            detail = message,
+            onRetry = onRetry,
         )
-        if (onRetry != null) {
-            TextButton(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Text(AppStrings.get(R.string.str_try_again))
-            }
+    } else {
+        Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.uwu.animex.data.api
 
 import com.uwu.animex.core.AppScope
+import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.CuplixNext
 import kotlinx.coroutines.CancellationException
@@ -17,6 +18,7 @@ data class CuplixFeedState(
     val hasMore: Boolean = true,
     val loadingMore: Boolean = false,
     val loadMoreFailed: Boolean = false,
+    val loadMoreError: String? = null,
     val baseToken: Long = 0L,
 )
 
@@ -157,7 +159,7 @@ class CuplixPager(
     suspend fun ensureLoaded() {
         val current = _state.value
         if (current.clips.isNotEmpty() || current.loadingMore) return
-        _state.update { it.copy(hasMore = true, loadMoreFailed = false) }
+        _state.update { it.copy(hasMore = true, loadMoreFailed = false, loadMoreError = null) }
         fetchNextPage()
     }
 
@@ -169,7 +171,7 @@ class CuplixPager(
 
     fun retryLoadMore() {
         if (!_state.value.loadMoreFailed) return
-        _state.update { it.copy(loadMoreFailed = false) }
+        _state.update { it.copy(loadMoreFailed = false, loadMoreError = null) }
         loadMore()
     }
 
@@ -245,7 +247,7 @@ class CuplixPager(
         try {
             val current = _state.value
             if (!current.hasMore) return
-            _state.update { it.copy(loadingMore = true, loadMoreFailed = false) }
+            _state.update { it.copy(loadingMore = true, loadMoreFailed = false, loadMoreError = null) }
 
             val seen = current.clips.mapTo(mutableSetOf(), ::cuplixKey)
             var fresh = emptyList<Cuplix>()
@@ -290,8 +292,14 @@ class CuplixPager(
         } catch (e: CancellationException) {
             _state.update { if (gen != generation) it else it.copy(loadingMore = false) }
             throw e
-        } catch (_: Exception) {
-            _state.update { if (gen != generation) it else it.copy(loadingMore = false, loadMoreFailed = true) }
+        } catch (e: Exception) {
+            _state.update {
+                if (gen != generation) {
+                    it
+                } else {
+                    it.copy(loadingMore = false, loadMoreFailed = true, loadMoreError = e.toUserMessage())
+                }
+            }
         } finally {
             loadLock.unlock()
             if (gen != generation) loadMore()

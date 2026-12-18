@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.model.Cuplix
@@ -46,6 +47,7 @@ data class MovieCuplixUi(
     val refreshing: Boolean = false,
     val hasMore: Boolean = true,
     val loadFailed: Boolean = false,
+    val loadError: String? = null,
 )
 
 class MovieCuplixViewModel(
@@ -107,6 +109,7 @@ class MovieCuplixViewModel(
                         loading = if (reset && !isRefresh) true else state.loading,
                         loadingMore = if (!reset && !isRefresh) true else state.loadingMore,
                         loadFailed = false,
+                        loadError = null,
                     )
                 }
                 val fetched =
@@ -134,15 +137,17 @@ class MovieCuplixViewModel(
                                 page = targetPage,
                                 hasMore = list.isNotEmpty(),
                                 loadFailed = false,
+                                loadError = null,
                                 loading = false,
                                 loadingMore = false,
                                 refreshing = false,
                             )
                         }
-                    }.onFailure {
+                    }.onFailure { err ->
                         _ui.update { state ->
                             state.copy(
                                 loadFailed = true,
+                                loadError = err.toUserMessage(),
                                 loading = false,
                                 loadingMore = false,
                                 refreshing = false,

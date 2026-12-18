@@ -30,7 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +57,7 @@ import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.hapticClick
@@ -173,19 +173,13 @@ fun CuplixShortsScreen(
             ui.loading || (clips.isEmpty() && feed.loadingMore) ->
                 AppLoadingIndicator(Modifier.align(Alignment.Center), color = Color.White)
             clips.isEmpty() && feed.loadMoreFailed ->
-                Column(
-                    Modifier.align(Alignment.Center).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        AppStrings.get(R.string.str_failed_to_load_cuplix),
-                        color = Color.White,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    TextButton(onClick = viewModel::retryLoadMore) {
-                        Text(AppStrings.get(R.string.str_try_again), color = Color.White)
-                    }
-                }
+                ErrorState(
+                    message =
+                        feed.loadMoreError?.takeIf { it.isNotBlank() }
+                            ?: AppStrings.get(R.string.str_failed_to_load_cuplix),
+                    onRetry = viewModel::retryLoadMore,
+                    color = Color.White,
+                )
             clips.isEmpty() -> Text(
                 AppStrings.get(R.string.str_cuplix_is_not_available_yet),
                 Modifier.align(Alignment.Center).padding(24.dp),

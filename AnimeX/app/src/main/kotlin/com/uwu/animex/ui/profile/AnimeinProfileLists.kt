@@ -99,6 +99,7 @@ internal fun AnimeinMovieListSection(
                     loading = false,
                     onRetry = onRetry,
                     message = errorMessage,
+                    detail = err,
                 )
             }
             empty -> {
@@ -244,6 +245,7 @@ internal fun AnimeinHistoryListSection(
                     loading = false,
                     onRetry = onRetry,
                     message = AppStrings.get(R.string.str_failed_to_load_animein_history),
+                    detail = err,
                 )
             }
             empty -> {
@@ -590,6 +592,7 @@ internal fun AnimeinMyCuplixSection(
                     loading = false,
                     onRetry = onRetry,
                     message = AppStrings.get(R.string.str_failed_to_load_cuplix),
+                    detail = err,
                 )
             empty ->
                 Column(

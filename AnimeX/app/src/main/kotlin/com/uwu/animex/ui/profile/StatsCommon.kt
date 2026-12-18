@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -50,6 +49,7 @@ import com.uwu.animex.data.tracker.ListRank
 import com.uwu.animex.data.tracker.ListRankings
 import com.uwu.animex.data.tracker.ListStat
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.CompactErrorState
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
 import java.util.Locale
@@ -60,24 +60,21 @@ internal fun StatsPlaceholder(
     loading: Boolean,
     onRetry: () -> Unit,
     message: String,
+    detail: String? = null,
 ) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (loading) {
+    if (loading) {
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             AppLoadingIndicator()
-        } else {
-            Text(
-                message,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Button(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Text(AppStrings.get(R.string.str_try_again))
-            }
         }
+    } else {
+        CompactErrorState(
+            title = message,
+            detail = detail,
+            onRetry = onRetry,
+        )
     }
 }
 

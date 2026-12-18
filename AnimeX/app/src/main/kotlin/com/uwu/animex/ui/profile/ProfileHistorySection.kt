@@ -153,7 +153,7 @@ internal fun ProfileHistorySection(
         state.items.isEmpty() && (state.loading || !state.loaded && state.error == null) ->
             HistoryPlaceholder()
         state.items.isEmpty() && state.error != null ->
-            StatsPlaceholder(loading = false, onRetry = onLoad, message = failedMessage)
+            StatsPlaceholder(loading = false, onRetry = onLoad, message = failedMessage, detail = state.error)
         state.items.isEmpty() ->
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),

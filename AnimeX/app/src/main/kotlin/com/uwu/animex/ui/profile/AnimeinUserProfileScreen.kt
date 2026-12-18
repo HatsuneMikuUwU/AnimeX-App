@@ -203,6 +203,7 @@ fun AnimeinUserProfileScreen(
                 loading = false,
                 onRetry = { viewModel.retryProfile() },
                 message = AppStrings.get(R.string.str_failed_to_load_profile),
+                detail = ui.profileError,
             )
         } else {
             ProfileContent(

@@ -44,6 +44,7 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.CuplixCard
 import com.uwu.animex.ui.common.CuplixCardPlaceholder
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -171,19 +172,20 @@ fun CuplixAllScreen(
                     }
                     if (feed.loadMoreFailed) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            TextButton(
-                                onClick = { viewModel.retryLoadMore() },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    if (clips.isEmpty()) {
-                                        AppStrings.get(
-                                            R.string.str_failed_to_load_cuplix_try_again,
-                                        )
-                                    } else {
-                                        AppStrings.get(R.string.str_failed_to_load_more_try_again)
-                                    },
+                            if (clips.isEmpty()) {
+                                ErrorState(
+                                    message =
+                                        feed.loadMoreError?.takeIf { it.isNotBlank() }
+                                            ?: AppStrings.get(R.string.str_failed_to_load_cuplix),
+                                    onRetry = { viewModel.retryLoadMore() },
                                 )
+                            } else {
+                                TextButton(
+                                    onClick = { viewModel.retryLoadMore() },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(AppStrings.get(R.string.str_failed_to_load_more_try_again))
+                                }
                             }
                         }
                     }

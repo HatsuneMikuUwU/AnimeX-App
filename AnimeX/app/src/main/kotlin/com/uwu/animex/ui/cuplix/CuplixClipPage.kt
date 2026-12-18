@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,9 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -60,7 +57,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -95,6 +91,7 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.CompactErrorState
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.cuplixCountText
@@ -613,19 +610,12 @@ internal fun CuplixClipPage(
         }
 
         if (failed && active) {
-            Column(
-                Modifier.align(Alignment.Center).padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    AppStrings.get(R.string.str_failed_to_load_video),
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-                Button(onClick = { attempt++ }) { Text(AppStrings.get(R.string.str_try_again)) }
-            }
+            CompactErrorState(
+                title = AppStrings.get(R.string.str_failed_to_load_video),
+                onRetry = { attempt++ },
+                modifier = Modifier.align(Alignment.Center),
+                color = Color.White,
+            )
         }
 
         if (scrubbing) {
