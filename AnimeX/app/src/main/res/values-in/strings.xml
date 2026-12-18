@@ -480,7 +480,6 @@
     <string name="str_failed_to_load_anilist_stats">Statistik AniList gagal dimuat</string>
     <string name="str_failed_to_load_comments_tap_to">Gagal memuat komentar. Ketuk buat coba lagi.</string>
     <string name="str_failed_to_load_cuplix">Gagal memuat Cuplix.</string>
-    <string name="str_failed_to_load_cuplix_try_again">Gagal memuat Cuplix. Coba lagi</string>
     <string name="str_failed_to_load_image_tap_to">Gagal memuat gambar. Ketuk untuk mencoba lagi</string>
     <string name="str_failed_to_load_mal_history">Riwayat MAL gagal dimuat</string>
     <string name="str_failed_to_load_mal_list">Gagal muat daftar MAL</string>
@@ -804,7 +803,6 @@
     <string name="str_show_skip_opening_ending_and_recap">Tampilkan tombol lewati opening, ending, dan recap dari AniSkip</string>
     <string name="str_show_volume_brightness_as_percentage">Volume &amp; kecerahan ditampilin persen</string>
     <string name="str_show_volume_brightness_indicators_on_opposite">Indikator volume &amp; kecerahan muncul di sisi layar yang berlawanan</string>
-    <string name="str_sign_up">Daftar</string>
     <string name="str_size">Ukuran</string>
     <string name="str_skip_ending">Lewati ending</string>
     <string name="str_skip_op">Lewati OP</string>
@@ -1280,8 +1278,6 @@
     <string name="global_chat_copied">Pesan disalin</string>
     <string name="global_chat_delete_confirm">Hapus pesan ini?</string>
     <string name="global_chat_report_confirm">Laporkan pesan ini karena melanggar aturan?</string>
-    <string name="global_chat_load_failed">Gagal memuat pesan.</string>
-    <string name="global_chat_send_failed">Gagal mengirim pesan.</string>
     <string name="str_animein_inbox">Kotak Masuk AnimeIN</string>
     <string name="str_animein_inbox_empty">Belum ada notifikasi AnimeIN</string>
     <string name="str_animein_inbox_empty_desc">Notifikasi akun AnimeIN seperti balasan komentar, chat, dan update episode akan muncul di sini.</string>

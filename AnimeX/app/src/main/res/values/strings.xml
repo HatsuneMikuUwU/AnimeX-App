@@ -487,7 +487,6 @@
     <string name="str_failed_to_load_anilist_stats">Failed to load AniList stats</string>
     <string name="str_failed_to_load_comments_tap_to">Failed to load comments. Tap to retry.</string>
     <string name="str_failed_to_load_cuplix">Failed to load Cuplix.</string>
-    <string name="str_failed_to_load_cuplix_try_again">Failed to load Cuplix. Try again</string>
     <string name="str_failed_to_load_image_tap_to">Failed to load image. Tap to retry</string>
     <string name="str_failed_to_load_mal_history">Failed to load MAL history</string>
     <string name="str_failed_to_load_mal_list">Failed to load MAL list</string>
@@ -813,7 +812,6 @@
     <string name="str_show_skip_opening_ending_and_recap">Show skip opening, ending, and recap buttons from AniSkip</string>
     <string name="str_show_volume_brightness_as_percentage">Show volume &amp; brightness as percentage</string>
     <string name="str_show_volume_brightness_indicators_on_opposite">Show volume &amp; brightness indicators on opposite sides of the screen</string>
-    <string name="str_sign_up">Sign up</string>
     <string name="str_size">Size</string>
     <string name="str_skip_ending">Skip ending</string>
     <string name="str_skip_op">Skip OP</string>
@@ -1297,8 +1295,6 @@
     <string name="global_chat_copied">Message copied</string>
     <string name="global_chat_delete_confirm">Delete this message?</string>
     <string name="global_chat_report_confirm">Report this message as inappropriate?</string>
-    <string name="global_chat_load_failed">Failed to load messages.</string>
-    <string name="global_chat_send_failed">Failed to send message.</string>
     <string name="str_animein_inbox">AnimeIN Inbox</string>
     <string name="str_animein_inbox_empty">No AnimeIN notifications yet</string>
     <string name="str_animein_inbox_empty_desc">Account notifications from AnimeIN such as replies, chats, and episode updates will appear here.</string>

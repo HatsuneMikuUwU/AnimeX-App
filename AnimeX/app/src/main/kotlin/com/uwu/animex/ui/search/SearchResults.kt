@@ -35,7 +35,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,12 +44,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.api.TraceMoe
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreData
-import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
@@ -76,6 +76,7 @@ internal fun CategoryContent(
     val genres = data.genre.take(PREVIEW_LIMIT)
     val studios = data.studio
     val years = data.year.take(PREVIEW_LIMIT)
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val characters = data.character.take(PREVIEW_LIMIT)
 
     LazyColumn(
@@ -182,44 +183,46 @@ internal fun CategoryContent(
             }
         }
 
-        item {
-            SectionHeader(
-                "Karakter",
-                onMore = onOpenExploreChar,
-                icon = Icons.Outlined.Face,
-            )
-        }
-        if (characters.isNotEmpty()) {
-            itemsIndexed(characters, key = { idx, item -> "char-${item.id ?: idx}" }) { index, item ->
-                CharacterCard(
-                    name = item.displayName,
-                    imageUrl = item.imageUrl,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                start = 16.dp,
-                                end = 16.dp,
-                                bottom = if (index == characters.lastIndex) 0.dp else 8.dp,
-                            ),
-                ) {
-                    val npcId = item.id?.takeIf { it.isNotBlank() }
-                    if (npcId != null) {
-                        onOpenCharTalk(npcId, item.displayName, item.imageUrl.orEmpty())
-                    } else {
-                        onOpenExploreChar()
+        if (animeinAccountEnabled) {
+            item {
+                SectionHeader(
+                    "Karakter",
+                    onMore = onOpenExploreChar,
+                    icon = Icons.Outlined.Face,
+                )
+            }
+            if (characters.isNotEmpty()) {
+                itemsIndexed(characters, key = { idx, item -> "char-${item.id ?: idx}" }) { index, item ->
+                    CharacterCard(
+                        name = item.displayName,
+                        imageUrl = item.imageUrl,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    bottom = if (index == characters.lastIndex) 0.dp else 8.dp,
+                                ),
+                    ) {
+                        val npcId = item.id?.takeIf { it.isNotBlank() }
+                        if (npcId != null) {
+                            onOpenCharTalk(npcId, item.displayName, item.imageUrl.orEmpty())
+                        } else {
+                            onOpenExploreChar()
+                        }
                     }
                 }
-            }
-        } else {
-            item(key = "char-empty-entry") {
-                CharacterCard(
-                    name = "Jelajahi Karakter",
-                    imageUrl = null,
-                    subtitle = "Lihat semua karakter Animein & Character Talk",
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    onClick = onOpenExploreChar,
-                )
+            } else {
+                item(key = "char-empty-entry") {
+                    CharacterCard(
+                        name = "Jelajahi Karakter",
+                        imageUrl = null,
+                        subtitle = "Lihat semua karakter Animein & Character Talk",
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        onClick = onOpenExploreChar,
+                    )
+                }
             }
         }
     }
