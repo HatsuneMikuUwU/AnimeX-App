@@ -186,10 +186,11 @@ fun UpdateBanner(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (state is AppUpdate.State.Downloading) {
+                    val downloading = state as? AppUpdate.State.Downloading
+                    if (downloading != null) {
                         Spacer(Modifier.height(8.dp))
                         WavyLinearProgress(
-                            progress = { (state as AppUpdate.State.Downloading).progress },
+                            progress = { downloading.progress },
                             modifier = Modifier.fillMaxWidth().height(6.dp),
                         )
                     }
@@ -264,12 +265,12 @@ fun UpdateScreen(onBack: () -> Unit) {
     ) { pad ->
         if (release == null) {
             BlurContentBox(pad, backdrop, contentAlignment = Alignment.Center) {
-                when (state) {
+                when (val s = state) {
                     is AppUpdate.State.Checking -> AppLoadingIndicator()
                     is AppUpdate.State.Error ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                (state as AppUpdate.State.Error).message,
+                                s.message,
                                 color = MaterialTheme.colorScheme.error,
                             )
                             Spacer(Modifier.height(12.dp))
