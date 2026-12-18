@@ -118,6 +118,7 @@ fun ExploreScreen(
     onOpenStudio: () -> Unit = {},
     onOpenYear: () -> Unit = {},
     onOpenType: () -> Unit = {},
+    onOpenExploreChar: () -> Unit = {},
 ) {
     BrowseCategories(
         onFilter = onFilter,
@@ -126,6 +127,7 @@ fun ExploreScreen(
         onOpenStudio = onOpenStudio,
         onOpenYear = onOpenYear,
         onOpenType = onOpenType,
+        onOpenExploreChar = onOpenExploreChar,
     )
 }
 
@@ -372,6 +374,7 @@ private fun BrowseCategories(
     onOpenStudio: () -> Unit,
     onOpenYear: () -> Unit,
     onOpenType: () -> Unit,
+    onOpenExploreChar: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -461,6 +464,7 @@ private fun BrowseCategories(
                         onOpenStudio,
                         onOpenYear,
                         onOpenType,
+                        onOpenExploreChar,
                     )
                 },
             ) { data ->
@@ -472,6 +476,7 @@ private fun BrowseCategories(
                     onOpenStudio,
                     onOpenYear,
                     onOpenType,
+                    onOpenExploreChar,
                 )
             }
         }

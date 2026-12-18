@@ -105,6 +105,7 @@ fun AnimeinProfileScreen(
     onOpenDetail: (String) -> Unit = {},
     onPlay: (String, String, String?, String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
+    onOpenWaifu: () -> Unit = {},
     viewModel: AnimeinProfileViewModel = viewModel(),
 ) {
     val cs = MaterialTheme.colorScheme
@@ -406,6 +407,16 @@ fun AnimeinProfileScreen(
                         favoriteCount = if (ui.favLoaded) ui.favorites.size else null,
                         hasMoreFavorites = ui.favHasMore,
                     )
+                    Column(Modifier.padding(horizontal = 16.dp)) {
+                        AccountActionRow(
+                            index = 0,
+                            count = 1,
+                            icon = Icons.Outlined.FavoriteBorder,
+                            title = "Koleksi Waifu",
+                            subtitle = "Atur urutan & visibilitas Waifu profil Animein",
+                            onClick = onOpenWaifu,
+                        )
+                    }
                     AnimeinAccountSettingsSection(
                         user = u,
                         shareBusy = ui.shareBusy,
@@ -562,7 +573,7 @@ private fun AnimeinAccountSettingsSection(
 }
 
 @Composable
-private fun AccountActionRow(
+internal fun AccountActionRow(
     index: Int,
     count: Int,
     icon: ImageVector,

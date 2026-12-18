@@ -69,6 +69,7 @@ fun AnimeinUserProfileScreen(
     initialAvatar: String? = null,
     onBack: () -> Unit,
     onOpenDetail: (String) -> Unit,
+    onOpenWaifu: (userId: String, username: String) -> Unit = { _, _ -> },
     onNeedLogin: () -> Unit,
     viewModel: AnimeinUserProfileViewModel =
         viewModel(
@@ -239,11 +240,23 @@ fun AnimeinUserProfileScreen(
                         message = AppStrings.get(R.string.str_failed_to_load_profile),
                     )
                 } else if (current != null) {
-                    OtherUserStatsSection(
-                        profile = current,
-                        loadedFavorites = if (ui.favLoaded) ui.favorites.size else null,
-                        hasMoreFavorites = ui.favHasMore,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        OtherUserStatsSection(
+                            profile = current,
+                            loadedFavorites = if (ui.favLoaded) ui.favorites.size else null,
+                            hasMoreFavorites = ui.favHasMore,
+                        )
+                        Column(Modifier.padding(horizontal = 16.dp)) {
+                            AccountActionRow(
+                                index = 0,
+                                count = 1,
+                                icon = Icons.Outlined.FavoriteBorder,
+                                title = "Koleksi Waifu",
+                                subtitle = "Lihat koleksi Waifu milik $resolvedTitle",
+                                onClick = { onOpenWaifu(userId, resolvedTitle) },
+                            )
+                        }
+                    }
                 }
             }
         }

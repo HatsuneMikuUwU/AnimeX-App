@@ -839,4 +839,32 @@ object UserApi {
     ): TvPlayback? = UserApiSocial.tvPlayback(channelId, slotId)
 
     suspend fun reportUseServerUser(episodeServerId: String) = UserApiSocial.reportUseServerUser(episodeServerId)
+
+    suspend fun userWaifu(): WaifuCollection = UserApiWaifu.userWaifu()
+
+    suspend fun updateUserWaifu(collection: WaifuCollection): WaifuCollection =
+        UserApiWaifu.updateUserWaifu(collection)
+
+    suspend fun otherProfileWaifu(
+        userId: String,
+        page: Int = 0,
+    ): List<WaifuItem> = UserApiWaifu.otherProfileWaifu(userId, page)
+
+    suspend fun exploreCharacters(page: Int = 0): List<ExploreCharacter> = UserApiWaifu.exploreCharacters(page)
+
+    suspend fun npcTalkInit(npcId: String): NpcTalkSession = UserApiWaifu.npcTalkInit(npcId)
+
+    suspend fun npcTalkSend(
+        npcId: String,
+        eventId: String,
+        text: String,
+        current: NpcTalkSession? = null,
+    ): NpcTalkSession = UserApiWaifu.npcTalkSend(npcId, eventId, text, current)
+
+    suspend fun npcTalkChoose(
+        npcId: String,
+        eventId: String,
+        flag: String,
+        current: NpcTalkSession? = null,
+    ): NpcTalkSession = UserApiWaifu.npcTalkChoose(npcId, eventId, flag, current)
 }

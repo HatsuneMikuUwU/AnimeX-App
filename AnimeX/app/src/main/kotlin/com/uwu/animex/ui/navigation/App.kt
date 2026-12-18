@@ -57,6 +57,8 @@ import com.uwu.animex.ui.detail.MovieContributorScreen
 import com.uwu.animex.ui.detail.MovieEditInfoScreen
 import com.uwu.animex.ui.discussion.DiscussionScreen
 import com.uwu.animex.ui.download.DownloadsPage
+import com.uwu.animex.ui.explore.ExploreCharScreen
+import com.uwu.animex.ui.explore.ExploreCharTalkScreen
 import com.uwu.animex.ui.gallery.CoverGalleryScreen
 import com.uwu.animex.ui.gallery.PosterGalleryScreen
 import com.uwu.animex.ui.list.FilterListScreen
@@ -73,6 +75,7 @@ import com.uwu.animex.ui.player.PlayerHost
 import com.uwu.animex.ui.profile.AboutScreen
 import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
+import com.uwu.animex.ui.profile.WaifuScreen
 import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.StudioScreen
 import com.uwu.animex.ui.search.TypeScreen
@@ -387,6 +390,7 @@ fun App() {
                                     onOpenStudio = { nav.push(Route.Studio()) },
                                     onOpenYear = { nav.push(Route.Year()) },
                                     onOpenType = { nav.push(Route.Type()) },
+                                    onOpenExploreChar = { nav.push(Route.ExploreChar()) },
                                     onPlay = { epId, title, movieId, epIndex ->
                                         openPlayer(epId, title, movieId, epIndex, null)
                                     },
@@ -433,6 +437,7 @@ fun App() {
                                         CuplixFeed.start(clip)
                                         nav.push(Route.Cuplix(cuplixKey(clip)))
                                     },
+                                    onOpenWaifu = { nav.push(Route.Waifu()) },
                                 )
                             }
                         }
@@ -444,6 +449,40 @@ fun App() {
                                     initialAvatar = key.avatar.ifBlank { null },
                                     onBack = { nav.pop() },
                                     onOpenDetail = { nav.push(Route.Detail(it)) },
+                                    onOpenWaifu = { uid, uname -> nav.push(Route.Waifu(uid, uname)) },
+                                    onNeedLogin = openAnimeinLogin,
+                                )
+                            }
+                        }
+                        entry<Route.Waifu>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                WaifuScreen(
+                                    userId = key.userId,
+                                    username = key.username,
+                                    onBack = { nav.pop() },
+                                    onOpenCharacterTalk = { npcId, npcName, npcImage ->
+                                        nav.push(Route.ExploreCharTalk(npcId, npcName, npcImage))
+                                    },
+                                )
+                            }
+                        }
+                        entry<Route.ExploreChar>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                ExploreCharScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenTalk = { npcId, npcName, npcImage ->
+                                        nav.push(Route.ExploreCharTalk(npcId, npcName, npcImage))
+                                    },
+                                )
+                            }
+                        }
+                        entry<Route.ExploreCharTalk>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                ExploreCharTalkScreen(
+                                    npcId = key.npcId,
+                                    npcName = key.npcName,
+                                    npcImage = key.npcImage,
+                                    onBack = { nav.pop() },
                                     onNeedLogin = openAnimeinLogin,
                                 )
                             }

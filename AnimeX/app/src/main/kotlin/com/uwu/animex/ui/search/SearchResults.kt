@@ -68,6 +68,7 @@ internal fun CategoryContent(
     onOpenStudio: () -> Unit,
     onOpenYear: () -> Unit,
     onOpenType: () -> Unit,
+    onOpenExploreChar: () -> Unit = {},
 ) {
     val types = data.typeOrDefault
     val genres = data.genre.take(PREVIEW_LIMIT)
@@ -83,6 +84,16 @@ internal fun CategoryContent(
                 bottom = fabClearance() + LocalBottomInset.current,
             ),
     ) {
+        item(key = "explore-characters-banner") {
+            TypeCard(
+                label = "Explore Karakter",
+                supporting = "Jelajahi karakter Animein & Character Talk",
+                showTrailing = true,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                onClick = onOpenExploreChar,
+            )
+        }
+
         if (genres.isNotEmpty()) {
             item {
                 SectionHeader(
