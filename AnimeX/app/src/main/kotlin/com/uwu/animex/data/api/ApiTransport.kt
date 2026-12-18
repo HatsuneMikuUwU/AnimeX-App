@@ -324,11 +324,29 @@ internal object ApiTransport {
                     val retryResult = executeOnce(guest, bearer)
                     code = retryResult.first
                     body = retryResult.second
+                    authErrorHeader = retryResult.third
                 }
             }
 
             if (code !in 200..299) {
-                val hintAlpha = ApiAuthPolicy.needsAlphaDomainHint(_domainChannel.value, path, code)
+                val finalBodyCode =
+                    runCatching {
+                        JsonParser.parseString(body)
+                            .takeIf { it.isJsonObject }
+                            ?.asJsonObject
+                            ?.get("code")
+                            ?.takeIf { it.isJsonPrimitive }
+                            ?.asString
+                    }.getOrNull()
+                val finalAuthCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, finalBodyCode)
+                val hintAlpha =
+                    ApiAuthPolicy.needsAlphaDomainHint(
+                        channel = _domainChannel.value,
+                        httpStatus = code,
+                        authErrorCode = finalAuthCode,
+                        isPrivateEndpoint = NativeCore.isPrivatePath(path),
+                        isLoggedIn = UserSession.isLoggedIn(),
+                    )
                 throw ApiException.Http(code, requiresAlphaDomain = hintAlpha)
             }
             body

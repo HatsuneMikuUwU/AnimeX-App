@@ -234,33 +234,55 @@ class ApiDomainRulesTest {
     }
 
     @Test
-    fun suggestsAlphaDomainOnlyWhenStandardChannelFailsOnAlphaOrMissingEndpoint() {
+    fun suggestsAlphaDomainForStandardChannelErrorsExceptUnauthenticatedPrivate401() {
         assertTrue(
             ApiAuthPolicy.needsAlphaDomainHint(
                 channel = ApiDomainChannel.STANDARD,
-                path = "data/tv/state",
-                httpStatus = 401,
+                httpStatus = 404,
             ),
         )
         assertTrue(
             ApiAuthPolicy.needsAlphaDomainHint(
                 channel = ApiDomainChannel.STANDARD,
-                path = "3/2/home/hot",
-                httpStatus = 404,
+                httpStatus = 403,
+            ),
+        )
+        assertTrue(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.STANDARD,
+                httpStatus = 502,
+            ),
+        )
+        assertTrue(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.STANDARD,
+                httpStatus = 401,
+                authErrorCode = ApiAuthPolicy.CODE_GUEST_TOKEN_REQUIRED,
+                isPrivateEndpoint = false,
+                isLoggedIn = false,
+            ),
+        )
+        assertTrue(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.STANDARD,
+                httpStatus = 401,
+                isPrivateEndpoint = true,
+                isLoggedIn = true,
+            ),
+        )
+        assertFalse(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.STANDARD,
+                httpStatus = 401,
+                authErrorCode = ApiAuthPolicy.CODE_AUTH_REQUIRED,
+                isPrivateEndpoint = true,
+                isLoggedIn = false,
             ),
         )
         assertFalse(
             ApiAuthPolicy.needsAlphaDomainHint(
                 channel = ApiDomainChannel.ALPHA,
-                path = "data/tv/state",
                 httpStatus = 404,
-            ),
-        )
-        assertFalse(
-            ApiAuthPolicy.needsAlphaDomainHint(
-                channel = ApiDomainChannel.STANDARD,
-                path = "3/2/user/favorite/movie",
-                httpStatus = 401,
             ),
         )
     }

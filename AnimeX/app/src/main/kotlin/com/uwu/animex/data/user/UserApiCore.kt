@@ -408,6 +408,7 @@ internal object UserApiCore {
                         val retryResult = executeOnce(domain, guest, bearer)
                         code = retryResult.first
                         obj = retryResult.second
+                        authErrorHeader = retryResult.third
                     }
                 }
 
@@ -422,9 +423,16 @@ internal object UserApiCore {
                         )
                 val message = messageOf(obj)
                 val isSuccessful = code in 200..299
+                val finalAuthCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))
                 val hintAlpha =
                     !isSuccessful &&
-                        ApiAuthPolicy.needsAlphaDomainHint(Api.domainChannel.value, path, code)
+                        ApiAuthPolicy.needsAlphaDomainHint(
+                            channel = Api.domainChannel.value,
+                            httpStatus = code,
+                            authErrorCode = finalAuthCode,
+                            isPrivateEndpoint = NativeCore.isPrivatePath(path),
+                            isLoggedIn = UserSession.isLoggedIn(),
+                        )
                 when {
                     !isSuccessful && message == null ->
                         throw ApiException.Http(code, requiresAlphaDomain = hintAlpha)
@@ -591,6 +599,7 @@ internal object UserApiCore {
                     val retryRes = executeOnce(bearer)
                     code = retryRes.first
                     obj = retryRes.second
+                    authErrorHeader = retryRes.third
                 }
             }
 
@@ -604,9 +613,16 @@ internal object UserApiCore {
                     )
             val message = messageOf(obj)
             val isSuccessful = code in 200..299
+            val finalAuthCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))
             val hintAlpha =
                 !isSuccessful &&
-                    ApiAuthPolicy.needsAlphaDomainHint(Api.domainChannel.value, path, code)
+                    ApiAuthPolicy.needsAlphaDomainHint(
+                        channel = Api.domainChannel.value,
+                        httpStatus = code,
+                        authErrorCode = finalAuthCode,
+                        isPrivateEndpoint = NativeCore.isPrivatePath(path),
+                        isLoggedIn = UserSession.isLoggedIn(),
+                    )
             when {
                 !isSuccessful && message == null ->
                     throw ApiException.Http(code, requiresAlphaDomain = hintAlpha)
