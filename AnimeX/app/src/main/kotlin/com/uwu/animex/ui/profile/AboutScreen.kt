@@ -72,6 +72,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.RotatingCookieFrame
+import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 
@@ -350,8 +351,8 @@ private fun HighlightTile(
 internal fun SectionTitle(text: String) {
     Text(
         text,
-        modifier = Modifier.padding(start = 8.dp, bottom = 12.dp),
-        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -384,23 +385,18 @@ private fun LinkGroup(links: List<AboutLink>) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Box(
-                        Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(cs.primary),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(link.icon, contentDescription = null, tint = cs.onPrimary)
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
+                    ShapedIconBadge(icon = link.icon)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             link.title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
                             link.subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = cs.onSurfaceVariant,
                         )
                     }

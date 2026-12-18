@@ -617,19 +617,19 @@ private fun AnimeinAccountSettingsSection(
                     .cardBackground()
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                ShapedIconBadge(icon = Icons.Outlined.Public, size = 48.dp, iconSize = 24.dp)
-                Column(Modifier.weight(1f)) {
+                ShapedIconBadge(icon = Icons.Outlined.Public)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         AppStrings.get(R.string.str_share_favorites),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = cs.onSurface,
                     )
                     Text(
                         AppStrings.get(R.string.str_share_favorites_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
                 }
@@ -661,19 +661,19 @@ internal fun AccountActionRow(
             .cardBackground()
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        ShapedIconBadge(icon = icon, size = 48.dp, iconSize = 24.dp)
-        Column(Modifier.weight(1f)) {
+        ShapedIconBadge(icon = icon)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = cs.onSurface,
             )
             Text(
                 subtitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
             )
         }
