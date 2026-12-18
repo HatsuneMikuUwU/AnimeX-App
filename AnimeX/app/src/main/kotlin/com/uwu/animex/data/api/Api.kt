@@ -990,6 +990,49 @@ object Api {
     suspend fun exploreStudios(force: Boolean = false): List<ExploreItem> =
         explore(force = force, preview = false).studio
 
+    private fun JsonObject.exploreCharacterItems(): List<ExploreItem> {
+        val arr =
+            listOf("character", "characters", "manra_npc", "karakter")
+                .firstNotNullOfOrNull { key -> get(key)?.takeIf { it.isJsonArray }?.asJsonArray }
+                ?: return emptyList()
+        return buildList {
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                fun str(key: String): String? =
+                    obj.get(key)?.takeIf { it.isJsonPrimitive && !it.isJsonNull }?.asString?.trim()
+                val id = str("id").orEmpty()
+                if (id.isBlank()) continue
+                val displayName = str("name_full")?.takeIf { it.isNotEmpty() } ?: str("name").orEmpty()
+                if (displayName.isBlank()) continue
+                val rawImg = str("image")?.takeIf { it.isNotEmpty() }
+                add(
+                    ExploreItem(
+                        id = id,
+                        name = displayName,
+                        image = rawImg?.let { absUrl(it) ?: it },
+                        type = str("description")?.takeIf { it.isNotEmpty() },
+                    ),
+                )
+            }
+        }
+    }
+
+    suspend fun exploreCharacters(
+        force: Boolean = false,
+        page: Int = 0,
+    ): List<ExploreItem> =
+        firstNonEmpty(
+            {
+                val params = if (page > 0) mapOf("page" to "$page") else emptyMap()
+                getData(
+                    NativeCore.path(NativeCore.EXPLORE_MANRA_NPC),
+                    params = params,
+                    force = force,
+                )?.exploreCharacterItems().orEmpty()
+            },
+            { explore(force = force, preview = false).character },
+        )
+
     suspend fun exploreMovies(
         kind: String,
         idOrName: String,

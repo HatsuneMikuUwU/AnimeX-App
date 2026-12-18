@@ -1,8 +1,8 @@
 package com.uwu.animex.ui.navigation
 
+import java.util.UUID
 import kotlinx.serialization.Serializable
 import top.yukonga.miuix.kmp.nav.core.NavKey
-import java.util.UUID
 
 private fun newUid(): String = UUID.randomUUID().toString()
 
@@ -67,6 +67,12 @@ sealed interface Route : NavKey {
         val userId: String,
         val username: String = "",
         val avatar: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class AnimeinUserFavorites(
+        val userId: String,
+        val username: String = "",
         override val uid: String = newUid(),
     ) : Route
 

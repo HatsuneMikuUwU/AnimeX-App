@@ -7,21 +7,25 @@
 package com.uwu.animex.ui.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Stars
@@ -40,10 +44,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -56,12 +63,18 @@ import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DialogOptionRow
+import com.uwu.animex.ui.common.LocalBottomInset
+import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.PokemonAvatar
+import com.uwu.animex.ui.common.cardBackground
+import com.uwu.animex.ui.common.defaultPlaceholder
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.AnimeinUserProfileViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun AnimeinUserProfileScreen(
     userId: String,
@@ -69,6 +82,7 @@ fun AnimeinUserProfileScreen(
     initialAvatar: String? = null,
     onBack: () -> Unit,
     onOpenDetail: (String) -> Unit,
+    onOpenFavorites: (userId: String, username: String) -> Unit = { _, _ -> },
     onOpenWaifu: (userId: String, username: String) -> Unit = { _, _ -> },
     onNeedLogin: () -> Unit,
     viewModel: AnimeinUserProfileViewModel =
@@ -85,28 +99,15 @@ fun AnimeinUserProfileScreen(
     val session by viewModel.session.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     val isSelf = loggedIn && !session?.id.isNullOrBlank() && session?.id == userId
-    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
     }
 
-    var tab by rememberSaveable(userId) { mutableIntStateOf(0) }
     var reportDialog by remember(userId) { mutableStateOf(false) }
     var reportReasonIndex by remember(userId) { mutableIntStateOf(0) }
     var reportCustomReason by remember(userId) { mutableStateOf("") }
-
-    LaunchedEffect(tab, ui.favLoaded, ui.favHasMore, scrollState) {
-        if (tab != 1 || !ui.favLoaded || !ui.favHasMore) return@LaunchedEffect
-        snapshotFlow {
-            scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - 400
-        }.distinctUntilChanged().collect { nearEnd ->
-            if (nearEnd) {
-                viewModel.loadMoreFavorites()
-            }
-        }
-    }
 
     val resolvedTitle =
         ui.profile?.username?.takeIf { it.isNotBlank() }
@@ -117,22 +118,6 @@ fun AnimeinUserProfileScreen(
             ui.profile?.image?.takeIf { it.isNotBlank() }
                 ?: PokemonAvatar.resolveUrl(initialAvatar)
                 ?: initialAvatar?.takeIf { it.isNotBlank() }
-        }
-
-    val userTabs =
-        remember {
-            listOf(
-                ProfileTab(
-                    AppStrings.get(R.string.str_statistics),
-                    Icons.Outlined.BarChart,
-                    Icons.Filled.BarChart,
-                ),
-                ProfileTab(
-                    AppStrings.get(R.string.str_favorites),
-                    Icons.Outlined.FavoriteBorder,
-                    Icons.Filled.Favorite,
-                ),
-            )
         }
 
     val reportReasons =
@@ -193,8 +178,7 @@ fun AnimeinUserProfileScreen(
             } else {
                 null
             },
-        tabs = ProfileTabState(tab) { tab = it },
-        tabItems = userTabs,
+        tabs = null,
         refreshing = ui.pullRefreshing,
         onRefresh = { viewModel.refresh() },
     ) {
@@ -214,43 +198,41 @@ fun AnimeinUserProfileScreen(
                         picture = resolvedAvatar,
                         joined = current?.dateJoin?.let(::formatAnimeinJoinDate),
                     ),
-                tab = tab,
+                tab = 0,
                 scrollState = scrollState,
-                historyContent = {
-                    AnimeinMovieListSection(
-                        items = ui.favorites,
-                        artworkOverrides = artworkOverrides,
-                        loading = ui.favLoading,
-                        loaded = ui.favLoaded,
-                        error = ui.favError,
-                        loadingMore = ui.favLoadingMore,
-                        emptyIcon = Icons.Outlined.FavoriteBorder,
-                        emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
-                        emptyDescription = AppStrings.get(R.string.str_no_public_favorites_desc),
-                        errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
-                        onRetry = { viewModel.retryFavorites() },
-                        onOpenDetail = onOpenDetail,
-                    )
-                },
             ) {
-                if (current == null && ui.profileLoading) {
-                    StatsPlaceholder(
-                        loading = true,
-                        onRetry = {},
-                        message = AppStrings.get(R.string.str_failed_to_load_profile),
-                    )
-                } else if (current != null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (current == null) {
+                    OtherUserProfilePlaceholder()
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         OtherUserStatsSection(
                             profile = current,
                             loadedFavorites = if (ui.favLoaded) ui.favorites.size else null,
                             hasMoreFavorites = ui.favHasMore,
                         )
-                        Column(Modifier.padding(horizontal = 16.dp)) {
+                        Column(
+                            Modifier.padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                "Koleksi & Aktivitas",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.primary,
+                                modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
+                            )
                             AccountActionRow(
                                 index = 0,
-                                count = 1,
+                                count = 2,
                                 icon = Icons.Outlined.FavoriteBorder,
+                                title = AppStrings.get(R.string.str_favorites),
+                                subtitle = "Lihat anime favorit milik $resolvedTitle",
+                                onClick = { onOpenFavorites(userId, resolvedTitle) },
+                            )
+                            AccountActionRow(
+                                index = 1,
+                                count = 2,
+                                icon = Icons.Outlined.Face,
                                 title = "Koleksi Waifu",
                                 subtitle = "Lihat koleksi Waifu milik $resolvedTitle",
                                 onClick = { onOpenWaifu(userId, resolvedTitle) },
@@ -377,5 +359,168 @@ private fun OtherUserStatsSection(
                 Modifier.weight(1f),
             )
         }
+    }
+}
+
+@Composable
+fun AnimeinUserFavoritesScreen(
+    userId: String,
+    username: String = "",
+    onBack: () -> Unit,
+    onOpenDetail: (String) -> Unit,
+    viewModel: AnimeinUserProfileViewModel =
+        viewModel(
+            factory = AnimeinUserProfileViewModel.factory(userId),
+            key = userId,
+        ),
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val scrollState = rememberScrollState()
+    val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    LaunchedEffect(ui.favLoaded, ui.favHasMore, scrollState) {
+        if (!ui.favLoaded || !ui.favHasMore) return@LaunchedEffect
+        snapshotFlow {
+            scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue - 400
+        }.distinctUntilChanged().collect { nearEnd ->
+            if (nearEnd) {
+                viewModel.loadMoreFavorites()
+            }
+        }
+    }
+
+    val title =
+        if (username.isNotBlank()) {
+            "${AppStrings.get(R.string.str_favorites)} • $username"
+        } else {
+            AppStrings.get(R.string.str_favorites)
+        }
+
+    ProfileScaffold(
+        title = title,
+        onBack = onBack,
+        snackbar = snackbar,
+        tabs = null,
+        refreshing = ui.pullRefreshing,
+        onRefresh = { viewModel.refresh() },
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(scrollState)
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
+        ) {
+            AnimeinMovieListSection(
+                items = ui.favorites,
+                artworkOverrides = artworkOverrides,
+                loading = ui.favLoading,
+                loaded = ui.favLoaded,
+                error = ui.favError,
+                loadingMore = ui.favLoadingMore,
+                emptyIcon = Icons.Outlined.FavoriteBorder,
+                emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
+                emptyDescription = AppStrings.get(R.string.str_no_public_favorites_desc),
+                errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
+                onRetry = { viewModel.retryFavorites() },
+                onOpenDetail = onOpenDetail,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OtherUserProfilePlaceholder() {
+    val big = 36.dp
+    val small = 12.dp
+    val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
+    val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
+    val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
+    val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
+
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HighlightTilePlaceholder(topLeaning, Modifier.weight(1f))
+                HighlightTilePlaceholder(topMirrored, Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HighlightTilePlaceholder(botLeaning, Modifier.weight(1f))
+                HighlightTilePlaceholder(botMirrored, Modifier.weight(1f))
+            }
+        }
+        Column(
+            Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                "Koleksi & Aktivitas",
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                modifier =
+                    Modifier
+                        .fillMaxWidth(0.42f)
+                        .padding(start = 8.dp, bottom = 6.dp)
+                        .defaultPlaceholder(),
+            )
+            repeat(2) { index ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(groupedItemShape(index, 2))
+                        .cardBackground()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).defaultPlaceholder())
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "Placeholder title",
+                            Modifier.fillMaxWidth(0.42f).defaultPlaceholder(),
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                        )
+                        Text(
+                            "Placeholder subtitle",
+                            Modifier.fillMaxWidth(0.75f).defaultPlaceholder(),
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                        )
+                    }
+                    Box(Modifier.size(20.dp).clip(CircleShape).defaultPlaceholder())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HighlightTilePlaceholder(
+    shape: Shape,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .clip(shape)
+            .cardBackground()
+            .padding(20.dp),
+    ) {
+        Box(Modifier.size(48.dp).clip(CircleShape).defaultPlaceholder())
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "000",
+            Modifier.fillMaxWidth(0.45f).defaultPlaceholder(),
+            style = MaterialTheme.typography.headlineLarge,
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Placeholder",
+            Modifier.fillMaxWidth(0.65f).defaultPlaceholder(),
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+        )
     }
 }

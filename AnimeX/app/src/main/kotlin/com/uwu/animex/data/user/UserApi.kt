@@ -840,7 +840,7 @@ object UserApi {
 
     suspend fun reportUseServerUser(episodeServerId: String) = UserApiSocial.reportUseServerUser(episodeServerId)
 
-    suspend fun userWaifu(): WaifuCollection = UserApiWaifu.userWaifu()
+    suspend fun userWaifu(force: Boolean = false): WaifuCollection = UserApiWaifu.userWaifu(force)
 
     suspend fun updateUserWaifu(collection: WaifuCollection): WaifuCollection =
         UserApiWaifu.updateUserWaifu(collection)
@@ -848,9 +848,8 @@ object UserApi {
     suspend fun otherProfileWaifu(
         userId: String,
         page: Int = 0,
-    ): List<WaifuItem> = UserApiWaifu.otherProfileWaifu(userId, page)
-
-    suspend fun exploreCharacters(page: Int = 0): List<ExploreCharacter> = UserApiWaifu.exploreCharacters(page)
+        force: Boolean = false,
+    ): List<WaifuItem> = UserApiWaifu.otherProfileWaifu(userId, page, force)
 
     suspend fun npcTalkInit(npcId: String): NpcTalkSession = UserApiWaifu.npcTalkInit(npcId)
 

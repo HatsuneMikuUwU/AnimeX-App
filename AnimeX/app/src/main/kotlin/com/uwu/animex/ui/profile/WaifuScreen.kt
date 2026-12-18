@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -63,10 +61,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserDiskCache
+import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.data.user.WaifuCollection
 import com.uwu.animex.data.user.WaifuItem
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -75,6 +76,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.cardBackground
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
@@ -82,6 +84,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 @Composable
@@ -96,40 +99,66 @@ fun WaifuScreen(
     val snackbar = remember { SnackbarHostState() }
     val backdrop = rememberBlurBackdrop()
 
-    var loading by remember(userId) { mutableStateOf(true) }
+    val cachedSelf =
+        remember(userId, isSelf) {
+            if (isSelf) UserDiskCache.peekUserWaifu(UserSession.userId()) else null
+        }
+    val cachedOther =
+        remember(userId, isSelf) {
+            if (!isSelf) {
+                UserDiskCache.peekOtherWaifu("${UserSession.userId() ?: "0"}:${userId.trim()}:0")
+            } else {
+                null
+            }
+        }
+    val hasInitialCache = if (isSelf) cachedSelf != null else cachedOther != null
+
+    var loading by remember(userId) { mutableStateOf(!hasInitialCache) }
     var refreshing by remember(userId) { mutableStateOf(false) }
     var saving by remember(userId) { mutableStateOf(false) }
     var error by remember(userId) { mutableStateOf<String?>(null) }
 
-    var original by remember(userId) { mutableStateOf(WaifuCollection()) }
-    var editedItems by remember(userId) { mutableStateOf<List<WaifuItem>>(emptyList()) }
-    var otherItems by remember(userId) { mutableStateOf<List<WaifuItem>>(emptyList()) }
+    var original by remember(userId) { mutableStateOf(cachedSelf ?: WaifuCollection()) }
+    var editedItems by remember(userId) { mutableStateOf(cachedSelf?.items.orEmpty()) }
+    var otherItems by remember(userId) { mutableStateOf(cachedOther.orEmpty()) }
     var otherPage by remember(userId) { mutableIntStateOf(0) }
-    var otherHasMore by remember(userId) { mutableStateOf(true) }
+    var otherHasMore by remember(userId) { mutableStateOf((cachedOther?.size ?: 10) >= 10) }
     var otherLoadingMore by remember(userId) { mutableStateOf(false) }
 
     val hasChanges = isSelf && editedItems != original.items
 
     fun load(isPullRefresh: Boolean = false) {
         scope.launch {
-            if (isPullRefresh) refreshing = true else loading = true
+            if (isPullRefresh) {
+                refreshing = true
+            } else if (editedItems.isEmpty() && otherItems.isEmpty()) {
+                loading = true
+            }
             error = null
             if (isSelf) {
-                runSuspendCatching { UserApi.userWaifu() }
+                runSuspendCatching { UserApi.userWaifu(force = isPullRefresh) }
                     .onSuccess { col ->
                         original = col
                         editedItems = col.items
                     }.onFailure { err ->
-                        error = err.message ?: "Gagal memuat koleksi Waifu"
+                        if (editedItems.isEmpty()) {
+                            error = err.message ?: "Gagal memuat koleksi Waifu"
+                        } else if (isPullRefresh) {
+                            snackbar.show(scope, err.message ?: "Gagal memuat koleksi Waifu")
+                        }
                     }
             } else {
-                runSuspendCatching { UserApi.otherProfileWaifu(userId, page = 0) }
+                runSuspendCatching { UserApi.otherProfileWaifu(userId, page = 0, force = isPullRefresh) }
                     .onSuccess { list ->
                         otherItems = list
                         otherPage = 0
                         otherHasMore = list.size >= 10
                     }.onFailure { err ->
-                        error = err.message ?: "Gagal memuat koleksi Waifu"
+                        if (otherItems.isEmpty()) {
+                            error = err.message ?: "Gagal memuat koleksi Waifu"
+                        } else if (isPullRefresh) {
+                            snackbar.show(scope, err.message ?: "Gagal memuat koleksi Waifu")
+                        }
                     }
             }
             loading = false
@@ -220,8 +249,10 @@ fun WaifuScreen(
                 ) {
                     when {
                         loading && editedItems.isEmpty() && otherItems.isEmpty() -> {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                LoadingIndicator()
+                            if (isSelf) {
+                                SelfWaifuListPlaceholder()
+                            } else {
+                                OtherWaifuGridPlaceholder()
                             }
                         }
                         error != null && editedItems.isEmpty() && otherItems.isEmpty() -> {
@@ -286,7 +317,7 @@ fun WaifuScreen(
                         shape = RoundedCornerShape(16.dp),
                         icon = {
                             if (saving) {
-                                LoadingIndicator(
+                                AppLoadingIndicator(
                                     Modifier.size(20.dp),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
@@ -330,7 +361,7 @@ private fun SelfWaifuList(
             PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 12.dp + LocalTopInset.current,
+                top = 16.dp + LocalTopInset.current,
                 bottom = 96.dp + LocalBottomInset.current,
             ),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -468,7 +499,7 @@ private fun OtherWaifuGrid(
             PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 12.dp + LocalTopInset.current,
+                top = 16.dp + LocalTopInset.current,
                 bottom = 24.dp + LocalBottomInset.current,
             ),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -528,16 +559,117 @@ private fun OtherWaifuGrid(
             }
         }
         if (loadingMore) {
-            item(key = "loading-more") {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(64.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LoadingIndicator(Modifier.size(28.dp))
-                }
+            items(2, key = { "waifu-load-more-$it" }) {
+                OtherWaifuCardPlaceholder()
             }
         }
     }
+}
+
+@Composable
+private fun SelfWaifuListPlaceholder(count: Int = 6) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding =
+            PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 16.dp + LocalTopInset.current,
+                bottom = 96.dp + LocalBottomInset.current,
+            ),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        userScrollEnabled = false,
+    ) {
+        item(key = "waifu-hint-ph") {
+            Text(
+                text = "Placeholder hint text",
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                modifier =
+                    Modifier
+                        .fillMaxWidth(0.78f)
+                        .padding(start = 6.dp, end = 6.dp, bottom = 10.dp)
+                        .defaultPlaceholder(),
+            )
+        }
+        items(count, key = { "waifu-self-ph-$it" }) { index ->
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(groupedItemShape(index, count))
+                        .cardBackground()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(width = 52.dp, height = 68.dp)
+                            .squircleClip(14.dp)
+                            .defaultPlaceholder(),
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = "Placeholder name",
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth(0.62f).defaultPlaceholder(),
+                    )
+                    Text(
+                        text = "Tampil di profil",
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth(0.42f).defaultPlaceholder(),
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier =
+                        Modifier
+                            .size(width = 48.dp, height = 28.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .defaultPlaceholder(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OtherWaifuGridPlaceholder(count: Int = 8) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 148.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding =
+            PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 16.dp + LocalTopInset.current,
+                bottom = 24.dp + LocalBottomInset.current,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        userScrollEnabled = false,
+    ) {
+        items(count, key = { "waifu-other-ph-$it" }) {
+            OtherWaifuCardPlaceholder()
+        }
+    }
+}
+
+@Composable
+private fun OtherWaifuCardPlaceholder() {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(0.74f)
+                .squircleClip(20.dp)
+                .defaultPlaceholder(),
+    )
 }

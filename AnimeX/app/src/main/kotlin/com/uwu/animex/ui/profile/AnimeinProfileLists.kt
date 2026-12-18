@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
@@ -59,6 +58,7 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
+import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.Poster
@@ -103,31 +103,11 @@ internal fun AnimeinMovieListSection(
                 )
             }
             empty -> {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        emptyIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = cs.onSurfaceVariant,
-                    )
-                    Text(
-                        emptyTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        emptyDescription,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                AnimatedEmptyState(
+                    icon = emptyIcon,
+                    title = emptyTitle,
+                    message = emptyDescription,
+                )
             }
             else -> {
                 Column(
@@ -249,31 +229,11 @@ internal fun AnimeinHistoryListSection(
                 )
             }
             empty -> {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.History,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = cs.onSurfaceVariant,
-                    )
-                    Text(
-                        AppStrings.get(R.string.str_no_animein_history),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        AppStrings.get(R.string.str_no_animein_history_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                AnimatedEmptyState(
+                    icon = Icons.Outlined.History,
+                    title = AppStrings.get(R.string.str_no_animein_history),
+                    message = AppStrings.get(R.string.str_no_animein_history_desc),
+                )
             }
             else -> {
                 Column(
@@ -595,31 +555,11 @@ internal fun AnimeinMyCuplixSection(
                     detail = err,
                 )
             empty ->
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.Movie,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = cs.onSurfaceVariant,
-                    )
-                    Text(
-                        AppStrings.get(R.string.str_no_my_cuplix),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        AppStrings.get(R.string.str_no_my_cuplix_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                AnimatedEmptyState(
+                    icon = Icons.Outlined.Movie,
+                    title = AppStrings.get(R.string.str_no_my_cuplix),
+                    message = AppStrings.get(R.string.str_no_my_cuplix_desc),
+                )
             else ->
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp),

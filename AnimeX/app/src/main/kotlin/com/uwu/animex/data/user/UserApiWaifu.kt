@@ -22,18 +22,6 @@ data class WaifuCollection(
     val items: List<WaifuItem> = emptyList(),
 )
 
-data class ExploreCharacter(
-    val id: String,
-    val name: String,
-    val nameFull: String = "",
-    val description: String = "",
-    val image: String? = null,
-    val keyStatus: String = "",
-) {
-    val displayName: String
-        get() = nameFull.ifBlank { name }.ifBlank { id }
-}
-
 data class NpcTalkChoice(
     val flag: String,
     val text: String,
@@ -225,14 +213,20 @@ internal object UserApiWaifu {
         )
     }
 
-    suspend fun userWaifu(): WaifuCollection {
+    suspend fun userWaifu(force: Boolean = false): WaifuCollection {
+        val cacheKey = UserSession.userId()?.takeIf { it.isNotBlank() } ?: "0"
+        if (!force) {
+            UserDiskCache.getUserWaifu(cacheKey)?.let { return it }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
                 path = NativeCore.path(NativeCore.USER_WAIFU),
                 authed = true,
             )
-        return parseWaifuCollection(root)
+        val parsed = parseWaifuCollection(root)
+        UserDiskCache.putUserWaifu(cacheKey, parsed)
+        return parsed
     }
 
     suspend fun updateUserWaifu(collection: WaifuCollection): WaifuCollection {
@@ -261,16 +255,31 @@ internal object UserApiWaifu {
                 authed = true,
             )
         val parsed = parseWaifuCollection(root)
-        return if (parsed.revision.isNotBlank() || parsed.items.isNotEmpty()) parsed else userWaifu()
+        val updated =
+            if (parsed.revision.isNotBlank() || parsed.items.isNotEmpty()) {
+                val cacheKey = UserSession.userId()?.takeIf { it.isNotBlank() } ?: "0"
+                UserDiskCache.putUserWaifu(cacheKey, parsed)
+                parsed
+            } else {
+                userWaifu(force = true)
+            }
+        return updated
     }
 
     suspend fun otherProfileWaifu(
         userId: String,
         page: Int = 0,
+        force: Boolean = false,
     ): List<WaifuItem> {
+        val targetId = userId.trim()
+        if (targetId.isEmpty()) return emptyList()
+        val cacheKey = "${UserSession.userId() ?: "0"}:$targetId:$page"
+        if (!force) {
+            UserDiskCache.getOtherWaifu(cacheKey)?.let { return it }
+        }
         val query =
             buildMap {
-                put("id_other", userId.trim())
+                put("id_other", targetId)
                 if (page > 0) put("page", page.toString())
             }
         val root =
@@ -282,38 +291,9 @@ internal object UserApiWaifu {
                 includeGuestToken = true,
             )
         val data = UserApiCore.dataOf(root) ?: root
-        return parseWaifuList(data.arrayOf("character", "waifu"))
-    }
-
-    suspend fun exploreCharacters(page: Int = 0): List<ExploreCharacter> {
-        val query = if (page > 0) mapOf("page" to page.toString()) else emptyMap()
-        val root =
-            UserApiCore.request(
-                method = "GET",
-                path = NativeCore.path(NativeCore.EXPLORE_MANRA_NPC),
-                query = query,
-                authed = UserSession.isLoggedIn(),
-                includeGuestToken = true,
-            )
-        val data = UserApiCore.dataOf(root) ?: root
-        val arr = data.arrayOf("character", "characters") ?: return emptyList()
-        return buildList {
-            for (el in arr) {
-                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                val id = obj.str("id").orEmpty()
-                if (id.isBlank()) continue
-                add(
-                    ExploreCharacter(
-                        id = id,
-                        name = obj.str("name").orEmpty(),
-                        nameFull = obj.str("name_full").orEmpty(),
-                        description = obj.str("description").orEmpty(),
-                        image = resolveImg(obj.str("image")),
-                        keyStatus = obj.str("key_status").orEmpty(),
-                    ),
-                )
-            }
-        }
+        val items = parseWaifuList(data.arrayOf("character", "waifu"))
+        UserDiskCache.putOtherWaifu(cacheKey, items)
+        return items
     }
 
     suspend fun npcTalkInit(npcId: String): NpcTalkSession {

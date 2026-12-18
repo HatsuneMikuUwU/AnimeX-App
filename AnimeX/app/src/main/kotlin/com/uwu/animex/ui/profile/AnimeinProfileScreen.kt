@@ -11,18 +11,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.EmojiEvents
@@ -81,9 +82,9 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.AnimeinProfileViewModel
-import kotlinx.coroutines.flow.distinctUntilChanged
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 internal const val LOAD_MORE_THRESHOLD_PX = 400
 
@@ -344,7 +345,7 @@ fun AnimeinFavoritesScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(top = LocalTopInset.current + 12.dp, bottom = LocalBottomInset.current + 24.dp),
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
         ) {
             AnimeinMovieListSection(
                 items = ui.favorites,
@@ -395,7 +396,7 @@ fun AnimeinHistoryScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(top = LocalTopInset.current + 12.dp, bottom = LocalBottomInset.current + 24.dp),
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
         ) {
             AnimeinHistoryListSection(
                 items = ui.history,
@@ -494,7 +495,7 @@ fun AnimeinMyCuplixScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(top = LocalTopInset.current + 12.dp, bottom = LocalBottomInset.current + 24.dp),
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
         ) {
             AnimeinMyCuplixSection(
                 items = ui.myCuplix,
@@ -688,6 +689,11 @@ internal fun AccountActionRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        Icon(
+            Icons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = cs.onSurfaceVariant,
+        )
     }
 }
 

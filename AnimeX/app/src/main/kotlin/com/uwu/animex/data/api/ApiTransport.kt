@@ -428,6 +428,7 @@ internal object ApiTransport {
         add(NativeCore.EXPLORE_DATA, CacheKind.LIST)
         add(NativeCore.EXPLORE_GENRE, CacheKind.STABLE)
         add(NativeCore.EXPLORE_YEAR, CacheKind.STABLE)
+        add(NativeCore.EXPLORE_MANRA_NPC, CacheKind.LIST)
         add(NativeCore.MOVIE_CONTRIBUTOR_LIST, CacheKind.STABLE)
         add(NativeCore.MOVIE_FYP_LIST, CacheKind.LIST)
         runCatching { NativeCore.searchPlan() }.getOrNull()?.forEach { entry ->

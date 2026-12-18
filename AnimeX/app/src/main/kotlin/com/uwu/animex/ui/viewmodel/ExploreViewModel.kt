@@ -7,7 +7,6 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.model.ExploreData
 import com.uwu.animex.data.model.ExploreItem
-import com.uwu.animex.data.user.UserApi
 
 class GenresViewModel : LoadViewModel<List<ExploreItem>>(loader = { force -> Api.exploreGenres(force) })
 
@@ -20,19 +19,7 @@ class TypesViewModel :
         loader = { force -> Api.explore(force = force, preview = false).typeOrDefault },
     )
 
-class CharactersViewModel :
-    LoadViewModel<List<ExploreItem>>(
-        loader = {
-            UserApi.exploreCharacters(page = 0).map { ch ->
-                ExploreItem(
-                    id = ch.id,
-                    name = ch.displayName,
-                    image = ch.image,
-                    type = ch.description.takeIf { it.isNotBlank() },
-                )
-            }
-        },
-    )
+class CharactersViewModel : LoadViewModel<List<ExploreItem>>(loader = { force -> Api.exploreCharacters(force) })
 
 class ExploreViewModel :
     LoadViewModel<ExploreData>(
@@ -42,17 +29,10 @@ class ExploreViewModel :
                 data
             } else {
                 val chars =
-                    runSuspendCatching { UserApi.exploreCharacters(page = 0) }
+                    runSuspendCatching { Api.exploreCharacters(force = force) }
                         .getOrNull()
                         .orEmpty()
                         .take(3)
-                        .map { ch ->
-                            ExploreItem(
-                                id = ch.id,
-                                name = ch.displayName,
-                                image = ch.image,
-                            )
-                        }
                 data.copy(character = chars)
             }
         },

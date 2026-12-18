@@ -75,6 +75,7 @@ import com.uwu.animex.ui.profile.AnimeinFavoritesScreen
 import com.uwu.animex.ui.profile.AnimeinHistoryScreen
 import com.uwu.animex.ui.profile.AnimeinMyCuplixScreen
 import com.uwu.animex.ui.profile.AnimeinProfileScreen
+import com.uwu.animex.ui.profile.AnimeinUserFavoritesScreen
 import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.profile.WaifuScreen
 import com.uwu.animex.ui.search.CategoryScreen
@@ -259,8 +260,7 @@ fun App() {
                 top is Route.Main ||
                     top is Route.Detail ||
                     top is Route.Mal ||
-                    top is Route.AniList ||
-                    top is Route.AnimeinUser
+                    top is Route.AniList
             )
 
     val miniPlayerInset =
@@ -479,8 +479,21 @@ fun App() {
                                     initialAvatar = key.avatar.ifBlank { null },
                                     onBack = { nav.pop() },
                                     onOpenDetail = { nav.push(Route.Detail(it)) },
+                                    onOpenFavorites = { uid, uname ->
+                                        nav.push(Route.AnimeinUserFavorites(uid, uname))
+                                    },
                                     onOpenWaifu = { uid, uname -> nav.push(Route.Waifu(uid, uname)) },
                                     onNeedLogin = openAnimeinLogin,
+                                )
+                            }
+                        }
+                        entry<Route.AnimeinUserFavorites>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                AnimeinUserFavoritesScreen(
+                                    userId = key.userId,
+                                    username = key.username,
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.Detail(it)) },
                                 )
                             }
                         }
