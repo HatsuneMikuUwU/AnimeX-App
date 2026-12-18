@@ -232,4 +232,36 @@ class ApiDomainRulesTest {
             ),
         )
     }
+
+    @Test
+    fun suggestsAlphaDomainOnlyWhenStandardChannelFailsOnAlphaOrMissingEndpoint() {
+        assertTrue(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.STANDARD,
+                path = "data/tv/state",
+                httpStatus = 401,
+            ),
+        )
+        assertTrue(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.STANDARD,
+                path = "3/2/home/hot",
+                httpStatus = 404,
+            ),
+        )
+        assertFalse(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.ALPHA,
+                path = "data/tv/state",
+                httpStatus = 404,
+            ),
+        )
+        assertFalse(
+            ApiAuthPolicy.needsAlphaDomainHint(
+                channel = ApiDomainChannel.STANDARD,
+                path = "3/2/user/favorite/movie",
+                httpStatus = 401,
+            ),
+        )
+    }
 }

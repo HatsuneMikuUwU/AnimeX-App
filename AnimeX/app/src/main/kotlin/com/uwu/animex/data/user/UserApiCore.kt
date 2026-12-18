@@ -422,9 +422,14 @@ internal object UserApiCore {
                         )
                 val message = messageOf(obj)
                 val isSuccessful = code in 200..299
+                val hintAlpha =
+                    !isSuccessful &&
+                        ApiAuthPolicy.needsAlphaDomainHint(Api.domainChannel.value, path, code)
                 when {
-                    !isSuccessful && message == null -> throw ApiException.Http(code)
-                    !isSuccessful || flagged -> throw ApiException.Remote(message ?: "API error")
+                    !isSuccessful && message == null ->
+                        throw ApiException.Http(code, requiresAlphaDomain = hintAlpha)
+                    !isSuccessful || flagged ->
+                        throw ApiException.Remote(message ?: "API error", requiresAlphaDomain = hintAlpha)
                 }
                 return obj ?: if (allowNonJsonSuccess) JsonObject() else throw ApiException.Parse()
             }
@@ -599,9 +604,14 @@ internal object UserApiCore {
                     )
             val message = messageOf(obj)
             val isSuccessful = code in 200..299
+            val hintAlpha =
+                !isSuccessful &&
+                    ApiAuthPolicy.needsAlphaDomainHint(Api.domainChannel.value, path, code)
             when {
-                !isSuccessful && message == null -> throw ApiException.Http(code)
-                !isSuccessful || flagged -> throw ApiException.Remote(message ?: "API error")
+                !isSuccessful && message == null ->
+                    throw ApiException.Http(code, requiresAlphaDomain = hintAlpha)
+                !isSuccessful || flagged ->
+                    throw ApiException.Remote(message ?: "API error", requiresAlphaDomain = hintAlpha)
             }
             obj ?: if (allowNonJsonSuccess) JsonObject() else throw ApiException.Parse()
         }

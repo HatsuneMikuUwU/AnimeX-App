@@ -327,7 +327,10 @@ internal object ApiTransport {
                 }
             }
 
-            if (code !in 200..299) throw ApiException.Http(code)
+            if (code !in 200..299) {
+                val hintAlpha = ApiAuthPolicy.needsAlphaDomainHint(_domainChannel.value, path, code)
+                throw ApiException.Http(code, requiresAlphaDomain = hintAlpha)
+            }
             body
         }
 

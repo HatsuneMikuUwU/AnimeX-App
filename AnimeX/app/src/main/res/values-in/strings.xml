@@ -1454,4 +1454,5 @@
     <string name="str_api_domain_standard_desc">Domain API utama</string>
     <string name="str_api_domain_alpha">Alpha</string>
     <string name="str_api_domain_alpha_desc">Domain API alpha</string>
+    <string name="str_alpha_domain_required_hint">Fitur ini kemungkinan butuh domain Alpha. Coba ganti Domain API ke Alpha di Pengaturan.</string>
 </resources>

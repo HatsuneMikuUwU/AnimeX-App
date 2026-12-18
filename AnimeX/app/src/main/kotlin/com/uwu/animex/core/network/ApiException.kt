@@ -37,6 +37,7 @@ sealed class ApiException(
 
     class Http(
         val code: Int,
+        val requiresAlphaDomain: Boolean = false,
     ) : ApiException("HTTP $code")
 
     class Parse(
@@ -45,6 +46,7 @@ sealed class ApiException(
 
     class Remote(
         message: String,
+        val requiresAlphaDomain: Boolean = false,
     ) : ApiException(message)
 
     class Config(
@@ -70,14 +72,19 @@ fun Throwable.toUserMessage(): String =
         is ApiException.Blocked -> AppStrings.get(R.string.str_this_server_only_supports_insecure_http)
         is ApiException.Tls -> AppStrings.get(R.string.str_server_security_certificate_error_connection_can)
         is ApiException.Parse -> AppStrings.get(R.string.str_invalid_data_from_server_please_try)
-        is ApiException.Http -> httpMessage(code)
+        is ApiException.Http -> httpMessage(code).withAlphaDomainHint(requiresAlphaDomain)
         is HttpException -> httpMessage(code)
-        is ApiException.Remote -> message ?: AppStrings.get(R.string.str_server_returned_error)
+        is ApiException.Remote ->
+            (message ?: AppStrings.get(R.string.str_server_returned_error))
+                .withAlphaDomainHint(requiresAlphaDomain)
         is ApiException.Config -> message ?: AppStrings.get(R.string.str_app_configuration_is_incomplete)
         is JsonParseException -> AppStrings.get(R.string.str_invalid_data_from_server_please_try)
         is IOException -> AppStrings.get(R.string.str_network_error_please_try_again)
         else -> message?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_oops_something_went_wrong)
     }
+
+private fun String.withAlphaDomainHint(show: Boolean): String =
+    if (show) "$this\n${AppStrings.get(R.string.str_alpha_domain_required_hint)}" else this
 
 private fun httpMessage(code: Int): String =
     when {

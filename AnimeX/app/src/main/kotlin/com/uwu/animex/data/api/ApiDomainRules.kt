@@ -178,6 +178,33 @@ object ApiAuthPolicy {
         }
     }
 
+    private val ALPHA_PREFERRED_PREFIXES =
+        listOf(
+            "data/tv/",
+            "auth/",
+            "data/movie/stream/use_server_user",
+        )
+
+    private val ALPHA_HINT_STATUSES = setOf(404, 405, 410, 501)
+    private val ALPHA_PREFERRED_STATUSES = setOf(401, 403, 500, 502, 503)
+
+    fun isAlphaPreferredPath(path: String): Boolean {
+        val normalized = path.trim().substringBefore('?').trimStart('/')
+        return ALPHA_PREFERRED_PREFIXES.any { prefix ->
+            normalized == prefix.trimEnd('/') || normalized.startsWith(prefix)
+        }
+    }
+
+    fun needsAlphaDomainHint(
+        channel: ApiDomainChannel,
+        path: String,
+        httpStatus: Int,
+    ): Boolean {
+        if (channel == ApiDomainChannel.ALPHA) return false
+        if (httpStatus in ALPHA_HINT_STATUSES) return true
+        return isAlphaPreferredPath(path) && httpStatus in ALPHA_PREFERRED_STATUSES
+    }
+
     fun shouldClearSessionOnRefreshFailure(
         httpStatus: Int?,
         errorCode: String?,

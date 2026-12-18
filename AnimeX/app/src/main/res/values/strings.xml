@@ -1454,4 +1454,5 @@
     <string name="str_api_domain_standard_desc">Main API domain</string>
     <string name="str_api_domain_alpha">Alpha</string>
     <string name="str_api_domain_alpha_desc">Alpha API domain</string>
+    <string name="str_alpha_domain_required_hint">This feature may require the Alpha domain. Try switching API domain to Alpha in Settings.</string>
 </resources>
