@@ -127,6 +127,7 @@ fun ExploreCharTalkScreen(
     npcImage: String = "",
     onBack: () -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenUserProfile: (userId: String, username: String) -> Unit = { _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
@@ -614,6 +615,8 @@ fun ExploreCharTalkScreen(
             }
             Spacer(Modifier.weight(1f))
             session?.let { active ->
+                val topUserId = active.maxHeartUserId.trim()
+                val canOpenTopProfile = topUserId.isNotEmpty()
                 Row(
                     modifier =
                         Modifier
@@ -625,6 +628,15 @@ fun ExploreCharTalkScreen(
                                 cs.surfaceContainer,
                                 strokeCornerRadius = barHeight / 2,
                             ).clip(CircleShape)
+                            .then(
+                                if (canOpenTopProfile) {
+                                    Modifier.hapticClick {
+                                        onOpenUserProfile(topUserId, active.maxHeartUsername)
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

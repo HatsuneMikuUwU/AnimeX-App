@@ -527,6 +527,7 @@ fun App() {
                                     npcImage = key.npcImage,
                                     onBack = { nav.pop() },
                                     onNeedLogin = openAnimeinLogin,
+                                    onOpenUserProfile = { uid, uname -> openAnimeinProfile(uid, uname, null) },
                                 )
                             }
                         }
