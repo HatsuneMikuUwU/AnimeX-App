@@ -27,12 +27,6 @@ object NetworkModule {
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/126.0.0.0 Mobile Safari/537.36"
 
-    private const val ANIMEIN_UA =
-        "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) " +
-            "Mobile Safari/537.36 ANIMEIN/5.3.0"
-
-    private const val ANIMEIN_CLIENT = "android"
-
     private val redactedQueryKeys = setOf("token", "key", "api_key", "apikey", "secret", "auth", "code", "password")
 
     private fun sanitizeUrl(request: Request): String {
@@ -118,14 +112,7 @@ object NetworkModule {
             .addInterceptor(liveLogInterceptor("API"))
             .addInterceptor { chain ->
                 val req = chain.request()
-                val builder = req.newBuilder()
-                val ua = req.header("User-Agent")
-                if (ua.isNullOrBlank() || ua.contains("okhttp", ignoreCase = true)) {
-                    builder.header("User-Agent", ANIMEIN_UA)
-                }
-                if (req.header("X-Animein-Client").isNullOrBlank()) {
-                    builder.header("X-Animein-Client", ANIMEIN_CLIENT)
-                }
+                val builder = withBrowserUa(req)
                 if (req.header("Accept").isNullOrBlank()) {
                     builder.header("Accept", "application/json")
                 }

@@ -196,12 +196,8 @@ internal object ApiTransport {
                 (domain + path)
                     .toHttpUrl()
                     .newBuilder()
-                    .apply {
-                        params.forEach { (k, v) -> addQueryParameter(k, v) }
-                        if (!params.containsKey("apk_ver")) {
-                            addQueryParameter("apk_ver", UserApi.APK_VER)
-                        }
-                    }.build()
+                    .apply { params.forEach { (k, v) -> addQueryParameter(k, v) } }
+                    .build()
 
             suspend fun executeOnce(
                 guestToken: String?,
