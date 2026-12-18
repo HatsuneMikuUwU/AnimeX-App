@@ -38,9 +38,8 @@ object UserApi {
 
     private suspend fun fetchActivePokemonUrl(
         userId: String,
-        key: String?,
-        accessToken: String?,
-    ): String? = UserApiCore.fetchActivePokemonUrl(userId, key, accessToken)
+        accessToken: String? = null,
+    ): String? = UserApiCore.fetchActivePokemonUrl(userId, accessToken)
 
     private fun <T> parseList(
         root: JsonObject,
@@ -182,14 +181,7 @@ object UserApi {
         key: String?,
         accessToken: String?,
     ): UserProfile {
-        val query =
-            buildMap {
-                if (accessToken.isNullOrBlank()) {
-                    if (!id.isNullOrBlank()) put("id_user", id)
-                    if (!key.isNullOrBlank()) put("key_client", key)
-                }
-                put("apk_ver", APK_VER)
-            }
+        val useSessionAuth = accessToken.isNullOrBlank() && UserSession.isLoggedIn()
         val extraHeaders =
             if (!accessToken.isNullOrBlank()) {
                 mapOf("Authorization" to "Bearer $accessToken")
@@ -200,7 +192,7 @@ object UserApi {
             request(
                 "GET",
                 NativeCore.path(NativeCore.USER_PROFILE),
-                query = query,
+                authed = useSessionAuth,
                 extraHeaders = extraHeaders,
             )
         val data = dataOf(root)
@@ -213,7 +205,7 @@ object UserApi {
         if ((resolvedImage == null || !resolvedImage.contains("/pokemon/", ignoreCase = true)) &&
             !resolvedId.isNullOrBlank()
         ) {
-            fetchActivePokemonUrl(resolvedId, key ?: user.str("key_client"), accessToken)?.let {
+            fetchActivePokemonUrl(resolvedId, accessToken)?.let {
                 resolvedImage = it
             }
         }
@@ -246,11 +238,7 @@ object UserApi {
             request(
                 "GET",
                 NativeCore.path(NativeCore.PROFILE_OTHER),
-                query =
-                    mapOf(
-                        "id_other" to targetId,
-                        "id_me" to (UserSession.userId() ?: "0"),
-                    ),
+                query = mapOf("id_other" to targetId),
                 authed = UserSession.isLoggedIn(),
             )
         val data = dataOf(root) ?: root
@@ -295,7 +283,6 @@ object UserApi {
                 query =
                     mapOf(
                         "id_other" to targetId,
-                        "id_me" to (UserSession.userId() ?: "0"),
                         "page" to page.toString(),
                     ),
                 authed = UserSession.isLoggedIn(),
@@ -401,10 +388,9 @@ object UserApi {
     suspend fun refreshCurrentProfile(): UserProfile? {
         val current = UserSession.user.value ?: return null
         if (!current.isAuthenticated) return null
-        val token = ensureAccessToken() ?: current.accessToken
         val fetched =
             runSuspendCatching {
-                fetchProfile(current.id, current.keyClient, token)
+                fetchProfile(current.id, current.keyClient, accessToken = null)
             }.getOrNull() ?: return null
         var updated: UserProfile? = null
         UserSession.update { cur ->
@@ -650,6 +636,8 @@ object UserApi {
             form = mapOf("pass_old" to oldPassword, "pass_new" to newPassword),
             authed = true,
         )
+        UserSession.clear()
+        clearFavoriteCache()
     }
 
     suspend fun setFavoriteShare(shared: Boolean) {

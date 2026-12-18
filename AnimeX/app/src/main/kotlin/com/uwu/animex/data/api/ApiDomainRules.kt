@@ -106,3 +106,88 @@ object ApiDomainPolicy {
             else -> false
         }
 }
+
+enum class AuthRetryAction {
+    NONE,
+    REFRESH_GUEST,
+    REFRESH_ACCESS,
+    REFRESH_BOTH,
+}
+
+object ApiAuthPolicy {
+    const val HEADER_AUTH_ERROR = "X-Auth-Error"
+    const val CODE_GUEST_TOKEN_REQUIRED = "GUEST_TOKEN_REQUIRED"
+    const val CODE_INVALID_GUEST_TOKEN = "INVALID_GUEST_TOKEN"
+    const val CODE_INVALID_ACCESS_TOKEN = "INVALID_ACCESS_TOKEN"
+    const val CODE_INVALID_REFRESH_TOKEN = "INVALID_REFRESH_TOKEN"
+    const val CODE_AUTH_REQUIRED = "AUTH_REQUIRED"
+
+    private val PUBLIC_NO_AUTH_PATHS =
+        setOf(
+            "data/setup/data",
+            "data/apk/update",
+            "data/apk/update_community",
+            "3/2/apk/setup",
+            "bad",
+            "maintenance",
+        )
+
+    private val REFRESH_LOGOUT_KEYWORDS =
+        listOf(
+            "refresh_token",
+            "refresh token",
+            "sesi tidak valid",
+            "invalid session",
+            "invalid token",
+            "kedaluwarsa",
+            "expired",
+            "revoked",
+            "unauthorized",
+        )
+
+    fun isPublicNoAuthPath(path: String): Boolean {
+        val normalized = path.trim().substringBefore('?').trimStart('/').trimEnd('/')
+        return normalized in PUBLIC_NO_AUTH_PATHS
+    }
+
+    fun resolveAuthErrorCode(
+        headerCode: String?,
+        bodyCode: String?,
+    ): String? =
+        headerCode?.trim()?.takeIf { it.isNotEmpty() }
+            ?: bodyCode?.trim()?.takeIf { it.isNotEmpty() }
+
+    fun decide401Retry(
+        authErrorCode: String?,
+        hasBearer: Boolean,
+        hasRefreshToken: Boolean,
+        canUseGuest: Boolean,
+    ): AuthRetryAction {
+        val code = authErrorCode?.trim().orEmpty()
+        return when {
+            code.equals(CODE_GUEST_TOKEN_REQUIRED, ignoreCase = true) ||
+                code.equals(CODE_INVALID_GUEST_TOKEN, ignoreCase = true) ->
+                if (canUseGuest) AuthRetryAction.REFRESH_GUEST else AuthRetryAction.NONE
+            code.equals(CODE_INVALID_ACCESS_TOKEN, ignoreCase = true) ->
+                if (hasBearer && hasRefreshToken) AuthRetryAction.REFRESH_ACCESS else AuthRetryAction.NONE
+            code.equals(CODE_AUTH_REQUIRED, ignoreCase = true) -> AuthRetryAction.NONE
+            hasBearer && hasRefreshToken && canUseGuest -> AuthRetryAction.REFRESH_BOTH
+            hasBearer && hasRefreshToken -> AuthRetryAction.REFRESH_ACCESS
+            canUseGuest -> AuthRetryAction.REFRESH_GUEST
+            else -> AuthRetryAction.NONE
+        }
+    }
+
+    fun shouldClearSessionOnRefreshFailure(
+        httpStatus: Int?,
+        errorCode: String?,
+        errorMessage: String?,
+    ): Boolean {
+        val code = errorCode?.trim().orEmpty()
+        if (code.equals(CODE_INVALID_REFRESH_TOKEN, ignoreCase = true)) return true
+        if (httpStatus == 401) return code.isEmpty()
+        if (httpStatus == 403) return false
+        val msg = errorMessage?.trim().orEmpty()
+        return msg.isNotEmpty() && REFRESH_LOGOUT_KEYWORDS.any { msg.contains(it, ignoreCase = true) }
+    }
+}

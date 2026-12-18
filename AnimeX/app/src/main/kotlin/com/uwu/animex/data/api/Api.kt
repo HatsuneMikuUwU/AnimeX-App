@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.reflect.Type
+import java.util.Calendar
 import java.util.concurrent.atomic.AtomicLong
 
 object Api {
@@ -209,6 +210,7 @@ object Api {
                             NativeCore.path(NativeCore.HOME_LIST),
                             mapOf(
                                 "limit" to "$API_LIMIT",
+                                "day" to todayScheduleDay(),
                             ),
                             force,
                         )
@@ -465,6 +467,23 @@ object Api {
         }
 
     private val SCHEDULE_DAYS: List<String> by lazy { NativeCore.scheduleDays().toList() }
+
+    private fun todayScheduleDay(): String {
+        val index =
+            when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
+                Calendar.MONDAY -> 0
+                Calendar.TUESDAY -> 1
+                Calendar.WEDNESDAY -> 2
+                Calendar.THURSDAY -> 3
+                Calendar.FRIDAY -> 4
+                Calendar.SATURDAY -> 5
+                Calendar.SUNDAY -> 6
+                else -> 0
+            }
+        return SCHEDULE_DAYS.getOrElse(index) {
+            listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")[index]
+        }
+    }
 
     private fun JsonObject.movieArray(): List<Movie> {
         val arr =

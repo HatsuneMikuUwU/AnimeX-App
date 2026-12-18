@@ -253,7 +253,7 @@ internal object ApiTransport {
             suspend fun executeOnce(
                 guestToken: String?,
                 accessToken: String?,
-            ): Pair<Int, String> {
+            ): Triple<Int, String, String?> {
                 val req =
                     Request
                         .Builder()
@@ -266,7 +266,9 @@ internal object ApiTransport {
                 val call = client.newCall(req)
                 val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
                 return try {
-                    call.execute().use { r -> r.code to r.body.string() }
+                    call.execute().use { r ->
+                        Triple(r.code, r.body.string(), r.header(ApiAuthPolicy.HEADER_AUTH_ERROR))
+                    }
                 } catch (e: IOException) {
                     throw e.toApiException()
                 } finally {
@@ -274,26 +276,44 @@ internal object ApiTransport {
                 }
             }
 
-            var guest = if (includeAuth && !headers.containsKey("X-Guest-Token")) UserApi.ensureGuestToken() else null
-            var bearer = if (includeAuth && !headers.containsKey("Authorization")) UserApi.ensureAccessToken() else null
-            var (code, body) = executeOnce(guest, bearer)
+            val allowAuth =
+                includeAuth &&
+                    !ApiAuthPolicy.isPublicNoAuthPath(path) &&
+                    !NativeCore.isAuthPath(path)
+            val allowGuest = allowAuth && !NativeCore.isPrivatePath(path) && !headers.containsKey("X-Guest-Token")
+            val allowBearer = allowAuth && !headers.containsKey("Authorization")
 
-            if (code == 401 && includeAuth) {
+            var guest = if (allowGuest) UserApi.ensureGuestToken() else null
+            var bearer = if (allowBearer) UserApi.ensureAccessToken() else null
+            var (code, body, authErrorHeader) = executeOnce(guest, bearer)
+
+            if (code == 401 && allowAuth) {
+                val bodyCode =
+                    runCatching {
+                        JsonParser.parseString(body)
+                            .takeIf { it.isJsonObject }
+                            ?.asJsonObject
+                            ?.get("code")
+                            ?.takeIf { it.isJsonPrimitive }
+                            ?.asString
+                    }.getOrNull()
+                val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, bodyCode)
+                val action =
+                    ApiAuthPolicy.decide401Retry(
+                        authErrorCode = authErrorCode,
+                        hasBearer = !bearer.isNullOrBlank(),
+                        hasRefreshToken = !UserSession.refreshToken().isNullOrBlank(),
+                        canUseGuest = allowGuest,
+                    )
                 var retried = false
-                val refreshed =
-                    if (!UserSession.refreshToken().isNullOrBlank()) {
-                        UserApi.refreshAccessToken(expectedToken = bearer)
-                    } else {
-                        null
+                if (action == AuthRetryAction.REFRESH_ACCESS || action == AuthRetryAction.REFRESH_BOTH) {
+                    val refreshed = UserApi.refreshAccessToken(expectedToken = bearer)
+                    if (!refreshed.isNullOrBlank()) {
+                        bearer = refreshed
+                        retried = true
                     }
-                if (!refreshed.isNullOrBlank()) {
-                    bearer = refreshed
-                    retried = true
-                } else if (!bearer.isNullOrBlank()) {
-                    bearer = null
-                    retried = true
                 }
-                if (!headers.containsKey("X-Guest-Token")) {
+                if (action == AuthRetryAction.REFRESH_GUEST || action == AuthRetryAction.REFRESH_BOTH) {
                     val refreshedGuest = UserApi.ensureGuestToken(forceRefresh = true)
                     if (!refreshedGuest.isNullOrBlank() && refreshedGuest != guest) {
                         guest = refreshedGuest

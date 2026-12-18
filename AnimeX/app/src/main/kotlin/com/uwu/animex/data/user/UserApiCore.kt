@@ -13,6 +13,8 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toApiException
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.ApiAuthPolicy
+import com.uwu.animex.data.api.AuthRetryAction
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.ui.common.PokemonAvatar
@@ -190,15 +192,48 @@ internal object UserApiCore {
             }
             val refresh = UserSession.refreshToken() ?: return@withLock null
             try {
-                val root =
-                    request(
-                        method = "POST",
-                        path = NativeCore.path(NativeCore.AUTH_REFRESH),
-                        jsonBody = mapOf("refresh_token" to refresh),
-                        authed = false,
-                        includeGuestToken = false,
-                        allowAuthRetry = false,
-                    )
+                val (code, root, authErrorHeader) =
+                    withContext(Dispatchers.IO) {
+                        val base = domain()
+                        val url =
+                            (base.trimEnd('/') + "/" + NativeCore.path(NativeCore.AUTH_REFRESH).trimStart('/'))
+                                .toHttpUrl()
+                        val reqBody = gson.toJson(mapOf("refresh_token" to refresh)).toRequestBody(jsonMedia)
+                        val req =
+                            Request
+                                .Builder()
+                                .url(url)
+                                .header("Accept", "application/json")
+                                .post(reqBody)
+                                .build()
+                        val call = http.newCall(req)
+                        val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
+                        try {
+                            call.execute().use { r ->
+                                val obj = parseJsonObject(r.body.string())
+                                Triple(r.code, obj, r.header(ApiAuthPolicy.HEADER_AUTH_ERROR))
+                            }
+                        } finally {
+                            handle.dispose()
+                        }
+                    }
+                val errEl = root?.get("error")
+                val flagged =
+                    errEl != null &&
+                        errEl.isJsonPrimitive &&
+                        (
+                            (errEl.asJsonPrimitive.isBoolean && errEl.asBoolean) ||
+                                errEl.asString.equals("true", ignoreCase = true) ||
+                                errEl.asString == "1"
+                        )
+                if (code !in 200..299 || flagged) {
+                    val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(root))
+                    if (ApiAuthPolicy.shouldClearSessionOnRefreshFailure(code, authErrorCode, messageOf(root))) {
+                        UserSession.clear()
+                        UserApi.clearFavoriteCache()
+                    }
+                    return@withLock null
+                }
                 val bundle = parseAuthTokens(root, System.currentTimeMillis())
                 cacheGuestToken(bundle)
                 val newAccess = bundle.accessToken ?: return@withLock null
@@ -211,28 +246,6 @@ internal object UserApiCore {
                 newAccess
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: ApiException.Http) {
-                if (e.code == 401 || e.code == 403) {
-                    UserSession.clear()
-                    UserApi.clearFavoriteCache()
-                }
-                null
-            } catch (e: ApiException.Remote) {
-                val msg = e.message.orEmpty()
-                if (msg.contains("refresh_token", ignoreCase = true) ||
-                    msg.contains("refresh token", ignoreCase = true) ||
-                    msg.contains("sesi tidak valid", ignoreCase = true) ||
-                    msg.contains("invalid session", ignoreCase = true) ||
-                    msg.contains("invalid token", ignoreCase = true) ||
-                    msg.contains("kedaluwarsa", ignoreCase = true) ||
-                    msg.contains("expired", ignoreCase = true) ||
-                    msg.contains("revoked", ignoreCase = true) ||
-                    msg.contains("unauthorized", ignoreCase = true)
-                ) {
-                    UserSession.clear()
-                    UserApi.clearFavoriteCache()
-                }
-                null
             } catch (_: Exception) {
                 null
             }
@@ -314,14 +327,14 @@ internal object UserApiCore {
                 domain: String,
                 guest: String?,
                 bearer: String?,
-            ): Pair<Int, JsonObject?> {
+            ): Triple<Int, JsonObject?, String?> {
                 val call = http.newCall(build(domain, guest, bearer))
                 val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
                 return try {
                     call.execute().use { r ->
                         val text = r.body.string()
                         val obj = parseJsonObject(text)
-                        r.code to obj
+                        Triple(r.code, obj, r.header(ApiAuthPolicy.HEADER_AUTH_ERROR))
                     }
                 } catch (e: IOException) {
                     throw e.toApiException()
@@ -331,50 +344,60 @@ internal object UserApiCore {
             }
 
             val authEndpoint = NativeCore.isAuthPath(path)
+            val publicNoAuth = ApiAuthPolicy.isPublicNoAuthPath(path)
             val sendGuestToken =
                 includeGuestToken &&
                     (method == "GET" || method == "HEAD") &&
                     !authEndpoint &&
-                    !NativeCore.isPrivatePath(path)
+                    !publicNoAuth &&
+                    !NativeCore.isPrivatePath(path) &&
+                    !extraHeaders.containsKey("X-Guest-Token")
+            val sendBearer =
+                authed &&
+                    !authEndpoint &&
+                    !publicNoAuth &&
+                    !extraHeaders.containsKey("Authorization")
 
             suspend fun send(domain: String): JsonObject {
                 var guest = if (sendGuestToken) ensureGuestToken() else null
-                var bearer = if (authed && !authEndpoint) ensureAccessToken() else null
+                var bearer = if (sendBearer) ensureAccessToken() else null
 
-                var (code, obj) = executeOnce(domain, guest, bearer)
+                var (code, obj, authErrorHeader) = executeOnce(domain, guest, bearer)
+                val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))
                 val initialMessage = messageOf(obj)
-                val authRequired =
-                    code == 401 ||
-                        code == 403 ||
-                        codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true) ||
+                val softAuthFailure =
+                    code != 401 &&
+                        sendBearer &&
+                        initialMessage != null &&
                         (
-                            authed &&
-                                initialMessage != null &&
-                                (
-                                    initialMessage.contains("login", ignoreCase = true) ||
-                                        initialMessage.contains("token", ignoreCase = true) ||
-                                        initialMessage.contains("sesi", ignoreCase = true)
-                                )
+                            initialMessage.contains("login", ignoreCase = true) ||
+                                initialMessage.contains("token", ignoreCase = true) ||
+                                initialMessage.contains("sesi", ignoreCase = true)
                         )
 
-                if (authRequired && allowAuthRetry) {
+                if (allowAuthRetry && (code == 401 || softAuthFailure)) {
+                    val action =
+                        if (code == 401) {
+                            ApiAuthPolicy.decide401Retry(
+                                authErrorCode = authErrorCode,
+                                hasBearer = !bearer.isNullOrBlank(),
+                                hasRefreshToken = !UserSession.refreshToken().isNullOrBlank(),
+                                canUseGuest = sendGuestToken,
+                            )
+                        } else if (!UserSession.refreshToken().isNullOrBlank()) {
+                            AuthRetryAction.REFRESH_ACCESS
+                        } else {
+                            AuthRetryAction.NONE
+                        }
                     var retried = false
-                    if (authed) {
-                        val refreshed =
-                            if (!UserSession.refreshToken().isNullOrBlank()) {
-                                refreshAccessToken(expectedToken = bearer)
-                            } else {
-                                null
-                            }
+                    if (action == AuthRetryAction.REFRESH_ACCESS || action == AuthRetryAction.REFRESH_BOTH) {
+                        val refreshed = refreshAccessToken(expectedToken = bearer)
                         if (!refreshed.isNullOrBlank()) {
                             bearer = refreshed
                             retried = true
-                        } else if (sendGuestToken && !bearer.isNullOrBlank()) {
-                            bearer = null
-                            retried = true
                         }
                     }
-                    if (sendGuestToken) {
+                    if (action == AuthRetryAction.REFRESH_GUEST || action == AuthRetryAction.REFRESH_BOTH) {
                         val refreshedGuest = ensureGuestToken(forceRefresh = true)
                         if (!refreshedGuest.isNullOrBlank() && refreshedGuest != guest) {
                             guest = refreshedGuest
@@ -454,19 +477,10 @@ internal object UserApiCore {
 
     internal suspend fun fetchActivePokemonUrl(
         userId: String,
-        key: String?,
-        accessToken: String?,
+        accessToken: String? = null,
     ): String? {
         activePokemonCache.get(userId)?.let { return it }
-        val query =
-            buildMap {
-                put("id_user_view", userId)
-                if (accessToken.isNullOrBlank()) {
-                    put("id_user", userId)
-                    if (!key.isNullOrBlank()) put("key_client", key)
-                }
-                put("apk_ver", UserApi.APK_VER)
-            }
+        val useSessionAuth = accessToken.isNullOrBlank() && UserSession.isLoggedIn()
         val extraHeaders =
             if (!accessToken.isNullOrBlank()) {
                 mapOf("Authorization" to "Bearer $accessToken")
@@ -478,7 +492,8 @@ internal object UserApiCore {
                 request(
                     "GET",
                     NativeCore.path(NativeCore.USER_PROFILE),
-                    query = query,
+                    query = mapOf("id_user_view" to userId),
+                    authed = useSessionAuth,
                     extraHeaders = extraHeaders,
                 )
             }.getOrNull() ?: return null
@@ -514,7 +529,7 @@ internal object UserApiCore {
                         addFormDataPart(fileField, fileName, bytes.toRequestBody(media))
                     }.build()
 
-            suspend fun executeOnce(bearer: String?): Pair<Int, JsonObject?> {
+            suspend fun executeOnce(bearer: String?): Triple<Int, JsonObject?, String?> {
                 val url = (d.trimEnd('/') + "/" + path.trimStart('/')).toHttpUrl()
                 val req =
                     Request
@@ -531,7 +546,7 @@ internal object UserApiCore {
                     call.execute().use { r ->
                         val text = r.body.string()
                         val obj = parseJsonObject(text)
-                        r.code to obj
+                        Triple(r.code, obj, r.header(ApiAuthPolicy.HEADER_AUTH_ERROR))
                     }
                 } catch (e: IOException) {
                     throw e.toApiException()
@@ -541,21 +556,30 @@ internal object UserApiCore {
             }
 
             var bearer = ensureAccessToken()
-            var (code, obj) = executeOnce(bearer)
+            var (code, obj, authErrorHeader) = executeOnce(bearer)
+            val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))
             val initialMessage = messageOf(obj)
-            val authRequired =
-                code == 401 ||
-                    code == 403 ||
-                    codeOf(obj).equals("AUTH_REQUIRED", ignoreCase = true) ||
+            val softAuthFailure =
+                code != 401 &&
+                    initialMessage != null &&
                     (
-                        initialMessage != null &&
-                            (
-                                initialMessage.contains("login", ignoreCase = true) ||
-                                    initialMessage.contains("token", ignoreCase = true) ||
-                                    initialMessage.contains("sesi", ignoreCase = true)
-                            )
+                        initialMessage.contains("login", ignoreCase = true) ||
+                            initialMessage.contains("token", ignoreCase = true) ||
+                            initialMessage.contains("sesi", ignoreCase = true)
                     )
-            if (authRequired && !UserSession.refreshToken().isNullOrBlank()) {
+            val shouldRefresh =
+                when {
+                    code == 401 ->
+                        ApiAuthPolicy.decide401Retry(
+                            authErrorCode = authErrorCode,
+                            hasBearer = !bearer.isNullOrBlank(),
+                            hasRefreshToken = !UserSession.refreshToken().isNullOrBlank(),
+                            canUseGuest = false,
+                        ) == AuthRetryAction.REFRESH_ACCESS
+                    softAuthFailure -> !UserSession.refreshToken().isNullOrBlank()
+                    else -> false
+                }
+            if (shouldRefresh) {
                 val refreshed = refreshAccessToken(expectedToken = bearer)
                 if (!refreshed.isNullOrBlank()) {
                     bearer = refreshed

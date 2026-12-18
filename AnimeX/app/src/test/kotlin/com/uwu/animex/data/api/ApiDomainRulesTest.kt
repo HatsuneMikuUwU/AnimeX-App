@@ -2,8 +2,10 @@ package com.uwu.animex.data.api
 
 import com.uwu.animex.core.network.ApiException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ApiDomainRulesTest {
@@ -139,5 +141,95 @@ class ApiDomainRulesTest {
         assertEquals(false, ApiDomainPolicy.isDomainDown(ApiException.Http(404)))
         assertEquals(false, ApiDomainPolicy.isDomainDown(ApiException.Remote("x")))
         assertEquals(false, ApiDomainPolicy.isDomainDown(ApiException.Offline()))
+    }
+
+    @Test
+    fun identifiesPublicNoAuthPaths() {
+        assertTrue(ApiAuthPolicy.isPublicNoAuthPath("data/setup/data"))
+        assertTrue(ApiAuthPolicy.isPublicNoAuthPath("/3/2/apk/setup?apk_ver=5.3.0"))
+        assertTrue(ApiAuthPolicy.isPublicNoAuthPath("/maintenance"))
+        assertFalse(ApiAuthPolicy.isPublicNoAuthPath("3/2/home/list"))
+        assertFalse(ApiAuthPolicy.isPublicNoAuthPath("3/2/user/profile"))
+    }
+
+    @Test
+    fun decidesSelective401RetryByAuthErrorCode() {
+        assertEquals(
+            AuthRetryAction.REFRESH_GUEST,
+            ApiAuthPolicy.decide401Retry(
+                authErrorCode = ApiAuthPolicy.CODE_GUEST_TOKEN_REQUIRED,
+                hasBearer = true,
+                hasRefreshToken = true,
+                canUseGuest = true,
+            ),
+        )
+        assertEquals(
+            AuthRetryAction.REFRESH_GUEST,
+            ApiAuthPolicy.decide401Retry(
+                authErrorCode = ApiAuthPolicy.CODE_INVALID_GUEST_TOKEN,
+                hasBearer = true,
+                hasRefreshToken = true,
+                canUseGuest = true,
+            ),
+        )
+        assertEquals(
+            AuthRetryAction.REFRESH_ACCESS,
+            ApiAuthPolicy.decide401Retry(
+                authErrorCode = ApiAuthPolicy.CODE_INVALID_ACCESS_TOKEN,
+                hasBearer = true,
+                hasRefreshToken = true,
+                canUseGuest = true,
+            ),
+        )
+        assertEquals(
+            AuthRetryAction.NONE,
+            ApiAuthPolicy.decide401Retry(
+                authErrorCode = ApiAuthPolicy.CODE_AUTH_REQUIRED,
+                hasBearer = false,
+                hasRefreshToken = false,
+                canUseGuest = true,
+            ),
+        )
+        assertEquals(
+            AuthRetryAction.REFRESH_BOTH,
+            ApiAuthPolicy.decide401Retry(
+                authErrorCode = null,
+                hasBearer = true,
+                hasRefreshToken = true,
+                canUseGuest = true,
+            ),
+        )
+    }
+
+    @Test
+    fun clearsSessionOnlyOnInvalidRefreshTokenNotTransient403() {
+        assertTrue(
+            ApiAuthPolicy.shouldClearSessionOnRefreshFailure(
+                httpStatus = 401,
+                errorCode = ApiAuthPolicy.CODE_INVALID_REFRESH_TOKEN,
+                errorMessage = "Refresh token invalid",
+            ),
+        )
+        assertFalse(
+            ApiAuthPolicy.shouldClearSessionOnRefreshFailure(
+                httpStatus = 403,
+                errorCode = null,
+                errorMessage = "Forbidden",
+            ),
+        )
+        assertFalse(
+            ApiAuthPolicy.shouldClearSessionOnRefreshFailure(
+                httpStatus = 401,
+                errorCode = ApiAuthPolicy.CODE_INVALID_GUEST_TOKEN,
+                errorMessage = "Guest token invalid",
+            ),
+        )
+        assertTrue(
+            ApiAuthPolicy.shouldClearSessionOnRefreshFailure(
+                httpStatus = 401,
+                errorCode = null,
+                errorMessage = null,
+            ),
+        )
     }
 }
