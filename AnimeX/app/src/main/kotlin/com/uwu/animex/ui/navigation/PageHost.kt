@@ -9,20 +9,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,9 +25,6 @@ import top.yukonga.miuix.kmp.nav.core.NavBackStack
 
 /** Background painted by every page, so a page never shows the one underneath through itself. */
 val LocalPageBackground = compositionLocalOf<@Composable () -> Unit> { {} }
-
-/** Whether the enclosing navigation page is currently the active top entry (not covered in the back stack). */
-val LocalPageActive = compositionLocalOf { true }
 
 /** One ViewModelStore per page. Lives in the activity, so it survives rotation. */
 class PageStores : ViewModel() {
@@ -76,11 +68,6 @@ class PageScope(
     ) {
         val uid = route.uid
         val owner = remember(uid) { PageViewModelOwner(stores.store(uid), parent) }
-        val isTop by remember(stack, uid) {
-            derivedStateOf { (stack.lastOrNull() as? Route)?.uid == uid }
-        }
-        val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-        val isActive = isTop && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
         DisposableEffect(uid) {
             stores.composed.add(uid)
             onDispose {
@@ -90,10 +77,7 @@ class PageScope(
         }
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             LocalPageBackground.current()
-            CompositionLocalProvider(
-                LocalViewModelStoreOwner provides owner,
-                LocalPageActive provides isActive,
-            ) {
+            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
                 saved.SaveableStateProvider(uid) { content() }
             }
         }
