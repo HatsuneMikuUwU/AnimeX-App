@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreItem
@@ -62,7 +63,7 @@ class MovieEditInfoViewModel(
                         _ui.update {
                             it.copy(
                                 loadError =
-                                    err.message?.takeIf { m -> m.isNotBlank() }
+                                    err.toUserMessage().takeIf { m -> m.isNotBlank() }
                                         ?: AppStrings.get(R.string.str_edit_info_submit_failed),
                                 loadingMovie = false,
                             )
@@ -103,7 +104,7 @@ class MovieEditInfoViewModel(
                         _ui.update {
                             it.copy(
                                 genresError =
-                                    err.message?.takeIf { m -> m.isNotBlank() }
+                                    err.toUserMessage().takeIf { m -> m.isNotBlank() }
                                         ?: AppStrings.get(R.string.str_edit_info_genre_load_failed),
                                 genresLoading = false,
                             )
@@ -144,7 +145,7 @@ class MovieEditInfoViewModel(
                         it.copy(
                             submitting = false,
                             submitError =
-                                err.message?.takeIf { m -> m.isNotBlank() }
+                                err.toUserMessage().takeIf { m -> m.isNotBlank() }
                                     ?: AppStrings.get(R.string.str_edit_info_submit_failed),
                         )
                     }

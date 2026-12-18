@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.user.UserApi
@@ -135,7 +136,7 @@ class GlobalChatViewModel : ViewModel() {
                 markReadIfLoggedIn(merged)
             }.onFailure { err ->
                 _uiState.update {
-                    it.copy(errorMsg = err.message ?: AppStrings.get(R.string.global_chat_load_failed))
+                    it.copy(errorMsg = err.toUserMessage())
                 }
             }
         _uiState.update { it.copy(loading = false, refreshing = false) }
@@ -265,7 +266,7 @@ class GlobalChatViewModel : ViewModel() {
                 }.onFailure { err ->
                     _events.tryEmit(
                         GlobalChatEvent.ShowSnackbar(
-                            err.message ?: AppStrings.get(R.string.global_chat_send_failed),
+                            err.toUserMessage(),
                         ),
                     )
                 }
@@ -301,7 +302,7 @@ class GlobalChatViewModel : ViewModel() {
                 }.onFailure { err ->
                     _events.tryEmit(
                         GlobalChatEvent.ShowSnackbar(
-                            err.message ?: AppStrings.get(R.string.global_chat_send_failed),
+                            err.toUserMessage(),
                         ),
                     )
                 }
@@ -327,7 +328,7 @@ class GlobalChatViewModel : ViewModel() {
                 }.onFailure { err ->
                     _events.tryEmit(
                         GlobalChatEvent.ShowSnackbar(
-                            err.message ?: AppStrings.get(R.string.global_chat_send_failed),
+                            err.toUserMessage(),
                         ),
                     )
                 }
@@ -350,7 +351,7 @@ class GlobalChatViewModel : ViewModel() {
                 }.onFailure { err ->
                     _events.tryEmit(
                         GlobalChatEvent.ShowSnackbar(
-                            err.message ?: AppStrings.get(R.string.global_chat_send_failed),
+                            err.toUserMessage(),
                         ),
                     )
                 }

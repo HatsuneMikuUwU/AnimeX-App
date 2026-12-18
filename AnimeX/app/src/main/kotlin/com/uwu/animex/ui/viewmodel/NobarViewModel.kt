@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.tv.TvClock
 import com.uwu.animex.data.tv.TvComment
@@ -202,7 +203,7 @@ class NobarViewModel : ViewModel() {
                             initialLoading = false,
                             loadError =
                                 if (state.tvState == null) {
-                                    err.message ?: AppStrings.get(R.string.nobar_load_failed)
+                                    err.toUserMessage()
                                 } else {
                                     state.loadError
                                 },
