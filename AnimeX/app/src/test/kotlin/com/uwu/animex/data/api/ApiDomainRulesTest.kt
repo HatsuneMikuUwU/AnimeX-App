@@ -95,6 +95,24 @@ class ApiDomainRulesTest {
     }
 
     @Test
+    fun prefersApiDomainForStreamingRequests() {
+        assertEquals(
+            "https://api.example.test/",
+            ApiDomainPolicy.streamDomain(
+                apiDomain = "https://api.example.test/",
+                activeDomain = "https://alpha.example.test/",
+            ),
+        )
+        assertEquals(
+            "https://alpha.example.test/",
+            ApiDomainPolicy.streamDomain(
+                apiDomain = "",
+                activeDomain = "https://alpha.example.test/",
+            ),
+        )
+    }
+
+    @Test
     fun treatsOnlyConnectivityAndServerErrorsAsDomainDown() {
         assertEquals(true, ApiDomainPolicy.isDomainDown(ApiException.Unreachable()))
         assertEquals(true, ApiDomainPolicy.isDomainDown(ApiException.Timeout()))

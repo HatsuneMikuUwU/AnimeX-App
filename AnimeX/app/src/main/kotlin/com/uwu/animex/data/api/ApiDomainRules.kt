@@ -65,6 +65,11 @@ object ApiDomainPolicy {
             currentDomain
         }
 
+    fun streamDomain(
+        apiDomain: String,
+        activeDomain: String,
+    ): String = apiDomain.ifBlank { activeDomain }
+
     fun isDomainDown(failure: Throwable): Boolean =
         when (failure) {
             is ApiException.Unreachable, is ApiException.Timeout, is ApiException.Tls -> true

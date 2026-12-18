@@ -171,7 +171,8 @@ object Api {
         type: Type,
         params: Map<String, String> = emptyMap(),
         force: Boolean = false,
-    ): T? = ApiTransport.get(path, type, params, force)
+        useApiDomain: Boolean = false,
+    ): T? = ApiTransport.get(path, type, params, force, useApiDomain)
 
     private suspend fun getData(
         path: String,
@@ -863,8 +864,12 @@ object Api {
         episodeId: String,
         force: Boolean = false,
     ): List<Server> {
-        return get<StreamData>(NativeCore.path(NativeCore.STREAM, episodeId), StreamData::class.java, force = force)
-            ?.server
+        return get<StreamData>(
+            NativeCore.path(NativeCore.STREAM, episodeId),
+            StreamData::class.java,
+            force = force,
+            useApiDomain = true,
+        )?.server
             .orEmpty()
             .filter { !it.link.isNullOrBlank() }
             .mapNotNull { server ->
