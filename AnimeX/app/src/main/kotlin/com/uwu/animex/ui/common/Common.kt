@@ -247,7 +247,6 @@ fun BlurContentBox(
     Box(
         modifier
             .fillMaxSize()
-            .then(if (renderBackdropBg) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
             .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
         contentAlignment = contentAlignment,
     ) {

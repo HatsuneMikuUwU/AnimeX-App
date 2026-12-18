@@ -233,6 +233,7 @@ fun FloatingGlassMenu(
                         shape = menuShape,
                         container = cs.surfaceContainerHigh,
                         strokeCornerRadius = FloatingGlassMenuRadius,
+                        drawShadow = false,
                     ).clip(menuShape)
             Column(
                 modifier = modifier

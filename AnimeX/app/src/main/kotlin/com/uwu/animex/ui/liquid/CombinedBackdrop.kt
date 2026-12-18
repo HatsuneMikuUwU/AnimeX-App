@@ -13,6 +13,7 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 class CombinedBackdrop(
     val first: Backdrop,
     val second: Backdrop,
+    private val includeFirst: () -> Boolean = { true },
 ) : Backdrop {
     override val isCoordinatesDependent: Boolean = first.isCoordinatesDependent || second.isCoordinatesDependent
 
@@ -25,7 +26,9 @@ class CombinedBackdrop(
         layerBlock: (GraphicsLayerScope.() -> Unit)?,
         downscaleFactor: Float,
     ) {
-        with(first) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
+        if (includeFirst()) {
+            with(first) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
+        }
         with(second) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
     }
 }
@@ -34,4 +37,5 @@ class CombinedBackdrop(
 fun rememberCombinedBackdrop(
     first: Backdrop,
     second: Backdrop,
-): Backdrop = remember(first, second) { CombinedBackdrop(first, second) }
+    includeFirst: () -> Boolean = { true },
+): Backdrop = remember(first, second, includeFirst) { CombinedBackdrop(first, second, includeFirst) }

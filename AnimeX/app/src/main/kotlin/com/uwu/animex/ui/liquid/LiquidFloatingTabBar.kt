@@ -38,6 +38,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -59,10 +62,11 @@ import androidx.compose.ui.util.lerp
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.FloatingTabBarHeight
 import com.uwu.animex.ui.common.rememberHapticAction
-import com.uwu.animex.ui.theme.drawGlassStroke
+import com.uwu.animex.ui.theme.glassStroke
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.BackdropEffectScope
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -75,6 +79,8 @@ import kotlin.math.sign
 private val LocalTabScale = staticCompositionLocalOf { { 1f } }
 
 private val LocalTabContentColor = staticCompositionLocalOf { Color.Unspecified }
+
+private val PillShapeBlock: () -> Shape = { CircleShape }
 
 @Composable
 fun <T> LiquidFloatingTabBar(
@@ -249,8 +255,89 @@ fun <T> LiquidFloatingTabBar(
             null
         }
 
-    val pillHighlightState = rememberGravityRotatedHighlightState(IosIndicatorSpecular, extraDegrees = 90f)
-    val combinedBackdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop)
+    val isIndicatorActive by remember(dampedDragAnimation) {
+        derivedStateOf { dampedDragAnimation.pressProgress > 0.001f }
+    }
+    val pillHighlightState =
+        rememberGravityRotatedHighlightState(
+            base = IosIndicatorSpecular,
+            extraDegrees = 90f,
+            enabled = isIndicatorActive,
+        )
+    val includeBaseBackdrop: () -> Boolean =
+        remember(dampedDragAnimation) { { dampedDragAnimation.pressProgress > 0.001f } }
+    val combinedBackdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop, includeFirst = includeBaseBackdrop)
+
+    val barShadow =
+        remember(isDark) {
+            Shadow(
+                radius = 10.dp,
+                color = Color.Black,
+                alpha = if (isDark) 0.2f else 0.1f,
+            )
+        }
+    val barEffects: BackdropEffectScope.() -> Unit =
+        remember {
+            {
+                vibrancy()
+                blur(4.dp.toPx(), 4.dp.toPx())
+                lens(
+                    refractionHeight = 24.dp.toPx(),
+                    refractionAmount = 24.dp.toPx(),
+                )
+            }
+        }
+    val barLayerBlock: GraphicsLayerScope.() -> Unit =
+        remember(dampedDragAnimation) {
+            {
+                val width = size.width.coerceAtLeast(1f)
+                val s = lerp(1f, 1f + 16.dp.toPx() / width, dampedDragAnimation.pressProgress)
+                scaleX = s
+                scaleY = s
+            }
+        }
+    val barSurfaceDraw: DrawScope.() -> Unit =
+        remember(glassTint) {
+            {
+                drawRect(glassTint)
+            }
+        }
+    val indicatorEffects: BackdropEffectScope.() -> Unit =
+        remember(dampedDragAnimation) {
+            {
+                val progress = dampedDragAnimation.pressProgress
+                lens(
+                    refractionHeight = 10.dp.toPx() * progress,
+                    refractionAmount = 14.dp.toPx() * progress,
+                    depthEffect = true,
+                    chromaticAberration = 0.5f,
+                )
+            }
+        }
+    val indicatorLayerBlock: GraphicsLayerScope.() -> Unit =
+        remember(dampedDragAnimation) {
+            {
+                scaleX = dampedDragAnimation.scaleX
+                scaleY = dampedDragAnimation.scaleY
+                val velocity = dampedDragAnimation.velocity / 10f
+                scaleX /= 1f - (velocity * 0.75f).fastCoerceIn(-0.2f, 0.2f)
+                scaleY *= 1f - (velocity * 0.25f).fastCoerceIn(-0.2f, 0.2f)
+            }
+        }
+    val indicatorSurfaceDraw: DrawScope.() -> Unit =
+        remember(isDark, dampedDragAnimation) {
+            val baseOverlay = if (!isDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f)
+            {
+                val progress = dampedDragAnimation.pressProgress
+                drawRect(
+                    color = baseOverlay,
+                    alpha = 1f - progress,
+                )
+                if (progress > 0f) {
+                    drawRect(Color.Black.copy(alpha = 0.03f * progress))
+                }
+            }
+        }
 
     Box(
         modifier = modifier.width(IntrinsicSize.Min),
@@ -266,39 +353,15 @@ fun <T> LiquidFloatingTabBar(
                     }.graphicsLayer { translationX = panelOffset }
                     .dropShadow(
                         shape = pillShape,
-                        shadow =
-                            Shadow(
-                                radius = 10.dp,
-                                color = Color.Black,
-                                alpha = if (isDark) 0.2f else 0.1f,
-                            ),
+                        shadow = barShadow,
                     ).drawBackdrop(
                         backdrop = backdrop,
-                        shape = { pillShape },
-                        effects = {
-                            vibrancy()
-                            blur(4.dp.toPx(), 4.dp.toPx())
-                            lens(
-                                refractionHeight = 24.dp.toPx(),
-                                refractionAmount = 24.dp.toPx(),
-                            )
-                        },
-                        layerBlock = {
-                            val width = size.width.coerceAtLeast(1f)
-                            val s = lerp(1f, 1f + 16.dp.toPx() / width, dampedDragAnimation.pressProgress)
-                            scaleX = s
-                            scaleY = s
-                        },
-                        onDrawSurface = {
-                            drawRect(glassTint)
-                            drawGlassStroke(
-                                topColor = if (isDark) Color.White.copy(alpha = 0x28 / 255f) else Color.White,
-                                bottomColor = if (isDark) Color.White.copy(alpha = 0x14 / 255f) else Color.White,
-                                radius = size.minDimension / 2f,
-                                strokePx = 1.dp.toPx(),
-                            )
-                        },
-                    ).then(
+                        shape = PillShapeBlock,
+                        effects = barEffects,
+                        layerBlock = barLayerBlock,
+                        onDrawSurface = barSurfaceDraw,
+                    ).glassStroke()
+                    .then(
                         if (interactiveHighlight != null) {
                             interactiveHighlight.modifier.then(interactiveHighlight.gestureModifier)
                         } else {
@@ -322,19 +385,7 @@ fun <T> LiquidFloatingTabBar(
                     .alpha(0f)
                     .layerBackdrop(tabsBackdrop)
                     .graphicsLayer { translationX = panelOffset }
-                    .drawBackdrop(
-                        backdrop = backdrop,
-                        shape = { pillShape },
-                        effects = {
-                            vibrancy()
-                            blur(4.dp.toPx(), 4.dp.toPx())
-                            lens(
-                                refractionHeight = 24.dp.toPx(),
-                                refractionAmount = 24.dp.toPx(),
-                            )
-                        },
-                        onDrawSurface = { drawRect(glassTint) },
-                    ).then(interactiveHighlight?.modifier ?: Modifier)
+                    .then(interactiveHighlight?.modifier ?: Modifier)
                     .height(FloatingTabBarHeight - 8.dp)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -353,31 +404,10 @@ fun <T> LiquidFloatingTabBar(
                         translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
                     }.drawBackdrop(
                         backdrop = combinedBackdrop,
-                        shape = { pillShape },
-                        effects = {
-                            val progress = dampedDragAnimation.pressProgress
-                            lens(
-                                refractionHeight = 10.dp.toPx() * progress,
-                                refractionAmount = 14.dp.toPx() * progress,
-                                depthEffect = true,
-                                chromaticAberration = 0.5f,
-                            )
-                        },
-                        layerBlock = {
-                            scaleX = dampedDragAnimation.scaleX
-                            scaleY = dampedDragAnimation.scaleY
-                            val velocity = dampedDragAnimation.velocity / 10f
-                            scaleX /= 1f - (velocity * 0.75f).fastCoerceIn(-0.2f, 0.2f)
-                            scaleY *= 1f - (velocity * 0.25f).fastCoerceIn(-0.2f, 0.2f)
-                        },
-                        onDrawSurface = {
-                            val progress = dampedDragAnimation.pressProgress
-                            drawRect(
-                                color = if (!isDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f),
-                                alpha = 1f - progress,
-                            )
-                            drawRect(Color.Black.copy(alpha = 0.03f * progress))
-                        },
+                        shape = PillShapeBlock,
+                        effects = indicatorEffects,
+                        layerBlock = indicatorLayerBlock,
+                        onDrawSurface = indicatorSurfaceDraw,
                     ).edgeStroke(
                         shape = pillShape,
                         stroke = { pillHighlightState.value },

@@ -510,15 +510,7 @@ fun MainScreen(
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .then(
-                                if (renderBackdropBg) {
-                                    Modifier.background(
-                                        MaterialTheme.colorScheme.background,
-                                    )
-                                } else {
-                                    Modifier
-                                },
-                            ).then(if (!landscape && backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+                            .then(if (!landscape && backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
                     ) {
                         if (renderBackdropBg) {
                             AnimatedBackground(
