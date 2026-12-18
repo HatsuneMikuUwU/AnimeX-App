@@ -32,6 +32,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
@@ -58,7 +61,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -723,8 +725,15 @@ internal fun EpisodeCommentsPanel(
     val loadMoreError by viewModel.loadMoreError.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
-    var draft by rememberSaveable { mutableStateOf("") }
-    val threadCtrl = remember(viewModel) { DiscussionThreadController(viewModel, { draft }, { draft = it }) }
+    val draftState = rememberTextFieldState()
+    val threadCtrl =
+        remember(viewModel, draftState) {
+            DiscussionThreadController(
+                viewModel = viewModel,
+                getDraft = { draftState.text.toString() },
+                setDraft = { draftState.setTextAndPlaceCursorAtEnd(it) },
+            )
+        }
     val replyTarget = threadCtrl.replyTarget
     val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
@@ -894,8 +903,7 @@ internal fun EpisodeCommentsPanel(
             FloatingBulletinHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
         }
         CommentInputBar(
-            draft = draft,
-            onDraftChange = { draft = it },
+            draftState = draftState,
             loggedIn = loggedIn,
             sending = sending,
             username = session?.username,
@@ -914,12 +922,12 @@ internal fun EpisodeCommentsPanel(
                 val target = replyTarget
                 if (target == null) {
                     viewModel.send(text) {
-                        draft = ""
+                        draftState.clearText()
                         val _ = runCatching { listState.requestScrollToItem(0) }
                     }
                 } else {
                     viewModel.reply(target.parent, text) {
-                        draft = ""
+                        draftState.clearText()
                         threadCtrl.replyTarget = null
                         snackbar.show(snackScope, AppStrings.get(R.string.str_reply_sent))
                         target.parent.id?.takeIf(String::isNotBlank)?.let { id ->

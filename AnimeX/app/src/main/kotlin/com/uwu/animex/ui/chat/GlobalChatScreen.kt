@@ -35,6 +35,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Campaign
@@ -59,7 +61,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,7 +158,7 @@ fun GlobalChatScreen(
     val attachedImageName = uiState.attachedImageName
     val hasAttachedImage = uiState.hasAttachedImage
 
-    var draft by rememberSaveable { mutableStateOf("") }
+    val draftState = rememberTextFieldState()
     var previewImageUrl by remember { mutableStateOf<String?>(null) }
     var logoutDialog by remember { mutableStateOf(false) }
     var barHeightPx by remember { mutableIntStateOf(0) }
@@ -199,7 +200,7 @@ fun GlobalChatScreen(
                         listState.animateScrollToItem(event.targetIndex)
                     }
                 }
-                GlobalChatEvent.ClearDraft -> draft = ""
+                GlobalChatEvent.ClearDraft -> draftState.clearText()
             }
         }
     }
@@ -404,8 +405,7 @@ fun GlobalChatScreen(
         )
         if (animeinAccountEnabled) {
             GlobalChatInputBar(
-                draft = draft,
-                onDraftChange = { draft = it },
+                draftState = draftState,
                 loggedIn = loggedIn,
                 sending = sending,
                 backdrop = backdrop,

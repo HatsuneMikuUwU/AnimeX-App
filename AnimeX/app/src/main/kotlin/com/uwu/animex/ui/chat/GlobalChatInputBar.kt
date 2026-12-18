@@ -31,8 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -45,12 +44,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -82,8 +78,7 @@ import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 
 @Composable
 internal fun GlobalChatInputBar(
-    draft: String,
-    onDraftChange: (String) -> Unit,
+    draftState: TextFieldState,
     loggedIn: Boolean,
     sending: Boolean,
     backdrop: LayerBackdrop?,
@@ -105,7 +100,7 @@ internal fun GlobalChatInputBar(
     val useProgressiveBlur = isProgressiveBlurActive(backdrop)
     val shape = RoundedCornerShape(InputBarHeight / 2)
     val previewShape = CircleShape
-    val canSend = loggedIn && !sending && (draft.isNotBlank() || hasAttachedImage)
+    val canSend = loggedIn && !sending && (draftState.text.isNotBlank() || hasAttachedImage)
     val placeholder =
         if (replyTarget != null) {
             AppStrings.get(R.string.str_write_a_reply)
@@ -277,19 +272,6 @@ internal fun GlobalChatInputBar(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (loggedIn) {
-                        val draftState = rememberTextFieldState(initialText = draft)
-                        val latestDraft by rememberUpdatedState(draft)
-                        val latestOnDraftChange by rememberUpdatedState(onDraftChange)
-                        LaunchedEffect(draft) {
-                            if (draftState.text.toString() != draft) {
-                                draftState.setTextAndPlaceCursorAtEnd(draft)
-                            }
-                        }
-                        LaunchedEffect(draftState) {
-                            snapshotFlow { draftState.text.toString() }.collect { current ->
-                                if (current != latestDraft) latestOnDraftChange(current)
-                            }
-                        }
                         BasicTextField(
                             state = draftState,
                             enabled = !sending,
@@ -328,7 +310,7 @@ internal fun GlobalChatInputBar(
                             if (!loggedIn) {
                                 onNeedLogin()
                             } else if (canSend) {
-                                onSend(draft.trim())
+                                onSend(draftState.text.toString().trim())
                             }
                         },
                     backdrop = backdrop,

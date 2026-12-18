@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
@@ -57,10 +59,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -160,7 +159,7 @@ fun DiscussionScreen(
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
-    var draft by rememberSaveable { mutableStateOf("") }
+    val draftState = rememberTextFieldState()
     var logoutDialog by remember { mutableStateOf(false) }
     var scrollOnUpdate by remember { mutableStateOf(false) }
     var initialScrollDone by remember { mutableStateOf(false) }
@@ -168,7 +167,14 @@ fun DiscussionScreen(
     var deepLinkLoadAttempts by remember(targetCommentId, targetParentId) { mutableIntStateOf(0) }
     var highlightedCommentId by remember(targetCommentId) { mutableStateOf<String?>(null) }
     var barHeightPx by remember { mutableIntStateOf(0) }
-    val threadCtrl = remember(viewModel) { DiscussionThreadController(viewModel, { draft }, { draft = it }) }
+    val threadCtrl =
+        remember(viewModel, draftState) {
+            DiscussionThreadController(
+                viewModel = viewModel,
+                getDraft = { draftState.text.toString() },
+                setDraft = { draftState.setTextAndPlaceCursorAtEnd(it) },
+            )
+        }
     val replyTarget = threadCtrl.replyTarget
     val focusRequester = remember { FocusRequester() }
     val density = LocalDensity.current
@@ -490,8 +496,7 @@ fun DiscussionScreen(
         )
         if (animeinAccountEnabled) {
             DiscussionInputBar(
-                draft = draft,
-                onDraftChange = { draft = it },
+                draftState = draftState,
                 loggedIn = loggedIn,
                 sending = sending,
                 backdrop = backdrop,
@@ -503,12 +508,12 @@ fun DiscussionScreen(
                     val target = replyTarget
                     if (target == null) {
                         viewModel.send(text) {
-                            draft = ""
+                            draftState.clearText()
                             scrollOnUpdate = true
                         }
                     } else {
                         viewModel.reply(target.parent, text) {
-                            draft = ""
+                            draftState.clearText()
                             threadCtrl.replyTarget = null
                             snackbar.show(snackScope, AppStrings.get(R.string.str_reply_sent))
                             target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
@@ -546,8 +551,7 @@ fun DiscussionScreen(
 
 @Composable
 private fun DiscussionInputBar(
-    draft: String,
-    onDraftChange: (String) -> Unit,
+    draftState: TextFieldState,
     loggedIn: Boolean,
     sending: Boolean,
     backdrop: LayerBackdrop?,
@@ -566,7 +570,7 @@ private fun DiscussionInputBar(
     val useProgressiveBlur = isProgressiveBlurActive(backdrop)
     val shape = RoundedCornerShape(InputBarHeight / 2)
     val previewShape = CircleShape
-    val canSend = loggedIn && !sending && draft.isNotBlank()
+    val canSend = loggedIn && !sending && draftState.text.isNotBlank()
 
     Box(
         modifier.fillMaxWidth(),
@@ -668,19 +672,6 @@ private fun DiscussionInputBar(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (loggedIn) {
-                        val draftState = rememberTextFieldState(initialText = draft)
-                        val latestDraft by rememberUpdatedState(draft)
-                        val latestOnDraftChange by rememberUpdatedState(onDraftChange)
-                        LaunchedEffect(draft) {
-                            if (draftState.text.toString() != draft) {
-                                draftState.setTextAndPlaceCursorAtEnd(draft)
-                            }
-                        }
-                        LaunchedEffect(draftState) {
-                            snapshotFlow { draftState.text.toString() }.collect { current ->
-                                if (current != latestDraft) latestOnDraftChange(current)
-                            }
-                        }
                         BasicTextField(
                             state = draftState,
                             enabled = !sending,
@@ -720,7 +711,7 @@ private fun DiscussionInputBar(
                             if (!loggedIn) {
                                 onNeedLogin()
                             } else if (canSend) {
-                                onSend(draft.trim())
+                                onSend(draftState.text.toString().trim())
                             }
                         },
                     backdrop = backdrop,

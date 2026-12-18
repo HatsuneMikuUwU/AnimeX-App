@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Forum
@@ -30,7 +32,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +82,7 @@ fun CuplixCommentSheet(
     val actionBusy by viewModel.actionBusy.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
-    var draft by rememberSaveable { mutableStateOf("") }
+    val draftState = rememberTextFieldState()
     val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val items =
@@ -179,8 +180,7 @@ fun CuplixCommentSheet(
                 FloatingBulletinHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
             }
             CommentInputBar(
-                draft = draft,
-                onDraftChange = { draft = it },
+                draftState = draftState,
                 loggedIn = loggedIn,
                 sending = sending,
                 username = session?.username,
@@ -191,7 +191,7 @@ fun CuplixCommentSheet(
                 onNeedLogin = onNeedLogin,
                 onSend = { text ->
                     viewModel.send(text) {
-                        draft = ""
+                        draftState.clearText()
                         val _ = runCatching { listState.requestScrollToItem(0) }
                     }
                 },
