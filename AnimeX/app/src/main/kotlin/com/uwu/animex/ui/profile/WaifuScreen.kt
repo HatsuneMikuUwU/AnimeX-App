@@ -226,10 +226,8 @@ fun WaifuScreen(
                         }
                         error != null && editedItems.isEmpty() && otherItems.isEmpty() -> {
                             ErrorState(
-                                message = "Gagal memuat koleksi Waifu",
-                                detail = error,
+                                message = error ?: "Gagal memuat koleksi Waifu",
                                 onRetry = { load() },
-                                modifier = Modifier.fillMaxSize(),
                             )
                         }
                         isSelf -> {

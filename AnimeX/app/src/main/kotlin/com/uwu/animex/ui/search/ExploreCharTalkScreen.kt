@@ -292,10 +292,8 @@ fun ExploreCharTalkScreen(
                 }
                 error != null && session == null -> {
                     ErrorState(
-                        message = "Gagal memuat obrolan karakter",
-                        detail = error,
+                        message = error ?: "Gagal memuat obrolan karakter",
                         onRetry = ::initTalk,
-                        modifier = Modifier.fillMaxSize(),
                     )
                 }
                 else -> {
