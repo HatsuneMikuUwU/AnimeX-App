@@ -4,6 +4,12 @@ package com.uwu.animex.ui.search
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -69,16 +75,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,6 +99,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import coil3.imageLoader
+import coil3.request.ImageRequest
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.NpcTalkChoice
@@ -130,6 +142,7 @@ fun ExploreCharTalkScreen(
     onOpenUserProfile: (userId: String, username: String) -> Unit = { _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
@@ -270,7 +283,8 @@ fun ExploreCharTalkScreen(
     val currentLine = currentLines.getOrNull(lineIndex)
 
     LaunchedEffect(session, lineIndex) {
-        val line = session?.lines?.getOrNull(lineIndex) ?: return@LaunchedEffect
+        val allLines = session?.lines.orEmpty()
+        val line = allLines.getOrNull(lineIndex) ?: return@LaunchedEffect
         line.imageBg?.takeIf { it.isNotBlank() }?.let { lastBg = it }
         when (line.type) {
             "NPC_DIALOG", "NPC_ACTION", "NPC_ONLY" -> {
@@ -278,6 +292,17 @@ fun ExploreCharTalkScreen(
             }
             else -> {
                 lastSprite = null
+            }
+        }
+        val endIdx = (lineIndex + 5).coerceAtMost(allLines.size)
+        val loader = context.imageLoader
+        for (i in lineIndex until endIdx) {
+            val nextLine = allLines[i]
+            nextLine.imageBg?.takeIf { it.isNotBlank() }?.let { url ->
+                loader.enqueue(ImageRequest.Builder(context).data(url).build())
+            }
+            nextLine.npcImage?.takeIf { it.isNotBlank() }?.let { url ->
+                loader.enqueue(ImageRequest.Builder(context).data(url).build())
             }
         }
     }
@@ -411,20 +436,7 @@ fun ExploreCharTalkScreen(
                     }
                 }
 
-                if (pendingPlayerText != null) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .align(Alignment.Center)
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                    ) {
-                        NarrationBox(
-                            text = pendingPlayerText.orEmpty(),
-                            isItalic = false,
-                        )
-                    }
-                } else if (isChoiceStep) {
+                if (isChoiceStep && !sending) {
                     Column(
                         modifier =
                             Modifier
@@ -451,7 +463,8 @@ fun ExploreCharTalkScreen(
                     ) {
                         NarrationBox(
                             text = shownText,
-                            isItalic = currentLine.type == "ATMOSPHERIC",
+                            fullText = currentLine.text,
+                            isAtmospheric = currentLine.type == "ATMOSPHERIC",
                         )
                     }
                 } else if (isNpcSpeechStep) {
@@ -461,7 +474,7 @@ fun ExploreCharTalkScreen(
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
                                 .padding(
-                                    top = statusTop + 132.dp,
+                                    top = statusTop + 115.dp,
                                     start = 20.dp,
                                     end = 20.dp,
                                 ),
@@ -469,6 +482,7 @@ fun ExploreCharTalkScreen(
                         NpcSpeechBubble(
                             speaker = resolvedSpeaker,
                             text = shownText,
+                            fullText = currentLine?.text.orEmpty(),
                             isAction = currentLine?.type == "NPC_ACTION",
                             heartLevel = activeSession?.heartLevel ?: 0,
                         )
@@ -518,7 +532,7 @@ fun ExploreCharTalkScreen(
                     val inputHeight = 56.dp
                     val inputShape = RoundedCornerShape(inputHeight / 2)
                     val canSend = !sending && draftState.text.isNotBlank()
-                    val placeholder = "Ngobrol dengan ${resolvedSpeaker.ifBlank { "karakter" }}..."
+                    val placeholder = "Ingin ngobrol apa.."
                     Row(
                         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -614,7 +628,7 @@ fun ExploreCharTalkScreen(
                 )
             }
             Spacer(Modifier.weight(1f))
-            session?.let { active ->
+            session?.takeIf { it.maxHeartUsername.isNotBlank() }?.let { active ->
                 val topUserId = active.maxHeartUserId.trim()
                 val canOpenTopProfile = topUserId.isNotEmpty()
                 Row(
@@ -648,32 +662,13 @@ fun ExploreCharTalkScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text =
-                            if (active.maxHeartUsername.isNotBlank()) {
-                                active.maxHeartUsername
-                            } else {
-                                "Lv. ${active.heartLevel}"
-                            },
+                        text = active.maxHeartUsername,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = cs.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (active.maxHeartUsername.isNotBlank() && active.heartLevel > 0) {
-                        Surface(
-                            color = cs.primaryContainer,
-                            shape = RoundedCornerShape(999.dp),
-                        ) {
-                            Text(
-                                text = "Lv.${active.heartLevel}",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = cs.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
                 }
             }
             if (log.isNotEmpty()) {
@@ -769,23 +764,48 @@ fun ExploreCharTalkScreen(
 @Composable
 private fun NarrationBox(
     text: String,
-    isItalic: Boolean,
+    fullText: String,
+    isAtmospheric: Boolean,
 ) {
     val cs = MaterialTheme.colorScheme
+    val containerColor =
+        if (isAtmospheric) {
+            Color.Black.copy(alpha = 0.64f)
+        } else {
+            cs.surfaceContainerHigh.copy(alpha = 0.92f)
+        }
+    val borderColor =
+        if (isAtmospheric) {
+            Color.White.copy(alpha = 0.16f)
+        } else {
+            cs.primary.copy(alpha = 0.42f)
+        }
+    val textColor = if (isAtmospheric) Color.White else cs.onSurface
+    val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 23.sp)
+    val fontStyle = if (isAtmospheric) FontStyle.Italic else FontStyle.Normal
+
     Surface(
-        color = cs.surfaceContainerHigh.copy(alpha = 0.92f),
+        color = containerColor,
         shape = RoundedCornerShape(26.dp),
-        border = BorderStroke(1.2.dp, cs.primary.copy(alpha = 0.42f)),
-        shadowElevation = 8.dp,
+        border = BorderStroke(1.2.dp, borderColor),
+        shadowElevation = if (isAtmospheric) 4.dp else 8.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 23.sp),
-            fontStyle = if (isItalic) FontStyle.Italic else FontStyle.Normal,
-            color = cs.onSurface,
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
-        )
+        Box(modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
+            Text(
+                text = fullText,
+                style = textStyle,
+                fontStyle = fontStyle,
+                color = textColor,
+                modifier = Modifier.alpha(0f),
+            )
+            Text(
+                text = text,
+                style = textStyle,
+                fontStyle = fontStyle,
+                color = textColor,
+            )
+        }
     }
 }
 
@@ -840,6 +860,7 @@ private fun ChoiceCard(
 private fun NpcSpeechBubble(
     speaker: String,
     text: String,
+    fullText: String,
     isAction: Boolean,
     heartLevel: Int,
 ) {
@@ -857,6 +878,8 @@ private fun NpcSpeechBubble(
                 showTail = showTail,
             )
         }
+    val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp)
+    val fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal
 
     Surface(
         color = bubbleFill,
@@ -875,12 +898,21 @@ private fun NpcSpeechBubble(
                 ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
-                fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal,
-                color = cs.onSurface,
-            )
+            Box {
+                Text(
+                    text = fullText,
+                    style = textStyle,
+                    fontStyle = fontStyle,
+                    color = cs.onSurface,
+                    modifier = Modifier.alpha(0f),
+                )
+                Text(
+                    text = text,
+                    style = textStyle,
+                    fontStyle = fontStyle,
+                    color = cs.onSurface,
+                )
+            }
             if (!isAction && speaker.isNotBlank()) {
                 Row(
                     modifier = Modifier.align(Alignment.End),
@@ -888,6 +920,17 @@ private fun NpcSpeechBubble(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (heartLevel > 0) {
+                        val pulseTransition = rememberInfiniteTransition(label = "heart-beat")
+                        val heartScale by pulseTransition.animateFloat(
+                            initialValue = 0.92f,
+                            targetValue = 1.14f,
+                            animationSpec =
+                                infiniteRepeatable(
+                                    animation = tween(durationMillis = 680, easing = FastOutSlowInEasing),
+                                    repeatMode = RepeatMode.Reverse,
+                                ),
+                            label = "heart-scale",
+                        )
                         Surface(
                             color = cs.tertiaryContainer,
                             shape = RoundedCornerShape(999.dp),
@@ -901,7 +944,13 @@ private fun NpcSpeechBubble(
                                     Icons.Filled.Favorite,
                                     contentDescription = null,
                                     tint = cs.onTertiaryContainer,
-                                    modifier = Modifier.size(12.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(12.dp)
+                                            .graphicsLayer {
+                                                scaleX = heartScale
+                                                scaleY = heartScale
+                                            },
                                 )
                                 Text(
                                     text = heartLevel.toString(),
