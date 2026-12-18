@@ -11,7 +11,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -51,11 +50,11 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -73,13 +72,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -318,7 +323,7 @@ fun ExploreCharTalkScreen(
             }
             loading && session == null -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    LoadingIndicator()
+                    ContainedLoadingIndicator()
                 }
             }
             error != null && session == null -> {
@@ -608,18 +613,6 @@ fun ExploreCharTalkScreen(
                 )
             }
             Spacer(Modifier.weight(1f))
-            if (sending) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(barHeight)
-                            .barGlass(glassStyle, backdrop, CircleShape, cs.surfaceContainer)
-                            .clip(CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppLoadingIndicator(Modifier.size(22.dp))
-                }
-            }
             session?.let { active ->
                 Row(
                     modifier =
@@ -685,6 +678,15 @@ fun ExploreCharTalkScreen(
                     )
                 }
             }
+        }
+
+        AnimatedVisibility(
+            visible = sending,
+            enter = fadeIn() + scaleIn(),
+            exit = fadeOut() + scaleOut(),
+            modifier = Modifier.align(Alignment.Center),
+        ) {
+            ContainedLoadingIndicator()
         }
 
         FloatingBulletinHost(
@@ -832,93 +834,127 @@ private fun NpcSpeechBubble(
     val cs = MaterialTheme.colorScheme
     val bubbleFill = cs.surfaceContainerHigh.copy(alpha = 0.94f)
     val bubbleBorder = cs.primary.copy(alpha = 0.50f)
+    val showTail = !isAction
+    val tailHeight = 14.dp
+    val bubbleShape =
+        remember(showTail) {
+            SpeechBubbleShape(
+                cornerRadius = 24.dp,
+                tailWidth = 24.dp,
+                tailHeight = tailHeight,
+                showTail = showTail,
+            )
+        }
 
-    Column(
+    Surface(
+        color = bubbleFill,
+        shape = bubbleShape,
+        border = BorderStroke(1.4.dp, bubbleBorder),
+        shadowElevation = 10.dp,
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Surface(
-            color = bubbleFill,
-            shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(1.4.dp, bubbleBorder),
-            shadowElevation = 10.dp,
-            modifier = Modifier.fillMaxWidth(),
+        Column(
+            modifier =
+                Modifier.padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 16.dp,
+                    bottom = if (showTail) 16.dp + tailHeight else 16.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
-                    fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal,
-                    color = cs.onSurface,
-                )
-                if (!isAction && speaker.isNotBlank()) {
-                    Row(
-                        modifier = Modifier.align(Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        if (heartLevel > 0) {
-                            Surface(
-                                color = cs.tertiaryContainer,
-                                shape = RoundedCornerShape(999.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Filled.Favorite,
-                                        contentDescription = null,
-                                        tint = cs.onTertiaryContainer,
-                                        modifier = Modifier.size(12.dp),
-                                    )
-                                    Text(
-                                        text = heartLevel.toString(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = cs.onTertiaryContainer,
-                                    )
-                                }
-                            }
-                        }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
+                fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal,
+                color = cs.onSurface,
+            )
+            if (!isAction && speaker.isNotBlank()) {
+                Row(
+                    modifier = Modifier.align(Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (heartLevel > 0) {
                         Surface(
-                            color = cs.primaryContainer,
+                            color = cs.tertiaryContainer,
                             shape = RoundedCornerShape(999.dp),
                         ) {
-                            Text(
-                                text = speaker,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = cs.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                Icon(
+                                    Icons.Filled.Favorite,
+                                    contentDescription = null,
+                                    tint = cs.onTertiaryContainer,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                                Text(
+                                    text = heartLevel.toString(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.onTertiaryContainer,
+                                )
+                            }
                         }
+                    }
+                    Surface(
+                        color = cs.primaryContainer,
+                        shape = RoundedCornerShape(999.dp),
+                    ) {
+                        Text(
+                            text = speaker,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = cs.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        )
                     }
                 }
             }
         }
-        if (!isAction) {
-            Canvas(modifier = Modifier.size(width = 24.dp, height = 14.dp)) {
-                val fillPath =
-                    Path().apply {
-                        moveTo(0f, 0f)
-                        lineTo(size.width, 0f)
-                        lineTo(size.width / 2f, size.height)
-                        close()
-                    }
-                val borderPath =
-                    Path().apply {
-                        moveTo(0f, 0f)
-                        lineTo(size.width / 2f, size.height)
-                        lineTo(size.width, 0f)
-                    }
-                drawPath(fillPath, color = bubbleFill)
-                drawPath(borderPath, color = bubbleBorder, style = Stroke(width = 1.4.dp.toPx()))
+    }
+}
+
+private class SpeechBubbleShape(
+    private val cornerRadius: Dp = 24.dp,
+    private val tailWidth: Dp = 24.dp,
+    private val tailHeight: Dp = 14.dp,
+    private val showTail: Boolean = true,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val r = with(density) { cornerRadius.toPx() }.coerceAtMost(minOf(size.width, size.height) / 2f)
+        val tailH = if (showTail) with(density) { tailHeight.toPx() }.coerceAtMost(size.height / 2f) else 0f
+        val maxTailW = (size.width - r * 2f).coerceAtLeast(0f)
+        val tailW = if (showTail) with(density) { tailWidth.toPx() }.coerceAtMost(maxTailW) else 0f
+        val bodyBottom = (size.height - tailH).coerceAtLeast(r * 2f)
+        val w = size.width
+        val cx = w / 2f
+        val halfTailW = (tailW / 2f).coerceAtLeast(0f)
+
+        val path =
+            Path().apply {
+                moveTo(0f, r)
+                arcTo(Rect(0f, 0f, r * 2f, r * 2f), 180f, 90f, false)
+                lineTo(w - r, 0f)
+                arcTo(Rect(w - r * 2f, 0f, w, r * 2f), 270f, 90f, false)
+                lineTo(w, bodyBottom - r)
+                arcTo(Rect(w - r * 2f, bodyBottom - r * 2f, w, bodyBottom), 0f, 90f, false)
+                if (showTail && halfTailW > 0f && tailH > 0f) {
+                    lineTo(cx + halfTailW, bodyBottom)
+                    lineTo(cx, size.height)
+                    lineTo(cx - halfTailW, bodyBottom)
+                }
+                lineTo(r, bodyBottom)
+                arcTo(Rect(0f, bodyBottom - r * 2f, r * 2f, bodyBottom), 90f, 90f, false)
+                close()
             }
-        }
+        return Outline.Generic(path)
     }
 }
