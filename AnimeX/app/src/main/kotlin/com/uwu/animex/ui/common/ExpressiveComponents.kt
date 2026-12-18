@@ -356,6 +356,13 @@ fun AnimatedEmptyState(
     title: String,
     message: String? = null,
     modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    iconTint: Color = MaterialTheme.colorScheme.onPrimary,
+    titleColor: Color = Color.Unspecified,
+    messageColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    messageModifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val t = rememberInfiniteTransition(label = "empty-state")
@@ -394,17 +401,17 @@ fun AnimatedEmptyState(
                             scaleX = breathe
                             scaleY = breathe
                         }.clip(MaterialShapes.Cookie9Sided.toShape())
-                        .background(cs.primaryContainer),
+                        .background(containerColor),
                 )
                 Box(
                     Modifier
                         .align(Alignment.Center)
                         .size(78.dp)
                         .clip(CircleShape)
-                        .background(cs.primary),
+                        .background(accentColor),
                     Alignment.Center,
                 ) {
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(34.dp), tint = cs.onPrimary)
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(34.dp), tint = iconTint)
                 }
                 Box(
                     Modifier
@@ -414,7 +421,7 @@ fun AnimatedEmptyState(
                             rotationZ = -spin * 0.8f
                             translationY = bob * bobPx
                         }.clip(MaterialShapes.Clover4Leaf.toShape())
-                        .background(cs.primary),
+                        .background(accentColor),
                 )
                 Box(
                     Modifier
@@ -443,17 +450,22 @@ fun AnimatedEmptyState(
                 title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                color = titleColor,
                 textAlign = TextAlign.Center,
             )
             if (message != null) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     message,
-                    modifier = Modifier.widthIn(max = 280.dp),
+                    modifier = messageModifier.widthIn(max = 280.dp),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = cs.onSurfaceVariant,
+                    color = messageColor,
                     textAlign = TextAlign.Center,
                 )
+            }
+            if (action != null) {
+                Spacer(Modifier.height(16.dp))
+                action()
             }
         }
     }

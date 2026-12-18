@@ -67,6 +67,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -293,27 +294,10 @@ fun NotificationCenterScreen(
                                         }
                                     }
                                     inbox.error != null && inbox.items.isEmpty() -> {
-                                        Box(
-                                            Modifier.fillMaxSize().padding(horizontal = 24.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Column(
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                            ) {
-                                                Text(
-                                                    inbox.error.orEmpty(),
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                                TextButton(
-                                                    onClick = hapticClick { viewModel.refreshInbox(loggedIn) },
-                                                    shapes = ButtonDefaults.shapes(),
-                                                ) {
-                                                    Text(AppStrings.get(R.string.str_retry))
-                                                }
-                                            }
-                                        }
+                                        ErrorState(
+                                            message = inbox.error.orEmpty(),
+                                            onRetry = { viewModel.refreshInbox(loggedIn) },
+                                        )
                                     }
                                     inbox.items.isEmpty() -> {
                                         AnimatedEmptyState(

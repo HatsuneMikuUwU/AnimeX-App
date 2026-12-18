@@ -86,6 +86,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
@@ -259,27 +260,10 @@ fun GlobalChatScreen(
                     when {
                         loading && messages.isEmpty() -> DiscussionListPlaceholder()
                         errorMsg != null && messages.isEmpty() -> {
-                            Box(
-                                Modifier.fillMaxSize().padding(horizontal = 24.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Text(
-                                        errorMsg.orEmpty(),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = cs.onSurfaceVariant,
-                                    )
-                                    TextButton(
-                                        onClick = hapticClick { viewModel.loadInitial(showRefresh = false) },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) {
-                                        Text(stringResource(R.string.str_retry))
-                                    }
-                                }
-                            }
+                            ErrorState(
+                                message = errorMsg.orEmpty(),
+                                onRetry = { viewModel.loadInitial(showRefresh = false) },
+                            )
                         }
                         messages.isEmpty() -> {
                             AnimatedEmptyState(

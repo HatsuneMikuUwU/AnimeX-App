@@ -6,10 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,7 +42,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,34 +99,29 @@ fun ErrorState(
     message: String,
     onRetry: (() -> Unit)?,
     color: Color = Color.Unspecified,
-) = Box(
-    Modifier.fillMaxSize().padding(top = LocalTopInset.current, bottom = LocalBottomInset.current).padding(24.dp),
-    Alignment.Center,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            Icons.Outlined.CloudOff,
-            contentDescription = null,
-            modifier = Modifier.size(40.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            message,
-            color = color,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        if (onRetry != null) {
-            FilledTonalButton(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(AppStrings.get(R.string.str_try_again))
-            }
-        }
-    }
+    val cs = MaterialTheme.colorScheme
+    AnimatedEmptyState(
+        icon = Icons.Outlined.CloudOff,
+        title = AppStrings.get(R.string.str_oops_something_went_wrong),
+        message = message,
+        containerColor = cs.errorContainer,
+        accentColor = cs.error,
+        iconTint = cs.onError,
+        titleColor = color,
+        messageColor = if (color == Color.Unspecified) cs.onSurfaceVariant else color,
+        messageModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        action =
+            onRetry?.let { retry ->
+                {
+                    FilledTonalButton(onClick = hapticClick(block = retry), shapes = ButtonDefaults.shapes()) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(AppStrings.get(R.string.str_try_again))
+                    }
+                }
+            },
+    )
 }
 
 @Composable
