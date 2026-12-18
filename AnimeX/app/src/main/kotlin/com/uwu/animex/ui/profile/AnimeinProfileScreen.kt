@@ -22,8 +22,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.EmojiEvents
@@ -59,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -78,13 +77,12 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.cardBackground
-import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.AnimeinProfileViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
 import java.text.NumberFormat
 import java.util.Locale
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 internal const val LOAD_MORE_THRESHOLD_PX = 400
 
@@ -246,20 +244,15 @@ fun AnimeinProfileScreen(
                 tab = 0,
                 scrollState = scrollState,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
                     AnimeinStatsSection(
                         user = u,
                         favoriteCount = if (ui.favLoaded) ui.favorites.size else null,
                         hasMoreFavorites = ui.favHasMore,
                     )
-                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            "Koleksi & Aktivitas",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = cs.primary,
-                            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
-                        )
+                    Column(Modifier.padding(horizontal = 16.dp)) {
+                        SectionTitle("Koleksi & Aktivitas")
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         AccountActionRow(
                             index = 0,
                             count = 4,
@@ -292,6 +285,7 @@ fun AnimeinProfileScreen(
                             subtitle = "Atur urutan & visibilitas Waifu profil Animein",
                             onClick = onOpenWaifu,
                         )
+                        }
                     }
                     AnimeinAccountSettingsSection(
                         user = u,
@@ -587,68 +581,64 @@ private fun AnimeinAccountSettingsSection(
     onToggleShareFavorites: (Boolean) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            AppStrings.get(R.string.str_animein_account_settings),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = cs.primary,
-            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
-        )
-        AccountActionRow(
-            index = 0,
-            count = 4,
-            icon = Icons.Outlined.Person,
-            title = AppStrings.get(R.string.str_change_username),
-            subtitle = user?.username.orEmpty().ifBlank { "—" },
-            onClick = onEditUsername,
-        )
-        AccountActionRow(
-            index = 1,
-            count = 4,
-            icon = Icons.Outlined.Email,
-            title = AppStrings.get(R.string.str_change_email),
-            subtitle = user?.email.orEmpty().ifBlank { "—" },
-            onClick = onEditEmail,
-        )
-        AccountActionRow(
-            index = 2,
-            count = 4,
-            icon = Icons.Outlined.Lock,
-            title = AppStrings.get(R.string.str_change_password),
-            subtitle = AppStrings.get(R.string.str_change_password_subtitle),
-            onClick = onEditPassword,
-        )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .hapticClick(enabled = !shareBusy) {
-                    onToggleShareFavorites(!(user?.shareFavorites == true))
-                }.clip(groupedItemShape(3, 4))
-                .cardBackground()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            ShapedIconBadge(icon = Icons.Outlined.Public)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    AppStrings.get(R.string.str_share_favorites),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = cs.onSurface,
-                )
-                Text(
-                    AppStrings.get(R.string.str_share_favorites_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        SectionTitle(AppStrings.get(R.string.str_animein_account_settings))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AccountActionRow(
+                index = 0,
+                count = 4,
+                icon = Icons.Outlined.Person,
+                title = AppStrings.get(R.string.str_change_username),
+                subtitle = user?.username.orEmpty().ifBlank { "—" },
+                onClick = onEditUsername,
+            )
+            AccountActionRow(
+                index = 1,
+                count = 4,
+                icon = Icons.Outlined.Email,
+                title = AppStrings.get(R.string.str_change_email),
+                subtitle = user?.email.orEmpty().ifBlank { "—" },
+                onClick = onEditEmail,
+            )
+            AccountActionRow(
+                index = 2,
+                count = 4,
+                icon = Icons.Outlined.Lock,
+                title = AppStrings.get(R.string.str_change_password),
+                subtitle = AppStrings.get(R.string.str_change_password_subtitle),
+                onClick = onEditPassword,
+            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .hapticClick(enabled = !shareBusy) {
+                        onToggleShareFavorites(!(user?.shareFavorites == true))
+                    }.clip(groupedShape(3, 4))
+                    .cardBackground()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ShapedIconBadge(icon = Icons.Outlined.Public, size = 48.dp, iconSize = 24.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        AppStrings.get(R.string.str_share_favorites),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSurface,
+                    )
+                    Text(
+                        AppStrings.get(R.string.str_share_favorites_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = user?.shareFavorites == true,
+                    enabled = !shareBusy,
+                    onCheckedChange = onToggleShareFavorites,
                 )
             }
-            Switch(
-                checked = user?.shareFavorites == true,
-                enabled = !shareBusy,
-                onCheckedChange = onToggleShareFavorites,
-            )
         }
     }
 }
@@ -667,30 +657,28 @@ internal fun AccountActionRow(
         Modifier
             .fillMaxWidth()
             .hapticClick(onClick = onClick)
-            .clip(groupedItemShape(index, count))
+            .clip(groupedShape(index, count))
             .cardBackground()
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ShapedIconBadge(icon = icon)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        ShapedIconBadge(icon = icon, size = 48.dp, iconSize = 24.dp)
+        Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = cs.onSurface,
             )
             Text(
                 subtitle,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
         Icon(
-            Icons.Outlined.ChevronRight,
+            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
             tint = cs.onSurfaceVariant,
         )

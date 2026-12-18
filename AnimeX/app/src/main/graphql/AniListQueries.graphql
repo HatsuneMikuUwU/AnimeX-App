@@ -227,9 +227,6 @@ query GetViewerOverview {
     donatorTier
     donatorBadge
     moderatorRoles
-    previousNames {
-      name
-    }
     favourites {
       anime(page: 1, perPage: 25) {
         nodes {

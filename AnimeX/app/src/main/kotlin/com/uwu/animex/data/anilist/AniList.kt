@@ -80,7 +80,6 @@ data class AniListUser(
     val donatorTier: Int? = null,
     val donatorBadge: String? = null,
     val moderatorRoles: List<String>? = null,
-    val previousNames: List<String>? = null,
     val favourites: AniProfileFavourites? = null,
     val createdAt: Long? = null,
     val stats: ListStats? = null,

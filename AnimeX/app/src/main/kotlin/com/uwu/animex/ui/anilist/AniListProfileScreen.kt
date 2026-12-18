@@ -120,7 +120,6 @@ fun AniListProfileScreen(
                         bio = u?.about,
                         joined = u?.createdAt?.let { formatEpochSeconds(it, "MMM d, yyyy") },
                         badges = buildAniListBadges(u),
-                        previousNames = u?.previousNames.orEmpty(),
                     ),
                 tab = tab,
                 historyContent = {

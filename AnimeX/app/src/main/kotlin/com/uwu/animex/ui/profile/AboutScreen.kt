@@ -402,8 +402,6 @@ private fun LinkGroup(links: List<AboutLink>) {
                             link.subtitle,
                             style = MaterialTheme.typography.bodyMedium,
                             color = cs.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Icon(

@@ -50,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,7 +67,6 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.PokemonAvatar
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
-import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.AnimeinUserProfileViewModel
@@ -204,39 +202,32 @@ fun AnimeinUserProfileScreen(
                 if (current == null) {
                     OtherUserProfilePlaceholder()
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
                         OtherUserStatsSection(
                             profile = current,
                             loadedFavorites = if (ui.favLoaded) ui.favorites.size else null,
                             hasMoreFavorites = ui.favHasMore,
                         )
-                        Column(
-                            Modifier.padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                "Koleksi & Aktivitas",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = cs.primary,
-                                modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
-                            )
-                            AccountActionRow(
-                                index = 0,
-                                count = 2,
-                                icon = Icons.Outlined.FavoriteBorder,
-                                title = AppStrings.get(R.string.str_favorites),
-                                subtitle = "Lihat anime favorit milik $resolvedTitle",
-                                onClick = { onOpenFavorites(userId, resolvedTitle) },
-                            )
-                            AccountActionRow(
-                                index = 1,
-                                count = 2,
-                                icon = Icons.Outlined.Face,
-                                title = "Koleksi Waifu",
-                                subtitle = "Lihat koleksi Waifu milik $resolvedTitle",
-                                onClick = { onOpenWaifu(userId, resolvedTitle) },
-                            )
+                        Column(Modifier.padding(horizontal = 16.dp)) {
+                            SectionTitle("Koleksi & Aktivitas")
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                AccountActionRow(
+                                    index = 0,
+                                    count = 2,
+                                    icon = Icons.Outlined.FavoriteBorder,
+                                    title = AppStrings.get(R.string.str_favorites),
+                                    subtitle = "Lihat anime favorit milik $resolvedTitle",
+                                    onClick = { onOpenFavorites(userId, resolvedTitle) },
+                                )
+                                AccountActionRow(
+                                    index = 1,
+                                    count = 2,
+                                    icon = Icons.Outlined.Face,
+                                    title = "Koleksi Waifu",
+                                    subtitle = "Lihat koleksi Waifu milik $resolvedTitle",
+                                    onClick = { onOpenWaifu(userId, resolvedTitle) },
+                                )
+                            }
                         }
                     }
                 }
@@ -439,7 +430,7 @@ private fun OtherUserProfilePlaceholder() {
     val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
     val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
 
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HighlightTilePlaceholder(topLeaning, Modifier.weight(1f))
@@ -450,46 +441,45 @@ private fun OtherUserProfilePlaceholder() {
                 HighlightTilePlaceholder(botMirrored, Modifier.weight(1f))
             }
         }
-        Column(
-            Modifier.padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        Column(Modifier.padding(horizontal = 16.dp)) {
             Text(
                 "Koleksi & Aktivitas",
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 modifier =
                     Modifier
                         .fillMaxWidth(0.42f)
-                        .padding(start = 8.dp, bottom = 6.dp)
+                        .padding(start = 8.dp, bottom = 12.dp)
                         .defaultPlaceholder(),
             )
-            repeat(2) { index ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(groupedItemShape(index, 2))
-                        .cardBackground()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).defaultPlaceholder())
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            "Placeholder title",
-                            Modifier.fillMaxWidth(0.42f).defaultPlaceholder(),
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                        )
-                        Text(
-                            "Placeholder subtitle",
-                            Modifier.fillMaxWidth(0.75f).defaultPlaceholder(),
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                        )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(2) { index ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(groupedShape(index, 2))
+                            .cardBackground()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Box(Modifier.size(48.dp).clip(CircleShape).defaultPlaceholder())
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                "Placeholder title",
+                                Modifier.fillMaxWidth(0.42f).defaultPlaceholder(),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                            )
+                            Text(
+                                "Placeholder subtitle",
+                                Modifier.fillMaxWidth(0.75f).defaultPlaceholder(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                            )
+                        }
+                        Box(Modifier.size(20.dp).clip(CircleShape).defaultPlaceholder())
                     }
-                    Box(Modifier.size(20.dp).clip(CircleShape).defaultPlaceholder())
                 }
             }
         }

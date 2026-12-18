@@ -252,7 +252,6 @@ internal class ProfileInfo(
     val timeZone: String? = null,
     val joined: String? = null,
     val badges: List<String> = emptyList(),
-    val previousNames: List<String> = emptyList(),
 )
 
 @Composable
@@ -382,15 +381,6 @@ private fun ProfileHero(user: ProfileInfo) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (user.previousNames.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    AppStrings.get(R.string.fmt_previously_known_as, user.previousNames.joinToString(", ")),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
             Spacer(Modifier.height(12.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),

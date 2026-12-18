@@ -491,11 +491,6 @@ class AniListApi : SyncAPI() {
                         .filterNotNull()
                         .map { it.rawValue }
                         .filter { it.isNotBlank() },
-                previousNames =
-                    viewer.previousNames
-                        .orEmpty()
-                        .mapNotNull { it?.name?.trim()?.takeIf { n -> n.isNotBlank() } }
-                        .distinct(),
                 favourites = profileFavourites.takeUnless { it.isEmpty },
                 createdAt = viewer.createdAt?.toLong(),
                 stats =

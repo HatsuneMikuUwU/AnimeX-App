@@ -1448,7 +1448,6 @@
     <string name="str_mal_profile_not_loaded_yet">Profil MAL belum dimuat</string>
     <string name="str_supporter">Supporter</string>
     <string name="str_donator">Donatur</string>
-    <string name="fmt_previously_known_as">Sebelumnya dikenal sebagai %1$s</string>
     <string name="str_api_domain">Domain API</string>
     <string name="str_api_domain_standard">Standar</string>
     <string name="str_api_domain_standard_desc">Domain API utama</string>
