@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.reflect.Type
@@ -70,6 +71,11 @@ object Api {
 
     val activeDomain: String get() = ApiTransport.activeDomain
     val remoteConfig: RemoteConfig get() = ApiTransport.remoteConfig
+    val domainChannel: StateFlow<ApiDomainChannel> get() = ApiTransport.domainChannel
+
+    fun setDomainChannel(channel: ApiDomainChannel) = ApiTransport.setDomainChannel(channel)
+
+    fun domainHostFor(channel: ApiDomainChannel): String? = ApiTransport.domainHostFor(channel)
 
     private class NextHit(
         val episode: Episode?,
@@ -171,8 +177,7 @@ object Api {
         type: Type,
         params: Map<String, String> = emptyMap(),
         force: Boolean = false,
-        useApiDomain: Boolean = false,
-    ): T? = ApiTransport.get(path, type, params, force, useApiDomain)
+    ): T? = ApiTransport.get(path, type, params, force)
 
     private suspend fun getData(
         path: String,
@@ -864,12 +869,8 @@ object Api {
         episodeId: String,
         force: Boolean = false,
     ): List<Server> {
-        return get<StreamData>(
-            NativeCore.path(NativeCore.STREAM, episodeId),
-            StreamData::class.java,
-            force = force,
-            useApiDomain = true,
-        )?.server
+        return get<StreamData>(NativeCore.path(NativeCore.STREAM, episodeId), StreamData::class.java, force = force)
+            ?.server
             .orEmpty()
             .filter { !it.link.isNullOrBlank() }
             .mapNotNull { server ->

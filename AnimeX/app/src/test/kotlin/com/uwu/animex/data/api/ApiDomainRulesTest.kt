@@ -95,20 +95,38 @@ class ApiDomainRulesTest {
     }
 
     @Test
-    fun prefersApiDomainForStreamingRequests() {
+    fun resolvesPrimaryAndFallbackOrderBySelectedChannel() {
         assertEquals(
-            "https://api.example.test/",
-            ApiDomainPolicy.streamDomain(
-                apiDomain = "https://api.example.test/",
-                activeDomain = "https://alpha.example.test/",
+            "https://api.example.test/" to "https://alpha.example.test/",
+            ApiDomainPolicy.resolveOrder(
+                channel = ApiDomainChannel.STANDARD,
+                standardDomain = "https://api.example.test/",
+                alphaDomain = "https://alpha.example.test/",
             ),
         )
         assertEquals(
-            "https://alpha.example.test/",
-            ApiDomainPolicy.streamDomain(
-                apiDomain = "",
-                activeDomain = "https://alpha.example.test/",
+            "https://alpha.example.test/" to "https://api.example.test/",
+            ApiDomainPolicy.resolveOrder(
+                channel = ApiDomainChannel.ALPHA,
+                standardDomain = "https://api.example.test/",
+                alphaDomain = "https://alpha.example.test/",
             ),
+        )
+        assertEquals(
+            "https://alpha.example.test/" to "",
+            ApiDomainPolicy.resolveOrder(
+                channel = ApiDomainChannel.STANDARD,
+                standardDomain = null,
+                alphaDomain = "https://alpha.example.test/",
+            ),
+        )
+        assertEquals(
+            ApiDomainChannel.STANDARD,
+            ApiDomainChannel.fromPref(null),
+        )
+        assertEquals(
+            ApiDomainChannel.ALPHA,
+            ApiDomainChannel.fromPref("alpha"),
         )
     }
 

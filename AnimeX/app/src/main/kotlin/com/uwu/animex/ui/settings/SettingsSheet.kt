@@ -104,6 +104,8 @@ import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
 import com.uwu.animex.core.notification.NotificationSettings
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.ApiDomainChannel
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
@@ -372,7 +374,27 @@ private fun NotificationsGroup() {
 private fun NetworkGroup() {
     val cs = MaterialTheme.colorScheme
     val selected by DohSettings.selected.collectAsStateWithLifecycle()
+    val domainChannel by Api.domainChannel.collectAsStateWithLifecycle()
+    var showDomainDialog by rememberSaveable { mutableStateOf(false) }
     var showDnsDialog by rememberSaveable { mutableStateOf(false) }
+
+    val standardLabel = stringResource(R.string.str_api_domain_standard)
+    val standardDesc = stringResource(R.string.str_api_domain_standard_desc)
+    val alphaLabel = stringResource(R.string.str_api_domain_alpha)
+    val alphaDesc = stringResource(R.string.str_api_domain_alpha_desc)
+
+    fun domainTitle(channel: ApiDomainChannel): String =
+        when (channel) {
+            ApiDomainChannel.STANDARD -> standardLabel
+            ApiDomainChannel.ALPHA -> alphaLabel
+        }
+
+    fun domainDetail(channel: ApiDomainChannel): String =
+        Api.domainHostFor(channel)
+            ?: when (channel) {
+                ApiDomainChannel.STANDARD -> standardDesc
+                ApiDomainChannel.ALPHA -> alphaDesc
+            }
 
     SettingGroup(
         icon = Icons.Outlined.Cloud,
@@ -380,15 +402,38 @@ private fun NetworkGroup() {
         initiallyExpanded = false,
     ) {
         PrefItem(
+            icon = Icons.Outlined.Language,
+            title = stringResource(R.string.str_api_domain),
+            subtitle = "${domainTitle(domainChannel)} · ${domainDetail(domainChannel)}",
+            shape = itemShape(0, 2),
+            container = cs.surfaceContainerHighest,
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showDomainDialog = true },
+        )
+        PrefItem(
             icon = Icons.Outlined.Cloud,
             title = stringResource(R.string.str_dns_over_https),
             subtitle = "${selected.label} · ${selected.description}",
-            shape = itemShape(0, 1),
+            shape = itemShape(1, 2),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = { showDnsDialog = true },
+        )
+    }
+
+    if (showDomainDialog) {
+        OptionDialog(
+            icon = Icons.Outlined.Language,
+            title = stringResource(R.string.str_api_domain),
+            options = ApiDomainChannel.entries,
+            selected = domainChannel,
+            label = { "${domainTitle(it)} — ${domainDetail(it)}" },
+            onSelect = Api::setDomainChannel,
+            onDismiss = { showDomainDialog = false },
         )
     }
 

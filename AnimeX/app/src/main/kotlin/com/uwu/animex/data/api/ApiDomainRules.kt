@@ -33,7 +33,40 @@ object ApiDomainConfig {
     }
 }
 
+enum class ApiDomainChannel(
+    val prefValue: String,
+) {
+    STANDARD("standard"),
+    ALPHA("alpha"),
+    ;
+
+    companion object {
+        fun fromPref(value: String?): ApiDomainChannel =
+            entries.firstOrNull { it.prefValue.equals(value, ignoreCase = true) } ?: STANDARD
+    }
+}
+
 object ApiDomainPolicy {
+    fun resolveOrder(
+        channel: ApiDomainChannel,
+        standardDomain: String?,
+        alphaDomain: String?,
+    ): Pair<String, String> {
+        val cleanStandard = standardDomain?.takeIf { it.isNotBlank() }
+        val cleanAlpha = alphaDomain?.takeIf { it.isNotBlank() }
+        val primary =
+            when (channel) {
+                ApiDomainChannel.STANDARD -> cleanStandard ?: cleanAlpha
+                ApiDomainChannel.ALPHA -> cleanAlpha ?: cleanStandard
+            }.orEmpty()
+        val secondary =
+            when (channel) {
+                ApiDomainChannel.STANDARD -> cleanAlpha
+                ApiDomainChannel.ALPHA -> cleanStandard
+            }?.takeIf { it != primary }.orEmpty()
+        return primary to secondary
+    }
+
     fun fallbackDomain(
         currentDomain: String,
         mainDomain: String,
@@ -64,11 +97,6 @@ object ApiDomainPolicy {
         } else {
             currentDomain
         }
-
-    fun streamDomain(
-        apiDomain: String,
-        activeDomain: String,
-    ): String = apiDomain.ifBlank { activeDomain }
 
     fun isDomainDown(failure: Throwable): Boolean =
         when (failure) {

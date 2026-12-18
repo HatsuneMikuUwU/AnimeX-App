@@ -1449,4 +1449,9 @@
     <string name="str_supporter">Supporter</string>
     <string name="str_donator">Donatur</string>
     <string name="fmt_previously_known_as">Sebelumnya dikenal sebagai %1$s</string>
+    <string name="str_api_domain">Domain API</string>
+    <string name="str_api_domain_standard">Standar</string>
+    <string name="str_api_domain_standard_desc">Domain API utama</string>
+    <string name="str_api_domain_alpha">Alpha</string>
+    <string name="str_api_domain_alpha_desc">Domain API alpha</string>
 </resources>

@@ -33,12 +33,16 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -75,14 +79,20 @@ internal object ApiTransport {
     var remoteConfig: RemoteConfig = RemoteConfig.EMPTY
         private set
 
+    private val _domainChannel = MutableStateFlow(ApiDomainChannel.STANDARD)
+    val domainChannel: StateFlow<ApiDomainChannel> = _domainChannel.asStateFlow()
+
+    @Volatile
+    private var savedStandardDomain: String = ""
+
+    @Volatile
+    private var savedAlphaDomain: String = ""
+
     @Volatile
     private var mainDomain: String = ""
 
     @Volatile
     private var alphaDomain: String = ""
-
-    @Volatile
-    private var apiDomain: String = ""
 
     @Volatile
     private var fallbackAt = 0L
@@ -162,6 +172,8 @@ internal object ApiTransport {
         cache.init(File(app.cacheDir, "api_cache"))
         oldestDir = File(app.filesDir, "oldest_episodes").also { it.mkdirs() }
 
+        val storedChannel = ApiDomainChannel.fromPref(prefs?.getString(PrefKeys.Api.CHANNEL, null))
+        _domainChannel.value = storedChannel
         val savedMain =
             prefs?.getString(PrefKeys.Api.DOMAIN, null)?.takeIf { it.isNotBlank() }?.let { value ->
                 runCatching { normalizeDomain(value) }.getOrNull()
@@ -170,13 +182,44 @@ internal object ApiTransport {
             prefs?.getString(PrefKeys.Api.DOMAIN_ALPHA, null)?.takeIf { it.isNotBlank() }?.let { value ->
                 runCatching { normalizeDomain(value) }.getOrNull()
             }
-        val primary = savedAlpha ?: savedMain
-        val fallback = savedMain?.takeIf { it != primary } ?: ""
-        hasSavedDomain = primary != null
-        activeDomain = primary ?: ""
-        mainDomain = activeDomain
-        alphaDomain = fallback
-        apiDomain = savedMain.orEmpty()
+        savedStandardDomain = savedMain.orEmpty()
+        savedAlphaDomain = savedAlpha.orEmpty()
+        applyDomainOrder(storedChannel)
+        hasSavedDomain = activeDomain.isNotBlank()
+    }
+
+    private fun applyDomainOrder(channel: ApiDomainChannel) {
+        val (primary, secondary) = ApiDomainPolicy.resolveOrder(channel, savedStandardDomain, savedAlphaDomain)
+        activeDomain = primary
+        mainDomain = primary
+        alphaDomain = secondary
+        fallbackAt = 0L
+        restoring = false
+        restoreDelayMs = GATE_RETRY_MS
+    }
+
+    fun setDomainChannel(channel: ApiDomainChannel) {
+        if (_domainChannel.value == channel) return
+        _domainChannel.value = channel
+        prefs?.edit()?.putString(PrefKeys.Api.CHANNEL, channel.prefValue)?.apply()
+        applyDomainOrder(channel)
+        val missingPreferred =
+            when (channel) {
+                ApiDomainChannel.STANDARD -> savedStandardDomain.isBlank()
+                ApiDomainChannel.ALPHA -> savedAlphaDomain.isBlank()
+            }
+        if (missingPreferred && Secrets.apiGateUrl.isNotBlank()) {
+            refreshDomainsInBackground()
+        }
+    }
+
+    fun domainHostFor(channel: ApiDomainChannel): String? {
+        val raw =
+            when (channel) {
+                ApiDomainChannel.STANDARD -> savedStandardDomain
+                ApiDomainChannel.ALPHA -> savedAlphaDomain
+            }
+        return raw.takeIf { it.isNotBlank() }?.toHttpUrlOrNull()?.host
     }
 
     fun clearTransportCache() {
@@ -388,7 +431,6 @@ internal object ApiTransport {
         path: String,
         params: Map<String, String>,
         force: Boolean = false,
-        useApiDomain: Boolean = false,
     ): String {
         val volatile = NativeCore.isVolatile(path) || path == Api.cuplixServerPath
         val key = cacheKey(path, params)
@@ -417,13 +459,8 @@ internal object ApiTransport {
         }
 
         return try {
-            ensureDomains(requireApiDomain = useApiDomain)
-            val body =
-                if (useApiDomain) {
-                    withApiDomain { domain -> fetchShared(key, domain, path, params) }
-                } else {
-                    withFallback { domain -> fetchShared(key, domain, path, params) }
-                }
+            ensureDomains()
+            val body = withFallback { domain -> fetchShared(key, domain, path, params) }
             networkPaths.add(path)
             if (!volatile) withContext(Dispatchers.IO) { cache.put(key, body) }
             body
@@ -469,10 +506,15 @@ internal object ApiTransport {
         ensureDomains()
     }
 
-    private suspend fun ensureDomains(requireApiDomain: Boolean = false) {
+    private suspend fun ensureDomains() {
         if (gateFresh()) return
 
-        if (hasSavedDomain && activeDomain.isNotBlank() && (!requireApiDomain || apiDomain.isNotBlank())) {
+        val hasPreferred =
+            when (_domainChannel.value) {
+                ApiDomainChannel.STANDARD -> savedStandardDomain.isNotBlank()
+                ApiDomainChannel.ALPHA -> savedAlphaDomain.isNotBlank()
+            }
+        if (hasSavedDomain && activeDomain.isNotBlank() && hasPreferred) {
             if (Secrets.apiGateUrl.isNotBlank()) refreshDomainsInBackground()
             return
         }
@@ -550,32 +592,6 @@ internal object ApiTransport {
         throw failure
     }
 
-    private suspend fun <T> withApiDomain(block: suspend (domain: String) -> T): T {
-        val first = ApiDomainPolicy.streamDomain(apiDomain, activeDomain)
-        if (first.isBlank()) throw ApiException.Config(AppStrings.get(R.string.str_invalid_api_domain_use_a_valid))
-        val failure: Exception =
-            try {
-                return block(first)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                e
-            }
-        if (!ApiDomainPolicy.isDomainDown(failure)) throw failure
-
-        refreshGateAfterFailure()
-        val refreshed = ApiDomainPolicy.streamDomain(apiDomain, activeDomain)
-        if (refreshed.isNotBlank() && refreshed != first) {
-            try {
-                return block(refreshed)
-            } catch (c: CancellationException) {
-                throw c
-            } catch (_: Exception) {
-            }
-        }
-        throw failure
-    }
-
     private suspend fun refreshGateAfterFailure() {
         if (Secrets.apiGateUrl.isBlank()) return
         mutex.withLock {
@@ -638,19 +654,13 @@ internal object ApiTransport {
                 config.domainApi
                     .takeIf { it.isNotBlank() }
                     ?.let { runCatching { normalizeDomain(it) }.getOrNull() }
-            val resolvedPrimaryDomain =
-                parsedAlpha
-                    ?: parsedMain
-                    ?: throw ApiException.Remote(AppStrings.get(R.string.str_server_did_not_return_a_valid))
-            val resolvedFallbackDomain =
-                parsedMain
-                    ?.takeIf { it != resolvedPrimaryDomain }
-                    ?: ""
+            if (parsedMain == null && parsedAlpha == null) {
+                throw ApiException.Remote(AppStrings.get(R.string.str_server_did_not_return_a_valid))
+            }
             remoteConfig = config
-            activeDomain = resolvedPrimaryDomain
-            mainDomain = resolvedPrimaryDomain
-            alphaDomain = resolvedFallbackDomain
-            apiDomain = parsedMain.orEmpty()
+            savedStandardDomain = parsedMain.orEmpty()
+            savedAlphaDomain = parsedAlpha.orEmpty()
+            applyDomainOrder(_domainChannel.value)
             prefs
                 ?.edit()
                 ?.also { editor ->
@@ -720,9 +730,8 @@ internal object ApiTransport {
         type: Type,
         params: Map<String, String> = emptyMap(),
         force: Boolean = false,
-        useApiDomain: Boolean = false,
     ): T? {
-        val json = fetchCached(path, params, force, useApiDomain)
+        val json = fetchCached(path, params, force)
         return withContext(Dispatchers.Default) {
             val env: Envelope<T>? =
                 try {
