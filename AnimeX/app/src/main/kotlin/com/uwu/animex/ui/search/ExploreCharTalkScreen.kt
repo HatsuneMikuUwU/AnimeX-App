@@ -26,18 +26,20 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -51,15 +53,10 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -74,29 +71,38 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.NpcTalkChoice
 import com.uwu.animex.data.user.NpcTalkLine
 import com.uwu.animex.data.user.NpcTalkSession
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
+import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.profile.LoginPrompt
+import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -135,6 +141,16 @@ fun ExploreCharTalkScreen(
     var showChatInput by remember(npcId) { mutableStateOf(false) }
 
     val draftState = rememberTextFieldState()
+    val backdrop = rememberBlurBackdrop()
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(showChatInput) {
+        if (showChatInput) {
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
 
     fun appendLinesToLog(lines: List<NpcTalkLine>) {
         val added =
@@ -278,15 +294,12 @@ fun ExploreCharTalkScreen(
             ?: currentLine?.speakerName?.takeIf { it.isNotBlank() }
             ?: npcName
 
-    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusTop = stableStatusBarTopPadding()
     val bottomInset =
         WindowInsets.navigationBars
             .union(WindowInsets.ime)
             .asPaddingValues()
             .calculateBottomPadding()
-
-    val glassSurface = cs.surfaceContainer.copy(alpha = 0.80f)
-    val glassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
 
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
         when {
@@ -494,48 +507,75 @@ fun ExploreCharTalkScreen(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .padding(start = 14.dp, end = 14.dp, bottom = bottomInset + 12.dp),
+                            .padding(start = 16.dp, end = 16.dp, bottom = bottomInset + 8.dp),
                 ) {
-                    Surface(
-                        color = cs.surfaceContainerHigh.copy(alpha = 0.96f),
-                        shape = RoundedCornerShape(28.dp),
-                        border = glassBorder,
-                        shadowElevation = 8.dp,
-                        modifier = Modifier.fillMaxWidth(),
+                    val inputHeight = 56.dp
+                    val inputShape = RoundedCornerShape(inputHeight / 2)
+                    val canSend = !sending && draftState.text.isNotBlank()
+                    val placeholder = "Ngobrol dengan ${resolvedSpeaker.ifBlank { "karakter" }}..."
+                    Row(
+                        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Bottom,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        FloatingGlassButton(
+                            contentDescription = "Tutup",
+                            onClick = hapticClick { showChatInput = false },
+                            backdrop = backdrop,
+                            size = inputHeight,
                         ) {
-                            IconButton(
-                                onClick = hapticClick { showChatInput = false },
-                                modifier = Modifier.size(38.dp),
-                            ) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Tutup")
-                            }
-                            OutlinedTextField(
-                                state = draftState,
-                                placeholder = {
-                                    Text("Ngobrol dengan ${resolvedSpeaker.ifBlank { "karakter" }}...")
-                                },
-                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                                onKeyboardAction = { submitMessage() },
-                                enabled = !sending,
-                                shape = RoundedCornerShape(22.dp),
-                                modifier = Modifier.weight(1f),
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = null,
+                                tint = cs.onSurfaceVariant,
                             )
-                            FilledIconButton(
-                                onClick = hapticClick { submitMessage() },
-                                enabled = !sending && draftState.text.isNotBlank(),
-                                shapes = IconButtonDefaults.shapes(),
-                                modifier = Modifier.size(44.dp),
-                            ) {
+                        }
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = inputHeight)
+                                .barGlass(
+                                    glassStyle,
+                                    backdrop,
+                                    inputShape,
+                                    cs.surfaceContainer,
+                                    strokeCornerRadius = inputHeight / 2,
+                                ).clip(inputShape)
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            BasicTextField(
+                                state = draftState,
+                                enabled = !sending,
+                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                                cursorBrush = SolidColor(cs.primary),
+                                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                                decorator = { inner ->
+                                    if (draftState.text.isEmpty()) {
+                                        Text(
+                                            text = placeholder,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = cs.onSurfaceVariant,
+                                        )
+                                    }
+                                    inner()
+                                },
+                            )
+                        }
+                        FloatingGlassButton(
+                            contentDescription = "Kirim",
+                            onClick = hapticClick { if (canSend) submitMessage() },
+                            backdrop = backdrop,
+                            size = inputHeight,
+                        ) {
+                            if (sending) {
+                                AppLoadingIndicator(Modifier.size(24.dp))
+                            } else {
                                 Icon(
                                     Icons.AutoMirrored.Outlined.Send,
-                                    contentDescription = "Kirim",
-                                    modifier = Modifier.size(20.dp),
+                                    contentDescription = null,
+                                    tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                                 )
                             }
                         }
@@ -544,112 +584,105 @@ fun ExploreCharTalkScreen(
             }
         }
 
-        // AnimeX floating glass pill top chrome
+        // AnimeX FloatingTopBar-style glass chrome
+        val barHeight = 56.dp
         Row(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .padding(top = statusTop + 8.dp, start = 14.dp, end = 14.dp),
+                    .padding(top = statusTop + 8.dp, start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Surface(
-                color = glassSurface,
-                shape = CircleShape,
-                border = glassBorder,
-                shadowElevation = 4.dp,
+            FloatingGlassButton(
+                contentDescription = "Kembali",
+                onClick = hapticClick(block = onBack),
+                backdrop = backdrop,
+                size = barHeight,
             ) {
-                IconButton(
-                    onClick = hapticClick(block = onBack),
-                    modifier = Modifier.size(42.dp),
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Kembali",
-                        tint = cs.onSurface,
-                    )
-                }
+                Icon(
+                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = null,
+                    tint = cs.onSurface,
+                )
             }
             Spacer(Modifier.weight(1f))
             if (sending) {
-                Surface(
-                    color = glassSurface,
-                    shape = CircleShape,
-                    border = glassBorder,
-                    modifier = Modifier.size(38.dp),
+                Box(
+                    modifier =
+                        Modifier
+                            .size(barHeight)
+                            .barGlass(glassStyle, backdrop, CircleShape, cs.surfaceContainer)
+                            .clip(CircleShape),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        LoadingIndicator(Modifier.size(20.dp), color = cs.primary)
+                    AppLoadingIndicator(Modifier.size(22.dp))
+                }
+            }
+            session?.let { active ->
+                Row(
+                    modifier =
+                        Modifier
+                            .height(barHeight)
+                            .barGlass(
+                                glassStyle,
+                                backdrop,
+                                CircleShape,
+                                cs.surfaceContainer,
+                                strokeCornerRadius = barHeight / 2,
+                            ).clip(CircleShape)
+                            .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.Favorite,
+                        contentDescription = null,
+                        tint = cs.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text =
+                            if (active.maxHeartUsername.isNotBlank()) {
+                                active.maxHeartUsername
+                            } else {
+                                "Lv. ${active.heartLevel}"
+                            },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (active.maxHeartUsername.isNotBlank() && active.heartLevel > 0) {
+                        Surface(
+                            color = cs.primaryContainer,
+                            shape = RoundedCornerShape(999.dp),
+                        ) {
+                            Text(
+                                text = "Lv.${active.heartLevel}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
                     }
                 }
             }
             if (log.isNotEmpty()) {
-                Surface(
-                    color = glassSurface,
-                    shape = CircleShape,
-                    border = glassBorder,
-                    shadowElevation = 4.dp,
+                FloatingGlassButton(
+                    contentDescription = "Riwayat dialog",
+                    onClick = hapticClick { showLogSheet = true },
+                    backdrop = backdrop,
+                    size = barHeight,
                 ) {
-                    IconButton(
-                        onClick = hapticClick { showLogSheet = true },
-                        modifier = Modifier.size(42.dp),
-                    ) {
-                        Icon(
-                            Icons.Outlined.History,
-                            contentDescription = "Riwayat dialog",
-                            tint = cs.onSurface,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-            }
-            session?.let { active ->
-                Surface(
-                    color = glassSurface,
-                    shape = RoundedCornerShape(999.dp),
-                    border = glassBorder,
-                    shadowElevation = 4.dp,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            Icons.Filled.Favorite,
-                            contentDescription = null,
-                            tint = cs.primary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text =
-                                if (active.maxHeartUsername.isNotBlank()) {
-                                    active.maxHeartUsername
-                                } else {
-                                    "Lv. ${active.heartLevel}"
-                                },
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = cs.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (active.maxHeartUsername.isNotBlank() && active.heartLevel > 0) {
-                            Surface(
-                                color = cs.primaryContainer,
-                                shape = RoundedCornerShape(999.dp),
-                            ) {
-                                Text(
-                                    text = "Lv.${active.heartLevel}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = cs.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
-                    }
+                    Icon(
+                        Icons.Outlined.History,
+                        contentDescription = null,
+                        tint = cs.onSurface,
+                    )
                 }
             }
         }
@@ -664,7 +697,7 @@ fun ExploreCharTalkScreen(
     }
 
     if (showLogSheet) {
-        ModalBottomSheet(onDismissRequest = { showLogSheet = false }) {
+        AppModalBottomSheet(onDismissRequest = { showLogSheet = false }) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             ) {
