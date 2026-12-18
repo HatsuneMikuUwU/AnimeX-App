@@ -324,13 +324,16 @@ fun <T> LiquidFloatingTabBar(
                 scaleY *= 1f - (velocity * 0.25f).fastCoerceIn(-0.2f, 0.2f)
             }
         }
+    val indicatorBaseOverlay =
+        remember(isDark) {
+            if (!isDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f)
+        }
     val indicatorSurfaceDraw: DrawScope.() -> Unit =
-        remember(isDark, dampedDragAnimation) {
-            val baseOverlay = if (!isDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f)
+        remember(indicatorBaseOverlay, dampedDragAnimation) {
             {
                 val progress = dampedDragAnimation.pressProgress
                 drawRect(
-                    color = baseOverlay,
+                    color = indicatorBaseOverlay,
                     alpha = 1f - progress,
                 )
                 if (progress > 0f) {
