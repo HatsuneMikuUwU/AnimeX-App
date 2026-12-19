@@ -56,7 +56,6 @@ import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ContainedLoadingIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -97,6 +96,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
@@ -112,6 +112,7 @@ import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.FloatingGlassMenu
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fmtNum
@@ -220,6 +221,10 @@ fun ManraCastScreen(
         targetValue = if (galleryOpen) -0.25f else 0f,
         label = "cast-sprite-shift",
     )
+    val spriteHeightFraction by animateFloatAsState(
+        targetValue = if (galleryOpen) 0.78f else 0.70f,
+        label = "cast-sprite-height",
+    )
     val barSize = 56.dp
 
     fun closeGallery() {
@@ -274,7 +279,7 @@ fun ManraCastScreen(
                             Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
-                                .fillMaxHeight(0.64f)
+                                .fillMaxHeight(spriteHeightFraction)
                                 .graphicsLayer {
                                     translationX = size.width * spriteShiftFraction
                                 }.then(
@@ -558,11 +563,11 @@ private fun ManraCastGalleryPanel(
             }
         }
 
+    val panelBackdrop = rememberBlurBackdrop()
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().layerBackdrop(panelBackdrop),
         shape = RoundedCornerShape(topStart = 28.dp),
         color = cs.surfaceContainer,
-        shadowElevation = 6.dp,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
@@ -594,9 +599,10 @@ private fun ManraCastGalleryPanel(
                             )
                         }
                     }
-                    DropdownMenu(
+                    FloatingGlassMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
+                        backdrop = panelBackdrop,
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.str_manra_upload)) },
