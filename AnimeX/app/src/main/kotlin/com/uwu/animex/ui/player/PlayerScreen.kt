@@ -45,6 +45,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,8 +84,6 @@ import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
-import com.uwu.animex.data.discord.DiscordActivitySnapshot
-import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
@@ -98,7 +98,6 @@ import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.Poster
@@ -111,7 +110,6 @@ import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.theme.resolveGlassStyle
-import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
@@ -510,174 +508,33 @@ fun PlayerScreen(
 
     var playerRef by remember { mutableStateOf<Player?>(null) }
 
-    DisposableEffect(playerRef, expanded, fullscreen) {
-        val p = playerRef
+    PlayerRefreshRateEffect(
+        playerRef = playerRef,
+        expanded = expanded,
+        fullscreen = fullscreen,
+    )
 
-        fun syncRefreshRate(playing: Boolean) {
-            DisplayRefreshRate.setVideoPlayerIsActive(
-                portrait = playing && expanded && !fullscreen,
-                fullscreen = playing && expanded && fullscreen,
-            )
-        }
-        syncRefreshRate(p?.isPlaying == true)
-        val listener =
-            if (p != null) {
-                object : Player.Listener {
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        syncRefreshRate(isPlaying)
-                    }
-                }.also { p.addListener(it) }
-            } else {
-                null
-            }
-        onDispose {
-            if (p != null && listener != null) p.removeListener(listener)
-            DisplayRefreshRate.setVideoPlayerIsActive(portrait = false, fullscreen = false)
-        }
-    }
+    PlayerDiscordRpcEffect(
+        playerRef = playerRef,
+        activeTitle = activeTitle,
+        curIndex = curIndex,
+        aniZip = aniZip,
+        artworkOverride = artworkOverride,
+    )
 
-    DisposableEffect(playerRef, activeTitle, curIndex, aniZip, artworkOverride, MiniPlayerController.currentPoster) {
-        val p = playerRef
-        val animeName = activeTitle.substringBeforeLast(" - Ep ", activeTitle)
-        val epNum = curIndex?.trim()?.toIntOrNull()
-        val epLabel = curIndex?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
-        val epTitle = epNum?.let {
-            aniZip
-                ?.episodes
-                ?.get(it)
-                ?.title
-                ?.trim()
-                ?.takeIf { t -> t.isNotBlank() }
-        }
-        val posterCandidates =
-            listOfNotNull(
-                artworkOverride?.poster?.takeIf { it.isNotBlank() },
-                aniZip
-                    ?.posters
-                    ?.firstOrNull()
-                    ?.url
-                    ?.takeIf { it.isNotBlank() },
-                MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() },
-                epNum?.let {
-                    aniZip
-                        ?.episodes
-                        ?.get(it)
-                        ?.image
-                        ?.takeIf { u -> u.isNotBlank() }
-                },
-                artworkOverride?.cover?.takeIf { it.isNotBlank() },
-                aniZip
-                    ?.covers
-                    ?.firstOrNull()
-                    ?.url
-                    ?.takeIf { it.isNotBlank() },
-            ).distinct()
-        val poster = posterCandidates.firstOrNull()
-        val fallbackPosters = posterCandidates.drop(1)
+    val miniSnapshot = rememberMiniPlayerSnapshot(playerRef = playerRef, expanded = expanded)
 
-        fun syncDiscord(playing: Boolean) {
-            DiscordRpcManager.updateActivity(
-                DiscordActivitySnapshot(
-                    animeTitle = animeName,
-                    episodeLabel = epLabel,
-                    episodeTitle = epTitle,
-                    posterUrl = poster,
-                    fallbackPosterUrls = fallbackPosters,
-                    isPlaying = playing,
-                    positionMs = p?.currentPosition?.coerceAtLeast(0L) ?: 0L,
-                    durationMs = p?.duration?.coerceAtLeast(0L) ?: 0L,
-                    isLive = false,
-                ),
-            )
-        }
-
-        syncDiscord(p?.isPlaying == true)
-        val listener =
-            if (p != null) {
-                object : Player.Listener {
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        syncDiscord(isPlaying)
-                    }
-
-                    override fun onPositionDiscontinuity(
-                        oldPosition: Player.PositionInfo,
-                        newPosition: Player.PositionInfo,
-                        reason: Int,
-                    ) {
-                        if (p.isPlaying) syncDiscord(true)
-                    }
-                }.also { p.addListener(it) }
-            } else {
-                null
-            }
-        onDispose {
-            if (p != null && listener != null) p.removeListener(listener)
-            DiscordRpcManager.clearActivity()
-        }
-    }
-    var miniPlayWhenReady by remember { mutableStateOf(true) }
-    var miniEnded by remember { mutableStateOf(false) }
-    var miniBuffering by remember { mutableStateOf(false) }
-    var miniPos by remember { mutableLongStateOf(0L) }
-    var miniBuffered by remember { mutableLongStateOf(0L) }
-    var miniDur by remember { mutableLongStateOf(0L) }
-
-    DisposableEffect(playerRef) {
-        val p = playerRef ?: return@DisposableEffect onDispose {}
-        miniPlayWhenReady = p.playWhenReady
-        miniEnded = p.playbackState == Player.STATE_ENDED
-        miniBuffering = p.playbackState == Player.STATE_BUFFERING
-        miniPos = p.currentPosition.coerceAtLeast(0L)
-        miniBuffered = p.bufferedPosition.coerceAtLeast(0L)
-        miniDur = p.duration.coerceAtLeast(0L)
-        val listener =
-            object : Player.Listener {
-                override fun onPlayWhenReadyChanged(
-                    playWhenReady: Boolean,
-                    reason: Int,
-                ) {
-                    miniPlayWhenReady = playWhenReady
-                }
-
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    miniEnded = playbackState == Player.STATE_ENDED
-                    miniBuffering = playbackState == Player.STATE_BUFFERING
-                    miniDur = p.duration.coerceAtLeast(0L)
-                }
-            }
-        p.addListener(listener)
-        onDispose { p.removeListener(listener) }
-    }
-
-    LaunchedEffect(playerRef, expanded) {
-        val p = playerRef ?: return@LaunchedEffect
-        if (expanded) return@LaunchedEffect
-        while (true) {
-            miniPos = p.currentPosition.coerceAtLeast(0L)
-            miniBuffered = p.bufferedPosition.coerceAtLeast(0L)
-            miniDur = p.duration.coerceAtLeast(0L)
-            delay(400)
-        }
-    }
-
-    val activeServerId = servers
-        .getOrNull(sel)
-        ?.id
-        ?.trim()
-        ?.takeIf { it.isNotEmpty() }
-    LaunchedEffect(playerRef, activeEpId, activeServerId) {
-        val p = playerRef ?: return@LaunchedEffect
-        val serverId = activeServerId ?: return@LaunchedEffect
-        var elapsedPlayingMs = 0L
-        while (elapsedPlayingMs < 60_000L) {
-            delay(1_000L)
-            if (p.isPlaying) {
-                elapsedPlayingMs += 1_000L
-            }
-        }
-        runSuspendCatching { UserApi.reportUseServerUser(serverId) }
-    }
-
+    val activeServerId =
+        servers
+            .getOrNull(sel)
+            ?.id
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+    PlayerServerUsageReportEffect(
+        playerRef = playerRef,
+        activeEpId = activeEpId,
+        activeServerId = activeServerId,
+    )
     fun toggleMiniPlayback() {
         val p = playerRef ?: PlaybackSessions.current?.player ?: return
         when {
@@ -1564,12 +1421,12 @@ fun PlayerScreen(
                         containerCorner = containerCorner,
                         animeSub = animeSub,
                         epBadge = epBadge,
-                        miniPos = miniPos,
-                        miniBuffered = miniBuffered,
-                        miniDur = miniDur,
-                        miniBuffering = miniBuffering,
-                        miniEnded = miniEnded,
-                        miniPlayWhenReady = miniPlayWhenReady,
+                        miniPos = miniSnapshot.positionMs,
+                        miniBuffered = miniSnapshot.bufferedMs,
+                        miniDur = miniSnapshot.durationMs,
+                        miniBuffering = miniSnapshot.buffering,
+                        miniEnded = miniSnapshot.ended,
+                        miniPlayWhenReady = miniSnapshot.playWhenReady,
                         showNext = showNext,
                         miniTonalBtnContainer = miniTonalBtnContainer,
                         collapseDistPx = collapseDistPx,
