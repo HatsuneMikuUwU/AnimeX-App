@@ -95,7 +95,7 @@ object AppCache {
             AnimeScoreCache.clearCache()
             TenraiApi.clearCache()
             CharacterRepo.clearCache()
-            MalIdLookup.clearCache()
+            MalIdLookup.clearMissCache()
             AniSkip.clearCache()
             val _ = runCatching { ClipMediaCache.clear(app) }
             DohDns.clearAnswers()

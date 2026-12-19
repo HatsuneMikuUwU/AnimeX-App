@@ -213,6 +213,10 @@ object MalIdLookup {
             ).guess
     }
 
+    fun clearMissCache() {
+        missCache.clear()
+    }
+
     fun clearCache() {
         idsCache.clear()
         missCache.clear()
