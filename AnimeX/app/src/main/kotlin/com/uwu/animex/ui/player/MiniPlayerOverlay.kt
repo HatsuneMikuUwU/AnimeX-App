@@ -430,7 +430,7 @@ private fun MiniPlayerVideoProgressOverlay(
             .offset(MiniPlayerVideoInset, MiniPlayerVideoInset)
             .size(width, height)
             .clip(RoundedCornerShape(MiniPlayerVideoCorner))
-            .then(if (onClick != null) Modifier.clickable(onClick = hapticClick(onClick)) else Modifier),
+            .then(if (onClick != null) Modifier.clickable(onClick = hapticClick { onClick() }) else Modifier),
     ) {
         Box(
             Modifier
@@ -530,7 +530,7 @@ private fun MiniPlayerControlRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         FilledTonalIconButton(
-            onClick = hapticClick(onSwitchMode),
+            onClick = hapticClick { onSwitchMode() },
             modifier = Modifier.size(sideButtonSize),
             shapes = IconButtonDefaults.shapes(),
             colors = tonalColors,
@@ -539,7 +539,7 @@ private fun MiniPlayerControlRow(
         }
 
         FilledIconButton(
-            onClick = hapticClick(onTogglePlayback),
+            onClick = hapticClick { onTogglePlayback() },
             modifier = Modifier.size(width = playButtonWidth, height = playButtonHeight),
             shapes = IconButtonDefaults.shapes(),
             colors =
@@ -565,7 +565,7 @@ private fun MiniPlayerControlRow(
 
         if (showNext) {
             FilledTonalIconButton(
-                onClick = hapticClick(onNext),
+                onClick = hapticClick { onNext() },
                 modifier = Modifier.size(sideButtonSize),
                 shapes = IconButtonDefaults.shapes(),
                 colors = tonalColors,
@@ -575,7 +575,7 @@ private fun MiniPlayerControlRow(
         }
 
         FilledTonalIconButton(
-            onClick = hapticClick(onClose),
+            onClick = hapticClick { onClose() },
             modifier = Modifier.size(sideButtonSize),
             shapes = IconButtonDefaults.shapes(),
             colors = tonalColors,

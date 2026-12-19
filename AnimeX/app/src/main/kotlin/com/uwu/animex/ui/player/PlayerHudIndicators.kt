@@ -45,6 +45,7 @@ import com.uwu.animex.data.api.SkipStamp
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.hapticClick
+import top.yukonga.miuix.kmp.glass.glassPress
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -206,7 +207,7 @@ private fun BoxScope.AniSkipPill(
         }
         val skipInteraction = remember { MutableInteractionSource() }
         Surface(
-            onClick = hapticClick(onSkip),
+            onClick = hapticClick { onSkip() },
             shape = RoundedCornerShape(50),
             color = PlayerGlassHudFill,
             border = PlayerGlassBorder,

@@ -67,11 +67,11 @@ internal fun BoxScope.PlayerQuickActionPills(
                     style = MaterialTheme.typography.labelLarge,
                 )
                 TextButton(
-                    onClick = hapticClick(onPlayFillerTarget),
+                    onClick = hapticClick { onPlayFillerTarget() },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(AppStrings.get(R.string.str_play)) }
                 TextButton(
-                    onClick = hapticClick(onDismissSkipFiller),
+                    onClick = hapticClick { onDismissSkipFiller() },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(AppStrings.get(R.string.str_cancel)) }
             }
@@ -99,11 +99,11 @@ internal fun BoxScope.PlayerQuickActionPills(
                     style = MaterialTheme.typography.labelLarge,
                 )
                 TextButton(
-                    onClick = hapticClick(onPlayAutoNext),
+                    onClick = hapticClick { onPlayAutoNext() },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(AppStrings.get(R.string.str_play)) }
                 TextButton(
-                    onClick = hapticClick(onCancelAutoNext),
+                    onClick = hapticClick { onCancelAutoNext() },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(AppStrings.get(R.string.str_cancel)) }
             }
