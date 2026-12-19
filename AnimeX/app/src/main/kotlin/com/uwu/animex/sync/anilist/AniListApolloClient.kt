@@ -57,9 +57,10 @@ object AniListApolloClient {
     private const val TAG = "AniListApollo"
     private const val ENDPOINT = "https://graphql.anilist.co"
     private const val MEMORY_CACHE_BYTES = 10 * 1024 * 1024 // 10 MB
-    private const val MAX_DISK_CACHE_BYTES = 64L * 1024 * 1024 // 64 MB
+    private const val MAX_DISK_CACHE_BYTES = 16L * 1024 * 1024 // 16 MB
     private const val TRIM_FACTOR = 0.1f
-    private const val CACHE_DB_NAME = "apollo_cache.db"
+    const val CACHE_DB_NAME = "apollo_cache.db"
+    private val SQLITE_SUFFIXES = listOf("", "-journal", "-wal", "-shm")
     private val DEFAULT_MAX_AGE = 1.days
 
     private val lock = Any()
@@ -80,6 +81,7 @@ object AniListApolloClient {
         synchronized(lock) {
             if (apolloClient != null) return
             val app = context.applicationContext
+            discardLegacyCache(app)
             val cacheFactory =
                 MemoryCacheFactory(maxSizeBytes = MEMORY_CACHE_BYTES)
                     .chain(SqlNormalizedCacheFactory(context = app, name = CACHE_DB_NAME))
@@ -93,6 +95,13 @@ object AniListApolloClient {
                     .cache(cacheFactory, defaultMaxAge = DEFAULT_MAX_AGE)
                     .storeReceivedDate(true)
                     .build()
+        }
+    }
+
+    private fun discardLegacyCache(app: Context) {
+        val legacy = app.getDatabasePath(CACHE_DB_NAME)
+        SQLITE_SUFFIXES.forEach { suffix ->
+            runCatching { java.io.File(legacy.parentFile, legacy.name + suffix).delete() }
         }
     }
 

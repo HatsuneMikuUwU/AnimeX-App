@@ -19,9 +19,9 @@ import java.io.File
 
 object AnimeXImageLoader {
     private const val MEMORY_PERCENT = 0.25
-    private const val DISK_PERCENT = 0.05
-    private const val DISK_MIN_BYTES = 128L * 1024 * 1024
-    private const val DISK_MAX_BYTES = 512L * 1024 * 1024
+    private const val DISK_PERCENT = 0.02
+    private const val DISK_MIN_BYTES = 32L * 1024 * 1024
+    private const val DISK_MAX_BYTES = 128L * 1024 * 1024
     private const val FETCH_PARALLELISM = 12
     private const val DECODE_PARALLELISM = 6
 

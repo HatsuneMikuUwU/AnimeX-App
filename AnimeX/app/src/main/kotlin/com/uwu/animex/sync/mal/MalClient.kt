@@ -40,9 +40,10 @@ enum class MalFetchPolicy {
 object MalClient {
     private const val TAG = "MalClient"
     private const val MEMORY_CACHE_BYTES = 10 * 1024 * 1024 // 10 MB
-    private const val MAX_DISK_CACHE_BYTES = 64L * 1024 * 1024 // 64 MB
+    private const val MAX_DISK_CACHE_BYTES = 16L * 1024 * 1024 // 16 MB
     private const val TRIM_FACTOR = 0.1f
-    private const val CACHE_DB_NAME = "mal_cache.db"
+    const val CACHE_DB_NAME = "mal_cache.db"
+    private val SQLITE_SUFFIXES = listOf("", "-journal", "-wal", "-shm")
     const val DEFAULT_MAX_AGE_MS = 24L * 60 * 60 * 1000 // 1 day
     const val PUBLIC_INFO_MAX_AGE_MS = 30L * 60 * 1000 // 30 min
 
@@ -77,7 +78,9 @@ object MalClient {
         if (dbHelper != null) return
         synchronized(dbLock) {
             if (dbHelper != null) return
-            dbHelper = MalCacheDbHelper(context.applicationContext)
+            val app = context.applicationContext
+            discardLegacyCache(app)
+            dbHelper = MalCacheDbHelper(app)
         }
     }
 
@@ -389,9 +392,21 @@ object MalClient {
     private const val COL_SIZE = "size_bytes"
     private const val COL_IS_AUTH = "is_auth"
 
+    private fun discardLegacyCache(app: Context) {
+        val legacy = app.getDatabasePath(CACHE_DB_NAME)
+        SQLITE_SUFFIXES.forEach { suffix ->
+            runCatching { java.io.File(legacy.parentFile, legacy.name + suffix).delete() }
+        }
+    }
+
     private class MalCacheDbHelper(
         context: Context,
-    ) : SQLiteOpenHelper(context, CACHE_DB_NAME, null, 1) {
+    ) : SQLiteOpenHelper(
+            context.applicationContext,
+            java.io.File(context.applicationContext.cacheDir, CACHE_DB_NAME).path,
+            null,
+            1,
+        ) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """

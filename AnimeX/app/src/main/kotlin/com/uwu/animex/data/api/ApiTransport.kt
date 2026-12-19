@@ -170,7 +170,11 @@ internal object ApiTransport {
         val app = context.applicationContext
         prefs = app.getSharedPreferences(PrefKeys.Api.FILE, Context.MODE_PRIVATE)
         cache.init(File(app.cacheDir, "api_cache"))
-        oldestDir = File(app.filesDir, "oldest_episodes").also { it.mkdirs() }
+        oldestDir = File(app.cacheDir, "oldest_episodes").also { it.mkdirs() }
+        val legacyOldest = File(app.filesDir, "oldest_episodes")
+        if (legacyOldest.exists()) {
+            AppScope.io.launch { runCatching { legacyOldest.deleteRecursively() } }
+        }
 
         val storedChannel = ApiDomainChannel.fromPref(prefs?.getString(PrefKeys.Api.CHANNEL, null))
         _domainChannel.value = storedChannel

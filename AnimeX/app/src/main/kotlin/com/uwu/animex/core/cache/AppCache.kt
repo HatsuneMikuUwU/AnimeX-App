@@ -29,6 +29,8 @@ import java.io.File
 
 object AppCache {
     private const val MAX_UPDATE_APK_AGE_MS = 3L * 24 * 60 * 60 * 1000
+    private const val IMAGE_CACHE_DIR = "image_cache"
+    private val SQLITE_SUFFIXES = listOf("", "-journal", "-wal", "-shm")
 
     fun init(context: Context) {
         val app = context.applicationContext
@@ -52,7 +54,8 @@ object AppCache {
 
     suspend fun sizeBytes(context: Context): Long =
         withContext(Dispatchers.IO) {
-            dirSize(context.applicationContext.cacheDir) + Api.oldestEpisodesSizeBytes()
+            val app = context.applicationContext
+            dirSize(app.cacheDir) + dirSize(app.externalCacheDir)
         }
 
     suspend fun maintain(context: Context) =
@@ -70,6 +73,7 @@ object AppCache {
             val _ = runCatching { ArtworkGalleryCache.trim() }
             val _ = runCatching { UserDiskCache.trim() }
             val _ = runCatching { AnimeinProfileCache.trim() }
+            val _ = runCatching { FreshnessStore.trim() }
             val _ = runCatching { MalIdLookup.trim() }
             val _ = runCatching { Translator.trim() }
             val _ = runCatching { ClipMediaCache.trim(app) }
@@ -81,8 +85,9 @@ object AppCache {
     suspend fun clearAll(context: Context): Long =
         withContext(Dispatchers.IO) {
             val app = context.applicationContext
-            val before = dirSize(app.cacheDir) + Api.oldestEpisodesSizeBytes()
+            val before = dirSize(app.cacheDir) + dirSize(app.externalCacheDir)
 
+            // Bersihkan setiap cache terkelola lewat API-nya sendiri agar journal/SQLite/index tetap konsisten.
             val loader = app.imageLoader
             loader.memoryCache?.clear()
             loader.diskCache?.clear()
@@ -109,8 +114,33 @@ object AppCache {
             File(app.cacheDir, "updates").deleteRecursively()
             AppUpdate.onCacheCleared()
 
-            (before - (dirSize(app.cacheDir) + Api.oldestEpisodesSizeBytes())).coerceAtLeast(0L)
+            // Sapu file sisa tak terlacak di cacheDir & externalCacheDir tanpa menyentuh store yang handle-nya aktif.
+            val managedNames = managedCacheNames()
+            app.cacheDir
+                .listFiles()
+                .orEmpty()
+                .filterNot { it.name in managedNames }
+                .forEach { runCatching { it.deleteRecursively() } }
+            app.externalCacheDir
+                ?.listFiles()
+                .orEmpty()
+                .forEach { runCatching { it.deleteRecursively() } }
+
+            (before - (dirSize(app.cacheDir) + dirSize(app.externalCacheDir))).coerceAtLeast(0L)
         }
+
+    private fun managedCacheNames(): Set<String> =
+        setOf(
+            IMAGE_CACHE_DIR,
+            ClipMediaCache.DIR,
+        ) +
+            SQLITE_SUFFIXES.flatMap { suffix ->
+                listOf(
+                    AniListApolloClient.CACHE_DB_NAME + suffix,
+                    MalClient.CACHE_DB_NAME + suffix,
+                    ClipMediaCache.INDEX_DB + suffix,
+                )
+            }
 
     private fun trimStaleUpdates(app: Context) {
         val dir = File(app.cacheDir, "updates")
@@ -123,8 +153,8 @@ object AppCache {
         }
     }
 
-    private fun dirSize(dir: File): Long {
-        if (!dir.exists()) return 0L
+    private fun dirSize(dir: File?): Long {
+        if (dir == null || !dir.exists()) return 0L
         return dir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
     }
 }

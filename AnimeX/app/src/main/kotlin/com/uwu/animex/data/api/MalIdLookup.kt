@@ -1,9 +1,10 @@
 package com.uwu.animex.data.api
 
 import android.content.Context
-import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import com.google.gson.reflect.TypeToken
+import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.TtlCache
@@ -14,10 +15,14 @@ import com.uwu.animex.sync.mal.MALApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -63,7 +68,8 @@ object MalIdLookup {
         val data: List<MalItem>? = null,
     )
 
-    private const val PREF_NAME = "animex_id_map_cache"
+    private const val LEGACY_PREF_NAME = "animex_id_map_cache"
+    private const val CACHE_FILE = "mal_id_map.json"
     private const val ENDPOINT = "https://api.myanimelist.net/v2/anime"
     private const val FIELDS = "alternative_titles,media_type,num_episodes,start_date,start_season"
     private const val SEARCH_LIMIT = "10"
@@ -71,34 +77,97 @@ object MalIdLookup {
     private const val MAX_QUERY_LEN = 64
     private const val MAX_SEARCH_ATTEMPTS = 3
     private const val MAX_DISK_ENTRIES = 1_000
+    private const val SAVE_DELAY_MS = 2_000L
+    private val MAX_DISK_AGE_MS = TimeUnit.DAYS.toMillis(30)
 
     private val gson = Gson()
     private val idsCache = TtlCache<String, Ids>(maxEntries = 512, ttlMs = { Long.MAX_VALUE })
     private val missCache = TtlCache<String, Boolean>(maxEntries = 128, ttlMs = { CachePolicy.ttlMs(CacheKind.DETAIL) })
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Ids?>>()
 
+    private val diskMap =
+        object : LinkedHashMap<String, String>(64, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > MAX_DISK_ENTRIES
+        }
+
     @Volatile
-    private var prefs: SharedPreferences? = null
+    private var cacheFile: File? = null
+    private var saving: Job? = null
+    private var cacheGeneration = 0L
 
     fun init(context: Context) {
-        prefs = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val app = context.applicationContext
+        val (target, gen) =
+            synchronized(diskMap) {
+                if (cacheFile != null) return
+                val f = File(app.cacheDir, CACHE_FILE)
+                cacheFile = f
+                f to cacheGeneration
+            }
+        AppScope.io.launch {
+            if (target.isFile) {
+                val loaded =
+                    runCatching {
+                        gson.fromJson<Map<String, String>>(
+                            target.readText(),
+                            object : TypeToken<Map<String, String>>() {}.type,
+                        )
+                    }.getOrNull()
+                if (loaded != null) {
+                    synchronized(diskMap) {
+                        if (gen == cacheGeneration) loaded.forEach { (k, v) -> diskMap.putIfAbsent(k, v) }
+                    }
+                }
+            } else {
+                // Migrasi satu kali dari SharedPreferences lama ke cacheDir lalu hapus file lama.
+                val legacy = app.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE)
+                val oldEntries = legacy.all
+                var migrated = false
+                if (oldEntries.isNotEmpty()) {
+                    synchronized(diskMap) {
+                        if (gen == cacheGeneration) {
+                            oldEntries.forEach { (k, v) ->
+                                val raw = v as? String ?: return@forEach
+                                if (diskMap.putIfAbsent(k, raw) == null) migrated = true
+                            }
+                        }
+                    }
+                }
+                if (migrated) scheduleSave()
+                runCatching { app.deleteSharedPreferences(LEGACY_PREF_NAME) }
+            }
+        }
     }
 
     fun trim() {
         missCache.clear()
-        val p = prefs ?: return
-        val all = p.all
-        if (all.size <= MAX_DISK_ENTRIES) return
-        val excess = all.keys.take(all.size - MAX_DISK_ENTRIES)
-        val editor = p.edit()
-        for (k in excess) {
-            editor.remove(k)
+        val f = synchronized(diskMap) { cacheFile } ?: return
+        f.parentFile?.listFiles()?.forEach {
+            if (it.isFile && it.name.startsWith(CACHE_FILE) && it.name.endsWith(".tmp")) it.delete()
         }
-        editor.apply()
+        val now = System.currentTimeMillis()
+        if (f.isFile && now - f.lastModified() > MAX_DISK_AGE_MS) {
+            clearCache()
+            return
+        }
+        val needSave =
+            synchronized(diskMap) {
+                if (diskMap.size > MAX_DISK_ENTRIES) {
+                    val it = diskMap.entries.iterator()
+                    while (diskMap.size > MAX_DISK_ENTRIES && it.hasNext()) {
+                        it.next()
+                        it.remove()
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+        if (needSave) scheduleSave()
     }
 
     private fun readDisk(movieId: String): Ids? {
-        val raw = prefs?.getString(movieId, null) ?: return null
+        val raw = synchronized(diskMap) { diskMap[movieId] } ?: return null
         val parts = raw.split(':')
         if (parts.size < 2) return null
         val mal = parts[0].toIntOrNull()?.takeIf { it > 0 }
@@ -113,7 +182,53 @@ object MalIdLookup {
         aniId: Int?,
     ) {
         if (malId == null && aniId == null) return
-        prefs?.edit()?.putString(movieId, "${malId ?: 0}:${aniId ?: 0}")?.apply()
+        val encoded = "${malId ?: 0}:${aniId ?: 0}"
+        val changed =
+            synchronized(diskMap) {
+                val prev = diskMap[movieId]
+                if (prev == encoded) {
+                    false
+                } else {
+                    diskMap[movieId] = encoded
+                    true
+                }
+            }
+        if (changed) scheduleSave()
+    }
+
+    private fun scheduleSave() {
+        val f = synchronized(diskMap) { cacheFile } ?: return
+        val gen =
+            synchronized(diskMap) {
+                saving?.cancel()
+                cacheGeneration
+            }
+        val job =
+            AppScope.io.launch {
+                delay(SAVE_DELAY_MS)
+                val snapshot =
+                    synchronized(diskMap) {
+                        if (gen == cacheGeneration) LinkedHashMap(diskMap) else null
+                    } ?: return@launch
+                runCatching {
+                    synchronized(diskMap) {
+                        if (gen != cacheGeneration) return@synchronized
+                        f.parentFile?.mkdirs()
+                        val tmp = File(f.parentFile, "$CACHE_FILE.tmp")
+                        tmp.writeText(gson.toJson(snapshot))
+                        if (!tmp.renameTo(f)) {
+                            f.delete()
+                            if (!tmp.renameTo(f)) {
+                                tmp.delete()
+                                throw IOException("Could not replace $f")
+                            }
+                        }
+                    }
+                }
+            }
+        synchronized(diskMap) {
+            if (gen == cacheGeneration) saving = job else job.cancel()
+        }
     }
 
     fun cachedIds(movieId: String?): Ids? {
@@ -230,7 +345,13 @@ object MalIdLookup {
     fun clearCache() {
         idsCache.clear()
         missCache.clear()
-        prefs?.edit()?.clear()?.apply()
+        synchronized(diskMap) {
+            saving?.cancel()
+            saving = null
+            cacheGeneration++
+            diskMap.clear()
+            cacheFile?.delete()
+        }
     }
 
     suspend fun findIds(movieId: String?): Ids? {
