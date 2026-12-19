@@ -97,7 +97,7 @@ internal fun CategoryContent(
                     icon = Icons.Outlined.Category,
                 )
             }
-            itemsIndexed(genres) { index, item ->
+            itemsIndexed(genres, key = { index, item -> "genre-$index-${item.id ?: item.displayName}" }, contentType = { _, _ -> "genre" }) { index, item ->
                 GenreCard(
                     item = item,
                     modifier =
@@ -153,7 +153,7 @@ internal fun CategoryContent(
                     icon = Icons.Outlined.CalendarMonth,
                 )
             }
-            itemsIndexed(years) { index, item ->
+            itemsIndexed(years, key = { index, item -> "year-$index-${item.displayName}" }, contentType = { _, _ -> "year" }) { index, item ->
                 YearCard(
                     item = item,
                     modifier =

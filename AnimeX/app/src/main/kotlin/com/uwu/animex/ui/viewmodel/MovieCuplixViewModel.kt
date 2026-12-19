@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.ThumbUp
@@ -38,6 +39,7 @@ enum class MovieCuplixSort(
     Episode("episode", R.string.str_episode, Icons.Outlined.FormatListNumbered, CuplixCardBadge.Episode),
 }
 
+@Immutable
 data class MovieCuplixUi(
     val sort: MovieCuplixSort = MovieCuplixSort.Newest,
     val clips: List<Cuplix> = emptyList(),

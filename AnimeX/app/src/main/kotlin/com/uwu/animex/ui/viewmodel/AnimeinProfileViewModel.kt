@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uwu.animex.R
@@ -30,6 +31,7 @@ import kotlinx.coroutines.launch
 
 private const val FAVORITE_PAGE_MIN_SIZE = 10
 
+@Immutable
 data class AnimeinProfileUi(
     val accountBusy: Boolean = false,
     val shareBusy: Boolean = false,

@@ -506,7 +506,7 @@ internal fun PlayerOptionPanel(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    itemsIndexed(options) { i, label ->
+                    itemsIndexed(options, key = { i, label -> "$i-$label" }, contentType = { _, _ -> "option" }) { i, label ->
                         val current = i == selected
                         val rowInteraction = remember { MutableInteractionSource() }
                         Surface(

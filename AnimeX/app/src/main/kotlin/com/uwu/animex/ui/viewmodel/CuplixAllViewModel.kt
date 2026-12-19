@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.ThumbUp
@@ -33,6 +34,7 @@ enum class CuplixAllSort(
     }
 }
 
+@Immutable
 data class CuplixAllUi(
     val sort: CuplixAllSort = CuplixAllSort.fromApi(CuplixAllFeed.currentSort()),
     val refreshing: Boolean = false,

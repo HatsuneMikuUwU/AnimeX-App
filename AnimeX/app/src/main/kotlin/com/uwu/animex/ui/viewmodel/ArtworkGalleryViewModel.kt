@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -33,6 +34,7 @@ internal enum class ArtworkGalleryKind {
     COVER,
 }
 
+@Immutable
 internal data class ArtworkGalleryUi(
     val sort: GallerySort = GallerySort.Top,
     val items: List<MovieArtwork> = emptyList(),

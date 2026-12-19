@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uwu.animex.R
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
 private const val COMMENT_ACK_TIMEOUT_MS = 8_000L
 private const val MAX_FLOATING_COMMENTS = 40
 
+@Immutable
 data class NobarUiState(
     val tvState: TvState? = null,
     val initialLoading: Boolean = true,

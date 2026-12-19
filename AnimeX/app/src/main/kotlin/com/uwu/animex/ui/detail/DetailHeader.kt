@@ -61,7 +61,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -146,7 +146,7 @@ internal fun Header(
         )
         return
     }
-    val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     Column(modifier) {
         Poster(
             m.coverOrPoster(artworkOverrides),
@@ -857,7 +857,7 @@ internal fun HeaderLandscape(
     scores: AnimeScoreInfo = AnimeScoreInfo(),
     syncSource: SyncSource = SyncSource.LOCAL,
 ) {
-    val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
         Poster(
             m.resolvedPoster(artworkOverrides),

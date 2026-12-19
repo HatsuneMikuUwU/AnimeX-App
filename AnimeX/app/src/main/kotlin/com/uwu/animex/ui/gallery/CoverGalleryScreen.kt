@@ -44,7 +44,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -122,8 +121,8 @@ fun CoverGalleryScreen(
 
     var showSortSheet by remember { mutableStateOf(false) }
     val fabExpanded = isListScrollingUp(listState)
-    val artworkOverrides by ArtworkOverrides.overrides.collectAsState()
-    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsState()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val customCoverUrl = artworkOverrides[movieId]?.cover
     val activeCoverUrl = customCoverUrl ?: currentCoverUrl
 

@@ -919,7 +919,7 @@ fun NobarScreen(
                     reverseLayout = true,
                     userScrollEnabled = commentsScrollable,
                 ) {
-                    items(comments.takeLast(14).reversed(), key = { it.id }) { msg ->
+                    items(comments.takeLast(14).reversed(), key = { it.id }, contentType = { "comment" }) { msg ->
                         NobarFloatingCommentPill(
                             comment = msg,
                             onOpenProfile = onOpenProfile,

@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import androidx.annotation.Keep
 import androidx.lifecycle.ViewModelProvider
@@ -272,6 +273,7 @@ data class DetailPayload(
     val episodeFlagsResolved: Boolean = false,
 )
 
+@Immutable
 data class EpisodeListUi(
     val episodes: List<Episode> = emptyList(),
     val nextPage: Int = 1,
@@ -284,6 +286,7 @@ data class EpisodeListUi(
     val latestNow: Int = 0,
 )
 
+@Immutable
 data class SideContentUi(
     val characters: List<AnimeCharacter> = emptyList(),
     val charactersLoading: Boolean = false,
