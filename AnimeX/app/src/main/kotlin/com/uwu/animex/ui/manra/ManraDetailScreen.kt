@@ -80,12 +80,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraCast
 import com.uwu.animex.data.manra.ManraChapter
 import com.uwu.animex.data.manra.ManraDetail
@@ -121,7 +120,7 @@ import com.uwu.animex.ui.detail.ExpandableSynopsis
 import com.uwu.animex.ui.detail.StripItem
 import com.uwu.animex.ui.detail.StripTile
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.ManraDetailViewModel
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private data class ManraDetailTab(
@@ -146,21 +145,31 @@ fun ManraDetailScreen(
     ) -> Unit,
     onOpenCast: (castId: String, npcId: String, castName: String, castImage: String) -> Unit,
 ) {
+    val viewModel: ManraDetailViewModel =
+        viewModel(
+            factory = ManraDetailViewModel.factory(manraId),
+            key = "manra-detail-$manraId",
+        )
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val backdrop = rememberBlurBackdrop()
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
 
-    var detail by remember(manraId) { mutableStateOf(ManraApi.peekDetail(manraId)) }
-    var loading by remember(manraId) { mutableStateOf(detail == null) }
-    var refreshing by remember(manraId) { mutableStateOf(false) }
-    var error by remember(manraId) { mutableStateOf<String?>(null) }
+    val detail = ui.detail
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val error = ui.error
+    val likeBusy = ui.likeBusy
+    val resetBusy = ui.resetBusy
     var selectedTab by rememberSaveable(manraId) { mutableIntStateOf(0) }
-    var likeBusy by remember(manraId) { mutableStateOf(false) }
     var choiceReplayTarget by remember(manraId) { mutableStateOf<Pair<ManraChapter, Int>?>(null) }
     var confirmResetTarget by remember(manraId) { mutableStateOf<Pair<ManraChapter, Int>?>(null) }
-    var resetBusy by remember(manraId) { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
 
     val infoTabLabel = stringResource(R.string.str_notif_type_info)
     val chapterTabLabel = stringResource(R.string.str_manra_tab_chapters)
@@ -174,27 +183,8 @@ fun ManraDetailScreen(
             )
         }
 
-    fun load(force: Boolean = false) {
-        scope.launch {
-            if (detail == null) loading = true else refreshing = true
-            error = null
-            runSuspendCatching { ManraApi.detail(manraId, force = force) }
-                .onSuccess { fetched ->
-                    detail = fetched
-                }.onFailure { err ->
-                    if (detail == null) {
-                        error = err.message ?: AppStrings.get(R.string.str_manra_detail_load_failed)
-                    } else {
-                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_refresh_failed))
-                    }
-                }
-            loading = false
-            refreshing = false
-        }
-    }
-
     LaunchedEffect(manraId, loggedIn) {
-        load(force = false)
+        viewModel.load(force = false)
     }
 
     fun launchChapter(
@@ -233,27 +223,11 @@ fun ManraDetailScreen(
     }
 
     fun toggleLike() {
-        val current = detail ?: return
         if (!loggedIn) {
             onNeedLogin()
             return
         }
-        if (likeBusy) return
-        scope.launch {
-            likeBusy = true
-            runSuspendCatching { ManraApi.toggleManraLike(current.id) }
-                .onSuccess { (liked, likesStr) ->
-                    val nextLikes =
-                        likesStr
-                            ?: current.likes.toLongOrNull()?.let { n ->
-                                (if (liked) n + 1 else (n - 1).coerceAtLeast(0)).toString()
-                            } ?: current.likes
-                    detail = current.copy(liked = liked, likes = nextLikes)
-                }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_like_failed))
-                }
-            likeBusy = false
-        }
+        viewModel.toggleLike()
     }
 
     val showBar = error == null || detail != null
@@ -273,7 +247,7 @@ fun ManraDetailScreen(
         BlurContentBox(contentPad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = { load(force = true) },
+                onRefresh = { viewModel.load(force = true) },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when {
@@ -283,7 +257,7 @@ fun ManraDetailScreen(
                     error != null && detail == null -> {
                         ErrorState(
                             message = error ?: stringResource(R.string.str_manra_load_failed),
-                            onRetry = { load(force = true) },
+                            onRetry = { viewModel.load(force = true) },
                         )
                     }
                     detail != null -> {
@@ -440,19 +414,9 @@ fun ManraDetailScreen(
                                     onNeedLogin()
                                     return@hapticClick
                                 }
-                                scope.launch {
-                                    resetBusy = true
-                                    runSuspendCatching { ManraApi.resetChapterProgress(d.id, chapter.id) }
-                                        .onSuccess {
-                                            confirmResetTarget = null
-                                            launchChapter(d, chapter, idx, startFromBeginning = true)
-                                        }.onFailure { err ->
-                                            snackbar.show(
-                                                scope,
-                                                err.message ?: AppStrings.get(R.string.str_manra_reset_failed),
-                                            )
-                                        }
-                                    resetBusy = false
+                                viewModel.resetChapterProgress(chapter.id) {
+                                    confirmResetTarget = null
+                                    launchChapter(d, chapter, idx, startFromBeginning = true)
                                 }
                             },
                     ) {

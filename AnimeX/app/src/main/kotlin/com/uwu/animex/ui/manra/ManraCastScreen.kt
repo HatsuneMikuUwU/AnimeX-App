@@ -77,7 +77,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -101,14 +100,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.manra.ManraApi
-import com.uwu.animex.data.manra.ManraCastComment
-import com.uwu.animex.data.manra.ManraCastGalleryItem
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -128,6 +124,8 @@ import com.uwu.animex.ui.discussion.formatDiscussionTime
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
+import com.uwu.animex.ui.viewmodel.ManraCastUi
+import com.uwu.animex.ui.viewmodel.ManraCastViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -150,6 +148,12 @@ fun ManraCastScreen(
     onNeedLogin: () -> Unit,
     onOpenUserProfile: (userId: String, username: String) -> Unit = { _, _ -> },
 ) {
+    val viewModel: ManraCastViewModel =
+        viewModel(
+            factory = ManraCastViewModel.factory(castId, initialNpcId),
+            key = "manra-cast-$castId",
+        )
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -160,63 +164,34 @@ fun ManraCastScreen(
     val commentDraftState = rememberTextFieldState()
     val commentFocusRequester = remember { FocusRequester() }
 
-    var panel by remember(castId) { mutableStateOf(ManraApi.peekCastPanel(castId)) }
-    var commentSending by remember(castId) { mutableStateOf(false) }
-    var commentReloadTick by remember(castId) { mutableIntStateOf(0) }
+    val panel = ui.panel
+    val loading = ui.loading
+    val error = ui.error
+    val isShy = ui.isShy
+    val speechText = ui.speechText
+    val commentSending = ui.commentSending
     var showCommentInput by remember(castId) { mutableStateOf(false) }
-    var loading by remember(castId) { mutableStateOf(panel == null) }
-    var error by remember(castId) { mutableStateOf<String?>(null) }
-    var likeBusy by remember(castId) { mutableStateOf(false) }
-    var isShy by remember(castId) { mutableStateOf(false) }
-    var speechText by remember(castId) { mutableStateOf("") }
     var activeSheet by remember(castId) { mutableStateOf(CastSheetTab.NONE) }
 
-    fun loadPanel() {
-        scope.launch {
-            loading = true
-            error = null
-            runSuspendCatching { ManraApi.castPanel(castId) }
-                .onSuccess { fetched ->
-                    panel = fetched
-                    if (speechText.isBlank()) speechText = fetched.greeting
-                }.onFailure { err ->
-                    error = err.message ?: AppStrings.get(R.string.str_manra_cast_load_failed)
-                }
-            loading = false
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.commentSent.collect {
+            commentDraftState.clearText()
+            showCommentInput = false
         }
     }
 
-    LaunchedEffect(castId, loggedIn) { loadPanel() }
-
-    LaunchedEffect(isShy) {
-        if (isShy) {
-            delay(2200L)
-            isShy = false
-        }
-    }
+    LaunchedEffect(castId, loggedIn) { viewModel.loadPanel() }
 
     fun toggleLike() {
-        val current = panel ?: return
         if (!loggedIn) {
             onNeedLogin()
             return
         }
-        val npcId = current.npcId.ifBlank { initialNpcId }
-        if (npcId.isBlank() || likeBusy) return
-        scope.launch {
-            likeBusy = true
-            runSuspendCatching { ManraApi.toggleCastLike(npcId) }
-                .onSuccess { (liked, likes) ->
-                    val nextLikes = likes ?: (current.likes + if (liked) 1 else -1).coerceAtLeast(0)
-                    panel = current.copy(liked = liked, likes = nextLikes)
-                    val reaction = if (liked) current.lineLike else current.lineUnlike
-                    if (reaction.isNotBlank()) speechText = reaction
-                    if (liked) isShy = true
-                }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_cast_like_failed))
-                }
-            likeBusy = false
-        }
+        viewModel.toggleLike()
     }
 
     val statusTop = stableStatusBarTopPadding()
@@ -263,7 +238,7 @@ fun ManraCastScreen(
                 CastSheetTab.COMMENTS -> panel?.lineCommentClose
                 CastSheetTab.NONE -> null
             }
-        reaction?.takeIf { it.isNotBlank() }?.let { speechText = it }
+        reaction?.takeIf { it.isNotBlank() }?.let { viewModel.setSpeechText(it) }
     }
 
     fun sendCastComment() {
@@ -273,18 +248,7 @@ fun ManraCastScreen(
             onNeedLogin()
             return
         }
-        scope.launch {
-            commentSending = true
-            runSuspendCatching { ManraApi.sendCastComment(castId, text) }
-                .onSuccess {
-                    commentDraftState.clearText()
-                    showCommentInput = false
-                    commentReloadTick++
-                }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed))
-                }
-            commentSending = false
-        }
+        viewModel.sendComment(text)
     }
 
     Box(modifier = Modifier.fillMaxSize().background(screenContainerColor())) {
@@ -296,7 +260,7 @@ fun ManraCastScreen(
                     }
                 }
                 error != null && panel == null -> {
-                    ErrorState(message = error!!, onRetry = ::loadPanel)
+                    ErrorState(message = error!!, onRetry = viewModel::loadPanel)
                 }
                 else -> {
                     // Right-side Animein-style Gallery / Comments panel (sits behind character edge for depth)
@@ -311,24 +275,30 @@ fun ManraCastScreen(
                                 ManraCastGalleryPanel(
                                     castId = castId,
                                     castName = displayName,
+                                    ui = ui,
                                     loggedIn = loggedIn,
                                     statusTop = statusTop,
                                     bottomInset = bottomInset,
                                     onNeedLogin = onNeedLogin,
                                     onNotify = { snackbar.show(scope, it) },
+                                    onLoad = { reset -> viewModel.loadGallery(reset) },
+                                    onSortChange = viewModel::setGallerySort,
+                                    onUpload = viewModel::uploadGalleryImage,
+                                    onToggleUp = viewModel::toggleGalleryUp,
                                 )
                             }
                             CastSheetTab.COMMENTS -> {
                                 ManraCastCommentsPanel(
                                     castId = castId,
                                     characterImageUrl = activePoseUrl,
+                                    ui = ui,
+                                    viewModel = viewModel,
                                     loggedIn = loggedIn,
-                                    reloadTick = commentReloadTick,
                                     statusTop = statusTop,
                                     bottomInset = if (showCommentInput) imeBottomInset else bottomInset,
                                     onNeedLogin = onNeedLogin,
                                     onWriteComment = { showCommentInput = true },
-                                    onNotify = { snackbar.show(scope, it) },
+                                    onLoad = viewModel::loadComments,
                                     onOpenUserProfile = onOpenUserProfile,
                                 )
                             }
@@ -353,7 +323,7 @@ fun ManraCastScreen(
                                             Modifier.clickable(
                                                 interactionSource = remember { MutableInteractionSource() },
                                                 indication = null,
-                                                onClick = hapticClick { isShy = true },
+                                                onClick = hapticClick { viewModel.triggerShy() },
                                             )
                                         } else {
                                             Modifier
@@ -659,60 +629,37 @@ fun ManraCastScreen(
 private fun ManraCastGalleryPanel(
     castId: String,
     castName: String,
+    ui: ManraCastUi,
     loggedIn: Boolean,
     statusTop: Dp,
     bottomInset: Dp,
     onNeedLogin: () -> Unit,
     onNotify: (String) -> Unit,
+    onLoad: (Boolean) -> Unit,
+    onSortChange: (String) -> Unit,
+    onUpload: (ByteArray) -> Unit,
+    onToggleUp: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val backdrop = rememberBlurBackdrop()
-
-    var sort by remember(castId) { mutableStateOf("newest") }
     val listState = rememberLazyListState()
-    var items by remember(castId) { mutableStateOf<List<ManraCastGalleryItem>>(emptyList()) }
-    var page by remember(castId) { mutableIntStateOf(1) }
-    var hasMore by remember(castId) { mutableStateOf(false) }
-    var loading by remember(castId) { mutableStateOf(true) }
-    var loadingMore by remember(castId) { mutableStateOf(false) }
-    var uploading by remember(castId) { mutableStateOf(false) }
+
+    val sort = ui.gallerySort
+    val items = ui.galleryItems
+    val hasMore = ui.galleryHasMore
+    val loading = ui.galleryLoading
+    val loadingMore = ui.galleryLoadingMore
+    val uploading = ui.galleryUploading
     var menuExpanded by remember { mutableStateOf(false) }
     var previewUrl by remember { mutableStateOf<String?>(null) }
 
-    fun load(
-        reset: Boolean,
-        targetSort: String = sort,
-    ) {
-        if (!reset && (loading || loadingMore || !hasMore)) return
-        scope.launch {
-            if (reset) loading = true else loadingMore = true
-            val nextPage = if (reset) 1 else page + 1
-            runSuspendCatching { ManraApi.castGallery(castId, page = nextPage, sort = targetSort) }
-                .onSuccess { res ->
-                    if (reset) {
-                        items = res.items
-                        page = 1
-                        hasMore = res.hasMore
-                    } else {
-                        val seen = items.mapTo(HashSet()) { it.id }
-                        val added = res.items.filter { seen.add(it.id) }
-                        items = items + added
-                        page = nextPage
-                        hasMore = res.hasMore && added.isNotEmpty()
-                    }
-                }.onFailure { err ->
-                    onNotify(err.message ?: AppStrings.get(R.string.str_manra_gallery_load_failed))
-                }
-            loading = false
-            loadingMore = false
-        }
+    LaunchedEffect(castId) {
+        if (items.isEmpty()) onLoad(true)
     }
 
-    LaunchedEffect(castId, sort) { load(reset = true, targetSort = sort) }
-
-    val shouldLoadMore by remember {
+    val shouldLoadMore by remember(hasMore, loading, loadingMore) {
         derivedStateOf {
             val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val total = listState.layoutInfo.totalItemsCount
@@ -720,36 +667,22 @@ private fun ManraCastGalleryPanel(
         }
     }
     LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore) load(reset = false)
+        if (shouldLoadMore) onLoad(false)
     }
 
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             scope.launch {
-                uploading = true
                 val bytes =
                     withContext(Dispatchers.IO) {
                         runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
                     }
                 if (bytes == null || bytes.isEmpty()) {
                     onNotify(AppStrings.get(R.string.str_failed_to_read_image))
-                    uploading = false
                     return@launch
                 }
-                runSuspendCatching {
-                    ManraApi.uploadCastGallery(
-                        castId = castId,
-                        fileName = "fanart_${System.currentTimeMillis()}.jpg",
-                        bytes = bytes,
-                    )
-                }.onSuccess {
-                    onNotify(AppStrings.get(R.string.str_manra_gallery_upload_success))
-                    load(reset = true)
-                }.onFailure { err ->
-                    onNotify(err.message ?: AppStrings.get(R.string.str_manra_gallery_upload_failed))
-                }
-                uploading = false
+                onUpload(bytes)
             }
         }
 
@@ -822,7 +755,7 @@ private fun ManraCastGalleryPanel(
                                 },
                             onClick = {
                                 menuExpanded = false
-                                sort = "newest"
+                                onSortChange("newest")
                             },
                         )
                         DropdownMenuItem(
@@ -835,7 +768,7 @@ private fun ManraCastGalleryPanel(
                                 },
                             onClick = {
                                 menuExpanded = false
-                                sort = "top"
+                                onSortChange("top")
                             },
                         )
                     }
@@ -948,27 +881,7 @@ private fun ManraCastGalleryPanel(
                                                                     onNeedLogin()
                                                                     return@hapticClick
                                                                 }
-                                                                scope.launch {
-                                                                    runSuspendCatching {
-                                                                        ManraApi.toggleCastGalleryUp(item.id)
-                                                                    }.onSuccess { (upped, pts) ->
-                                                                        items =
-                                                                            items.map { cur ->
-                                                                                if (cur.id != item.id) {
-                                                                                    cur
-                                                                                } else {
-                                                                                    cur.copy(
-                                                                                        upped = upped,
-                                                                                        pointCount =
-                                                                                            pts ?: (
-                                                                                                cur.pointCount +
-                                                                                                    if (upped) 1 else -1
-                                                                                            ).coerceAtLeast(0),
-                                                                                    )
-                                                                                }
-                                                                            }
-                                                                    }
-                                                                }
+                                                                onToggleUp(item.id)
                                                             },
                                                     ),
                                         ) {
@@ -1056,70 +969,39 @@ private fun ManraCastGalleryPanel(
 private fun ManraCastCommentsPanel(
     castId: String,
     characterImageUrl: String?,
+    ui: ManraCastUi,
+    viewModel: ManraCastViewModel,
     loggedIn: Boolean,
-    reloadTick: Int,
     statusTop: Dp,
     bottomInset: Dp,
     onNeedLogin: () -> Unit,
     onWriteComment: () -> Unit,
-    onNotify: (String) -> Unit,
+    onLoad: (Boolean) -> Unit,
     onOpenUserProfile: (userId: String, username: String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val scope = rememberCoroutineScope()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val panelBackdrop = rememberBlurBackdrop()
 
-    var items by remember(castId) { mutableStateOf<List<ManraCastComment>>(emptyList()) }
-    var page by remember(castId) { mutableIntStateOf(1) }
-    var hasMore by remember(castId) { mutableStateOf(false) }
-    var loading by remember(castId) { mutableStateOf(true) }
-    var loadingMore by remember(castId) { mutableStateOf(false) }
-    var error by remember(castId) { mutableStateOf<String?>(null) }
+    val items = ui.commentItems
+    val hasMore = ui.commentHasMore
+    val loading = ui.commentLoading
+    val loadingMore = ui.commentLoadingMore
+    val error = ui.commentError
     var menuExpanded by remember { mutableStateOf(false) }
 
-    fun load(reset: Boolean) {
-        if (!reset && (loading || loadingMore || !hasMore)) return
-        scope.launch {
-            if (reset) {
-                loading = true
-                error = null
-            } else {
-                loadingMore = true
-            }
-            val target = if (reset) 1 else page + 1
-            runSuspendCatching { ManraApi.castComments(castId, page = target) }
-                .onSuccess { res ->
-                    if (reset) {
-                        items = res.items
-                        page = 1
-                        hasMore = res.hasMore
-                    } else {
-                        val seen = items.mapTo(HashSet()) { it.id }
-                        val added = res.items.filter { seen.add(it.id) }
-                        items = items + added
-                        page = target
-                        hasMore = res.hasMore && added.isNotEmpty()
-                    }
-                }.onFailure { err ->
-                    if (reset && items.isEmpty()) {
-                        error = err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed)
-                    } else {
-                        onNotify(err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed))
-                    }
-                }
-            loading = false
-            loadingMore = false
+    LaunchedEffect(castId) {
+        if (items.isEmpty()) onLoad(true)
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.commentSent.collect {
+            runCatching { listState.requestScrollToItem(0) }
         }
     }
 
-    LaunchedEffect(castId, reloadTick) {
-        load(reset = true)
-        if (reloadTick > 0) runCatching { listState.requestScrollToItem(0) }
-    }
-
-    val shouldLoadMore by remember {
+    val shouldLoadMore by remember(hasMore, loading, loadingMore) {
         derivedStateOf {
             val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val total = listState.layoutInfo.totalItemsCount
@@ -1127,7 +1009,7 @@ private fun ManraCastCommentsPanel(
         }
     }
     LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore) load(reset = false)
+        if (shouldLoadMore) onLoad(false)
     }
 
     Surface(
@@ -1192,7 +1074,7 @@ private fun ManraCastCommentsPanel(
                     error != null && items.isEmpty() -> {
                         ErrorState(
                             message = error ?: stringResource(R.string.str_manra_comments_load_failed),
-                            onRetry = { load(reset = true) },
+                            onRetry = { onLoad(true) },
                         )
                     }
                     items.isEmpty() -> {

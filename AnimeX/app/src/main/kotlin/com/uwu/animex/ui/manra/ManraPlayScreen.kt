@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -105,12 +106,8 @@ import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.manra.ManraApi
-import com.uwu.animex.data.manra.ManraChapterComment
 import com.uwu.animex.data.manra.ManraChoice
-import com.uwu.animex.data.manra.ManraLine
 import com.uwu.animex.data.manra.ManraLineType
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
@@ -127,11 +124,9 @@ import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import com.uwu.animex.ui.viewmodel.ManraPlayUi
+import com.uwu.animex.ui.viewmodel.ManraPlayViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 private const val MANRA_TYPEWRITER_MS = 20L
@@ -151,6 +146,18 @@ fun ManraPlayScreen(
     onNeedLogin: () -> Unit,
     onOpenUserProfile: (userId: String, username: String) -> Unit = { _, _ -> },
 ) {
+    val viewModel: ManraPlayViewModel =
+        viewModel(
+            factory =
+                ManraPlayViewModel.factory(
+                    manraId = manraId,
+                    initialChapterId = initialChapterId,
+                    initialChapterTitle = initialChapterTitle,
+                    initialChapterIndex = initialChapterIndex,
+                ),
+            key = "manra-play-$manraId-$initialChapterId",
+        )
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -158,28 +165,30 @@ fun ManraPlayScreen(
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val backdrop = rememberBlurBackdrop()
 
-    var activeChapterIdx by remember(initialChapterId) { mutableIntStateOf(initialChapterIndex) }
-    var activeChapterId by remember(initialChapterId) { mutableStateOf(initialChapterId) }
-    var activeChapterTitle by remember(initialChapterId) { mutableStateOf(initialChapterTitle) }
-    var lines by remember(activeChapterId) { mutableStateOf<List<ManraLine>>(emptyList()) }
-    var lineIndex by remember(activeChapterId) { mutableIntStateOf(0) }
-    var loading by remember(activeChapterId) { mutableStateOf(true) }
-    var choosing by remember(activeChapterId) { mutableStateOf(false) }
-    var error by remember(activeChapterId) { mutableStateOf<String?>(null) }
-    var finished by remember(activeChapterId) { mutableStateOf(false) }
-
-    var chapterLiked by remember(activeChapterId) { mutableStateOf(false) }
-    var chapterLikes by remember(activeChapterId) { mutableIntStateOf(0) }
-    var commentCount by remember(activeChapterId) { mutableIntStateOf(0) }
-    var likeBusy by remember(activeChapterId) { mutableStateOf(false) }
+    val activeChapterIdx = ui.activeChapterIdx
+    val activeChapterId = ui.activeChapterId
+    val activeChapterTitle = ui.activeChapterTitle
+    val lines = ui.lines
+    val lineIndex = ui.lineIndex
+    val loading = ui.loading
+    val choosing = ui.choosing
+    val error = ui.error
+    val finished = ui.finished
+    val chapterLiked = ui.chapterLiked
+    val chapterLikes = ui.chapterLikes
+    val commentCount = ui.commentCount
+    val likeBusy = ui.likeBusy
+    val lastBg = ui.lastBg
+    val lastSprite = ui.lastSprite
+    val currentBgmUrl = ui.currentBgmUrl
 
     var soundEnabled by remember { mutableStateOf(true) }
     var autoPlay by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
 
-    var lastBg by remember(activeChapterId) { mutableStateOf<String?>(null) }
-    var lastSprite by remember(activeChapterId) { mutableStateOf<String?>(null) }
-    var currentBgmUrl by remember(activeChapterId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
 
     val bgmPlayer = remember { MediaPlayer() }
     var bgmPreparedUrl by remember { mutableStateOf<String?>(null) }
@@ -246,89 +255,20 @@ fun ManraPlayScreen(
         }
     }
 
-    fun loadChapter(
-        chId: String,
-        resetStart: Boolean,
-    ) {
-        scope.launch {
-            loading = true
-            error = null
-            finished = false
-            lastBg = null
-            lastSprite = null
-            currentBgmUrl = null
-            val (playResult, progress) =
-                coroutineScope {
-                    val progJob =
-                        if (!resetStart && loggedIn) {
-                            async {
-                                withTimeoutOrNull(1_500L) {
-                                    runSuspendCatching { ManraApi.getProgress(manraId) }.getOrNull()
-                                }
-                            }
-                        } else {
-                            null
-                        }
-                    val playRes = runSuspendCatching { ManraApi.playChapter(chId) }
-                    val prog =
-                        if (playRes.isSuccess) {
-                            progJob?.await()
-                        } else {
-                            progJob?.cancel()
-                            null
-                        }
-                    playRes to prog
-                }
-            playResult
-                .onSuccess { playData ->
-                    lines = playData.lines
-                    chapterLiked = playData.chapterLiked
-                    chapterLikes = playData.chapterLikes
-                    commentCount = playData.commentCount
-                    var startIdx = 0
-                    if (progress != null &&
-                        playData.lines.isNotEmpty() &&
-                        (progress.chapterId.isBlank() || progress.chapterId == chId)
-                    ) {
-                        val byId =
-                            progress.lastLineId.takeIf { it.isNotBlank() }?.let { lid ->
-                                playData.lines.indexOfFirst { it.id == lid }
-                            } ?: -1
-                        val bySeq =
-                            if (byId < 0 && progress.lastLineSequence > 0) {
-                                playData.lines.indexOfFirst { it.sequence >= progress.lastLineSequence }
-                            } else {
-                                -1
-                            }
-                        val resolved = if (byId >= 0) byId else bySeq
-                        if (resolved in playData.lines.indices) startIdx = resolved
-                    }
-                    lineIndex = startIdx
-                    loading = false
-                    launch { runSuspendCatching { ManraApi.recordChapterView(chId) } }
-                }.onFailure { err ->
-                    error = err.message ?: AppStrings.get(R.string.str_manra_chapter_load_failed)
-                    loading = false
-                }
+    LaunchedEffect(initialChapterId) {
+        if (ui.lines.isEmpty()) {
+            viewModel.loadChapter(
+                chId = activeChapterId,
+                resetStart = startFromBeginning,
+                loggedIn = loggedIn,
+            )
         }
     }
 
-    LaunchedEffect(activeChapterId) {
-        loadChapter(activeChapterId, resetStart = startFromBeginning)
-    }
-
-    // Update persistent background, sprite, BGM, and prefetch upcoming 5 lines
+    // Update persistent background, sprite, BGM, progress, and prefetch upcoming 5 lines
     LaunchedEffect(lines, lineIndex) {
-        val line = lines.getOrNull(lineIndex) ?: return@LaunchedEffect
-        if (!line.imageBgUrl.isNullOrBlank()) lastBg = line.imageBgUrl
-        if (!line.soundBgUrl.isNullOrBlank()) currentBgmUrl = line.soundBgUrl
-        lastSprite =
-            when (line.type) {
-                ManraLineType.NPC_DIALOG, ManraLineType.NPC_ACTION, ManraLineType.NPC_ONLY ->
-                    line.imageNpcUrl?.takeIf { it.isNotBlank() } ?: lastSprite
-                ManraLineType.BG_ONLY, ManraLineType.VIDEO_SHORT -> null
-                else -> if (!line.imageNpcUrl.isNullOrBlank()) line.imageNpcUrl else null
-            }
+        if (lines.getOrNull(lineIndex) == null) return@LaunchedEffect
+        viewModel.onLineChanged(loggedIn)
         val loader = context.imageLoader
         for (offset in 1..MANRA_PREFETCH_COUNT) {
             val next = lines.getOrNull(lineIndex + offset) ?: break
@@ -339,49 +279,14 @@ fun ManraPlayScreen(
                 loader.enqueue(ImageRequest.Builder(context).data(url).build())
             }
         }
-        val shouldSave = lineIndex == 0 || lineIndex % 5 == 0 || lineIndex == lines.lastIndex
-        if (loggedIn && line.id.isNotBlank() && shouldSave) {
-            launch {
-                runSuspendCatching {
-                    ManraApi.saveProgress(
-                        manraId = manraId,
-                        chapterId = activeChapterId,
-                        lineId = line.id,
-                        sequence = line.sequence,
-                    )
-                }
-            }
-        }
     }
 
     val fullText = currentLine?.text.orEmpty()
     var revealedCount by remember(lineIndex, fullText) { mutableIntStateOf(0) }
     val typingDone = revealedCount >= fullText.length
 
-    fun finishCurrentChapter() {
-        finished = true
-        val last = lines.lastOrNull()
-        if (loggedIn && last != null && last.id.isNotBlank()) {
-            scope.launch {
-                runSuspendCatching {
-                    ManraApi.finishChapter(
-                        manraId = manraId,
-                        chapterId = activeChapterId,
-                        lineId = last.id,
-                        sequence = last.sequence,
-                    )
-                }
-            }
-        }
-    }
-
     fun advanceLine() {
-        if (lines.isEmpty() || choosing || finished) return
-        if (lineIndex < lines.lastIndex) {
-            lineIndex += 1
-        } else {
-            finishCurrentChapter()
-        }
+        viewModel.advanceLine(loggedIn)
     }
 
     val isChoiceStep =
@@ -408,40 +313,11 @@ fun ManraPlayScreen(
     }
 
     fun submitChoice(choice: ManraChoice) {
-        val line = currentLine ?: return
-        if (choosing) return
         if (!loggedIn) {
             onNeedLogin()
             return
         }
-        scope.launch {
-            choosing = true
-            runSuspendCatching {
-                ManraApi.chooseLine(
-                    manraId = manraId,
-                    chapterId = activeChapterId,
-                    lineId = line.id,
-                    choiceId = choice.id,
-                )
-            }.onSuccess { appended ->
-                if (appended.isNotEmpty()) {
-                    val before = lines.take(lineIndex + 1)
-                    val existingIds = before.mapTo(HashSet()) { it.id }
-                    val fresh = appended.filter { it.id.isBlank() || existingIds.add(it.id) }
-                    if (fresh.isNotEmpty()) {
-                        lines = before + fresh
-                        lineIndex += 1
-                    } else {
-                        advanceLine()
-                    }
-                } else {
-                    advanceLine()
-                }
-            }.onFailure { err ->
-                snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_choice_send_failed))
-            }
-            choosing = false
-        }
+        viewModel.submitChoice(choice, loggedIn)
     }
 
     fun toggleChapterLike() {
@@ -449,22 +325,7 @@ fun ManraPlayScreen(
             onNeedLogin()
             return
         }
-        if (likeBusy) return
-        scope.launch {
-            likeBusy = true
-            runSuspendCatching { ManraApi.toggleChapterLike(activeChapterId) }
-                .onSuccess { (liked, count) ->
-                    chapterLiked = liked
-                    if (count != null) {
-                        chapterLikes = count
-                    } else {
-                        chapterLikes = (chapterLikes + if (liked) 1 else -1).coerceAtLeast(0)
-                    }
-                }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_chapter_like_failed))
-                }
-            likeBusy = false
-        }
+        viewModel.toggleChapterLike()
     }
 
     val statusTop = stableStatusBarTopPadding()
@@ -487,7 +348,7 @@ fun ManraPlayScreen(
                 error != null && lines.isEmpty() -> {
                     ErrorState(
                         message = error ?: stringResource(R.string.str_manra_chapter_load_failed),
-                        onRetry = { loadChapter(activeChapterId, resetStart = false) },
+                        onRetry = { viewModel.loadChapter(activeChapterId, resetStart = false, loggedIn = loggedIn) },
                     )
                 }
                 lines.isEmpty() -> {
@@ -799,9 +660,12 @@ fun ManraPlayScreen(
                                             onClick =
                                                 hapticClick {
                                                     val nextIdx = activeChapterIdx + 1
-                                                    activeChapterIdx = nextIdx
-                                                    activeChapterTitle = ""
-                                                    activeChapterId = chapterIds[nextIdx]
+                                                    viewModel.switchChapter(
+                                                        index = nextIdx,
+                                                        chapterId = chapterIds[nextIdx],
+                                                        title = "",
+                                                        loggedIn = loggedIn,
+                                                    )
                                                 },
                                             modifier = Modifier.fillMaxWidth().height(48.dp),
                                             shape = RoundedCornerShape(16.dp),
@@ -958,11 +822,12 @@ fun ManraPlayScreen(
     if (showComments) {
         ManraChapterCommentsSheet(
             chapterId = activeChapterId,
+            ui = ui,
+            viewModel = viewModel,
             loggedIn = loggedIn,
             onDismiss = { showComments = false },
             onNeedLogin = onNeedLogin,
             onOpenUserProfile = { uid, uname -> onOpenUserProfile(uid, uname.orEmpty()) },
-            onCountChanged = { commentCount = it },
         )
     }
 }
@@ -1078,73 +943,46 @@ private fun ManraShortVideoLayer(
 @Composable
 private fun ManraChapterCommentsSheet(
     chapterId: String,
+    ui: ManraPlayUi,
+    viewModel: ManraPlayViewModel,
     loggedIn: Boolean,
     onDismiss: () -> Unit,
     onNeedLogin: () -> Unit,
     onOpenUserProfile: (userId: String, username: String?) -> Unit,
-    onCountChanged: (Int) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val session by UserSession.user.collectAsStateWithLifecycle()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, skipPartiallyExpanded = true)
     val draftState = rememberTextFieldState()
     val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
 
-    var items by remember(chapterId) { mutableStateOf<List<ManraChapterComment>>(emptyList()) }
-    var loading by remember(chapterId) { mutableStateOf(true) }
-    var loadingMore by remember(chapterId) { mutableStateOf(false) }
-    var sending by remember(chapterId) { mutableStateOf(false) }
-    var reactingId by remember(chapterId) { mutableStateOf<String?>(null) }
-    var page by remember(chapterId) { mutableIntStateOf(1) }
-    var hasMore by remember(chapterId) { mutableStateOf(false) }
-    var error by remember(chapterId) { mutableStateOf<String?>(null) }
+    val items = ui.commentItems
+    val loading = ui.commentLoading
+    val loadingMore = ui.commentLoadingMore
+    val sending = ui.commentSending
+    val reactingId = ui.reactingCommentId
+    val hasMore = ui.commentHasMore
+    val error = ui.commentError
 
-    fun load(reset: Boolean) {
-        if (!reset && (loading || loadingMore || !hasMore)) return
-        scope.launch {
-            if (reset) {
-                loading = true
-                error = null
-            } else {
-                loadingMore = true
-            }
-            val targetPage = if (reset) 1 else page + 1
-            runSuspendCatching { ManraApi.chapterComments(chapterId, page = targetPage) }
-                .onSuccess { res ->
-                    if (reset) {
-                        items = res.items
-                        page = 1
-                        hasMore = res.hasMore
-                    } else {
-                        val seen = items.mapTo(HashSet()) { it.id }
-                        val added = res.items.filter { seen.add(it.id) }
-                        items = items + added
-                        page = targetPage
-                        hasMore = res.hasMore && added.isNotEmpty()
-                    }
-                    onCountChanged(items.size)
-                }.onFailure { err ->
-                    if (items.isEmpty()) {
-                        error = err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed)
-                    } else {
-                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed))
-                    }
-                }
-            loading = false
-            loadingMore = false
+    LaunchedEffect(chapterId) {
+        viewModel.loadComments(reset = true)
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.commentSent.collect {
+            draftState.clearText()
+            runCatching { listState.requestScrollToItem(0) }
         }
     }
 
-    LaunchedEffect(chapterId) { load(reset = true) }
-
-    val shouldLoadMore by remember {
+    val shouldLoadMore by remember(hasMore, loading, loadingMore) {
         derivedStateOf {
             val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val total = listState.layoutInfo.totalItemsCount
@@ -1152,7 +990,7 @@ private fun ManraChapterCommentsSheet(
         }
     }
     LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore) load(reset = false)
+        if (shouldLoadMore) viewModel.loadComments(reset = false)
     }
 
     AppModalBottomSheet(
@@ -1183,7 +1021,7 @@ private fun ManraChapterCommentsSheet(
                         DiscussionListPlaceholder()
                     }
                     error != null && items.isEmpty() -> {
-                        ErrorState(message = error!!, onRetry = { load(reset = true) })
+                        ErrorState(message = error, onRetry = { viewModel.loadComments(reset = true) })
                     }
                     items.isEmpty() -> {
                         AnimatedEmptyState(
@@ -1239,35 +1077,7 @@ private fun ManraChapterCommentsSheet(
                                             onNeedLogin()
                                             return@DiscussionRow
                                         }
-                                        if (reactingId != null) return@DiscussionRow
-                                        val isLike =
-                                            when (reaction) {
-                                                "Y" -> true
-                                                "N" -> false
-                                                else -> item.liked
-                                            }
-                                        scope.launch {
-                                            reactingId = item.id
-                                            runSuspendCatching {
-                                                ManraApi.reactChapterComment(
-                                                    commentId = item.id,
-                                                    like = isLike,
-                                                    current = item,
-                                                )
-                                            }.onSuccess { updated ->
-                                                items =
-                                                    items.map { existing ->
-                                                        if (existing.id == updated.id) updated else existing
-                                                    }
-                                            }.onFailure { err ->
-                                                snackbar.show(
-                                                    scope,
-                                                    err.message
-                                                        ?: AppStrings.get(R.string.str_manra_comment_react_failed),
-                                                )
-                                            }
-                                            reactingId = null
-                                        }
+                                        viewModel.reactComment(item, reaction)
                                     },
                                     onOpenProfile = { uid, uname, _ -> onOpenUserProfile(uid, uname) },
                                     modifier = animateItemExpressive(),
@@ -1298,27 +1108,7 @@ private fun ManraChapterCommentsSheet(
                 onCancelReply = {},
                 focusRequester = focusRequester,
                 onNeedLogin = onNeedLogin,
-                onSend = { text ->
-                    if (sending) return@CommentInputBar
-                    scope.launch {
-                        sending = true
-                        runSuspendCatching { ManraApi.sendChapterComment(chapterId, text) }
-                            .onSuccess {
-                                draftState.clearText()
-                                load(reset = true)
-                                try {
-                                    listState.requestScrollToItem(0)
-                                } catch (_: Throwable) {
-                                }
-                            }.onFailure { err ->
-                                snackbar.show(
-                                    scope,
-                                    err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed),
-                                )
-                            }
-                        sending = false
-                    }
-                },
+                onSend = { text -> viewModel.sendComment(text) },
             )
         }
     }

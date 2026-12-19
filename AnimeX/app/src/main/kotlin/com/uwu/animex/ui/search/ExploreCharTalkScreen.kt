@@ -93,16 +93,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.NpcTalkChoice
-import com.uwu.animex.data.user.NpcTalkSession
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.ErrorState
@@ -115,8 +112,8 @@ import com.uwu.animex.ui.profile.LoginPrompt
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
+import com.uwu.animex.ui.viewmodel.NpcTalkViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 private const val TYPEWRITER_CHAR_DELAY_MS = 22L
@@ -132,21 +129,31 @@ fun ExploreCharTalkScreen(
     onNeedLogin: () -> Unit,
     onOpenUserProfile: (userId: String, username: String) -> Unit = { _, _ -> },
 ) {
+    val viewModel: NpcTalkViewModel =
+        viewModel(
+            factory = NpcTalkViewModel.factory(npcId),
+            key = "npc-talk-$npcId",
+        )
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
 
-    var loading by remember(npcId) { mutableStateOf(true) }
-    var sending by remember(npcId) { mutableStateOf(false) }
-    var error by remember(npcId) { mutableStateOf<String?>(null) }
-    var session by remember(npcId) { mutableStateOf<NpcTalkSession?>(null) }
-    var lineIndex by remember(npcId) { mutableIntStateOf(0) }
-    var lastBg by remember(npcId) { mutableStateOf<String?>(null) }
-    var lastSprite by remember(npcId) { mutableStateOf<String?>(null) }
-    var pendingPlayerText by remember(npcId) { mutableStateOf<String?>(null) }
+    val loading = ui.loading
+    val sending = ui.sending
+    val error = ui.error
+    val session = ui.session
+    val lineIndex = ui.lineIndex
+    val lastBg = ui.lastBg
+    val lastSprite = ui.lastSprite
+    val pendingPlayerText = ui.pendingPlayerText
     var showChatInput by remember(npcId) { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
+    }
 
     val draftState = rememberTextFieldState()
     val backdrop = rememberBlurBackdrop()
@@ -164,90 +171,16 @@ fun ExploreCharTalkScreen(
     }
 
 
-    fun initTalk() {
-        if (!loggedIn) {
-            loading = false
-            return
-        }
-        scope.launch {
-            loading = true
-            error = null
-            runSuspendCatching { UserApi.npcTalkInit(npcId) }
-                .onSuccess { next ->
-                    session = next
-                    lineIndex = 0
-                    next.lines.firstOrNull()?.let { first ->
-                        if (!first.imageBg.isNullOrBlank()) lastBg = first.imageBg
-                        lastSprite =
-                            if (first.type in setOf("NPC_DIALOG", "NPC_ACTION", "NPC_ONLY")) {
-                                first.npcImage?.takeIf { it.isNotBlank() }
-                            } else {
-                                null
-                            }
-                    }
-                }.onFailure { err ->
-                    error = err.message ?: AppStrings.get(R.string.str_char_talk_start_failed)
-                }
-            loading = false
-        }
-    }
-
-    fun submitChoice(choice: NpcTalkChoice) {
-        val current = session ?: return
-        if (sending) return
-        scope.launch {
-            sending = true
-            val spoken = choice.text.ifBlank { choice.flag }
-            pendingPlayerText = spoken
-            runSuspendCatching {
-                UserApi.npcTalkChoose(
-                    npcId = npcId,
-                    eventId = current.eventId,
-                    flag = choice.flag,
-                    current = current,
-                )
-            }.onSuccess { next ->
-                session = next
-                lineIndex = 0
-                pendingPlayerText = null
-            }.onFailure { err ->
-                pendingPlayerText = null
-                snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_choice_send_failed))
-            }
-            sending = false
-        }
-    }
-
     fun submitMessage() {
-        val current = session ?: return
         val text = draftState.text.toString().trim()
         if (text.isEmpty() || sending) return
         draftState.clearText()
         showChatInput = false
-        scope.launch {
-            sending = true
-            pendingPlayerText = text
-            runSuspendCatching {
-                UserApi.npcTalkSend(
-                    npcId = npcId,
-                    eventId = current.eventId,
-                    text = text,
-                    current = current,
-                )
-            }.onSuccess { next ->
-                session = next
-                lineIndex = 0
-                pendingPlayerText = null
-            }.onFailure { err ->
-                pendingPlayerText = null
-                snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_char_talk_send_failed))
-            }
-            sending = false
-        }
+        viewModel.submitMessage(text)
     }
 
     LaunchedEffect(npcId, loggedIn) {
-        initTalk()
+        viewModel.initTalk(loggedIn)
     }
 
     val currentLines = session?.lines.orEmpty()
@@ -255,16 +188,7 @@ fun ExploreCharTalkScreen(
 
     LaunchedEffect(session, lineIndex) {
         val allLines = session?.lines.orEmpty()
-        val line = allLines.getOrNull(lineIndex) ?: return@LaunchedEffect
-        line.imageBg?.takeIf { it.isNotBlank() }?.let { lastBg = it }
-        when (line.type) {
-            "NPC_DIALOG", "NPC_ACTION", "NPC_ONLY" -> {
-                line.npcImage?.takeIf { it.isNotBlank() }?.let { lastSprite = it }
-            }
-            else -> {
-                lastSprite = null
-            }
-        }
+        if (allLines.isEmpty()) return@LaunchedEffect
         val endIdx = (lineIndex + 5).coerceAtMost(allLines.size)
         val loader = context.imageLoader
         for (i in lineIndex until endIdx) {
@@ -330,7 +254,7 @@ fun ExploreCharTalkScreen(
                 error != null && session == null -> {
                     ErrorState(
                         message = error ?: stringResource(R.string.str_char_talk_load_failed),
-                        onRetry = ::initTalk,
+                        onRetry = { viewModel.initTalk(loggedIn) },
                     )
                 }
                 else -> {
@@ -364,7 +288,7 @@ fun ExploreCharTalkScreen(
                         if (!typingDone) {
                             revealedCount = fullText.length
                         } else if (hasNextLine) {
-                            lineIndex = (lineIndex + 1).coerceAtMost(currentLines.lastIndex)
+                            viewModel.advanceLine()
                         }
                     }
 
@@ -424,7 +348,7 @@ fun ExploreCharTalkScreen(
                                 ChoiceCard(
                                     choice = choice,
                                     enabled = !sending,
-                                    onClick = { submitChoice(choice) },
+                                    onClick = { viewModel.submitChoice(choice) },
                                 )
                             }
                         }

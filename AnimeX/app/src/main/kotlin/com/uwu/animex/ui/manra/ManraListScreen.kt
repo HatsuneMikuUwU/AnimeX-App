@@ -26,21 +26,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
@@ -52,75 +47,27 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.launch
+import com.uwu.animex.ui.viewmodel.ManraListViewModel
 
 @Composable
 fun ManraListScreen(
     onBack: () -> Unit,
     onOpenDetail: (String) -> Unit,
+    viewModel: ManraListViewModel = viewModel(),
 ) {
-    val scope = rememberCoroutineScope()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val backdrop = rememberBlurBackdrop()
     val gridState = rememberLazyGridState()
-
-    var items by remember { mutableStateOf(ManraApi.peekList().orEmpty()) }
-    var loading by remember { mutableStateOf(items.isEmpty()) }
-    var refreshing by remember { mutableStateOf(false) }
-    var loadingMore by remember { mutableStateOf(false) }
-    var hasMore by remember { mutableStateOf(true) }
-    var page by remember { mutableIntStateOf(1) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    fun load(
-        reset: Boolean,
-        force: Boolean = false,
-    ) {
-        scope.launch {
-            if (reset) {
-                if (items.isEmpty()) loading = true else refreshing = true
-                error = null
-            } else {
-                if (loadingMore || !hasMore) return@launch
-                loadingMore = true
-            }
-            val targetPage = if (reset) 1 else page + 1
-            runSuspendCatching { ManraApi.list(page = targetPage, force = force) }
-                .onSuccess { fetched ->
-                    if (reset) {
-                        items = fetched
-                        page = 1
-                    } else {
-                        val existing = items.mapTo(HashSet()) { it.id }
-                        items = items + fetched.filter { existing.add(it.id) }
-                        page = targetPage
-                    }
-                    hasMore = fetched.size >= 15
-                    error = null
-                }.onFailure { err ->
-                    if (items.isEmpty()) {
-                        error = err.message ?: AppStrings.get(R.string.str_manra_list_load_failed)
-                    }
-                    hasMore = false
-                }
-            loading = false
-            refreshing = false
-            loadingMore = false
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        load(reset = true)
-    }
 
     val shouldLoadMore by remember {
         derivedStateOf {
             val lastVisible = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             val total = gridState.layoutInfo.totalItemsCount
-            total > 0 && lastVisible >= total - 4 && hasMore && !loading && !loadingMore
+            total > 0 && lastVisible >= total - 4 && ui.hasMore && !ui.loading && !ui.loadingMore
         }
     }
     LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore) load(reset = false)
+        if (shouldLoadMore) viewModel.load(reset = false)
     }
 
     Scaffold(
@@ -142,18 +89,18 @@ fun ManraListScreen(
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = { load(reset = true, force = true) },
+                isRefreshing = ui.refreshing,
+                onRefresh = { viewModel.load(reset = true, force = true) },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when {
-                    loading && items.isEmpty() -> {
+                    ui.loading && ui.items.isEmpty() -> {
                         GridPlaceholder()
                     }
-                    error != null && items.isEmpty() -> {
+                    ui.error != null && ui.items.isEmpty() -> {
                         ErrorState(
-                            message = error ?: stringResource(R.string.str_manra_load_failed),
-                            onRetry = { load(reset = true, force = true) },
+                            message = ui.error ?: stringResource(R.string.str_manra_load_failed),
+                            onRetry = { viewModel.load(reset = true, force = true) },
                         )
                     }
                     else -> {
@@ -171,7 +118,7 @@ fun ManraListScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            if (items.isEmpty()) {
+                            if (ui.items.isEmpty()) {
                                 item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
@@ -185,7 +132,7 @@ fun ManraListScreen(
                                     }
                                 }
                             } else {
-                                items(items, key = { it.id }, contentType = { "manra-portrait" }) { item ->
+                                items(ui.items, key = { it.id }, contentType = { "manra-portrait" }) { item ->
                                     ManraPosterCard(
                                         item = item,
                                         onClick = { onOpenDetail(item.id) },
@@ -193,7 +140,7 @@ fun ManraListScreen(
                                     )
                                 }
                             }
-                            if (loadingMore) {
+                            if (ui.loadingMore) {
                                 item(span = { GridItemSpan(maxLineSpan) }, key = "loading-more") {
                                     Box(
                                         modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
