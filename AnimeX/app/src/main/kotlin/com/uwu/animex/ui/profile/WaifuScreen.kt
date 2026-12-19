@@ -42,10 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -59,14 +56,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.ui.viewmodel.WaifuViewModel
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserDiskCache
-import com.uwu.animex.data.user.UserSession
-import com.uwu.animex.data.user.WaifuCollection
 import com.uwu.animex.data.user.WaifuItem
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -86,7 +80,6 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
@@ -96,129 +89,24 @@ fun WaifuScreen(
     username: String = "",
     onBack: () -> Unit,
     onOpenCharacterTalk: ((npcId: String, npcName: String, npcImage: String) -> Unit)? = null,
+    viewModel: WaifuViewModel =
+        viewModel(
+            factory = WaifuViewModel.factory(userId),
+            key = "waifu:$userId",
+        ),
 ) {
-    val isSelf = userId.isBlank()
-    val scope = rememberCoroutineScope()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val backdrop = rememberBlurBackdrop()
 
-    val cachedSelf =
-        remember(userId, isSelf) {
-            if (isSelf) UserDiskCache.peekUserWaifu(UserSession.userId()) else null
-        }
-    val cachedOther =
-        remember(userId, isSelf) {
-            if (!isSelf) {
-                UserDiskCache.peekOtherWaifu("${UserSession.userId() ?: "0"}:${userId.trim()}:0")
-            } else {
-                null
-            }
-        }
-    val hasInitialCache = if (isSelf) cachedSelf != null else cachedOther != null
-
-    var loading by remember(userId) { mutableStateOf(!hasInitialCache) }
-    var refreshing by remember(userId) { mutableStateOf(false) }
-    var saving by remember(userId) { mutableStateOf(false) }
-    var error by remember(userId) { mutableStateOf<String?>(null) }
-
-    var original by remember(userId) { mutableStateOf(cachedSelf ?: WaifuCollection()) }
-    var editedItems by remember(userId) { mutableStateOf(cachedSelf?.items.orEmpty()) }
-    var otherItems by remember(userId) { mutableStateOf(cachedOther.orEmpty()) }
-    var otherPage by remember(userId) { mutableIntStateOf(0) }
-    var otherHasMore by remember(userId) { mutableStateOf((cachedOther?.size ?: 10) >= 10) }
-    var otherLoadingMore by remember(userId) { mutableStateOf(false) }
-
-    val hasChanges = isSelf && editedItems != original.items
-
-    fun load(isPullRefresh: Boolean = false) {
-        scope.launch {
-            if (isPullRefresh) {
-                refreshing = true
-            } else if (editedItems.isEmpty() && otherItems.isEmpty()) {
-                loading = true
-            }
-            error = null
-            if (isSelf) {
-                runSuspendCatching { UserApi.userWaifu(force = isPullRefresh) }
-                    .onSuccess { col ->
-                        original = col
-                        editedItems = col.items
-                    }.onFailure { err ->
-                        if (editedItems.isEmpty()) {
-                            error = err.message ?: AppStrings.get(R.string.str_waifu_load_failed)
-                        } else if (isPullRefresh) {
-                            snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_waifu_load_failed))
-                        }
-                    }
-            } else {
-                runSuspendCatching { UserApi.otherProfileWaifu(userId, page = 0, force = isPullRefresh) }
-                    .onSuccess { list ->
-                        otherItems = list
-                        otherPage = 0
-                        otherHasMore = list.size >= 10
-                    }.onFailure { err ->
-                        if (otherItems.isEmpty()) {
-                            error = err.message ?: AppStrings.get(R.string.str_waifu_load_failed)
-                        } else if (isPullRefresh) {
-                            snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_waifu_load_failed))
-                        }
-                    }
-            }
-            loading = false
-            refreshing = false
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg ->
+            snackbar.show(this, msg)
         }
     }
-
-    fun loadMoreOther() {
-        if (isSelf || otherLoadingMore || !otherHasMore) return
-        scope.launch {
-            otherLoadingMore = true
-            val nextPage = otherPage + 1
-            runSuspendCatching { UserApi.otherProfileWaifu(userId, page = nextPage) }
-                .onSuccess { more ->
-                    val existing = otherItems.map { it.id }.toSet()
-                    val fresh = more.filter { it.id !in existing }
-                    if (fresh.isEmpty()) {
-                        otherHasMore = false
-                    } else {
-                        otherItems = otherItems + fresh
-                        otherPage = nextPage
-                        otherHasMore = more.size >= 10
-                    }
-                }.onFailure {
-                    otherHasMore = false
-                }
-            otherLoadingMore = false
-        }
-    }
-
-    fun saveChanges() {
-        if (!isSelf || saving || !hasChanges) return
-        scope.launch {
-            saving = true
-            runSuspendCatching {
-                UserApi.updateUserWaifu(original.copy(items = editedItems))
-            }.onSuccess { updated ->
-                original = updated
-                editedItems = updated.items
-                snackbar.show(scope, AppStrings.get(R.string.str_waifu_saved))
-            }.onFailure { err ->
-                val msg = err.message.orEmpty()
-                if (msg.contains("revision", ignoreCase = true) || msg.contains("berubah", ignoreCase = true)) {
-                    snackbar.show(scope, AppStrings.get(R.string.str_waifu_server_changed))
-                    load(isPullRefresh = true)
-                } else {
-                    snackbar.show(scope, msg.ifBlank { AppStrings.get(R.string.str_waifu_save_failed) })
-                }
-            }
-            saving = false
-        }
-    }
-
-    LaunchedEffect(userId) { load() }
 
     val screenTitle =
-        if (isSelf) {
+        if (ui.isSelf) {
             stringResource(R.string.str_waifu_collection)
         } else if (username.isNotBlank()) {
             stringResource(R.string.fmt_waifu_user_title, username)
@@ -246,26 +134,26 @@ fun WaifuScreen(
         BlurContentBox(pad, backdrop) {
             Box(Modifier.fillMaxSize()) {
                 ExpressivePullToRefreshBox(
-                    isRefreshing = refreshing,
-                    onRefresh = { load(isPullRefresh = true) },
+                    isRefreshing = ui.refreshing,
+                    onRefresh = { viewModel.load(isPullRefresh = true) },
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     when {
-                        loading && editedItems.isEmpty() && otherItems.isEmpty() -> {
-                            if (isSelf) {
+                        ui.loading && ui.editedItems.isEmpty() && ui.otherItems.isEmpty() -> {
+                            if (ui.isSelf) {
                                 SelfWaifuListPlaceholder()
                             } else {
                                 OtherWaifuGridPlaceholder()
                             }
                         }
-                        error != null && editedItems.isEmpty() && otherItems.isEmpty() -> {
+                        ui.error != null && ui.editedItems.isEmpty() && ui.otherItems.isEmpty() -> {
                             ErrorState(
-                                message = error ?: stringResource(R.string.str_waifu_load_failed),
-                                onRetry = { load() },
+                                message = ui.error ?: stringResource(R.string.str_waifu_load_failed),
+                                onRetry = { viewModel.load() },
                             )
                         }
-                        isSelf -> {
-                            if (editedItems.isEmpty()) {
+                        ui.isSelf -> {
+                            if (ui.editedItems.isEmpty()) {
                                 AnimatedEmptyState(
                                     icon = Icons.Outlined.FavoriteBorder,
                                     title = stringResource(R.string.str_waifu_empty_title),
@@ -273,28 +161,16 @@ fun WaifuScreen(
                                 )
                             } else {
                                 SelfWaifuList(
-                                    items = editedItems,
-                                    saving = saving,
-                                    onMove = { from, to ->
-                                        if (to in editedItems.indices) {
-                                            val mutable = editedItems.toMutableList()
-                                            val moved = mutable.removeAt(from)
-                                            mutable.add(to, moved)
-                                            editedItems = mutable
-                                        }
-                                    },
-                                    onToggleVisible = { index, visible ->
-                                        editedItems =
-                                            editedItems.mapIndexed { i, item ->
-                                                if (i == index) item.copy(isVisible = visible) else item
-                                            }
-                                    },
+                                    items = ui.editedItems,
+                                    saving = ui.saving,
+                                    onMove = viewModel::moveItem,
+                                    onToggleVisible = viewModel::toggleVisible,
                                     onOpenTalk = onOpenCharacterTalk,
                                 )
                             }
                         }
                         else -> {
-                            if (otherItems.isEmpty()) {
+                            if (ui.otherItems.isEmpty()) {
                                 AnimatedEmptyState(
                                     icon = Icons.Outlined.FavoriteBorder,
                                     title = stringResource(R.string.str_waifu_empty_other_title),
@@ -302,10 +178,10 @@ fun WaifuScreen(
                                 )
                             } else {
                                 OtherWaifuGrid(
-                                    items = otherItems,
-                                    loadingMore = otherLoadingMore,
-                                    hasMore = otherHasMore,
-                                    onLoadMore = ::loadMoreOther,
+                                    items = ui.otherItems,
+                                    loadingMore = ui.otherLoadingMore,
+                                    hasMore = ui.otherHasMore,
+                                    onLoadMore = viewModel::loadMoreOther,
                                     onOpenTalk = onOpenCharacterTalk,
                                 )
                             }
@@ -313,13 +189,13 @@ fun WaifuScreen(
                     }
                 }
 
-                if (hasChanges) {
+                if (ui.hasChanges) {
                     ExtendedFloatingActionButton(
-                        onClick = hapticClick { saveChanges() },
-                        expanded = !saving,
+                        onClick = hapticClick { viewModel.saveChanges() },
+                        expanded = !ui.saving,
                         shape = RoundedCornerShape(16.dp),
                         icon = {
-                            if (saving) {
+                            if (ui.saving) {
                                 AppLoadingIndicator(
                                     Modifier.size(20.dp),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -331,7 +207,7 @@ fun WaifuScreen(
                         text = {
                             Text(
                                 stringResource(
-                                    if (saving) R.string.str_waifu_saving else R.string.str_waifu_save_order,
+                                    if (ui.saving) R.string.str_waifu_saving else R.string.str_waifu_save_order,
                                 ),
                             )
                         },
