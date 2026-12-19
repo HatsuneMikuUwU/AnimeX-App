@@ -1019,9 +1019,8 @@ private fun ManraCastCommentsPanel(
                                             else -> cs.surfaceContainerHigh
                                         },
                                     modifier =
-                                        Modifier
+                                        animateItemExpressive()
                                             .fillMaxWidth()
-                                            .animateItemExpressive()
                                             .clip(bubbleShape)
                                             .then(
                                                 if (canOpenProfile) {
