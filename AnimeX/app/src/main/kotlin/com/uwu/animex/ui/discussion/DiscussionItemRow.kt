@@ -863,8 +863,53 @@ private val DiscussionTimePatterns =
         "yyyy-MM-dd" to "Asia/Jakarta",
     )
 
+private val RelativeAgoEn =
+    Regex(
+        """^(\d+|a|an)\s+(second|minute|hour|day|week|month|year)s?\s+ago$""",
+        RegexOption.IGNORE_CASE,
+    )
+
+private val RelativeAgoId =
+    Regex(
+        """^(\d+|se)\s*(detik|menit|jam|hari|minggu|bulan|tahun)\s+(?:yang\s+)?lalu$""",
+        RegexOption.IGNORE_CASE,
+    )
+
+private fun formatRelativeUnit(
+    count: Long,
+    unitKey: String,
+): String {
+    val singular = count == 1L
+    val unit =
+        when (unitKey) {
+            "second", "detik" ->
+                AppStrings.get(if (singular) R.string.str_time_second_one else R.string.str_time_second_other)
+            "minute", "menit" ->
+                AppStrings.get(if (singular) R.string.str_time_minute_one else R.string.str_time_minute_other)
+            "hour", "jam" ->
+                AppStrings.get(if (singular) R.string.str_time_hour_one else R.string.str_time_hour_other)
+            "day", "hari" ->
+                AppStrings.get(if (singular) R.string.str_time_day_one else R.string.str_time_day_other)
+            "week", "minggu" ->
+                AppStrings.get(if (singular) R.string.str_time_week_one else R.string.str_time_week_other)
+            "month", "bulan" ->
+                AppStrings.get(if (singular) R.string.str_time_month_one else R.string.str_time_month_other)
+            else ->
+                AppStrings.get(if (singular) R.string.str_time_year_one else R.string.str_time_year_other)
+        }
+    return AppStrings.get(R.string.fmt_ago, count.toString(), unit)
+}
+
 internal fun formatDiscussionTime(raw: String?): String? {
     val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    RelativeAgoEn.matchEntire(trimmed)?.let { m ->
+        val num = m.groupValues[1].toLongOrNull() ?: 1L
+        return formatRelativeUnit(num.coerceAtLeast(1L), m.groupValues[2].lowercase(Locale.US))
+    }
+    RelativeAgoId.matchEntire(trimmed)?.let { m ->
+        val num = m.groupValues[1].toLongOrNull() ?: 1L
+        return formatRelativeUnit(num.coerceAtLeast(1L), m.groupValues[2].lowercase(Locale.US))
+    }
     if (trimmed.length < 10 || !trimmed[0].isDigit() || trimmed[4] != '-') return trimmed
     var parsedMs: Long? = null
     for ((pattern, tzId) in DiscussionTimePatterns) {
