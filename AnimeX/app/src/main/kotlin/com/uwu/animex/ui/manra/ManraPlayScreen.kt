@@ -873,8 +873,8 @@ fun ManraPlayScreen(
             loggedIn = loggedIn,
             onDismiss = { showComments = false },
             onNeedLogin = onNeedLogin,
-            onCommentCountChange = { commentCount = it },
-            onOpenUserProfile = onOpenUserProfile,
+            onOpenUserProfile = { uid, uname -> onOpenUserProfile(uid, uname.orEmpty()) },
+            onCountChanged = { commentCount = it },
         )
     }
 }
