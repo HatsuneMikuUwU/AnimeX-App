@@ -1,33 +1,24 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
-    ExperimentalLayoutApi::class,
 )
 
 package com.uwu.animex.ui.detail
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Event
@@ -39,7 +30,6 @@ import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -66,7 +56,6 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -157,42 +146,38 @@ private fun Movie.valueFor(field: MovieEditField): String =
 
 private fun Movie.displayValueFor(field: MovieEditField): String {
     val raw = valueFor(field)
-    if (raw.isBlank()) return ""
+    if (raw.isEmpty()) return ""
     return when (field) {
         MovieEditField.TYPE -> AppStrings.animeType(raw)
-        MovieEditField.AIRED_START,
-        MovieEditField.AIRED_END,
-        -> formatReadableDate(raw) ?: raw
+        MovieEditField.AIRED_START, MovieEditField.AIRED_END -> formatReadableDate(raw) ?: raw
         else -> raw
     }
 }
 
 internal fun parseDateParts(raw: String): Triple<String, String, String> {
-    val clean = raw.trim()
-    val match = Regex("^(\\d{4})-(\\d{1,2})-(\\d{1,2})").find(clean)
-    if (match != null) {
-        val year = match.groupValues[1].takeUnless { it == "0000" }.orEmpty()
-        val month = match.groupValues[2].takeUnless { it == "00" || it == "0" }.orEmpty()
-        val day = match.groupValues[3].takeUnless { it == "00" || it == "0" }.orEmpty()
-        return Triple(day, month, year)
+    val cleaned = raw.trim().substringBefore('T').substringBefore(' ')
+    val parts = cleaned.split("-")
+    if (parts.size == 3 && parts[0].length == 4 && parts.all { it.all(Char::isDigit) }) {
+        val y = parts[0].takeIf { it != "0000" }.orEmpty()
+        val m = parts[1].takeIf { it != "00" }.orEmpty()
+        val d = parts[2].takeIf { it != "00" }.orEmpty()
+        return Triple(d, m, y)
     }
     return Triple("", "", "")
 }
 
 internal fun millisFromDateParts(
-    day: String,
-    month: String,
-    year: String,
+    dStr: String,
+    mStr: String,
+    yStr: String,
 ): Long? {
-    val y = year.toIntOrNull()?.takeIf { it in 1900..2100 } ?: return null
-    val m = month.toIntOrNull()?.takeIf { it in 1..12 } ?: 1
-    val d = day.toIntOrNull()?.takeIf { it in 1..31 } ?: 1
-    return Calendar
-        .getInstance(TimeZone.getTimeZone("UTC"))
-        .apply {
-            clear()
-            set(y, m - 1, d)
-        }.timeInMillis
+    val y = yStr.toIntOrNull()?.takeIf { it in 1900..2100 } ?: return null
+    val m = mStr.toIntOrNull()?.takeIf { it in 1..12 } ?: return null
+    val d = dStr.toIntOrNull()?.takeIf { it in 1..31 } ?: return null
+    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        clear()
+        set(y, m - 1, d)
+    }.timeInMillis
 }
 
 internal val DigitsOnlyTransformation =
@@ -219,7 +204,6 @@ fun MovieEditInfoScreen(
     val backdrop = rememberBlurBackdrop()
 
     var selectedField by remember(movieId) { mutableStateOf<MovieEditField?>(null) }
-    var submitAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     LaunchedEffect(selectedField) {
         if (selectedField == MovieEditField.GENRE) {
@@ -227,14 +211,39 @@ fun MovieEditInfoScreen(
         }
     }
 
-    BackHandler(enabled = selectedField != null) {
-        if (!ui.submitting) {
-            viewModel.clearSubmitError()
-            selectedField = null
-        }
-    }
-
     val effectiveTitle = ui.movie?.title?.takeIf { it.isNotBlank() } ?: movieTitle
+
+    val activeField = selectedField
+    val activeMovie = ui.movie
+    if (activeField != null && activeMovie != null) {
+        MovieEditFieldDialog(
+            field = activeField,
+            currentValue = activeMovie.valueFor(activeField),
+            genres = ui.genres,
+            genresLoading = ui.genresLoading,
+            genresError = ui.genresError,
+            onRetryGenres = { viewModel.reloadGenres() },
+            busy = ui.submitting,
+            errorMsg = ui.submitError,
+            onClearError = { viewModel.clearSubmitError() },
+            onDismiss = {
+                if (!ui.submitting) {
+                    viewModel.clearSubmitError()
+                    selectedField = null
+                }
+            },
+            onSubmit = { value ->
+                viewModel.submitEdit(
+                    apiType = activeField.apiType,
+                    value = value,
+                    onSuccess = { msg ->
+                        selectedField = null
+                        snackbar.show(scope, msg)
+                    },
+                )
+            },
+        )
+    }
 
     Scaffold(
         containerColor = screenContainerColor(),
@@ -243,22 +252,11 @@ fun MovieEditInfoScreen(
         topBar = {
             FloatingTopBar(
                 backdrop = backdrop,
-                onBack = {
-                    if (selectedField != null) {
-                        if (!ui.submitting) {
-                            viewModel.clearSubmitError()
-                            selectedField = null
-                        }
-                    } else {
-                        onBack()
-                    }
-                },
+                onBack = onBack,
                 title = {
                     Column {
                         Text(
-                            text =
-                                selectedField?.let { AppStrings.get(it.labelRes) }
-                                    ?: AppStrings.get(R.string.str_edit_anime_info),
+                            text = AppStrings.get(R.string.str_edit_anime_info),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -277,39 +275,10 @@ fun MovieEditInfoScreen(
                 },
             )
         },
-        floatingActionButton = {
-            AnimatedVisibility(
-                visible = selectedField != null && ui.movie != null,
-                enter = AppMotion.popEnter(),
-                exit = AppMotion.popExit(),
-            ) {
-                val canSubmit = !ui.submitting && !(selectedField == MovieEditField.GENRE && ui.genresLoading)
-                ExtendedFloatingActionButton(
-                    onClick =
-                        hapticClick {
-                            if (canSubmit) submitAction?.invoke()
-                        },
-                    shape = RoundedCornerShape(16.dp),
-                    modifier =
-                        Modifier
-                            .imePadding()
-                            .padding(bottom = LocalMiniPlayerInset.current),
-                    icon = {
-                        if (ui.submitting) {
-                            AppLoadingIndicator(modifier = Modifier.size(20.dp))
-                        } else {
-                            Icon(Icons.Outlined.Check, contentDescription = null)
-                        }
-                    },
-                    text = { Text(AppStrings.get(R.string.str_edit_info_submit)) },
-                )
-            }
-        },
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             val topInset = LocalTopInset.current
             val bottomInset = LocalBottomInset.current
-            val motion = MaterialTheme.motionScheme
 
             when {
                 ui.loadingMovie -> {
@@ -349,53 +318,18 @@ fun MovieEditInfoScreen(
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
                                 .appScrollEndHaptic()
-                                .imePadding()
                                 .padding(
                                     top = 16.dp + topInset,
-                                    bottom = bottomInset + LocalMiniPlayerInset.current + 96.dp,
+                                    bottom = bottomInset + LocalMiniPlayerInset.current + 24.dp,
                                 ),
                     ) {
-                        LaunchedEffect(selectedField) {
-                            if (selectedField == null) submitAction = null
-                        }
-                        AnimatedContent(
-                            targetState = selectedField,
-                            transitionSpec = { AppMotion.crossfade(motion) },
-                            label = "movie-edit-info-step",
-                        ) { field ->
-                            if (field == null) {
-                                MovieEditFieldMenu(
-                                    movie = currentMovie,
-                                    onSelect = {
-                                        viewModel.clearSubmitError()
-                                        selectedField = it
-                                    },
-                                )
-                            } else {
-                                MovieEditFieldEditor(
-                                    field = field,
-                                    currentValue = currentMovie.valueFor(field),
-                                    genres = ui.genres,
-                                    genresLoading = ui.genresLoading,
-                                    genresError = ui.genresError,
-                                    onRetryGenres = { viewModel.reloadGenres() },
-                                    busy = ui.submitting,
-                                    errorMsg = ui.submitError,
-                                    onClearError = { viewModel.clearSubmitError() },
-                                    onBindSubmit = { action -> submitAction = action },
-                                    onSubmit = { value ->
-                                        viewModel.submitEdit(
-                                            apiType = field.apiType,
-                                            value = value,
-                                            onSuccess = { msg ->
-                                                selectedField = null
-                                                snackbar.show(scope, msg)
-                                            },
-                                        )
-                                    },
-                                )
-                            }
-                        }
+                        MovieEditFieldMenu(
+                            movie = currentMovie,
+                            onSelect = {
+                                viewModel.clearSubmitError()
+                                selectedField = it
+                            },
+                        )
                     }
                 }
             }
