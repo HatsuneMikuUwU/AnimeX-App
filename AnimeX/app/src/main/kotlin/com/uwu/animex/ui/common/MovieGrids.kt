@@ -181,7 +181,7 @@ fun PaginatedMovieGrid(
             modifier = Modifier.fillMaxSize(),
         ) { p ->
             when (p) {
-                PagedPhase.Loading -> GridPlaceholder()
+                PagedPhase.Loading -> GridPlaceholder(asList = asList)
                 PagedPhase.Error -> ErrorState(error.orEmpty(), { viewModel.retryInitial() })
                 PagedPhase.Empty ->
                     AnimatedEmptyState(

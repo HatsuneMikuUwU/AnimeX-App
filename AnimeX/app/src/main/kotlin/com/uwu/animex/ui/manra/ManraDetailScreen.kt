@@ -99,7 +99,6 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DetailActionButton
-import com.uwu.animex.ui.common.DetailPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressiveChip
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -108,6 +107,7 @@ import com.uwu.animex.ui.common.FloatingTabBarOverlay
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ManraDetailPlaceholder
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
@@ -277,7 +277,7 @@ fun ManraDetailScreen(
             ) {
                 when {
                     loading && detail == null -> {
-                        DetailPlaceholder()
+                        ManraDetailPlaceholder()
                     }
                     error != null && detail == null -> {
                         ErrorState(

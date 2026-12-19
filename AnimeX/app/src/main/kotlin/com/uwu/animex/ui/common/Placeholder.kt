@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.compose.placeholder.PlaceholderHighlight
 import com.eygraber.compose.placeholder.material3.fade
 import com.eygraber.compose.placeholder.material3.placeholder
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
@@ -87,16 +88,22 @@ private fun MetaLinesPlaceholder(
 
 @Composable
 fun PosterCardPlaceholder(modifier: Modifier = Modifier) {
+    val hideStats = rememberHideStats()
     Column(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Ph(Modifier.fillMaxWidth().height(150.dp))
+        Ph(Modifier.fillMaxWidth().aspectRatio(2f / 3f), RoundedCornerShape(12.dp))
+        Spacer(Modifier.height(4.dp))
+        PhLine(fraction = 0.55f, style = MaterialTheme.typography.labelSmall)
         PhLine(style = MaterialTheme.typography.bodySmall)
-        PhLine(fraction = 0.6f, style = MaterialTheme.typography.bodySmall)
+        PhLine(fraction = 0.72f, style = MaterialTheme.typography.bodySmall)
+        if (!hideStats) {
+            PhLine(fraction = 0.48f, style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 
@@ -194,9 +201,11 @@ fun DiscussionListPlaceholder() {
 fun GridPlaceholder(
     topPadding: Dp = contentTopPadding(),
     bottomPadding: Dp = 16.dp,
+    asList: Boolean = false,
 ) {
+    val scale = rememberHomeCardScale()
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(100.dp),
+        columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding =
             PaddingValues(
@@ -209,7 +218,11 @@ fun GridPlaceholder(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
-        items(18) { PosterCardPlaceholder(Modifier.fillMaxWidth()) }
+        if (asList) {
+            items(10) { NewTitleCardPlaceholder(Modifier.fillMaxWidth(), scale = scale) }
+        } else {
+            items(18) { PosterCardPlaceholder(Modifier.fillMaxWidth()) }
+        }
     }
 }
 
@@ -231,18 +244,21 @@ private fun SectionHeaderPlaceholder(topPadding: Dp = 18.dp) {
 }
 
 @Composable
-private fun PosterRowPlaceholder() {
+private fun PosterRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
-        items(5) { PosterCardPlaceholder(Modifier.width(105.dp)) }
+        items(5) { PosterCardPlaceholder(Modifier.width(105.dp * scale)) }
     }
 }
 
 @Composable
-private fun ContinueCardPlaceholder(modifier: Modifier = Modifier) {
+private fun ContinueCardPlaceholder(
+    modifier: Modifier = Modifier,
+    scale: Float = 1f,
+) {
     Row(
         modifier
             .clip(RoundedCornerShape(20.dp))
@@ -250,7 +266,7 @@ private fun ContinueCardPlaceholder(modifier: Modifier = Modifier) {
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Ph(Modifier.size(126.dp, 72.dp), RoundedCornerShape(10.dp))
+        Ph(Modifier.size(126.dp * scale, 72.dp * scale), RoundedCornerShape(10.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PhLine(style = MaterialTheme.typography.titleSmall)
@@ -260,28 +276,31 @@ private fun ContinueCardPlaceholder(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ContinueRowPlaceholder() {
+private fun ContinueRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
-        items(2) { ContinueCardPlaceholder(Modifier.width(280.dp)) }
+        items(2) { ContinueCardPlaceholder(Modifier.width(280.dp * scale), scale = scale) }
     }
 }
 
 @Composable
-fun HotCardPlaceholder(modifier: Modifier = Modifier) {
+fun HotCardPlaceholder(
+    modifier: Modifier = Modifier,
+    scale: Float = 1f,
+) {
     Column(
         modifier
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(8.dp),
     ) {
-        Ph(Modifier.fillMaxWidth().height(150.dp), RoundedCornerShape(16.dp))
+        Ph(Modifier.fillMaxWidth().height(150.dp * scale), RoundedCornerShape(16.dp))
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Ph(Modifier.size(70.dp, 99.dp), RoundedCornerShape(16.dp))
+            Ph(Modifier.size(70.dp * scale, 99.dp * scale), RoundedCornerShape(16.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 PhLine(fraction = 0.5f, style = MaterialTheme.typography.labelMedium)
@@ -293,14 +312,65 @@ fun HotCardPlaceholder(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun WaitingCardPlaceholder(modifier: Modifier = Modifier) {
+private fun PopularCardPlaceholder(
+    modifier: Modifier = Modifier,
+    scale: Float = 1f,
+) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        repeat(3) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.width(34.dp), contentAlignment = Alignment.Center) {
+                    Ph(Modifier.size(22.dp), RoundedCornerShape(6.dp))
+                }
+                Spacer(Modifier.width(6.dp))
+                Ph(Modifier.size(54.dp * scale, 76.dp * scale), RoundedCornerShape(12.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PhLine(fraction = 0.45f, style = MaterialTheme.typography.labelSmall)
+                    PhLine(fraction = 0.88f, style = MaterialTheme.typography.bodyMedium)
+                    PhLine(fraction = 0.55f, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PopularRowPlaceholder(scale: Float = 1f) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        userScrollEnabled = false,
+    ) {
+        items(2) { PopularCardPlaceholder(Modifier.width(308.dp * scale), scale = scale) }
+    }
+}
+
+@Composable
+fun WaitingCardPlaceholder(
+    modifier: Modifier = Modifier,
+    scale: Float = 1f,
+) {
     Column(
         modifier
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(8.dp),
     ) {
-        Ph(Modifier.fillMaxWidth().height(118.dp), RoundedCornerShape(16.dp))
+        Ph(Modifier.fillMaxWidth().height(118.dp * scale), RoundedCornerShape(16.dp))
         Column(
             Modifier.padding(horizontal = 4.dp).padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -332,8 +402,7 @@ internal fun CuplixCardPlaceholder(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CuplixRowPlaceholder() {
-    val scale = rememberHomeCardScale()
+private fun CuplixRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -344,13 +413,13 @@ private fun CuplixRowPlaceholder() {
 }
 
 @Composable
-private fun HotRowPlaceholder() {
+private fun HotRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
-        items(2) { HotCardPlaceholder(Modifier.width(280.dp)) }
+        items(2) { HotCardPlaceholder(Modifier.width(280.dp * scale), scale = scale) }
     }
 }
 
@@ -362,36 +431,36 @@ private fun HeroBannerPlaceholder() {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             userScrollEnabled = false,
         ) {
-            items(3) { Ph(Modifier.width(420.dp).aspectRatio(1.6f), RoundedCornerShape(28.dp)) }
+            items(3) { Ph(Modifier.width(420.dp).aspectRatio(1.5f), RoundedCornerShape(32.dp)) }
         }
     } else {
-        Ph(Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1.6f), RoundedCornerShape(28.dp))
+        Ph(Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1.5f), RoundedCornerShape(32.dp))
     }
 }
 
 @Composable
-private fun NewTitleRowPlaceholder() {
+private fun NewTitleRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
         items(2) {
-            Column(Modifier.width(280.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(2) { NewTitleCardPlaceholder(Modifier.fillMaxWidth()) }
+            Column(Modifier.width(280.dp * scale), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(2) { NewTitleCardPlaceholder(Modifier.fillMaxWidth(), scale = scale) }
             }
         }
     }
 }
 
 @Composable
-private fun WaitingRowPlaceholder() {
+private fun WaitingRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
-        items(2) { WaitingCardPlaceholder(Modifier.width(280.dp)) }
+        items(2) { WaitingCardPlaceholder(Modifier.width(280.dp * scale), scale = scale) }
     }
 }
 
@@ -399,39 +468,48 @@ private fun WaitingRowPlaceholder() {
 fun HomePlaceholder() {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val scale = rememberHomeCardScale()
     Column(Modifier.fillMaxSize().clipToBounds().padding(top = 16.dp + LocalTopInset.current)) {
         HeroBannerPlaceholder()
         layout.order.forEach { section ->
             when (section) {
                 HomeSection.Cuplix -> if (cuplixEnabled) {
                     SectionHeaderPlaceholder()
-                    CuplixRowPlaceholder()
+                    CuplixRowPlaceholder(scale)
                 }
-                HomeSection.Manra -> {
+                HomeSection.Manra -> if (animeinAccountEnabled) {
                     SectionHeaderPlaceholder()
-                    PosterRowPlaceholder()
+                    PosterRowPlaceholder(scale)
                 }
                 HomeSection.ContinueWatching -> {
                     SectionHeaderPlaceholder()
-                    ContinueRowPlaceholder()
+                    ContinueRowPlaceholder(scale)
                 }
                 HomeSection.NewEpisodes -> {
                     SectionHeaderPlaceholder()
-                    PosterRowPlaceholder()
+                    PosterRowPlaceholder(scale)
                 }
-                HomeSection.Hot, HomeSection.Popular -> {
+                HomeSection.Hot -> {
                     SectionHeaderPlaceholder()
-                    HotRowPlaceholder()
+                    HotRowPlaceholder(scale)
+                }
+                HomeSection.Popular -> {
+                    SectionHeaderPlaceholder()
+                    PopularRowPlaceholder(scale)
                 }
                 HomeSection.NewTitles -> {
                     SectionHeaderPlaceholder()
-                    NewTitleRowPlaceholder()
+                    NewTitleRowPlaceholder(scale)
+                }
+                HomeSection.Today -> {
+                    SectionHeaderPlaceholder()
+                    PosterRowPlaceholder(scale)
                 }
                 HomeSection.Waiting -> {
                     SectionHeaderPlaceholder()
-                    WaitingRowPlaceholder()
+                    WaitingRowPlaceholder(scale)
                 }
-                HomeSection.Today -> Unit
             }
         }
     }
@@ -447,6 +525,7 @@ private fun BannerPlaceholder(
 
 @Composable
 fun ExplorePlaceholder() {
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().clipToBounds().padding(top = 12.dp + LocalTopInset.current)) {
         @Composable
         fun banners() {
@@ -474,6 +553,10 @@ fun ExplorePlaceholder() {
         banners()
         SectionHeaderPlaceholder()
         pills()
+        if (animeinAccountEnabled) {
+            SectionHeaderPlaceholder()
+            banners()
+        }
     }
 }
 
@@ -507,7 +590,8 @@ fun CharacterListPlaceholder() {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     PhLine(fraction = 0.7f, style = MaterialTheme.typography.bodyLarge)
-                    PhLine(fraction = 0.4f, style = MaterialTheme.typography.bodySmall)
+                    PhLine(fraction = 0.38f, style = MaterialTheme.typography.bodySmall)
+                    PhLine(fraction = 0.55f, style = MaterialTheme.typography.bodySmall)
                 }
                 Ph(Modifier.size(48.dp), CircleShape)
             }
@@ -516,7 +600,23 @@ fun CharacterListPlaceholder() {
 }
 
 @Composable
-private fun DetailLandscapePlaceholder() {
+private fun DetailEntryRowPlaceholder(
+    twoColumns: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Ph(Modifier.weight(1f).height(72.dp), RoundedCornerShape(24.dp))
+        if (twoColumns) {
+            Ph(Modifier.weight(1f).height(72.dp), RoundedCornerShape(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun DetailLandscapePlaceholder(cuplixEnabled: Boolean) {
     Row(
         Modifier
             .fillMaxSize()
@@ -527,7 +627,7 @@ private fun DetailLandscapePlaceholder() {
         Ph(Modifier.width(170.dp).aspectRatio(2f / 3f), RoundedCornerShape(18.dp))
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f).clipToBounds().verticalScroll(rememberScrollState(), enabled = false)) {
-            PhLine(fraction = 0.7f, style = MaterialTheme.typography.titleLarge)
+            PhLine(fraction = 0.7f, style = MaterialTheme.typography.headlineSmall)
             MetaLinesPlaceholder(Modifier.padding(top = 8.dp))
             Row(
                 Modifier.padding(top = 12.dp).fillMaxWidth().clipToBounds(),
@@ -542,11 +642,13 @@ private fun DetailLandscapePlaceholder() {
             ) {
                 listOf(112, 120, 140, 160).forEach { w -> Ph(Modifier.size(w.dp, 72.dp), RoundedCornerShape(20.dp)) }
             }
+            DetailEntryRowPlaceholder(twoColumns = true, modifier = Modifier.padding(top = 8.dp))
+            DetailEntryRowPlaceholder(twoColumns = cuplixEnabled, modifier = Modifier.padding(top = 8.dp))
 
             val tile = RoundedCornerShape(24.dp)
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Ph(Modifier.fillMaxWidth().height(240.dp), tile)
-                Ph(Modifier.fillMaxWidth().height(160.dp), tile)
+                Ph(Modifier.fillMaxWidth().height(140.dp), tile)
+                Ph(Modifier.fillMaxWidth().height(180.dp), tile)
             }
         }
     }
@@ -554,8 +656,9 @@ private fun DetailLandscapePlaceholder() {
 
 @Composable
 fun DetailPlaceholder() {
+    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     if (isLandscape()) {
-        DetailLandscapePlaceholder()
+        DetailLandscapePlaceholder(cuplixEnabled)
         return
     }
     Column(
@@ -563,7 +666,7 @@ fun DetailPlaceholder() {
             .fillMaxSize()
             .clipToBounds()
             .verticalScroll(rememberScrollState(), enabled = false)
-            .padding(top = 8.dp + LocalTopInset.current, bottom = LocalBottomInset.current),
+            .padding(top = LocalTopInset.current, bottom = LocalBottomInset.current),
     ) {
         Ph(
             Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).fillMaxWidth().aspectRatio(16f / 9f),
@@ -572,7 +675,7 @@ fun DetailPlaceholder() {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Ph(Modifier.size(120.dp, 180.dp), RoundedCornerShape(18.dp))
             Column(Modifier.weight(1f)) {
-                PhLine(style = MaterialTheme.typography.titleLarge)
+                PhLine(style = MaterialTheme.typography.headlineSmall)
                 MetaLinesPlaceholder(Modifier.padding(top = 8.dp))
             }
         }
@@ -591,14 +694,64 @@ fun DetailPlaceholder() {
         ) {
             repeat(3) { Ph(Modifier.weight(1f).height(72.dp), RoundedCornerShape(20.dp)) }
         }
+        DetailEntryRowPlaceholder(
+            twoColumns = true,
+            modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
+        )
+        DetailEntryRowPlaceholder(
+            twoColumns = cuplixEnabled,
+            modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
+        )
 
         val tile = RoundedCornerShape(24.dp)
         Column(
             Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Ph(Modifier.fillMaxWidth().height(240.dp), tile)
-            Ph(Modifier.fillMaxWidth().height(160.dp), tile)
+            Ph(Modifier.fillMaxWidth().height(140.dp), tile)
+            Ph(Modifier.fillMaxWidth().height(180.dp), tile)
         }
+    }
+}
+
+@Composable
+fun ManraDetailPlaceholder() {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .verticalScroll(rememberScrollState(), enabled = false)
+            .padding(top = LocalTopInset.current, bottom = 24.dp + LocalBottomInset.current),
+    ) {
+        Ph(
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).fillMaxWidth().aspectRatio(16f / 9f),
+            RoundedCornerShape(28.dp),
+        )
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Ph(Modifier.size(120.dp, 180.dp), RoundedCornerShape(18.dp))
+            Column(Modifier.weight(1f)) {
+                PhLine(style = MaterialTheme.typography.headlineSmall)
+                MetaLinesPlaceholder(Modifier.padding(top = 8.dp))
+            }
+        }
+        Row(
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth().clipToBounds(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(72, 88, 64).forEach { w ->
+                Ph(Modifier.size(w.dp, 32.dp), CircleShape)
+            }
+        }
+        Ph(Modifier.padding(16.dp).fillMaxWidth().height(56.dp), CircleShape)
+        Row(
+            Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            repeat(3) { Ph(Modifier.weight(1f).height(72.dp), RoundedCornerShape(20.dp)) }
+        }
+        Ph(
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth().height(160.dp),
+            RoundedCornerShape(24.dp),
+        )
     }
 }
