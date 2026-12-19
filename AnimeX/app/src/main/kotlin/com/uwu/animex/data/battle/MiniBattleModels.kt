@@ -8,6 +8,7 @@ enum class BattleMode(
     RANK("RANK"),
     TRAINING("TRAINING"),
     VS("VS"),
+    STREAM("STREAM"),
     ;
 
     companion object {
@@ -49,6 +50,14 @@ data class BattleSlot(
     val isEmpty: Boolean get() = id.isBlank() || id == "0"
     val isDefense: Boolean get() = mode == 1
 }
+
+@Immutable
+data class BattleSliderItem(
+    val id: String,
+    val image: String,
+    val type: String = "",
+    val link: String = "",
+)
 
 @Immutable
 data class BattleBannedPokemon(

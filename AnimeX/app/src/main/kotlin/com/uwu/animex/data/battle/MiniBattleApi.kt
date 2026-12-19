@@ -90,6 +90,32 @@ object MiniBattleApi {
         return Api.absUrl(clean) ?: avatarUrl(clean)
     }
 
+    suspend fun getSliders(): List<BattleSliderItem> {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.BATTLE_SLIDER_LIST),
+                authed = true,
+            )
+        val data = UserApiCore.dataOf(root) ?: root
+        val arr = data.arr("slider", "list", "data") ?: return emptyList()
+        return buildList {
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val rawImg = obj.str("image") ?: continue
+                val img = Api.absUrl(rawImg) ?: rawImg
+                add(
+                    BattleSliderItem(
+                        id = obj.str("id") ?: img,
+                        image = img,
+                        type = obj.str("type").orEmpty(),
+                        link = obj.str("link").orEmpty(),
+                    ),
+                )
+            }
+        }
+    }
+
     suspend fun getInfo(): BattleInfo {
         val root =
             UserApiCore.request(

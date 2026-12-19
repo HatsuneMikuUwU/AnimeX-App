@@ -143,7 +143,12 @@ class MiniBattleArenaViewModel(
                         }
                     }
 
-                    is BattleRealtimeEvent.WaitStatus -> Unit
+                    is BattleRealtimeEvent.WaitStatus,
+                    is BattleRealtimeEvent.StreamWait,
+                    BattleRealtimeEvent.StreamJoined,
+                    is BattleRealtimeEvent.StreamReady,
+                    is BattleRealtimeEvent.StreamFailed,
+                    -> Unit
                 }
             }
         }

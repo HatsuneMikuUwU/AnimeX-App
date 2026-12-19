@@ -10,6 +10,7 @@ import com.uwu.animex.data.battle.BattleMode
 import com.uwu.animex.data.battle.BattlePokemon
 import com.uwu.animex.data.battle.BattleRankEntry
 import com.uwu.animex.data.battle.BattleRealtimeEvent
+import com.uwu.animex.data.battle.BattleSliderItem
 import com.uwu.animex.data.battle.BattleSlot
 import com.uwu.animex.data.battle.BattleSocketState
 import com.uwu.animex.data.battle.MiniBattleApi
@@ -36,6 +37,7 @@ data class MiniBattleLobbyUiState(
     val refreshing: Boolean = false,
     val error: String? = null,
     val info: BattleInfo = BattleInfo(),
+    val sliders: List<BattleSliderItem> = emptyList(),
     val draftSlots: List<BattleSlot> = listOf(BattleSlot(1), BattleSlot(2), BattleSlot(3)),
     val slotsDirty: Boolean = false,
     val savingSlots: Boolean = false,
@@ -82,6 +84,7 @@ class MiniBattleLobbyViewModel : ViewModel() {
 
     private val socketClient = MiniBattleRealtimeClient(viewModelScope)
     private var pendingWaitRoomId: String? = null
+    private var pendingStreamPair: Pair<String, String>? = null
 
     init {
         observeSocket()
@@ -97,6 +100,11 @@ class MiniBattleLobbyViewModel : ViewModel() {
                         pendingWaitRoomId = null
                         socketClient.sendWait(roomId)
                     }
+                    val streamPair = pendingStreamPair
+                    if (streamPair != null) {
+                        pendingStreamPair = null
+                        socketClient.sendStreamSubscribe(streamPair.first, streamPair.second)
+                    }
                 } else if (st == BattleSocketState.AUTH_REQUIRED && _state.value.matchmaking.active) {
                     _state.update { it.copy(matchmaking = MatchmakingState()) }
                     _events.tryEmit(MiniBattleLobbyEvent.Toast("Silakan login ulang untuk bermain"))
@@ -107,6 +115,17 @@ class MiniBattleLobbyViewModel : ViewModel() {
             socketClient.events.collect { ev ->
                 when (ev) {
                     is BattleRealtimeEvent.WaitStatus -> handleWaitStatus(ev.status, ev.message)
+                    is BattleRealtimeEvent.StreamWait -> handleWaitStatus("WAIT", ev.message)
+                    BattleRealtimeEvent.StreamJoined -> handleWaitStatus("WAIT", "Joined stream...")
+                    is BattleRealtimeEvent.StreamReady -> {
+                        if (_state.value.matchmaking.active && ev.roomId.isNotBlank()) {
+                            _state.update { it.copy(matchmaking = MatchmakingState()) }
+                            socketClient.disconnect()
+                            _events.tryEmit(MiniBattleLobbyEvent.EnterArena(ev.roomId, BattleMode.STREAM))
+                        }
+                    }
+
+                    is BattleRealtimeEvent.StreamFailed -> handleWaitStatus("FAILED", ev.message)
                     is BattleRealtimeEvent.Error -> {
                         if (_state.value.matchmaking.active) {
                             _state.update { it.copy(matchmaking = MatchmakingState()) }
@@ -171,6 +190,7 @@ class MiniBattleLobbyViewModel : ViewModel() {
             }
             val infoRes = runSuspendCatching { MiniBattleApi.getInfo() }
             val pkRes = runSuspendCatching { MiniBattleApi.getPokemonList(page = 1) }
+            val sliders = runSuspendCatching { MiniBattleApi.getSliders() }.getOrNull()
             val info = infoRes.getOrNull()
             val pks = pkRes.getOrNull()
             if (info == null && pks == null) {
@@ -185,6 +205,7 @@ class MiniBattleLobbyViewModel : ViewModel() {
                     refreshing = false,
                     error = null,
                     info = resolvedInfo,
+                    sliders = sliders ?: cur.sliders,
                     draftSlots = if (cur.slotsDirty) cur.draftSlots else resolvedInfo.slots,
                     pokemons = pks ?: cur.pokemons,
                     pokemonPage = 1,
@@ -471,6 +492,7 @@ class MiniBattleLobbyViewModel : ViewModel() {
                         BattleMode.RANK -> MiniBattleApi.startRankMatch()
                         BattleMode.TRAINING -> MiniBattleApi.startTrainingMatch()
                         BattleMode.VS -> MiniBattleApi.startVsMatch(vsUsername)
+                        BattleMode.STREAM -> error("Use startStreamWatch")
                     }
                 }
             roomRes
@@ -500,11 +522,40 @@ class MiniBattleLobbyViewModel : ViewModel() {
         }
     }
 
+    fun startStreamWatch(
+        usernameA: String,
+        usernameB: String,
+    ) {
+        val a = usernameA.trim()
+        val b = usernameB.trim()
+        if (_state.value.matchmaking.active || a.isBlank() || b.isBlank()) return
+        _state.update {
+            it.copy(
+                matchmaking =
+                    MatchmakingState(
+                        active = true,
+                        mode = BattleMode.STREAM,
+                        statusMessage = "Connecting to live match...",
+                    ),
+            )
+        }
+        pendingStreamPair = a to b
+        if (socketClient.state.value == BattleSocketState.READY) {
+            pendingStreamPair = null
+            socketClient.sendStreamSubscribe(a, b)
+        } else {
+            socketClient.connect()
+        }
+    }
+
     fun cancelMatchmaking() {
-        val roomId = _state.value.matchmaking.roomId
+        val cur = _state.value.matchmaking
         pendingWaitRoomId = null
-        if (roomId.isNotBlank()) {
-            socketClient.sendCancel(roomId)
+        pendingStreamPair = null
+        if (cur.mode == BattleMode.STREAM) {
+            socketClient.sendStreamCancel()
+        } else if (cur.roomId.isNotBlank()) {
+            socketClient.sendCancel(cur.roomId)
         }
         socketClient.disconnect()
         _state.update { it.copy(matchmaking = MatchmakingState()) }

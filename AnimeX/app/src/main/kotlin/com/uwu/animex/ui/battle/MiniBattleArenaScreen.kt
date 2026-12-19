@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FlashOff
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -93,6 +94,7 @@ fun MiniBattleArenaScreen(
     val context = LocalContext.current
     val backdrop = rememberBlurBackdrop()
     var confirmExit by remember { mutableStateOf(false) }
+    var showSkillInfo by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         vm.toasts.collect { msg ->
@@ -145,12 +147,17 @@ fun MiniBattleArenaScreen(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp),
             )
 
-            ArenaCommandDeck(
-                ui = ui,
-                onSummon = vm::summon,
-                onSkill = vm::useSkill,
-                onEmoji = vm::sendEmoji,
-            )
+            if (ui.mode == BattleMode.STREAM) {
+                SpectatorFooter()
+            } else {
+                ArenaCommandDeck(
+                    ui = ui,
+                    onSummon = vm::summon,
+                    onSkill = vm::useSkill,
+                    onEmoji = vm::sendEmoji,
+                    onOpenSkillInfo = { showSkillInfo = true },
+                )
+            }
         }
 
         AnimatedVisibility(
@@ -185,6 +192,10 @@ fun MiniBattleArenaScreen(
         ui.result?.let { result ->
             BattleResultOverlay(result = result, onExit = onExit)
         }
+    }
+
+    if (showSkillInfo) {
+        SkillInfoDialog(onDismiss = { showSkillInfo = false })
     }
 
     if (confirmExit) {
@@ -512,11 +523,63 @@ private fun FieldUnitView(
 }
 
 @Composable
+private fun SpectatorFooter() {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .squircleClip(18.dp)
+                .background(Color.White.copy(alpha = 0.1f))
+                .border(1.dp, Color.White.copy(alpha = 0.16f), SquircleShape(18.dp))
+                .padding(vertical = 12.dp, horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.str_battle_spectator_mode),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF7DD3FC),
+        )
+    }
+}
+
+@Composable
+private fun SkillInfoDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.str_battle_skill_info_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                BattleSkill.entries.forEach { sk ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = skillLabel(sk),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = skillDesc(sk),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.str_battle_confirm))
+            }
+        },
+    )
+}
+
+@Composable
 private fun ArenaCommandDeck(
     ui: MiniBattleArenaUiState,
     onSummon: (String) -> Unit,
     onSkill: (BattleSkill) -> Unit,
     onEmoji: (Int) -> Unit,
+    onOpenSkillInfo: () -> Unit,
 ) {
     Column(
         modifier =
@@ -580,15 +643,32 @@ private fun ArenaCommandDeck(
             }
         }
 
-        // Skills row
+        // Skills row + info button
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SkillChip(BattleSkill.WEAK_POINT, Icons.Outlined.Bolt, Modifier.weight(1f), onSkill)
             SkillChip(BattleSkill.INSTINCT, Icons.Outlined.Shield, Modifier.weight(1f), onSkill)
             SkillChip(BattleSkill.FULL_RESTORE, Icons.Outlined.Favorite, Modifier.weight(1f), onSkill)
             SkillChip(BattleSkill.MANA_BREAK, Icons.Outlined.FlashOff, Modifier.weight(1f), onSkill)
+            Box(
+                modifier =
+                    Modifier
+                        .size(34.dp)
+                        .squircleClip(12.dp)
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .hapticClick(onClick = onOpenSkillInfo),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Outlined.Info,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
 
         // Quick emojis
@@ -687,6 +767,15 @@ private fun BattleResultOverlay(
         }
     }
 }
+
+@Composable
+private fun skillDesc(skill: BattleSkill): String =
+    when (skill) {
+        BattleSkill.WEAK_POINT -> stringResource(R.string.str_battle_skill_weak_point_desc)
+        BattleSkill.INSTINCT -> stringResource(R.string.str_battle_skill_instinct_desc)
+        BattleSkill.FULL_RESTORE -> stringResource(R.string.str_battle_skill_full_restore_desc)
+        BattleSkill.MANA_BREAK -> stringResource(R.string.str_battle_skill_mana_break_desc)
+    }
 
 @Composable
 private fun skillLabel(skill: BattleSkill): String =

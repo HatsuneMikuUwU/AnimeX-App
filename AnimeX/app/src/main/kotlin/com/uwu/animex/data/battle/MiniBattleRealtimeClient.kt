@@ -42,6 +42,20 @@ sealed interface BattleRealtimeEvent {
         val message: String,
     ) : BattleRealtimeEvent
 
+    data class StreamWait(
+        val message: String,
+    ) : BattleRealtimeEvent
+
+    data object StreamJoined : BattleRealtimeEvent
+
+    data class StreamReady(
+        val roomId: String,
+    ) : BattleRealtimeEvent
+
+    data class StreamFailed(
+        val message: String,
+    ) : BattleRealtimeEvent
+
     data class LoadingAssets(
         val players: List<BattleAssetPlayer>,
     ) : BattleRealtimeEvent
@@ -172,6 +186,24 @@ class MiniBattleRealtimeClient(
 
     fun sendCancel(roomId: String): Boolean =
         sendEnvelope("do_cancel", roomId)
+
+    fun sendStreamSubscribe(
+        usernamePlayerA: String,
+        usernamePlayerB: String,
+    ): Boolean {
+        val obj =
+            JsonObject().apply {
+                addProperty("event", "do_stream_subscribe")
+                addProperty("usernamePlayerA", usernamePlayerA.trim())
+                addProperty("usernamePlayerB", usernamePlayerB.trim())
+            }
+        return sendRaw(obj)
+    }
+
+    fun sendStreamCancel(): Boolean {
+        val obj = JsonObject().apply { addProperty("event", "do_stream_cancel") }
+        return sendRaw(obj)
+    }
 
     fun sendGetLoadingAssets(roomId: String): Boolean =
         sendEnvelope("get_loading_assets", roomId)
@@ -436,6 +468,11 @@ class MiniBattleRealtimeClient(
             "wait_failed" -> _events.tryEmit(BattleRealtimeEvent.WaitStatus("FAILED", json.optString("message")))
             "wait_reconnect" ->
                 _events.tryEmit(BattleRealtimeEvent.WaitStatus("RECONNECT", json.optString("status")))
+
+            "stream_wait" -> _events.tryEmit(BattleRealtimeEvent.StreamWait(json.optString("message")))
+            "stream_joined" -> _events.tryEmit(BattleRealtimeEvent.StreamJoined)
+            "stream_ready" -> _events.tryEmit(BattleRealtimeEvent.StreamReady(json.optString("roomId")))
+            "stream_failed" -> _events.tryEmit(BattleRealtimeEvent.StreamFailed(json.optString("message")))
 
             "loading_assets" -> {
                 val data = json.get("data")?.takeIf { it.isJsonObject }?.asJsonObject ?: return

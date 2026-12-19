@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Shield
@@ -77,6 +80,7 @@ import com.uwu.animex.data.battle.BattleInfo
 import com.uwu.animex.data.battle.BattleMode
 import com.uwu.animex.data.battle.BattlePokemon
 import com.uwu.animex.data.battle.BattleRankEntry
+import com.uwu.animex.data.battle.BattleSliderItem
 import com.uwu.animex.data.battle.BattleSlot
 import com.uwu.animex.data.battle.MiniBattleApi
 import com.uwu.animex.data.user.UserSession
@@ -105,6 +109,7 @@ private enum class LobbySheet {
     HISTORY,
     BANNED,
     VS_INPUT,
+    STREAM_INPUT,
 }
 
 @Composable
@@ -195,6 +200,11 @@ fun MiniBattleLobbyScreen(
                         ) {
                             Icon(Icons.Outlined.Block, contentDescription = null)
                         }
+                        FilledTonalIconButton(
+                            onClick = { activeSheet = LobbySheet.STREAM_INPUT },
+                        ) {
+                            Icon(Icons.Outlined.LiveTv, contentDescription = null)
+                        }
                     }
                 },
             )
@@ -250,6 +260,11 @@ fun MiniBattleLobbyScreen(
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
                             ) {
+                                if (ui.sliders.isNotEmpty()) {
+                                    item(key = "sliders") {
+                                        BattleSliderRow(sliders = ui.sliders)
+                                    }
+                                }
                                 item(key = "stats") {
                                     BattleProfileCard(info = ui.info)
                                 }
@@ -397,8 +412,83 @@ fun MiniBattleLobbyScreen(
                 onDismiss = { activeSheet = null },
             )
 
+        LobbySheet.STREAM_INPUT ->
+            StreamWatchDialog(
+                onStart = { playerA, playerB ->
+                    activeSheet = null
+                    viewModel.startStreamWatch(playerA, playerB)
+                },
+                onDismiss = { activeSheet = null },
+            )
+
         null -> Unit
     }
+}
+
+@Composable
+private fun BattleSliderRow(sliders: List<BattleSliderItem>) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(sliders, key = { "sl:${it.id}" }) { slider ->
+            AsyncImage(
+                model = slider.image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .width(260.dp)
+                        .aspectRatio(16f / 7f)
+                        .squircleClip(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StreamWatchDialog(
+    onStart: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var playerA by remember { mutableStateOf("") }
+    var playerB by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.str_battle_stream_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.str_battle_stream_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = playerA,
+                    onValueChange = { playerA = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.str_battle_stream_player_a)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = playerB,
+                    onValueChange = { playerB = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.str_battle_stream_player_b)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onStart(playerA.trim(), playerB.trim()) },
+                enabled = playerA.trim().isNotEmpty() && playerB.trim().isNotEmpty(),
+            ) {
+                Text(stringResource(R.string.str_battle_stream_watch))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.str_cancel))
+            }
+        },
+    )
 }
 
 @Composable
@@ -905,6 +995,8 @@ private fun PokemonDetailSheet(
     var addAtk by remember(pokemon.id, pokemon.point) { mutableIntStateOf(0) }
     var addDef by remember(pokemon.id, pokemon.point) { mutableIntStateOf(0) }
     var addSpd by remember(pokemon.id, pokemon.point) { mutableIntStateOf(0) }
+    var confirmUpgrade by remember(pokemon.id) { mutableStateOf(false) }
+    var confirmReset by remember(pokemon.id) { mutableStateOf(false) }
     val used = addHp + addAtk + addDef + addSpd
     val remaining = (pokemon.point - used).coerceAtLeast(0)
 
@@ -957,14 +1049,14 @@ private fun PokemonDetailSheet(
                 }
                 if (pokemon.upgradeCost > 0) {
                     FilledTonalButton(
-                        onClick = onUpgrade,
+                        onClick = { confirmUpgrade = true },
                         enabled = !updating,
                     ) {
                         Text(stringResource(R.string.fmt_battle_upgrade, pokemon.upgradeCost))
                     }
                 }
                 OutlinedButton(
-                    onClick = onReset,
+                    onClick = { confirmReset = true },
                     enabled = !updating,
                 ) {
                     Text(stringResource(R.string.str_battle_reset))
@@ -972,6 +1064,52 @@ private fun PokemonDetailSheet(
             }
             Spacer(Modifier.height(12.dp))
         }
+    }
+
+    if (confirmUpgrade) {
+        AlertDialog(
+            onDismissRequest = { confirmUpgrade = false },
+            title = { Text(stringResource(R.string.str_battle_upgrade_confirm_title)) },
+            text = { Text(stringResource(R.string.fmt_battle_upgrade_confirm_desc, pokemon.upgradeCost)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirmUpgrade = false
+                        onUpgrade()
+                    },
+                ) {
+                    Text(stringResource(R.string.str_battle_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmUpgrade = false }) {
+                    Text(stringResource(R.string.str_cancel))
+                }
+            },
+        )
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text(stringResource(R.string.str_battle_reset_confirm_title)) },
+            text = { Text(stringResource(R.string.str_battle_reset_confirm_desc)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirmReset = false
+                        onReset()
+                    },
+                ) {
+                    Text(stringResource(R.string.str_battle_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) {
+                    Text(stringResource(R.string.str_cancel))
+                }
+            },
+        )
     }
 }
 
