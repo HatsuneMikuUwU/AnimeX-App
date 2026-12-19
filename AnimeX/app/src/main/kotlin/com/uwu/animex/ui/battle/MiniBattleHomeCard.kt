@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.SportsEsports
@@ -29,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
-import top.yukonga.miuix.kmp.squircle.SquircleShape
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
@@ -60,7 +60,7 @@ fun MiniBattleHomeCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                shape = SquircleShape(16.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = cs.primary.copy(alpha = 0.16f),
                 modifier = Modifier.size(48.dp),
             ) {
@@ -102,7 +102,7 @@ fun MiniBattleHomeCard(
             }
             Spacer(Modifier.width(8.dp))
             Surface(
-                shape = SquircleShape(14.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = cs.primary,
             ) {
                 Row(
@@ -131,7 +131,7 @@ fun MiniBattleHomeCard(
 private fun BattleModeChip(label: String) {
     val cs = MaterialTheme.colorScheme
     Surface(
-        shape = SquircleShape(8.dp),
+        shape = RoundedCornerShape(8.dp),
         color = cs.surface.copy(alpha = 0.65f),
     ) {
         Text(

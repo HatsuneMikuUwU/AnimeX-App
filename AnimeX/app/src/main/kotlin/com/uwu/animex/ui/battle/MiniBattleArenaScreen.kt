@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Bolt
@@ -73,7 +74,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.MiniBattleArenaUiState
 import com.uwu.animex.ui.viewmodel.MiniBattleArenaViewModel
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.squircle.SquircleShape
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private val BATTLE_EMOJIS = listOf("🔥", "⚡", "😎", "😱", "💪", "😂")
@@ -243,13 +243,14 @@ private fun ArenaTopHud(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             FloatingGlassButton(
+                contentDescription = null,
                 onClick = onRequestExit,
                 backdrop = backdrop,
             ) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
             }
             Surface(
-                shape = SquircleShape(14.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = Color.White.copy(alpha = 0.14f),
             ) {
                 Row(
@@ -273,7 +274,7 @@ private fun ArenaTopHud(
                 }
             }
             Surface(
-                shape = SquircleShape(12.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = Color.White.copy(alpha = 0.12f),
             ) {
                 Text(
@@ -361,7 +362,7 @@ private fun ArenaStage(
             modifier
                 .squircleClip(24.dp)
                 .background(Color.White.copy(alpha = 0.06f))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), SquircleShape(24.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
                 .padding(14.dp),
     ) {
         Column(
@@ -395,7 +396,7 @@ private fun ArenaStage(
                 when {
                     skillEv != null -> {
                         Surface(
-                            shape = SquircleShape(14.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = Color(0xFF6366F1).copy(alpha = 0.85f),
                         ) {
                             Text(
@@ -411,7 +412,7 @@ private fun ArenaStage(
                     emojiEv != null -> {
                         val symbol = BATTLE_EMOJIS.getOrElse(emojiEv.emojiIndex) { "🔥" }
                         Surface(
-                            shape = SquircleShape(14.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = Color.White.copy(alpha = 0.18f),
                         ) {
                             Text(
@@ -493,7 +494,7 @@ private fun FieldUnitView(
                         else -> "-${dmg.damage}"
                     }
                 Surface(
-                    shape = SquircleShape(8.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = if (dmg.isCrit) Color(0xFFF59E0B) else Color(0xFFEF4444),
                 ) {
                     Text(
@@ -530,7 +531,7 @@ private fun SpectatorFooter() {
                 .fillMaxWidth()
                 .squircleClip(18.dp)
                 .background(Color.White.copy(alpha = 0.1f))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), SquircleShape(18.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(18.dp))
                 .padding(vertical = 12.dp, horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -587,7 +588,7 @@ private fun ArenaCommandDeck(
                 .fillMaxWidth()
                 .squircleClip(22.dp)
                 .background(Color.White.copy(alpha = 0.1f))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), SquircleShape(22.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(22.dp))
                 .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -678,7 +679,7 @@ private fun ArenaCommandDeck(
         ) {
             BATTLE_EMOJIS.forEachIndexed { idx, emoji ->
                 Surface(
-                    shape = SquircleShape(10.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color.White.copy(alpha = 0.1f),
                     modifier = Modifier.hapticClick { onEmoji(idx) },
                 ) {

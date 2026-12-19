@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,12 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Block
@@ -54,6 +55,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -96,12 +98,10 @@ import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.rememberBottomSheetState
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.MatchmakingState
 import com.uwu.animex.ui.viewmodel.MiniBattleLobbyEvent
 import com.uwu.animex.ui.viewmodel.MiniBattleLobbyViewModel
-import top.yukonga.miuix.kmp.squircle.SquircleShape
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private enum class LobbySheet {
@@ -220,7 +220,7 @@ fun MiniBattleLobbyScreen(
                         AnimatedEmptyState(
                             icon = Icons.Outlined.SportsEsports,
                             title = stringResource(R.string.str_mini_battle),
-                            subtitle = stringResource(R.string.str_battle_login_required),
+                            message = stringResource(R.string.str_battle_login_required),
                         )
                         Button(onClick = onOpenLogin) {
                             Text(stringResource(R.string.str_battle_sign_in))
@@ -255,7 +255,7 @@ fun MiniBattleLobbyScreen(
                                     PaddingValues(
                                         start = 16.dp,
                                         end = 16.dp,
-                                        top = contentTopPadding(pad) + 8.dp,
+                                        top = contentTopPadding() + 8.dp,
                                         bottom = 24.dp + LocalBottomInset.current,
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -523,7 +523,7 @@ private fun BattleProfileCard(info: BattleInfo) {
                 }
             }
             Surface(
-                shape = SquircleShape(12.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = cs.primaryContainer,
             ) {
                 Text(
@@ -697,7 +697,7 @@ private fun BattleTeamSlotsCard(
                                 Modifier
                                     .size(56.dp)
                                     .squircleClip(14.dp)
-                                    .border(1.dp, cs.outlineVariant, SquircleShape(14.dp)),
+                                    .border(1.dp, cs.outlineVariant, RoundedCornerShape(14.dp)),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(Icons.Outlined.Add, contentDescription = null, tint = cs.onSurfaceVariant)
@@ -728,7 +728,7 @@ private fun BattleTeamSlotsCard(
                         )
                     }
                     Surface(
-                        shape = SquircleShape(10.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = if (slot.isDefense) cs.secondaryContainer else cs.primaryContainer,
                         modifier = Modifier.hapticClick { onToggleMode(slot.index) },
                     ) {
@@ -832,7 +832,7 @@ private fun BattlePokemonRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                Surface(shape = SquircleShape(8.dp), color = cs.primaryContainer) {
+                Surface(shape = RoundedCornerShape(8.dp), color = cs.primaryContainer) {
                     Text(
                         text = "Lv.${pokemon.lv}",
                         style = MaterialTheme.typography.labelSmall,
@@ -841,7 +841,7 @@ private fun BattlePokemonRow(
                     )
                 }
                 if (pokemon.point > 0) {
-                    Surface(shape = SquircleShape(8.dp), color = cs.tertiaryContainer) {
+                    Surface(shape = RoundedCornerShape(8.dp), color = cs.tertiaryContainer) {
                         Text(
                             text = "+${pokemon.point} PT",
                             style = MaterialTheme.typography.labelSmall,
@@ -1323,7 +1323,7 @@ private fun HistorySheet(
                             )
                         }
                         Surface(
-                            shape = SquircleShape(10.dp),
+                            shape = RoundedCornerShape(10.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Text(
