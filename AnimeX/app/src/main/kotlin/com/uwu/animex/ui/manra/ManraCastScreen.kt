@@ -561,7 +561,10 @@ private fun ManraCastGalleryPanel(
 
     val panelBackdrop = rememberBlurBackdrop()
     Surface(
-        modifier = Modifier.fillMaxSize().layerBackdrop(panelBackdrop),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .then(if (panelBackdrop != null) Modifier.layerBackdrop(panelBackdrop) else Modifier),
         shape = RoundedCornerShape(topStart = 28.dp),
         color = cs.surfaceContainer,
     ) {
@@ -826,7 +829,9 @@ private fun ManraCastGalleryPanel(
                         Modifier
                             .fillMaxSize()
                             .background(Color.Black.copy(alpha = 0.92f))
-                            .layerBackdrop(backdrop)
+                            .then(
+                                if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier,
+                            )
                             .clickable { previewUrl = null },
                     contentAlignment = Alignment.Center,
                 ) {

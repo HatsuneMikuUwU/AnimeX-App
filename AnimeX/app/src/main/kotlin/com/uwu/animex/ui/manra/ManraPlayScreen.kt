@@ -471,7 +471,12 @@ fun ManraPlayScreen(
     val hasNextChapter = chapterIds.isNotEmpty() && activeChapterIdx + 1 in chapterIds.indices
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        Box(Modifier.fillMaxSize().background(Color.Black).layerBackdrop(backdrop)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+        ) {
             when {
                 loading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

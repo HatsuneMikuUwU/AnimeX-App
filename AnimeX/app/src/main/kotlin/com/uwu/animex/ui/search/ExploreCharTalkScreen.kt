@@ -304,7 +304,12 @@ fun ExploreCharTalkScreen(
             .calculateBottomPadding()
 
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
-        Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest).layerBackdrop(backdrop)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(cs.surfaceContainerLowest)
+                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+        ) {
             when {
                 !loggedIn -> {
                     Box(Modifier.fillMaxSize().padding(top = statusTop + 56.dp)) {
