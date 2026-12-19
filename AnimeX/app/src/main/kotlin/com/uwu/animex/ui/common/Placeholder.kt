@@ -482,10 +482,6 @@ fun HomePlaceholder() {
                     SectionHeaderPlaceholder()
                     PosterRowPlaceholder(scale)
                 }
-                HomeSection.MiniBattle -> if (animeinAccountEnabled) {
-                    SectionHeaderPlaceholder()
-                    BannerPlaceholder(Modifier.padding(horizontal = 16.dp).height(96.dp))
-                }
                 HomeSection.ContinueWatching -> {
                     SectionHeaderPlaceholder()
                     ContinueRowPlaceholder(scale)

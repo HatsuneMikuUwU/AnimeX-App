@@ -174,8 +174,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
     val sections =
         layout.order.filter {
             (it != HomeSection.Cuplix || cuplixEnabled) &&
-                (it != HomeSection.Manra || animeinAccountEnabled) &&
-                (it != HomeSection.MiniBattle || animeinAccountEnabled)
+                (it != HomeSection.Manra || animeinAccountEnabled)
         }
     val sheetState =
         rememberBottomSheetState(

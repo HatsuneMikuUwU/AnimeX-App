@@ -41,8 +41,6 @@ import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.background.rememberActiveBackground
-import com.uwu.animex.ui.battle.MiniBattleArenaScreen
-import com.uwu.animex.ui.battle.MiniBattleLobbyScreen
 import com.uwu.animex.ui.chat.GlobalChatScreen
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
@@ -308,8 +306,7 @@ fun App() {
                     onboarding ||
                     top is Route.Cuplix ||
                     top is Route.Nobar ||
-                    top is Route.ManraPlay ||
-                    top is Route.MiniBattleArena
+                    top is Route.ManraPlay
             val playerBackdrop =
                 rememberBlurBackdrop(
                     enabled =
@@ -418,7 +415,6 @@ fun App() {
                                         nav.push(Route.Cuplix(cuplixKey(clip)))
                                     },
                                     onOpenManra = { nav.push(Route.ManraDetail(it)) },
-                                    onOpenMiniBattle = { nav.push(Route.MiniBattleLobby()) },
                                     onOpenProfile = { showSettings = true },
                                     onOpenNotifications = { nav.push(Route.Notifications()) },
                                     onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
@@ -594,26 +590,6 @@ fun App() {
                                     onBack = { nav.pop() },
                                     onNeedLogin = openAnimeinLogin,
                                     onOpenUserProfile = { uid, uname -> openAnimeinProfile(uid, uname, null) },
-                                )
-                            }
-                        }
-                        entry<Route.MiniBattleLobby>(swipeDismiss = NavSwipeDirection.None) { key ->
-                            pages.Page(key) {
-                                MiniBattleLobbyScreen(
-                                    onBack = { nav.pop() },
-                                    onOpenLogin = openAnimeinLogin,
-                                    onEnterArena = { roomId, mode ->
-                                        nav.push(Route.MiniBattleArena(roomId, mode.wireValue))
-                                    },
-                                )
-                            }
-                        }
-                        entry<Route.MiniBattleArena>(swipeDismiss = NavSwipeDirection.None) { key ->
-                            pages.Page(key) {
-                                MiniBattleArenaScreen(
-                                    roomId = key.roomId,
-                                    modeWire = key.mode,
-                                    onExit = { nav.pop() },
                                 )
                             }
                         }

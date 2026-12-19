@@ -9,7 +9,6 @@ import androidx.compose.material.icons.outlined.Leaderboard
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.uwu.animex.data.local.HomeSection
@@ -19,7 +18,6 @@ val HomeSection.icon: ImageVector
         when (this) {
             HomeSection.Cuplix -> Icons.Outlined.PlayCircleOutline
             HomeSection.Manra -> Icons.Outlined.AutoStories
-            HomeSection.MiniBattle -> Icons.Outlined.SportsEsports
             HomeSection.ContinueWatching -> Icons.Outlined.History
             HomeSection.NewEpisodes -> Icons.Outlined.NewReleases
             HomeSection.Hot -> Icons.Outlined.LocalFireDepartment

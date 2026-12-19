@@ -131,25 +131,6 @@ object NativeCore {
     const val MANRA_CAST_COMMENT_SEND = 123
     const val MANRA_CAST_GIFT = 124
     const val MANRA_CAST_GIFT_SEND = 125
-    const val BATTLE_INFO = 126
-    const val BATTLE_SLOT_SAVE = 127
-    const val BATTLE_POKEMON_LIST = 128
-    const val BATTLE_POKEMON_STATUS_UP = 129
-    const val BATTLE_POKEMON_STATUS_UPGRADE = 130
-    const val BATTLE_POKEMON_STATUS_RESET = 131
-    const val BATTLE_RANK_LIST = 132
-    const val BATTLE_HISTORY = 133
-    const val BATTLE_BANNED_NOW = 134
-    const val BATTLE_BANNED_NEXT = 135
-    const val BATTLE_BANNED_LIST = 136
-    const val BATTLE_BANNED_DO = 137
-    const val BATTLE_REALTIME_RANK = 138
-    const val BATTLE_REALTIME_TRAINING = 139
-    const val BATTLE_REALTIME_VS = 140
-    const val BATTLE_REALTIME_ROOM_INFO = 141
-    const val BATTLE_SLIDER_LIST = 142
-    const val BATTLE_ASSETS_BASE = 143
-    const val BATTLE_POKEMON_GIF_BASE = 144
 
     init {
         System.loadLibrary("animexcore")

@@ -16,7 +16,6 @@ enum class HomeSection(
 ) {
     Cuplix("cuplix", { "Cuplix" }),
     Manra("manra", { AppStrings.get(R.string.str_manra) }),
-    MiniBattle("mini_battle", { AppStrings.get(R.string.str_mini_battle) }),
     ContinueWatching("history", { AppStrings.get(R.string.str_continue_watching) }),
     NewEpisodes("update", { AppStrings.get(R.string.str_new_episodes) }),
     Hot("hot", { AppStrings.get(R.string.str_trending) }),

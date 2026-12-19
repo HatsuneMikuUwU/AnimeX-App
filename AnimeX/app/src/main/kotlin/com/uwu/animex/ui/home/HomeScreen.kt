@@ -53,7 +53,6 @@ import com.uwu.animex.ui.common.WaitingRow
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.rememberContinueWatching
-import com.uwu.animex.ui.battle.MiniBattleHomeCard
 import com.uwu.animex.ui.manra.ManraRow
 import com.uwu.animex.ui.schedule.DAYS
 import com.uwu.animex.ui.viewmodel.HomeViewModel
@@ -67,7 +66,6 @@ fun HomeScreen(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
     onOpenManra: (String) -> Unit = {},
-    onOpenMiniBattle: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
     scheduleViewModel: ScheduleViewModel = viewModel(),
 ) {
@@ -102,18 +100,7 @@ fun HomeScreen(
             },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(
-                data,
-                layout,
-                scheduleState,
-                listState,
-                onOpen,
-                onMore,
-                onPlay,
-                onPlayCuplix,
-                onOpenManra,
-                onOpenMiniBattle,
-            )
+            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
         }
     }
 }
@@ -129,7 +116,6 @@ private fun HomeContent(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     onPlayCuplix: (Cuplix) -> Unit,
     onOpenManra: (String) -> Unit,
-    onOpenMiniBattle: () -> Unit,
 ) {
     val localHistory by History.items.collectAsStateWithLifecycle()
     val continueWatching = rememberContinueWatching(localHistory)
@@ -219,20 +205,6 @@ private fun HomeContent(
                         item(key = "content:Manra") {
                             Box(animateItemExpressive()) {
                                 ManraRow(manraItems, onOpenManra)
-                            }
-                        }
-                    }
-
-                HomeSection.MiniBattle ->
-                    if (animeinAccountEnabled) {
-                        item(key = "header:MiniBattle") {
-                            Box(animateItemExpressive()) {
-                                SectionHeader(entry.title, onOpenMiniBattle, icon = entry.icon)
-                            }
-                        }
-                        item(key = "content:MiniBattle") {
-                            Box(animateItemExpressive()) {
-                                MiniBattleHomeCard(onOpenLobby = onOpenMiniBattle)
                             }
                         }
                     }
