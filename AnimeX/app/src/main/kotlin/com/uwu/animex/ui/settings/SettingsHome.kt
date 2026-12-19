@@ -170,7 +170,12 @@ internal fun HomeGroup() {
 private fun HomeSectionSheet(onDismiss: () -> Unit) {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
-    val sections = layout.order.filter { it != HomeSection.Cuplix || cuplixEnabled }
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val sections =
+        layout.order.filter {
+            (it != HomeSection.Cuplix || cuplixEnabled) &&
+                (it != HomeSection.Manra || animeinAccountEnabled)
+        }
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,

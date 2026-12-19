@@ -2,6 +2,7 @@ package com.uwu.animex.ui.home
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.HourglassTop
 import androidx.compose.material.icons.outlined.Leaderboard
@@ -16,6 +17,7 @@ val HomeSection.icon: ImageVector
     get() =
         when (this) {
             HomeSection.Cuplix -> Icons.Outlined.PlayCircleOutline
+            HomeSection.Manra -> Icons.Outlined.AutoStories
             HomeSection.ContinueWatching -> Icons.Outlined.History
             HomeSection.NewEpisodes -> Icons.Outlined.NewReleases
             HomeSection.Hot -> Icons.Outlined.LocalFireDepartment

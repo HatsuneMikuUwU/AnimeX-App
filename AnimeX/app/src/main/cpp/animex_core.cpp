@@ -366,6 +366,54 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/manra/npc_talk/talk");
   case MANRA_NPC_TALK_CHOOSE:
     return OBFUSCATED_TEXT("data/manra/npc_talk/choose");
+  case MANRA_LIST:
+    return OBFUSCATED_TEXT("data/manra/list");
+  case MANRA_DETAIL:
+    return OBFUSCATED_TEXT("data/manra/detail");
+  case MANRA_LIKE:
+    return OBFUSCATED_TEXT("data/manra/like");
+  case MANRA_PROGRESS:
+    return OBFUSCATED_TEXT("data/manra/progress");
+  case MANRA_PROGRESS_SAVE:
+    return OBFUSCATED_TEXT("data/manra/progress/save");
+  case MANRA_PROGRESS_CHAPTER_FINISH:
+    return OBFUSCATED_TEXT("data/manra/progress/chapter_finish");
+  case MANRA_PROGRESS_RESET:
+    return OBFUSCATED_TEXT("data/manra/progress/reset");
+  case MANRA_CHAPTER_PLAY:
+    return OBFUSCATED_TEXT("data/manra/chapter/play");
+  case MANRA_CHAPTER_CHOOSE:
+    return OBFUSCATED_TEXT("data/manra/chapter/choose");
+  case MANRA_CHAPTER_LIKE:
+    return OBFUSCATED_TEXT("data/manra/chapter/like");
+  case MANRA_CHAPTER_VIEW:
+    return OBFUSCATED_TEXT("data/manra/chapter/view");
+  case MANRA_CHAPTER_COMMENT:
+    return OBFUSCATED_TEXT("data/manra/chapter/comment");
+  case MANRA_CHAPTER_COMMENT_SEND:
+    return OBFUSCATED_TEXT("data/manra/chapter/comment/send");
+  case MANRA_CHAPTER_COMMENT_LIKE:
+    return OBFUSCATED_TEXT("data/manra/chapter/comment/like");
+  case MANRA_CHAPTER_COMMENT_DISLIKE:
+    return OBFUSCATED_TEXT("data/manra/chapter/comment/dislike");
+  case MANRA_CAST_PANEL:
+    return OBFUSCATED_TEXT("data/manra/cast/panel");
+  case MANRA_CAST_LIKE:
+    return OBFUSCATED_TEXT("data/manra/cast/like");
+  case MANRA_CAST_GALLERY:
+    return OBFUSCATED_TEXT("data/manra/cast/gallery");
+  case MANRA_CAST_GALLERY_UP:
+    return OBFUSCATED_TEXT("data/manra/cast/gallery/up");
+  case MANRA_CAST_GALLERY_UPLOAD:
+    return OBFUSCATED_TEXT("data/manra/cast/gallery/upload");
+  case MANRA_CAST_COMMENT:
+    return OBFUSCATED_TEXT("data/manra/cast/comment");
+  case MANRA_CAST_COMMENT_SEND:
+    return OBFUSCATED_TEXT("data/manra/cast/comment/send");
+  case MANRA_CAST_GIFT:
+    return OBFUSCATED_TEXT("data/manra/cast/gift");
+  case MANRA_CAST_GIFT_SEND:
+    return OBFUSCATED_TEXT("data/manra/cast/gift/send");
 
   default:
     return "";
@@ -376,6 +424,12 @@ bool isVolatilePath(const std::string &path) {
   return path.find(OBFUSCATED_TEXT("streamnew")) != std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/tv/")) != std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/manra/npc_talk/")) !=
+             std::string::npos ||
+         path.find(OBFUSCATED_TEXT("data/manra/progress")) !=
+             std::string::npos ||
+         path.find(OBFUSCATED_TEXT("data/manra/chapter/")) !=
+             std::string::npos ||
+         path.find(OBFUSCATED_TEXT("data/manra/cast/")) !=
              std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/movie/stream/use_server_user")) !=
              std::string::npos;
@@ -419,6 +473,7 @@ bool isPrivatePath(const std::string &path) {
          trimmed == OBFUSCATED_TEXT("data/community/home_bag") ||
          trimmed == OBFUSCATED_TEXT("3/2/episode/updater") ||
          startsWithText(trimmed, OBFUSCATED_TEXT("data/manra/npc_talk/")) ||
+         startsWithText(trimmed, OBFUSCATED_TEXT("data/manra/progress")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("data/updater/")) ||
          startsWithText(trimmed, OBFUSCATED_TEXT("transaction_external/"));
 }

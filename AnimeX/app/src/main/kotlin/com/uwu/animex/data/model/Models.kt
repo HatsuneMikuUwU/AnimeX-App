@@ -7,6 +7,7 @@ import com.google.gson.annotations.SerializedName
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
+import com.uwu.animex.data.manra.ManraSummary
 
 class FlexibleGenreAdapter : TypeAdapter<String?>() {
     override fun write(
@@ -257,6 +258,7 @@ data class HomeData(
     val cuplix: List<Cuplix> = emptyList(),
     val cuplixNext: CuplixNext? = null,
     val cuplixToken: Long = 0L,
+    val manra: List<ManraSummary> = emptyList(),
 )
 
 data class ExploreItem(

@@ -1,8 +1,8 @@
 package com.uwu.animex.ui.navigation
 
-import java.util.UUID
 import kotlinx.serialization.Serializable
 import top.yukonga.miuix.kmp.nav.core.NavKey
+import java.util.UUID
 
 private fun newUid(): String = UUID.randomUUID().toString()
 
@@ -90,6 +90,34 @@ sealed interface Route : NavKey {
         val npcId: String,
         val npcName: String = "",
         val npcImage: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class ManraList(
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class ManraDetail(
+        val manraId: String,
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class ManraPlay(
+        val manraId: String,
+        val chapterId: String,
+        val manraTitle: String = "",
+        val chapterTitle: String = "",
+        val chapterIds: List<String> = emptyList(),
+        val chapterIndex: Int = 0,
+        val startFromBeginning: Boolean = false,
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class ManraCast(
+        val castId: String,
+        val npcId: String = "",
+        val castName: String = "",
+        val castImage: String = "",
         override val uid: String = newUid(),
     ) : Route
 

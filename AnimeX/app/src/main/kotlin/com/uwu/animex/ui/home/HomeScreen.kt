@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
@@ -47,6 +48,7 @@ import com.uwu.animex.ui.common.WaitingRow
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.rememberContinueWatching
+import com.uwu.animex.ui.manra.ManraRow
 import com.uwu.animex.ui.schedule.DAYS
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
@@ -58,6 +60,7 @@ fun HomeScreen(
     onMore: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
+    onOpenManra: (String) -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
     scheduleViewModel: ScheduleViewModel = viewModel(),
 ) {
@@ -92,7 +95,7 @@ fun HomeScreen(
             },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix)
+            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
         }
     }
 }
@@ -107,11 +110,13 @@ private fun HomeContent(
     onMore: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     onPlayCuplix: (Cuplix) -> Unit,
+    onOpenManra: (String) -> Unit,
 ) {
     val localHistory by History.items.collectAsStateWithLifecycle()
     val continueWatching = rememberContinueWatching(localHistory)
     val cuplixFeed by CuplixHomeFeed.state.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val cuplixSeeded = cuplixFeed.baseToken == h.cuplixToken
     val cuplixView =
         if (cuplixSeeded || cuplixFeed.clips.isNotEmpty()) {
@@ -172,6 +177,20 @@ private fun HomeContent(
                                     onLoadMore = CuplixHomeFeed::loadMore,
                                     onRetryLoadMore = CuplixHomeFeed::retryLoadMore,
                                 )
+                            }
+                        }
+                    }
+
+                HomeSection.Manra ->
+                    if (animeinAccountEnabled && h.manra.isNotEmpty()) {
+                        item(key = "header:Manra") {
+                            Box(animateItemExpressive()) {
+                                SectionHeader(entry.title, { onMore("manra") }, icon = entry.icon)
+                            }
+                        }
+                        item(key = "content:Manra") {
+                            Box(animateItemExpressive()) {
+                                ManraRow(h.manra, onOpenManra)
                             }
                         }
                     }

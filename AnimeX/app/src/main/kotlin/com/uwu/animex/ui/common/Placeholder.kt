@@ -407,6 +407,10 @@ fun HomePlaceholder() {
                     SectionHeaderPlaceholder()
                     CuplixRowPlaceholder()
                 }
+                HomeSection.Manra -> {
+                    SectionHeaderPlaceholder()
+                    PosterRowPlaceholder()
+                }
                 HomeSection.ContinueWatching -> {
                     SectionHeaderPlaceholder()
                     ContinueRowPlaceholder()

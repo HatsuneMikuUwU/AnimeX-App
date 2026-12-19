@@ -239,6 +239,7 @@ fun MainScreen(
     onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
+    onOpenManra: (String) -> Unit = {},
     onOpenProfile: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     onOpenGlobalChat: () -> Unit = {},
@@ -540,7 +541,7 @@ fun MainScreen(
                             ) { currentTab ->
                                 tabStateHolder.SaveableStateProvider(key = currentTab) {
                                     when (currentTab) {
-                                        0 -> HomeScreen(onOpen, onMore, onPlay, onPlayCuplix)
+                                        0 -> HomeScreen(onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
                                         1 -> ScheduleScreen(onOpen)
                                         2 ->
                                             ExploreScreen(

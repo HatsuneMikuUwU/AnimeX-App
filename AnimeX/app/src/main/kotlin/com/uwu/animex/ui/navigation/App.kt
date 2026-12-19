@@ -63,6 +63,10 @@ import com.uwu.animex.ui.list.FilterListScreen
 import com.uwu.animex.ui.list.ListScreen
 import com.uwu.animex.ui.main.MainScreen
 import com.uwu.animex.ui.mal.MalProfileScreen
+import com.uwu.animex.ui.manra.ManraCastScreen
+import com.uwu.animex.ui.manra.ManraDetailScreen
+import com.uwu.animex.ui.manra.ManraListScreen
+import com.uwu.animex.ui.manra.ManraPlayScreen
 import com.uwu.animex.ui.notifications.AdminNotifyScreen
 import com.uwu.animex.ui.notifications.NotificationCenterScreen
 import com.uwu.animex.ui.onboarding.OnboardingScreen
@@ -301,7 +305,8 @@ fun App() {
                     playerInPip ||
                     onboarding ||
                     top is Route.Cuplix ||
-                    top is Route.Nobar
+                    top is Route.Nobar ||
+                    top is Route.ManraPlay
             val playerBackdrop =
                 rememberBlurBackdrop(
                     enabled =
@@ -386,7 +391,13 @@ fun App() {
                                 MainScreen(
                                     onOpenUpdate = { nav.push(Route.Update()) },
                                     onOpen = { nav.push(Route.Detail(it)) },
-                                    onMore = { nav.push(if (it == "cuplix") Route.Clips() else Route.Listing(it)) },
+                                    onMore = {
+                                        when (it) {
+                                            "cuplix" -> nav.push(Route.Clips())
+                                            "manra" -> nav.push(Route.ManraList())
+                                            else -> nav.push(Route.Listing(it))
+                                        }
+                                    },
                                     onFilter = { kind, id, title -> openFilter(kind, id, title) },
                                     onOpenCategory = { nav.push(Route.Category()) },
                                     onOpenStudio = { nav.push(Route.Studio()) },
@@ -403,6 +414,7 @@ fun App() {
                                         CuplixFeed.start(clip)
                                         nav.push(Route.Cuplix(cuplixKey(clip)))
                                     },
+                                    onOpenManra = { nav.push(Route.ManraDetail(it)) },
                                     onOpenProfile = { showSettings = true },
                                     onOpenNotifications = { nav.push(Route.Notifications()) },
                                     onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
@@ -516,6 +528,68 @@ fun App() {
                                     onOpenTalk = { npcId, npcName, npcImage ->
                                         nav.push(Route.ExploreCharTalk(npcId, npcName, npcImage))
                                     },
+                                )
+                            }
+                        }
+                        entry<Route.ManraList>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                ManraListScreen(
+                                    onBack = { nav.pop() },
+                                    onOpenDetail = { nav.push(Route.ManraDetail(it)) },
+                                )
+                            }
+                        }
+                        entry<Route.ManraDetail>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                ManraDetailScreen(
+                                    manraId = key.manraId,
+                                    onBack = { nav.pop() },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onPlayChapter = { mId, cId, mTitle, cTitle, cIds, cIdx, fromStart ->
+                                        nav.push(
+                                            Route.ManraPlay(
+                                                manraId = mId,
+                                                chapterId = cId,
+                                                manraTitle = mTitle,
+                                                chapterTitle = cTitle,
+                                                chapterIds = cIds,
+                                                chapterIndex = cIdx,
+                                                startFromBeginning = fromStart,
+                                            ),
+                                        )
+                                    },
+                                    onOpenCast = { castId, npcId, castName, castImage ->
+                                        nav.push(Route.ManraCast(castId, npcId, castName, castImage))
+                                    },
+                                )
+                            }
+                        }
+                        entry<Route.ManraPlay>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                ManraPlayScreen(
+                                    manraId = key.manraId,
+                                    initialChapterId = key.chapterId,
+                                    manraTitle = key.manraTitle,
+                                    initialChapterTitle = key.chapterTitle,
+                                    chapterIds = key.chapterIds,
+                                    initialChapterIndex = key.chapterIndex,
+                                    startFromBeginning = key.startFromBeginning,
+                                    onBack = { nav.pop() },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onOpenUserProfile = { uid, uname -> openAnimeinProfile(uid, uname, null) },
+                                )
+                            }
+                        }
+                        entry<Route.ManraCast>(swipeDismiss = NavSwipeDirection.None) { key ->
+                            pages.Page(key) {
+                                ManraCastScreen(
+                                    castId = key.castId,
+                                    initialNpcId = key.npcId,
+                                    initialName = key.castName,
+                                    initialImage = key.castImage,
+                                    onBack = { nav.pop() },
+                                    onNeedLogin = openAnimeinLogin,
+                                    onOpenUserProfile = { uid, uname -> openAnimeinProfile(uid, uname, null) },
                                 )
                             }
                         }

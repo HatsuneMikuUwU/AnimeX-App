@@ -15,6 +15,7 @@ enum class HomeSection(
     private val titleProvider: () -> String,
 ) {
     Cuplix("cuplix", { "Cuplix" }),
+    Manra("manra", { AppStrings.get(R.string.str_manra) }),
     ContinueWatching("history", { AppStrings.get(R.string.str_continue_watching) }),
     NewEpisodes("update", { AppStrings.get(R.string.str_new_episodes) }),
     Hot("hot", { AppStrings.get(R.string.str_trending) }),

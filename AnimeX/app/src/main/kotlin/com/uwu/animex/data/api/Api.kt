@@ -14,6 +14,7 @@ import com.uwu.animex.core.network.UrlSecurity
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.local.CuplixPrefs
+import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.CuplixListData
 import com.uwu.animex.data.model.CuplixNext
@@ -255,6 +256,10 @@ object Api {
                         } else {
                             cached?.cuplixToken ?: 0L
                         },
+                    manra =
+                        ManraApi.parseHomeManraList(
+                            d.get("manra")?.takeIf { it.isJsonArray }?.asJsonArray,
+                        ),
                 )
             }
         homeMem = h

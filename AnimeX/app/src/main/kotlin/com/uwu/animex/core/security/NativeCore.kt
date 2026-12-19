@@ -107,6 +107,30 @@ object NativeCore {
     const val MANRA_NPC_TALK_INIT = 99
     const val MANRA_NPC_TALK_SEND = 100
     const val MANRA_NPC_TALK_CHOOSE = 101
+    const val MANRA_LIST = 102
+    const val MANRA_DETAIL = 103
+    const val MANRA_LIKE = 104
+    const val MANRA_PROGRESS = 105
+    const val MANRA_PROGRESS_SAVE = 106
+    const val MANRA_PROGRESS_CHAPTER_FINISH = 107
+    const val MANRA_PROGRESS_RESET = 108
+    const val MANRA_CHAPTER_PLAY = 109
+    const val MANRA_CHAPTER_CHOOSE = 110
+    const val MANRA_CHAPTER_LIKE = 111
+    const val MANRA_CHAPTER_VIEW = 112
+    const val MANRA_CHAPTER_COMMENT = 113
+    const val MANRA_CHAPTER_COMMENT_SEND = 114
+    const val MANRA_CHAPTER_COMMENT_LIKE = 115
+    const val MANRA_CHAPTER_COMMENT_DISLIKE = 116
+    const val MANRA_CAST_PANEL = 117
+    const val MANRA_CAST_LIKE = 118
+    const val MANRA_CAST_GALLERY = 119
+    const val MANRA_CAST_GALLERY_UP = 120
+    const val MANRA_CAST_GALLERY_UPLOAD = 121
+    const val MANRA_CAST_COMMENT = 122
+    const val MANRA_CAST_COMMENT_SEND = 123
+    const val MANRA_CAST_GIFT = 124
+    const val MANRA_CAST_GIFT_SEND = 125
 
     init {
         System.loadLibrary("animexcore")
