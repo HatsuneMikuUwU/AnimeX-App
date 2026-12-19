@@ -1505,7 +1505,7 @@
     <string name="str_battle_reset_confirm_title">Reset Stats</string>
     <string name="str_battle_reset_confirm_desc">Reset all allocated stat points? Cost: 1 Gem.</string>
     <string name="str_battle_stream_title">Watch Live Battle</string>
-    <string name="str_battle_stream_desc">Enter both players' usernames currently battling to spectate live.</string>
+    <string name="str_battle_stream_desc">Enter both players\' usernames currently battling to spectate live.</string>
     <string name="str_battle_stream_player_a">Player A username</string>
     <string name="str_battle_stream_player_b">Player B username</string>
     <string name="str_battle_stream_watch">Watch</string>
