@@ -54,7 +54,6 @@ import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -102,17 +101,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
-import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.NpcTalkChoice
 import com.uwu.animex.data.user.NpcTalkLine
 import com.uwu.animex.data.user.NpcTalkSession
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
-import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ErrorState
@@ -150,7 +145,6 @@ fun ExploreCharTalkScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
 
     var loading by remember(npcId) { mutableStateOf(true) }
@@ -173,7 +167,10 @@ fun ExploreCharTalkScreen(
 
     LaunchedEffect(showChatInput) {
         if (showChatInput) {
-            runCatching { focusRequester.requestFocus() }
+            try {
+                focusRequester.requestFocus()
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -193,7 +190,7 @@ fun ExploreCharTalkScreen(
     }
 
     fun initTalk() {
-        if (!animeinAccountEnabled || !loggedIn) {
+        if (!loggedIn) {
             loading = false
             return
         }
@@ -281,7 +278,7 @@ fun ExploreCharTalkScreen(
         }
     }
 
-    LaunchedEffect(npcId, loggedIn, animeinAccountEnabled) {
+    LaunchedEffect(npcId, loggedIn) {
         initTalk()
     }
 
@@ -340,15 +337,6 @@ fun ExploreCharTalkScreen(
 
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
         when {
-            !animeinAccountEnabled -> {
-                Box(Modifier.fillMaxSize().padding(top = statusTop + 56.dp)) {
-                    AnimatedEmptyState(
-                        icon = Icons.Outlined.Face,
-                        title = npcName.ifBlank { "Karakter" },
-                        message = AppStrings.get(R.string.str_animein_account_disabled_reason),
-                    )
-                }
-            }
             !loggedIn -> {
                 Box(Modifier.fillMaxSize().padding(top = statusTop + 56.dp)) {
                     LoginPrompt(
@@ -468,7 +456,7 @@ fun ExploreCharTalkScreen(
                             )
                         }
                     }
-                } else if (isNarrationStep && currentLine?.text?.isNotBlank() == true) {
+                } else if (isNarrationStep && currentLine.text.isNotBlank()) {
                     Box(
                         modifier =
                             Modifier
@@ -497,8 +485,8 @@ fun ExploreCharTalkScreen(
                         NpcSpeechBubble(
                             speaker = resolvedSpeaker,
                             text = shownText,
-                            fullText = currentLine?.text.orEmpty(),
-                            isAction = currentLine?.type == "NPC_ACTION",
+                            fullText = currentLine.text,
+                            isAction = currentLine.type == "NPC_ACTION",
                             heartLevel = activeSession?.heartLevel ?: 0,
                         )
                     }
@@ -643,7 +631,7 @@ fun ExploreCharTalkScreen(
                 )
             }
             Spacer(Modifier.weight(1f))
-            session?.takeIf { animeinAccountEnabled && it.maxHeartUsername.isNotBlank() }?.let { active ->
+            session?.takeIf { it.maxHeartUsername.isNotBlank() }?.let { active ->
                 val topUserId = active.maxHeartUserId.trim()
                 val canOpenTopProfile = topUserId.isNotEmpty()
                 Row(
@@ -686,7 +674,7 @@ fun ExploreCharTalkScreen(
                     )
                 }
             }
-            if (animeinAccountEnabled && log.isNotEmpty()) {
+            if (log.isNotEmpty()) {
                 FloatingGlassButton(
                     contentDescription = "Riwayat dialog",
                     onClick = hapticClick { showLogSheet = true },

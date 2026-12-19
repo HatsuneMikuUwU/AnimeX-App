@@ -13,8 +13,10 @@ import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.UrlSecurity
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.NativeCore
+import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.manra.ManraApi
+import com.uwu.animex.data.manra.ManraSummary
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.CuplixListData
 import com.uwu.animex.data.model.CuplixNext
@@ -202,9 +204,10 @@ object Api {
         if (cached != null && !force && SystemClock.elapsedRealtime() - homeMemAt < CachePolicy.ttlMs(CacheKind.HOME)) {
             return cached
         }
-        val (listResult, cuplixPage) =
+        val (listResult, cuplixPage, manraItems) =
             coroutineScope {
                 val cuplixJob = async { fetchHomeCuplix(force) }
+                val manraJob = async { fetchHomeManra(force) }
                 val list =
                     runSuspendCatching {
                         getData(
@@ -216,14 +219,13 @@ object Api {
                             force,
                         )
                     }
-                val page =
-                    if (list.getOrNull() != null) {
-                        cuplixJob.await()
-                    } else {
-                        cuplixJob.cancel()
-                        null
-                    }
-                list to page
+                if (list.getOrNull() != null) {
+                    Triple(list, cuplixJob.await(), manraJob.await())
+                } else {
+                    cuplixJob.cancel()
+                    manraJob.cancel()
+                    Triple(list, null, emptyList())
+                }
             }
         val d =
             listResult.getOrElse { e ->
@@ -257,9 +259,14 @@ object Api {
                             cached?.cuplixToken ?: 0L
                         },
                     manra =
-                        ManraApi.parseHomeManraList(
-                            d.get("manra")?.takeIf { it.isJsonArray }?.asJsonArray,
-                        ),
+                        manraItems
+                            .ifEmpty {
+                                ManraApi.parseHomeManraList(
+                                    d.get("manra")?.takeIf { it.isJsonArray }?.asJsonArray,
+                                )
+                            }.ifEmpty {
+                                cached?.manra.orEmpty()
+                            },
                 )
             }
         homeMem = h
@@ -277,6 +284,13 @@ object Api {
             val legacy = runSuspendCatching { homeCuplix(force = force) }.getOrNull().orEmpty()
             if (legacy.isNotEmpty()) HomeCuplixPage(legacy, CuplixNext(legacy = true)) else null
         }
+    }
+
+    private suspend fun fetchHomeManra(force: Boolean): List<ManraSummary> {
+        if (!AnimeinAccountPrefs.enabled.value) return emptyList()
+        return withTimeoutOrNull(HOME_CUPLIX_TIMEOUT_MS) {
+            runSuspendCatching { ManraApi.list(page = 1, force = force) }.getOrNull()
+        }.orEmpty()
     }
 
     suspend fun homeMovies(

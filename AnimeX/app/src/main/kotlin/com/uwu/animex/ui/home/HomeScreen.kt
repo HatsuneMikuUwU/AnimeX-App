@@ -15,12 +15,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
@@ -30,6 +33,8 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionLayout
 import com.uwu.animex.data.local.HomeSectionPrefs
+import com.uwu.animex.data.manra.ManraApi
+import com.uwu.animex.data.manra.ManraSummary
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.HomeData
 import com.uwu.animex.data.model.Movie
@@ -134,6 +139,15 @@ private fun HomeContent(
     LaunchedEffect(needsInitialCuplix) {
         if (needsInitialCuplix) CuplixHomeFeed.ensureLoaded()
     }
+    var fallbackManra by remember { mutableStateOf<List<ManraSummary>>(emptyList()) }
+    val manraItems = h.manra.ifEmpty { fallbackManra }
+    val needsInitialManra = animeinAccountEnabled && manraItems.isEmpty()
+    LaunchedEffect(needsInitialManra) {
+        if (needsInitialManra) {
+            runSuspendCatching { ManraApi.list(page = 1) }
+                .onSuccess { if (it.isNotEmpty()) fallbackManra = it }
+        }
+    }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
     val today =
         (scheduleState as? UiState.Ready)
@@ -182,7 +196,7 @@ private fun HomeContent(
                     }
 
                 HomeSection.Manra ->
-                    if (animeinAccountEnabled && h.manra.isNotEmpty()) {
+                    if (animeinAccountEnabled && manraItems.isNotEmpty()) {
                         item(key = "header:Manra") {
                             Box(animateItemExpressive()) {
                                 SectionHeader(entry.title, { onMore("manra") }, icon = entry.icon)
@@ -190,7 +204,7 @@ private fun HomeContent(
                         }
                         item(key = "content:Manra") {
                             Box(animateItemExpressive()) {
-                                ManraRow(h.manra, onOpenManra)
+                                ManraRow(manraItems, onOpenManra)
                             }
                         }
                     }

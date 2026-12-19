@@ -187,13 +187,14 @@ fun ManraPlayScreen(
 
     val currentLine = lines.getOrNull(lineIndex)
     val isVideoLine = currentLine?.type == ManraLineType.VIDEO_SHORT && !currentLine.videoUrl.isNullOrBlank()
-    val videoMutesBgm = isVideoLine && currentLine?.videoUseSound == true
+    val videoMutesBgm = isVideoLine && currentLine.videoUseSound
 
     DisposableEffect(Unit) {
         onDispose {
-            runCatching {
+            try {
                 if (bgmPlayer.isPlaying) bgmPlayer.stop()
                 bgmPlayer.release()
+            } catch (_: Throwable) {
             }
         }
     }
@@ -201,23 +202,25 @@ fun ManraPlayScreen(
     LaunchedEffect(currentBgmUrl, soundEnabled, videoMutesBgm) {
         val targetUrl = currentBgmUrl?.takeIf { it.isNotBlank() }
         if (targetUrl == null) {
-            runCatching {
+            try {
                 if (bgmPlayer.isPlaying) bgmPlayer.pause()
+            } catch (_: Throwable) {
             }
             return@LaunchedEffect
         }
         val effectiveVolume = if (soundEnabled && !videoMutesBgm) MANRA_BGM_VOLUME else 0f
         if (targetUrl == bgmPreparedUrl && bgmReady) {
-            runCatching {
+            try {
                 bgmPlayer.setVolume(effectiveVolume, effectiveVolume)
                 if (effectiveVolume > 0f && !bgmPlayer.isPlaying) bgmPlayer.start()
                 if (effectiveVolume == 0f && bgmPlayer.isPlaying) bgmPlayer.pause()
+            } catch (_: Throwable) {
             }
             return@LaunchedEffect
         }
         bgmPreparedUrl = targetUrl
         bgmReady = false
-        runCatching {
+        try {
             bgmPlayer.reset()
             bgmPlayer.setAudioAttributes(
                 AudioAttributes
@@ -239,6 +242,7 @@ fun ManraPlayScreen(
                 true
             }
             bgmPlayer.prepareAsync()
+        } catch (_: Throwable) {
         }
     }
 
@@ -485,8 +489,8 @@ fun ManraPlayScreen(
 
                 if (isVideoLine) {
                     ManraShortVideoLayer(
-                        url = currentLine?.videoUrl.orEmpty(),
-                        useSound = currentLine?.videoUseSound == true && soundEnabled,
+                        url = currentLine.videoUrl.orEmpty(),
+                        useSound = currentLine.videoUseSound && soundEnabled,
                         onEnded = ::advanceLine,
                         onError = {
                             snackbar.show(scope, "Video belum tersedia. Tekan layar untuk lanjut.")
@@ -558,7 +562,7 @@ fun ManraPlayScreen(
                                     ManraNarrationCard(text = fullText, isAtmospheric = false)
                                     Spacer(Modifier.height(4.dp))
                                 }
-                                currentLine?.choices.orEmpty().forEach { choice ->
+                                currentLine.choices.forEach { choice ->
                                     Surface(
                                         modifier =
                                             Modifier

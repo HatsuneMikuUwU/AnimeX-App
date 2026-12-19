@@ -118,11 +118,15 @@ object ManraApi {
     suspend fun list(
         page: Int = 1,
         keyword: String = "",
+        limit: Int = 20,
+        sort: String = "popular",
         force: Boolean = false,
     ): List<ManraSummary> {
         val params =
             buildMap {
                 put("page", page.toString())
+                put("limit", limit.toString())
+                if (sort.isNotBlank()) put("sort", sort)
                 if (keyword.isNotBlank()) put("keyword", keyword.trim())
             }
         val data =
