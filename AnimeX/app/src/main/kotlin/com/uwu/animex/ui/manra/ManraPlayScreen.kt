@@ -356,25 +356,6 @@ fun ManraPlayScreen(
     var revealedCount by remember(lineIndex, fullText) { mutableIntStateOf(0) }
     val typingDone = revealedCount >= fullText.length
 
-    LaunchedEffect(autoPlay, lineIndex, typingDone, finished, isChoiceStep, isVideoLine, showComments, choosing) {
-        if (autoPlay && !finished && !isChoiceStep && !isVideoLine && !showComments && !choosing && typingDone) {
-            delay(1600L)
-            advanceLine()
-        }
-    }
-
-    LaunchedEffect(lineIndex, fullText, isVideoLine) {
-        if (isVideoLine || fullText.isEmpty()) {
-            revealedCount = fullText.length
-            return@LaunchedEffect
-        }
-        revealedCount = 0
-        for (i in 1..fullText.length) {
-            delay(MANRA_TYPEWRITER_MS)
-            revealedCount = i
-        }
-    }
-
     fun finishCurrentChapter() {
         finished = true
         val last = lines.lastOrNull()
@@ -404,6 +385,25 @@ fun ManraPlayScreen(
     val isChoiceStep =
         currentLine != null &&
             (currentLine.type == ManraLineType.CHOOSE || currentLine.choices.isNotEmpty())
+
+    LaunchedEffect(autoPlay, lineIndex, typingDone, finished, isChoiceStep, isVideoLine, showComments, choosing) {
+        if (autoPlay && !finished && !isChoiceStep && !isVideoLine && !showComments && !choosing && typingDone) {
+            delay(1600L)
+            advanceLine()
+        }
+    }
+
+    LaunchedEffect(lineIndex, fullText, isVideoLine) {
+        if (isVideoLine || fullText.isEmpty()) {
+            revealedCount = fullText.length
+            return@LaunchedEffect
+        }
+        revealedCount = 0
+        for (i in 1..fullText.length) {
+            delay(MANRA_TYPEWRITER_MS)
+            revealedCount = i
+        }
+    }
 
     fun submitChoice(choice: ManraChoice) {
         val line = currentLine ?: return

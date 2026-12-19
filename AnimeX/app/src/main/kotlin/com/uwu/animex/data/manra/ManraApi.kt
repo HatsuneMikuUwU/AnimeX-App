@@ -25,7 +25,6 @@ object ManraApi {
     private val playCache = ConcurrentHashMap<String, CacheEntry<ManraPlayData>>()
     private val castPanelCache = ConcurrentHashMap<String, CacheEntry<ManraCastPanel>>()
     private val castGalleryCache = ConcurrentHashMap<String, CacheEntry<ManraCastGalleryPage>>()
-    private val castGiftCache = ConcurrentHashMap<String, CacheEntry<List<ManraCastGift>>>()
 
     private fun authTag(): String = if (UserSession.isLoggedIn()) "auth" else "anon"
 
@@ -40,7 +39,6 @@ object ManraApi {
         playCache.clear()
         castPanelCache.clear()
         castGalleryCache.clear()
-        castGiftCache.clear()
     }
 
     fun peekList(

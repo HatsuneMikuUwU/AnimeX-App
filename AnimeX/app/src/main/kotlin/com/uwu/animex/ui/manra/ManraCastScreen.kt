@@ -880,8 +880,8 @@ private fun ManraCastCommentsSheet(
 
     LaunchedEffect(castId) { load(reset = true) }
 
-    fun send() {
-        val text = draftState.text.toString().trim()
+    fun send(rawText: String) {
+        val text = rawText.trim()
         if (text.isEmpty() || sending) return
         if (!loggedIn) {
             onNeedLogin()
@@ -1007,19 +1007,17 @@ private fun ManraCastCommentsSheet(
                 )
             }
             CommentInputBar(
-                state = draftState,
-                focusRequester = focusRequester,
+                draftState = draftState,
                 loggedIn = loggedIn,
                 sending = sending,
-                replyingTo = null,
+                username = session?.username,
                 placeholder = AppStrings.get(R.string.str_write_a_comment),
+                replyTo = null,
                 onCancelReply = {},
-                onSubmit = { send() },
-                onRequireLogin = onNeedLogin,
-                backdrop = null,
-                applyNavBarPadding = false,
+                focusRequester = focusRequester,
+                onNeedLogin = onNeedLogin,
+                onSend = { text -> send(text) },
             )
         }
     }
 }
-
