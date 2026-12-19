@@ -1,6 +1,7 @@
 package com.uwu.animex.ui.viewmodel
 
 import androidx.compose.runtime.Immutable
+
 import android.content.Context
 import androidx.annotation.Keep
 import androidx.lifecycle.ViewModelProvider
@@ -331,33 +332,31 @@ class DetailViewModel(
                 UserApi.rememberFavorite(animeId, detail.isFav)
                 val episodes = e.await()
                 val movieId = detail.movie?.id?.takeIf { it.isNotBlank() } ?: animeId
-                val (trailers, scores) =
+                val trailers =
                     if (movieId == animeId) {
-                        t.await() to s.await()
+                        t.await()
                     } else {
                         t.cancel()
+                        withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
+                            runCatching { Api.trailers(movieId, force) }.getOrDefault(emptyList())
+                        } ?: Api.peekTrailers(movieId).orEmpty()
+                    }
+                val scores =
+                    if (movieId == animeId) {
+                        s.await()
+                    } else {
                         s.cancel()
                         val fb = AnimeScoreCache.peek(movieId, animeId) ?: cachedInitialScores
-                        val t2 =
-                            async {
-                                withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
-                                    runCatching { Api.trailers(movieId, force) }.getOrDefault(emptyList())
-                                } ?: Api.peekTrailers(movieId).orEmpty()
-                            }
-                        val s2 =
-                            async {
-                                withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
-                                    fetchTrackerInfo(
-                                        animeId = animeId,
-                                        target = movieId,
-                                        source = syncSource,
-                                        aniZip = null,
-                                        force = force,
-                                        fallback = fb,
-                                    )
-                                } ?: fb
-                            }
-                        t2.await() to s2.await()
+                        withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
+                            fetchTrackerInfo(
+                                animeId = animeId,
+                                target = movieId,
+                                source = syncSource,
+                                aniZip = null,
+                                force = force,
+                                fallback = fb,
+                            )
+                        } ?: fb
                     }
                 buildPayload(
                     full = detail,
@@ -369,8 +368,8 @@ class DetailViewModel(
         },
         initial = {
             val full = Api.peekDetail(animeId)
-            if (full != null) {
-                val episodes = Api.peekEpisodes(animeId).orEmpty()
+            val episodes = Api.peekEpisodes(animeId)
+            if (full != null && episodes != null) {
                 val movieId = full.movie?.id?.takeIf { it.isNotBlank() } ?: animeId
                 buildPayload(
                     full = full,
@@ -422,9 +421,7 @@ class DetailViewModel(
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
     private var charactersJob: Job? = null
-    private var charactersLoadedId: String? = null
     private var trailersJob: Job? = null
-    private var trailersLoadedId: String? = null
     private var scoresJob: Job? = null
     private var scoresLoadedKey: String? = null
     private var lastScoresSource: SyncSource? = null
@@ -461,8 +458,6 @@ class DetailViewModel(
         if (payload.scores.malLoaded || payload.scores.aniListLoaded) {
             _scores.value = payload.scores
         }
-        val targetId = payload.movie?.id?.takeIf { it.isNotBlank() } ?: animeId
-        trailersLoadedId = targetId
         _side.update { it.copy(trailers = payload.trailers, trailersLoading = false) }
         if (keepLoaded) {
             val freshIds = initial.mapNotNull { it.id }.toHashSet()
@@ -685,13 +680,7 @@ class DetailViewModel(
             }
     }
 
-    fun loadCharacters(
-        movie: Movie,
-        force: Boolean = false,
-    ) {
-        val targetId = movie.id?.takeIf { it.isNotBlank() } ?: animeId
-        if (!force && charactersLoadedId == targetId) return
-        charactersLoadedId = targetId
+    fun loadCharacters(movie: Movie) {
         charactersJob?.cancel()
         charactersJob =
             viewModelScope.launch {
@@ -765,8 +754,6 @@ class DetailViewModel(
     fun refreshAll() {
         _animeinFavOverride.value = null
         scoresLoadedKey = null
-        trailersLoadedId = null
-        charactersLoadedId = null
         refresh()
         val movieId = (state.value as? UiState.Ready)?.value?.movie?.id ?: animeId
         loadAniZip(movieId, force = true)
@@ -778,28 +765,20 @@ class DetailViewModel(
         force: Boolean = false,
     ) {
         if (movieId.isNullOrBlank()) {
-            trailersJob?.cancel()
-            trailersLoadedId = null
             _side.update { it.copy(trailers = emptyList(), trailersLoading = false) }
             return
         }
-        if (!force && trailersLoadedId == movieId) return
-        trailersLoadedId = movieId
         trailersJob?.cancel()
         trailersJob =
             viewModelScope.launch {
-                val cached = if (force) null else Api.peekTrailers(movieId)
-                _side.update { cur ->
-                    val existing = cached?.takeIf { it.isNotEmpty() } ?: cur.trailers
-                    cur.copy(trailers = existing, trailersLoading = existing.isEmpty())
-                }
+                _side.update { it.copy(trailers = emptyList(), trailersLoading = true) }
                 val list =
                     try {
                         Api.trailers(movieId, force)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
-                        _side.value.trailers
+                        emptyList()
                     }
                 _side.update { it.copy(trailers = list, trailersLoading = false) }
             }
@@ -818,7 +797,7 @@ class DetailViewModel(
 
     companion object {
         private const val MIN_FULL_PAGE = 20
-        private const val INFO_EXTRA_TIMEOUT_MS = 1_500L
+        private const val INFO_EXTRA_TIMEOUT_MS = 2_500L
 
         private suspend fun fetchTrackerInfo(
             animeId: String,

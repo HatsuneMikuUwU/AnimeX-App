@@ -50,6 +50,7 @@ import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.mal.MalTracker
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.model.Trailer
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.character.CharacterListTab
 import com.uwu.animex.ui.common.AppMotion
@@ -65,6 +66,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.download.rememberEpisodeDownload
 import com.uwu.animex.ui.player.ExternalPlayer
 import com.uwu.animex.ui.player.rememberExternalLauncher
+import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -98,6 +100,8 @@ internal fun EpisodeListContent(
     seasons: List<Movie>,
     initialEpisodes: List<Episode>,
     initialFirstEpisode: Episode? = null,
+    initialScores: AnimeScoreInfo = AnimeScoreInfo(),
+    initialTrailers: List<Trailer> = emptyList(),
     viewModel: DetailViewModel,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState,
@@ -125,7 +129,13 @@ internal fun EpisodeListContent(
     val sideUi by viewModel.side.collectAsStateWithLifecycle()
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
     val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
-    val scores by viewModel.scores.collectAsStateWithLifecycle()
+    val vmScores by viewModel.scores.collectAsStateWithLifecycle()
+    val scores =
+        if (vmScores.malLoaded || vmScores.aniListLoaded || vmScores.malScore != null || vmScores.aniListScore != null) {
+            vmScores
+        } else {
+            initialScores
+        }
     LaunchedEffect(movie?.id) {
         viewModel.loadAniZip(movie?.id)
         viewModel.loadEpisodeFlags(movie?.id)
@@ -140,7 +150,7 @@ internal fun EpisodeListContent(
     val latestNow = episodeUi.latestNow
     val characters = sideUi.characters
     val charactersLoading = sideUi.charactersLoading
-    val trailers = sideUi.trailers
+    val trailers = sideUi.trailers.ifEmpty { initialTrailers }
     val trailersLoading = sideUi.trailersLoading
     val oldest = episodeSort == EpisodeSort.Oldest
     val synced = rememberSyncedWatched(id, movie?.id)

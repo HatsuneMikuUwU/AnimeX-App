@@ -669,7 +669,7 @@ object Api {
                     .orEmpty()
             },
             {
-                getData(NativeCore.path(NativeCore.TRAILER_MOVIE), params, force = false)?.trailerArray().orEmpty()
+                getData(NativeCore.path(NativeCore.TRAILER_MOVIE), params, force)?.trailerArray().orEmpty()
             },
             {
                 get<TrailerListData>(
@@ -681,7 +681,7 @@ object Api {
                     .orEmpty()
             },
             {
-                getData(NativeCore.path(NativeCore.TRAILER_GLOBAL), params, force = false)?.trailerArray().orEmpty()
+                getData(NativeCore.path(NativeCore.TRAILER_GLOBAL), params, force)?.trailerArray().orEmpty()
             },
         )
     }

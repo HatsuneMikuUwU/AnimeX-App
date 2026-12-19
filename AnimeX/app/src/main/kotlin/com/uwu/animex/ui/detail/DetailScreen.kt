@@ -396,6 +396,8 @@ fun DetailScreen(
                             seasons = seasons,
                             initialEpisodes = payload.episodes,
                             initialFirstEpisode = payload.firstEpisode,
+                            initialScores = payload.scores,
+                            initialTrailers = payload.trailers,
                             viewModel = viewModel,
                             modifier = Modifier,
                             snackbar = snackbar,
