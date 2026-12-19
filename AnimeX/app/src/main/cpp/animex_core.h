@@ -156,6 +156,7 @@ enum EndpointOperation {
   BATTLE_REALTIME_ROOM_INFO = 141,
   BATTLE_SLIDER_LIST = 142,
   BATTLE_ASSETS_BASE = 143,
+  BATTLE_POKEMON_GIF_BASE = 144,
 };
 
 std::string decodeSecret(const char *maskedHexText);

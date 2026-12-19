@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LiveTv
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Shield
@@ -41,11 +42,13 @@ import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -92,6 +95,7 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.FloatingGlassMenu
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -128,6 +132,7 @@ fun MiniBattleLobbyScreen(
     var activeSheet by remember { mutableStateOf<LobbySheet?>(null) }
     var pickingSlotIndex by remember { mutableStateOf<Int?>(null) }
     var inspectingPokemon by remember { mutableStateOf<BattlePokemon?>(null) }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(loggedIn) {
         if (loggedIn && ui.pokemons.isEmpty() && !ui.loading) {
@@ -176,34 +181,62 @@ fun MiniBattleLobbyScreen(
                 },
                 actions = {
                     if (loggedIn) {
-                        FilledTonalIconButton(
+                        IconButton(
                             onClick = {
                                 viewModel.loadLeaderboard(reset = true)
                                 activeSheet = LobbySheet.LEADERBOARD
                             },
                         ) {
-                            Icon(Icons.Outlined.EmojiEvents, contentDescription = null)
+                            Icon(
+                                imageVector = Icons.Outlined.EmojiEvents,
+                                contentDescription = stringResource(R.string.str_battle_leaderboard),
+                            )
                         }
-                        FilledTonalIconButton(
-                            onClick = {
-                                viewModel.loadHistory(reset = true)
-                                activeSheet = LobbySheet.HISTORY
-                            },
-                        ) {
-                            Icon(Icons.Outlined.History, contentDescription = null)
-                        }
-                        FilledTonalIconButton(
-                            onClick = {
-                                viewModel.loadBannedData(resetCandidates = true)
-                                activeSheet = LobbySheet.BANNED
-                            },
-                        ) {
-                            Icon(Icons.Outlined.Block, contentDescription = null)
-                        }
-                        FilledTonalIconButton(
-                            onClick = { activeSheet = LobbySheet.STREAM_INPUT },
-                        ) {
-                            Icon(Icons.Outlined.LiveTv, contentDescription = null)
+                        Box {
+                            IconButton(onClick = { menuExpanded = true }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.MoreHoriz,
+                                    contentDescription = stringResource(R.string.str_more),
+                                )
+                            }
+                            FloatingGlassMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false },
+                                backdrop = backdrop,
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.str_battle_history)) },
+                                    leadingIcon = {
+                                        Icon(Icons.Outlined.History, contentDescription = null)
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        viewModel.loadHistory(reset = true)
+                                        activeSheet = LobbySheet.HISTORY
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.gallery_status_banned)) },
+                                    leadingIcon = {
+                                        Icon(Icons.Outlined.Block, contentDescription = null)
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        viewModel.loadBannedData(resetCandidates = true)
+                                        activeSheet = LobbySheet.BANNED
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.str_battle_stream_title)) },
+                                    leadingIcon = {
+                                        Icon(Icons.Outlined.LiveTv, contentDescription = null)
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        activeSheet = LobbySheet.STREAM_INPUT
+                                    },
+                                )
+                            }
                         }
                     }
                 },
@@ -709,7 +742,7 @@ private fun BattleTeamSlotsCard(
                         )
                     } else {
                         AsyncImage(
-                            model = MiniBattleApi.avatarUrl(slot.no),
+                            model = MiniBattleApi.pokemonGifUrl(slot.no),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.size(56.dp),
@@ -814,7 +847,7 @@ private fun BattlePokemonRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         AsyncImage(
-            model = MiniBattleApi.avatarUrl(pokemon.no),
+            model = MiniBattleApi.pokemonGifUrl(pokemon.no),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(54.dp),
@@ -1014,7 +1047,7 @@ private fun PokemonDetailSheet(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 AsyncImage(
-                    model = MiniBattleApi.frontUrl(pokemon.no),
+                    model = MiniBattleApi.pokemonGifUrl(pokemon.no),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.size(72.dp),
@@ -1425,7 +1458,7 @@ private fun BannedSheet(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         AsyncImage(
-                            model = MiniBattleApi.avatarUrl(pk.no),
+                            model = MiniBattleApi.pokemonGifUrl(pk.no),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.size(40.dp),

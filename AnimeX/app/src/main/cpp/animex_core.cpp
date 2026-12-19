@@ -450,6 +450,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/slider/list/battle");
   case BATTLE_ASSETS_BASE:
     return OBFUSCATED_TEXT("https://xyz-api.animein.net/assets/images/");
+  case BATTLE_POKEMON_GIF_BASE:
+    return OBFUSCATED_TEXT("https://animein.net/assets/images/pokemon/");
 
   default:
     return "";

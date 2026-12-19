@@ -68,6 +68,7 @@ import com.uwu.animex.data.battle.BattleMode
 import com.uwu.animex.data.battle.BattlePokemonTick
 import com.uwu.animex.data.battle.BattleResult
 import com.uwu.animex.data.battle.BattleSkill
+import com.uwu.animex.data.battle.MiniBattleApi
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -458,10 +459,12 @@ private fun FieldUnitView(
     val hp = tick?.hp ?: 0
     val maxHp = tick?.maxHp ?: 1
     val hpColor = if (isEnemy) Color(0xFFF87171) else Color(0xFF4ADE80)
+    val gifFallback = MiniBattleApi.pokemonGifUrl(pokemon.no)
     val sprite =
         when {
-            isEnemy -> pokemon.fntUrl.ifBlank { pokemon.avaUrl }
-            else -> pokemon.bckUrl.ifBlank { pokemon.fntUrl.ifBlank { pokemon.avaUrl } }
+            attacking && pokemon.atkUrl.isNotBlank() -> pokemon.atkUrl
+            isEnemy -> pokemon.fntUrl.ifBlank { gifFallback.ifBlank { pokemon.avaUrl } }
+            else -> pokemon.bckUrl.ifBlank { pokemon.fntUrl.ifBlank { gifFallback.ifBlank { pokemon.avaUrl } } }
         }
 
     Column(
@@ -617,7 +620,7 @@ private fun ArenaCommandDeck(
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     AsyncImage(
-                        model = pk.avaUrl,
+                        model = MiniBattleApi.pokemonGifUrl(pk.no).ifBlank { pk.avaUrl },
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.size(40.dp),

@@ -31,6 +31,18 @@ object MiniBattleApi {
 
     fun frontUrl(noOrFile: String): String = spriteUrl("fnt", noOrFile)
 
+    fun pokemonGifUrl(no: String): String {
+        val clean = no.trim()
+        if (clean.isEmpty()) return ""
+        if (clean.startsWith("http://") || clean.startsWith("https://")) return clean
+        val num = clean.toIntOrNull()
+        if (num == null || num < 0) return avatarUrl(clean)
+        val base = NativeCore.path(NativeCore.BATTLE_POKEMON_GIF_BASE).trimEnd('/')
+        if (base.isEmpty()) return avatarUrl(clean)
+        val padded = String.format(Locale.US, "%03d", num)
+        return "$base/pk_$padded.gif"
+    }
+
     private fun JsonObject.str(name: String): String? =
         get(name)
             ?.takeIf { it.isJsonPrimitive }
@@ -87,7 +99,8 @@ object MiniBattleApi {
     private fun resolveTeamImage(raw: String?): String? {
         val clean = raw?.trim()?.takeIf { it.isNotEmpty() && it != "0" } ?: return null
         if (clean.startsWith("http://") || clean.startsWith("https://")) return clean
-        return Api.absUrl(clean) ?: avatarUrl(clean)
+        if (clean.toIntOrNull() != null) return pokemonGifUrl(clean)
+        return Api.absUrl(clean) ?: pokemonGifUrl(clean)
     }
 
     suspend fun getSliders(): List<BattleSliderItem> {

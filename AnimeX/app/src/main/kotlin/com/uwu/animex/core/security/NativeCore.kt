@@ -149,6 +149,7 @@ object NativeCore {
     const val BATTLE_REALTIME_ROOM_INFO = 141
     const val BATTLE_SLIDER_LIST = 142
     const val BATTLE_ASSETS_BASE = 143
+    const val BATTLE_POKEMON_GIF_BASE = 144
 
     init {
         System.loadLibrary("animexcore")
