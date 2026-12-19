@@ -626,23 +626,6 @@ object ManraApi {
         )
     }
 
-    suspend fun likeChapterComment(commentId: String) {
-        UserApiCore.request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MANRA_CHAPTER_COMMENT_LIKE),
-            form = mapOf("id_manra_chapter_comment" to commentId),
-            authed = true,
-        )
-    }
-
-    suspend fun dislikeChapterComment(commentId: String) {
-        UserApiCore.request(
-            method = "POST",
-            path = NativeCore.path(NativeCore.MANRA_CHAPTER_COMMENT_DISLIKE),
-            form = mapOf("id_manra_chapter_comment" to commentId),
-            authed = true,
-        )
-    }
 
     suspend fun castPanel(
         castId: String,

@@ -1473,6 +1473,8 @@
     <string name="str_manra_chapter_finished">Chapter Selesai</string>
     <string name="str_manra_next_chapter">Chapter Berikutnya</string>
     <string name="str_manra_sound">Suara</string>
+    <string name="str_manra_prev_line">Baris sebelumnya</string>
+    <string name="str_manra_at_start">Sudah di awal dialog.</string>
     <string name="str_manra_comments">Komentar</string>
     <string name="str_manra_comments_empty">Belum ada komentar</string>
     <string name="str_manra_write_comment">Tulis komentar…</string>

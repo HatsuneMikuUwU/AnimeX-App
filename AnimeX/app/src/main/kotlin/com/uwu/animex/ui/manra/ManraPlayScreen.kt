@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -49,8 +48,11 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material3.Button
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -77,6 +79,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
@@ -169,6 +172,7 @@ fun ManraPlayScreen(
     var likeBusy by remember(activeChapterId) { mutableStateOf(false) }
 
     var soundEnabled by remember { mutableStateOf(true) }
+    var autoPlay by remember { mutableStateOf(false) }
     var showComments by remember { mutableStateOf(false) }
 
     var lastBg by remember(activeChapterId) { mutableStateOf<String?>(null) }
@@ -351,6 +355,13 @@ fun ManraPlayScreen(
     val fullText = currentLine?.text.orEmpty()
     var revealedCount by remember(lineIndex, fullText) { mutableIntStateOf(0) }
     val typingDone = revealedCount >= fullText.length
+
+    LaunchedEffect(autoPlay, lineIndex, typingDone, finished, isChoiceStep, isVideoLine, showComments, choosing) {
+        if (autoPlay && !finished && !isChoiceStep && !isVideoLine && !showComments && !choosing && typingDone) {
+            delay(1600L)
+            advanceLine()
+        }
+    }
 
     LaunchedEffect(lineIndex, fullText, isVideoLine) {
         if (isVideoLine || fullText.isEmpty()) {
@@ -540,7 +551,7 @@ fun ManraPlayScreen(
                             Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
-                                .fillMaxHeight(0.68f),
+                                .fillMaxHeight(0.64f),
                     ) { spriteUrl ->
                         AsyncImage(
                             model = spriteUrl,
@@ -565,27 +576,32 @@ fun ManraPlayScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 if (fullText.isNotBlank()) {
-                                    ManraNarrationCard(text = fullText, isAtmospheric = false)
+                                    ManraNarrationCard(
+                                        text = fullText,
+                                        fullText = fullText,
+                                        isAtmospheric = false,
+                                    )
                                     Spacer(Modifier.height(4.dp))
                                 }
                                 currentLine.choices.forEach { choice ->
                                     Surface(
+                                        color = cs.surfaceContainerHigh.copy(alpha = 0.90f),
+                                        shape = RoundedCornerShape(22.dp),
+                                        border = BorderStroke(1.2.dp, cs.primary.copy(alpha = 0.45f)),
+                                        shadowElevation = 6.dp,
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
-                                                .clip(RoundedCornerShape(20.dp))
+                                                .clip(RoundedCornerShape(22.dp))
                                                 .clickable(
                                                     enabled = !choosing,
                                                     onClick = hapticClick { submitChoice(choice) },
                                                 ),
-                                        shape = RoundedCornerShape(20.dp),
-                                        color = cs.surfaceContainerHigh.copy(alpha = 0.94f),
-                                        border = BorderStroke(1.dp, cs.primary.copy(alpha = 0.45f)),
                                     ) {
                                         Text(
                                             text = choice.text,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.SemiBold,
+                                            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                                            fontWeight = FontWeight.Medium,
                                             color = cs.onSurface,
                                             modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
                                         )
@@ -605,6 +621,7 @@ fun ManraPlayScreen(
                                 ) {
                                     ManraNarrationCard(
                                         text = shownText,
+                                        fullText = fullText,
                                         isAtmospheric = currentLine.type == ManraLineType.ATMOSPHERIC,
                                     )
                                 }
@@ -614,44 +631,54 @@ fun ManraPlayScreen(
                             currentLine?.type == ManraLineType.NPC_ACTION -> {
                             if (fullText.isNotBlank()) {
                                 val isAction = currentLine.type == ManraLineType.NPC_ACTION
+                                val showTail = !isAction
+                                val tailHeight = 14.dp
                                 val bubbleShape =
-                                    remember(isAction) {
-                                        ManraSpeechBubbleShape(showPointer = !isAction)
+                                    remember(showTail) {
+                                        ManraSpeechBubbleShape(showPointer = showTail)
                                     }
+                                val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp)
+                                val fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal
                                 Box(
                                     modifier =
                                         Modifier
                                             .align(Alignment.TopCenter)
                                             .fillMaxWidth()
-                                            .padding(top = statusTop + 108.dp, start = 20.dp, end = 20.dp),
+                                            .padding(top = statusTop + 115.dp, start = 20.dp, end = 20.dp),
                                 ) {
                                     Surface(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        color = cs.surfaceContainerHigh.copy(alpha = 0.94f),
                                         shape = bubbleShape,
-                                        color = cs.surfaceContainer.copy(alpha = 0.92f),
-                                        border = BorderStroke(1.2.dp, cs.outlineVariant.copy(alpha = 0.7f)),
+                                        border = BorderStroke(1.4.dp, cs.primary.copy(alpha = 0.50f)),
+                                        shadowElevation = 10.dp,
+                                        modifier = Modifier.fillMaxWidth(),
                                     ) {
                                         Column(
                                             modifier =
                                                 Modifier.padding(
-                                                    start = 18.dp,
-                                                    end = 18.dp,
-                                                    top = 14.dp,
-                                                    bottom = if (isAction) 16.dp else 26.dp,
+                                                    start = 20.dp,
+                                                    end = 20.dp,
+                                                    top = 16.dp,
+                                                    bottom = if (showTail) 16.dp + tailHeight else 16.dp,
                                                 ),
                                             verticalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
-                                            Text(
-                                                text = shownText,
-                                                style =
-                                                    MaterialTheme.typography.bodyLarge.copy(
-                                                        lineHeight = 24.sp,
-                                                        fontStyle =
-                                                            if (isAction) FontStyle.Italic else FontStyle.Normal,
-                                                    ),
-                                                color = cs.onSurface,
-                                            )
-                                            if (currentLine.npcName.isNotBlank() && !isAction) {
+                                            Box {
+                                                Text(
+                                                    text = fullText,
+                                                    style = textStyle,
+                                                    fontStyle = fontStyle,
+                                                    color = cs.onSurface,
+                                                    modifier = Modifier.alpha(0f),
+                                                )
+                                                Text(
+                                                    text = shownText,
+                                                    style = textStyle,
+                                                    fontStyle = fontStyle,
+                                                    color = cs.onSurface,
+                                                )
+                                            }
+                                            if (currentLine.npcName.isNotBlank() && showTail) {
                                                 Surface(
                                                     modifier = Modifier.align(Alignment.End),
                                                     shape = CircleShape,
@@ -795,16 +822,17 @@ fun ManraPlayScreen(
             }
         }
 
-        // Top floating glass controls
-        val barSize = 48.dp
+        // Top floating glass controls (single horizontal row, matching FloatingTopBar 56.dp back button)
+        val barSize = 56.dp
+        val atStartMsg = stringResource(R.string.str_manra_at_start)
         Row(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .padding(top = statusTop + 8.dp, start = 14.dp, end = 14.dp),
+                    .padding(top = statusTop + 8.dp, start = 12.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             FloatingGlassButton(
                 contentDescription = stringResource(R.string.str_back),
@@ -816,6 +844,49 @@ fun ManraPlayScreen(
             }
             Spacer(Modifier.weight(1f))
             if (lines.isNotEmpty() && !finished) {
+                FloatingGlassButton(
+                    contentDescription = stringResource(R.string.str_manra_prev_line),
+                    onClick =
+                        hapticClick {
+                            if (lineIndex > 0) {
+                                lineIndex = (lineIndex - 1).coerceAtLeast(0)
+                            } else {
+                                snackbar.show(scope, atStartMsg)
+                            }
+                        },
+                    backdrop = backdrop,
+                    size = barSize,
+                ) {
+                    Icon(Icons.Outlined.SkipPrevious, contentDescription = null, tint = cs.onSurface)
+                }
+                FloatingGlassButton(
+                    contentDescription =
+                        stringResource(
+                            if (autoPlay) R.string.str_autoplay_on else R.string.str_autoplay_off,
+                        ),
+                    onClick = hapticClick { autoPlay = !autoPlay },
+                    backdrop = backdrop,
+                    size = barSize,
+                ) {
+                    Icon(
+                        imageVector = if (autoPlay) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                        contentDescription = null,
+                        tint = if (autoPlay) cs.primary else cs.onSurface,
+                    )
+                }
+                FloatingGlassButton(
+                    contentDescription = stringResource(R.string.str_manra_read_again),
+                    onClick =
+                        hapticClick {
+                            autoPlay = false
+                            finished = false
+                            lineIndex = 0
+                        },
+                    backdrop = backdrop,
+                    size = barSize,
+                ) {
+                    Icon(Icons.Outlined.Replay, contentDescription = null, tint = cs.onSurface)
+                }
                 FloatingGlassButton(
                     contentDescription = stringResource(R.string.str_manra_sound),
                     onClick = hapticClick { soundEnabled = !soundEnabled },
@@ -833,30 +904,34 @@ fun ManraPlayScreen(
                     )
                 }
             }
+        }
+
+        // Bottom-left comments button matching 56.dp floating glass size
+        if (!finished && !isChoiceStep) {
             FloatingGlassButton(
                 contentDescription = stringResource(R.string.str_manra_comments),
                 onClick = hapticClick { showComments = true },
                 backdrop = backdrop,
                 size = barSize,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = bottomInset + 16.dp),
             ) {
                 Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, tint = cs.onSurface)
             }
         }
 
-        // Bottom-right subtle chapter like pill during reading
+        // Bottom-right chapter like button matching 56.dp floating glass size
         if (!finished && lines.isNotEmpty() && !isChoiceStep) {
             FloatingGlassButton(
                 contentDescription = stringResource(R.string.str_like),
                 onClick = hapticClick { toggleChapterLike() },
                 backdrop = backdrop,
-                size = 44.dp,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp),
+                size = barSize,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = bottomInset + 16.dp),
             ) {
                 Icon(
                     imageVector = if (chapterLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
                     tint = if (chapterLiked) cs.error else cs.onSurface,
-                    modifier = Modifier.size(20.dp),
                 )
             }
         }
@@ -882,31 +957,48 @@ fun ManraPlayScreen(
 @Composable
 private fun ManraNarrationCard(
     text: String,
+    fullText: String,
     isAtmospheric: Boolean,
 ) {
     val cs = MaterialTheme.colorScheme
+    val containerColor =
+        if (isAtmospheric) {
+            Color.Black.copy(alpha = 0.64f)
+        } else {
+            cs.surfaceContainerHigh.copy(alpha = 0.92f)
+        }
+    val borderColor =
+        if (isAtmospheric) {
+            Color.White.copy(alpha = 0.16f)
+        } else {
+            cs.primary.copy(alpha = 0.42f)
+        }
+    val textColor = if (isAtmospheric) Color.White else cs.onSurface
+    val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 23.sp)
+    val fontStyle = if (isAtmospheric) FontStyle.Italic else FontStyle.Normal
+
     Surface(
+        color = containerColor,
+        shape = RoundedCornerShape(26.dp),
+        border = BorderStroke(1.2.dp, borderColor),
+        shadowElevation = if (isAtmospheric) 4.dp else 8.dp,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color =
-            if (isAtmospheric) {
-                Color.Black.copy(alpha = 0.65f)
-            } else {
-                cs.surfaceContainer.copy(alpha = 0.92f)
-            },
-        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.55f)),
     ) {
-        Text(
-            text = text,
-            style =
-                MaterialTheme.typography.bodyLarge.copy(
-                    lineHeight = 25.sp,
-                    fontStyle = if (isAtmospheric) FontStyle.Italic else FontStyle.Normal,
-                ),
-            color = if (isAtmospheric) Color.White else cs.onSurface,
-            textAlign = if (isAtmospheric) TextAlign.Center else TextAlign.Start,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-        )
+        Box(modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
+            Text(
+                text = fullText,
+                style = textStyle,
+                fontStyle = fontStyle,
+                color = textColor,
+                modifier = Modifier.alpha(0f),
+            )
+            Text(
+                text = text,
+                style = textStyle,
+                fontStyle = fontStyle,
+                color = textColor,
+            )
+        }
     }
 }
 

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -28,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
-import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.background.screenContainerColor
@@ -140,36 +138,6 @@ fun CharacterScreen(
     onBack: () -> Unit,
     onOpenTalk: (npcId: String, npcName: String, npcImage: String) -> Unit,
 ) {
-    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    if (!animeinAccountEnabled) {
-        val backdrop = rememberBlurBackdrop()
-        Scaffold(
-            topBar = {
-                FloatingTopBar(
-                    backdrop = backdrop,
-                    onBack = onBack,
-                    title = {
-                        Text(
-                            "Karakter",
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                )
-            },
-            containerColor = screenContainerColor(),
-        ) { pad ->
-            BlurContentBox(pad, backdrop) {
-                AnimatedEmptyState(
-                    icon = Icons.Outlined.Face,
-                    title = "Karakter",
-                    message = AppStrings.get(R.string.str_animein_account_disabled_reason),
-                )
-            }
-        }
-        return
-    }
     val vm: CharactersViewModel = viewModel(factory = ExploreViewModels.charactersFactory())
     ExploreListScaffold(
         title = "Karakter",

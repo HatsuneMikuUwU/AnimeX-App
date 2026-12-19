@@ -59,7 +59,6 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -509,15 +508,16 @@ fun ExploreCharTalkScreen(
                             .align(Alignment.BottomEnd)
                             .padding(end = 20.dp, bottom = bottomInset + 20.dp),
                 ) {
-                    FloatingActionButton(
+                    FloatingGlassButton(
+                        contentDescription = "Ngobrol",
                         onClick = hapticClick { showChatInput = true },
-                        shape = RoundedCornerShape(20.dp),
-                        containerColor = cs.primaryContainer,
-                        contentColor = cs.onPrimaryContainer,
+                        backdrop = backdrop,
+                        size = 56.dp,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Outlined.Chat,
-                            contentDescription = "Ngobrol",
+                            contentDescription = null,
+                            tint = cs.onSurface,
                         )
                     }
                 }

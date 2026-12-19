@@ -1473,6 +1473,8 @@
     <string name="str_manra_chapter_finished">Chapter Finished</string>
     <string name="str_manra_next_chapter">Next Chapter</string>
     <string name="str_manra_sound">Sound</string>
+    <string name="str_manra_prev_line">Previous line</string>
+    <string name="str_manra_at_start">Already at the first line.</string>
     <string name="str_manra_comments">Comments</string>
     <string name="str_manra_comments_empty">No comments yet</string>
     <string name="str_manra_write_comment">Write a comment…</string>
