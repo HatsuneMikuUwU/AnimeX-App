@@ -414,6 +414,42 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/manra/cast/gift");
   case MANRA_CAST_GIFT_SEND:
     return OBFUSCATED_TEXT("data/manra/cast/gift/send");
+  case BATTLE_INFO:
+    return OBFUSCATED_TEXT("data/user/battle/data/info");
+  case BATTLE_SLOT_SAVE:
+    return OBFUSCATED_TEXT("data/user/battle/data/slot_save");
+  case BATTLE_POKEMON_LIST:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/list");
+  case BATTLE_POKEMON_STATUS_UP:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/status_up");
+  case BATTLE_POKEMON_STATUS_UPGRADE:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/status_upgrade");
+  case BATTLE_POKEMON_STATUS_RESET:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/status_reset");
+  case BATTLE_RANK_LIST:
+    return OBFUSCATED_TEXT("3/2/user/battle/rank_list");
+  case BATTLE_HISTORY:
+    return OBFUSCATED_TEXT("3/2/user/battle/history");
+  case BATTLE_BANNED_NOW:
+    return OBFUSCATED_TEXT("data/user/battle/banned/info/now");
+  case BATTLE_BANNED_NEXT:
+    return OBFUSCATED_TEXT("data/user/battle/banned/info/next");
+  case BATTLE_BANNED_LIST:
+    return OBFUSCATED_TEXT("data/user/battle/banned/list");
+  case BATTLE_BANNED_DO:
+    return OBFUSCATED_TEXT("data/user/battle/banned/do");
+  case BATTLE_REALTIME_RANK:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/rank");
+  case BATTLE_REALTIME_TRAINING:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/training");
+  case BATTLE_REALTIME_VS:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/vs");
+  case BATTLE_REALTIME_ROOM_INFO:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/room_info");
+  case BATTLE_SLIDER_LIST:
+    return OBFUSCATED_TEXT("data/slider/list/battle");
+  case BATTLE_ASSETS_BASE:
+    return OBFUSCATED_TEXT("https://xyz-api.animein.net/assets/images/");
 
   default:
     return "";
