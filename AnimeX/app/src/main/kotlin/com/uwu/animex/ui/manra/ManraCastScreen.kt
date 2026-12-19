@@ -5,7 +5,13 @@ package com.uwu.animex.ui.manra
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,48 +30,45 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Comment
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,14 +80,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -93,11 +98,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraCastComment
 import com.uwu.animex.data.manra.ManraCastGalleryItem
-import com.uwu.animex.data.manra.ManraCastGift
+import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -107,13 +112,15 @@ import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
-import com.uwu.animex.ui.common.GridPlaceholder
+import com.uwu.animex.ui.common.animateItemExpressive
+import com.uwu.animex.ui.common.defaultPlaceholder
+import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
-import com.uwu.animex.ui.theme.barGlass
+import com.uwu.animex.ui.discussion.CommentInputBar
+import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -123,7 +130,6 @@ private enum class CastSheetTab {
     NONE,
     GALLERY,
     COMMENTS,
-    GIFTS,
 }
 
 @Composable
@@ -141,8 +147,6 @@ fun ManraCastScreen(
     val snackbar = remember { SnackbarHostState() }
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val backdrop = rememberBlurBackdrop()
-    val appearance by Appearance.settings.collectAsStateWithLifecycle()
-    val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
 
     var panel by remember(castId) { mutableStateOf(ManraApi.peekCastPanel(castId)) }
     var loading by remember(castId) { mutableStateOf(panel == null) }
@@ -211,6 +215,18 @@ fun ManraCastScreen(
             else -> null
         }
 
+    val galleryOpen = activeSheet == CastSheetTab.GALLERY
+    val spriteShiftFraction by animateFloatAsState(
+        targetValue = if (galleryOpen) -0.25f else 0f,
+        label = "cast-sprite-shift",
+    )
+    val barSize = 56.dp
+
+    fun closeGallery() {
+        activeSheet = CastSheetTab.NONE
+        panel?.lineGalleryClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
+    }
+
     Box(
         modifier =
             Modifier
@@ -229,6 +245,25 @@ fun ManraCastScreen(
                 ErrorState(message = error!!, onRetry = ::loadPanel)
             }
             else -> {
+                // Right-side Animein-style Gallery side panel (sits behind character edge for depth)
+                AnimatedVisibility(
+                    visible = galleryOpen,
+                    enter = slideInHorizontally { it } + fadeIn(),
+                    exit = slideOutHorizontally { it } + fadeOut(),
+                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.58f).fillMaxHeight(),
+                ) {
+                    ManraCastGalleryPanel(
+                        castId = castId,
+                        castName = displayName,
+                        loggedIn = loggedIn,
+                        statusTop = statusTop,
+                        bottomInset = bottomInset,
+                        onNeedLogin = onNeedLogin,
+                        onNotify = { snackbar.show(scope, it) },
+                    )
+                }
+
+                // Character sprite (shifts left smoothly when Gallery opens, overlapping left edge of panel)
                 if (!activePoseUrl.isNullOrBlank()) {
                     Crossfade(
                         targetState = activePoseUrl,
@@ -237,11 +272,19 @@ fun ManraCastScreen(
                             Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
-                                .fillMaxHeight(0.72f)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = hapticClick { isShy = true },
+                                .fillMaxHeight(0.64f)
+                                .graphicsLayer {
+                                    translationX = size.width * spriteShiftFraction
+                                }.then(
+                                    if (!galleryOpen) {
+                                        Modifier.clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null,
+                                            onClick = hapticClick { isShy = true },
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
                                 ),
                     ) { poseUrl ->
                         AsyncImage(
@@ -252,7 +295,7 @@ fun ManraCastScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
-                } else {
+                } else if (!galleryOpen) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Outlined.Person,
@@ -263,227 +306,189 @@ fun ManraCastScreen(
                     }
                 }
 
-                if (speechText.isNotBlank()) {
+                // Speech bubble (hidden while Gallery side panel is open)
+                AnimatedVisibility(
+                    visible = !galleryOpen && speechText.isNotBlank(),
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(top = statusTop + 115.dp, start = 20.dp, end = 20.dp),
+                ) {
+                    val tailHeight = 14.dp
                     val bubbleShape = remember { ManraSpeechBubbleShape(showPointer = true) }
-                    Box(
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .padding(top = statusTop + 96.dp, start = 20.dp, end = 20.dp),
+                    Surface(
+                        color = cs.surfaceContainerHigh.copy(alpha = 0.94f),
+                        shape = bubbleShape,
+                        border = BorderStroke(1.4.dp, cs.primary.copy(alpha = 0.50f)),
+                        shadowElevation = 10.dp,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = bubbleShape,
-                            color = cs.surfaceContainer.copy(alpha = 0.94f),
-                            border = BorderStroke(1.2.dp, cs.outlineVariant.copy(alpha = 0.7f)),
+                        Column(
+                            modifier =
+                                Modifier.padding(
+                                    start = 20.dp,
+                                    end = 20.dp,
+                                    top = 16.dp,
+                                    bottom = 16.dp + tailHeight,
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Column(
-                                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 26.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(
-                                    text = speechText,
-                                    style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.sp),
-                                    color = cs.onSurface,
-                                )
-                                if (displayName.isNotBlank()) {
-                                    Surface(
-                                        modifier = Modifier.align(Alignment.End),
-                                        shape = CircleShape,
-                                        color = cs.primaryContainer,
-                                    ) {
-                                        Text(
-                                            text = displayName,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = cs.onPrimaryContainer,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                        )
-                                    }
+                            Text(
+                                text = speechText,
+                                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
+                                color = cs.onSurface,
+                            )
+                            if (displayName.isNotBlank()) {
+                                Surface(
+                                    modifier = Modifier.align(Alignment.End),
+                                    shape = CircleShape,
+                                    color = cs.primaryContainer,
+                                ) {
+                                    Text(
+                                        text = displayName,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = cs.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                    )
                                 }
                             }
                         }
                     }
                 }
 
-                // Bottom glass action dock
-                Row(
+                // Bottom floating glass action buttons (hidden while Gallery is open)
+                AnimatedVisibility(
+                    visible = !galleryOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(horizontal = 20.dp, vertical = bottomInset + 18.dp)
-                            .barGlass(
-                                glassStyle,
-                                backdrop,
-                                RoundedCornerShape(28.dp),
-                                cs.surfaceContainer,
-                                strokeCornerRadius = 28.dp,
-                            ).clip(RoundedCornerShape(28.dp))
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                            .padding(bottom = bottomInset + 16.dp),
                 ) {
-                    FilledTonalButton(
-                        onClick = hapticClick { activeSheet = CastSheetTab.GALLERY },
-                        shape = RoundedCornerShape(20.dp),
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Outlined.Collections, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.str_manra_cast_gallery))
+                        FloatingGlassButton(
+                            contentDescription = stringResource(R.string.str_manra_cast_gallery),
+                            onClick = hapticClick { activeSheet = CastSheetTab.GALLERY },
+                            backdrop = backdrop,
+                            size = barSize,
+                        ) {
+                            Icon(Icons.Outlined.Collections, contentDescription = null, tint = cs.onSurface)
+                        }
+                        FloatingGlassButton(
+                            contentDescription = stringResource(R.string.str_manra_comments),
+                            onClick = hapticClick { activeSheet = CastSheetTab.COMMENTS },
+                            backdrop = backdrop,
+                            size = barSize,
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, tint = cs.onSurface)
+                        }
                     }
-                    FilledTonalButton(
-                        onClick = hapticClick { activeSheet = CastSheetTab.COMMENTS },
-                        shape = RoundedCornerShape(20.dp),
+                }
+
+                // Bottom-right floating close button when Gallery side panel is open
+                AnimatedVisibility(
+                    visible = galleryOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 16.dp, bottom = bottomInset + 16.dp),
+                ) {
+                    FloatingGlassButton(
+                        contentDescription = stringResource(R.string.str_back),
+                        onClick = hapticClick { closeGallery() },
+                        backdrop = backdrop,
+                        size = barSize,
                     ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Comment,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.str_manra_comments))
-                    }
-                    FilledTonalButton(
-                        onClick = hapticClick { activeSheet = CastSheetTab.GIFTS },
-                        shape = RoundedCornerShape(20.dp),
-                    ) {
-                        Icon(Icons.Outlined.CardGiftcard, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.str_manra_cast_gifts))
+                        Icon(Icons.Outlined.Close, contentDescription = null, tint = cs.onSurface)
                     }
                 }
             }
         }
 
-        // Top floating glass bar
-        val barSize = 48.dp
+        // Top floating glass bar (56.dp matching FloatingTopBar back button)
         Row(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .padding(top = statusTop + 8.dp, start = 16.dp, end = 16.dp),
+                    .padding(top = statusTop + 8.dp, start = 12.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FloatingGlassButton(
                 contentDescription = stringResource(R.string.str_back),
-                onClick = hapticClick(block = onBack),
+                onClick =
+                    hapticClick {
+                        if (galleryOpen) closeGallery() else onBack()
+                    },
                 backdrop = backdrop,
                 size = barSize,
             ) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
             }
             Spacer(Modifier.weight(1f))
-            panel?.let { p ->
-                Row(
-                    modifier =
-                        Modifier
-                            .height(barSize)
-                            .barGlass(
-                                glassStyle,
-                                backdrop,
-                                CircleShape,
-                                cs.surfaceContainer,
-                                strokeCornerRadius = barSize / 2,
-                            ).clip(CircleShape)
-                            .padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        Icons.Filled.Favorite,
-                        contentDescription = null,
-                        tint = cs.primary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = "Lv.${p.heartLevel}",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = cs.onSurface,
-                    )
-                }
-                FloatingGlassButton(
-                    contentDescription = stringResource(R.string.str_like),
-                    onClick = hapticClick { toggleLike() },
-                    backdrop = backdrop,
-                    size = barSize,
-                ) {
-                    Icon(
-                        imageVector = if (p.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = null,
-                        tint = if (p.liked) cs.error else cs.onSurface,
-                    )
+            if (!galleryOpen) {
+                panel?.let { p ->
+                    FloatingGlassButton(
+                        contentDescription = stringResource(R.string.str_like),
+                        onClick = hapticClick { toggleLike() },
+                        backdrop = backdrop,
+                        size = barSize,
+                    ) {
+                        Icon(
+                            imageVector = if (p.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = null,
+                            tint = if (p.liked) cs.error else cs.onSurface,
+                        )
+                    }
                 }
             }
         }
 
         FloatingBulletinHost(
             hostState = snackbar,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = statusTop + 66.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = statusTop + 72.dp),
         )
     }
 
-    when (activeSheet) {
-        CastSheetTab.GALLERY -> {
-            ManraCastGallerySheet(
-                castId = castId,
-                castName = displayName,
-                loggedIn = loggedIn,
-                onDismiss = {
-                    activeSheet = CastSheetTab.NONE
-                    panel?.lineGalleryClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
-                },
-                onNeedLogin = onNeedLogin,
-                onNotify = { snackbar.show(scope, it) },
-            )
-        }
-        CastSheetTab.COMMENTS -> {
-            ManraCastCommentsSheet(
-                castId = castId,
-                loggedIn = loggedIn,
-                onDismiss = {
-                    activeSheet = CastSheetTab.NONE
-                    panel?.lineCommentClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
-                },
-                onNeedLogin = onNeedLogin,
-                onOpenUserProfile = onOpenUserProfile,
-            )
-        }
-        CastSheetTab.GIFTS -> {
-            ManraCastGiftsSheet(
-                castId = castId,
-                loggedIn = loggedIn,
-                onDismiss = { activeSheet = CastSheetTab.NONE },
-                onNeedLogin = onNeedLogin,
-                onGiftSent = { newHeart ->
-                    isShy = true
-                    if (newHeart != null) {
-                        panel = panel?.copy(heartLevel = newHeart)
-                    }
-                    snackbar.show(scope, "Hadiah terkirim!")
-                },
-                onNotify = { snackbar.show(scope, it) },
-            )
-        }
-        CastSheetTab.NONE -> Unit
+    if (activeSheet == CastSheetTab.COMMENTS) {
+        ManraCastCommentsSheet(
+            castId = castId,
+            loggedIn = loggedIn,
+            onDismiss = {
+                activeSheet = CastSheetTab.NONE
+                panel?.lineCommentClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
+            },
+            onNeedLogin = onNeedLogin,
+            onOpenUserProfile = onOpenUserProfile,
+        )
     }
 }
 
 @Composable
-private fun ManraCastGallerySheet(
+private fun ManraCastGalleryPanel(
     castId: String,
     castName: String,
     loggedIn: Boolean,
-    onDismiss: () -> Unit,
+    statusTop: Dp,
+    bottomInset: Dp,
     onNeedLogin: () -> Unit,
     onNotify: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val backdrop = rememberBlurBackdrop()
 
     var sort by remember(castId) { mutableStateOf("newest") }
     var items by remember(castId) { mutableStateOf<List<ManraCastGalleryItem>>(emptyList()) }
@@ -491,6 +496,7 @@ private fun ManraCastGallerySheet(
     var hasMore by remember(castId) { mutableStateOf(false) }
     var loading by remember(castId) { mutableStateOf(true) }
     var uploading by remember(castId) { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
     var previewUrl by remember { mutableStateOf<String?>(null) }
 
     fun load(
@@ -550,69 +556,122 @@ private fun ManraCastGallerySheet(
             }
         }
 
-    AppModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 380.dp, max = 600.dp)
-                    .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(topStart = 28.dp),
+        color = cs.surfaceContainer,
+        shadowElevation = 6.dp,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = statusTop + 14.dp, start = 18.dp, end = 8.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
                     text = stringResource(R.string.str_manra_cast_gallery),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                    modifier = Modifier.weight(1f),
                 )
-                FilledTonalButton(
-                    enabled = !uploading,
-                    onClick =
-                        hapticClick {
-                            if (!loggedIn) {
-                                onNeedLogin()
-                            } else {
-                                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                            }
-                        },
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    if (uploading) {
-                        AppLoadingIndicator(Modifier.size(16.dp))
-                    } else {
-                        Icon(
-                            Icons.Outlined.AddPhotoAlternate,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                Box {
+                    IconButton(
+                        enabled = !uploading,
+                        onClick = hapticClick { menuExpanded = true },
+                    ) {
+                        if (uploading) {
+                            AppLoadingIndicator(Modifier.size(20.dp))
+                        } else {
+                            Icon(
+                                Icons.Outlined.MoreHoriz,
+                                contentDescription = stringResource(R.string.str_more),
+                                tint = cs.onSurface,
+                            )
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.str_manra_upload)) },
+                            leadingIcon = { Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (!loggedIn) {
+                                    onNeedLogin()
+                                } else {
+                                    picker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                    )
+                                }
+                            },
+                        )
+                        HorizontalDivider()
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.str_manra_sort_newest)) },
+                            trailingIcon =
+                                if (sort == "newest") {
+                                    { Icon(Icons.Outlined.Check, contentDescription = null) }
+                                } else {
+                                    null
+                                },
+                            onClick = {
+                                menuExpanded = false
+                                sort = "newest"
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.str_manra_sort_top)) },
+                            trailingIcon =
+                                if (sort == "top") {
+                                    { Icon(Icons.Outlined.Check, contentDescription = null) }
+                                } else {
+                                    null
+                                },
+                            onClick = {
+                                menuExpanded = false
+                                sort = "top"
+                            },
                         )
                     }
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.str_manra_upload))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = sort == "newest",
-                    onClick = hapticClick { sort = "newest" },
-                    label = { Text(stringResource(R.string.str_manra_sort_newest)) },
-                )
-                FilterChip(
-                    selected = sort == "top",
-                    onClick = hapticClick { sort = "top" },
-                    label = { Text(stringResource(R.string.str_manra_sort_top)) },
-                )
-            }
+
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     loading && items.isEmpty() -> {
-                        GridPlaceholder()
+                        LazyColumn(
+                            contentPadding =
+                                PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = bottomInset + 84.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            userScrollEnabled = false,
+                        ) {
+                            items(3) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(0.66f)
+                                            .clip(RoundedCornerShape(18.dp))
+                                            .defaultPlaceholder(),
+                                    )
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(0.55f)
+                                            .height(14.dp)
+                                            .clip(CircleShape)
+                                            .defaultPlaceholder(),
+                                    )
+                                }
+                            }
+                        }
                     }
                     items.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                             AnimatedEmptyState(
                                 icon = Icons.Outlined.Collections,
                                 title = stringResource(R.string.str_manra_gallery_empty),
@@ -625,34 +684,36 @@ private fun ManraCastGallerySheet(
                         }
                     }
                     else -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            contentPadding = PaddingValues(bottom = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        LazyColumn(
+                            contentPadding =
+                                PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = bottomInset + 84.dp),
+                            verticalArrangement = Arrangement.spacedBy(18.dp),
+                            modifier = Modifier.fillMaxSize(),
                         ) {
                             items(items, key = { it.id }) { item ->
-                                Column(
-                                    modifier =
-                                        Modifier
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .background(cs.surfaceContainer)
-                                            .clickable { previewUrl = item.imageUrl },
-                                ) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
                                     AsyncImage(
                                         model = item.thumbUrl,
                                         contentDescription = item.uploaderName,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxWidth().aspectRatio(0.82f),
+                                        contentScale = ContentScale.FillWidth,
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(18.dp))
+                                                .background(cs.surfaceContainerHigh)
+                                                .clickable { previewUrl = item.imageUrl },
                                     )
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(top = 8.dp, start = 4.dp, end = 2.dp),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         Text(
                                             text = item.uploaderName,
-                                            style = MaterialTheme.typography.labelSmall,
+                                            style = MaterialTheme.typography.labelMedium,
                                             color = cs.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -693,28 +754,30 @@ private fun ManraCastGallerySheet(
                                                             },
                                                     ).padding(horizontal = 6.dp, vertical = 2.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         ) {
                                             Icon(
                                                 imageVector =
                                                     if (item.upped) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                                                 contentDescription = null,
                                                 tint = if (item.upped) cs.primary else cs.onSurfaceVariant,
-                                                modifier = Modifier.size(14.dp),
+                                                modifier = Modifier.size(16.dp),
                                             )
                                             Text(
-                                                text = item.pointCount.toString(),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = cs.onSurface,
+                                                text = fmtNum(item.pointCount.toString()),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = if (item.upped) cs.primary else cs.onSurface,
                                             )
                                         }
                                     }
                                 }
                             }
                             if (hasMore) {
-                                item {
-                                    TextButton(onClick = { load(reset = false) }) {
-                                        Text(stringResource(R.string.str_load_more))
+                                item(key = "gallery-more") {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        TextButton(onClick = hapticClick { load(reset = false) }) {
+                                            Text(stringResource(R.string.str_load_more))
+                                        }
                                     }
                                 }
                             }
@@ -744,11 +807,14 @@ private fun ManraCastGallerySheet(
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize().padding(16.dp),
                 )
-                IconButton(
-                    onClick = { previewUrl = null },
-                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
+                FloatingGlassButton(
+                    contentDescription = stringResource(R.string.str_back),
+                    onClick = hapticClick { previewUrl = null },
+                    backdrop = backdrop,
+                    size = 56.dp,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = statusTop + 8.dp, end = 12.dp),
                 ) {
-                    Icon(Icons.Outlined.Close, contentDescription = null, tint = Color.White)
+                    Icon(Icons.Outlined.Close, contentDescription = null, tint = cs.onSurface)
                 }
             }
         }
@@ -764,18 +830,31 @@ private fun ManraCastCommentsSheet(
     onOpenUserProfile: (userId: String, username: String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
     val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    val session by UserSession.user.collectAsStateWithLifecycle()
     val draftState = rememberTextFieldState()
+    val focusRequester = remember { FocusRequester() }
+    val listState = rememberLazyListState()
 
     var items by remember(castId) { mutableStateOf<List<ManraCastComment>>(emptyList()) }
     var page by remember(castId) { mutableIntStateOf(1) }
     var hasMore by remember(castId) { mutableStateOf(false) }
     var loading by remember(castId) { mutableStateOf(true) }
     var sending by remember(castId) { mutableStateOf(false) }
+    var error by remember(castId) { mutableStateOf<String?>(null) }
 
     fun load(reset: Boolean) {
         scope.launch {
-            if (reset) loading = true
+            if (reset) {
+                loading = true
+                error = null
+            }
             val target = if (reset) 1 else page + 1
             runSuspendCatching { ManraApi.castComments(castId, page = target) }
                 .onSuccess { res ->
@@ -788,6 +867,12 @@ private fun ManraCastCommentsSheet(
                         page = target
                     }
                     hasMore = res.hasMore
+                }.onFailure { err ->
+                    if (reset && items.isEmpty()) {
+                        error = err.message ?: AppStrings.get(R.string.str_manra_load_failed)
+                    } else {
+                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_load_failed))
+                    }
                 }
             loading = false
         }
@@ -808,98 +893,106 @@ private fun ManraCastCommentsSheet(
                 .onSuccess {
                     draftState.clearText()
                     load(reset = true)
+                }.onFailure { err ->
+                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_load_failed))
                 }
             sending = false
         }
     }
 
-    val imeBottom = WindowInsets.ime.union(WindowInsets.navigationBars).asPaddingValues().calculateBottomPadding()
-
-    AppModalBottomSheet(onDismissRequest = onDismiss) {
+    AppModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 360.dp, max = 560.dp)
-                    .padding(bottom = imeBottom),
+                    .heightIn(min = 420.dp, max = 640.dp),
         ) {
-            Text(
-                text = stringResource(R.string.str_manra_comments),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.str_manra_comments),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = hapticClick(block = onDismiss)) {
+                    Icon(Icons.Outlined.Close, contentDescription = null)
+                }
+            }
+            HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.5f))
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     loading && items.isEmpty() -> {
                         DiscussionListPlaceholder()
                     }
+                    error != null && items.isEmpty() -> {
+                        ErrorState(
+                            message = error ?: stringResource(R.string.str_manra_load_failed),
+                            onRetry = { load(reset = true) },
+                        )
+                    }
                     items.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             AnimatedEmptyState(
-                                icon = Icons.AutoMirrored.Outlined.Comment,
+                                icon = Icons.Outlined.Forum,
                                 title = stringResource(R.string.str_manra_comments_empty),
                             )
                         }
                     }
                     else -> {
                         LazyColumn(
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            state = listState,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxSize(),
                         ) {
-                            items(items, key = { it.id }) { item ->
-                                Surface(
-                                    shape = RoundedCornerShape(18.dp),
-                                    color =
-                                        if (item.isCharacter) {
-                                            cs.primaryContainer.copy(alpha = 0.6f)
-                                        } else {
-                                            cs.surfaceContainer
-                                        },
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            Text(
-                                                text = item.senderName,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = if (item.isCharacter) cs.primary else cs.onSurface,
-                                                modifier =
-                                                    if (!item.isCharacter && item.senderUserId.isNotBlank()) {
-                                                        Modifier.clickable {
-                                                            onOpenUserProfile(item.senderUserId, item.senderName)
-                                                        }
-                                                    } else {
-                                                        Modifier
-                                                    },
-                                            )
-                                            if (item.time.isNotBlank()) {
-                                                Text(
-                                                    text = item.time,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = cs.onSurfaceVariant,
-                                                )
-                                            }
-                                        }
-                                        Text(
+                            itemsIndexed(items, key = { index, c -> c.id.ifBlank { "cast-$index" } }) { _, item ->
+                                val discussion =
+                                    remember(item) {
+                                        UserApi.Discussion(
+                                            id = item.id,
+                                            userId = item.senderUserId,
+                                            username = item.senderName,
+                                            pokemon = null,
                                             text = item.text,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = cs.onSurface,
+                                            time = item.time,
+                                            likeCount = "0",
+                                            dislikeCount = "0",
+                                            reaction = "-",
                                         )
                                     }
-                                }
+                                DiscussionRow(
+                                    discussion = discussion,
+                                    currentUserId = session?.id,
+                                    loggedIn = loggedIn,
+                                    isEpisode = true,
+                                    socialActions = false,
+                                    readOnly = true,
+                                    actionBusy = sending,
+                                    thread = null,
+                                    onToggleReplies = {},
+                                    onStartReply = {},
+                                    onEdit = { _, _, _ -> },
+                                    onDelete = { _, _ -> },
+                                    onReport = { _, _ -> },
+                                    onReact = { _, _ -> },
+                                    onOpenProfile = { uid, uname, _ ->
+                                        if (!item.isCharacter && uid.isNotBlank()) {
+                                            onOpenUserProfile(uid, uname.orEmpty())
+                                        }
+                                    },
+                                    modifier = animateItemExpressive(),
+                                )
                             }
                             if (hasMore) {
                                 item(key = "more") {
                                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        TextButton(onClick = { load(reset = false) }) {
+                                        TextButton(onClick = hapticClick { load(reset = false) }) {
                                             Text(stringResource(R.string.str_load_more))
                                         }
                                     }
@@ -908,204 +1001,25 @@ private fun ManraCastCommentsSheet(
                         }
                     }
                 }
+                FloatingBulletinHost(
+                    hostState = snackbar,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+                )
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(24.dp),
-                    color = cs.surfaceContainerHigh,
-                ) {
-                    Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                        BasicTextField(
-                            state = draftState,
-                            enabled = !sending,
-                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
-                            cursorBrush = SolidColor(cs.primary),
-                            modifier = Modifier.fillMaxWidth(),
-                            decorator = { inner ->
-                                if (draftState.text.isEmpty()) {
-                                    Text(
-                                        text = stringResource(R.string.str_manra_write_comment),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = cs.onSurfaceVariant,
-                                    )
-                                }
-                                inner()
-                            },
-                        )
-                    }
-                }
-                IconButton(
-                    enabled = !sending && draftState.text.isNotBlank(),
-                    onClick = hapticClick { send() },
-                ) {
-                    if (sending) {
-                        AppLoadingIndicator(Modifier.size(22.dp))
-                    } else {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Send,
-                            contentDescription = stringResource(R.string.str_send),
-                            tint =
-                                if (draftState.text.isNotBlank()) {
-                                    cs.primary
-                                } else {
-                                    cs.onSurface.copy(alpha = 0.38f)
-                                },
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ManraCastGiftsSheet(
-    castId: String,
-    loggedIn: Boolean,
-    onDismiss: () -> Unit,
-    onNeedLogin: () -> Unit,
-    onGiftSent: (Int?) -> Unit,
-    onNotify: (String) -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val scope = rememberCoroutineScope()
-
-    var gifts by remember(castId) { mutableStateOf<List<ManraCastGift>>(emptyList()) }
-    var loading by remember(castId) { mutableStateOf(true) }
-    var sendingId by remember(castId) { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(castId) {
-        loading = true
-        runSuspendCatching { ManraApi.castGifts(castId) }
-            .onSuccess { gifts = it }
-            .onFailure { onNotify(it.message ?: "Gagal memuat daftar hadiah") }
-        loading = false
-    }
-
-    AppModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 320.dp, max = 520.dp)
-                    .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.str_manra_cast_gifts),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+            CommentInputBar(
+                state = draftState,
+                focusRequester = focusRequester,
+                loggedIn = loggedIn,
+                sending = sending,
+                replyingTo = null,
+                placeholder = AppStrings.get(R.string.str_write_a_comment),
+                onCancelReply = {},
+                onSubmit = { send() },
+                onRequireLogin = onNeedLogin,
+                backdrop = null,
+                applyNavBarPadding = false,
             )
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when {
-                    loading -> {
-                        GridPlaceholder()
-                    }
-                    gifts.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            AnimatedEmptyState(
-                                icon = Icons.Outlined.CardGiftcard,
-                                title = stringResource(R.string.str_manra_gifts_empty),
-                            )
-                        }
-                    }
-                    else -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            contentPadding = PaddingValues(bottom = 18.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            items(gifts, key = { it.id }) { gift ->
-                                Surface(
-                                    shape = RoundedCornerShape(20.dp),
-                                    color = cs.surfaceContainer,
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(12.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        if (!gift.iconUrl.isNullOrBlank()) {
-                                            AsyncImage(
-                                                model = gift.iconUrl,
-                                                contentDescription = gift.name,
-                                                contentScale = ContentScale.Fit,
-                                                modifier = Modifier.size(56.dp),
-                                            )
-                                        } else {
-                                            Icon(
-                                                Icons.Outlined.CardGiftcard,
-                                                contentDescription = null,
-                                                tint = cs.primary,
-                                                modifier = Modifier.size(44.dp),
-                                            )
-                                        }
-                                        Text(
-                                            text = gift.name,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        val priceText =
-                                            when {
-                                                gift.gemPrice > 0 -> "${gift.gemPrice} Gem"
-                                                gift.coinPrice > 0 -> "${gift.coinPrice} Coin"
-                                                else -> "+${gift.affectionPoint} ❤️"
-                                            }
-                                        Text(
-                                            text = "+${gift.affectionPoint} ❤️ • $priceText",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = cs.onSurfaceVariant,
-                                            maxLines = 1,
-                                        )
-                                        Button(
-                                            enabled = sendingId == null,
-                                            onClick =
-                                                hapticClick {
-                                                    if (!loggedIn) {
-                                                        onNeedLogin()
-                                                        return@hapticClick
-                                                    }
-                                                    scope.launch {
-                                                        sendingId = gift.id
-                                                        runSuspendCatching {
-                                                            ManraApi.sendCastGift(castId, gift.id)
-                                                        }.onSuccess { heartLv ->
-                                                            onGiftSent(heartLv)
-                                                        }.onFailure { err ->
-                                                            onNotify(err.message ?: "Gagal mengirim hadiah")
-                                                        }
-                                                        sendingId = null
-                                                    }
-                                                },
-                                            modifier = Modifier.fillMaxWidth().height(36.dp),
-                                            shape = RoundedCornerShape(12.dp),
-                                            contentPadding = PaddingValues(horizontal = 8.dp),
-                                        ) {
-                                            if (sendingId == gift.id) {
-                                                AppLoadingIndicator(Modifier.size(16.dp))
-                                            } else {
-                                                Text(
-                                                    text = stringResource(R.string.str_send),
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }
+

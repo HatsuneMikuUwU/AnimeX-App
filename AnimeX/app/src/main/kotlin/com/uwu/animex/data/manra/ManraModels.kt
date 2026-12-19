@@ -220,12 +220,3 @@ data class ManraCastCommentPage(
     val hasMore: Boolean = false,
 )
 
-data class ManraCastGift(
-    val id: String,
-    val name: String,
-    val iconUrl: String? = null,
-    val affectionPoint: Int = 0,
-    val coinPrice: Int = 0,
-    val gemPrice: Int = 0,
-    val heartLv: Int = 0,
-)

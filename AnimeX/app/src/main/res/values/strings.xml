@@ -1477,13 +1477,10 @@
     <string name="str_manra_at_start">Already at the first line.</string>
     <string name="str_manra_comments">Comments</string>
     <string name="str_manra_comments_empty">No comments yet</string>
-    <string name="str_manra_write_comment">Write a comment…</string>
     <string name="str_manra_cast_gallery">Gallery</string>
-    <string name="str_manra_cast_gifts">Gifts</string>
     <string name="str_manra_upload">Upload</string>
     <string name="str_manra_sort_newest">Newest</string>
     <string name="str_manra_sort_top">Top</string>
     <string name="str_manra_gallery_empty">No fan art yet</string>
     <string name="fmt_manra_gallery_upload_hint">Upload fan art or AI art of %1$s.</string>
-    <string name="str_manra_gifts_empty">No gifts available</string>
 </resources>

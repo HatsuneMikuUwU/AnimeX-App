@@ -1477,13 +1477,10 @@
     <string name="str_manra_at_start">Sudah di awal dialog.</string>
     <string name="str_manra_comments">Komentar</string>
     <string name="str_manra_comments_empty">Belum ada komentar</string>
-    <string name="str_manra_write_comment">Tulis komentar…</string>
     <string name="str_manra_cast_gallery">Galeri</string>
-    <string name="str_manra_cast_gifts">Hadiah</string>
     <string name="str_manra_upload">Unggah</string>
     <string name="str_manra_sort_newest">Terbaru</string>
     <string name="str_manra_sort_top">Teratas</string>
     <string name="str_manra_gallery_empty">Belum ada fan art</string>
     <string name="fmt_manra_gallery_upload_hint">Unggah fan art atau gambar AI dari %1$s.</string>
-    <string name="str_manra_gifts_empty">Belum ada hadiah tersedia</string>
 </resources>
