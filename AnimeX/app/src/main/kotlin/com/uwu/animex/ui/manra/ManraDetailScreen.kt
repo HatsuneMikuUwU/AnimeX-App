@@ -438,7 +438,7 @@ fun ManraDetailScreen(
                                 }
                                 scope.launch {
                                     resetBusy = true
-                                    runSuspendCatching { ManraApi.resetProgress(d.id, chapter.id) }
+                                    runSuspendCatching { ManraApi.resetChapterProgress(d.id, chapter.id) }
                                         .onSuccess {
                                             confirmResetTarget = null
                                             launchChapter(d, chapter, idx, startFromBeginning = true)
@@ -449,7 +449,7 @@ fun ManraDetailScreen(
                                 }
                             },
                     ) {
-                        Text(stringResource(R.string.str_reset))
+                        Text(stringResource(R.string.action_reset))
                     }
                 },
                 dismissButton = {

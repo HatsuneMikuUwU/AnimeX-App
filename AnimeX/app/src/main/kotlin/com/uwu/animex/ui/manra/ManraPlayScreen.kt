@@ -5,7 +5,6 @@ package com.uwu.animex.ui.manra
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.view.ViewGroup
-import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -122,7 +121,7 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
-import com.uwu.animex.ui.common.PokemonAvatar
+import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
@@ -955,7 +954,7 @@ private fun ManraNarrationCard(
     }
 }
 
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun ManraShortVideoLayer(
     url: String,
@@ -1180,9 +1179,10 @@ private fun ManraChapterCommentsSheet(
                                         modifier = Modifier.padding(12.dp),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
-                                        PokemonAvatar(
-                                            pokemon = item.pokemon,
+                                        UserAvatar(
+                                            username = item.username,
                                             size = 36.dp,
+                                            pokemon = item.pokemon,
                                             modifier =
                                                 if (item.userId.isNotBlank() && item.userId != "0") {
                                                     Modifier.clickable {
