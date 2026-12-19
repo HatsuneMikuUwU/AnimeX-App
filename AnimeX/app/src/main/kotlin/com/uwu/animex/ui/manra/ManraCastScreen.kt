@@ -81,7 +81,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -105,9 +104,11 @@ import com.uwu.animex.data.manra.ManraCastComment
 import com.uwu.animex.data.manra.ManraCastGalleryItem
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
+import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
@@ -232,17 +233,8 @@ fun ManraCastScreen(
         panel?.lineGalleryClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(cs.surfaceContainerHighest, cs.surfaceContainer, cs.background),
-                        ),
-                    ).layerBackdrop(backdrop),
-        ) {
+    Box(modifier = Modifier.fillMaxSize().background(screenContainerColor())) {
+        BlurContentBox(PaddingValues(0.dp), backdrop) {
             when {
                 loading && panel == null -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
