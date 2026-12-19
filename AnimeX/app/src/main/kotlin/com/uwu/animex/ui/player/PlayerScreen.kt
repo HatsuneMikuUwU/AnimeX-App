@@ -2,65 +2,40 @@
 
 package com.uwu.animex.ui.player
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.OrientationEventListener
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Tab
-import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -70,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -79,7 +53,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,15 +64,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
@@ -132,18 +101,14 @@ import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppMotion
-import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UiState
-import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.barGlass
-import com.uwu.animex.ui.theme.glassStroke
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.util.DisplayRefreshRate
@@ -156,120 +121,6 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.lerp as lerpColor
-
-private const val AUTO_NEXT_SECONDS = 5
-
-val MiniPlayerBarHeight = 76.dp
-val MiniPlayerDockedSpace = 86.dp
-
-private val MiniPlayerCardCorner = 24.dp
-private val MiniPlayerVideoInset = 6.dp
-private val MiniPlayerVideoCorner = 18.dp
-private val DockedMiniVideoWidth = 114.dp
-private val DockedMiniVideoHeight = 64.dp
-
-private val FloatingMiniWidth = 232.dp
-private val FloatingMiniVideoWidth = FloatingMiniWidth - MiniPlayerVideoInset * 2
-private val FloatingMiniVideoHeight = 124.dp
-private val FloatingMiniBarHeight = 68.dp
-private val FloatingMiniTotalHeight = MiniPlayerVideoInset + FloatingMiniVideoHeight + FloatingMiniBarHeight
-
-internal tailrec fun Context.findActivity(): Activity? =
-    when (this) {
-        is Activity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
-
-private fun setFullscreen(
-    activity: Activity?,
-    on: Boolean,
-) {
-    activity ?: return
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        activity.window.attributes =
-            activity.window.attributes.apply {
-                layoutInDisplayCutoutMode =
-                    if (on) {
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                    } else {
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                    }
-            }
-    }
-    val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-    if (on) {
-        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
-    } else {
-        controller.show(WindowInsetsCompat.Type.systemBars())
-    }
-}
-
-private fun applyPlayerOrientation(
-    activity: Activity?,
-    on: Boolean,
-) {
-    activity ?: return
-    activity.requestedOrientation =
-        if (on) PlayerPrefs.defaultOrientation.value.activityInfo else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-}
-
-private class ExoTarget(
-    val url: String,
-    val subtitle: String,
-    val idx: Int,
-)
-
-internal fun Server.label(): String {
-    val source = "AnimeX"
-    return listOfNotNull(source, quality).joinToString(" ") + if (isDirect) "" else " · Embed"
-}
-
-@Composable
-fun PlayerHost(
-    hasFloatingBottomBar: Boolean,
-    hidden: Boolean = false,
-    backdrop: LayerBackdrop? = null,
-    onOpenAnime: (String) -> Unit,
-    onNeedLogin: () -> Unit,
-    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
-) {
-    val req = MiniPlayerController.request ?: return
-    val expanded = MiniPlayerController.expanded
-    val bottomClearance =
-        if (hasFloatingBottomBar) {
-            floatingTabBarSpace() + 8.dp
-        } else {
-            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
-        }
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer { alpha = if (hidden) 0f else 1f },
-    ) {
-        if (!hidden || PlaybackSessions.current != null) {
-            PlayerScreen(
-                epId = req.epId,
-                title = req.title,
-                movieId = req.movieId,
-                epIndex = req.epIndex,
-                startAtMs = req.startAtMs,
-                requestNonce = req.nonce,
-                expanded = expanded,
-                miniBottomClearance = bottomClearance,
-                miniBackdrop = backdrop,
-                onMinimize = { MiniPlayerController.minimize() },
-                onExpand = { MiniPlayerController.expand() },
-                onBack = { MiniPlayerController.close() },
-                onOpenAnime = onOpenAnime,
-                onNeedLogin = onNeedLogin,
-                onOpenProfile = onOpenProfile,
-            )
-        }
-    }
-}
 
 @Composable
 fun PlayerScreen(
@@ -1673,83 +1524,24 @@ fun PlayerScreen(
 
                     if (!isMinimizedVisual) {
                         val fillerTarget = nextCanonEp
-                        if (autoNext == null &&
-                            !skipFillerDismissed &&
-                            fillerTarget != null &&
-                            episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull())
-                        ) {
-                            Surface(
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
-                                        .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp),
-                                shape = RoundedCornerShape(24.dp),
-                                color = PlayerGlassHudFill,
-                                border = PlayerGlassBorder,
-                            ) {
-                                Row(
-                                    Modifier.padding(start = 16.dp, end = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        AppStrings.get(R.string.fmt_skip_filler_to_ep, fillerTarget.index.orEmpty()),
-                                        color = Color.White,
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                    TextButton(
-                                        onClick =
-                                            hapticClick {
-                                                nextEp = fillerTarget
-                                                goNext()
-                                            },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(AppStrings.get(R.string.str_play)) }
-                                    TextButton(
-                                        onClick = hapticClick { skipFillerDismissed = true },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(AppStrings.get(R.string.str_cancel)) }
+                        PlayerQuickActionPills(
+                            fullscreen = fullscreen,
+                            autoNextSeconds = autoNext,
+                            showSkipFiller =
+                                !skipFillerDismissed &&
+                                    fillerTarget != null &&
+                                    episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull()),
+                            fillerTargetIndex = fillerTarget?.index.orEmpty(),
+                            onPlayFillerTarget = {
+                                if (fillerTarget != null) {
+                                    nextEp = fillerTarget
+                                    goNext()
                                 }
-                            }
-                        }
-                        autoNext?.let { n ->
-                            Surface(
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
-                                        .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp),
-                                shape = RoundedCornerShape(24.dp),
-                                color = PlayerGlassHudFill,
-                                border = PlayerGlassBorder,
-                            ) {
-                                Row(
-                                    Modifier.padding(start = 16.dp, end = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        if (fullscreen) {
-                                            AppStrings.get(
-                                                R.string.fmt_next_episode_starts_in,
-                                                n,
-                                            )
-                                        } else {
-                                            AppStrings.get(R.string.fmt_continuing_in, n)
-                                        },
-                                        color = Color.White,
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                    TextButton(
-                                        onClick = hapticClick { goNext() },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(AppStrings.get(R.string.str_play)) }
-                                    TextButton(
-                                        onClick = hapticClick { autoNext = null },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(AppStrings.get(R.string.str_cancel)) }
-                                }
-                            }
-                        }
+                            },
+                            onDismissSkipFiller = { skipFillerDismissed = true },
+                            onPlayAutoNext = { goNext() },
+                            onCancelAutoNext = { autoNext = null },
+                        )
                     }
                 }
 
@@ -1763,577 +1555,97 @@ fun PlayerScreen(
                         MiniPlayerController.currentAnimeTitle.ifBlank {
                             activeTitle.substringBeforeLast(" - Ep ", activeTitle)
                         }
+                    val epBadge = if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading
 
-                    if (!miniFloating) {
-                        val dismissYThreshold = with(density) { 52.dp.toPx() }
-                        val dismissXThreshold = with(density) { 96.dp.toPx() }
-                        val expandYThreshold = with(density) { 64.dp.toPx() }
-
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer { alpha = miniAlpha }
-                                .pointerInput(collapseDistPx) {
-                                    var mode = 0
-                                    var accX = 0f
-                                    var accY = 0f
-                                    detectDragGestures(
-                                        onDragStart = {
-                                            mode = 0
-                                            accX = 0f
-                                            accY = 0f
-                                        },
-                                        onDragEnd = {
-                                            when (mode) {
-                                                1 -> {
-                                                    if (-accY > expandYThreshold || expandAnim.value > 0.25f) {
-                                                        onExpand?.invoke()
-                                                        animScope.launch {
-                                                            expandAnim.animateTo(
-                                                                1f,
-                                                                spring(
-                                                                    dampingRatio = 0.88f,
-                                                                    stiffness = Spring.StiffnessMediumLow,
-                                                                ),
-                                                            )
-                                                        }
-                                                    } else {
-                                                        animScope.launch { expandAnim.animateTo(0f) }
-                                                    }
-                                                }
-                                                2 -> {
-                                                    val shouldDismiss = dismissDragY > dismissYThreshold
-                                                    dismissDragY = 0f
-                                                    if (shouldDismiss) closeCompletely()
-                                                }
-                                                3 -> {
-                                                    val shouldDismiss = abs(dismissDragX) > dismissXThreshold
-                                                    dismissDragX = 0f
-                                                    if (shouldDismiss) closeCompletely()
-                                                }
-                                            }
-                                            mode = 0
-                                        },
-                                        onDragCancel = {
-                                            dismissDragX = 0f
-                                            dismissDragY = 0f
-                                            if (mode == 1) animScope.launch { expandAnim.animateTo(0f) }
-                                            mode = 0
-                                        },
-                                        onDrag = { change, amount ->
-                                            change.consume()
-                                            accX += amount.x
-                                            accY += amount.y
-                                            if (mode == 0 && (abs(accX) > 12f || abs(accY) > 12f)) {
-                                                mode =
-                                                    if (abs(accX) > abs(accY)) {
-                                                        3
-                                                    } else if (accY < 0f) {
-                                                        1
-                                                    } else {
-                                                        2
-                                                    }
-                                            }
-                                            when (mode) {
-                                                1 -> {
-                                                    val f = (-accY / collapseDistPx).coerceIn(0f, 1f)
-                                                    animScope.launch { expandAnim.snapTo(f) }
-                                                }
-                                                2 -> dismissDragY = accY.coerceAtLeast(0f)
-                                                3 -> dismissDragX = accX
-                                            }
-                                        },
-                                    )
-                                }.clickable(
-                                    onClick = hapticClick { onExpand?.invoke() },
-                                ),
-                        ) {
-                            val dockedPFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                            val dockedBFrac = if (miniDur >
-                                0L
-                            ) {
-                                (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f)
-                            } else {
-                                0f
-                            }
-                            Box(
-                                Modifier
-                                    .offset(MiniPlayerVideoInset, MiniPlayerVideoInset)
-                                    .size(DockedMiniVideoWidth, DockedMiniVideoHeight)
-                                    .clip(RoundedCornerShape(MiniPlayerVideoCorner)),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .align(Alignment.BottomStart)
-                                        .fillMaxWidth()
-                                        .height(3.dp)
-                                        .background(Color.White.copy(alpha = 0.28f)),
-                                ) {
-                                    if (dockedBFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(dockedBFrac)
-                                                .background(Color.White.copy(alpha = 0.5f)),
-                                        )
-                                    }
-                                    if (dockedPFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(dockedPFrac)
-                                                .background(cs.primary),
-                                        )
-                                    }
-                                }
-                            }
-
-                            Column(
-                                Modifier
-                                    .fillMaxSize()
-                                    .padding(
-                                        start = MiniPlayerVideoInset + DockedMiniVideoWidth + 10.dp,
-                                        end = 10.dp,
-                                        top = 8.dp,
-                                        bottom = 8.dp,
-                                    ),
-                                verticalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Text(
-                                        animeSub,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = cs.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = cs.primaryContainer.copy(alpha = 0.8f),
-                                    ) {
-                                        Text(
-                                            if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = cs.onPrimaryContainer,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                        )
-                                    }
-                                }
-
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    FilledTonalIconButton(
-                                        onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(true) },
-                                        modifier = Modifier.size(30.dp),
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors =
-                                            IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurface,
-                                            ),
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Tab,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(15.dp),
-                                        )
-                                    }
-
-                                    FilledIconButton(
-                                        onClick = hapticClick { toggleMiniPlayback() },
-                                        modifier = Modifier.size(width = 44.dp, height = 30.dp),
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors =
-                                            IconButtonDefaults.filledIconButtonColors(
-                                                containerColor = cs.primaryContainer,
-                                                contentColor = cs.onPrimaryContainer,
-                                            ),
-                                    ) {
-                                        if (miniBuffering) {
-                                            AppLoadingIndicator(Modifier.size(16.dp))
-                                        } else {
-                                            Icon(
-                                                when {
-                                                    miniEnded -> Icons.Outlined.Replay
-                                                    miniPlayWhenReady -> Icons.Outlined.Pause
-                                                    else -> Icons.Outlined.PlayArrow
-                                                },
-                                                contentDescription = null,
-                                                modifier = Modifier.size(19.dp),
-                                            )
-                                        }
-                                    }
-
-                                    if (showNext) {
-                                        FilledTonalIconButton(
-                                            onClick = hapticClick { goNext() },
-                                            modifier = Modifier.size(30.dp),
-                                            shapes = IconButtonDefaults.shapes(),
-                                            colors =
-                                                IconButtonDefaults.filledTonalIconButtonColors(
-                                                    containerColor = miniTonalBtnContainer,
-                                                    contentColor = cs.onSurface,
-                                                ),
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.SkipNext,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(17.dp),
-                                            )
-                                        }
-                                    }
-
-                                    FilledTonalIconButton(
-                                        onClick = hapticClick { closeCompletely() },
-                                        modifier = Modifier.size(30.dp),
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors =
-                                            IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurface,
-                                            ),
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Close,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer { alpha = miniAlpha }
-                                .pointerInput(screenWPx, minFloatY, maxFloatY) {
-                                    detectDragGestures(
-                                        onDragEnd = {
-                                            val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
-                                            val snapX =
-                                                if (floatXAnim.value + floatWPx / 2f < screenWPx / 2f) {
-                                                    marginPx
-                                                } else {
-                                                    rightX
-                                                }
-                                            animScope.launch {
-                                                floatXAnim.animateTo(
-                                                    snapX,
-                                                    spring(
-                                                        dampingRatio = 0.8f,
-                                                        stiffness = Spring.StiffnessMediumLow,
-                                                    ),
-                                                )
-                                            }
-                                        },
-                                    ) { change, amount ->
-                                        change.consume()
-                                        val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
-                                        val nextX = (floatXAnim.value + amount.x).coerceIn(marginPx, rightX)
-                                        val nextY = (floatYAnim.value + amount.y).coerceIn(minFloatY, maxFloatY)
-                                        animScope.launch {
-                                            floatXAnim.snapTo(nextX)
-                                            floatYAnim.snapTo(nextY)
-                                        }
-                                    }
-                                },
-                        ) {
-                            val floatPFrac = if (miniDur > 0L) (miniPos.toFloat() / miniDur).coerceIn(0f, 1f) else 0f
-                            val floatBFrac = if (miniDur >
-                                0L
-                            ) {
-                                (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f)
-                            } else {
-                                0f
-                            }
-                            Box(
-                                Modifier
-                                    .offset(MiniPlayerVideoInset, MiniPlayerVideoInset)
-                                    .size(FloatingMiniVideoWidth, FloatingMiniVideoHeight)
-                                    .clip(RoundedCornerShape(MiniPlayerVideoCorner))
-                                    .clickable(onClick = hapticClick { onExpand?.invoke() }),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .align(Alignment.BottomStart)
-                                        .fillMaxWidth()
-                                        .height(3.dp)
-                                        .background(Color.White.copy(alpha = 0.28f)),
-                                ) {
-                                    if (floatBFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(floatBFrac)
-                                                .background(Color.White.copy(alpha = 0.5f)),
-                                        )
-                                    }
-                                    if (floatPFrac > 0f) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxHeight()
-                                                .fillMaxWidth(floatPFrac)
-                                                .background(cs.primary),
-                                        )
-                                    }
-                                }
-                            }
-
-                            Column(
-                                Modifier
-                                    .align(Alignment.BottomStart)
-                                    .fillMaxWidth()
-                                    .height(FloatingMiniBarHeight)
-                                    .padding(start = 10.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
-                                verticalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clickable(onClick = hapticClick { onExpand?.invoke() }),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Text(
-                                        animeSub,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = cs.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = cs.primaryContainer.copy(alpha = 0.8f),
-                                    ) {
-                                        Text(
-                                            if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = cs.onPrimaryContainer,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                        )
-                                    }
-                                }
-
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    FilledTonalIconButton(
-                                        onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(false) },
-                                        modifier = Modifier.size(32.dp),
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors =
-                                            IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurface,
-                                            ),
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.ViewAgenda,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp),
-                                        )
-                                    }
-
-                                    FilledIconButton(
-                                        onClick = hapticClick { toggleMiniPlayback() },
-                                        modifier = Modifier.size(width = 48.dp, height = 34.dp),
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors =
-                                            IconButtonDefaults.filledIconButtonColors(
-                                                containerColor = cs.primaryContainer,
-                                                contentColor = cs.onPrimaryContainer,
-                                            ),
-                                    ) {
-                                        if (miniBuffering) {
-                                            AppLoadingIndicator(Modifier.size(16.dp))
-                                        } else {
-                                            Icon(
-                                                when {
-                                                    miniEnded -> Icons.Outlined.Replay
-                                                    miniPlayWhenReady -> Icons.Outlined.Pause
-                                                    else -> Icons.Outlined.PlayArrow
-                                                },
-                                                contentDescription = null,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                        }
-                                    }
-
-                                    if (showNext) {
-                                        FilledTonalIconButton(
-                                            onClick = hapticClick { goNext() },
-                                            modifier = Modifier.size(32.dp),
-                                            shapes = IconButtonDefaults.shapes(),
-                                            colors =
-                                                IconButtonDefaults.filledTonalIconButtonColors(
-                                                    containerColor = miniTonalBtnContainer,
-                                                    contentColor = cs.onSurface,
-                                                ),
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.SkipNext,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                        }
-                                    }
-
-                                    FilledTonalIconButton(
-                                        onClick = hapticClick { closeCompletely() },
-                                        modifier = Modifier.size(32.dp),
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors =
-                                            IconButtonDefaults.filledTonalIconButtonColors(
-                                                containerColor = miniTonalBtnContainer,
-                                                contentColor = cs.onSurface,
-                                            ),
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Close,
-                                            contentDescription = AppStrings.get(R.string.str_close),
-                                            modifier = Modifier.size(16.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!miniGlassActive) {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer { alpha = miniAlpha }
-                                .glassStroke(cornerRadius = containerCorner),
-                        )
-                    }
+                    MiniPlayerOverlay(
+                        miniFloating = miniFloating,
+                        miniAlpha = miniAlpha,
+                        miniGlassActive = miniGlassActive,
+                        containerCorner = containerCorner,
+                        animeSub = animeSub,
+                        epBadge = epBadge,
+                        miniPos = miniPos,
+                        miniBuffered = miniBuffered,
+                        miniDur = miniDur,
+                        miniBuffering = miniBuffering,
+                        miniEnded = miniEnded,
+                        miniPlayWhenReady = miniPlayWhenReady,
+                        showNext = showNext,
+                        miniTonalBtnContainer = miniTonalBtnContainer,
+                        collapseDistPx = collapseDistPx,
+                        screenWPx = screenWPx,
+                        floatWPx = floatWPx,
+                        marginPx = marginPx,
+                        minFloatY = minFloatY,
+                        maxFloatY = maxFloatY,
+                        expandAnim = expandAnim,
+                        floatXAnim = floatXAnim,
+                        floatYAnim = floatYAnim,
+                        dismissDragX = { dismissDragX },
+                        dismissDragY = { dismissDragY },
+                        onDismissDragXChange = { dismissDragX = it },
+                        onDismissDragYChange = { dismissDragY = it },
+                        animScope = animScope,
+                        onExpand = onExpand,
+                        onTogglePlayback = { toggleMiniPlayback() },
+                        onNext = { goNext() },
+                        onClose = { closeCompletely() },
+                    )
                 }
             }
         }
 
-        AnimatedVisibility(
-            visible = showEpisodes && curMovieId != null && fullscreen,
-            enter = AppMotion.slideInEnd(),
-            exit = AppMotion.slideOutEnd(),
-        ) {
-            val mId = curMovieId
-            if (mId != null) {
-                EpisodePanel(
-                    movieId = mId,
-                    currentEpId = curEpId,
-                    currentIndex = curIndex,
-                    viewModel = viewModel,
-                    onPick = {
-                        showEpisodes = false
-                        switchTo(it, false)
-                    },
-                    onDismiss = { showEpisodes = false },
-                )
-            }
-        }
-
-        AnimatedVisibility(
-            visible = showComments && fullscreen && animeinAccountEnabled,
-            enter = AppMotion.slideInEnd(),
-            exit = AppMotion.slideOutEnd(),
-        ) {
-            CommentsPanel(
-                viewModel = commentsViewModel,
-                onDismiss = { showComments = false },
-                onOpenProfile = { uid, uname, av ->
-                    showComments = false
-                    onOpenProfile(uid, uname, av)
-                },
-            )
-        }
-
-        if (showEndSuggestions && expanded) {
-            EndSuggestions(
-                animeTitle = activeTitle.substringBeforeLast(" - Ep ", activeTitle),
-                movies = similar,
-                loading = similarLoading,
-                onOpen = onOpenAnime,
-                onDismiss = { showEndSuggestions = false },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        SpeedPanel(
-            visible = showSpeed && fullscreen,
+        PlayerFullscreenOverlays(
+            expanded = expanded,
+            fullscreen = fullscreen,
+            animeinAccountEnabled = animeinAccountEnabled,
+            curMovieId = curMovieId,
+            curEpId = curEpId,
+            curIndex = curIndex,
+            activeTitle = activeTitle,
+            viewModel = viewModel,
+            commentsViewModel = commentsViewModel,
+            showEpisodes = showEpisodes,
+            onDismissEpisodes = { showEpisodes = false },
+            onPickEpisode = {
+                showEpisodes = false
+                switchTo(it, false)
+            },
+            showComments = showComments,
+            onDismissComments = { showComments = false },
+            onOpenProfile = onOpenProfile,
+            showEndSuggestions = showEndSuggestions,
+            similar = similar,
+            similarLoading = similarLoading,
+            onOpenAnime = onOpenAnime,
+            onDismissEndSuggestions = { showEndSuggestions = false },
+            showSpeed = showSpeed,
             speed = speed,
-            onDismiss = { showSpeed = false },
-        ) { s ->
-            showSpeed = false
-            speed = s
-        }
-
-        SleepTimerPanel(
-            visible = showSleep && fullscreen,
-            deadlineMs = sleepDeadlineMs,
-            nowMs = sleepNow,
-            afterEpisode = sleepAfterEpisode,
-            onDismiss = { showSleep = false },
-        ) { deadlineMs, afterEpisode, message ->
-            showSleep = false
-            sleepDeadlineMs = deadlineMs
-            sleepAfterEpisode = afterEpisode
-            showMessage(message)
-        }
-
-        VideoEffectPanel(
-            visible = showVideoEffect && fullscreen,
-            selected = videoEffect,
-            onDismiss = { showVideoEffect = false },
-        ) { preset ->
-            PlayerPrefs.setVideoEffect(preset.id)
-            showVideoEffect = false
-        }
-
-        AnimatedVisibility(
-            visible = showDialog && servers.isNotEmpty() && fullscreen,
-            enter = AppMotion.slideInEnd(),
-            exit = AppMotion.slideOutEnd(),
-        ) {
-            if (servers.isNotEmpty()) {
-                PlayerOptionPanel(
-                    title = AppStrings.get(R.string.str_quality),
-                    options = servers.map { it.label() },
-                    selected = resolveSel(servers),
-                    onDismiss = { showDialog = false },
-                    onSelect = pickServer,
-                )
-            }
-        }
-
-        if (expanded) {
-            FloatingBulletinHost(
-                hostState = snackbar,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .safeDrawingPadding()
-                        .padding(bottom = if (fullscreen) 72.dp else 0.dp),
-            )
-        }
+            onDismissSpeed = { showSpeed = false },
+            onSelectSpeed = { s ->
+                showSpeed = false
+                speed = s
+            },
+            showSleep = showSleep,
+            sleepDeadlineMs = sleepDeadlineMs,
+            sleepNow = sleepNow,
+            sleepAfterEpisode = sleepAfterEpisode,
+            onDismissSleep = { showSleep = false },
+            onApplySleep = { deadlineMs, afterEpisode, message ->
+                showSleep = false
+                sleepDeadlineMs = deadlineMs
+                sleepAfterEpisode = afterEpisode
+                showMessage(message)
+            },
+            showVideoEffect = showVideoEffect,
+            videoEffect = videoEffect,
+            onDismissVideoEffect = { showVideoEffect = false },
+            showQualityDialog = showDialog,
+            servers = servers,
+            selectedServerIndex = if (servers.isNotEmpty()) resolveSel(servers) else 0,
+            onDismissQualityDialog = { showDialog = false },
+            onSelectServer = pickServer,
+            snackbar = snackbar,
+        )
     }
 }
