@@ -663,13 +663,25 @@ private fun ManraCastGalleryPanel(
                                             .clip(RoundedCornerShape(18.dp))
                                             .defaultPlaceholder(),
                                     )
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth(0.55f)
-                                            .height(14.dp)
-                                            .clip(CircleShape)
-                                            .defaultPlaceholder(),
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth(0.5f)
+                                                .height(14.dp)
+                                                .clip(CircleShape)
+                                                .defaultPlaceholder(),
+                                        )
+                                        Box(
+                                            Modifier
+                                                .size(width = 48.dp, height = 24.dp)
+                                                .clip(CircleShape)
+                                                .defaultPlaceholder(),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -723,7 +735,11 @@ private fun ManraCastGalleryPanel(
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f),
                                         )
-                                        Row(
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = if (item.upped) cs.primaryContainer else cs.surfaceContainerHighest,
+                                            contentColor =
+                                                if (item.upped) cs.onPrimaryContainer else cs.onSurfaceVariant,
                                             modifier =
                                                 Modifier
                                                     .clip(CircleShape)
@@ -756,22 +772,29 @@ private fun ManraCastGalleryPanel(
                                                                     }
                                                                 }
                                                             },
-                                                    ).padding(horizontal = 6.dp, vertical = 2.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                    ),
                                         ) {
-                                            Icon(
-                                                imageVector =
-                                                    if (item.upped) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                                                contentDescription = null,
-                                                tint = if (item.upped) cs.primary else cs.onSurfaceVariant,
-                                                modifier = Modifier.size(16.dp),
-                                            )
-                                            Text(
-                                                text = fmtNum(item.pointCount.toString()),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = if (item.upped) cs.primary else cs.onSurface,
-                                            )
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector =
+                                                        if (item.upped) {
+                                                            Icons.Filled.ThumbUp
+                                                        } else {
+                                                            Icons.Outlined.ThumbUp
+                                                        },
+                                                    contentDescription = stringResource(R.string.gallery_upvote),
+                                                    modifier = Modifier.size(15.dp),
+                                                )
+                                                Text(
+                                                    text = fmtNum(item.pointCount.toString()),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                )
+                                            }
                                         }
                                     }
                                 }

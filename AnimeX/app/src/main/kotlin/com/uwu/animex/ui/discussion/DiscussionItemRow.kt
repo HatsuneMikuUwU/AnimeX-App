@@ -82,6 +82,9 @@ import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.roundToInt
 
 @Composable
@@ -243,7 +246,7 @@ private fun ReplyItem(
     val reactEnabled = loggedIn && hasId
     val liked = reply.reaction.equals("Y", true)
     val disliked = reply.reaction.equals("N", true)
-    val time = reply.time ?: reply.createdAt
+    val time = formatDiscussionTime(reply.time ?: reply.createdAt)
     val meta =
         listOfNotNull(
             time?.takeIf { it.isNotBlank() },
@@ -467,6 +470,7 @@ internal fun DiscussionRow(
     highlightedId: String? = null,
     readOnly: Boolean = false,
     socialActions: Boolean = isEpisode,
+    allowReactions: Boolean = !readOnly,
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
@@ -487,7 +491,7 @@ internal fun DiscussionRow(
     val liked = discussion.reaction.equals("Y", true)
     val disliked = discussion.reaction.equals("N", true)
     val reactEnabled = loggedIn && hasId
-    val time = discussion.time ?: discussion.createdAt
+    val time = formatDiscussionTime(discussion.time ?: discussion.createdAt)
     val meta =
         listOfNotNull(
             time?.takeIf { it.isNotBlank() },
@@ -693,7 +697,7 @@ internal fun DiscussionRow(
                                 icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                                 active = liked,
                                 enabled = reactEnabled,
-                                readOnly = readOnly,
+                                readOnly = !allowReactions,
                                 onClick = { onReact(discussion, if (liked) "-" else "Y") },
                             )
                             ActionLabel(
@@ -701,7 +705,7 @@ internal fun DiscussionRow(
                                 icon = if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
                                 active = disliked,
                                 enabled = reactEnabled,
-                                readOnly = readOnly,
+                                readOnly = !allowReactions,
                                 onClick = { onReact(discussion, if (disliked) "-" else "N") },
                             )
                         }
@@ -847,4 +851,50 @@ internal fun DiscussionRow(
             dismissButton = { DialogCancelButton { if (!actionBusy) reportDialog = false } },
         )
     }
+}
+
+private val DiscussionTimePatterns =
+    listOf(
+        "yyyy-MM-dd HH:mm:ss" to "Asia/Jakarta",
+        "yyyy-MM-dd'T'HH:mm:ss.SSSXXX" to null,
+        "yyyy-MM-dd'T'HH:mm:ssXXX" to null,
+        "yyyy-MM-dd'T'HH:mm:ss'Z'" to "UTC",
+        "yyyy-MM-dd'T'HH:mm:ss" to "Asia/Jakarta",
+        "yyyy-MM-dd" to "Asia/Jakarta",
+    )
+
+private fun formatDiscussionTime(raw: String?): String? {
+    val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (trimmed.length < 10 || !trimmed[0].isDigit() || trimmed[4] != '-') return trimmed
+    var parsedMs: Long? = null
+    for ((pattern, tzId) in DiscussionTimePatterns) {
+        try {
+            val fmt =
+                SimpleDateFormat(pattern, Locale.US).apply {
+                    isLenient = false
+                    if (tzId != null) timeZone = TimeZone.getTimeZone(tzId)
+                }
+            val parsed = fmt.parse(trimmed)
+            if (parsed != null) {
+                parsedMs = parsed.time
+                break
+            }
+        } catch (_: Throwable) {
+        }
+    }
+    val epochMs = parsedMs ?: return trimmed
+    val diffSec = ((System.currentTimeMillis() - epochMs) / 1000L).coerceAtLeast(1L)
+    val (value, oneRes, otherRes) =
+        when {
+            diffSec < 60L -> Triple(diffSec, R.string.str_time_second_one, R.string.str_time_second_other)
+            diffSec < 3600L -> Triple(diffSec / 60L, R.string.str_time_minute_one, R.string.str_time_minute_other)
+            diffSec < 86_400L -> Triple(diffSec / 3600L, R.string.str_time_hour_one, R.string.str_time_hour_other)
+            diffSec < 604_800L -> Triple(diffSec / 86_400L, R.string.str_time_day_one, R.string.str_time_day_other)
+            diffSec < 2_592_000L -> Triple(diffSec / 604_800L, R.string.str_time_week_one, R.string.str_time_week_other)
+            diffSec < 31_536_000L ->
+                Triple(diffSec / 2_592_000L, R.string.str_time_month_one, R.string.str_time_month_other)
+            else -> Triple(diffSec / 31_536_000L, R.string.str_time_year_one, R.string.str_time_year_other)
+        }
+    val unit = AppStrings.get(if (value == 1L) oneRes else otherRes)
+    return AppStrings.get(R.string.fmt_ago, value.toString(), unit)
 }

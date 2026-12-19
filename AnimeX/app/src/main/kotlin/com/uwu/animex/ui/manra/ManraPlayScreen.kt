@@ -763,7 +763,11 @@ fun ManraPlayScreen(
                                             shape = RoundedCornerShape(16.dp),
                                         ) {
                                             Icon(
-                                                if (chapterLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                                if (chapterLiked) {
+                                                    Icons.Filled.Favorite
+                                                } else {
+                                                    Icons.Outlined.FavoriteBorder
+                                                },
                                                 contentDescription = null,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -1090,6 +1094,7 @@ private fun ManraChapterCommentsSheet(
     var items by remember(chapterId) { mutableStateOf<List<ManraChapterComment>>(emptyList()) }
     var loading by remember(chapterId) { mutableStateOf(true) }
     var sending by remember(chapterId) { mutableStateOf(false) }
+    var reactingId by remember(chapterId) { mutableStateOf<String?>(null) }
     var page by remember(chapterId) { mutableIntStateOf(1) }
     var hasMore by remember(chapterId) { mutableStateOf(false) }
     var error by remember(chapterId) { mutableStateOf<String?>(null) }
@@ -1189,16 +1194,47 @@ private fun ManraChapterCommentsSheet(
                                     currentUserId = session?.id,
                                     loggedIn = loggedIn,
                                     isEpisode = true,
-                                    socialActions = false,
+                                    socialActions = true,
                                     readOnly = true,
-                                    actionBusy = sending,
+                                    allowReactions = true,
+                                    actionBusy = sending || reactingId == item.id,
                                     thread = null,
                                     onToggleReplies = {},
                                     onStartReply = {},
                                     onEdit = { _, _, _ -> },
                                     onDelete = { _, _ -> },
                                     onReport = { _, _ -> },
-                                    onReact = { _, _ -> },
+                                    onReact = { _, reaction ->
+                                        if (!loggedIn) {
+                                            onNeedLogin()
+                                            return@DiscussionRow
+                                        }
+                                        if (reactingId != null) return@DiscussionRow
+                                        val isLike =
+                                            when (reaction) {
+                                                "Y" -> true
+                                                "N" -> false
+                                                else -> item.liked
+                                            }
+                                        scope.launch {
+                                            reactingId = item.id
+                                            runSuspendCatching {
+                                                ManraApi.reactChapterComment(
+                                                    commentId = item.id,
+                                                    like = isLike,
+                                                    current = item,
+                                                )
+                                            }.onSuccess { updated ->
+                                                items =
+                                                    items.map { existing ->
+                                                        if (existing.id == updated.id) updated else existing
+                                                    }
+                                            }.onFailure { err ->
+                                                snackbar.show(scope, err.message ?: "Gagal memperbarui reaksi")
+                                            }
+                                            reactingId = null
+                                        }
+                                    },
                                     onOpenProfile = { uid, uname, _ -> onOpenUserProfile(uid, uname) },
                                     modifier = animateItemExpressive(),
                                 )

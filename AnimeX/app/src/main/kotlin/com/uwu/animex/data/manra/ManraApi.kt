@@ -624,6 +624,40 @@ object ManraApi {
         )
     }
 
+    suspend fun reactChapterComment(
+        commentId: String,
+        like: Boolean,
+        current: ManraChapterComment,
+    ): ManraChapterComment {
+        val pathId =
+            if (like) {
+                NativeCore.MANRA_CHAPTER_COMMENT_LIKE
+            } else {
+                NativeCore.MANRA_CHAPTER_COMMENT_DISLIKE
+            }
+        val root =
+            UserApiCore.request(
+                method = "POST",
+                path = NativeCore.path(pathId),
+                form = mapOf("id_manra_chapter_comment" to commentId),
+                authed = true,
+            )
+        val data = UserApiCore.dataOf(root) ?: root
+        val fallbackLiked = if (like) !current.liked else false
+        val fallbackDisliked = if (!like) !current.disliked else false
+        val fallbackLikeCount =
+            (current.likeCount + (if (fallbackLiked) 1 else 0) - (if (current.liked) 1 else 0))
+                .coerceAtLeast(0)
+        val fallbackDislikeCount =
+            (current.dislikeCount + (if (fallbackDisliked) 1 else 0) - (if (current.disliked) 1 else 0))
+                .coerceAtLeast(0)
+        return current.copy(
+            likeCount = data.intVal("like_count", default = fallbackLikeCount).coerceAtLeast(0),
+            dislikeCount = data.intVal("dislike_count", default = fallbackDislikeCount).coerceAtLeast(0),
+            liked = data.boolVal("liked", default = fallbackLiked),
+            disliked = data.boolVal("disliked", default = fallbackDisliked),
+        )
+    }
 
     suspend fun castPanel(
         castId: String,
