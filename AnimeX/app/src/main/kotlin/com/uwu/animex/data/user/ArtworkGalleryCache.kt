@@ -89,6 +89,7 @@ object ArtworkGalleryCache {
         withContext(Dispatchers.IO) {
             val f = fileFor(cacheKey) ?: return@withContext
             runCatching {
+                f.parentFile?.mkdirs()
                 val tmp = File(f.parentFile, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
                 tmp.writeText(gson.toJson(page))
                 if (!tmp.renameTo(f)) {

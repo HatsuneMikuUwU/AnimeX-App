@@ -152,6 +152,7 @@ internal object ApiTransport {
         val json = gson.toJson(state)
         AppScope.io.launch {
             val _ = runCatching {
+                file.parentFile?.mkdirs()
                 val tmp = File(file.parentFile, file.name + ".tmp")
                 tmp.writeText(json)
                 if (!tmp.renameTo(file)) {
@@ -442,12 +443,9 @@ internal object ApiTransport {
     private fun kindOf(path: String): CacheKind =
         kindRules.firstOrNull { path.startsWith(it.first) }?.second ?: CacheKind.LIST
 
-    fun oldestEpisodesSizeBytes(): Long =
-        oldestDir
-            ?.listFiles()
-            ?.filter { it.isFile }
-            ?.sumOf { it.length() }
-            ?: 0L
+    fun trimMemory() {
+        cache.evictMemory()
+    }
 
     fun trimCache() {
         cache.trim()

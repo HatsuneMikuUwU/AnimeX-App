@@ -163,7 +163,7 @@ object Api {
             mapOf("id_movie" to movieId),
         )?.trailer
 
-    fun oldestEpisodesSizeBytes(): Long = ApiTransport.oldestEpisodesSizeBytes()
+    fun trimMemory() = ApiTransport.trimMemory()
 
     fun trimCache() = ApiTransport.trimCache()
 

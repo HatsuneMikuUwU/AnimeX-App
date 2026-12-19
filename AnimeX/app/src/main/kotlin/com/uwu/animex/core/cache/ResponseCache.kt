@@ -102,6 +102,10 @@ class ResponseCache(
         ioExecutor.execute { fileFor(key)?.delete() }
     }
 
+    fun evictMemory() {
+        memory.evictAll()
+    }
+
     fun clear() {
         memory.evictAll()
         // Tunggu agar ukuran cache yang dibaca setelah clear() sudah akurat.
@@ -154,6 +158,7 @@ class ResponseCache(
     ) {
         val f = fileFor(key) ?: return
         try {
+            f.parentFile?.mkdirs()
             val tmp = File(f.parentFile, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
             tmp.writeText("${entry.savedAt}\n${entry.body}")
             if (!tmp.renameTo(f)) {

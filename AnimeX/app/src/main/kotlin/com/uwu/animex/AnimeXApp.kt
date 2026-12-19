@@ -112,5 +112,10 @@ class AnimeXApp :
         const val MAINTENANCE_DELAY_MS = 5_000L
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        AppCache.trimMemory(this, level)
+    }
+
     override fun newImageLoader(context: PlatformContext): ImageLoader = AnimeXImageLoader.create(context)
 }

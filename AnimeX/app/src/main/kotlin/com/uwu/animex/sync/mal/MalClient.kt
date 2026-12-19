@@ -210,6 +210,10 @@ object MalClient {
         }
     }
 
+    fun trimMemory() {
+        memoryCache.evictAll()
+    }
+
     suspend fun clearCache() {
         withContext(Dispatchers.IO) {
             memoryCache.evictAll()

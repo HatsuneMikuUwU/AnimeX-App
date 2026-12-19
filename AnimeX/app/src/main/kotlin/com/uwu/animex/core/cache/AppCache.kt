@@ -1,5 +1,6 @@
 package com.uwu.animex.core.cache
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
@@ -50,6 +51,16 @@ object AppCache {
         AnimeinProfileCache.init(app)
         UserDiskCache.init(app)
         Translator.init(app)
+    }
+
+    fun trimMemory(
+        context: Context,
+        level: Int,
+    ) {
+        if (level < ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) return
+        val _ = runCatching { context.applicationContext.imageLoader.memoryCache?.clear() }
+        Api.trimMemory()
+        MalClient.trimMemory()
     }
 
     suspend fun sizeBytes(context: Context): Long =

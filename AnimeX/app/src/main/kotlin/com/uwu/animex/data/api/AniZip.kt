@@ -263,6 +263,7 @@ object AniZip {
     ) = withContext(Dispatchers.IO) {
         val f = fileFor(movieId) ?: return@withContext
         val _ = runCatching {
+            f.parentFile?.mkdirs()
             val tmp = File(f.parentFile, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
             tmp.writeText(encode(info))
             if (!tmp.renameTo(f)) {
