@@ -161,7 +161,7 @@ object FreshnessStore {
             AppScope.io.launch {
                 delay(SAVE_DELAY_MS)
                 val snapshot = HashMap(timestamps)
-                runCatching {
+                val _ = runCatching {
                     synchronized(saveLock) {
                         if (gen != generation) return@synchronized
                         f.parentFile?.mkdirs()

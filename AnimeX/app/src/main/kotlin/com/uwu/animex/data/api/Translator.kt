@@ -100,7 +100,7 @@ object Translator {
                 if (cache.size > MAX_CACHE) {
                     val it = cache.entries.iterator()
                     while (cache.size > MAX_CACHE && it.hasNext()) {
-                        it.next()
+                        val _ = it.next()
                         it.remove()
                     }
                     true

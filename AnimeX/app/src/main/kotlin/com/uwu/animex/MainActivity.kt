@@ -77,8 +77,8 @@ class MainActivity : ComponentActivity() {
         if (NotificationCadence.markOpened(this)) {
             val app = applicationContext
             AppScope.io.launch {
-                runCatching { EpisodeNotificationService.schedule(app) }
-                runCatching { DiscussionNotificationService.sync(app) }
+                val _ = runCatching { EpisodeNotificationService.schedule(app) }
+                val _ = runCatching { DiscussionNotificationService.sync(app) }
             }
         }
     }

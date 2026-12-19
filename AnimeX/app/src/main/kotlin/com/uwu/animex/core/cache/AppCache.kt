@@ -131,11 +131,11 @@ object AppCache {
                 .listFiles()
                 .orEmpty()
                 .filterNot { it.name in managedNames }
-                .forEach { runCatching { it.deleteRecursively() } }
+                .forEach { val _ = runCatching { it.deleteRecursively() } }
             app.externalCacheDir
                 ?.listFiles()
                 .orEmpty()
-                .forEach { runCatching { it.deleteRecursively() } }
+                .forEach { val _ = runCatching { it.deleteRecursively() } }
 
             (before - (dirSize(app.cacheDir) + dirSize(app.externalCacheDir))).coerceAtLeast(0L)
         }

@@ -134,7 +134,7 @@ object MalIdLookup {
                 if (diskMap.size > MAX_DISK_ENTRIES) {
                     val it = diskMap.entries.iterator()
                     while (diskMap.size > MAX_DISK_ENTRIES && it.hasNext()) {
-                        it.next()
+                        val _ = it.next()
                         it.remove()
                     }
                     true
@@ -189,7 +189,7 @@ object MalIdLookup {
                     synchronized(diskMap) {
                         if (gen == cacheGeneration) LinkedHashMap(diskMap) else null
                     } ?: return@launch
-                runCatching {
+                val _ = runCatching {
                     synchronized(diskMap) {
                         if (gen != cacheGeneration) return@synchronized
                         f.parentFile?.mkdirs()
