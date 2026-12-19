@@ -253,7 +253,7 @@ fun ExploreCharTalkScreen(
                 }
                 error != null && session == null -> {
                     ErrorState(
-                        message = error ?: stringResource(R.string.str_char_talk_load_failed),
+                        message = error,
                         onRetry = { viewModel.initTalk(loggedIn) },
                     )
                 }

@@ -256,12 +256,12 @@ fun ManraDetailScreen(
                     }
                     error != null && detail == null -> {
                         ErrorState(
-                            message = error ?: stringResource(R.string.str_manra_load_failed),
+                            message = error,
                             onRetry = { viewModel.load(force = true) },
                         )
                     }
                     detail != null -> {
-                        val d = detail!!
+                        val d = detail
                         val motion = MaterialTheme.motionScheme
                         AnimatedContent(
                             targetState = selectedTab,

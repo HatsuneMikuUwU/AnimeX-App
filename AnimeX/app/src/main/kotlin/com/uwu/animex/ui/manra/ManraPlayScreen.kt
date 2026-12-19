@@ -347,7 +347,7 @@ fun ManraPlayScreen(
                 }
                 error != null && lines.isEmpty() -> {
                     ErrorState(
-                        message = error ?: stringResource(R.string.str_manra_chapter_load_failed),
+                        message = error,
                         onRetry = { viewModel.loadChapter(activeChapterId, resetStart = false, loggedIn = loggedIn) },
                     )
                 }
@@ -980,7 +980,10 @@ private fun ManraChapterCommentsSheet(
     LaunchedEffect(viewModel) {
         viewModel.commentSent.collect {
             draftState.clearText()
-            runCatching { listState.requestScrollToItem(0) }
+            try {
+                listState.requestScrollToItem(0)
+            } catch (_: Throwable) {
+            }
         }
     }
 

@@ -204,8 +204,8 @@ fun ManraCastScreen(
     val displayName = panel?.name?.ifBlank { initialName }.orEmpty().ifBlank { initialName }
     val activePoseUrl =
         when {
-            isShy && !panel?.shyPoseUrl.isNullOrBlank() -> panel?.shyPoseUrl
-            !panel?.idlePoseUrl.isNullOrBlank() -> panel?.idlePoseUrl
+            isShy && !panel?.shyPoseUrl.isNullOrBlank() -> panel.shyPoseUrl
+            !panel?.idlePoseUrl.isNullOrBlank() -> panel.idlePoseUrl
             initialImage.isNotBlank() -> initialImage
             else -> null
         }
@@ -224,7 +224,10 @@ fun ManraCastScreen(
     LaunchedEffect(showCommentInput) {
         if (showCommentInput) {
             delay(100L)
-            runCatching { commentFocusRequester.requestFocus() }
+            try {
+                commentFocusRequester.requestFocus()
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -260,7 +263,7 @@ fun ManraCastScreen(
                     }
                 }
                 error != null && panel == null -> {
-                    ErrorState(message = error!!, onRetry = viewModel::loadPanel)
+                    ErrorState(message = error, onRetry = viewModel::loadPanel)
                 }
                 else -> {
                     // Right-side Animein-style Gallery / Comments panel (sits behind character edge for depth)
@@ -997,7 +1000,10 @@ private fun ManraCastCommentsPanel(
 
     LaunchedEffect(viewModel) {
         viewModel.commentSent.collect {
-            runCatching { listState.requestScrollToItem(0) }
+            try {
+                listState.requestScrollToItem(0)
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -1073,7 +1079,7 @@ private fun ManraCastCommentsPanel(
                     }
                     error != null && items.isEmpty() -> {
                         ErrorState(
-                            message = error ?: stringResource(R.string.str_manra_comments_load_failed),
+                            message = error,
                             onRetry = { onLoad(true) },
                         )
                     }
