@@ -11,7 +11,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,6 +37,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -70,9 +73,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +85,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -100,6 +105,7 @@ import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraCastComment
 import com.uwu.animex.data.manra.ManraCastGalleryItem
@@ -119,7 +125,9 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.discussion.formatDiscussionTime
+import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.theme.resolveGlassStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -146,9 +154,16 @@ fun ManraCastScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val backdrop = rememberBlurBackdrop()
+    val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
+    val commentDraftState = rememberTextFieldState()
+    val commentFocusRequester = remember { FocusRequester() }
 
     var panel by remember(castId) { mutableStateOf(ManraApi.peekCastPanel(castId)) }
+    var commentSending by remember(castId) { mutableStateOf(false) }
+    var commentReloadTick by remember(castId) { mutableIntStateOf(0) }
+    var showCommentInput by remember(castId) { mutableStateOf(false) }
     var loading by remember(castId) { mutableStateOf(panel == null) }
     var error by remember(castId) { mutableStateOf<String?>(null) }
     var likeBusy by remember(castId) { mutableStateOf(false) }
@@ -206,6 +221,11 @@ fun ManraCastScreen(
 
     val statusTop = stableStatusBarTopPadding()
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val imeBottomInset =
+        WindowInsets.navigationBars
+            .union(WindowInsets.ime)
+            .asPaddingValues()
+            .calculateBottomPadding()
     val displayName = panel?.name?.ifBlank { initialName }.orEmpty().ifBlank { initialName }
     val activePoseUrl =
         when {
@@ -226,8 +246,16 @@ fun ManraCastScreen(
     )
     val barSize = 56.dp
 
+    LaunchedEffect(showCommentInput) {
+        if (showCommentInput) {
+            delay(100L)
+            runCatching { commentFocusRequester.requestFocus() }
+        }
+    }
+
     fun closeSidePanel() {
         val prev = activeSheet
+        showCommentInput = false
         activeSheet = CastSheetTab.NONE
         val reaction =
             when (prev) {
@@ -236,6 +264,27 @@ fun ManraCastScreen(
                 CastSheetTab.NONE -> null
             }
         reaction?.takeIf { it.isNotBlank() }?.let { speechText = it }
+    }
+
+    fun sendCastComment() {
+        val text = commentDraftState.text.toString().trim()
+        if (text.isEmpty() || commentSending) return
+        if (!loggedIn) {
+            onNeedLogin()
+            return
+        }
+        scope.launch {
+            commentSending = true
+            runSuspendCatching { ManraApi.sendCastComment(castId, text) }
+                .onSuccess {
+                    commentDraftState.clearText()
+                    showCommentInput = false
+                    commentReloadTick++
+                }.onFailure { err ->
+                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed))
+                }
+            commentSending = false
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize().background(screenContainerColor())) {
@@ -274,9 +323,11 @@ fun ManraCastScreen(
                                     castId = castId,
                                     characterImageUrl = activePoseUrl,
                                     loggedIn = loggedIn,
+                                    reloadTick = commentReloadTick,
                                     statusTop = statusTop,
-                                    onClose = ::closeSidePanel,
+                                    bottomInset = if (showCommentInput) imeBottomInset else bottomInset,
                                     onNeedLogin = onNeedLogin,
+                                    onWriteComment = { showCommentInput = true },
                                     onNotify = { snackbar.show(scope, it) },
                                     onOpenUserProfile = onOpenUserProfile,
                                 )
@@ -419,9 +470,9 @@ fun ManraCastScreen(
                 }
             }
 
-            // Bottom-right floating close button when Gallery side panel is open
+            // Bottom-right floating close button when Gallery or Comments side panel is open
             AnimatedVisibility(
-                visible = activeSheet == CastSheetTab.GALLERY,
+                visible = sidePanelOpen && !showCommentInput,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier =
@@ -436,6 +487,118 @@ fun ManraCastScreen(
                     size = barSize,
                 ) {
                     Icon(Icons.Outlined.Close, contentDescription = null, tint = cs.onSurface)
+                }
+            }
+
+            // Tap-outside scrim while floating comment input is active
+            AnimatedVisibility(
+                visible = activeSheet == CastSheetTab.COMMENTS && showCommentInput,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.28f))
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { showCommentInput = false },
+                            ),
+                )
+            }
+
+            // Bottom floating full-width liquid glass comment input bar (opened from Comments menu)
+            AnimatedVisibility(
+                visible = activeSheet == CastSheetTab.COMMENTS && showCommentInput,
+                enter = fadeIn() + slideInVertically { it / 2 },
+                exit = fadeOut() + slideOutVertically { it / 2 },
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = imeBottomInset + 8.dp),
+            ) {
+                val inputShape = RoundedCornerShape(barSize / 2)
+                val canSend = loggedIn && !commentSending && commentDraftState.text.isNotBlank()
+                val placeholder = stringResource(R.string.str_write_a_comment)
+                Row(
+                    modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    FloatingGlassButton(
+                        contentDescription = stringResource(R.string.str_close),
+                        onClick = hapticClick { showCommentInput = false },
+                        backdrop = backdrop,
+                        size = barSize,
+                    ) {
+                        Icon(
+                            Icons.Outlined.Close,
+                            contentDescription = null,
+                            tint = cs.onSurfaceVariant,
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = barSize)
+                            .barGlass(
+                                glassStyle,
+                                backdrop,
+                                inputShape,
+                                cs.surfaceContainer,
+                                strokeCornerRadius = barSize / 2,
+                            ).clip(inputShape)
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        BasicTextField(
+                            state = commentDraftState,
+                            enabled = !commentSending,
+                            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                            cursorBrush = SolidColor(cs.primary),
+                            modifier = Modifier.fillMaxWidth().focusRequester(commentFocusRequester),
+                            decorator = { inner ->
+                                if (commentDraftState.text.isEmpty()) {
+                                    Text(
+                                        text = placeholder,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = cs.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                inner()
+                            },
+                        )
+                    }
+                    FloatingGlassButton(
+                        contentDescription = stringResource(R.string.str_send),
+                        onClick =
+                            hapticClick {
+                                if (!loggedIn) {
+                                    onNeedLogin()
+                                } else if (canSend) {
+                                    sendCastComment()
+                                }
+                            },
+                        backdrop = backdrop,
+                        size = barSize,
+                    ) {
+                        if (commentSending) {
+                            AppLoadingIndicator(Modifier.size(24.dp))
+                        } else {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.Send,
+                                contentDescription = null,
+                                tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -454,7 +617,11 @@ fun ManraCastScreen(
                 contentDescription = stringResource(R.string.str_back),
                 onClick =
                     hapticClick {
-                        if (sidePanelOpen) closeSidePanel() else onBack()
+                        when {
+                            showCommentInput -> showCommentInput = false
+                            sidePanelOpen -> closeSidePanel()
+                            else -> onBack()
+                        }
                     },
                 backdrop = backdrop,
                 size = barSize,
@@ -504,10 +671,12 @@ private fun ManraCastGalleryPanel(
     val backdrop = rememberBlurBackdrop()
 
     var sort by remember(castId) { mutableStateOf("newest") }
+    val listState = rememberLazyListState()
     var items by remember(castId) { mutableStateOf<List<ManraCastGalleryItem>>(emptyList()) }
     var page by remember(castId) { mutableIntStateOf(1) }
     var hasMore by remember(castId) { mutableStateOf(false) }
     var loading by remember(castId) { mutableStateOf(true) }
+    var loadingMore by remember(castId) { mutableStateOf(false) }
     var uploading by remember(castId) { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     var previewUrl by remember { mutableStateOf<String?>(null) }
@@ -516,28 +685,43 @@ private fun ManraCastGalleryPanel(
         reset: Boolean,
         targetSort: String = sort,
     ) {
+        if (!reset && (loading || loadingMore || !hasMore)) return
         scope.launch {
-            if (reset) loading = true
+            if (reset) loading = true else loadingMore = true
             val nextPage = if (reset) 1 else page + 1
             runSuspendCatching { ManraApi.castGallery(castId, page = nextPage, sort = targetSort) }
                 .onSuccess { res ->
                     if (reset) {
                         items = res.items
                         page = 1
+                        hasMore = res.hasMore
                     } else {
                         val seen = items.mapTo(HashSet()) { it.id }
-                        items = items + res.items.filter { seen.add(it.id) }
+                        val added = res.items.filter { seen.add(it.id) }
+                        items = items + added
                         page = nextPage
+                        hasMore = res.hasMore && added.isNotEmpty()
                     }
-                    hasMore = res.hasMore
                 }.onFailure { err ->
                     onNotify(err.message ?: AppStrings.get(R.string.str_manra_gallery_load_failed))
                 }
             loading = false
+            loadingMore = false
         }
     }
 
     LaunchedEffect(castId, sort) { load(reset = true, targetSort = sort) }
+
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val total = listState.layoutInfo.totalItemsCount
+            total > 0 && lastVisible >= total - 3 && hasMore && !loading && !loadingMore
+        }
+    }
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) load(reset = false)
+    }
 
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -714,6 +898,7 @@ private fun ManraCastGalleryPanel(
                     }
                     else -> {
                         LazyColumn(
+                            state = listState,
                             contentPadding =
                                 PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = bottomInset + 84.dp),
                             verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -812,12 +997,13 @@ private fun ManraCastGalleryPanel(
                                     }
                                 }
                             }
-                            if (hasMore) {
-                                item(key = "gallery-more") {
-                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        TextButton(onClick = hapticClick { load(reset = false) }) {
-                                            Text(stringResource(R.string.str_load_more))
-                                        }
+                            if (loadingMore) {
+                                item(key = "gallery-loading-more") {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        ContainedLoadingIndicator(Modifier.size(36.dp))
                                     }
                                 }
                             }
@@ -871,35 +1057,36 @@ private fun ManraCastCommentsPanel(
     castId: String,
     characterImageUrl: String?,
     loggedIn: Boolean,
+    reloadTick: Int,
     statusTop: Dp,
-    onClose: () -> Unit,
+    bottomInset: Dp,
     onNeedLogin: () -> Unit,
+    onWriteComment: () -> Unit,
     onNotify: (String) -> Unit,
     onOpenUserProfile: (userId: String, username: String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val session by UserSession.user.collectAsStateWithLifecycle()
-    val draftState = rememberTextFieldState()
     val listState = rememberLazyListState()
-    val bottomInset =
-        WindowInsets.navigationBars
-            .union(WindowInsets.ime)
-            .asPaddingValues()
-            .calculateBottomPadding()
+    val panelBackdrop = rememberBlurBackdrop()
 
     var items by remember(castId) { mutableStateOf<List<ManraCastComment>>(emptyList()) }
     var page by remember(castId) { mutableIntStateOf(1) }
     var hasMore by remember(castId) { mutableStateOf(false) }
     var loading by remember(castId) { mutableStateOf(true) }
-    var sending by remember(castId) { mutableStateOf(false) }
+    var loadingMore by remember(castId) { mutableStateOf(false) }
     var error by remember(castId) { mutableStateOf<String?>(null) }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     fun load(reset: Boolean) {
+        if (!reset && (loading || loadingMore || !hasMore)) return
         scope.launch {
             if (reset) {
                 loading = true
                 error = null
+            } else {
+                loadingMore = true
             }
             val target = if (reset) 1 else page + 1
             runSuspendCatching { ManraApi.castComments(castId, page = target) }
@@ -907,12 +1094,14 @@ private fun ManraCastCommentsPanel(
                     if (reset) {
                         items = res.items
                         page = 1
+                        hasMore = res.hasMore
                     } else {
                         val seen = items.mapTo(HashSet()) { it.id }
-                        items = items + res.items.filter { seen.add(it.id) }
+                        val added = res.items.filter { seen.add(it.id) }
+                        items = items + added
                         page = target
+                        hasMore = res.hasMore && added.isNotEmpty()
                     }
-                    hasMore = res.hasMore
                 }.onFailure { err ->
                     if (reset && items.isEmpty()) {
                         error = err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed)
@@ -921,34 +1110,31 @@ private fun ManraCastCommentsPanel(
                     }
                 }
             loading = false
+            loadingMore = false
         }
     }
 
-    LaunchedEffect(castId) { load(reset = true) }
+    LaunchedEffect(castId, reloadTick) {
+        load(reset = true)
+        if (reloadTick > 0) runCatching { listState.requestScrollToItem(0) }
+    }
 
-    fun send() {
-        val text = draftState.text.toString().trim()
-        if (text.isEmpty() || sending) return
-        if (!loggedIn) {
-            onNeedLogin()
-            return
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val total = listState.layoutInfo.totalItemsCount
+            total > 0 && lastVisible >= total - 3 && hasMore && !loading && !loadingMore
         }
-        scope.launch {
-            sending = true
-            runSuspendCatching { ManraApi.sendCastComment(castId, text) }
-                .onSuccess {
-                    draftState.clearText()
-                    load(reset = true)
-                    runCatching { listState.requestScrollToItem(0) }
-                }.onFailure { err ->
-                    onNotify(err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed))
-                }
-            sending = false
-        }
+    }
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) load(reset = false)
     }
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .then(if (panelBackdrop != null) Modifier.layerBackdrop(panelBackdrop) else Modifier),
         shape = RoundedCornerShape(topStart = 28.dp),
         color = cs.surfaceContainer,
     ) {
@@ -967,12 +1153,34 @@ private fun ManraCastCommentsPanel(
                     color = cs.onSurface,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = hapticClick(block = onClose)) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.str_close),
-                        tint = cs.onSurface,
-                    )
+                Box {
+                    IconButton(onClick = hapticClick { menuExpanded = true }) {
+                        Icon(
+                            Icons.Outlined.MoreHoriz,
+                            contentDescription = stringResource(R.string.str_more),
+                            tint = cs.onSurface,
+                        )
+                    }
+                    FloatingGlassMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                        backdrop = panelBackdrop,
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.str_write_comment)) },
+                            leadingIcon = {
+                                Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null)
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                if (!loggedIn) {
+                                    onNeedLogin()
+                                } else {
+                                    onWriteComment()
+                                }
+                            },
+                        )
+                    }
                 }
             }
 
@@ -998,7 +1206,13 @@ private fun ManraCastCommentsPanel(
                     else -> {
                         LazyColumn(
                             state = listState,
-                            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+                            contentPadding =
+                                PaddingValues(
+                                    start = 12.dp,
+                                    end = 12.dp,
+                                    top = 4.dp,
+                                    bottom = bottomInset + 84.dp,
+                                ),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
@@ -1088,96 +1302,17 @@ private fun ManraCastCommentsPanel(
                                     }
                                 }
                             }
-                            if (hasMore) {
-                                item(key = "more") {
-                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        TextButton(onClick = hapticClick { load(reset = false) }) {
-                                            Text(stringResource(R.string.str_load_more))
-                                        }
+                            if (loadingMore) {
+                                item(key = "loading-more") {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        ContainedLoadingIndicator(Modifier.size(36.dp))
                                     }
                                 }
                             }
                         }
-                    }
-                }
-            }
-
-            HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.4f))
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = bottomInset + 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = cs.surfaceContainerHigh,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 42.dp)
-                            .then(
-                                if (!loggedIn) {
-                                    Modifier.clip(RoundedCornerShape(22.dp)).hapticClick(onClick = onNeedLogin)
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                ) {
-                    Box(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        if (loggedIn) {
-                            BasicTextField(
-                                state = draftState,
-                                enabled = !sending,
-                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
-                                textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
-                                cursorBrush = SolidColor(cs.primary),
-                                modifier = Modifier.fillMaxWidth(),
-                                decorator = { inner ->
-                                    if (draftState.text.isEmpty()) {
-                                        Text(
-                                            text = stringResource(R.string.str_write_a_comment),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = cs.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    inner()
-                                },
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(R.string.str_write_a_comment),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = cs.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-                val canSend = loggedIn && !sending && draftState.text.isNotBlank()
-                IconButton(
-                    enabled = !sending,
-                    onClick =
-                        hapticClick {
-                            if (!loggedIn) onNeedLogin() else send()
-                        },
-                ) {
-                    if (sending) {
-                        AppLoadingIndicator(Modifier.size(18.dp))
-                    } else {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.Send,
-                            contentDescription = stringResource(R.string.str_send),
-                            tint = if (canSend) cs.primary else cs.onSurfaceVariant.copy(alpha = 0.45f),
-                        )
                     }
                 }
             }

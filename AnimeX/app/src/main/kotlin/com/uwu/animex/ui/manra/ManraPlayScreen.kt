@@ -71,6 +71,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -1098,6 +1099,7 @@ private fun ManraChapterCommentsSheet(
 
     var items by remember(chapterId) { mutableStateOf<List<ManraChapterComment>>(emptyList()) }
     var loading by remember(chapterId) { mutableStateOf(true) }
+    var loadingMore by remember(chapterId) { mutableStateOf(false) }
     var sending by remember(chapterId) { mutableStateOf(false) }
     var reactingId by remember(chapterId) { mutableStateOf<String?>(null) }
     var page by remember(chapterId) { mutableIntStateOf(1) }
@@ -1105,17 +1107,28 @@ private fun ManraChapterCommentsSheet(
     var error by remember(chapterId) { mutableStateOf<String?>(null) }
 
     fun load(reset: Boolean) {
+        if (!reset && (loading || loadingMore || !hasMore)) return
         scope.launch {
             if (reset) {
                 loading = true
                 error = null
+            } else {
+                loadingMore = true
             }
             val targetPage = if (reset) 1 else page + 1
             runSuspendCatching { ManraApi.chapterComments(chapterId, page = targetPage) }
                 .onSuccess { res ->
-                    items = if (reset) res.items else items + res.items
-                    page = targetPage
-                    hasMore = res.hasMore
+                    if (reset) {
+                        items = res.items
+                        page = 1
+                        hasMore = res.hasMore
+                    } else {
+                        val seen = items.mapTo(HashSet()) { it.id }
+                        val added = res.items.filter { seen.add(it.id) }
+                        items = items + added
+                        page = targetPage
+                        hasMore = res.hasMore && added.isNotEmpty()
+                    }
                     onCountChanged(items.size)
                 }.onFailure { err ->
                     if (items.isEmpty()) {
@@ -1125,10 +1138,22 @@ private fun ManraChapterCommentsSheet(
                     }
                 }
             loading = false
+            loadingMore = false
         }
     }
 
     LaunchedEffect(chapterId) { load(reset = true) }
+
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val total = listState.layoutInfo.totalItemsCount
+            total > 0 && lastVisible >= total - 3 && hasMore && !loading && !loadingMore
+        }
+    }
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) load(reset = false)
+    }
 
     AppModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1248,12 +1273,13 @@ private fun ManraChapterCommentsSheet(
                                     modifier = animateItemExpressive(),
                                 )
                             }
-                            if (hasMore) {
-                                item(key = "load-more") {
-                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        TextButton(onClick = hapticClick { load(reset = false) }) {
-                                            Text(stringResource(R.string.str_load_more))
-                                        }
+                            if (loadingMore) {
+                                item(key = "loading-more") {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        ContainedLoadingIndicator(Modifier.size(36.dp))
                                     }
                                 }
                             }
