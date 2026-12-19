@@ -82,7 +82,8 @@ class MiniBattleLobbyViewModel : ViewModel() {
     private val _events = MutableSharedFlow<MiniBattleLobbyEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<MiniBattleLobbyEvent> = _events.asSharedFlow()
 
-    private val socketClient = MiniBattleRealtimeClient(viewModelScope)
+    private val socketClient = MiniBattleRealtimeClient.shared
+    private var enteringArena = false
     private var pendingWaitRoomId: String? = null
     private var pendingStreamPair: Pair<String, String>? = null
 
@@ -119,8 +120,8 @@ class MiniBattleLobbyViewModel : ViewModel() {
                     BattleRealtimeEvent.StreamJoined -> handleWaitStatus("WAIT", "Joined stream...")
                     is BattleRealtimeEvent.StreamReady -> {
                         if (_state.value.matchmaking.active && ev.roomId.isNotBlank()) {
+                            enteringArena = true
                             _state.update { it.copy(matchmaking = MatchmakingState()) }
-                            socketClient.disconnect()
                             _events.tryEmit(MiniBattleLobbyEvent.EnterArena(ev.roomId, BattleMode.STREAM))
                         }
                     }
@@ -159,8 +160,8 @@ class MiniBattleLobbyViewModel : ViewModel() {
                 val roomId = current.roomId
                 val mode = current.mode
                 _state.update { it.copy(matchmaking = MatchmakingState()) }
-                socketClient.disconnect()
                 if (roomId.isNotBlank()) {
+                    enteringArena = true
                     _events.tryEmit(MiniBattleLobbyEvent.EnterArena(roomId, mode))
                 }
             }
@@ -475,6 +476,7 @@ class MiniBattleLobbyViewModel : ViewModel() {
     ) {
         if (_state.value.matchmaking.active) return
         if (mode == BattleMode.VS && vsUsername.isBlank()) return
+        enteringArena = false
         viewModelScope.launch {
             _state.update {
                 it.copy(
@@ -529,6 +531,7 @@ class MiniBattleLobbyViewModel : ViewModel() {
         val a = usernameA.trim()
         val b = usernameB.trim()
         if (_state.value.matchmaking.active || a.isBlank() || b.isBlank()) return
+        enteringArena = false
         _state.update {
             it.copy(
                 matchmaking =
@@ -562,7 +565,9 @@ class MiniBattleLobbyViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        socketClient.disconnect()
+        if (!enteringArena && _state.value.matchmaking.active) {
+            cancelMatchmaking()
+        }
         super.onCleared()
     }
 }

@@ -8,7 +8,9 @@ import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.user.UserApi
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -246,7 +248,7 @@ class MiniBattleRealtimeClient(
     }
 
     fun startPingLoop() {
-        pingJob?.cancel()
+        if (pingJob?.isActive == true) return
         pingJob =
             scope.launch {
                 while (isActive && !closedByUser) {
@@ -256,6 +258,11 @@ class MiniBattleRealtimeClient(
                     delay(5_000L)
                 }
             }
+    }
+
+    fun stopPingLoop() {
+        pingJob?.cancel()
+        pingJob = null
     }
 
     private fun sendEnvelope(
@@ -618,8 +625,12 @@ class MiniBattleRealtimeClient(
         }
     }
 
-    private companion object {
-        const val TAG = "MiniBattleWS"
-        const val BATTLE_WS_UA = "okhttp/4.12.0"
+    companion object {
+        private const val TAG = "MiniBattleWS"
+        private const val BATTLE_WS_UA = "okhttp/4.12.0"
+
+        val shared: MiniBattleRealtimeClient by lazy {
+            MiniBattleRealtimeClient(CoroutineScope(SupervisorJob() + Dispatchers.IO))
+        }
     }
 }

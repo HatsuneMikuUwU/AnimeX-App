@@ -74,7 +74,7 @@ class MiniBattleArenaViewModel(
     private val _toasts = MutableSharedFlow<String>(extraBufferCapacity = 16)
     val toasts: SharedFlow<String> = _toasts.asSharedFlow()
 
-    private val socketClient = MiniBattleRealtimeClient(viewModelScope)
+    private val socketClient = MiniBattleRealtimeClient.shared
     private val eventSeq = AtomicLong(1L)
     private val myUserId: String get() = UserSession.userId().orEmpty()
     private var assetsRequested = false
@@ -99,10 +99,18 @@ class MiniBattleArenaViewModel(
             socketClient.state.collect { st ->
                 _state.update { it.copy(socketState = st) }
                 if (st == BattleSocketState.READY) {
-                    socketClient.startPingLoop()
-                    if (!assetsRequested) {
+                    if (mode != BattleMode.STREAM) {
+                        socketClient.sendWait(roomId)
+                    }
+                    if (!assetsRequested || _state.value.myPlayer == null) {
                         assetsRequested = true
                         socketClient.sendGetLoadingAssets(roomId)
+                    }
+                    if (mode != BattleMode.STREAM && _state.value.loadingPhase) {
+                        socketClient.sendLoadingProgress(roomId, _state.value.myLoadProgress)
+                    }
+                    if (!_state.value.loadingPhase) {
+                        socketClient.startPingLoop()
                     }
                 }
             }
@@ -114,6 +122,7 @@ class MiniBattleArenaViewModel(
                     is BattleRealtimeEvent.LoadingProgress -> handleLoadingProgress(ev.progressByUser)
                     BattleRealtimeEvent.LoadingDone -> {
                         _state.update { it.copy(loadingPhase = false, myLoadProgress = 100, enemyLoadProgress = 100) }
+                        socketClient.startPingLoop()
                     }
 
                     is BattleRealtimeEvent.Tick -> handleTick(ev.timer, ev.players)
@@ -183,6 +192,9 @@ class MiniBattleArenaViewModel(
         val selfId = _state.value.myPlayer?.userId ?: myUserId
         val mine = players.firstOrNull { it.userId == selfId || !it.isEnemy }
         val enemy = players.firstOrNull { it.userId != mine?.userId }
+        if (_state.value.loadingPhase) {
+            socketClient.startPingLoop()
+        }
         _state.update {
             it.copy(
                 loadingPhase = false,
@@ -285,6 +297,7 @@ class MiniBattleArenaViewModel(
     }
 
     override fun onCleared() {
+        socketClient.stopPingLoop()
         socketClient.disconnect()
         super.onCleared()
     }
