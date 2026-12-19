@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.manra.ManraMode
 import com.uwu.animex.data.manra.ManraSummary
 import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.Poster
@@ -82,11 +81,6 @@ fun ManraPosterCard(
 ) {
     val cs = MaterialTheme.colorScheme
     val hideStats = rememberHideStats()
-    val isChoice = item.mode == ManraMode.CHOICE
-    val modeLabel =
-        stringResource(
-            if (isChoice) R.string.str_manra_mode_choice else R.string.str_manra_mode_story,
-        )
     val metaLabel =
         when {
             item.chapterCount > 0 -> stringResource(R.string.fmt_manra_chapters, item.chapterCount)
@@ -123,26 +117,9 @@ fun ManraPosterCard(
                                 ),
                             ),
                 )
-            }
-            Text(
-                text = modeLabel,
-                modifier =
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(6.dp)
-                        .squircleClip(10.dp)
-                        .background(if (isChoice) cs.tertiaryContainer else cs.primaryContainer)
-                        .padding(horizontal = 9.dp, vertical = 4.dp),
-                color = if (isChoice) cs.onTertiaryContainer else cs.onPrimaryContainer,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!hideStats) {
                 OverlayChip(
                     Icons.Outlined.FavoriteBorder,
-                    fmtNum(item.resolvedLikes),
+                    fmtNum(item.likes),
                     cs.tertiary,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
                     compact = true,
@@ -171,7 +148,7 @@ fun ManraPosterCard(
             Spacer(Modifier.height(4.dp))
             StatLine(
                 { ViewsBadge() },
-                AppStrings.get(R.string.fmt_views, fmtNum(item.resolvedViews)),
+                AppStrings.get(R.string.fmt_views, fmtNum(item.views)),
                 cs.onSurfaceVariant,
                 lineHeight = 14.sp,
             )

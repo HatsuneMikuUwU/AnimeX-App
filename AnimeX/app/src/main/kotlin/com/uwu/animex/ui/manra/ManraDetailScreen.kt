@@ -3,9 +3,9 @@
 package com.uwu.animex.ui.manra
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.RssFeed
@@ -48,7 +50,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -82,6 +83,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraCast
 import com.uwu.animex.data.manra.ManraChapter
@@ -96,6 +99,7 @@ import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DetailActionButton
+import com.uwu.animex.ui.common.DetailPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressiveChip
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -111,7 +115,11 @@ import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.detail.ExpandableSynopsis
+import com.uwu.animex.ui.detail.StripItem
+import com.uwu.animex.ui.detail.StripTile
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -144,12 +152,11 @@ fun ManraDetailScreen(
     val backdrop = rememberBlurBackdrop()
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
 
-    var detail by remember(manraId) { mutableStateOf<ManraDetail?>(null) }
-    var loading by remember(manraId) { mutableStateOf(true) }
+    var detail by remember(manraId) { mutableStateOf(ManraApi.peekDetail(manraId)) }
+    var loading by remember(manraId) { mutableStateOf(detail == null) }
     var refreshing by remember(manraId) { mutableStateOf(false) }
     var error by remember(manraId) { mutableStateOf<String?>(null) }
     var selectedTab by rememberSaveable(manraId) { mutableIntStateOf(0) }
-    var synopsisExpanded by rememberSaveable(manraId) { mutableStateOf(false) }
     var likeBusy by remember(manraId) { mutableStateOf(false) }
     var choiceReplayTarget by remember(manraId) { mutableStateOf<Pair<ManraChapter, Int>?>(null) }
     var confirmResetTarget by remember(manraId) { mutableStateOf<Pair<ManraChapter, Int>?>(null) }
@@ -270,9 +277,7 @@ fun ManraDetailScreen(
             ) {
                 when {
                     loading && detail == null -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            ContainedLoadingIndicator()
-                        }
+                        DetailPlaceholder()
                     }
                     error != null && detail == null -> {
                         ErrorState(
@@ -292,8 +297,6 @@ fun ManraDetailScreen(
                                 0 ->
                                     ManraInfoTab(
                                         d = d,
-                                        synopsisExpanded = synopsisExpanded,
-                                        onToggleSynopsis = { synopsisExpanded = !synopsisExpanded },
                                         onStartReading = { idx -> onChapterClick(d, d.chapters[idx], idx) },
                                     )
                                 1 ->
@@ -468,11 +471,10 @@ fun ManraDetailScreen(
 @Composable
 private fun ManraInfoTab(
     d: ManraDetail,
-    synopsisExpanded: Boolean,
-    onToggleSynopsis: () -> Unit,
     onStartReading: (Int) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val hideStats = rememberHideStats()
     val coverUrl = d.imageCover ?: d.imagePoster
     val genres =
         remember(d.genres) {
@@ -483,23 +485,97 @@ private fun ManraInfoTab(
         stringResource(
             if (d.mode == ManraMode.CHOICE) R.string.str_manra_mode_choice else R.string.str_manra_mode_story,
         )
-    val modeDesc =
-        stringResource(
-            if (d.mode == ManraMode.CHOICE) {
-                R.string.str_manra_mode_choice_desc
-            } else {
-                R.string.str_manra_mode_story_desc
-            },
-        )
+    val statusLabel =
+        d.status
+            .trim()
+            .takeIf { it.isNotEmpty() && it != "-" }
+            ?.let { raw ->
+                AppStrings.airingStatus(raw.lowercase().replaceFirstChar { it.titlecase() })
+            }
     val metaLines =
         listOfNotNull(
             (if (d.mode == ManraMode.CHOICE) Icons.Outlined.ForkRight else Icons.Outlined.AutoStories) to modeLabel,
-            d.author.takeIf { it.isNotBlank() && it != "-" }?.let { Icons.Outlined.Person to it },
-            d.status.takeIf { it.isNotBlank() && it != "-" }?.let { Icons.Outlined.RssFeed to it },
+            statusLabel?.let { Icons.Outlined.RssFeed to it },
             d.chapters.size
                 .takeIf { it > 0 }
                 ?.let { Icons.Outlined.AutoStories to stringResource(R.string.fmt_manra_chapters, it) },
         )
+
+    val viewsDigits = d.views.filter { it.isDigit() }.ifBlank { d.views }
+    val likesDigits = d.likes.filter { it.isDigit() }.ifBlank { d.likes }
+    val stripPalette =
+        listOf(
+            cs.primaryContainer to cs.onPrimaryContainer,
+            cs.secondaryContainer to cs.onSecondaryContainer,
+            cs.tertiaryContainer to cs.onTertiaryContainer,
+        )
+    val rawStripItems =
+        listOfNotNull(
+            if (!hideStats && viewsDigits.isNotBlank()) {
+                StripItem(
+                    label = AppStrings.get(R.string.str_views),
+                    value = fmtNum(viewsDigits),
+                    icon = Icons.Outlined.PlayCircleOutline,
+                    container = cs.primaryContainer,
+                    content = cs.onPrimaryContainer,
+                )
+            } else {
+                null
+            },
+            if (!hideStats && likesDigits.isNotBlank()) {
+                StripItem(
+                    label = stringResource(R.string.str_like),
+                    value = fmtNum(likesDigits),
+                    icon = Icons.Outlined.FavoriteBorder,
+                    container = cs.secondaryContainer,
+                    content = cs.onSecondaryContainer,
+                )
+            } else {
+                null
+            },
+            d.author.takeIf { it.isNotBlank() && it != "-" }?.let { author ->
+                StripItem(
+                    label = stringResource(R.string.str_manra_author),
+                    value = author,
+                    icon = Icons.Outlined.Person,
+                    container = cs.tertiaryContainer,
+                    content = cs.onTertiaryContainer,
+                )
+            },
+            if (d.chapters.isNotEmpty()) {
+                StripItem(
+                    label = stringResource(R.string.str_manra_tab_chapters),
+                    value = d.chapters.size.toString(),
+                    icon = Icons.Outlined.AutoStories,
+                    container = cs.surfaceContainer,
+                    content = cs.onSurface,
+                    colored = false,
+                )
+            } else {
+                null
+            },
+            if (d.casts.isNotEmpty()) {
+                StripItem(
+                    label = stringResource(R.string.str_manra_tab_casts),
+                    value = d.casts.size.toString(),
+                    icon = Icons.Outlined.People,
+                    container = cs.surfaceContainer,
+                    content = cs.onSurface,
+                    colored = false,
+                )
+            } else {
+                null
+            },
+        )
+    val styledStripItems =
+        rawStripItems.mapIndexed { index, item ->
+            val colors = stripPalette.getOrNull(index)
+            if (colors != null) {
+                item.copy(container = colors.first, content = colors.second, colored = true)
+            } else {
+                item.copy(container = cs.surfaceContainer, content = cs.onSurface, colored = false)
+            }
+        }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
@@ -523,7 +599,7 @@ private fun ManraInfoTab(
                 )
                 Row(Modifier.padding(16.dp)) {
                     Poster(
-                        url = d.imagePoster,
+                        url = d.imagePoster ?: d.imageCover,
                         modifier = Modifier.size(120.dp, 180.dp),
                         radius = 18.dp,
                     )
@@ -589,78 +665,30 @@ private fun ManraInfoTab(
                     }
                 }
 
-                // StatStrip matching Detail Anime
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp)
-                            .squircleClip(24.dp)
-                            .cardBackground()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    StatChip(
-                        icon = Icons.Outlined.Visibility,
-                        label = stringResource(R.string.str_views),
-                        value = fmtNum(d.views),
-                    )
-                    StatChip(
-                        icon = Icons.Outlined.FavoriteBorder,
-                        label = stringResource(R.string.str_like),
-                        value = fmtNum(d.likes),
-                    )
-                    StatChip(
-                        icon = Icons.Outlined.AutoStories,
-                        label = stringResource(R.string.str_manra_tab_chapters),
-                        value = d.chapters.size.toString(),
-                    )
-                    StatChip(
-                        icon = Icons.Outlined.People,
-                        label = stringResource(R.string.str_manra_tab_casts),
-                        value = d.casts.size.toString(),
-                    )
-                }
-
-                Text(
-                    text = modeDesc,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                )
-
-                if (d.synopsis.isNotBlank() && d.synopsis != "-") {
-                    Box(
+                if (styledStripItems.isNotEmpty()) {
+                    Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, top = 4.dp)
-                                .animateContentSize()
-                                .squircleClip(24.dp)
-                                .cardBackground()
-                                .clickable(onClick = hapticClick(block = onToggleSynopsis))
-                                .padding(16.dp),
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp)
+                                .padding(top = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = d.synopsis,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = cs.onSurface,
-                                maxLines = if (synopsisExpanded) Int.MAX_VALUE else 4,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text =
-                                    stringResource(
-                                        if (synopsisExpanded) R.string.str_show_less else R.string.str_read_more,
-                                    ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = cs.primary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                        styledStripItems.forEachIndexed { index, item ->
+                            StripTile(item)
+                            if (index < styledStripItems.lastIndex) {
+                                Spacer(Modifier.width(8.dp))
+                            }
                         }
                     }
+                }
+
+                if (d.synopsis.isNotBlank() && d.synopsis != "-") {
+                    ExpandableSynopsis(
+                        text = d.synopsis,
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    )
                 }
             }
         }
@@ -743,36 +771,6 @@ private fun ManraCastsTab(
     }
 }
 
-@Composable
-private fun StatChip(
-    icon: ImageVector,
-    label: String,
-    value: String,
-) {
-    val cs = MaterialTheme.colorScheme
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(icon, contentDescription = null, tint = cs.primary, modifier = Modifier.size(15.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = cs.onSurface,
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = cs.onSurfaceVariant,
-        )
-    }
-}
 
 @Composable
 private fun ManraChapterRow(
@@ -858,8 +856,12 @@ private fun ManraChapterRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (chapter.releaseDate.isNotBlank() && chapter.releaseDate != "-") {
+                        val formattedDate =
+                            remember(chapter.releaseDate) {
+                                AniZip.formatDate(chapter.releaseDate) ?: chapter.releaseDate
+                            }
                         Text(
-                            text = chapter.releaseDate,
+                            text = formattedDate,
                             style = MaterialTheme.typography.labelSmall,
                             color = cs.onSurfaceVariant,
                             maxLines = 1,

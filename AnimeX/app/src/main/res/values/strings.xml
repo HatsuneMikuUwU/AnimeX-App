@@ -1456,12 +1456,11 @@
     <string name="fmt_manra_chapters">%1$d Ch</string>
     <string name="str_manra_mode_story">Story Mode</string>
     <string name="str_manra_mode_choice">Choice Mode</string>
-    <string name="str_manra_mode_story_desc">Enjoy the story along its main route.</string>
-    <string name="str_manra_mode_choice_desc">Make choices and shape how the story unfolds.</string>
     <string name="str_manra_load_failed">Failed to load Manra</string>
     <string name="str_manra_empty_title">No Manra yet</string>
     <string name="str_manra_empty_subtitle">Stories will appear here once available.</string>
     <string name="str_manra_start_reading">Start Reading</string>
+    <string name="str_manra_author">Author</string>
     <string name="str_manra_tab_chapters">Chapters</string>
     <string name="str_manra_tab_casts">Cast</string>
     <string name="str_manra_chapters_empty">No chapters available yet</string>
@@ -1473,8 +1472,6 @@
     <string name="str_manra_lines_empty">No dialogue lines in this chapter</string>
     <string name="str_manra_chapter_finished">Chapter Finished</string>
     <string name="str_manra_next_chapter">Next Chapter</string>
-    <string name="str_manra_prev_line">Previous line</string>
-    <string name="str_manra_autoplay">Auto-play</string>
     <string name="str_manra_sound">Sound</string>
     <string name="str_manra_comments">Comments</string>
     <string name="str_manra_comments_empty">No comments yet</string>

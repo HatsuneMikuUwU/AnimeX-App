@@ -55,7 +55,6 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Button
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -99,14 +98,16 @@ import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraCastComment
 import com.uwu.animex.data.manra.ManraCastGalleryItem
 import com.uwu.animex.data.manra.ManraCastGift
-import com.uwu.animex.data.manra.ManraCastPanel
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
+import com.uwu.animex.ui.common.DetailPlaceholder
+import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.GridPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
@@ -143,8 +144,8 @@ fun ManraCastScreen(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
 
-    var panel by remember(castId) { mutableStateOf<ManraCastPanel?>(null) }
-    var loading by remember(castId) { mutableStateOf(true) }
+    var panel by remember(castId) { mutableStateOf(ManraApi.peekCastPanel(castId)) }
+    var loading by remember(castId) { mutableStateOf(panel == null) }
     var error by remember(castId) { mutableStateOf<String?>(null) }
     var likeBusy by remember(castId) { mutableStateOf(false) }
     var isShy by remember(castId) { mutableStateOf(false) }
@@ -222,9 +223,7 @@ fun ManraCastScreen(
     ) {
         when {
             loading && panel == null -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ContainedLoadingIndicator()
-                }
+                DetailPlaceholder()
             }
             error != null && panel == null -> {
                 ErrorState(message = error!!, onRetry = ::loadPanel)
@@ -610,9 +609,7 @@ private fun ManraCastGallerySheet(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     loading && items.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            ContainedLoadingIndicator()
-                        }
+                        GridPlaceholder()
                     }
                     items.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -835,9 +832,7 @@ private fun ManraCastCommentsSheet(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     loading && items.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            ContainedLoadingIndicator()
-                        }
+                        DiscussionListPlaceholder()
                     }
                     items.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1010,9 +1005,7 @@ private fun ManraCastGiftsSheet(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     loading -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            ContainedLoadingIndicator()
-                        }
+                        GridPlaceholder()
                     }
                     gifts.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

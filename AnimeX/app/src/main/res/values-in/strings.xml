@@ -1456,12 +1456,11 @@
     <string name="fmt_manra_chapters">%1$d Ch</string>
     <string name="str_manra_mode_story">Story Mode</string>
     <string name="str_manra_mode_choice">Choice Mode</string>
-    <string name="str_manra_mode_story_desc">Nikmati cerita dengan alur utama.</string>
-    <string name="str_manra_mode_choice_desc">Pilih keputusan dan arahkan jalan cerita.</string>
     <string name="str_manra_load_failed">Gagal memuat Manra</string>
     <string name="str_manra_empty_title">Belum ada Manra</string>
     <string name="str_manra_empty_subtitle">Cerita akan muncul di sini saat tersedia.</string>
     <string name="str_manra_start_reading">Mulai Baca</string>
+    <string name="str_manra_author">Penulis</string>
     <string name="str_manra_tab_chapters">Chapter</string>
     <string name="str_manra_tab_casts">Cast</string>
     <string name="str_manra_chapters_empty">Belum ada chapter tersedia</string>
@@ -1473,8 +1472,6 @@
     <string name="str_manra_lines_empty">Belum ada dialog di chapter ini</string>
     <string name="str_manra_chapter_finished">Chapter Selesai</string>
     <string name="str_manra_next_chapter">Chapter Berikutnya</string>
-    <string name="str_manra_prev_line">Dialog sebelumnya</string>
-    <string name="str_manra_autoplay">Putar otomatis</string>
     <string name="str_manra_sound">Suara</string>
     <string name="str_manra_comments">Komentar</string>
     <string name="str_manra_comments_empty">Belum ada komentar</string>

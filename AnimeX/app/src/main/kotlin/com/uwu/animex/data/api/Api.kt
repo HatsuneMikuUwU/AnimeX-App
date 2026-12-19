@@ -130,6 +130,7 @@ object Api {
         CuplixFeed.clear()
         CuplixHomeFeed.clear()
         CuplixAllFeed.clear()
+        ManraApi.clearCache()
     }
 
     fun fetchedThisSession(pathPart: String): Boolean = ApiTransport.fetchedThisSession(pathPart)

@@ -1,16 +1,68 @@
 package com.uwu.animex.data.manra
 
+import android.os.SystemClock
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import com.uwu.animex.core.cache.CacheKind
+import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.ApiTransport
 import com.uwu.animex.data.user.UserApiCore
 import com.uwu.animex.data.user.UserSession
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 object ManraApi {
+    private data class CacheEntry<T>(
+        val value: T,
+        val at: Long,
+    )
+
+    private val listCache = ConcurrentHashMap<String, CacheEntry<List<ManraSummary>>>()
+    private val detailCache = ConcurrentHashMap<String, CacheEntry<ManraDetail>>()
+    private val playCache = ConcurrentHashMap<String, CacheEntry<ManraPlayData>>()
+    private val castPanelCache = ConcurrentHashMap<String, CacheEntry<ManraCastPanel>>()
+    private val castGalleryCache = ConcurrentHashMap<String, CacheEntry<ManraCastGalleryPage>>()
+    private val castGiftCache = ConcurrentHashMap<String, CacheEntry<List<ManraCastGift>>>()
+
+    private fun authTag(): String = if (UserSession.isLoggedIn()) "auth" else "anon"
+
+    private fun <T> CacheEntry<T>.isFresh(kind: CacheKind): Boolean {
+        val ttl = CachePolicy.ttlMs(kind)
+        return ttl == Long.MAX_VALUE || SystemClock.elapsedRealtime() - at < ttl
+    }
+
+    fun clearCache() {
+        listCache.clear()
+        detailCache.clear()
+        playCache.clear()
+        castPanelCache.clear()
+        castGalleryCache.clear()
+        castGiftCache.clear()
+    }
+
+    fun peekList(
+        page: Int = 1,
+        keyword: String = "",
+        limit: Int = 20,
+        sort: String = "popular",
+    ): List<ManraSummary>? {
+        val key = "${authTag()}|$page|$limit|$sort|${keyword.trim()}"
+        return listCache[key]?.takeIf { it.isFresh(CacheKind.LIST) }?.value
+    }
+
+    fun peekDetail(manraId: String): ManraDetail? {
+        val key = "${authTag()}|$manraId"
+        return detailCache[key]?.takeIf { it.isFresh(CacheKind.DETAIL) }?.value
+    }
+
+    fun peekCastPanel(castId: String): ManraCastPanel? {
+        val key = "${authTag()}|$castId"
+        return castPanelCache[key]?.takeIf { it.isFresh(CacheKind.DETAIL) }?.value
+    }
+
     private fun JsonObject.str(name: String): String? =
         get(name)
             ?.takeIf { it.isJsonPrimitive }
@@ -122,6 +174,10 @@ object ManraApi {
         sort: String = "popular",
         force: Boolean = false,
     ): List<ManraSummary> {
+        val cacheKey = "${authTag()}|$page|$limit|$sort|${keyword.trim()}"
+        if (!force) {
+            listCache[cacheKey]?.takeIf { it.isFresh(CacheKind.LIST) }?.let { return it.value }
+        }
         val params =
             buildMap {
                 put("page", page.toString())
@@ -143,13 +199,21 @@ object ManraApi {
                 UserApiCore.dataOf(root) ?: root
             } ?: return emptyList()
         val arr = data.arr("manra", "items", "list", "data")
-        return parseHomeManraList(arr)
+        val parsed = parseHomeManraList(arr)
+        if (parsed.isNotEmpty()) {
+            listCache[cacheKey] = CacheEntry(parsed, SystemClock.elapsedRealtime())
+        }
+        return parsed
     }
 
     suspend fun detail(
         manraId: String,
         force: Boolean = false,
     ): ManraDetail {
+        val cacheKey = "${authTag()}|$manraId"
+        if (!force) {
+            detailCache[cacheKey]?.takeIf { it.isFresh(CacheKind.DETAIL) }?.let { return it.value }
+        }
         val data =
             if (!UserSession.isLoggedIn() && !force) {
                 ApiTransport.getData(
@@ -167,7 +231,9 @@ object ManraApi {
                     )
                 UserApiCore.dataOf(root) ?: root
             } ?: JsonObject()
-        return parseDetail(data, fallbackId = manraId)
+        return parseDetail(data, fallbackId = manraId).also {
+            detailCache[cacheKey] = CacheEntry(it, SystemClock.elapsedRealtime())
+        }
     }
 
     private fun parseDetail(
@@ -265,6 +331,8 @@ object ManraApi {
         val data = UserApiCore.dataOf(root) ?: root
         val liked = data.boolVal("liked", default = true)
         val likes = data.firstStr("likes", "like_count")
+        detailCache.remove("${authTag()}|$manraId")
+        listCache.clear()
         return liked to likes
     }
 
@@ -322,6 +390,7 @@ object ManraApi {
                 put("id_manra_chapter_line", lineId)
                 put("last_line_sequence", sequence.toString())
             }
+        detailCache.remove("${authTag()}|$manraId")
         UserApiCore.request(
             method = "POST",
             path = NativeCore.path(NativeCore.MANRA_PROGRESS_CHAPTER_FINISH),
@@ -334,6 +403,8 @@ object ManraApi {
         manraId: String,
         chapterId: String,
     ) {
+        detailCache.remove("${authTag()}|$manraId")
+        playCache.remove("${authTag()}|$chapterId")
         UserApiCore.request(
             method = "POST",
             path = NativeCore.path(NativeCore.MANRA_PROGRESS_RESET),
@@ -349,7 +420,12 @@ object ManraApi {
     suspend fun playChapter(
         chapterId: String,
         lastLineId: String? = null,
+        force: Boolean = false,
     ): ManraPlayData {
+        val cacheKey = if (lastLineId.isNullOrBlank()) "${authTag()}|$chapterId" else null
+        if (!force && cacheKey != null) {
+            playCache[cacheKey]?.takeIf { it.isFresh(CacheKind.EPISODES) }?.let { return it.value }
+        }
         val query =
             buildMap {
                 put("id_manra_chapter", chapterId)
@@ -376,7 +452,11 @@ object ManraApi {
             commentCount =
                 chapterObj?.intVal("comment_count", default = 0)
                     ?: data.intVal("comment_count", default = 0),
-        )
+        ).also { result ->
+            if (cacheKey != null && result.lines.isNotEmpty()) {
+                playCache[cacheKey] = CacheEntry(result, SystemClock.elapsedRealtime())
+            }
+        }
     }
 
     suspend fun chooseLine(
@@ -385,6 +465,7 @@ object ManraApi {
         lineId: String,
         choiceId: String,
     ): List<ManraLine> {
+        playCache.remove("${authTag()}|$chapterId")
         val root =
             UserApiCore.request(
                 method = "POST",
@@ -450,6 +531,7 @@ object ManraApi {
     }
 
     suspend fun toggleChapterLike(chapterId: String): Pair<Boolean, Int?> {
+        playCache.remove("${authTag()}|$chapterId")
         val root =
             UserApiCore.request(
                 method = "POST",
@@ -531,6 +613,7 @@ object ManraApi {
         chapterId: String,
         text: String,
     ) {
+        playCache.remove("${authTag()}|$chapterId")
         UserApiCore.request(
             method = "POST",
             path = NativeCore.path(NativeCore.MANRA_CHAPTER_COMMENT_SEND),
@@ -561,7 +644,14 @@ object ManraApi {
         )
     }
 
-    suspend fun castPanel(castId: String): ManraCastPanel {
+    suspend fun castPanel(
+        castId: String,
+        force: Boolean = false,
+    ): ManraCastPanel {
+        val cacheKey = "${authTag()}|$castId"
+        if (!force) {
+            castPanelCache[cacheKey]?.takeIf { it.isFresh(CacheKind.DETAIL) }?.let { return it.value }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -591,10 +681,13 @@ object ManraApi {
             lineUnlike = lines?.str("unlike").orEmpty(),
             lineCommentClose = lines?.str("comment_close").orEmpty(),
             lineGalleryClose = lines?.str("gallery_close").orEmpty(),
-        )
+        ).also {
+            castPanelCache[cacheKey] = CacheEntry(it, SystemClock.elapsedRealtime())
+        }
     }
 
     suspend fun toggleCastLike(npcId: String): Pair<Boolean, Int?> {
+        castPanelCache.clear()
         val root =
             UserApiCore.request(
                 method = "POST",
@@ -612,7 +705,12 @@ object ManraApi {
         castId: String,
         page: Int = 1,
         sort: String = "newest",
+        force: Boolean = false,
     ): ManraCastGalleryPage {
+        val cacheKey = "${authTag()}|$castId|$page|$sort"
+        if (!force) {
+            castGalleryCache[cacheKey]?.takeIf { it.isFresh(CacheKind.LIST) }?.let { return it.value }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -652,10 +750,13 @@ object ManraApi {
                 }
             }
         val hasMore = data.boolVal("has_more", default = items.size >= 15)
-        return ManraCastGalleryPage(items = items, hasMore = hasMore)
+        return ManraCastGalleryPage(items = items, hasMore = hasMore).also {
+            castGalleryCache[cacheKey] = CacheEntry(it, SystemClock.elapsedRealtime())
+        }
     }
 
     suspend fun toggleCastGalleryUp(galleryId: String): Pair<Boolean, Int?> {
+        castGalleryCache.clear()
         val root =
             UserApiCore.request(
                 method = "POST",
@@ -674,6 +775,7 @@ object ManraApi {
         fileName: String,
         bytes: ByteArray,
     ) {
+        castGalleryCache.clear()
         UserApiCore.uploadMultipart(
             path = NativeCore.path(NativeCore.MANRA_CAST_GALLERY_UPLOAD),
             fields = mapOf("id_manra_cast" to castId),
@@ -741,7 +843,14 @@ object ManraApi {
         )
     }
 
-    suspend fun castGifts(castId: String): List<ManraCastGift> {
+    suspend fun castGifts(
+        castId: String,
+        force: Boolean = false,
+    ): List<ManraCastGift> {
+        val cacheKey = "${authTag()}|$castId"
+        if (!force) {
+            castGiftCache[cacheKey]?.takeIf { it.isFresh(CacheKind.LIST) }?.let { return it.value }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -767,6 +876,10 @@ object ManraApi {
                         heartLv = obj.intVal("heart_lv", default = 0),
                     ),
                 )
+            }
+        }.also { items ->
+            if (items.isNotEmpty()) {
+                castGiftCache[cacheKey] = CacheEntry(items, SystemClock.elapsedRealtime())
             }
         }
     }
