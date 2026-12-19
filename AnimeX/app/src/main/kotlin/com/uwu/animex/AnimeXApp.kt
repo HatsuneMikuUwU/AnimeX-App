@@ -16,17 +16,28 @@ import com.uwu.animex.core.network.DohSettings
 import com.uwu.animex.core.notification.AppNotifier
 import com.uwu.animex.core.notification.BackgroundNotifications
 import com.uwu.animex.core.notification.NotificationPrefs
+import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.discord.DiscordRpcPrefs
+import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguagePrefs
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.CuplixPrefs
+import com.uwu.animex.data.local.CuplixSaved
+import com.uwu.animex.data.local.CuplixWatched
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
+import com.uwu.animex.data.local.HomeSectionPrefs
+import com.uwu.animex.data.local.Onboarding
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
+import com.uwu.animex.data.local.SearchHistory
+import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.data.tracker.TrackerOutbox
+import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
 import com.uwu.animex.notifications.schedule.EpisodeNotificationService
@@ -50,29 +61,46 @@ class AnimeXApp :
         CrashLogManager.install(this)
         AppLogManager.start(this)
 
+        // Core & network
         DohSettings.init(this)
         ConnectivityMonitor.init(this)
-        AccountManager.init(this)
-        UserSession.init(this)
-        SyncSourcePref.init(this)
-        AnimeinAccountPrefs.init(this)
-        CuplixPrefs.init(this)
-        PlayerPrefs.init(this)
         AppCache.init(this)
         CacheMaintenanceWorker.schedule(this)
 
-        NotificationPrefs.init(this)
-        NotificationHistory.init(this)
-        AppNotifier.createChannels(this)
+        // Preferences & UI settings
+        Appearance.init(this)
+        Onboarding.init(this)
+        SyncSourcePref.init(this)
+        AnimeinAccountPrefs.init(this)
+        CuplixPrefs.init(this)
+        HomeSectionPrefs.init(this)
+        PlayerPrefs.init(this)
+        DiscordRpcPrefs.init(this)
+
+        // Accounts, trackers & local stores
+        AccountManager.init(this)
+        UserSession.init(this)
+        Mal.init(this)
+        AniList.init(this)
         ArtworkOverrides.init(this)
         Bookmarks.init(this)
         History.init(this)
         Progress.init(this)
-        EpisodeAlerts.init(this)
+        SearchHistory.init(this)
+        CuplixSaved.init(this)
+        CuplixWatched.init(this)
+        Downloads.init(this)
         TrackerOutbox.init(this)
+
+        // Notifications & updates
+        NotificationPrefs.init(this)
+        NotificationHistory.init(this)
+        AppNotifier.createChannels(this)
+        EpisodeAlerts.init(this)
         BackgroundNotifications.sync(this)
         EpisodeNotificationService.init(this)
         DiscussionNotificationService.init(this)
+        AppUpdate.init(this)
 
         AppScope.io.launch {
             delay(MAINTENANCE_DELAY_MS)
