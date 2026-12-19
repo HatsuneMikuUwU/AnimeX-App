@@ -103,7 +103,6 @@ import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
-import com.kyant.backdrop.backdrops.layerBackdrop
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
@@ -132,6 +131,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 private const val MANRA_TYPEWRITER_MS = 20L
 private const val MANRA_BGM_VOLUME = 0.45f
