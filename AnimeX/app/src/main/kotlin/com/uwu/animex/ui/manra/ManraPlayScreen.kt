@@ -103,6 +103,7 @@ import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
@@ -470,350 +471,352 @@ fun ManraPlayScreen(
     val hasNextChapter = chapterIds.isNotEmpty() && activeChapterIdx + 1 in chapterIds.indices
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        when {
-            loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ContainedLoadingIndicator()
-                }
-            }
-            error != null && lines.isEmpty() -> {
-                ErrorState(
-                    message = error ?: "Gagal memuat chapter",
-                    onRetry = { loadChapter(activeChapterId, resetStart = false) },
-                )
-            }
-            lines.isEmpty() -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AnimatedEmptyState(
-                        icon = Icons.Outlined.Replay,
-                        title = stringResource(R.string.str_manra_lines_empty),
-                    )
-                }
-            }
-            else -> {
-                Crossfade(targetState = lastBg, label = "manra-bg") { bgUrl ->
-                    if (!bgUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = bgUrl,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest))
+        Box(Modifier.fillMaxSize().background(Color.Black).layerBackdrop(backdrop)) {
+            when {
+                loading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        ContainedLoadingIndicator()
                     }
                 }
-
-                if (isVideoLine) {
-                    ManraShortVideoLayer(
-                        url = currentLine.videoUrl.orEmpty(),
-                        useSound = currentLine.videoUseSound && soundEnabled,
-                        onEnded = ::advanceLine,
-                        onError = {
-                            snackbar.show(scope, "Video belum tersedia. Tekan layar untuk lanjut.")
-                        },
+                error != null && lines.isEmpty() -> {
+                    ErrorState(
+                        message = error ?: "Gagal memuat chapter",
+                        onRetry = { loadChapter(activeChapterId, resetStart = false) },
                     )
                 }
-
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = {
-                                if (choosing || isChoiceStep || finished) return@clickable
-                                if (!typingDone) {
-                                    revealedCount = fullText.length
-                                } else {
-                                    advanceLine()
-                                }
-                            },
-                        ),
-                )
-
-                val showSprite =
-                    !isVideoLine &&
-                        !finished &&
-                        !lastSprite.isNullOrBlank() &&
-                        currentLine?.type in
-                        setOf(
-                            ManraLineType.NPC_DIALOG,
-                            ManraLineType.NPC_ACTION,
-                            ManraLineType.NPC_ONLY,
-                        )
-
-                if (showSprite) {
-                    Crossfade(
-                        targetState = lastSprite,
-                        label = "manra-sprite",
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .fillMaxHeight(0.64f),
-                    ) { spriteUrl ->
-                        AsyncImage(
-                            model = spriteUrl,
-                            contentDescription = currentLine?.npcName,
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter,
-                            modifier = Modifier.fillMaxSize(),
+                lines.isEmpty() -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        AnimatedEmptyState(
+                            icon = Icons.Outlined.Replay,
+                            title = stringResource(R.string.str_manra_lines_empty),
                         )
                     }
                 }
-
-                if (!finished && !isVideoLine) {
-                    val shownText = fullText.take(revealedCount)
-                    when {
-                        isChoiceStep -> {
-                            Column(
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.Center)
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 20.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                if (fullText.isNotBlank()) {
-                                    ManraNarrationCard(
-                                        text = fullText,
-                                        fullText = fullText,
-                                        isAtmospheric = false,
-                                    )
-                                    Spacer(Modifier.height(4.dp))
-                                }
-                                currentLine.choices.forEach { choice ->
-                                    Surface(
-                                        color = cs.surfaceContainerHigh.copy(alpha = 0.90f),
-                                        shape = RoundedCornerShape(22.dp),
-                                        border = BorderStroke(1.2.dp, cs.primary.copy(alpha = 0.45f)),
-                                        shadowElevation = 6.dp,
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(22.dp))
-                                                .clickable(
-                                                    enabled = !choosing,
-                                                    onClick = hapticClick { submitChoice(choice) },
-                                                ),
-                                    ) {
-                                        Text(
-                                            text = choice.text,
-                                            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                                            fontWeight = FontWeight.Medium,
-                                            color = cs.onSurface,
-                                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-                                        )
-                                    }
-                                }
-                            }
+                else -> {
+                    Crossfade(targetState = lastBg, label = "manra-bg") { bgUrl ->
+                        if (!bgUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = bgUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest))
                         }
-                        currentLine?.type == ManraLineType.NARRATION ||
-                            currentLine?.type == ManraLineType.ATMOSPHERIC -> {
-                            if (fullText.isNotBlank()) {
-                                Box(
+                    }
+
+                    if (isVideoLine) {
+                        ManraShortVideoLayer(
+                            url = currentLine.videoUrl.orEmpty(),
+                            useSound = currentLine.videoUseSound && soundEnabled,
+                            onEnded = ::advanceLine,
+                            onError = {
+                                snackbar.show(scope, "Video belum tersedia. Tekan layar untuk lanjut.")
+                            },
+                        )
+                    }
+
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {
+                                    if (choosing || isChoiceStep || finished) return@clickable
+                                    if (!typingDone) {
+                                        revealedCount = fullText.length
+                                    } else {
+                                        advanceLine()
+                                    }
+                                },
+                            ),
+                    )
+
+                    val showSprite =
+                        !isVideoLine &&
+                            !finished &&
+                            !lastSprite.isNullOrBlank() &&
+                            currentLine?.type in
+                            setOf(
+                                ManraLineType.NPC_DIALOG,
+                                ManraLineType.NPC_ACTION,
+                                ManraLineType.NPC_ONLY,
+                            )
+
+                    if (showSprite) {
+                        Crossfade(
+                            targetState = lastSprite,
+                            label = "manra-sprite",
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .fillMaxHeight(0.64f),
+                        ) { spriteUrl ->
+                            AsyncImage(
+                                model = spriteUrl,
+                                contentDescription = currentLine?.npcName,
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopCenter,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
+
+                    if (!finished && !isVideoLine) {
+                        val shownText = fullText.take(revealedCount)
+                        when {
+                            isChoiceStep -> {
+                                Column(
                                     modifier =
                                         Modifier
                                             .align(Alignment.Center)
                                             .fillMaxWidth()
                                             .padding(horizontal = 20.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    ManraNarrationCard(
-                                        text = shownText,
-                                        fullText = fullText,
-                                        isAtmospheric = currentLine.type == ManraLineType.ATMOSPHERIC,
-                                    )
+                                    if (fullText.isNotBlank()) {
+                                        ManraNarrationCard(
+                                            text = fullText,
+                                            fullText = fullText,
+                                            isAtmospheric = false,
+                                        )
+                                        Spacer(Modifier.height(4.dp))
+                                    }
+                                    currentLine.choices.forEach { choice ->
+                                        Surface(
+                                            color = cs.surfaceContainerHigh.copy(alpha = 0.90f),
+                                            shape = RoundedCornerShape(22.dp),
+                                            border = BorderStroke(1.2.dp, cs.primary.copy(alpha = 0.45f)),
+                                            shadowElevation = 6.dp,
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(22.dp))
+                                                    .clickable(
+                                                        enabled = !choosing,
+                                                        onClick = hapticClick { submitChoice(choice) },
+                                                    ),
+                                        ) {
+                                            Text(
+                                                text = choice.text,
+                                                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                                                fontWeight = FontWeight.Medium,
+                                                color = cs.onSurface,
+                                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        currentLine?.type == ManraLineType.NPC_DIALOG ||
-                            currentLine?.type == ManraLineType.NPC_ACTION -> {
-                            if (fullText.isNotBlank()) {
-                                val isAction = currentLine.type == ManraLineType.NPC_ACTION
-                                val showTail = !isAction
-                                val tailHeight = 14.dp
-                                val bubbleShape =
-                                    remember(showTail) {
-                                        ManraSpeechBubbleShape(showPointer = showTail)
-                                    }
-                                val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp)
-                                val fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .align(Alignment.TopCenter)
-                                            .fillMaxWidth()
-                                            .padding(top = statusTop + 115.dp, start = 20.dp, end = 20.dp),
-                                ) {
-                                    Surface(
-                                        color = cs.surfaceContainerHigh.copy(alpha = 0.94f),
-                                        shape = bubbleShape,
-                                        border = BorderStroke(1.4.dp, cs.primary.copy(alpha = 0.50f)),
-                                        shadowElevation = 10.dp,
-                                        modifier = Modifier.fillMaxWidth(),
+                            currentLine?.type == ManraLineType.NARRATION ||
+                                currentLine?.type == ManraLineType.ATMOSPHERIC -> {
+                                if (fullText.isNotBlank()) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .align(Alignment.Center)
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 20.dp),
                                     ) {
-                                        Column(
-                                            modifier =
-                                                Modifier.padding(
-                                                    start = 20.dp,
-                                                    end = 20.dp,
-                                                    top = 16.dp,
-                                                    bottom = if (showTail) 16.dp + tailHeight else 16.dp,
-                                                ),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        ManraNarrationCard(
+                                            text = shownText,
+                                            fullText = fullText,
+                                            isAtmospheric = currentLine.type == ManraLineType.ATMOSPHERIC,
+                                        )
+                                    }
+                                }
+                            }
+                            currentLine?.type == ManraLineType.NPC_DIALOG ||
+                                currentLine?.type == ManraLineType.NPC_ACTION -> {
+                                if (fullText.isNotBlank()) {
+                                    val isAction = currentLine.type == ManraLineType.NPC_ACTION
+                                    val showTail = !isAction
+                                    val tailHeight = 14.dp
+                                    val bubbleShape =
+                                        remember(showTail) {
+                                            ManraSpeechBubbleShape(showPointer = showTail)
+                                        }
+                                    val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp)
+                                    val fontStyle = if (isAction) FontStyle.Italic else FontStyle.Normal
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .align(Alignment.TopCenter)
+                                                .fillMaxWidth()
+                                                .padding(top = statusTop + 115.dp, start = 20.dp, end = 20.dp),
+                                    ) {
+                                        Surface(
+                                            color = cs.surfaceContainerHigh.copy(alpha = 0.94f),
+                                            shape = bubbleShape,
+                                            border = BorderStroke(1.4.dp, cs.primary.copy(alpha = 0.50f)),
+                                            shadowElevation = 10.dp,
+                                            modifier = Modifier.fillMaxWidth(),
                                         ) {
-                                            Box {
-                                                Text(
-                                                    text = fullText,
-                                                    style = textStyle,
-                                                    fontStyle = fontStyle,
-                                                    color = cs.onSurface,
-                                                    modifier = Modifier.alpha(0f),
-                                                )
-                                                Text(
-                                                    text = shownText,
-                                                    style = textStyle,
-                                                    fontStyle = fontStyle,
-                                                    color = cs.onSurface,
-                                                )
-                                            }
-                                            if (currentLine.npcName.isNotBlank() && showTail) {
-                                                Surface(
-                                                    modifier = Modifier.align(Alignment.End),
-                                                    shape = CircleShape,
-                                                    color = cs.primaryContainer,
-                                                ) {
+                                            Column(
+                                                modifier =
+                                                    Modifier.padding(
+                                                        start = 20.dp,
+                                                        end = 20.dp,
+                                                        top = 16.dp,
+                                                        bottom = if (showTail) 16.dp + tailHeight else 16.dp,
+                                                    ),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                Box {
                                                     Text(
-                                                        text = currentLine.npcName,
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = cs.onPrimaryContainer,
-                                                        modifier =
-                                                            Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                                        text = fullText,
+                                                        style = textStyle,
+                                                        fontStyle = fontStyle,
+                                                        color = cs.onSurface,
+                                                        modifier = Modifier.alpha(0f),
                                                     )
+                                                    Text(
+                                                        text = shownText,
+                                                        style = textStyle,
+                                                        fontStyle = fontStyle,
+                                                        color = cs.onSurface,
+                                                    )
+                                                }
+                                                if (currentLine.npcName.isNotBlank() && showTail) {
+                                                    Surface(
+                                                        modifier = Modifier.align(Alignment.End),
+                                                        shape = CircleShape,
+                                                        color = cs.primaryContainer,
+                                                    ) {
+                                                        Text(
+                                                            text = currentLine.npcName,
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = cs.onPrimaryContainer,
+                                                            modifier =
+                                                                Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
                             }
+                            else -> Unit
                         }
-                        else -> Unit
                     }
-                }
 
-                if (choosing) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        ContainedLoadingIndicator()
+                    if (choosing) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            ContainedLoadingIndicator()
+                        }
                     }
-                }
 
-                // End-of-chapter overlay
-                AnimatedVisibility(
-                    visible = finished,
-                    enter = fadeIn() + scaleIn(initialScale = 0.92f),
-                    exit = fadeOut() + scaleOut(targetScale = 0.92f),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.85f)),
-                                    ),
-                                ).padding(24.dp),
-                        contentAlignment = Alignment.Center,
+                    // End-of-chapter overlay
+                    AnimatedVisibility(
+                        visible = finished,
+                        enter = fadeIn() + scaleIn(initialScale = 0.92f),
+                        exit = fadeOut() + scaleOut(targetScale = 0.92f),
+                        modifier = Modifier.fillMaxSize(),
                     ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(28.dp),
-                            color = cs.surfaceContainer,
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.85f)),
+                                        ),
+                                    ).padding(24.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Column(
-                                modifier = Modifier.padding(22.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(28.dp),
+                                color = cs.surfaceContainer,
                             ) {
-                                Text(
-                                    text = stringResource(R.string.str_manra_chapter_finished),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                )
-                                if (activeChapterTitle.isNotBlank() || manraTitle.isNotBlank()) {
+                                Column(
+                                    modifier = Modifier.padding(22.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
                                     Text(
-                                        text = activeChapterTitle.ifBlank { manraTitle },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = cs.onSurfaceVariant,
+                                        text = stringResource(R.string.str_manra_chapter_finished),
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold,
                                         textAlign = TextAlign.Center,
                                     )
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    FilledTonalButton(
-                                        onClick = hapticClick { toggleChapterLike() },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(16.dp),
-                                    ) {
-                                        Icon(
-                                            if (chapterLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
+                                    if (activeChapterTitle.isNotBlank() || manraTitle.isNotBlank()) {
+                                        Text(
+                                            text = activeChapterTitle.ifBlank { manraTitle },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = cs.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
                                         )
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(chapterLikes.toString())
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        FilledTonalButton(
+                                            onClick = hapticClick { toggleChapterLike() },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(16.dp),
+                                        ) {
+                                            Icon(
+                                                if (chapterLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(chapterLikes.toString())
+                                        }
+                                        FilledTonalButton(
+                                            onClick = hapticClick { showComments = true },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(16.dp),
+                                        ) {
+                                            Icon(
+                                                Icons.AutoMirrored.Outlined.Comment,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(commentCount.toString())
+                                        }
+                                    }
+                                    if (hasNextChapter) {
+                                        Button(
+                                            onClick =
+                                                hapticClick {
+                                                    val nextIdx = activeChapterIdx + 1
+                                                    activeChapterIdx = nextIdx
+                                                    activeChapterTitle = ""
+                                                    activeChapterId = chapterIds[nextIdx]
+                                                },
+                                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                                            shape = RoundedCornerShape(16.dp),
+                                        ) {
+                                            Icon(Icons.Outlined.SkipNext, contentDescription = null)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stringResource(R.string.str_manra_next_chapter))
+                                        }
                                     }
                                     FilledTonalButton(
-                                        onClick = hapticClick { showComments = true },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(16.dp),
-                                    ) {
-                                        Icon(
-                                            Icons.AutoMirrored.Outlined.Comment,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(commentCount.toString())
-                                    }
-                                }
-                                if (hasNextChapter) {
-                                    Button(
                                         onClick =
                                             hapticClick {
-                                                val nextIdx = activeChapterIdx + 1
-                                                activeChapterIdx = nextIdx
-                                                activeChapterTitle = ""
-                                                activeChapterId = chapterIds[nextIdx]
+                                                finished = false
+                                                lineIndex = 0
                                             },
                                         modifier = Modifier.fillMaxWidth().height(48.dp),
                                         shape = RoundedCornerShape(16.dp),
                                     ) {
-                                        Icon(Icons.Outlined.SkipNext, contentDescription = null)
+                                        Icon(Icons.Outlined.Replay, contentDescription = null)
                                         Spacer(Modifier.width(8.dp))
-                                        Text(stringResource(R.string.str_manra_next_chapter))
+                                        Text(stringResource(R.string.str_manra_read_again))
                                     }
-                                }
-                                FilledTonalButton(
-                                    onClick =
-                                        hapticClick {
-                                            finished = false
-                                            lineIndex = 0
-                                        },
-                                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                                    shape = RoundedCornerShape(16.dp),
-                                ) {
-                                    Icon(Icons.Outlined.Replay, contentDescription = null)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.str_manra_read_again))
-                                }
-                                TextButton(onClick = hapticClick(block = onBack)) {
-                                    Text(stringResource(R.string.str_back))
+                                    TextButton(onClick = hapticClick(block = onBack)) {
+                                        Text(stringResource(R.string.str_back))
+                                    }
                                 }
                             }
                         }

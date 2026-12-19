@@ -95,6 +95,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.NpcTalkChoice
@@ -300,273 +301,280 @@ fun ExploreCharTalkScreen(
             .calculateBottomPadding()
 
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
-        when {
-            !loggedIn -> {
-                Box(Modifier.fillMaxSize().padding(top = statusTop + 56.dp)) {
-                    LoginPrompt(
-                        title = "Login Animein untuk Talk",
-                        description =
-                            "Masuk dengan akun Animein untuk mengobrol " +
-                                "dan menaikkan Heart Level karakter.",
-                        buttonText = "Masuk Animein",
-                        busy = false,
-                        onLogin = onNeedLogin,
+        Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest).layerBackdrop(backdrop)) {
+            when {
+                !loggedIn -> {
+                    Box(Modifier.fillMaxSize().padding(top = statusTop + 56.dp)) {
+                        LoginPrompt(
+                            title = "Login Animein untuk Talk",
+                            description =
+                                "Masuk dengan akun Animein untuk mengobrol " +
+                                    "dan menaikkan Heart Level karakter.",
+                            buttonText = "Masuk Animein",
+                            busy = false,
+                            onLogin = onNeedLogin,
+                        )
+                    }
+                }
+                loading && session == null -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        ContainedLoadingIndicator()
+                    }
+                }
+                error != null && session == null -> {
+                    ErrorState(
+                        message = error ?: "Gagal memuat obrolan karakter",
+                        onRetry = ::initTalk,
                     )
                 }
-            }
-            loading && session == null -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ContainedLoadingIndicator()
-                }
-            }
-            error != null && session == null -> {
-                ErrorState(
-                    message = error ?: "Gagal memuat obrolan karakter",
-                    onRetry = ::initTalk,
-                )
-            }
-            else -> {
-                val activeSession = session
-                val hasNextLine = lineIndex < currentLines.lastIndex
-                val activeChoices = currentLine?.choices.orEmpty()
-                val isChoiceStep =
-                    pendingPlayerText == null &&
-                        (currentLine?.type == "CHOOSE" || activeChoices.isNotEmpty())
-                val isNarrationStep =
-                    currentLine?.type == "NARRATION" ||
-                        currentLine?.type == "ATMOSPHERIC"
-                val isNpcSpeechStep =
-                    currentLine != null &&
-                        !isChoiceStep &&
-                        !isNarrationStep &&
-                        currentLine.type != "BG_ONLY" &&
-                        currentLine.type != "NPC_ONLY" &&
-                        currentLine.text.isNotBlank()
-                val isNpcVisibleType =
-                    currentLine?.type == "NPC_DIALOG" ||
-                        currentLine?.type == "NPC_ACTION" ||
-                        currentLine?.type == "NPC_ONLY"
-                val showSprite =
-                    pendingPlayerText == null &&
-                        isNpcVisibleType &&
-                        !lastSprite.isNullOrBlank()
+                else -> {
+                    val activeSession = session
+                    val hasNextLine = lineIndex < currentLines.lastIndex
+                    val activeChoices = currentLine?.choices.orEmpty()
+                    val isChoiceStep =
+                        pendingPlayerText == null &&
+                            (currentLine?.type == "CHOOSE" || activeChoices.isNotEmpty())
+                    val isNarrationStep =
+                        currentLine?.type == "NARRATION" ||
+                            currentLine?.type == "ATMOSPHERIC"
+                    val isNpcSpeechStep =
+                        currentLine != null &&
+                            !isChoiceStep &&
+                            !isNarrationStep &&
+                            currentLine.type != "BG_ONLY" &&
+                            currentLine.type != "NPC_ONLY" &&
+                            currentLine.text.isNotBlank()
+                    val isNpcVisibleType =
+                        currentLine?.type == "NPC_DIALOG" ||
+                            currentLine?.type == "NPC_ACTION" ||
+                            currentLine?.type == "NPC_ONLY"
+                    val showSprite =
+                        pendingPlayerText == null &&
+                            isNpcVisibleType &&
+                            !lastSprite.isNullOrBlank()
 
-                fun handleScreenTap() {
-                    if (sending || isChoiceStep || showChatInput) return
-                    if (!typingDone) {
-                        revealedCount = fullText.length
-                    } else if (hasNextLine) {
-                        lineIndex = (lineIndex + 1).coerceAtMost(currentLines.lastIndex)
-                    }
-                }
-
-                Crossfade(targetState = lastBg, label = "npc-bg") { bgUrl ->
-                    if (!bgUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = bgUrl,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest))
-                    }
-                }
-
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = ::handleScreenTap,
-                        ),
-                )
-
-                if (showSprite) {
-                    Crossfade(
-                        targetState = lastSprite,
-                        label = "npc-sprite",
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .fillMaxHeight(0.64f),
-                    ) { spriteUrl ->
-                        AsyncImage(
-                            model = spriteUrl,
-                            contentDescription = resolvedSpeaker,
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
-
-                if (isChoiceStep && !sending) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .align(Alignment.Center)
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        activeChoices.forEach { choice ->
-                            ChoiceCard(
-                                choice = choice,
-                                enabled = !sending,
-                                onClick = { submitChoice(choice) },
-                            )
+                    fun handleScreenTap() {
+                        if (sending || isChoiceStep || showChatInput) return
+                        if (!typingDone) {
+                            revealedCount = fullText.length
+                        } else if (hasNextLine) {
+                            lineIndex = (lineIndex + 1).coerceAtMost(currentLines.lastIndex)
                         }
                     }
-                } else if (isNarrationStep && currentLine.text.isNotBlank()) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .align(Alignment.Center)
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                    ) {
-                        NarrationBox(
-                            text = shownText,
-                            fullText = currentLine.text,
-                            isAtmospheric = currentLine.type == "ATMOSPHERIC",
-                        )
-                    }
-                } else if (isNpcSpeechStep) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .padding(
-                                    top = statusTop + 115.dp,
-                                    start = 20.dp,
-                                    end = 20.dp,
-                                ),
-                    ) {
-                        NpcSpeechBubble(
-                            speaker = resolvedSpeaker,
-                            text = shownText,
-                            fullText = currentLine.text,
-                            isAction = currentLine.type == "NPC_ACTION",
-                            heartLevel = activeSession?.heartLevel ?: 0,
-                        )
-                    }
-                }
 
-                val canOpenChat =
-                    activeSession?.canTalk == true &&
-                        !hasNextLine &&
-                        typingDone &&
-                        !isChoiceStep &&
-                        !sending &&
-                        !showChatInput
-
-                AnimatedVisibility(
-                    visible = canOpenChat,
-                    enter = fadeIn() + scaleIn(initialScale = 0.85f),
-                    exit = fadeOut() + scaleOut(targetScale = 0.85f),
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 20.dp, bottom = bottomInset + 20.dp),
-                ) {
-                    FloatingGlassButton(
-                        contentDescription = "Ngobrol",
-                        onClick = hapticClick { showChatInput = true },
-                        backdrop = backdrop,
-                        size = 56.dp,
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Chat,
-                            contentDescription = null,
-                            tint = cs.onSurface,
-                        )
-                    }
-                }
-
-                AnimatedVisibility(
-                    visible = showChatInput,
-                    enter = fadeIn() + slideInVertically { it / 2 },
-                    exit = fadeOut() + slideOutVertically { it / 2 },
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, bottom = bottomInset + 8.dp),
-                ) {
-                    val inputHeight = 56.dp
-                    val inputShape = RoundedCornerShape(inputHeight / 2)
-                    val canSend = !sending && draftState.text.isNotBlank()
-                    val placeholder = "Ingin ngobrol apa.."
-                    Row(
-                        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Bottom,
-                    ) {
-                        FloatingGlassButton(
-                            contentDescription = "Tutup",
-                            onClick = hapticClick { showChatInput = false },
-                            backdrop = backdrop,
-                            size = inputHeight,
-                        ) {
-                            Icon(
-                                Icons.Outlined.Close,
+                    Crossfade(targetState = lastBg, label = "npc-bg") { bgUrl ->
+                        if (!bgUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = bgUrl,
                                 contentDescription = null,
-                                tint = cs.onSurfaceVariant,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest))
+                        }
+                    }
+
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = ::handleScreenTap,
+                            ),
+                    )
+
+                    if (showSprite) {
+                        Crossfade(
+                            targetState = lastSprite,
+                            label = "npc-sprite",
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .fillMaxHeight(0.64f),
+                        ) { spriteUrl ->
+                            AsyncImage(
+                                model = spriteUrl,
+                                contentDescription = resolvedSpeaker,
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopCenter,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .heightIn(min = inputHeight)
-                                .barGlass(
-                                    glassStyle,
-                                    backdrop,
-                                    inputShape,
-                                    cs.surfaceContainer,
-                                    strokeCornerRadius = inputHeight / 2,
-                                ).clip(inputShape)
-                                .padding(horizontal = 20.dp, vertical = 16.dp),
-                            contentAlignment = Alignment.CenterStart,
+                    }
+
+                    if (isChoiceStep && !sending) {
+                        Column(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.Center)
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            BasicTextField(
-                                state = draftState,
-                                enabled = !sending,
-                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
-                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
-                                cursorBrush = SolidColor(cs.primary),
-                                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                                decorator = { inner ->
-                                    if (draftState.text.isEmpty()) {
-                                        Text(
-                                            text = placeholder,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = cs.onSurfaceVariant,
-                                        )
-                                    }
-                                    inner()
-                                },
-                            )
-                        }
-                        FloatingGlassButton(
-                            contentDescription = "Kirim",
-                            onClick = hapticClick { if (canSend) submitMessage() },
-                            backdrop = backdrop,
-                            size = inputHeight,
-                        ) {
-                            if (sending) {
-                                AppLoadingIndicator(Modifier.size(24.dp))
-                            } else {
-                                Icon(
-                                    Icons.AutoMirrored.Outlined.Send,
-                                    contentDescription = null,
-                                    tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
+                            activeChoices.forEach { choice ->
+                                ChoiceCard(
+                                    choice = choice,
+                                    enabled = !sending,
+                                    onClick = { submitChoice(choice) },
                                 )
                             }
                         }
+                    } else if (isNarrationStep && currentLine.text.isNotBlank()) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.Center)
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp),
+                        ) {
+                            NarrationBox(
+                                text = shownText,
+                                fullText = currentLine.text,
+                                isAtmospheric = currentLine.type == "ATMOSPHERIC",
+                            )
+                        }
+                    } else if (isNpcSpeechStep) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
+                                    .padding(
+                                        top = statusTop + 115.dp,
+                                        start = 20.dp,
+                                        end = 20.dp,
+                                    ),
+                        ) {
+                            NpcSpeechBubble(
+                                speaker = resolvedSpeaker,
+                                text = shownText,
+                                fullText = currentLine.text,
+                                isAction = currentLine.type == "NPC_ACTION",
+                                heartLevel = activeSession?.heartLevel ?: 0,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        val hasNextLine = lineIndex < currentLines.lastIndex
+        val isChoiceStep =
+            pendingPlayerText == null &&
+                (currentLine?.type == "CHOOSE" || currentLine?.choices.orEmpty().isNotEmpty())
+        val canOpenChat =
+            loggedIn &&
+                session?.canTalk == true &&
+                !hasNextLine &&
+                typingDone &&
+                !isChoiceStep &&
+                !sending &&
+                !showChatInput
+
+        AnimatedVisibility(
+            visible = canOpenChat,
+            enter = fadeIn() + scaleIn(initialScale = 0.85f),
+            exit = fadeOut() + scaleOut(targetScale = 0.85f),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 20.dp, bottom = bottomInset + 20.dp),
+        ) {
+            FloatingGlassButton(
+                contentDescription = "Ngobrol",
+                onClick = hapticClick { showChatInput = true },
+                backdrop = backdrop,
+                size = 56.dp,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.Chat,
+                    contentDescription = null,
+                    tint = cs.onSurface,
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = showChatInput,
+            enter = fadeIn() + slideInVertically { it / 2 },
+            exit = fadeOut() + slideOutVertically { it / 2 },
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = bottomInset + 8.dp),
+        ) {
+            val inputHeight = 56.dp
+            val inputShape = RoundedCornerShape(inputHeight / 2)
+            val canSend = !sending && draftState.text.isNotBlank()
+            val placeholder = "Ingin ngobrol apa.."
+            Row(
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                FloatingGlassButton(
+                    contentDescription = "Tutup",
+                    onClick = hapticClick { showChatInput = false },
+                    backdrop = backdrop,
+                    size = inputHeight,
+                ) {
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = null,
+                        tint = cs.onSurfaceVariant,
+                    )
+                }
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = inputHeight)
+                        .barGlass(
+                            glassStyle,
+                            backdrop,
+                            inputShape,
+                            cs.surfaceContainer,
+                            strokeCornerRadius = inputHeight / 2,
+                        ).clip(inputShape)
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    BasicTextField(
+                        state = draftState,
+                        enabled = !sending,
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                        cursorBrush = SolidColor(cs.primary),
+                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                        decorator = { inner ->
+                            if (draftState.text.isEmpty()) {
+                                Text(
+                                    text = placeholder,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = cs.onSurfaceVariant,
+                                )
+                            }
+                            inner()
+                        },
+                    )
+                }
+                FloatingGlassButton(
+                    contentDescription = "Kirim",
+                    onClick = hapticClick { if (canSend) submitMessage() },
+                    backdrop = backdrop,
+                    size = inputHeight,
+                ) {
+                    if (sending) {
+                        AppLoadingIndicator(Modifier.size(24.dp))
+                    } else {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.Send,
+                            contentDescription = null,
+                            tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
+                        )
                     }
                 }
             }

@@ -232,192 +232,196 @@ fun ManraCastScreen(
         panel?.lineGalleryClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
     }
 
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(cs.surfaceContainerHighest, cs.surfaceContainer, cs.background),
-                    ),
-                ),
-    ) {
-        when {
-            loading && panel == null -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ContainedLoadingIndicator()
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(cs.surfaceContainerHighest, cs.surfaceContainer, cs.background),
+                        ),
+                    ).layerBackdrop(backdrop),
+        ) {
+            when {
+                loading && panel == null -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        ContainedLoadingIndicator()
+                    }
                 }
-            }
-            error != null && panel == null -> {
-                ErrorState(message = error!!, onRetry = ::loadPanel)
-            }
-            else -> {
-                // Right-side Animein-style Gallery side panel (sits behind character edge for depth)
-                AnimatedVisibility(
-                    visible = galleryOpen,
-                    enter = slideInHorizontally { it } + fadeIn(),
-                    exit = slideOutHorizontally { it } + fadeOut(),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.58f).fillMaxHeight(),
-                ) {
-                    ManraCastGalleryPanel(
-                        castId = castId,
-                        castName = displayName,
-                        loggedIn = loggedIn,
-                        statusTop = statusTop,
-                        bottomInset = bottomInset,
-                        onNeedLogin = onNeedLogin,
-                        onNotify = { snackbar.show(scope, it) },
-                    )
+                error != null && panel == null -> {
+                    ErrorState(message = error!!, onRetry = ::loadPanel)
                 }
+                else -> {
+                    // Right-side Animein-style Gallery side panel (sits behind character edge for depth)
+                    AnimatedVisibility(
+                        visible = galleryOpen,
+                        enter = slideInHorizontally { it } + fadeIn(),
+                        exit = slideOutHorizontally { it } + fadeOut(),
+                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.58f).fillMaxHeight(),
+                    ) {
+                        ManraCastGalleryPanel(
+                            castId = castId,
+                            castName = displayName,
+                            loggedIn = loggedIn,
+                            statusTop = statusTop,
+                            bottomInset = bottomInset,
+                            onNeedLogin = onNeedLogin,
+                            onNotify = { snackbar.show(scope, it) },
+                        )
+                    }
 
-                // Character sprite (shifts left smoothly when Gallery opens, overlapping left edge of panel)
-                if (!activePoseUrl.isNullOrBlank()) {
-                    Crossfade(
-                        targetState = activePoseUrl,
-                        label = "cast-pose",
+                    // Character sprite (shifts left smoothly when Gallery opens, overlapping left edge of panel)
+                    if (!activePoseUrl.isNullOrBlank()) {
+                        Crossfade(
+                            targetState = activePoseUrl,
+                            label = "cast-pose",
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .fillMaxHeight(spriteHeightFraction)
+                                    .graphicsLayer {
+                                        translationX = size.width * spriteShiftFraction
+                                    }.then(
+                                        if (!galleryOpen) {
+                                            Modifier.clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null,
+                                                onClick = hapticClick { isShy = true },
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                        ) { poseUrl ->
+                            AsyncImage(
+                                model = poseUrl,
+                                contentDescription = displayName,
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopCenter,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    } else if (!galleryOpen) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Outlined.Person,
+                                contentDescription = null,
+                                tint = cs.onSurfaceVariant.copy(alpha = 0.35f),
+                                modifier = Modifier.size(96.dp),
+                            )
+                        }
+                    }
+
+                    // Speech bubble (hidden while Gallery side panel is open)
+                    AnimatedVisibility(
+                        visible = !galleryOpen && speechText.isNotBlank(),
+                        enter = fadeIn(),
+                        exit = fadeOut(),
                         modifier =
                             Modifier
-                                .align(Alignment.BottomCenter)
+                                .align(Alignment.TopCenter)
                                 .fillMaxWidth()
-                                .fillMaxHeight(spriteHeightFraction)
-                                .graphicsLayer {
-                                    translationX = size.width * spriteShiftFraction
-                                }.then(
-                                    if (!galleryOpen) {
-                                        Modifier.clickable(
-                                            interactionSource = remember { MutableInteractionSource() },
-                                            indication = null,
-                                            onClick = hapticClick { isShy = true },
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                    ) { poseUrl ->
-                        AsyncImage(
-                            model = poseUrl,
-                            contentDescription = displayName,
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                } else if (!galleryOpen) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Outlined.Person,
-                            contentDescription = null,
-                            tint = cs.onSurfaceVariant.copy(alpha = 0.35f),
-                            modifier = Modifier.size(96.dp),
-                        )
-                    }
-                }
-
-                // Speech bubble (hidden while Gallery side panel is open)
-                AnimatedVisibility(
-                    visible = !galleryOpen && speechText.isNotBlank(),
-                    enter = fadeIn(),
-                    exit = fadeOut(),
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxWidth()
-                            .padding(top = statusTop + 115.dp, start = 20.dp, end = 20.dp),
-                ) {
-                    val tailHeight = 14.dp
-                    val bubbleShape = remember { ManraSpeechBubbleShape(showPointer = true) }
-                    Surface(
-                        color = cs.surfaceContainerHigh.copy(alpha = 0.94f),
-                        shape = bubbleShape,
-                        border = BorderStroke(1.4.dp, cs.primary.copy(alpha = 0.50f)),
-                        shadowElevation = 10.dp,
-                        modifier = Modifier.fillMaxWidth(),
+                                .padding(top = statusTop + 115.dp, start = 20.dp, end = 20.dp),
                     ) {
-                        Column(
-                            modifier =
-                                Modifier.padding(
-                                    start = 20.dp,
-                                    end = 20.dp,
-                                    top = 16.dp,
-                                    bottom = 16.dp + tailHeight,
-                                ),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        val tailHeight = 14.dp
+                        val bubbleShape = remember { ManraSpeechBubbleShape(showPointer = true) }
+                        Surface(
+                            color = cs.surfaceContainerHigh.copy(alpha = 0.94f),
+                            shape = bubbleShape,
+                            border = BorderStroke(1.4.dp, cs.primary.copy(alpha = 0.50f)),
+                            shadowElevation = 10.dp,
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(
-                                text = speechText,
-                                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
-                                color = cs.onSurface,
-                            )
-                            if (displayName.isNotBlank()) {
-                                Surface(
-                                    modifier = Modifier.align(Alignment.End),
-                                    shape = CircleShape,
-                                    color = cs.primaryContainer,
-                                ) {
-                                    Text(
-                                        text = displayName,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = cs.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                    )
+                            Column(
+                                modifier =
+                                    Modifier.padding(
+                                        start = 20.dp,
+                                        end = 20.dp,
+                                        top = 16.dp,
+                                        bottom = 16.dp + tailHeight,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = speechText,
+                                    style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
+                                    color = cs.onSurface,
+                                )
+                                if (displayName.isNotBlank()) {
+                                    Surface(
+                                        modifier = Modifier.align(Alignment.End),
+                                        shape = CircleShape,
+                                        color = cs.primaryContainer,
+                                    ) {
+                                        Text(
+                                            text = displayName,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = cs.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
 
-                // Bottom floating glass action buttons (hidden while Gallery is open)
-                AnimatedVisibility(
-                    visible = !galleryOpen,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = bottomInset + 16.dp),
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        FloatingGlassButton(
-                            contentDescription = stringResource(R.string.str_manra_cast_gallery),
-                            onClick = hapticClick { activeSheet = CastSheetTab.GALLERY },
-                            backdrop = backdrop,
-                            size = barSize,
-                        ) {
-                            Icon(Icons.Outlined.Collections, contentDescription = null, tint = cs.onSurface)
-                        }
-                        FloatingGlassButton(
-                            contentDescription = stringResource(R.string.str_manra_comments),
-                            onClick = hapticClick { activeSheet = CastSheetTab.COMMENTS },
-                            backdrop = backdrop,
-                            size = barSize,
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, tint = cs.onSurface)
-                        }
-                    }
-                }
-
-                // Bottom-right floating close button when Gallery side panel is open
-                AnimatedVisibility(
-                    visible = galleryOpen,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 16.dp, bottom = bottomInset + 16.dp),
+        if (panel != null || (!loading && error == null)) {
+            // Bottom floating glass action buttons (hidden while Gallery is open)
+            AnimatedVisibility(
+                visible = !galleryOpen,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = bottomInset + 16.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     FloatingGlassButton(
-                        contentDescription = stringResource(R.string.str_back),
-                        onClick = hapticClick { closeGallery() },
+                        contentDescription = stringResource(R.string.str_manra_cast_gallery),
+                        onClick = hapticClick { activeSheet = CastSheetTab.GALLERY },
                         backdrop = backdrop,
                         size = barSize,
                     ) {
-                        Icon(Icons.Outlined.Close, contentDescription = null, tint = cs.onSurface)
+                        Icon(Icons.Outlined.Collections, contentDescription = null, tint = cs.onSurface)
                     }
+                    FloatingGlassButton(
+                        contentDescription = stringResource(R.string.str_manra_comments),
+                        onClick = hapticClick { activeSheet = CastSheetTab.COMMENTS },
+                        backdrop = backdrop,
+                        size = barSize,
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, tint = cs.onSurface)
+                    }
+                }
+            }
+
+            // Bottom-right floating close button when Gallery side panel is open
+            AnimatedVisibility(
+                visible = galleryOpen,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = bottomInset + 16.dp),
+            ) {
+                FloatingGlassButton(
+                    contentDescription = stringResource(R.string.str_back),
+                    onClick = hapticClick { closeGallery() },
+                    backdrop = backdrop,
+                    size = barSize,
+                ) {
+                    Icon(Icons.Outlined.Close, contentDescription = null, tint = cs.onSurface)
                 }
             }
         }
@@ -801,20 +805,23 @@ private fun ManraCastGalleryPanel(
             onDismissRequest = { previewUrl = null },
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.92f))
-                        .clickable { previewUrl = null },
-                contentAlignment = Alignment.Center,
-            ) {
-                AsyncImage(
-                    model = url,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().padding(16.dp),
-                )
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.92f))
+                            .layerBackdrop(backdrop)
+                            .clickable { previewUrl = null },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AsyncImage(
+                        model = url,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                    )
+                }
                 FloatingGlassButton(
                     contentDescription = stringResource(R.string.str_back),
                     onClick = hapticClick { previewUrl = null },
