@@ -70,6 +70,7 @@ object MalIdLookup {
     private const val MIN_QUERY_LEN = 3
     private const val MAX_QUERY_LEN = 64
     private const val MAX_SEARCH_ATTEMPTS = 3
+    private const val MAX_DISK_ENTRIES = 1_000
 
     private val gson = Gson()
     private val idsCache = TtlCache<String, Ids>(maxEntries = 512, ttlMs = { Long.MAX_VALUE })
@@ -81,6 +82,19 @@ object MalIdLookup {
 
     fun init(context: Context) {
         prefs = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+    }
+
+    fun trim() {
+        missCache.clear()
+        val p = prefs ?: return
+        val all = p.all
+        if (all.size <= MAX_DISK_ENTRIES) return
+        val excess = all.keys.take(all.size - MAX_DISK_ENTRIES)
+        val editor = p.edit()
+        for (k in excess) {
+            editor.remove(k)
+        }
+        editor.apply()
     }
 
     private fun readDisk(movieId: String): Ids? {

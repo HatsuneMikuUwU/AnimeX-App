@@ -480,20 +480,30 @@ internal object ApiTransport {
         val key = cacheKey(path, params)
         val kind = kindOf(path)
         val ttl = CachePolicy.ttlMs(kind)
+        // Hasil pencarian/explore bersifat sementara & bervariasi tinggi -> cukup di RAM, tidak perlu menumpuk di disk.
+        val persistToDisk = kind != CacheKind.SEARCH
 
         if (!volatile && !force) {
             if (ttl > 0L) {
                 cache.getMemory(key, ttl)?.let { return it }
-                withContext(Dispatchers.IO) { cache.getDisk(key, ttl) }?.let { return it }
+                if (persistToDisk) {
+                    withContext(Dispatchers.IO) { cache.getDisk(key, ttl) }?.let { return it }
+                }
             }
             if (!ConnectivityMonitor.isOnline()) {
-                withContext(Dispatchers.IO) { cache.getStale(key) }?.let { return it }
+                val offline =
+                    if (persistToDisk) {
+                        withContext(Dispatchers.IO) { cache.getStale(key) }
+                    } else {
+                        cache.getMemoryAny(key)
+                    }
+                offline?.let { return it }
             } else {
                 val swr = CachePolicy.staleWhileRevalidateMs(kind)
                 if (swr > ttl) {
                     val stale =
                         cache.getMemory(key, swr)
-                            ?: withContext(Dispatchers.IO) { cache.getDisk(key, swr) }
+                            ?: if (persistToDisk) withContext(Dispatchers.IO) { cache.getDisk(key, swr) } else null
                     if (stale != null) {
                         refreshInBackground(key, path, params)
                         return stale
@@ -506,13 +516,24 @@ internal object ApiTransport {
             ensureDomains()
             val body = withFallback { domain -> fetchShared(key, domain, path, params) }
             networkPaths.add(path)
-            if (!volatile) withContext(Dispatchers.IO) { cache.put(key, body) }
+            if (!volatile) {
+                if (persistToDisk) {
+                    withContext(Dispatchers.IO) { cache.put(key, body, persistToDisk = true) }
+                } else {
+                    cache.put(key, body, persistToDisk = false)
+                }
+            }
             body
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (!volatile && !force) {
-                val stale = withContext(Dispatchers.IO) { cache.getStale(key) }
+                val stale =
+                    if (persistToDisk) {
+                        withContext(Dispatchers.IO) { cache.getStale(key) }
+                    } else {
+                        cache.getMemoryAny(key)
+                    }
                 if (stale != null) return stale
             }
             throw e.normalized()
@@ -533,7 +554,7 @@ internal object ApiTransport {
                 ensureDomains()
                 val body = withFallback { domain -> fetchShared(key, domain, path, params) }
                 networkPaths.add(path)
-                cache.put(key, body)
+                cache.put(key, body, persistToDisk = kindOf(path) != CacheKind.SEARCH)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

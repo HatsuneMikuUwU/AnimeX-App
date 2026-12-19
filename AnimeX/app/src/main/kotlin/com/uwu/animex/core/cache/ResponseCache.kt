@@ -86,9 +86,11 @@ class ResponseCache(
     fun put(
         key: String,
         body: String,
+        persistToDisk: Boolean = true,
     ) {
         val entry = Entry(body, System.currentTimeMillis())
         promote(key, entry)
+        if (!persistToDisk) return
         ioExecutor.execute {
             writeDisk(key, entry)
             if (writes.incrementAndGet() % TRIM_EVERY_WRITES == 0) trim(maxDiskBytes)
@@ -193,7 +195,7 @@ class ResponseCache(
     }
 
     companion object {
-        const val DEFAULT_MAX_DISK_BYTES = 128L * 1024 * 1024
+        const val DEFAULT_MAX_DISK_BYTES = 64L * 1024 * 1024
         private const val MIN_MEMORY_BYTES = 4 * 1024 * 1024
         private const val MAX_MEMORY_BYTES = 16 * 1024 * 1024
         private const val TRIM_EVERY_WRITES = 50

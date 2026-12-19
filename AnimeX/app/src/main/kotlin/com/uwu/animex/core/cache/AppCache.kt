@@ -28,6 +28,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 object AppCache {
+    private const val MAX_UPDATE_APK_AGE_MS = 3L * 24 * 60 * 60 * 1000
+
     fun init(context: Context) {
         val app = context.applicationContext
         FreshnessStore.init(app)
@@ -67,7 +69,12 @@ object AppCache {
             val _ = runCatching { AnimeScoreCache.trim() }
             val _ = runCatching { ArtworkGalleryCache.trim() }
             val _ = runCatching { UserDiskCache.trim() }
+            val _ = runCatching { AnimeinProfileCache.trim() }
+            val _ = runCatching { MalIdLookup.trim() }
+            val _ = runCatching { Translator.trim() }
+            val _ = runCatching { ClipMediaCache.trim(app) }
             val _ = runCatching { trimAniListPublicCache() }
+            val _ = runCatching { trimStaleUpdates(app) }
             val _ = runCatching { DbMaintenance.run(app) }
         }
 
@@ -104,6 +111,17 @@ object AppCache {
 
             (before - (dirSize(app.cacheDir) + Api.oldestEpisodesSizeBytes())).coerceAtLeast(0L)
         }
+
+    private fun trimStaleUpdates(app: Context) {
+        val dir = File(app.cacheDir, "updates")
+        if (!dir.isDirectory) return
+        val now = System.currentTimeMillis()
+        dir.listFiles()?.forEach { f ->
+            if (f.isFile && (f.name.endsWith(".tmp") || now - f.lastModified() > MAX_UPDATE_APK_AGE_MS)) {
+                f.delete()
+            }
+        }
+    }
 
     private fun dirSize(dir: File): Long {
         if (!dir.exists()) return 0L

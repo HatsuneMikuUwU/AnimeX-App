@@ -22,6 +22,7 @@ data class AnimeinProfileSnapshot(
 )
 
 object AnimeinProfileCache {
+    private const val MAX_DISK_AGE_MS = 7L * 24 * 60 * 60 * 1000
     private val gson = Gson()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val tmpSeq = AtomicLong()
@@ -113,6 +114,18 @@ object AnimeinProfileCache {
             val next = cur.copy(favorites = cur.favorites.filterNot { it.id == movieId })
             snapshot = next
             persistAsync(next)
+        }
+    }
+
+    @Synchronized
+    fun trim() {
+        val f = cacheFile ?: return
+        if (UserSession.userId().isNullOrBlank()) {
+            clear()
+            return
+        }
+        if (f.isFile && System.currentTimeMillis() - f.lastModified() > MAX_DISK_AGE_MS) {
+            clear()
         }
     }
 

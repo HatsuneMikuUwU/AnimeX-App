@@ -30,7 +30,8 @@ object Translator {
     private const val TARGET = "id"
     private const val CACHE_FILE = "translations/$TARGET.json"
     private const val REQUEST_CHARS = 4000
-    private const val MAX_CACHE = 2000
+    private const val MAX_CACHE = 1000
+    private val MAX_DISK_AGE_MS = TimeUnit.DAYS.toMillis(14)
     private val SAVE_DELAY_MS = 2_000L
     private val ENDPOINT_REST_MS = TimeUnit.MINUTES.toMillis(30)
 
@@ -82,6 +83,32 @@ object Translator {
                 if (generation == cacheGeneration) saved.forEach { (k, v) -> cache.putIfAbsent(k, v) }
             }
         }
+    }
+
+    fun trim() {
+        val f = synchronized(cache) { file } ?: return
+        f.parentFile?.listFiles()?.forEach {
+            if (it.isFile && it.name.endsWith(".tmp")) it.delete()
+        }
+        val now = System.currentTimeMillis()
+        if (f.isFile && now - f.lastModified() > MAX_DISK_AGE_MS) {
+            clearCache()
+            return
+        }
+        val needSave =
+            synchronized(cache) {
+                if (cache.size > MAX_CACHE) {
+                    val it = cache.entries.iterator()
+                    while (cache.size > MAX_CACHE && it.hasNext()) {
+                        it.next()
+                        it.remove()
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+        if (needSave) scheduleSave()
     }
 
     fun clearCache() {
