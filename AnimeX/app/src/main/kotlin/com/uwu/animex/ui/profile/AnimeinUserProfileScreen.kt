@@ -209,22 +209,26 @@ fun AnimeinUserProfileScreen(
                             hasMoreFavorites = ui.favHasMore,
                         )
                         Column(Modifier.padding(horizontal = 16.dp)) {
-                            SectionTitle("Koleksi & Aktivitas")
+                            SectionTitle(AppStrings.get(R.string.str_profile_collection_activity))
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 AccountActionRow(
                                     index = 0,
                                     count = 2,
                                     icon = Icons.Outlined.FavoriteBorder,
                                     title = AppStrings.get(R.string.str_favorites),
-                                    subtitle = "Lihat anime favorit milik $resolvedTitle",
+                                    subtitle =
+                                        AppStrings.get(
+                                            R.string.fmt_profile_user_favorites_subtitle,
+                                            resolvedTitle,
+                                        ),
                                     onClick = { onOpenFavorites(userId, resolvedTitle) },
                                 )
                                 AccountActionRow(
                                     index = 1,
                                     count = 2,
                                     icon = Icons.Outlined.Face,
-                                    title = "Koleksi Waifu",
-                                    subtitle = "Lihat koleksi Waifu milik $resolvedTitle",
+                                    title = AppStrings.get(R.string.str_waifu_collection),
+                                    subtitle = AppStrings.get(R.string.fmt_profile_user_waifu_subtitle, resolvedTitle),
                                     onClick = { onOpenWaifu(userId, resolvedTitle) },
                                 )
                             }

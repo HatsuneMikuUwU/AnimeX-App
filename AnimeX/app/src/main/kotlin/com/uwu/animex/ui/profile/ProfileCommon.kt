@@ -418,7 +418,7 @@ private fun ProfileAvatarFrame(pic: String?) {
         if (!pic.isNullOrBlank()) {
             AsyncImage(
                 model = pic,
-                contentDescription = AppStrings.get(R.string.settings_profile_photo_cd),
+                contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )

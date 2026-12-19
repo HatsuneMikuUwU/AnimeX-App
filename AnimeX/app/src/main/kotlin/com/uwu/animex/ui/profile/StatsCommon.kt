@@ -106,7 +106,7 @@ internal fun formatLabel(key: String?) =
         "TV_SPECIAL" -> "TV Special"
         "CM" -> "CM"
         "PV" -> "PV"
-        "UNKNOWN" -> AppStrings.get(R.string.str_more_2)
+        "UNKNOWN" -> AppStrings.get(R.string.str_more)
         else -> key ?: "?"
     }
 

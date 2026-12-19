@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -97,7 +98,7 @@ fun ManraListScreen(
                     error = null
                 }.onFailure { err ->
                     if (items.isEmpty()) {
-                        error = err.message ?: "Gagal memuat daftar Manra"
+                        error = err.message ?: AppStrings.get(R.string.str_manra_list_load_failed)
                     }
                     hasMore = false
                 }

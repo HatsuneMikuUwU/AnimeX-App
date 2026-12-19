@@ -167,7 +167,7 @@ fun ManraCastScreen(
                     panel = fetched
                     if (speechText.isBlank()) speechText = fetched.greeting
                 }.onFailure { err ->
-                    error = err.message ?: "Gagal memuat profil karakter"
+                    error = err.message ?: AppStrings.get(R.string.str_manra_cast_load_failed)
                 }
             loading = false
         }
@@ -200,7 +200,7 @@ fun ManraCastScreen(
                     if (reaction.isNotBlank()) speechText = reaction
                     if (liked) isShy = true
                 }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: "Gagal menyukai karakter")
+                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_cast_like_failed))
                 }
             likeBusy = false
         }
@@ -379,7 +379,7 @@ fun ManraCastScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     FloatingGlassButton(
-                        contentDescription = stringResource(R.string.str_manra_cast_gallery),
+                        contentDescription = stringResource(R.string.gallery_section_label),
                         onClick = hapticClick { activeSheet = CastSheetTab.GALLERY },
                         backdrop = backdrop,
                         size = barSize,
@@ -387,7 +387,7 @@ fun ManraCastScreen(
                         Icon(Icons.Outlined.Collections, contentDescription = null, tint = cs.onSurface)
                     }
                     FloatingGlassButton(
-                        contentDescription = stringResource(R.string.str_manra_comments),
+                        contentDescription = stringResource(R.string.str_comments),
                         onClick = hapticClick { activeSheet = CastSheetTab.COMMENTS },
                         backdrop = backdrop,
                         size = barSize,
@@ -521,7 +521,7 @@ private fun ManraCastGalleryPanel(
                     }
                     hasMore = res.hasMore
                 }.onFailure { err ->
-                    onNotify(err.message ?: "Gagal memuat galeri")
+                    onNotify(err.message ?: AppStrings.get(R.string.str_manra_gallery_load_failed))
                 }
             loading = false
         }
@@ -539,7 +539,7 @@ private fun ManraCastGalleryPanel(
                         runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
                     }
                 if (bytes == null || bytes.isEmpty()) {
-                    onNotify("Gambar tidak dapat dibaca.")
+                    onNotify(AppStrings.get(R.string.str_failed_to_read_image))
                     uploading = false
                     return@launch
                 }
@@ -550,10 +550,10 @@ private fun ManraCastGalleryPanel(
                         bytes = bytes,
                     )
                 }.onSuccess {
-                    onNotify("Fan art berhasil diunggah!")
+                    onNotify(AppStrings.get(R.string.str_manra_gallery_upload_success))
                     load(reset = true)
                 }.onFailure { err ->
-                    onNotify(err.message ?: "Gagal mengunggah gambar")
+                    onNotify(err.message ?: AppStrings.get(R.string.str_manra_gallery_upload_failed))
                 }
                 uploading = false
             }
@@ -574,7 +574,7 @@ private fun ManraCastGalleryPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.str_manra_cast_gallery),
+                    text = stringResource(R.string.gallery_section_label),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = cs.onSurface,
@@ -616,7 +616,7 @@ private fun ManraCastGalleryPanel(
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.str_manra_sort_newest)) },
+                            text = { Text(stringResource(R.string.gallery_sort_new)) },
                             trailingIcon =
                                 if (sort == "newest") {
                                     { Icon(Icons.Outlined.Check, contentDescription = null) }
@@ -629,7 +629,7 @@ private fun ManraCastGalleryPanel(
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.str_manra_sort_top)) },
+                            text = { Text(stringResource(R.string.gallery_sort_top)) },
                             trailingIcon =
                                 if (sort == "top") {
                                     { Icon(Icons.Outlined.Check, contentDescription = null) }
@@ -694,7 +694,7 @@ private fun ManraCastGalleryPanel(
                                 message =
                                     stringResource(
                                         R.string.fmt_manra_gallery_upload_hint,
-                                        castName.ifBlank { "karakter ini" },
+                                        castName.ifBlank { stringResource(R.string.str_manra_this_character) },
                                     ),
                             )
                         }
@@ -786,7 +786,7 @@ private fun ManraCastGalleryPanel(
                                                         } else {
                                                             Icons.Outlined.ThumbUp
                                                         },
-                                                    contentDescription = stringResource(R.string.gallery_upvote),
+                                                    contentDescription = null,
                                                     modifier = Modifier.size(15.dp),
                                                 )
                                                 Text(
@@ -945,7 +945,7 @@ private fun ManraCastCommentsSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.str_manra_comments),
+                    text = stringResource(R.string.str_comments),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -970,7 +970,7 @@ private fun ManraCastCommentsSheet(
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             AnimatedEmptyState(
                                 icon = Icons.Outlined.Forum,
-                                title = stringResource(R.string.str_manra_comments_empty),
+                                title = stringResource(R.string.str_no_comments_yet),
                             )
                         }
                     }

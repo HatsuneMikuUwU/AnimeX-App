@@ -80,7 +80,7 @@ object AppNotifier {
                 },
                 NotificationChannel(
                     CHANNEL_EPISODES_WATCHING,
-                    context.getString(R.string.episode_channel_watching_name),
+                    context.getString(R.string.str_watching),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = context.getString(R.string.episode_channel_watching_description)

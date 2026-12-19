@@ -143,7 +143,12 @@ internal fun EpisodeRow(
     }
 
     val shownTitle = if (showTranslated) translatedTitle ?: originalTitle else originalTitle
-    val title = if (shownTitle.isNullOrBlank()) "Episode ${ep.index.orEmpty()}" else "${ep.index.orEmpty()}. $shownTitle"
+    val title =
+        if (shownTitle.isNullOrBlank()) {
+            "Episode ${ep.index.orEmpty()}"
+        } else {
+            "${ep.index.orEmpty()}. $shownTitle"
+        }
     val extraInfo =
         listOfNotNull(
             meta?.rating?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },
@@ -155,7 +160,11 @@ internal fun EpisodeRow(
         colors =
             CardDefaults.cardColors(
                 containerColor =
-                    if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                    if (current) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
             ),
         modifier =
             modifier
@@ -177,7 +186,7 @@ internal fun EpisodeRow(
                         if (done) {
                             Icon(
                                 Icons.Outlined.Check,
-                                contentDescription = AppStrings.get(R.string.str_already_watched),
+                                contentDescription = null,
                                 tint = Color.White,
                             )
                         } else {
@@ -369,7 +378,7 @@ internal fun DownloadButton(
                 }
                 Downloads.Status.FAILED -> {
                     FloatingGlassMenuItem(
-                        text = { Text(AppStrings.get(R.string.str_try_again_2)) },
+                        text = { Text(AppStrings.get(R.string.str_try_again)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.retry(ctx, id)

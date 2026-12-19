@@ -154,7 +154,7 @@ fun CuplixCard(
             ) {
                 Icon(
                     Icons.Outlined.PlayArrow,
-                    contentDescription = AppStrings.get(R.string.str_play_cuplix),
+                    contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(30.dp),
                 )

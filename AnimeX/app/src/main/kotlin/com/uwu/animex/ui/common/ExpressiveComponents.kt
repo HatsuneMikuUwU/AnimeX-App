@@ -62,26 +62,22 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 
 @Composable
 fun AppLoadingIndicator(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
 ) {
-    val accessibleModifier = modifier.clearAndSetSemantics { contentDescription = AppStrings.get(R.string.str_loading) }
     if (color == Color.Unspecified) {
-        LoadingIndicator(modifier = accessibleModifier)
+        LoadingIndicator(modifier = modifier)
     } else {
-        LoadingIndicator(modifier = accessibleModifier, color = color)
+        LoadingIndicator(modifier = modifier, color = color)
     }
 }
 

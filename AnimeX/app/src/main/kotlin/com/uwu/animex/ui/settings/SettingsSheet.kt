@@ -378,7 +378,7 @@ private fun NetworkGroup() {
     var showDomainDialog by rememberSaveable { mutableStateOf(false) }
     var showDnsDialog by rememberSaveable { mutableStateOf(false) }
 
-    val standardLabel = stringResource(R.string.str_api_domain_standard)
+    val standardLabel = stringResource(R.string.str_standard)
     val standardDesc = stringResource(R.string.str_api_domain_standard_desc)
     val alphaLabel = stringResource(R.string.str_api_domain_alpha)
     val alphaDesc = stringResource(R.string.str_api_domain_alpha_desc)
@@ -589,7 +589,7 @@ private fun AccountsGroup(
                     if (loggedIn && !pic.isNullOrBlank()) {
                         AsyncImage(
                             model = pic,
-                            contentDescription = stringResource(R.string.settings_profile_photo_cd),
+                            contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -637,7 +637,7 @@ private fun AccountsGroup(
                     if (aniListLoggedIn && !aniListUser?.avatar.isNullOrBlank()) {
                         AsyncImage(
                             model = aniListUser?.avatar,
-                            contentDescription = stringResource(R.string.settings_anilist_photo_cd),
+                            contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -686,7 +686,7 @@ private fun AccountsGroup(
                         if (animeinLoggedIn && !animeinUser?.image.isNullOrBlank()) {
                             AsyncImage(
                                 model = animeinUser?.image,
-                                contentDescription = stringResource(R.string.settings_animein_photo_cd),
+                                contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize(),
                             )

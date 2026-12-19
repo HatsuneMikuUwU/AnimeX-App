@@ -60,10 +60,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.api.Api
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ArtworkOverride
 import com.uwu.animex.data.local.ArtworkOverrides
@@ -181,7 +179,7 @@ fun Poster(
             }
             Icon(
                 Icons.Outlined.BrokenImage,
-                contentDescription = AppStrings.get(R.string.str_failed_to_load_image_tap_to),
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -299,7 +297,7 @@ fun SectionHeader(
             FilledTonalIconButton(onClick = hapticClick(block = onMore), shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                    contentDescription = AppStrings.get(R.string.str_see_all),
+                    contentDescription = null,
                 )
             }
         }

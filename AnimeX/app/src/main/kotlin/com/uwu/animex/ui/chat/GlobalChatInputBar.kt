@@ -185,7 +185,7 @@ internal fun GlobalChatInputBar(
                         IconButton(onClick = hapticClick(block = onCancelReply)) {
                             Icon(
                                 Icons.Outlined.Close,
-                                contentDescription = AppStrings.get(R.string.str_cancel_reply),
+                                contentDescription = null,
                                 tint = cs.onSurfaceVariant,
                             )
                         }
@@ -241,7 +241,7 @@ internal fun GlobalChatInputBar(
             ) {
                 if (loggedIn) {
                     FloatingGlassButton(
-                        contentDescription = AppStrings.get(R.string.global_chat_attach_image),
+                        contentDescription = null,
                         onClick =
                             hapticClick {
                                 if (!sending) onPickImage()

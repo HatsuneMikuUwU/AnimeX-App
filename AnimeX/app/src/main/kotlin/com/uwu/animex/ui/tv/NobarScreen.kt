@@ -79,7 +79,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -965,7 +964,7 @@ fun NobarScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             Icons.Outlined.Lock,
-                            contentDescription = stringResource(R.string.str_unlock),
+                            contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(22.dp),
                         )

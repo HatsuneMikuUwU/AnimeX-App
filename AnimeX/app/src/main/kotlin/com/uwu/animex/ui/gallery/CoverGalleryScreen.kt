@@ -240,7 +240,7 @@ fun CoverGalleryScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.RestartAlt,
-                                contentDescription = stringResource(R.string.gallery_reset_default),
+                                contentDescription = stringResource(R.string.settings_home_reset_default),
                             )
                         }
                     }
@@ -255,7 +255,7 @@ fun CoverGalleryScreen(
                             } else {
                                 Icon(
                                     Icons.Outlined.AddPhotoAlternate,
-                                    contentDescription = stringResource(R.string.gallery_upload_cover),
+                                    contentDescription = null,
                                 )
                             }
                         }
@@ -605,7 +605,7 @@ private fun CoverArtworkCard(
                             ) {
                                 Icon(
                                     if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                                    contentDescription = stringResource(R.string.gallery_upvote),
+                                    contentDescription = null,
                                     modifier = Modifier.size(15.dp),
                                 )
                                 Text(

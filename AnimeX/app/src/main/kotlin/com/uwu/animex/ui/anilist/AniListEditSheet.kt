@@ -124,7 +124,7 @@ private enum class AniStatus(
     val watch: WatchStatus,
 ) {
     CURRENT("CURRENT", {
-        AppStrings.get(R.string.episode_channel_watching_name)
+        AppStrings.get(R.string.str_watching)
     }, Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
     PLANNING("PLANNING", {
         AppStrings.get(R.string.episode_channel_plan_to_watch_name)
@@ -524,7 +524,7 @@ fun AniListEditSheet(
                 TextButton(
                     onClick = hapticClick(block = onDismiss),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text(AppStrings.get(R.string.action_cancel)) }
+                ) { Text(AppStrings.get(R.string.str_cancel)) }
                 Button(
                     onClick = hapticClick { apply() },
                     enabled = !saving && state != AniState.Loading && detailsLoaded,

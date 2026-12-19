@@ -338,7 +338,7 @@ fun NotificationCenterScreen(
                                                             } else {
                                                                 Text(
                                                                     AppStrings.get(
-                                                                        R.string.str_animein_inbox_load_more,
+                                                                        R.string.str_load_more,
                                                                     ),
                                                                 )
                                                             }

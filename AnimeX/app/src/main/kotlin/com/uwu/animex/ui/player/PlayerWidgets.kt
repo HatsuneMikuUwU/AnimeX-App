@@ -190,7 +190,7 @@ internal fun EmbedTopBar(
                     OverlayButton({ onLock(true) }) {
                         Icon(
                             Icons.Outlined.LockOpen,
-                            contentDescription = AppStrings.get(R.string.str_lock_screen),
+                            contentDescription = null,
                             tint = Color.White,
                         )
                     }
@@ -201,7 +201,7 @@ internal fun EmbedTopBar(
                 OverlayButton({ onLock(false) }) {
                     Icon(
                         Icons.Outlined.Lock,
-                        contentDescription = AppStrings.get(R.string.str_unlock),
+                        contentDescription = null,
                         tint = Color.White,
                     )
                 }
@@ -356,7 +356,7 @@ internal fun EpisodePanel(
                                         if (Progress.isDone(ep.id)) {
                                             Icon(
                                                 Icons.Outlined.CheckCircle,
-                                                contentDescription = AppStrings.get(R.string.str_watched_3),
+                                                contentDescription = null,
                                                 tint =
                                                     if (current) {
                                                         MaterialTheme.colorScheme.primary

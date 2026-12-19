@@ -586,7 +586,7 @@ internal fun ArtworkViewerDialog(
                             ) {
                                 Icon(
                                     if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                                    contentDescription = stringResource(R.string.gallery_upvote),
+                                    contentDescription = null,
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Text(
@@ -664,7 +664,7 @@ internal fun ArtworkViewerDialog(
                         } else {
                             Icon(
                                 Icons.Outlined.Download,
-                                contentDescription = stringResource(R.string.gallery_save),
+                                contentDescription = null,
                             )
                         }
                     }
@@ -682,7 +682,7 @@ internal fun ArtworkViewerDialog(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.gallery_reset_default))
+                        Text(stringResource(R.string.settings_home_reset_default))
                     }
                 } else if (!isApplied && onApply != null && !applyLabel.isNullOrBlank()) {
                     Button(

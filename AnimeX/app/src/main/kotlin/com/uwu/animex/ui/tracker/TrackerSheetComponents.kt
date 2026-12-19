@@ -217,7 +217,7 @@ internal fun ProgressRow(
                 },
                 enabled = value > 0,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = AppStrings.get(R.string.str_decrease)) }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = null) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onPlus()
@@ -260,7 +260,7 @@ internal fun ValueRow(
                 },
                 enabled = minusEnabled,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = AppStrings.get(R.string.str_decrease)) }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = null) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onPlus()
@@ -305,7 +305,7 @@ internal fun DateField(
             }
             if (date != null) {
                 IconButton(onClick = hapticClick(block = onClear), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_clear_date))
+                    Icon(Icons.Outlined.Close, contentDescription = null)
                 }
             }
         }

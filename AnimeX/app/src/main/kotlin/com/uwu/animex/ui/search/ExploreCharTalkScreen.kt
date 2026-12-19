@@ -83,6 +83,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -96,7 +97,9 @@ import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import com.kyant.backdrop.backdrops.layerBackdrop
+import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.NpcTalkChoice
 import com.uwu.animex.data.user.NpcTalkSession
@@ -183,7 +186,7 @@ fun ExploreCharTalkScreen(
                             }
                     }
                 }.onFailure { err ->
-                    error = err.message ?: "Gagal memulai obrolan karakter"
+                    error = err.message ?: AppStrings.get(R.string.str_char_talk_start_failed)
                 }
             loading = false
         }
@@ -209,7 +212,7 @@ fun ExploreCharTalkScreen(
                 pendingPlayerText = null
             }.onFailure { err ->
                 pendingPlayerText = null
-                snackbar.show(scope, err.message ?: "Gagal mengirim pilihan")
+                snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_choice_send_failed))
             }
             sending = false
         }
@@ -237,7 +240,7 @@ fun ExploreCharTalkScreen(
                 pendingPlayerText = null
             }.onFailure { err ->
                 pendingPlayerText = null
-                snackbar.show(scope, err.message ?: "Gagal mengirim pesan")
+                snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_char_talk_send_failed))
             }
             sending = false
         }
@@ -306,11 +309,9 @@ fun ExploreCharTalkScreen(
                 !loggedIn -> {
                     Box(Modifier.fillMaxSize().padding(top = statusTop + 56.dp)) {
                         LoginPrompt(
-                            title = "Login Animein untuk Talk",
-                            description =
-                                "Masuk dengan akun Animein untuk mengobrol " +
-                                    "dan menaikkan Heart Level karakter.",
-                            buttonText = "Masuk Animein",
+                            title = stringResource(R.string.str_char_talk_login_title),
+                            description = stringResource(R.string.str_char_talk_login_desc),
+                            buttonText = stringResource(R.string.str_char_talk_login_action),
                             busy = false,
                             onLogin = onNeedLogin,
                         )
@@ -323,7 +324,7 @@ fun ExploreCharTalkScreen(
                 }
                 error != null && session == null -> {
                     ErrorState(
-                        message = error ?: "Gagal memuat obrolan karakter",
+                        message = error ?: stringResource(R.string.str_char_talk_load_failed),
                         onRetry = ::initTalk,
                     )
                 }
@@ -484,7 +485,7 @@ fun ExploreCharTalkScreen(
                     .padding(end = 20.dp, bottom = bottomInset + 20.dp),
         ) {
             FloatingGlassButton(
-                contentDescription = "Ngobrol",
+                contentDescription = null,
                 onClick = hapticClick { showChatInput = true },
                 backdrop = backdrop,
                 size = 56.dp,
@@ -510,14 +511,14 @@ fun ExploreCharTalkScreen(
             val inputHeight = 56.dp
             val inputShape = RoundedCornerShape(inputHeight / 2)
             val canSend = !sending && draftState.text.isNotBlank()
-            val placeholder = "Ingin ngobrol apa.."
+            val placeholder = stringResource(R.string.str_char_talk_input_hint)
             Row(
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
                 FloatingGlassButton(
-                    contentDescription = "Tutup",
+                    contentDescription = stringResource(R.string.str_close),
                     onClick = hapticClick { showChatInput = false },
                     backdrop = backdrop,
                     size = inputHeight,
@@ -562,7 +563,7 @@ fun ExploreCharTalkScreen(
                     )
                 }
                 FloatingGlassButton(
-                    contentDescription = "Kirim",
+                    contentDescription = stringResource(R.string.str_send),
                     onClick = hapticClick { if (canSend) submitMessage() },
                     backdrop = backdrop,
                     size = inputHeight,
@@ -592,7 +593,7 @@ fun ExploreCharTalkScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FloatingGlassButton(
-                contentDescription = "Kembali",
+                contentDescription = null,
                 onClick = hapticClick(block = onBack),
                 backdrop = backdrop,
                 size = barHeight,

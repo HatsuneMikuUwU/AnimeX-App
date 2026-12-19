@@ -50,9 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.uwu.animex.R
 import com.uwu.animex.data.local.AccentPalette
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.seedColor
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -96,7 +94,7 @@ internal fun ColorSchemePreview() {
             ) {
                 Icon(
                     Icons.Outlined.Edit,
-                    contentDescription = AppStrings.get(R.string.str_change),
+                    contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = scheme.inversePrimary,
                 )

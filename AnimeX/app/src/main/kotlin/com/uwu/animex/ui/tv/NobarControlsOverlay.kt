@@ -222,14 +222,14 @@ internal fun NobarControlsOverlay(
                     if (movieId != null) {
                         NobarGlassCircleButton(
                             icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                            contentDescription = stringResource(R.string.nobar_open_anime),
+                            contentDescription = null,
                             onClick = { onOpenDetail(movieId) },
                         )
                     }
 
                     NobarGlassCircleButton(
                         icon = Icons.Outlined.ChatBubbleOutline,
-                        contentDescription = stringResource(R.string.nobar_comments_toggle),
+                        contentDescription = null,
                         tint = if (commentsEnabled) Color.White else Color.White.copy(alpha = 0.42f),
                         onClick = onToggleComments,
                     )
@@ -304,7 +304,7 @@ internal fun NobarControlsOverlay(
 
                     NobarGlassCircleButton(
                         icon = Icons.Outlined.Refresh,
-                        contentDescription = stringResource(R.string.nobar_refresh),
+                        contentDescription = null,
                         onClick = onRefresh,
                     )
                 }
@@ -362,7 +362,7 @@ internal fun NobarControlsOverlay(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
-                                text = stringResource(R.string.nobar_now_playing),
+                                text = stringResource(R.string.str_now_playing),
                                 style = MaterialTheme.typography.labelSmall.copy(shadow = NobarTextShadow),
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.8.sp,
@@ -496,7 +496,7 @@ internal fun NobarControlsOverlay(
                             Icon(
                                 imageVector =
                                     if (loggedIn) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = stringResource(R.string.nobar_love),
+                                contentDescription = null,
                                 tint = Color(0xFFFF4D6D),
                                 modifier = Modifier.size(20.dp),
                             )
@@ -561,7 +561,7 @@ internal fun NobarOptionPanels(
         enter = AppMotion.slideInEnd(),
         exit = AppMotion.slideOutEnd(),
     ) {
-        val offLabel = stringResource(R.string.str_video_effect_off)
+        val offLabel = stringResource(R.string.str_off)
         val sleepLabels = SleepTimerOptionsMin.map { mins -> if (mins == 0) offLabel else "${mins}m" }
         val selectedIdx =
             SleepTimerOptionsMin.indexOfFirst { mins ->

@@ -318,7 +318,7 @@ fun BookmarkScreen(
                             }
                         }
                     },
-                    confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { picking = null } },
+                    confirmButton = { DialogCancelButton(AppStrings.get(R.string.str_cancel)) { picking = null } },
                 )
             }
 
@@ -527,14 +527,14 @@ fun BookmarkScreen(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.padding(end = 4.dp),
                 ) {
-                    Icon(sorting.icon, contentDescription = AppStrings.get(R.string.str_sort))
+                    Icon(sorting.icon, contentDescription = null)
                 }
             }
             ExtendedFloatingActionButton(
                 onClick = hapticClick { showFilter = true },
                 expanded = fabExpanded,
                 shape = RoundedCornerShape(16.dp),
-                icon = { Icon(filter.icon, contentDescription = AppStrings.get(R.string.str_status_filter)) },
+                icon = { Icon(filter.icon, contentDescription = null) },
                 text = { Text(filter.label) },
             )
         }

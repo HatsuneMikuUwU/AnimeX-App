@@ -110,7 +110,7 @@ fun CuplixAllScreen(
                     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpenSaved)) {
                         Icon(
                             Icons.Outlined.BookmarkBorder,
-                            contentDescription = AppStrings.get(R.string.str_saved_cuplix),
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }

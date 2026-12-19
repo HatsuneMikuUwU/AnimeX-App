@@ -132,7 +132,7 @@ internal fun CommentInputBar(
                 IconButton(onClick = hapticClick(block = onCancelReply)) {
                     Icon(
                         Icons.Outlined.Close,
-                        contentDescription = AppStrings.get(R.string.str_cancel_reply),
+                        contentDescription = null,
                         tint = cs.onSurfaceVariant,
                     )
                 }

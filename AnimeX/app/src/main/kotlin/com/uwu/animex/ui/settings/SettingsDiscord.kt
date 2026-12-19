@@ -130,7 +130,7 @@ internal fun DiscordRpcGroup() {
             },
             dismissButton = {
                 DialogCancelButton(
-                    label = AppStrings.get(R.string.action_cancel),
+                    label = AppStrings.get(R.string.str_cancel),
                     onClick = { showLoginDialog = false },
                 )
             },
@@ -156,7 +156,7 @@ internal fun DiscordRpcGroup() {
             },
             dismissButton = {
                 DialogCancelButton(
-                    label = AppStrings.get(R.string.action_cancel),
+                    label = AppStrings.get(R.string.str_cancel),
                     onClick = { showLogoutDialog = false },
                 )
             },

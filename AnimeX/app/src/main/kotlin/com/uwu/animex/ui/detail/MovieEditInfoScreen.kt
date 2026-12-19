@@ -581,7 +581,7 @@ private fun MovieEditFieldEditor(
                 }
             },
             dismissButton = {
-                DialogCancelButton(AppStrings.get(R.string.action_cancel)) {
+                DialogCancelButton(AppStrings.get(R.string.str_cancel)) {
                     showDatePicker = false
                 }
             },

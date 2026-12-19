@@ -138,7 +138,7 @@ fun ImageCropScreen(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Close,
-                                        contentDescription = AppStrings.get(R.string.str_cancel_2),
+                                        contentDescription = AppStrings.get(R.string.str_cancel),
                                     )
                                 }
                             },

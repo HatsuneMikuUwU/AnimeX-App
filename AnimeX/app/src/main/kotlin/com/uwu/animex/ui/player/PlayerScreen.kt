@@ -1708,7 +1708,7 @@ fun PlayerScreen(
                                     TextButton(
                                         onClick = hapticClick { skipFillerDismissed = true },
                                         shapes = ButtonDefaults.shapes(),
-                                    ) { Text(AppStrings.get(R.string.str_cancel_2)) }
+                                    ) { Text(AppStrings.get(R.string.str_cancel)) }
                                 }
                             }
                         }
@@ -1746,7 +1746,7 @@ fun PlayerScreen(
                                     TextButton(
                                         onClick = hapticClick { autoNext = null },
                                         shapes = ButtonDefaults.shapes(),
-                                    ) { Text(AppStrings.get(R.string.str_cancel_2)) }
+                                    ) { Text(AppStrings.get(R.string.str_cancel)) }
                                 }
                             }
                         }
@@ -1946,7 +1946,7 @@ fun PlayerScreen(
                                     ) {
                                         Icon(
                                             Icons.Outlined.Tab,
-                                            contentDescription = AppStrings.get(R.string.str_floating_mode),
+                                            contentDescription = null,
                                             modifier = Modifier.size(15.dp),
                                         )
                                     }
@@ -1970,7 +1970,7 @@ fun PlayerScreen(
                                                     miniPlayWhenReady -> Icons.Outlined.Pause
                                                     else -> Icons.Outlined.PlayArrow
                                                 },
-                                                contentDescription = AppStrings.get(R.string.str_play_or_pause),
+                                                contentDescription = null,
                                                 modifier = Modifier.size(19.dp),
                                             )
                                         }
@@ -1989,7 +1989,7 @@ fun PlayerScreen(
                                         ) {
                                             Icon(
                                                 Icons.Outlined.SkipNext,
-                                                contentDescription = AppStrings.get(R.string.str_next_episode_2),
+                                                contentDescription = null,
                                                 modifier = Modifier.size(17.dp),
                                             )
                                         }
@@ -2007,7 +2007,7 @@ fun PlayerScreen(
                                     ) {
                                         Icon(
                                             Icons.Outlined.Close,
-                                            contentDescription = AppStrings.get(R.string.str_close_mini_player),
+                                            contentDescription = null,
                                             modifier = Modifier.size(16.dp),
                                         )
                                     }
@@ -2149,7 +2149,7 @@ fun PlayerScreen(
                                     ) {
                                         Icon(
                                             Icons.Outlined.ViewAgenda,
-                                            contentDescription = AppStrings.get(R.string.str_bottom_bar_style),
+                                            contentDescription = null,
                                             modifier = Modifier.size(16.dp),
                                         )
                                     }
@@ -2173,7 +2173,7 @@ fun PlayerScreen(
                                                     miniPlayWhenReady -> Icons.Outlined.Pause
                                                     else -> Icons.Outlined.PlayArrow
                                                 },
-                                                contentDescription = AppStrings.get(R.string.str_play_or_pause),
+                                                contentDescription = null,
                                                 modifier = Modifier.size(20.dp),
                                             )
                                         }
@@ -2192,7 +2192,7 @@ fun PlayerScreen(
                                         ) {
                                             Icon(
                                                 Icons.Outlined.SkipNext,
-                                                contentDescription = AppStrings.get(R.string.str_next_episode_2),
+                                                contentDescription = null,
                                                 modifier = Modifier.size(18.dp),
                                             )
                                         }

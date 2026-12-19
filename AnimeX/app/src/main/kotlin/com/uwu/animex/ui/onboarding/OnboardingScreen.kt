@@ -273,7 +273,7 @@ fun OnboardingScreen(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Outlined.ArrowBack,
-                                    contentDescription = AppStrings.get(R.string.str_back_2),
+                                    contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                 )
                             }
@@ -556,7 +556,7 @@ private fun rememberSetupState(): SetupState {
             SetupItem(
                 icon = Icons.Outlined.Notifications,
                 title = AppStrings.get(R.string.str_allow_notifications),
-                cta = AppStrings.get(R.string.str_allow_notifications_2),
+                cta = AppStrings.get(R.string.str_allow_notifications),
                 body = AppStrings.get(R.string.str_so_new_episode_alerts_can_appear),
                 granted = notifOk,
                 onGrant = {

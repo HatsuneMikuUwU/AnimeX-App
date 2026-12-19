@@ -954,7 +954,7 @@ fun PlayerChrome(
                                 OverlayButton({ onToggleFullscreen() }, size = 38.dp) {
                                     Icon(
                                         Icons.Outlined.FullscreenExit,
-                                        contentDescription = AppStrings.get(R.string.str_minimize),
+                                        contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(19.dp),
                                     )
@@ -988,7 +988,12 @@ fun PlayerChrome(
                                     Icon(
                                         if (effectActive) videoEffect.icon() else Icons.Outlined.AutoFixHigh,
                                         contentDescription = AppStrings.get(R.string.str_video_effects),
-                                        tint = if (effectActive) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                                        tint =
+                                            if (effectActive) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                Color.White
+                                            },
                                         modifier = Modifier.size(19.dp),
                                     )
                                 }
@@ -1048,7 +1053,7 @@ fun PlayerChrome(
                         ) {
                             Icon(
                                 Icons.Outlined.Replay10,
-                                contentDescription = AppStrings.get(R.string.str_rewind_10_seconds),
+                                contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),
                             )
@@ -1074,7 +1079,7 @@ fun PlayerChrome(
                                             playWhenReady -> Icons.Outlined.Pause
                                             else -> Icons.Outlined.PlayArrow
                                         },
-                                    contentDescription = AppStrings.get(R.string.str_play_or_pause),
+                                    contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(32.dp),
                                 )
@@ -1090,7 +1095,7 @@ fun PlayerChrome(
                         ) {
                             Icon(
                                 Icons.Outlined.Forward10,
-                                contentDescription = AppStrings.get(R.string.str_forward_10_seconds),
+                                contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),
                             )
@@ -1319,7 +1324,7 @@ fun PlayerChrome(
                             ) {
                                 Icon(
                                     Icons.Outlined.SkipPrevious,
-                                    contentDescription = AppStrings.get(R.string.str_previous_episode),
+                                    contentDescription = null,
                                     tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
                                     modifier = Modifier.size(19.dp),
                                 )
@@ -1333,7 +1338,7 @@ fun PlayerChrome(
                             ) {
                                 Icon(
                                     Icons.Outlined.Replay10,
-                                    contentDescription = AppStrings.get(R.string.str_rewind_10_seconds),
+                                    contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(19.dp),
                                 )
@@ -1352,7 +1357,7 @@ fun PlayerChrome(
                                             playWhenReady -> Icons.Outlined.Pause
                                             else -> Icons.Outlined.PlayArrow
                                         },
-                                    contentDescription = AppStrings.get(R.string.str_play_or_pause),
+                                    contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -1366,7 +1371,7 @@ fun PlayerChrome(
                             ) {
                                 Icon(
                                     Icons.Outlined.Forward10,
-                                    contentDescription = AppStrings.get(R.string.str_forward_10_seconds),
+                                    contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(19.dp),
                                 )
@@ -1429,7 +1434,7 @@ fun PlayerChrome(
                         ) {
                             Icon(
                                 Icons.Outlined.ThumbUp,
-                                contentDescription = AppStrings.get(R.string.str_upvote_skip),
+                                contentDescription = null,
                                 tint = if (stampVote == true) MaterialTheme.colorScheme.primary else Color.White,
                                 modifier =
                                     Modifier
@@ -1446,7 +1451,7 @@ fun PlayerChrome(
                             )
                             Icon(
                                 Icons.Outlined.ThumbDown,
-                                contentDescription = AppStrings.get(R.string.str_downvote_skip),
+                                contentDescription = null,
                                 tint = if (stampVote == false) MaterialTheme.colorScheme.error else Color.White,
                                 modifier =
                                     Modifier
@@ -1565,7 +1570,11 @@ fun PlayerChrome(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(
-                        if (controllingBrightness) Icons.Outlined.BrightnessMedium else Icons.AutoMirrored.Outlined.VolumeUp,
+                        if (controllingBrightness) {
+                            Icons.Outlined.BrightnessMedium
+                        } else {
+                            Icons.AutoMirrored.Outlined.VolumeUp
+                        },
                         contentDescription = null,
                         tint = Color.White,
                     )
@@ -1654,7 +1663,7 @@ fun PlayerChrome(
             modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
         ) {
             OverlayButton({ onLockedChange(false) }) {
-                Icon(Icons.Outlined.Lock, contentDescription = AppStrings.get(R.string.str_unlock), tint = Color.White)
+                Icon(Icons.Outlined.Lock, contentDescription = null, tint = Color.White)
             }
         }
     }

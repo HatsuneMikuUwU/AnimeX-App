@@ -369,7 +369,7 @@ internal fun TrailerCard(
             ) {
                 Icon(
                     Icons.Outlined.PlayArrow,
-                    contentDescription = AppStrings.get(R.string.str_play_trailer),
+                    contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(32.dp),
                 )

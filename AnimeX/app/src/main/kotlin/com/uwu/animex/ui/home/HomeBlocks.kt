@@ -467,7 +467,7 @@ fun RandomPreviewPager(
                     ) {
                         Icon(
                             Icons.Outlined.PlayArrow,
-                            contentDescription = AppStrings.get(R.string.str_play_episode_1),
+                            contentDescription = null,
                             modifier = Modifier.size(28.dp),
                         )
                     }

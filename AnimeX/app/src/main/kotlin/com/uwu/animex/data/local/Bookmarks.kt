@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 enum class WatchStatus(
     private val labelProvider: () -> String,
 ) {
-    WATCHING({ AppStrings.get(R.string.episode_channel_watching_name) }),
+    WATCHING({ AppStrings.get(R.string.str_watching) }),
     COMPLETED({ AppStrings.get(R.string.str_completed) }),
     ON_HOLD({ AppStrings.get(R.string.str_on_hold) }),
     DROPPED({ AppStrings.get(R.string.str_dropped) }),

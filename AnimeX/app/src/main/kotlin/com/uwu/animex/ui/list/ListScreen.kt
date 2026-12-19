@@ -397,7 +397,7 @@ fun FilterListScreen(
                     icon = {
                         Icon(
                             seasonIcon(season),
-                            contentDescription = AppStrings.get(R.string.str_select_season),
+                            contentDescription = null,
                         )
                     },
                     text = { Text(seasonLabel) },
@@ -453,7 +453,7 @@ private fun GenreFilterButton(
             AppBadgedBox(count = selected.size) {
                 Icon(
                     Icons.Outlined.FilterList,
-                    contentDescription = AppStrings.get(R.string.str_genre_filter),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }

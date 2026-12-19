@@ -382,7 +382,7 @@ fun MainScreen(
                 ) {
                     Icon(
                         Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.search_clear),
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -432,7 +432,7 @@ fun MainScreen(
                         FloatingActionButton(
                             onClick = { searchExpanded = true },
                         ) {
-                            Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search_action))
+                            Icon(Icons.Outlined.Search, contentDescription = null)
                         }
                     },
                 ) {
@@ -714,7 +714,7 @@ fun MainScreen(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Search,
-                                        contentDescription = stringResource(R.string.search_action),
+                                        contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }

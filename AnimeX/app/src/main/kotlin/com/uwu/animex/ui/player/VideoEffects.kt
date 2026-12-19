@@ -18,7 +18,7 @@ enum class VideoEffectPreset(
     @param:StringRes val labelRes: Int,
     val animated: Boolean = false,
 ) {
-    OFF("", "Off", R.string.str_video_effect_off),
+    OFF("", "Off", R.string.str_off),
     ENHANCE_LOW("enhance_low", "Enhance (low)", R.string.str_video_effect_enhance_low),
     ENHANCE_MEDIUM("enhance_medium", "Enhance (medium)", R.string.str_video_effect_enhance_medium),
     ENHANCE_HIGH("enhance_high", "Enhance (high)", R.string.str_video_effect_enhance_high),

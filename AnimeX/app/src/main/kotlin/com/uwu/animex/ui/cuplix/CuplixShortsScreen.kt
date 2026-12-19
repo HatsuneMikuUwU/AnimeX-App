@@ -281,7 +281,7 @@ fun CuplixShortsScreen(
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
                 ShadowIcon(
                     Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = AppStrings.get(R.string.str_back_2),
+                    contentDescription = null,
                 )
             }
             clips.getOrNull(pagerState.currentPage)?.let { current ->

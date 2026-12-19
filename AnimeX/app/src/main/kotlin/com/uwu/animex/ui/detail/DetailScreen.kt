@@ -676,7 +676,7 @@ fun DetailScreen(
                             ) {
                                 Icon(
                                     episodeSort.icon,
-                                    contentDescription = AppStrings.get(R.string.str_sort_episodes),
+                                    contentDescription = null,
                                 )
                             }
                         }

@@ -266,7 +266,7 @@ fun SearchHistoryList(
                     IconButton(onClick = hapticClick { onFill(title) }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             Icons.Outlined.NorthWest,
-                            contentDescription = AppStrings.get(R.string.str_use_this_title),
+                            contentDescription = null,
                             tint = cs.onSurfaceVariant,
                         )
                     }
@@ -292,7 +292,7 @@ fun SearchHistoryList(
                         TextButton(
                             onClick = hapticClick { SearchHistory.clear() },
                             shapes = ButtonDefaults.shapes(),
-                        ) { Text(AppStrings.get(R.string.str_clear_all_2)) }
+                        ) { Text(AppStrings.get(R.string.str_clear_all)) }
                     }
                 }
             } else if (suggestions.isNotEmpty()) {

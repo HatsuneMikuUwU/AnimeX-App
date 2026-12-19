@@ -218,7 +218,7 @@ internal fun DecimalScoreRow(
                 },
                 enabled = value > 0,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = AppStrings.get(R.string.str_decrease)) }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = null) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onChange((value + 0.5).coerceAtMost(10.0))

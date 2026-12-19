@@ -661,7 +661,7 @@ internal fun LiveScaleDialog(
                 if (selected != original) onSaved()
             }
         },
-        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = cancel) },
+        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.str_cancel), onClick = cancel) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -898,7 +898,7 @@ private fun ProgressiveBlurRadiusDialog(
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = cancel) },
+        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.str_cancel), onClick = cancel) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),

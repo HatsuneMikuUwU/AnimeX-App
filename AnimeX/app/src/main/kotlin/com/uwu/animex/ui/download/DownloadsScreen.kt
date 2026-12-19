@@ -180,7 +180,7 @@ fun DownloadStatusButton(
                 }
                 Downloads.Status.FAILED -> {
                     FloatingGlassMenuItem(
-                        text = { Text(AppStrings.get(R.string.str_try_again_2)) },
+                        text = { Text(AppStrings.get(R.string.str_try_again)) },
                         onClick = hapticClick {
                             menu = false
                             Downloads.retry(ctx, id)

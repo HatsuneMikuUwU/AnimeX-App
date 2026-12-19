@@ -140,9 +140,9 @@ fun CharacterScreen(
 ) {
     val vm: CharactersViewModel = viewModel(factory = ExploreViewModels.charactersFactory())
     ExploreListScaffold(
-        title = "Karakter",
+        title = AppStrings.get(R.string.str_characters),
         onBack = onBack,
-        emptyMessage = "Belum ada karakter",
+        emptyMessage = AppStrings.get(R.string.str_char_empty),
         viewModel = vm,
     ) { item ->
         CharacterCard(

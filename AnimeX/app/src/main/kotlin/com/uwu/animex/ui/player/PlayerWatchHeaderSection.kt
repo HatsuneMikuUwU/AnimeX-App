@@ -322,7 +322,7 @@ internal fun YouTubeActionPillsRow(
                 ) {
                     Icon(
                         Icons.Outlined.SkipPrevious,
-                        contentDescription = AppStrings.get(R.string.str_previous_episode),
+                        contentDescription = null,
                         tint = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
                         modifier = Modifier.size(18.dp),
                     )
@@ -396,7 +396,7 @@ internal fun YouTubeActionPillsRow(
                     AppStrings.get(R.string.str_rewatching)
                 } else {
                     status?.label
-                        ?: AppStrings.get(R.string.str_set_status_2)
+                        ?: AppStrings.get(R.string.str_set_status)
                 },
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
@@ -422,7 +422,7 @@ internal fun YouTubeActionPillsRow(
                         } else {
                             AppStrings.get(R.string.str_downloading)
                         }
-                    Downloads.Status.PAUSED -> AppStrings.get(R.string.str_paused_short)
+                    Downloads.Status.PAUSED -> AppStrings.get(R.string.str_paused)
                     Downloads.Status.COMPLETED -> AppStrings.get(R.string.str_saved)
                     Downloads.Status.FAILED -> AppStrings.get(R.string.str_download_failed)
                 }
@@ -485,7 +485,7 @@ internal fun YouTubeActionPillsRow(
                             },
                         )
                         FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.str_cancel_3)) },
+                            text = { Text(AppStrings.get(R.string.str_cancel)) },
                             isDestructive = true,
                             onClick = hapticClick {
                                 dlMenu = false

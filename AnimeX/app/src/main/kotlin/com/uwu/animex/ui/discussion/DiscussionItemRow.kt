@@ -250,7 +250,7 @@ private fun ReplyItem(
     val meta =
         listOfNotNull(
             time?.takeIf { it.isNotBlank() },
-            "diedit".takeIf { !reply.timeUpdated.isNullOrBlank() },
+            AppStrings.get(R.string.global_chat_edited).takeIf { !reply.timeUpdated.isNullOrBlank() },
         ).joinToString(" · ")
     val replyUserId = reply.userId?.takeIf { it.isNotBlank() }
     val openReplyProfile = {
@@ -495,7 +495,7 @@ internal fun DiscussionRow(
     val meta =
         listOfNotNull(
             time?.takeIf { it.isNotBlank() },
-            "diedit".takeIf { !discussion.timeUpdated.isNullOrBlank() },
+            AppStrings.get(R.string.global_chat_edited).takeIf { !discussion.timeUpdated.isNullOrBlank() },
         ).joinToString(" · ")
     val replyToComment = {
         onStartReply(

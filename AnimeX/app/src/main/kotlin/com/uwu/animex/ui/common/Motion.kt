@@ -35,14 +35,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.delay
 
 object AppMotion {
@@ -194,10 +188,7 @@ fun <T> UiStateContent(
         when (p) {
             UiPhase.Loading -> {
                 Box(
-                    Modifier.fillMaxSize().clearAndSetSemantics {
-                        contentDescription = AppStrings.get(R.string.str_loading_content)
-                        liveRegion = LiveRegionMode.Polite
-                    },
+                    Modifier.fillMaxSize(),
                 ) { loading() }
             }
             UiPhase.Error -> Box(Modifier.fillMaxSize()) { error(lastError) }

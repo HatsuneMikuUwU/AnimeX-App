@@ -162,12 +162,13 @@ fun ManraDetailScreen(
     var confirmResetTarget by remember(manraId) { mutableStateOf<Pair<ManraChapter, Int>?>(null) }
     var resetBusy by remember(manraId) { mutableStateOf(false) }
 
+    val infoTabLabel = stringResource(R.string.str_notif_type_info)
     val chapterTabLabel = stringResource(R.string.str_manra_tab_chapters)
     val castTabLabel = stringResource(R.string.str_manra_tab_casts)
     val tabs =
-        remember(chapterTabLabel, castTabLabel) {
+        remember(infoTabLabel, chapterTabLabel, castTabLabel) {
             listOf(
-                ManraDetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info),
+                ManraDetailTab(infoTabLabel, Icons.Outlined.Info, Icons.Filled.Info),
                 ManraDetailTab(chapterTabLabel, Icons.Outlined.AutoStories, Icons.Filled.AutoStories),
                 ManraDetailTab(castTabLabel, Icons.Outlined.People, Icons.Filled.People),
             )
@@ -182,9 +183,9 @@ fun ManraDetailScreen(
                     detail = fetched
                 }.onFailure { err ->
                     if (detail == null) {
-                        error = err.message ?: "Gagal memuat detail Manra"
+                        error = err.message ?: AppStrings.get(R.string.str_manra_detail_load_failed)
                     } else {
-                        snackbar.show(scope, err.message ?: "Gagal memperbarui data")
+                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_refresh_failed))
                     }
                 }
             loading = false
@@ -221,7 +222,7 @@ fun ManraDetailScreen(
         index: Int,
     ) {
         if (chapter.locked) {
-            snackbar.show(scope, "Chapter ini masih terkunci.")
+            snackbar.show(scope, AppStrings.get(R.string.str_manra_chapter_locked))
             return
         }
         if (d.mode == ManraMode.CHOICE && chapter.finished) {
@@ -249,7 +250,7 @@ fun ManraDetailScreen(
                             } ?: current.likes
                     detail = current.copy(liked = liked, likes = nextLikes)
                 }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: "Gagal memperbarui suka")
+                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_like_failed))
                 }
             likeBusy = false
         }
@@ -309,7 +310,7 @@ fun ManraDetailScreen(
                                         casts = d.casts,
                                         onCastClick = { cast ->
                                             if (cast.locked) {
-                                                snackbar.show(scope, "Karakter ini masih terkunci.")
+                                                snackbar.show(scope, AppStrings.get(R.string.str_manra_cast_locked))
                                             } else {
                                                 onOpenCast(
                                                     cast.castId,
@@ -446,7 +447,10 @@ fun ManraDetailScreen(
                                             confirmResetTarget = null
                                             launchChapter(d, chapter, idx, startFromBeginning = true)
                                         }.onFailure { err ->
-                                            snackbar.show(scope, err.message ?: "Gagal mereset progres")
+                                            snackbar.show(
+                                                scope,
+                                                err.message ?: AppStrings.get(R.string.str_manra_reset_failed),
+                                            )
                                         }
                                     resetBusy = false
                                 }
@@ -460,7 +464,7 @@ fun ManraDetailScreen(
                         enabled = !resetBusy,
                         onClick = hapticClick { confirmResetTarget = null },
                     ) {
-                        Text(stringResource(R.string.action_cancel))
+                        Text(stringResource(R.string.str_cancel))
                     }
                 },
             )

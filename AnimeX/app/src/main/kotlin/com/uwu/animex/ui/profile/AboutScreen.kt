@@ -254,7 +254,7 @@ private fun AboutHero() {
             )
             Image(
                 painterResource(R.mipmap.ic_launcher_foreground),
-                contentDescription = AppStrings.get(R.string.str_animex_logo),
+                contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )

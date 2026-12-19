@@ -536,7 +536,7 @@ internal fun PlayerOptionPanel(
                                 if (current) {
                                     Icon(
                                         Icons.Outlined.Check,
-                                        contentDescription = AppStrings.get(R.string.str_selected),
+                                        contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp),
                                     )

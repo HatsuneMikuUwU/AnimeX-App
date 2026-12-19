@@ -156,7 +156,7 @@ internal fun YouTubeDescriptionSheetPanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_description))
+                    Icon(Icons.Outlined.Close, contentDescription = null)
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)
@@ -189,7 +189,7 @@ internal fun YouTubeDescriptionSheetPanel(
                 val countLabel = if (viewsText !=
                     null
                 ) {
-                    AppStrings.get(R.string.str_watched_2)
+                    AppStrings.get(R.string.str_watched)
                 } else {
                     AppStrings.get(R.string.str_favorites)
                 }

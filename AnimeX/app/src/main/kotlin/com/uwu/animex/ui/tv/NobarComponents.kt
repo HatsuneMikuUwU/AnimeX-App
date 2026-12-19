@@ -485,7 +485,7 @@ internal fun resizeModeLabel(mode: Int): String =
     when (mode) {
         AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> stringResource(R.string.nobar_scale_zoom)
         AspectRatioFrameLayout.RESIZE_MODE_FILL -> stringResource(R.string.nobar_scale_fill)
-        else -> stringResource(R.string.nobar_scale_fit)
+        else -> stringResource(R.string.str_fit)
     }
 
 internal fun formatViewerCount(count: Int): String =

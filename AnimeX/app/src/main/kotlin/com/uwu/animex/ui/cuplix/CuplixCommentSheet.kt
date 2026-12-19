@@ -115,7 +115,7 @@ fun CuplixCommentSheet(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss)) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
+                    Icon(Icons.Outlined.Close, contentDescription = null)
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)

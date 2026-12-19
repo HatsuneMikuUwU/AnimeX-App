@@ -133,7 +133,7 @@ internal fun ContrastDialog(onDismiss: () -> Unit) {
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = cancel) },
+        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.str_cancel), onClick = cancel) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -172,7 +172,7 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
                 onDismiss()
             }
         },
-        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = onDismiss) },
+        dismissButton = { DialogCancelButton(label = AppStrings.get(R.string.str_cancel), onClick = onDismiss) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -290,7 +290,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                     Toast
                         .makeText(
                             context,
-                            AppStrings.get(R.string.str_failed_to_read_image_2),
+                            AppStrings.get(R.string.str_failed_to_read_image),
                             Toast.LENGTH_SHORT,
                         ).show()
                 } else {
@@ -439,7 +439,7 @@ internal fun RoleOverrideSheet(onDismiss: () -> Unit) {
                 icon = role.icon,
                 title = role.label,
                 argb = settings.roleOverrides.get(role),
-                emptyLabel = AppStrings.get(R.string.str_auto_2),
+                emptyLabel = AppStrings.get(R.string.str_auto),
                 autoColor = role.themeColor(MaterialTheme.colorScheme),
                 shape = groupedItemShape(index, roles.size),
                 onClick = { editing = role },
@@ -469,7 +469,7 @@ private fun ColorPickSheet(
     var hexText by remember { mutableStateOf(initial.toHexString()) }
 
     ColorSheetScaffold(
-        startLabel = AppStrings.get(R.string.action_cancel),
+        startLabel = AppStrings.get(R.string.str_cancel),
         onStart = onDismiss,
         endLabel = AppStrings.get(R.string.str_apply),
         onEnd = {

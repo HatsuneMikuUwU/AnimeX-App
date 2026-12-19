@@ -396,7 +396,7 @@ fun MalEditSheet(
                 TextButton(
                     onClick = hapticClick(block = onDismiss),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text(AppStrings.get(R.string.action_cancel)) }
+                ) { Text(AppStrings.get(R.string.str_cancel)) }
                 Button(
                     onClick = hapticClick { apply() },
                     enabled = !saving && state != MalState.Loading,

@@ -306,7 +306,7 @@ fun ManraPlayScreen(
                     loading = false
                     launch { runSuspendCatching { ManraApi.recordChapterView(chId) } }
                 }.onFailure { err ->
-                    error = err.message ?: "Gagal memuat chapter"
+                    error = err.message ?: AppStrings.get(R.string.str_manra_chapter_load_failed)
                     loading = false
                 }
         }
@@ -437,7 +437,7 @@ fun ManraPlayScreen(
                     advanceLine()
                 }
             }.onFailure { err ->
-                snackbar.show(scope, err.message ?: "Gagal mengirim pilihan")
+                snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_choice_send_failed))
             }
             choosing = false
         }
@@ -460,7 +460,7 @@ fun ManraPlayScreen(
                         chapterLikes = (chapterLikes + if (liked) 1 else -1).coerceAtLeast(0)
                     }
                 }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: "Gagal menyukai chapter")
+                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_chapter_like_failed))
                 }
             likeBusy = false
         }
@@ -480,7 +480,7 @@ fun ManraPlayScreen(
                 }
                 error != null && lines.isEmpty() -> {
                     ErrorState(
-                        message = error ?: "Gagal memuat chapter",
+                        message = error ?: stringResource(R.string.str_manra_chapter_load_failed),
                         onRetry = { loadChapter(activeChapterId, resetStart = false) },
                     )
                 }
@@ -512,7 +512,7 @@ fun ManraPlayScreen(
                             useSound = currentLine.videoUseSound && soundEnabled,
                             onEnded = ::advanceLine,
                             onError = {
-                                snackbar.show(scope, "Video belum tersedia. Tekan layar untuk lanjut.")
+                                snackbar.show(scope, AppStrings.get(R.string.str_manra_video_unavailable))
                             },
                         )
                     }
@@ -852,7 +852,7 @@ fun ManraPlayScreen(
             Spacer(Modifier.weight(1f))
             if (lines.isNotEmpty() && !finished) {
                 FloatingGlassButton(
-                    contentDescription = stringResource(R.string.str_manra_prev_line),
+                    contentDescription = null,
                     onClick =
                         hapticClick {
                             if (lineIndex > 0) {
@@ -895,7 +895,7 @@ fun ManraPlayScreen(
                     Icon(Icons.Outlined.Replay, contentDescription = null, tint = cs.onSurface)
                 }
                 FloatingGlassButton(
-                    contentDescription = stringResource(R.string.str_manra_sound),
+                    contentDescription = null,
                     onClick = hapticClick { soundEnabled = !soundEnabled },
                     backdrop = backdrop,
                     size = barSize,
@@ -916,7 +916,7 @@ fun ManraPlayScreen(
         // Bottom-left comments button matching 56.dp floating glass size
         if (!finished && !isChoiceStep) {
             FloatingGlassButton(
-                contentDescription = stringResource(R.string.str_manra_comments),
+                contentDescription = stringResource(R.string.str_comments),
                 onClick = hapticClick { showComments = true },
                 backdrop = backdrop,
                 size = barSize,
@@ -1114,9 +1114,9 @@ private fun ManraChapterCommentsSheet(
                     onCountChanged(items.size)
                 }.onFailure { err ->
                     if (items.isEmpty()) {
-                        error = err.message ?: "Gagal memuat komentar"
+                        error = err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed)
                     } else {
-                        snackbar.show(scope, err.message ?: "Gagal memuat komentar")
+                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed))
                     }
                 }
             loading = false
@@ -1143,7 +1143,7 @@ private fun ManraChapterCommentsSheet(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss)) {
-                    Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
+                    Icon(Icons.Outlined.Close, contentDescription = null)
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)
@@ -1230,7 +1230,11 @@ private fun ManraChapterCommentsSheet(
                                                         if (existing.id == updated.id) updated else existing
                                                     }
                                             }.onFailure { err ->
-                                                snackbar.show(scope, err.message ?: "Gagal memperbarui reaksi")
+                                                snackbar.show(
+                                                    scope,
+                                                    err.message
+                                                        ?: AppStrings.get(R.string.str_manra_comment_react_failed),
+                                                )
                                             }
                                             reactingId = null
                                         }
@@ -1276,7 +1280,10 @@ private fun ManraChapterCommentsSheet(
                                 } catch (_: Throwable) {
                                 }
                             }.onFailure { err ->
-                                snackbar.show(scope, err.message ?: "Gagal mengirim komentar")
+                                snackbar.show(
+                                    scope,
+                                    err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed),
+                                )
                             }
                         sending = false
                     }

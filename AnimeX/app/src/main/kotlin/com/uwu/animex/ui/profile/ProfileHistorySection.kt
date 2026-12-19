@@ -146,7 +146,7 @@ internal fun ProfileHistorySection(
                     }
                 }
             },
-            confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { picking = null } },
+            confirmButton = { DialogCancelButton(AppStrings.get(R.string.str_cancel)) { picking = null } },
         )
     }
     when {

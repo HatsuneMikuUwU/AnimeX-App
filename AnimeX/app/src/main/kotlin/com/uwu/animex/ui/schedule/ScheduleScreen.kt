@@ -189,7 +189,7 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
             onClick = hapticClick { showDay = true },
             expanded = fabExpanded,
             shape = RoundedCornerShape(16.dp),
-            icon = { Icon(DAY_ICONS[day], contentDescription = AppStrings.get(R.string.str_select_day)) },
+            icon = { Icon(DAY_ICONS[day], contentDescription = null) },
             text = { Text(dayLabel(day)) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
         )

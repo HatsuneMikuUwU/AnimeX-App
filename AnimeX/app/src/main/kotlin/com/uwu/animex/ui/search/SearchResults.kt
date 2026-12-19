@@ -186,7 +186,7 @@ internal fun CategoryContent(
         if (animeinAccountEnabled) {
             item {
                 SectionHeader(
-                    "Karakter",
+                    AppStrings.get(R.string.str_characters),
                     onMore = onOpenExploreChar,
                     icon = Icons.Outlined.Face,
                 )
@@ -216,9 +216,9 @@ internal fun CategoryContent(
             } else {
                 item(key = "char-empty-entry") {
                     CharacterCard(
-                        name = "Jelajahi Karakter",
+                        name = AppStrings.get(R.string.str_char_explore_title),
                         imageUrl = null,
-                        subtitle = "Lihat semua karakter Animein & Character Talk",
+                        subtitle = AppStrings.get(R.string.str_char_explore_subtitle),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         onClick = onOpenExploreChar,
                     )

@@ -245,13 +245,13 @@ private fun HomeSectionRow(
             IconButton(onClick = moveUp, enabled = index > 0) {
                 Icon(
                     Icons.Outlined.KeyboardArrowUp,
-                    contentDescription = stringResource(R.string.settings_home_move_up_cd, section.title),
+                    contentDescription = null,
                 )
             }
             IconButton(onClick = moveDown, enabled = index < count - 1) {
                 Icon(
                     Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = stringResource(R.string.settings_home_move_down_cd, section.title),
+                    contentDescription = null,
                 )
             }
         }

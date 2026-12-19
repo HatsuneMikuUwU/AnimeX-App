@@ -27,7 +27,7 @@ import top.yukonga.miuix.kmp.glass.glassPress
 
 @Composable
 fun FloatingGlassButton(
-    contentDescription: String,
+    contentDescription: String?,
     onClick: () -> Unit,
     backdrop: LayerBackdrop?,
     modifier: Modifier = Modifier,
@@ -44,7 +44,13 @@ fun FloatingGlassButton(
                 .glassPress(interactionSource = interactionSource)
                 .barGlass(glassStyle, backdrop, CircleShape, MaterialTheme.colorScheme.surfaceContainer)
                 .clip(CircleShape)
-                .semantics { this.contentDescription = contentDescription }
+                .then(
+                    if (contentDescription != null) {
+                        Modifier.semantics { this.contentDescription = contentDescription }
+                    } else {
+                        Modifier
+                    },
+                )
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,

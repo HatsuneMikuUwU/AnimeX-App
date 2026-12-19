@@ -586,7 +586,7 @@ internal fun PlayerGroup() {
                 }
             },
             dismissButton = {
-                DialogCancelButton(label = AppStrings.get(R.string.action_cancel), onClick = {
+                DialogCancelButton(label = AppStrings.get(R.string.str_cancel), onClick = {
                     showDialog =
                         false
                 })

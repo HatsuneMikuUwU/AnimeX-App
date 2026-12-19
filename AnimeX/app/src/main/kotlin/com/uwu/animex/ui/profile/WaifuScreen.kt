@@ -55,11 +55,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
@@ -142,9 +145,9 @@ fun WaifuScreen(
                         editedItems = col.items
                     }.onFailure { err ->
                         if (editedItems.isEmpty()) {
-                            error = err.message ?: "Gagal memuat koleksi Waifu"
+                            error = err.message ?: AppStrings.get(R.string.str_waifu_load_failed)
                         } else if (isPullRefresh) {
-                            snackbar.show(scope, err.message ?: "Gagal memuat koleksi Waifu")
+                            snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_waifu_load_failed))
                         }
                     }
             } else {
@@ -155,9 +158,9 @@ fun WaifuScreen(
                         otherHasMore = list.size >= 10
                     }.onFailure { err ->
                         if (otherItems.isEmpty()) {
-                            error = err.message ?: "Gagal memuat koleksi Waifu"
+                            error = err.message ?: AppStrings.get(R.string.str_waifu_load_failed)
                         } else if (isPullRefresh) {
-                            snackbar.show(scope, err.message ?: "Gagal memuat koleksi Waifu")
+                            snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_waifu_load_failed))
                         }
                     }
             }
@@ -198,14 +201,14 @@ fun WaifuScreen(
             }.onSuccess { updated ->
                 original = updated
                 editedItems = updated.items
-                snackbar.show(scope, "Pengaturan Waifu disimpan")
+                snackbar.show(scope, AppStrings.get(R.string.str_waifu_saved))
             }.onFailure { err ->
                 val msg = err.message.orEmpty()
                 if (msg.contains("revision", ignoreCase = true) || msg.contains("berubah", ignoreCase = true)) {
-                    snackbar.show(scope, "Koleksi berubah di server. Memuat ulang...")
+                    snackbar.show(scope, AppStrings.get(R.string.str_waifu_server_changed))
                     load(isPullRefresh = true)
                 } else {
-                    snackbar.show(scope, msg.ifBlank { "Gagal menyimpan perubahan Waifu" })
+                    snackbar.show(scope, msg.ifBlank { AppStrings.get(R.string.str_waifu_save_failed) })
                 }
             }
             saving = false
@@ -216,11 +219,11 @@ fun WaifuScreen(
 
     val screenTitle =
         if (isSelf) {
-            "Koleksi Waifu"
+            stringResource(R.string.str_waifu_collection)
         } else if (username.isNotBlank()) {
-            "Waifu $username"
+            stringResource(R.string.fmt_waifu_user_title, username)
         } else {
-            "Koleksi Waifu"
+            stringResource(R.string.str_waifu_collection)
         }
 
     Scaffold(
@@ -257,7 +260,7 @@ fun WaifuScreen(
                         }
                         error != null && editedItems.isEmpty() && otherItems.isEmpty() -> {
                             ErrorState(
-                                message = error ?: "Gagal memuat koleksi Waifu",
+                                message = error ?: stringResource(R.string.str_waifu_load_failed),
                                 onRetry = { load() },
                             )
                         }
@@ -265,8 +268,8 @@ fun WaifuScreen(
                             if (editedItems.isEmpty()) {
                                 AnimatedEmptyState(
                                     icon = Icons.Outlined.FavoriteBorder,
-                                    title = "Belum ada Waifu",
-                                    message = "Koleksi Waifu kamu dari Animein akan tampil di sini.",
+                                    title = stringResource(R.string.str_waifu_empty_title),
+                                    message = stringResource(R.string.str_waifu_empty_mine_desc),
                                 )
                             } else {
                                 SelfWaifuList(
@@ -294,8 +297,8 @@ fun WaifuScreen(
                             if (otherItems.isEmpty()) {
                                 AnimatedEmptyState(
                                     icon = Icons.Outlined.FavoriteBorder,
-                                    title = "Koleksi Waifu kosong",
-                                    message = "Pengguna ini belum menampilkan Waifu di profilnya.",
+                                    title = stringResource(R.string.str_waifu_empty_other_title),
+                                    message = stringResource(R.string.str_waifu_empty_other_desc),
                                 )
                             } else {
                                 OtherWaifuGrid(
@@ -322,10 +325,16 @@ fun WaifuScreen(
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             } else {
-                                Icon(Icons.Outlined.Check, contentDescription = "Simpan")
+                                Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.str_save))
                             }
                         },
-                        text = { Text(if (saving) "Menyimpan..." else "Simpan Urutan") },
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (saving) R.string.str_waifu_saving else R.string.str_waifu_save_order,
+                                ),
+                            )
+                        },
                         modifier =
                             Modifier
                                 .align(Alignment.BottomEnd)
@@ -368,7 +377,7 @@ private fun SelfWaifuList(
     ) {
         item(key = "waifu-hint") {
             Text(
-                text = "Atur urutan dan visibilitas Waifu yang tampil di profil Animein kamu.",
+                text = stringResource(R.string.str_waifu_manage_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 10.dp),
@@ -428,7 +437,10 @@ private fun SelfWaifuList(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = if (item.isVisible) "Tampil di profil" else "Disembunyikan",
+                            text =
+                                stringResource(
+                                    if (item.isVisible) R.string.str_waifu_visible else R.string.str_waifu_hidden,
+                                ),
                             style = MaterialTheme.typography.labelSmall,
                             color = cs.onSurfaceVariant,
                         )
@@ -442,7 +454,7 @@ private fun SelfWaifuList(
                     ) {
                         Icon(
                             Icons.Outlined.ArrowUpward,
-                            contentDescription = "Naikkan",
+                            contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -453,7 +465,7 @@ private fun SelfWaifuList(
                     ) {
                         Icon(
                             Icons.Outlined.ArrowDownward,
-                            contentDescription = "Turunkan",
+                            contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                     }

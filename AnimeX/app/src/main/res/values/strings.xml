@@ -6,7 +6,6 @@
     <string name="download_channel_name">Downloads</string>
     <string name="episode_channel_name">New episodes</string>
     <string name="episode_channel_description">Alerts when a new episode airs for anime you subscribed to</string>
-    <string name="episode_channel_watching_name">Watching</string>
     <string name="episode_channel_watching_description">Alerts when a new episode airs for anime in your Watching list</string>
     <string name="episode_channel_plan_to_watch_name">Plan to Watch</string>
     <string name="episode_channel_plan_to_watch_description">Alerts when a new episode airs for anime in your Plan to Watch list</string>
@@ -21,7 +20,6 @@
 
     <!-- Common actions -->
     <string name="action_ok" translatable="false">OK</string>
-    <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
     <string name="action_restore">Restore</string>
     <string name="action_expand">Expand</string>
@@ -36,8 +34,6 @@
     <string name="nav_profile">Profile</string>
     <string name="nav_settings">Settings</string>
     <string name="search_placeholder">What do you want to watch?</string>
-    <string name="search_action">Search</string>
-    <string name="search_clear">Clear search</string>
     <string name="notifications_center_cd">Notification center</string>
 
     <!-- Language settings -->
@@ -66,15 +62,12 @@
     <string name="settings_mal_login">Log in to MAL</string>
     <string name="settings_mal_profile_subtitle">Tap to view your MAL profile</string>
     <string name="settings_mal_connect_subtitle">Sync your watch progress with your MAL list</string>
-    <string name="settings_profile_photo_cd">Profile photo</string>
     <string name="settings_anilist_login">Log in to AniList</string>
     <string name="settings_anilist_profile_subtitle">Tap to view your AniList profile</string>
     <string name="settings_animein_connect_subtitle">Sync favorites &amp; community</string>
     <string name="settings_animein_login">Log in to Animein</string>
-    <string name="settings_animein_photo_cd">Animein profile photo</string>
     <string name="settings_animein_profile_subtitle">Tap to view your Animein profile</string>
     <string name="settings_anilist_connect_subtitle">Sync your watch progress with your AniList</string>
-    <string name="settings_anilist_photo_cd">AniList profile photo</string>
     <string name="settings_sync_local">Local</string>
 
     <!-- Home settings -->
@@ -84,8 +77,6 @@
     <string name="settings_home_disable_cuplix">Disable Cuplix</string>
     <string name="settings_home_disable_cuplix_subtitle">Hide Cuplix from home and turn off short clip playback</string>
     <string name="settings_home_reset_default">Reset to default</string>
-    <string name="settings_home_move_up_cd">Move %1$s up</string>
-    <string name="settings_home_move_down_cd">Move %1$s down</string>
 
     <!-- Notifications settings -->
     <string name="settings_notif_permission_denied">Notification permission denied. Please enable it in system settings</string>
@@ -261,9 +252,7 @@
     <string name="str_allow">Allow</string>
     <string name="str_allow_in_background">Allow in background</string>
     <string name="str_allow_notifications">Allow notifications</string>
-    <string name="str_allow_notifications_2">Allow notifications</string>
     <string name="str_almost_done">Almost done…</string>
-    <string name="str_already_watched">Already watched</string>
     <string name="str_also_sync_to_anilist">Also sync to AniList</string>
     <string name="str_also_sync_to_mal">Also sync to MAL</string>
     <string name="str_always_open_in_external_player">Always open in external player</string>
@@ -274,10 +263,8 @@
     <string name="str_animate_color_changes">Animate color changes</string>
     <string name="str_animation_duration">Animation duration</string>
     <string name="str_anime_discussions">Anime discussions</string>
-    <string name="str_anime_options">Anime options</string>
     <string name="str_anime_you_watch_will_appear_here">Anime you watch will appear here.</string>
     <string name="str_animex_does_not_host_media_files">"AnimeX does not host media files on its own servers. All data, content, and "</string>
-    <string name="str_animex_logo">AnimeX logo</string>
     <string name="str_animex_update_available">AnimeX update available</string>
     <string name="str_api_domain_is_not_ready_yet">API domain is not ready yet</string>
     <string name="str_api_domain_must_not_contain_a">API domain must not contain a query or fragment</string>
@@ -288,7 +275,6 @@
     <string name="str_audio_focus">Audio focus</string>
     <string name="str_august">August</string>
     <string name="str_auto">Auto</string>
-    <string name="str_auto_2">Auto</string>
     <string name="str_auto_scale">Auto scale</string>
     <string name="str_auto_skip_ending">Auto-skip ending</string>
     <string name="str_auto_skip_opening">Auto-skip opening</string>
@@ -304,7 +290,6 @@
     <string name="str_autoplay_off">Autoplay off</string>
     <string name="str_autoplay_on">Autoplay on</string>
     <string name="str_back">Back</string>
-    <string name="str_back_2">Back</string>
     <string name="str_back_to_preset_colors">Back to preset colors</string>
     <string name="str_background_changes_automatically_on_schedule">Background changes automatically on schedule</string>
     <string name="str_background_parallax">Background parallax</string>
@@ -318,21 +303,16 @@
     <string name="str_blue">Blue</string>
     <string name="str_blue_grey">Blue Grey</string>
     <string name="str_blur_effect">Blur effect</string>
-    <string name="str_bottom_bar_style">Bottom bar style</string>
     <string name="str_brightness">Brightness</string>
     <string name="str_brown">Brown</string>
     <string name="str_built_with">Built with</string>
     <string name="str_byte_range_playlists_are_not_supported">Byte-range playlists are not supported yet</string>
     <string name="str_cancel">Cancel</string>
-    <string name="str_cancel_2">Cancel</string>
-    <string name="str_cancel_3">Cancel</string>
-    <string name="str_cancel_reply">Cancel reply</string>
     <string name="str_cannot_connect_to_server_please_try">Cannot connect to server. Please try again shortly.</string>
     <string name="str_cannot_connect_to_streaming_server">Cannot connect to streaming server.</string>
     <string name="str_cannot_create_file_in_download_folder">Cannot create file in download folder</string>
     <string name="str_cannot_write_to_download_folder">Cannot write to download folder</string>
     <string name="str_categories">Categories</string>
-    <string name="str_change">Change</string>
     <string name="str_change_random_background">Change random background</string>
     <string name="str_changes_preview_live_as_you_drag">Changes preview live as you drag the slider. Posters inside cards adjust too.</string>
     <string name="str_character_not_found">Character not found</string>
@@ -343,18 +323,13 @@
     <string name="str_choose_background">Choose background</string>
     <string name="str_circles">Circles</string>
     <string name="str_clear_all">Clear all</string>
-    <string name="str_clear_all_2">Clear all</string>
     <string name="str_clear_all_history">Clear all history</string>
     <string name="str_clear_all_history_2">Clear all history?</string>
     <string name="str_clear_all_saved">Clear all saved</string>
     <string name="str_clear_all_saved_2">Clear all saved?</string>
-    <string name="str_clear_date">Clear date</string>
     <string name="str_clear_filter">Clear filter</string>
     <string name="str_close">Close</string>
-    <string name="str_close_comments">Close comments</string>
-    <string name="str_close_description">Close description</string>
     <string name="str_close_episode_list">Close episode list</string>
-    <string name="str_close_mini_player">Close mini player</string>
     <string name="str_close_synopsis">Close synopsis</string>
     <string name="str_cloudflare_encrypted_dns_1_1_1">Cloudflare encrypted DNS (1.1.1.1)</string>
     <string name="str_color_from_image">Color from image</string>
@@ -418,7 +393,6 @@
     <string name="str_days_planned">Days planned</string>
     <string name="str_days_watched">Days watched</string>
     <string name="str_december">December</string>
-    <string name="str_decrease">Decrease</string>
     <string name="str_decrease_2">Decrease</string>
     <string name="str_deep_purple">Deep Purple</string>
     <string name="str_default">Default</string>
@@ -451,7 +425,6 @@
     <string name="str_downloading_cuplix">Downloading Cuplix</string>
     <string name="str_downloading_episode">Downloading episode</string>
     <string name="str_downloading_update">Downloading update…</string>
-    <string name="str_downvote_skip">Downvote skip</string>
     <string name="str_drifting_dots_connected_by_lines">Drifting dots connected by lines</string>
     <string name="str_dropped">Dropped</string>
     <string name="str_dynamic_color_follows_system_theme">Dynamic color follows system theme</string>
@@ -487,7 +460,6 @@
     <string name="str_failed_to_load_anilist_stats">Failed to load AniList stats</string>
     <string name="str_failed_to_load_comments_tap_to">Failed to load comments. Tap to retry.</string>
     <string name="str_failed_to_load_cuplix">Failed to load Cuplix.</string>
-    <string name="str_failed_to_load_image_tap_to">Failed to load image. Tap to retry</string>
     <string name="str_failed_to_load_mal_history">Failed to load MAL history</string>
     <string name="str_failed_to_load_mal_list">Failed to load MAL list</string>
     <string name="str_failed_to_load_mal_stats">Failed to load MAL stats</string>
@@ -503,7 +475,6 @@
     <string name="str_failed_to_play_stream">Failed to play stream</string>
     <string name="str_failed_to_prepare_anilist_login">Failed to prepare AniList login</string>
     <string name="str_failed_to_read_image">Failed to read image</string>
-    <string name="str_failed_to_read_image_2">Failed to read image</string>
     <string name="str_failed_to_remove_from_anilist">Failed to remove from AniList</string>
     <string name="str_failed_to_remove_from_myanimelist">Failed to remove from MyAnimeList</string>
     <string name="str_failed_try_again">Failed, try again</string>
@@ -515,16 +486,13 @@
     <string name="str_finding_recommendations">Finding recommendations…</string>
     <string name="str_finish_date">Finish Date</string>
     <string name="str_fit">Fit</string>
-    <string name="str_floating_mode">Floating mode</string>
     <string name="str_floating_rotating_3d_shapes">Floating rotating 3D shapes</string>
     <string name="str_flying_bats_and_glowing_pumpkins_under">Flying bats and glowing pumpkins under the moon</string>
     <string name="str_font_size">Font size</string>
     <string name="str_format">Format</string>
-    <string name="str_forward_10_seconds">Forward 10 seconds</string>
     <string name="str_found_a_bug_or_have_a">Found a bug or have a feature request? Let us know here</string>
     <string name="str_friday">FRIDAY</string>
     <string name="str_fullscreen">Fullscreen</string>
-    <string name="str_genre_filter">Genre filter</string>
     <string name="str_google_encrypted_dns">Google encrypted DNS</string>
     <string name="str_grant_permissions">Grant permissions</string>
     <string name="str_green">Green</string>
@@ -575,13 +543,10 @@
     <string name="str_links">Links</string>
     <string name="str_list_view">List view</string>
     <string name="str_live_streams_cannot_be_downloaded">Live streams cannot be downloaded</string>
-    <string name="str_loading">Loading</string>
     <string name="str_loading_comments">Loading comments...</string>
-    <string name="str_loading_content">Loading content</string>
     <string name="str_loading_replies">Loading replies...</string>
     <string name="str_lock">Lock</string>
     <string name="str_lock_primary_secondary_tertiary_and_other">Lock primary, secondary, tertiary, and other palette roles to specific colors</string>
-    <string name="str_lock_screen">Lock screen</string>
     <string name="str_log_in">Log in</string>
     <string name="str_log_in_first_to_comment">Log in first to comment</string>
     <string name="str_log_in_to_account">Log in to account</string>
@@ -607,7 +572,6 @@
     <string name="str_minimize_to_mini_player">Minimize to mini player</string>
     <string name="str_monday">MONDAY</string>
     <string name="str_more">More</string>
-    <string name="str_more_2">More</string>
     <string name="str_most_anticipated">Most Anticipated</string>
     <string name="str_mute">Mute</string>
     <string name="str_myanimelist_sync_will_pause_until_you">"MyAnimeList sync will pause until you log in again. "</string>
@@ -625,7 +589,6 @@
     <string name="str_newest_episodes">Newest episodes</string>
     <string name="str_newest_releases">Newest releases</string>
     <string name="str_next_episode">Next episode</string>
-    <string name="str_next_episode_2">Next episode</string>
     <string name="str_no_anime_found_from_that_image">No anime found from that image</string>
     <string name="str_no_available_servers">No available servers</string>
     <string name="str_no_browser_found_to_open_the">No browser found to open the link</string>
@@ -672,7 +635,6 @@
     <string name="str_open">Open</string>
     <string name="str_open_anime">Open anime</string>
     <string name="str_open_anime_detail_page">Open anime detail page</string>
-    <string name="str_open_comments">Open comments</string>
     <string name="str_open_direct_streams_immediately_in_vlc">Open direct streams immediately in VLC/MX/etc. instead of here</string>
     <string name="str_open_episode_list">Open episode list</string>
     <string name="str_open_with">Open with</string>
@@ -689,18 +651,13 @@
     <string name="str_pick_your_own_color_or_extract">Pick your own color or extract from an image</string>
     <string name="str_plain_background_without_animation">Plain background without animation</string>
     <string name="str_play">Play</string>
-    <string name="str_play_cuplix">Play Cuplix</string>
-    <string name="str_play_episode_1">Play Episode 1</string>
     <string name="str_play_in_browser">Play in browser</string>
     <string name="str_play_in_external_player">Play in external player</string>
-    <string name="str_play_or_pause">Play or pause</string>
-    <string name="str_play_trailer">Play trailer</string>
     <string name="str_player_gestures">Player gestures</string>
     <string name="str_popular">Popular</string>
     <string name="str_poster_size">Poster size</string>
     <string name="str_prevent_audio_from_suddenly_playing_through">Prevent audio from suddenly playing through the speaker</string>
     <string name="str_prevent_system_from_stopping_app">Prevent system from stopping app</string>
-    <string name="str_previous_episode">Previous episode</string>
     <string name="str_profile_not_found">Profile not found</string>
     <string name="str_pure_black_background_in_dark_mode">Pure black background in dark mode, saves battery on OLED screens</string>
     <string name="str_purple">Purple</string>
@@ -764,7 +721,6 @@
     <string name="str_reverse_portrait">Reverse portrait</string>
     <string name="str_rewatch">Rewatch</string>
     <string name="str_rewatching">Rewatching</string>
-    <string name="str_rewind_10_seconds">Rewind 10 seconds</string>
     <string name="str_ripples">Ripples</string>
     <string name="str_rockets_launching_and_bursting_into_colorful">Rockets launching and bursting into colorful sparks</string>
     <string name="str_saturation">Saturation</string>
@@ -773,7 +729,6 @@
     <string name="str_save_now_watch_later">Save now, watch later</string>
     <string name="str_save_your_favorite_anime_here_so">Save your favorite anime here so it\'s easy to find again.</string>
     <string name="str_saved">Saved</string>
-    <string name="str_saved_cuplix">Saved Cuplix</string>
     <string name="str_saved_cuplix_2">Saved Cuplix</string>
     <string name="str_saved_cuplix_will_not_be_deleted">Saved Cuplix will not be deleted.</string>
     <string name="str_scales_the_entire_app_ui_elements">"Scales the entire app UI (elements and text) on top of system display zoom. "</string>
@@ -785,10 +740,6 @@
     <string name="str_search_this_area">Search this area</string>
     <string name="str_searching">Searching…</string>
     <string name="str_seasonal_themes">Seasonal themes</string>
-    <string name="str_see_all">See all</string>
-    <string name="str_select_day">Select day</string>
-    <string name="str_select_season">Select season</string>
-    <string name="str_selected">Selected</string>
     <string name="str_send">Send</string>
     <string name="str_september" translatable="false">September</string>
     <string name="str_server_did_not_return_a_valid">Server did not return a valid domain_api</string>
@@ -797,7 +748,6 @@
     <string name="str_server_security_certificate_error_connection_can">Server security certificate error, connection cancelled.</string>
     <string name="str_session_expired_please_log_in_again">Session expired, please log in again</string>
     <string name="str_set_status">Set status</string>
-    <string name="str_set_status_2">Set status</string>
     <string name="str_share">Share</string>
     <string name="str_share_anime">Share anime</string>
     <string name="str_share_cuplix">Share Cuplix</string>
@@ -826,8 +776,6 @@
     <string name="str_so_episode_alerts_arrive_on_time">So episode alerts arrive on time</string>
     <string name="str_so_new_episode_alerts_can_appear">So new episode alerts can appear on your phone.</string>
     <string name="str_soft_circles_floating_gently">Soft circles floating gently</string>
-    <string name="str_sort">Sort</string>
-    <string name="str_sort_episodes">Sort episodes</string>
     <string name="str_sort_newest_first">Sort: newest first</string>
     <string name="str_sort_oldest_first">Sort: oldest first</string>
     <string name="str_source_code">Source code</string>
@@ -835,14 +783,12 @@
     <string name="str_space">Space</string>
     <string name="str_special_backgrounds_for_halloween_christmas_and">Special backgrounds for Halloween, Christmas, and New Year</string>
     <string name="str_speed">Speed</string>
-    <string name="str_video_effect_off">Off</string>
     <string name="str_video_effects">Video effects</string>
     <string name="str_standard">Standard</string>
     <string name="str_standard_deviation">Standard deviation</string>
     <string name="str_stars_flying_toward_you">Stars flying toward you</string>
     <string name="str_start_date">Start Date</string>
     <string name="str_status_distribution">Status distribution</string>
-    <string name="str_status_filter">Status filter</string>
     <string name="str_stop_after_this_episode">Stop after this episode</string>
     <string name="str_stop_watching">Stop watching</string>
     <string name="str_stretch">Stretch</string>
@@ -884,7 +830,6 @@
     <string name="str_translating">Translating...</string>
     <string name="str_trending">Trending</string>
     <string name="str_try_again">Try again</string>
-    <string name="str_try_again_2">Try again</string>
     <string name="str_try_using_different_keywords">Try using different keywords.</string>
     <string name="str_tuesday">TUESDAY</string>
     <string name="str_turn_off_dynamic_color_first_to">Turn off dynamic color first to change the color scheme</string>
@@ -894,17 +839,14 @@
     <string name="str_type_your_favorite_title_or_browse">Type your favorite title, or browse by category, studio, year, and type.</string>
     <string name="str_types">Types</string>
     <string name="str_unknown">Unknown</string>
-    <string name="str_unlock">Unlock</string>
     <string name="str_unmute">Unmute</string>
     <string name="str_unofficial_app">Unofficial app</string>
     <string name="str_update_ready_to_install">Update ready to install</string>
-    <string name="str_upvote_skip">Upvote skip</string>
     <string name="str_url_must_be_a_valid_http">URL must be a valid HTTP(S) address</string>
     <string name="str_use_android_or_network_default_dns">Use Android or network default DNS</string>
     <string name="str_use_preset">Use preset</string>
     <string name="str_use_shared_account">Use shared account</string>
     <string name="str_use_the_same_account_as_on">Use the same account as on Animein</string>
-    <string name="str_use_this_title">Use this title</string>
     <string name="str_video_file_not_found">Video file not found.</string>
     <string name="str_video_format_is_corrupted_or_unsupported">Video format is corrupted or unsupported.</string>
     <string name="str_video_link_is_empty">Video link is empty</string>
@@ -925,8 +867,6 @@
     <string name="str_watch_status_saved_on_this_device">Watch status saved on this device will also be removed.</string>
     <string name="str_watch_year">Watch year</string>
     <string name="str_watched">Watched</string>
-    <string name="str_watched_2">Watched</string>
-    <string name="str_watched_3">Watched</string>
     <string name="str_watching">Watching</string>
     <string name="str_watching_anime_made_easy">Watching anime made easy</string>
     <string name="str_watching_anime_made_easy_fast_clean">Watching anime made easy. Fast, clean, and ad-free.</string>
@@ -1009,7 +949,6 @@
     <string name="str_server_timeout">Server took too long to respond.</string>
     <string name="str_sleep_timer_ended">Sleep timer ended, video paused</string>
     <string name="str_autoplay_disabled">Autoplay disabled</string>
-    <string name="str_minimize">Minimize</string>
     <string name="str_sec_paren_suffix">" sec)"</string>
     <string name="fmt_speeding_up">%1$s Fast forward</string>
     <string name="fmt_sleep_remaining">Sleep %1$sm</string>
@@ -1019,7 +958,6 @@
     <string name="str_prev_short">Prev</string>
     <string name="str_queuing">Queued...</string>
     <string name="str_downloading">Downloading</string>
-    <string name="str_paused_short">Paused</string>
     <string name="str_description">Description</string>
     <string name="str_oldest">Oldest</string>
     <string name="str_playing_now">Playing</string>
@@ -1163,10 +1101,8 @@
     <string name="gallery_status_rejected">Rejected</string>
     <string name="gallery_status_banned">Banned</string>
     <string name="gallery_unknown_user">Contributor</string>
-    <string name="gallery_upvote">Upvote</string>
     <string name="gallery_reported">Artwork reported</string>
     <string name="gallery_deleted">Artwork deleted</string>
-    <string name="gallery_save">Save image</string>
     <string name="gallery_saved">Saved to Pictures/AnimeX</string>
     <string name="gallery_save_failed">Failed to save image</string>
     <string name="gallery_login_required">Sign in to vote or manage artwork</string>
@@ -1175,8 +1111,6 @@
     <string name="gallery_cover_empty_title">No covers yet</string>
     <string name="gallery_cover_empty_desc">Community covers for this anime will appear here.</string>
 
-    <string name="gallery_upload_poster">Submit poster</string>
-    <string name="gallery_upload_cover">Submit cover</string>
     <string name="gallery_upload_success">Uploaded, waiting for admin review</string>
     <string name="gallery_upload_exists">Delete your current submission first to upload a new one</string>
     <string name="gallery_upload_read_failed">Failed to read selected image</string>
@@ -1185,7 +1119,6 @@
     <string name="gallery_active_badge">Active</string>
     <string name="gallery_set_poster">Set as poster</string>
     <string name="gallery_set_cover">Set as cover</string>
-    <string name="gallery_reset_default">Reset to default</string>
     <string name="gallery_poster_applied">Poster updated</string>
     <string name="gallery_cover_applied">Cover updated</string>
     <string name="gallery_poster_reset">Poster reset to default</string>
@@ -1287,7 +1220,6 @@
     <string name="global_chat_disabled">AnimeIN account features are disabled in Settings.</string>
     <string name="global_chat_editing">Editing message</string>
     <string name="global_chat_edited">edited</string>
-    <string name="global_chat_attach_image">Attach image</string>
     <string name="global_chat_image_attached">Image attached</string>
     <string name="global_chat_updated">Message updated</string>
     <string name="global_chat_deleted">Message deleted</string>
@@ -1299,7 +1231,6 @@
     <string name="str_animein_inbox_empty">No AnimeIN notifications yet</string>
     <string name="str_animein_inbox_empty_desc">Account notifications from AnimeIN such as replies, chats, and episode updates will appear here.</string>
     <string name="str_animein_inbox_login">Log in to your AnimeIN account to view your inbox notifications.</string>
-    <string name="str_animein_inbox_load_more">Load more</string>
     <string name="str_notif_type_comment">Comment</string>
     <string name="str_notif_type_info">Info</string>
     <string name="str_notif_type_poster">Poster</string>
@@ -1309,16 +1240,13 @@
     <string name="nobar_off_air_badge">OFF AIR</string>
     <string name="nobar_loading">Connecting to broadcast…</string>
     <string name="nobar_load_failed">Failed to load broadcast.</string>
-    <string name="nobar_refresh">Refresh</string>
     <string name="nobar_off_air_title">Broadcast is currently off air</string>
     <string name="nobar_off_air_desc">Check back soon for the next watch party.</string>
     <string name="nobar_starts_in">Up next: %1$s in %2$s</string>
     <string name="nobar_next_up">Up next</string>
-    <string name="nobar_now_playing">NOW PLAYING</string>
     <string name="str_now_playing">NOW PLAYING</string>
     <string name="nobar_changes_in">Changes in %1$s</string>
     <string name="nobar_episode_label">Episode %1$s</string>
-    <string name="nobar_open_anime">Open anime details</string>
     <string name="nobar_quality_title">Video quality</string>
     <string name="nobar_comment_placeholder">Write a live comment…</string>
     <string name="nobar_comment_disabled">Comments are disabled for this broadcast</string>
@@ -1326,12 +1254,9 @@
     <string name="nobar_comment_too_long">Comment cannot exceed %1$d characters.</string>
     <string name="nobar_comment_cooldown">Please wait a moment before commenting again.</string>
     <string name="nobar_login_to_chat">Log in to comment and react</string>
-    <string name="nobar_love">Send love</string>
     <string name="nobar_maintenance_title">Broadcast is under maintenance</string>
     <string name="nobar_maintenance_desc">Please check back shortly.</string>
     <string name="nobar_comment_pending">Waiting for previous comment confirmation.</string>
-    <string name="nobar_comments_toggle">Toggle live comments</string>
-    <string name="nobar_scale_fit">Fit</string>
     <string name="nobar_scale_zoom">Zoom</string>
     <string name="nobar_scale_fill">Fill</string>
     <string name="nobar_login_required_title">Sign in to watch Nobar</string>
@@ -1445,12 +1370,10 @@
     <string name="str_supporter">Supporter</string>
     <string name="str_donator">Donator</string>
     <string name="str_api_domain">API domain</string>
-    <string name="str_api_domain_standard">Standard</string>
     <string name="str_api_domain_standard_desc">Main API domain</string>
     <string name="str_api_domain_alpha">Alpha</string>
     <string name="str_api_domain_alpha_desc">Alpha API domain</string>
     <string name="str_alpha_domain_required_hint">This feature may require the Alpha domain. Try switching API domain to Alpha in Settings.</string>
-    <string name="str_all">All</string>
     <string name="str_load_more">Load more</string>
     <string name="str_manra">Manra</string>
     <string name="fmt_manra_chapters">%1$d Ch</string>
@@ -1472,15 +1395,60 @@
     <string name="str_manra_lines_empty">No dialogue lines in this chapter</string>
     <string name="str_manra_chapter_finished">Chapter Finished</string>
     <string name="str_manra_next_chapter">Next Chapter</string>
-    <string name="str_manra_sound">Sound</string>
-    <string name="str_manra_prev_line">Previous line</string>
     <string name="str_manra_at_start">Already at the first line.</string>
-    <string name="str_manra_comments">Comments</string>
-    <string name="str_manra_comments_empty">No comments yet</string>
-    <string name="str_manra_cast_gallery">Gallery</string>
     <string name="str_manra_upload">Upload</string>
-    <string name="str_manra_sort_newest">Newest</string>
-    <string name="str_manra_sort_top">Top</string>
     <string name="str_manra_gallery_empty">No fan art yet</string>
     <string name="fmt_manra_gallery_upload_hint">Upload fan art or AI art of %1$s.</string>
+    <string name="str_manra_list_load_failed">Failed to load Manra list</string>
+    <string name="str_manra_detail_load_failed">Failed to load Manra details</string>
+    <string name="str_manra_refresh_failed">Failed to refresh data</string>
+    <string name="str_manra_chapter_locked">This chapter is still locked.</string>
+    <string name="str_manra_cast_locked">This character is still locked.</string>
+    <string name="str_manra_like_failed">Failed to update like</string>
+    <string name="str_manra_reset_failed">Failed to reset progress</string>
+    <string name="str_manra_chapter_load_failed">Failed to load chapter</string>
+    <string name="str_manra_choice_send_failed">Failed to send choice</string>
+    <string name="str_manra_chapter_like_failed">Failed to like chapter</string>
+    <string name="str_manra_video_unavailable">Video is not available yet. Tap screen to continue.</string>
+    <string name="str_manra_comments_load_failed">Failed to load comments</string>
+    <string name="str_manra_comment_react_failed">Failed to update reaction</string>
+    <string name="str_manra_comment_send_failed">Failed to send comment</string>
+    <string name="str_manra_cast_load_failed">Failed to load character profile</string>
+    <string name="str_manra_cast_like_failed">Failed to like character</string>
+    <string name="str_manra_gallery_load_failed">Failed to load gallery</string>
+    <string name="str_manra_gallery_upload_success">Fan art uploaded!</string>
+    <string name="str_manra_gallery_upload_failed">Failed to upload image</string>
+    <string name="str_manra_this_character">this character</string>
+    <string name="str_char_empty">No characters yet</string>
+    <string name="str_char_explore_title">Explore Characters</string>
+    <string name="str_char_explore_subtitle">Browse all Animein characters &amp; Character Talk</string>
+    <string name="str_char_talk_start_failed">Failed to start character chat</string>
+    <string name="str_char_talk_load_failed">Failed to load character chat</string>
+    <string name="str_char_talk_send_failed">Failed to send message</string>
+    <string name="str_char_talk_login_title">Sign in to Animein to Talk</string>
+    <string name="str_char_talk_login_desc">Sign in with your Animein account to chat and raise character Heart Level.</string>
+    <string name="str_char_talk_login_action">Sign in to Animein</string>
+    <string name="str_char_talk_input_hint">What do you want to talk about…</string>
+    <string name="str_profile_collection_activity">Collection &amp; Activity</string>
+    <string name="str_profile_favorites_subtitle">Your Animein account favorite anime list</string>
+    <string name="str_profile_history_subtitle">Your Animein account watch history</string>
+    <string name="str_profile_cuplix_subtitle">Video clips you uploaded</string>
+    <string name="str_profile_waifu_subtitle">Manage Waifu order &amp; visibility on your Animein profile</string>
+    <string name="fmt_profile_user_favorites_subtitle">View %1$s\'s favorite anime</string>
+    <string name="fmt_profile_user_waifu_subtitle">View %1$s\'s Waifu collection</string>
+    <string name="str_waifu_collection">Waifu Collection</string>
+    <string name="fmt_waifu_user_title">%1$s\'s Waifu</string>
+    <string name="str_waifu_load_failed">Failed to load Waifu collection</string>
+    <string name="str_waifu_saved">Waifu settings saved</string>
+    <string name="str_waifu_server_changed">Collection changed on server. Reloading…</string>
+    <string name="str_waifu_save_failed">Failed to save Waifu changes</string>
+    <string name="str_waifu_empty_title">No Waifu yet</string>
+    <string name="str_waifu_empty_mine_desc">Your Animein Waifu collection will appear here.</string>
+    <string name="str_waifu_empty_other_title">Waifu collection is empty</string>
+    <string name="str_waifu_empty_other_desc">This user has not displayed any Waifu on their profile.</string>
+    <string name="str_waifu_saving">Saving…</string>
+    <string name="str_waifu_save_order">Save Order</string>
+    <string name="str_waifu_manage_hint">Arrange the order and visibility of Waifu shown on your Animein profile.</string>
+    <string name="str_waifu_visible">Shown on profile</string>
+    <string name="str_waifu_hidden">Hidden</string>
 </resources>

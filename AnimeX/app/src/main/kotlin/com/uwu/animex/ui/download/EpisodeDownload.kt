@@ -170,7 +170,7 @@ fun rememberEpisodeDownload(
                     }
                 }
             },
-            confirmButton = { DialogCancelButton(AppStrings.get(R.string.action_cancel)) { pick = null } },
+            confirmButton = { DialogCancelButton(AppStrings.get(R.string.str_cancel)) { pick = null } },
         )
     }
 

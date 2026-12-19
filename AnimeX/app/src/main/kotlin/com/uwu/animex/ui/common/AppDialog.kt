@@ -100,7 +100,7 @@ fun DialogCheckRow(
 
 @Composable
 fun DialogCancelButton(
-    label: String = stringResource(R.string.action_cancel),
+    label: String = stringResource(R.string.str_cancel),
     onClick: () -> Unit,
 ) {
     FilledTonalButton(

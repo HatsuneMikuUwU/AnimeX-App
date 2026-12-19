@@ -292,7 +292,7 @@ private fun YouTubeRecommendationCard(
             ) {
                 Icon(
                     Icons.Outlined.MoreVert,
-                    contentDescription = AppStrings.get(R.string.str_anime_options),
+                    contentDescription = null,
                     tint = cs.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
@@ -485,7 +485,7 @@ private fun YouTubeEpisodeListItem(
                     if (done) {
                         Icon(
                             Icons.Outlined.Check,
-                            contentDescription = AppStrings.get(R.string.str_already_watched),
+                            contentDescription = null,
                             tint = Color.White,
                         )
                     } else {
@@ -618,7 +618,7 @@ internal fun CommentsPreviewCard(
             Spacer(Modifier.weight(1f))
             Icon(
                 Icons.Outlined.UnfoldMore,
-                contentDescription = AppStrings.get(R.string.str_open_comments),
+                contentDescription = null,
                 tint = cs.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
@@ -779,7 +779,7 @@ internal fun EpisodeCommentsPanel(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close_comments))
+                Icon(Icons.Outlined.Close, contentDescription = null)
             }
         }
         HorizontalDivider(color = cs.outlineVariant)
