@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.uwu.animex.ui.manra
 
@@ -30,20 +30,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Comment
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
@@ -57,18 +62,15 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,8 +82,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -101,14 +103,11 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraCastComment
 import com.uwu.animex.data.manra.ManraCastGalleryItem
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
-import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
@@ -119,8 +118,7 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
-import com.uwu.animex.ui.discussion.CommentInputBar
-import com.uwu.animex.ui.discussion.DiscussionRow
+import com.uwu.animex.ui.discussion.formatDiscussionTime
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -217,20 +215,27 @@ fun ManraCastScreen(
             else -> null
         }
 
-    val galleryOpen = activeSheet == CastSheetTab.GALLERY
+    val sidePanelOpen = activeSheet != CastSheetTab.NONE
     val spriteShiftFraction by animateFloatAsState(
-        targetValue = if (galleryOpen) -0.25f else 0f,
+        targetValue = if (sidePanelOpen) -0.25f else 0f,
         label = "cast-sprite-shift",
     )
     val spriteHeightFraction by animateFloatAsState(
-        targetValue = if (galleryOpen) 0.78f else 0.70f,
+        targetValue = if (sidePanelOpen) 0.78f else 0.70f,
         label = "cast-sprite-height",
     )
     val barSize = 56.dp
 
-    fun closeGallery() {
+    fun closeSidePanel() {
+        val prev = activeSheet
         activeSheet = CastSheetTab.NONE
-        panel?.lineGalleryClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
+        val reaction =
+            when (prev) {
+                CastSheetTab.GALLERY -> panel?.lineGalleryClose
+                CastSheetTab.COMMENTS -> panel?.lineCommentClose
+                CastSheetTab.NONE -> null
+            }
+        reaction?.takeIf { it.isNotBlank() }?.let { speechText = it }
     }
 
     Box(modifier = Modifier.fillMaxSize().background(screenContainerColor())) {
@@ -245,22 +250,39 @@ fun ManraCastScreen(
                     ErrorState(message = error!!, onRetry = ::loadPanel)
                 }
                 else -> {
-                    // Right-side Animein-style Gallery side panel (sits behind character edge for depth)
+                    // Right-side Animein-style Gallery / Comments panel (sits behind character edge for depth)
                     AnimatedVisibility(
-                        visible = galleryOpen,
+                        visible = sidePanelOpen,
                         enter = slideInHorizontally { it } + fadeIn(),
                         exit = slideOutHorizontally { it } + fadeOut(),
                         modifier = Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.58f).fillMaxHeight(),
                     ) {
-                        ManraCastGalleryPanel(
-                            castId = castId,
-                            castName = displayName,
-                            loggedIn = loggedIn,
-                            statusTop = statusTop,
-                            bottomInset = bottomInset,
-                            onNeedLogin = onNeedLogin,
-                            onNotify = { snackbar.show(scope, it) },
-                        )
+                        when (activeSheet) {
+                            CastSheetTab.GALLERY -> {
+                                ManraCastGalleryPanel(
+                                    castId = castId,
+                                    castName = displayName,
+                                    loggedIn = loggedIn,
+                                    statusTop = statusTop,
+                                    bottomInset = bottomInset,
+                                    onNeedLogin = onNeedLogin,
+                                    onNotify = { snackbar.show(scope, it) },
+                                )
+                            }
+                            CastSheetTab.COMMENTS -> {
+                                ManraCastCommentsPanel(
+                                    castId = castId,
+                                    characterImageUrl = activePoseUrl,
+                                    loggedIn = loggedIn,
+                                    statusTop = statusTop,
+                                    onClose = ::closeSidePanel,
+                                    onNeedLogin = onNeedLogin,
+                                    onNotify = { snackbar.show(scope, it) },
+                                    onOpenUserProfile = onOpenUserProfile,
+                                )
+                            }
+                            CastSheetTab.NONE -> Unit
+                        }
                     }
 
                     // Character sprite (shifts left smoothly when Gallery opens, overlapping left edge of panel)
@@ -276,7 +298,7 @@ fun ManraCastScreen(
                                     .graphicsLayer {
                                         translationX = size.width * spriteShiftFraction
                                     }.then(
-                                        if (!galleryOpen) {
+                                        if (!sidePanelOpen) {
                                             Modifier.clickable(
                                                 interactionSource = remember { MutableInteractionSource() },
                                                 indication = null,
@@ -295,7 +317,7 @@ fun ManraCastScreen(
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
-                    } else if (!galleryOpen) {
+                    } else if (!sidePanelOpen) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Outlined.Person,
@@ -308,7 +330,7 @@ fun ManraCastScreen(
 
                     // Speech bubble (hidden while Gallery side panel is open)
                     AnimatedVisibility(
-                        visible = !galleryOpen && speechText.isNotBlank(),
+                        visible = !sidePanelOpen && speechText.isNotBlank(),
                         enter = fadeIn(),
                         exit = fadeOut(),
                         modifier =
@@ -366,7 +388,7 @@ fun ManraCastScreen(
         if (panel != null || (!loading && error == null)) {
             // Bottom floating glass action buttons (hidden while Gallery is open)
             AnimatedVisibility(
-                visible = !galleryOpen,
+                visible = !sidePanelOpen,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier =
@@ -399,7 +421,7 @@ fun ManraCastScreen(
 
             // Bottom-right floating close button when Gallery side panel is open
             AnimatedVisibility(
-                visible = galleryOpen,
+                visible = activeSheet == CastSheetTab.GALLERY,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier =
@@ -409,7 +431,7 @@ fun ManraCastScreen(
             ) {
                 FloatingGlassButton(
                     contentDescription = stringResource(R.string.str_back),
-                    onClick = hapticClick { closeGallery() },
+                    onClick = hapticClick { closeSidePanel() },
                     backdrop = backdrop,
                     size = barSize,
                 ) {
@@ -432,7 +454,7 @@ fun ManraCastScreen(
                 contentDescription = stringResource(R.string.str_back),
                 onClick =
                     hapticClick {
-                        if (galleryOpen) closeGallery() else onBack()
+                        if (sidePanelOpen) closeSidePanel() else onBack()
                     },
                 backdrop = backdrop,
                 size = barSize,
@@ -440,7 +462,7 @@ fun ManraCastScreen(
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
             }
             Spacer(Modifier.weight(1f))
-            if (!galleryOpen) {
+            if (!sidePanelOpen) {
                 panel?.let { p ->
                     FloatingGlassButton(
                         contentDescription = stringResource(R.string.str_like),
@@ -464,18 +486,6 @@ fun ManraCastScreen(
         )
     }
 
-    if (activeSheet == CastSheetTab.COMMENTS) {
-        ManraCastCommentsSheet(
-            castId = castId,
-            loggedIn = loggedIn,
-            onDismiss = {
-                activeSheet = CastSheetTab.NONE
-                panel?.lineCommentClose?.takeIf { it.isNotBlank() }?.let { speechText = it }
-            },
-            onNeedLogin = onNeedLogin,
-            onOpenUserProfile = onOpenUserProfile,
-        )
-    }
 }
 
 @Composable
@@ -857,25 +867,26 @@ private fun ManraCastGalleryPanel(
 }
 
 @Composable
-private fun ManraCastCommentsSheet(
+private fun ManraCastCommentsPanel(
     castId: String,
+    characterImageUrl: String?,
     loggedIn: Boolean,
-    onDismiss: () -> Unit,
+    statusTop: Dp,
+    onClose: () -> Unit,
     onNeedLogin: () -> Unit,
+    onNotify: (String) -> Unit,
     onOpenUserProfile: (userId: String, username: String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
     val scope = rememberCoroutineScope()
-    val snackbar = remember { SnackbarHostState() }
     val session by UserSession.user.collectAsStateWithLifecycle()
     val draftState = rememberTextFieldState()
-    val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
+    val bottomInset =
+        WindowInsets.navigationBars
+            .union(WindowInsets.ime)
+            .asPaddingValues()
+            .calculateBottomPadding()
 
     var items by remember(castId) { mutableStateOf<List<ManraCastComment>>(emptyList()) }
     var page by remember(castId) { mutableIntStateOf(1) }
@@ -904,9 +915,9 @@ private fun ManraCastCommentsSheet(
                     hasMore = res.hasMore
                 }.onFailure { err ->
                     if (reset && items.isEmpty()) {
-                        error = err.message ?: AppStrings.get(R.string.str_manra_load_failed)
+                        error = err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed)
                     } else {
-                        snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_load_failed))
+                        onNotify(err.message ?: AppStrings.get(R.string.str_manra_comments_load_failed))
                     }
                 }
             loading = false
@@ -915,8 +926,8 @@ private fun ManraCastCommentsSheet(
 
     LaunchedEffect(castId) { load(reset = true) }
 
-    fun send(rawText: String) {
-        val text = rawText.trim()
+    fun send() {
+        val text = draftState.text.toString().trim()
         if (text.isEmpty() || sending) return
         if (!loggedIn) {
             onNeedLogin()
@@ -928,51 +939,56 @@ private fun ManraCastCommentsSheet(
                 .onSuccess {
                     draftState.clearText()
                     load(reset = true)
+                    runCatching { listState.requestScrollToItem(0) }
                 }.onFailure { err ->
-                    snackbar.show(scope, err.message ?: AppStrings.get(R.string.str_manra_load_failed))
+                    onNotify(err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed))
                 }
             sending = false
         }
     }
 
-    AppModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(topStart = 28.dp),
+        color = cs.surfaceContainer,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 420.dp, max = 640.dp),
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, bottom = 10.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = statusTop + 14.dp, start = 18.dp, end = 8.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.str_comments),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = hapticClick(block = onDismiss)) {
-                    Icon(Icons.Outlined.Close, contentDescription = null)
+                IconButton(onClick = hapticClick(block = onClose)) {
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.str_close),
+                        tint = cs.onSurface,
+                    )
                 }
             }
-            HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.5f))
+
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     loading && items.isEmpty() -> {
-                        DiscussionListPlaceholder()
+                        ManraCastCommentsPlaceholder()
                     }
                     error != null && items.isEmpty() -> {
                         ErrorState(
-                            message = error ?: stringResource(R.string.str_manra_load_failed),
+                            message = error ?: stringResource(R.string.str_manra_comments_load_failed),
                             onRetry = { load(reset = true) },
                         )
                     }
                     items.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
                             AnimatedEmptyState(
                                 icon = Icons.Outlined.Forum,
                                 title = stringResource(R.string.str_no_comments_yet),
@@ -982,47 +998,96 @@ private fun ManraCastCommentsSheet(
                     else -> {
                         LazyColumn(
                             state = listState,
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
                             itemsIndexed(items, key = { index, c -> c.id.ifBlank { "cast-$index" } }) { _, item ->
-                                val discussion =
-                                    remember(item) {
-                                        UserApi.Discussion(
-                                            id = item.id,
-                                            userId = item.senderUserId,
-                                            username = item.senderName,
-                                            pokemon = null,
-                                            text = item.text,
-                                            time = item.time,
-                                            likeCount = "0",
-                                            dislikeCount = "0",
-                                            reaction = "-",
-                                        )
-                                    }
-                                DiscussionRow(
-                                    discussion = discussion,
-                                    currentUserId = session?.id,
-                                    loggedIn = loggedIn,
-                                    isEpisode = true,
-                                    socialActions = false,
-                                    readOnly = true,
-                                    actionBusy = sending,
-                                    thread = null,
-                                    onToggleReplies = {},
-                                    onStartReply = {},
-                                    onEdit = { _, _, _ -> },
-                                    onDelete = { _, _ -> },
-                                    onReport = { _, _ -> },
-                                    onReact = { _, _ -> },
-                                    onOpenProfile = { uid, uname, _ ->
-                                        if (!item.isCharacter && uid.isNotBlank()) {
-                                            onOpenUserProfile(uid, uname.orEmpty())
+                                val isMine =
+                                    !session?.id.isNullOrBlank() &&
+                                        !item.isCharacter &&
+                                        item.senderUserId == session?.id
+                                val canOpenProfile = !item.isCharacter && item.senderUserId.isNotBlank()
+                                val displayTime = formatDiscussionTime(item.time) ?: item.time
+                                val bubbleShape = RoundedCornerShape(18.dp)
+                                Surface(
+                                    shape = bubbleShape,
+                                    color =
+                                        when {
+                                            item.isCharacter -> cs.secondaryContainer
+                                            isMine -> cs.primaryContainer
+                                            else -> cs.surfaceContainerHigh
+                                        },
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .animateItemExpressive()
+                                            .clip(bubbleShape)
+                                            .then(
+                                                if (canOpenProfile) {
+                                                    Modifier.hapticClick {
+                                                        onOpenUserProfile(item.senderUserId, item.senderName)
+                                                    }
+                                                } else {
+                                                    Modifier
+                                                },
+                                            ),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            if (item.isCharacter && !characterImageUrl.isNullOrBlank()) {
+                                                AsyncImage(
+                                                    model = characterImageUrl,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    alignment = Alignment.TopCenter,
+                                                    modifier = Modifier.size(22.dp).clip(CircleShape),
+                                                )
+                                            }
+                                            Text(
+                                                text = item.senderName,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color =
+                                                    when {
+                                                        item.isCharacter -> cs.onSecondaryContainer
+                                                        isMine -> cs.onPrimaryContainer
+                                                        else -> cs.primary
+                                                    },
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            if (displayTime.isNotBlank()) {
+                                                Text(
+                                                    text = displayTime,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = cs.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                )
+                                            }
                                         }
-                                    },
-                                    modifier = animateItemExpressive(),
-                                )
+                                        if (item.text.isNotBlank()) {
+                                            Text(
+                                                text = item.text,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color =
+                                                    when {
+                                                        item.isCharacter -> cs.onSecondaryContainer
+                                                        isMine -> cs.onPrimaryContainer
+                                                        else -> cs.onSurface
+                                                    },
+                                            )
+                                        }
+                                    }
+                                }
                             }
                             if (hasMore) {
                                 item(key = "more") {
@@ -1036,23 +1101,122 @@ private fun ManraCastCommentsSheet(
                         }
                     }
                 }
-                FloatingBulletinHost(
-                    hostState = snackbar,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
-                )
             }
-            CommentInputBar(
-                draftState = draftState,
-                loggedIn = loggedIn,
-                sending = sending,
-                username = session?.username,
-                placeholder = AppStrings.get(R.string.str_write_a_comment),
-                replyTo = null,
-                onCancelReply = {},
-                focusRequester = focusRequester,
-                onNeedLogin = onNeedLogin,
-                onSend = { text -> send(text) },
-            )
+
+            HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.4f))
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = bottomInset + 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = cs.surfaceContainerHigh,
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 42.dp)
+                            .then(
+                                if (!loggedIn) {
+                                    Modifier.clip(RoundedCornerShape(22.dp)).hapticClick(onClick = onNeedLogin)
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                ) {
+                    Box(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (loggedIn) {
+                            BasicTextField(
+                                state = draftState,
+                                enabled = !sending,
+                                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
+                                cursorBrush = SolidColor(cs.primary),
+                                modifier = Modifier.fillMaxWidth(),
+                                decorator = { inner ->
+                                    if (draftState.text.isEmpty()) {
+                                        Text(
+                                            text = stringResource(R.string.str_write_a_comment),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = cs.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    inner()
+                                },
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.str_write_a_comment),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = cs.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+                val canSend = loggedIn && !sending && draftState.text.isNotBlank()
+                IconButton(
+                    enabled = !sending,
+                    onClick =
+                        hapticClick {
+                            if (!loggedIn) onNeedLogin() else send()
+                        },
+                ) {
+                    if (sending) {
+                        AppLoadingIndicator(Modifier.size(18.dp))
+                    } else {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.Send,
+                            contentDescription = stringResource(R.string.str_send),
+                            tint = if (canSend) cs.primary else cs.onSurfaceVariant.copy(alpha = 0.45f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManraCastCommentsPlaceholder() {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        repeat(5) { idx ->
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = cs.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.fillMaxWidth(0.45f).height(12.dp).defaultPlaceholder())
+                        Box(Modifier.size(width = 32.dp, height = 10.dp).defaultPlaceholder())
+                    }
+                    Box(Modifier.fillMaxWidth(if (idx % 2 == 0) 0.92f else 0.78f).height(13.dp).defaultPlaceholder())
+                    if (idx % 2 == 0) {
+                        Box(Modifier.fillMaxWidth(0.55f).height(13.dp).defaultPlaceholder())
+                    }
+                }
+            }
         }
     }
 }

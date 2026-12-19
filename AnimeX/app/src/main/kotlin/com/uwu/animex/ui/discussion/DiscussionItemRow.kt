@@ -863,7 +863,7 @@ private val DiscussionTimePatterns =
         "yyyy-MM-dd" to "Asia/Jakarta",
     )
 
-private fun formatDiscussionTime(raw: String?): String? {
+internal fun formatDiscussionTime(raw: String?): String? {
     val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     if (trimmed.length < 10 || !trimmed[0].isDigit() || trimmed[4] != '-') return trimmed
     var parsedMs: Long? = null
