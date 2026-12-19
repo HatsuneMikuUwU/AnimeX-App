@@ -505,4 +505,26 @@ class TitleMatcherTest {
         val r = matchOf(listOf("Spy x Family"), listOf(series), wantedYear = 2022, wantedEpisodes = 5)
         assertEquals("t", r.best?.id)
     }
+
+    @Test
+    fun shortNumericTitleResolves() {
+        val hit = Cand("86", listOf("86"), "TV", 2021)
+        val r = matchOf(listOf("86"), listOf(hit), wantedYear = 2021)
+        assertEquals("86", r.best?.id)
+    }
+
+    @Test
+    fun lowSimilarityCandidateIsNotGuessed() {
+        val spinoff = Cand("s", listOf("Sword Art Online Alternative: Gun Gale Online"), "TV", 2018)
+        val r = matchOf(listOf("Sword Art Online: Alicization"), listOf(spinoff), wantedYear = 2018)
+        assertNull(r.best)
+        assertNull(r.guess)
+    }
+
+    @Test
+    fun franchiseTrailingNumberMatchesSubtitledCandidate() {
+        val hit = Cand("p5", listOf("Persona 5 the Animation"), "TV", 2018)
+        val r = matchOf(listOf("Persona 5"), listOf(hit), wantedYear = 2018)
+        assertEquals("p5", r.guess?.id)
+    }
 }

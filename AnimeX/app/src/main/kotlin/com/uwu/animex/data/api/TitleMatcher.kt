@@ -13,7 +13,7 @@ object TitleMatcher {
         val guess: T? = best,
     )
 
-    private const val MIN_TITLE_LENGTH = 3
+    private const val MIN_TITLE_LENGTH = 2
     private const val MAX_QUERY_LENGTH = 64
     private const val MAX_QUERIES = 9
     private const val MAX_SOURCES = 5
@@ -26,6 +26,7 @@ object TitleMatcher {
     private const val MIN_CANDIDATE_SIMILARITY = 0.55
     private const val MAX_CANDIDATES = 8
     private const val GUESS_SCORE = 0.6
+    private const val MIN_GUESS_SIMILARITY = 0.75
     private const val PARTIAL_MIN_LENGTH = 6
     private const val PARTIAL_BASE = 0.7
     private const val PARTIAL_WEIGHT = 0.2
@@ -136,7 +137,7 @@ object TitleMatcher {
     private fun strip(title: String): String =
         stripWith(title, BRACKETS, " ").ifEmpty { stripWith(title, BRACKET_WRAP, "$1") }
 
-    private fun stripWith(
+    private fun stripWithoutTrailing(
         title: String,
         brackets: Regex,
         replacement: String,
@@ -153,6 +154,16 @@ object TitleMatcher {
             .replace(ROMAN_SEASON, " ")
             .replace(SPACES, " ")
             .trim(' ', ':', '-', '~')
+
+    private fun stripKeepTrailingNumber(title: String): String =
+        stripWithoutTrailing(title, BRACKETS, " ").ifEmpty { stripWithoutTrailing(title, BRACKET_WRAP, "$1") }
+
+    private fun stripWith(
+        title: String,
+        brackets: Regex,
+        replacement: String,
+    ): String =
+        stripWithoutTrailing(title, brackets, replacement)
             .replace(TRAILING_NUMBER, "")
             .trim(' ', ':', '-', '~')
 
@@ -168,7 +179,7 @@ object TitleMatcher {
             .replace(SPACES, " ")
             .trim()
 
-    private fun seasonOf(title: String): Int? {
+    private fun explicitSeasonOf(title: String): Int? {
         val clean = coreOf(title)
         ORDINAL_SEASON
             .find(clean)
@@ -195,18 +206,20 @@ object TitleMatcher {
             ?.get(1)
             ?.toIntOrNull()
             ?.let { return it }
-        ROMAN_SEASON
+        return ROMAN_SEASON
             .find(clean)
             ?.groupValues
             ?.get(1)
             ?.let { ROMANS[it] }
-            ?.let { return it }
-        return TRAILING_NUMBER
-            .find(clean)
-            ?.groupValues
-            ?.get(1)
-            ?.toIntOrNull()
     }
+
+    private fun seasonOf(title: String): Int? =
+        explicitSeasonOf(title)
+            ?: TRAILING_NUMBER
+                .find(coreOf(title))
+                ?.groupValues
+                ?.get(1)
+                ?.toIntOrNull()
 
     private fun partOf(title: String): Int? {
         val clean = title.replace(BRACKETS, " ")
@@ -225,7 +238,8 @@ object TitleMatcher {
 
     private fun isLatin(s: String): Boolean {
         val letters = s.filter { it.isLetter() }
-        return letters.isNotEmpty() && letters.count { it.code < 0x250 } * 10 >= letters.length * 8
+        if (letters.isEmpty()) return s.any { it.isDigit() }
+        return letters.count { it.code < 0x250 } * 10 >= letters.length * 8
     }
 
     private fun kindsOfWanted(
@@ -338,6 +352,7 @@ object TitleMatcher {
         val exactKeys: Set<String>,
         val bases: List<Pair<String, List<String>>>,
         val season: Int,
+        val trailingSeasonOnly: Boolean,
         val part: Int?,
         val kinds: Set<Kind>?,
         val year: Int?,
@@ -386,9 +401,14 @@ object TitleMatcher {
         }
 
         val candSeason = own.firstNotNullOfOrNull { seasonOf(it) } ?: syn.firstNotNullOfOrNull { seasonOf(it) }
+        val candHasTrailingNumber =
+            wanted.trailingSeasonOnly &&
+                candSeason == null &&
+                (own + syn).any { normalizeTokens(it).contains(wanted.season.toString()) }
         val seasonAdj =
             when {
                 candSeason == null && wanted.season == 1 -> 0.05
+                candHasTrailingNumber -> 0.0
                 candSeason == null -> -0.25
                 candSeason == wanted.season -> 0.1
                 else -> -0.5
@@ -461,7 +481,7 @@ object TitleMatcher {
             best
                 ?: ranked
                     .firstOrNull { !it.episodeMismatch }
-                    ?.takeIf { it.exact || it.score >= GUESS_SCORE }
+                    ?.takeIf { it.exact || (it.score >= GUESS_SCORE && it.similarity >= MIN_GUESS_SIMILARITY) }
                     ?.item
         val shortlist =
             ranked
@@ -495,17 +515,28 @@ object TitleMatcher {
         val wantsSpecial =
             sources.any { SPECIAL_HINT.containsMatchIn(it) } ||
                 wantedType?.let { EXTRA_WORD.containsMatchIn(it) || MOVIE_WORD.containsMatchIn(it) } == true
+        val explicitSeason = sources.firstNotNullOfOrNull { explicitSeasonOf(it) }
+        val detectedSeason = explicitSeason ?: sources.firstNotNullOfOrNull { seasonOf(it) }
+        val trailingSeasonOnly = explicitSeason == null && detectedSeason != null
         val wanted =
             Wanted(
                 exactKeys = sources.map { exactKey(it) }.toSet(),
                 bases =
                     sources
-                        .map { s ->
-                            val tokens = normalizeTokens(strip(s))
-                            tokens.joinToString("") to tokens
-                        }.filter { it.first.length >= 2 }
+                        .flatMap { s ->
+                            val stripped = normalizeTokens(strip(s))
+                            val withNum =
+                                if (trailingSeasonOnly) {
+                                    listOf(normalizeTokens(stripKeepTrailingNumber(s)))
+                                } else {
+                                    emptyList()
+                                }
+                            listOf(stripped) + withNum
+                        }.map { tokens -> tokens.joinToString("") to tokens }
+                        .filter { it.first.length >= 2 }
                         .distinctBy { it.first },
-                season = sources.firstNotNullOfOrNull { seasonOf(it) } ?: 1,
+                season = detectedSeason ?: 1,
+                trailingSeasonOnly = trailingSeasonOnly,
                 part = sources.firstNotNullOfOrNull { partOf(it) },
                 kinds = kindsOfWanted(wantedType, wantsSpecial),
                 year = wantedYear ?: sources.firstNotNullOfOrNull { yearIn(it) },
@@ -569,6 +600,6 @@ object TitleMatcher {
             .orEmpty()
             .split(',')
             .map { it.trim() }
-            .filter { it.length >= 3 }
+            .filter { it.length >= 2 }
             .take(5)
 }
