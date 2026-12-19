@@ -678,8 +678,7 @@ fun ManraPlayScreen(
                                     FilledTonalButton(
                                         onClick =
                                             hapticClick {
-                                                finished = false
-                                                lineIndex = 0
+                                                viewModel.replayChapter()
                                             },
                                         modifier = Modifier.fillMaxWidth().height(48.dp),
                                         shape = RoundedCornerShape(16.dp),
@@ -726,7 +725,7 @@ fun ManraPlayScreen(
                     onClick =
                         hapticClick {
                             if (lineIndex > 0) {
-                                lineIndex = (lineIndex - 1).coerceAtLeast(0)
+                                viewModel.previousLine()
                             } else {
                                 snackbar.show(scope, atStartMsg)
                             }
@@ -756,8 +755,7 @@ fun ManraPlayScreen(
                     onClick =
                         hapticClick {
                             autoPlay = false
-                            finished = false
-                            lineIndex = 0
+                            viewModel.replayChapter()
                         },
                     backdrop = backdrop,
                     size = barSize,
@@ -954,7 +952,11 @@ private fun ManraChapterCommentsSheet(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val session by UserSession.user.collectAsStateWithLifecycle()
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, skipPartiallyExpanded = true)
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
     val draftState = rememberTextFieldState()
     val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()

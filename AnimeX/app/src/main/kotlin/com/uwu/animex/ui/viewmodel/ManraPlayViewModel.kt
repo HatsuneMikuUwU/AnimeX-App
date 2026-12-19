@@ -233,6 +233,14 @@ class ManraPlayViewModel(
         }
     }
 
+    fun previousLine() {
+        _ui.update { it.copy(lineIndex = (it.lineIndex - 1).coerceAtLeast(0)) }
+    }
+
+    fun replayChapter() {
+        _ui.update { it.copy(finished = false, lineIndex = 0) }
+    }
+
     fun submitChoice(
         choice: ManraChoice,
         loggedIn: Boolean,
