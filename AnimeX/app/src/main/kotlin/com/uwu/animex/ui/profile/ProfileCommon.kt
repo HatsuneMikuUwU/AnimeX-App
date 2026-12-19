@@ -87,7 +87,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.background.screenContainerColor
@@ -338,8 +338,8 @@ private fun ProfileHero(user: ProfileInfo) {
                         .clip(RoundedCornerShape(30.dp))
                         .background(cs.surfaceContainer),
                 ) {
-                    AsyncImage(
-                        model = banner,
+                    SteadyAsyncImage(
+                        url = banner,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
@@ -416,8 +416,8 @@ private fun ProfileAvatarFrame(pic: String?) {
     val cs = MaterialTheme.colorScheme
     RotatingCookieFrame {
         if (!pic.isNullOrBlank()) {
-            AsyncImage(
-                model = pic,
+            SteadyAsyncImage(
+                url = pic,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

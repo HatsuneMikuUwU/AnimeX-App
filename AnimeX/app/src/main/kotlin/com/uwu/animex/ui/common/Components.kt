@@ -41,12 +41,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.uwu.animex.core.network.ConnectivityMonitor
@@ -139,16 +140,22 @@ fun Poster(
     val ctx = LocalPlatformContext.current
     var failed by remember(url) { mutableStateOf(false) }
     var attempt by remember(url) { mutableIntStateOf(0) }
-    var lastPainter by remember { mutableStateOf<Painter?>(null) }
+    var lastCacheKey by remember { mutableStateOf<MemoryCache.Key?>(null) }
     val domain = Api.activeDomain
     val data = remember(url, domain) { Api.absUrl(url) }
     val request =
-        remember(data, attempt, ctx) {
+        remember(data, attempt, ctx, keepPrevious) {
             ImageRequest
                 .Builder(ctx)
                 .data(data)
-                .crossfade(AppMotion.IMAGE_CROSSFADE_MS)
-                .apply { if (attempt > 0) memoryCacheKeyExtra("retry", attempt.toString()) }
+                .apply {
+                    if (keepPrevious) {
+                        val _ = placeholderMemoryCacheKey(Snapshot.withoutReadObservation { lastCacheKey })
+                    }
+                    if (attempt > 0) {
+                        val _ = memoryCacheKeyExtra("retry", attempt.toString())
+                    }
+                }.crossfade(AppMotion.IMAGE_CROSSFADE_MS)
                 .build()
         }
     Box(
@@ -164,10 +171,9 @@ fun Poster(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
-                placeholder = if (keepPrevious) lastPainter else null,
                 onSuccess = {
                     failed = false
-                    if (keepPrevious) lastPainter = it.painter
+                    if (keepPrevious) lastCacheKey = it.result.memoryCacheKey
                 },
                 onError = { failed = true },
             )

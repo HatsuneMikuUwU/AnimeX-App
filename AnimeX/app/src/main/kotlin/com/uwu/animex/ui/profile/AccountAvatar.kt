@@ -25,7 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
+import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.AppStrings
@@ -51,8 +51,8 @@ fun AccountAvatar(
             SyncSource.LOCAL -> null
         }
     if (!pic.isNullOrBlank()) {
-        AsyncImage(
-            model = pic,
+        SteadyAsyncImage(
+            url = pic,
             contentDescription = AppStrings.get(R.string.nav_profile),
             contentScale = ContentScale.Crop,
             modifier =

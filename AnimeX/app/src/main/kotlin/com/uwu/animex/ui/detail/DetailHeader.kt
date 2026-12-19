@@ -121,6 +121,7 @@ internal fun Header(
                 m.resolvedPoster(artworkOverrides),
                 Modifier.size(120.dp, 180.dp),
                 18.dp,
+                keepPrevious = true,
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
@@ -292,6 +293,7 @@ internal fun HeaderLandscape(
                 .width(170.dp)
                 .aspectRatio(2f / 3f),
             18.dp,
+            keepPrevious = true,
         )
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {

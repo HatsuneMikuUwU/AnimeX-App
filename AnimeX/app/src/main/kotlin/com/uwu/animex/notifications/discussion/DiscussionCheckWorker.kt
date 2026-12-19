@@ -9,7 +9,9 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.uwu.animex.core.network.RequestPriority
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.core.network.withRequestPriority
 import com.uwu.animex.core.notification.NotificationCadence
 import com.uwu.animex.core.notification.NotificationPrefs
 import java.util.concurrent.TimeUnit
@@ -24,7 +26,7 @@ class DiscussionCheckWorker(
         val prefs = NotificationPrefs.state.value
         val enabled = prefs.enabled && prefs.discussions
         if (!adjust(app, enabled)) return Result.success()
-        return runSuspendCatching { DiscussionNotificationService.checkAll(app) }
+        return runSuspendCatching { withRequestPriority(RequestPriority.Background) { DiscussionNotificationService.checkAll(app) } }
             .fold({ Result.success() }, { Result.retry() })
     }
 

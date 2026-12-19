@@ -79,7 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
+import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.UserSession
@@ -299,8 +299,8 @@ fun ManraCastScreen(
                                         },
                                     ),
                         ) { poseUrl ->
-                            AsyncImage(
-                                model = poseUrl,
+                            SteadyAsyncImage(
+                                url = poseUrl,
                                 contentDescription = displayName,
                                 contentScale = ContentScale.Crop,
                                 alignment = Alignment.TopCenter,

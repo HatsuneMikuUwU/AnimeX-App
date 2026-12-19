@@ -2,6 +2,7 @@ package com.uwu.animex.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.uwu.animex.core.cache.RevisitCooldown
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.ui.common.UiState
@@ -16,6 +17,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 private const val RECONNECT_DEBOUNCE_MS = 800L
 
@@ -25,6 +29,8 @@ open class LoadViewModel<T>(
     initial: (() -> T?)? = null,
     private val needsRevalidate: (() -> Boolean)? = null,
     private val revalidateLoader: (suspend () -> T)? = null,
+    revisitCooldown: Duration = 5.minutes,
+    private val pullCooldown: Duration = 5.seconds,
 ) : ViewModel() {
     private val _state =
         MutableStateFlow<UiState<T>>(
@@ -40,6 +46,7 @@ open class LoadViewModel<T>(
 
     private var loadJob: Job? = null
     private var generation = 0
+    private val cooldown = RevisitCooldown(revisitCooldown)
 
     protected fun updateReadyValue(value: T) {
         _state.value = UiState.Ready(value)
@@ -53,7 +60,10 @@ open class LoadViewModel<T>(
             viewModelScope.launch {
                 try {
                     val result = block()
-                    if (gen == generation) _state.value = UiState.Ready(result)
+                    if (gen == generation) {
+                    _state.value = UiState.Ready(result)
+                    cooldown.fetched()
+                }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -82,7 +92,10 @@ open class LoadViewModel<T>(
             val gen = generation
             try {
                 val result = revalidateLoader?.invoke() ?: loader(true)
-                if (gen == generation) _state.value = UiState.Ready(result)
+                if (gen == generation) {
+                    _state.value = UiState.Ready(result)
+                    cooldown.fetched()
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -90,10 +103,19 @@ open class LoadViewModel<T>(
         }
     }
 
+    fun refreshOnRevisit() {
+        if (_state.value is UiState.Ready && cooldown.due()) {
+            refresh(force = true, showIndicator = false)
+        }
+    }
+
     fun refresh(
         force: Boolean = true,
         showIndicator: Boolean = force,
     ) {
+        if (force && showIndicator && _state.value is UiState.Ready && !cooldown.due(pullCooldown)) {
+            return
+        }
         generation++
         val gen = generation
         loadJob?.cancel()
@@ -108,6 +130,7 @@ open class LoadViewModel<T>(
                     val result = loader(force)
                     if (gen == generation) {
                         _state.value = UiState.Ready(result)
+                        cooldown.fetched()
                     }
                 } catch (e: CancellationException) {
                     throw e

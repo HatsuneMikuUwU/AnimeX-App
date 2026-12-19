@@ -74,6 +74,7 @@ class HostRateLimiterInterceptor : Interceptor {
         state: HostState,
         chain: Interceptor.Chain,
     ) {
+        val priority = AmbientRequestPriority.currentForThread()
         val waitMs =
             synchronized(state) {
                 val now = System.currentTimeMillis()
@@ -83,12 +84,29 @@ class HostRateLimiterInterceptor : Interceptor {
                     state.currentIntervalMs = state.policy.minIntervalMs
                 }
 
+                val reserve =
+                    when (priority) {
+                        RequestPriority.Interactive -> 1
+                        RequestPriority.Prefetch -> PREFETCH_RESERVE
+                        RequestPriority.Background -> BACKGROUND_RESERVE
+                    }
+
+                // Background & prefetch yield immediately when cooldown is active or headroom is reserved for the UI.
+                if (priority != RequestPriority.Interactive) {
+                    val rem = state.lastRemaining
+                    val lowHeadroom =
+                        state.policy.trackHeadroom && rem != null && rem - state.inFlight <= reserve && state.resetAtMs > now
+                    if (state.blockedUntilMs > now || lowHeadroom) {
+                        return@synchronized -1L
+                    }
+                }
+
                 // Stale-aware headroom: subtract currently in-flight requests from the last
                 // server-reported remaining count so parallel callers do not overshoot together.
                 val headroomBlockUntil =
                     if (state.policy.trackHeadroom) {
                         val rem = state.lastRemaining
-                        if (rem != null && rem - state.inFlight <= 1 && state.resetAtMs > now) {
+                        if (rem != null && rem - state.inFlight <= reserve && state.resetAtMs > now) {
                             state.resetAtMs
                         } else {
                             0L
@@ -191,6 +209,8 @@ class HostRateLimiterInterceptor : Interceptor {
     companion object {
         private const val MAX_QUEUE_WAIT_MS = 20_000L
         private const val LOW_BUDGET_THRESHOLD = 8
+        private const val PREFETCH_RESERVE = 3
+        private const val BACKGROUND_RESERVE = 6
         private const val DEFAULT_429_COOLDOWN_MS = 5_000L
         private const val DEFAULT_EMPTY_BUCKET_COOLDOWN_MS = 2_000L
         private const val MAX_ADAPTIVE_INTERVAL_MS = 3_000L
