@@ -1452,4 +1452,7 @@
     <string name="str_waifu_manage_hint">Arrange the order and visibility of Waifu shown on your Animein profile.</string>
     <string name="str_waifu_visible">Shown on profile</string>
     <string name="str_waifu_hidden">Hidden</string>
+    <string name="notif_group_episodes">Episodes</string>
+    <string name="notif_group_social">Discussions &amp; Community</string>
+    <string name="notif_group_app">App &amp; Announcements</string>
 </resources>

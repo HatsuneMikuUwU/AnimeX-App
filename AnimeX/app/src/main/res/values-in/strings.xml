@@ -1452,4 +1452,7 @@
     <string name="str_waifu_manage_hint">Atur urutan dan visibilitas Waifu yang tampil di profil Animein kamu.</string>
     <string name="str_waifu_visible">Tampil di profil</string>
     <string name="str_waifu_hidden">Disembunyikan</string>
+    <string name="notif_group_episodes">Episode</string>
+    <string name="notif_group_social">Diskusi &amp; Komunitas</string>
+    <string name="notif_group_app">Aplikasi &amp; Pengumuman</string>
 </resources>

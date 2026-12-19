@@ -18,7 +18,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.core.AppScope
+import com.uwu.animex.core.notification.NotificationCadence
 import com.uwu.animex.data.local.AppLanguagePrefs
+import com.uwu.animex.notifications.discussion.DiscussionNotificationService
+import com.uwu.animex.notifications.schedule.EpisodeNotificationService
+import kotlinx.coroutines.launch
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ThemeMode
 import com.uwu.animex.ui.navigation.App
@@ -69,6 +74,13 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         AppLanguagePrefs.syncFromSystem(this)
         applyDisplayRefreshRate()
+        if (NotificationCadence.markOpened(this)) {
+            val app = applicationContext
+            AppScope.io.launch {
+                runCatching { EpisodeNotificationService.schedule(app) }
+                runCatching { DiscussionNotificationService.sync(app) }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

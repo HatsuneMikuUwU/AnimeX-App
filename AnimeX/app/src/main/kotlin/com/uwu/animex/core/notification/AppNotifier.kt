@@ -1,6 +1,7 @@
 package com.uwu.animex.core.notification
 
 import android.app.NotificationChannel
+import android.app.NotificationChannelGroup
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -31,6 +32,9 @@ object AppNotifier {
     private const val TAG_EPISODES = "episode_alerts_tag"
     private const val TAG_DISCUSSIONS = "discussion_alerts_tag"
     private const val TAG_ANNOUNCEMENTS = "dev_announcements_tag"
+    private const val CHANNEL_GROUP_EPISODES = "group_episodes"
+    private const val CHANNEL_GROUP_SOCIAL = "group_social"
+    private const val CHANNEL_GROUP_APP = "group_app"
     private const val GROUP_EPISODES = "com.uwu.animex.EPISODES"
     private const val GROUP_DISCUSSIONS = "com.uwu.animex.DISCUSSIONS"
     private const val ID_EPISODES_SUMMARY = 7100
@@ -68,6 +72,13 @@ object AppNotifier {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.deleteNotificationChannel(LEGACY_CHANNEL_EPISODES)
         nm.deleteNotificationChannel(LEGACY_CHANNEL_EPISODE_CHECK)
+        nm.createNotificationChannelGroups(
+            listOf(
+                NotificationChannelGroup(CHANNEL_GROUP_EPISODES, context.getString(R.string.notif_group_episodes)),
+                NotificationChannelGroup(CHANNEL_GROUP_SOCIAL, context.getString(R.string.notif_group_social)),
+                NotificationChannelGroup(CHANNEL_GROUP_APP, context.getString(R.string.notif_group_app)),
+            ),
+        )
         nm.createNotificationChannels(
             listOf(
                 NotificationChannel(
@@ -76,6 +87,7 @@ object AppNotifier {
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = context.getString(R.string.episode_channel_description)
+                    group = CHANNEL_GROUP_EPISODES
                     enableVibration(true)
                 },
                 NotificationChannel(
@@ -84,6 +96,7 @@ object AppNotifier {
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = context.getString(R.string.episode_channel_watching_description)
+                    group = CHANNEL_GROUP_EPISODES
                     enableVibration(true)
                 },
                 NotificationChannel(
@@ -92,14 +105,7 @@ object AppNotifier {
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = context.getString(R.string.episode_channel_plan_to_watch_description)
-                    enableVibration(true)
-                },
-                NotificationChannel(
-                    CHANNEL_APP_UPDATE,
-                    context.getString(R.string.update_channel_name),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    description = context.getString(R.string.update_channel_description)
+                    group = CHANNEL_GROUP_EPISODES
                     enableVibration(true)
                 },
                 NotificationChannel(
@@ -108,6 +114,16 @@ object AppNotifier {
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = context.getString(R.string.discussion_channel_description)
+                    group = CHANNEL_GROUP_SOCIAL
+                    enableVibration(true)
+                },
+                NotificationChannel(
+                    CHANNEL_APP_UPDATE,
+                    context.getString(R.string.update_channel_name),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = context.getString(R.string.update_channel_description)
+                    group = CHANNEL_GROUP_APP
                     enableVibration(true)
                 },
                 NotificationChannel(
@@ -116,6 +132,7 @@ object AppNotifier {
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = context.getString(R.string.announcement_channel_description)
+                    group = CHANNEL_GROUP_APP
                     enableVibration(true)
                 },
             ),
@@ -282,7 +299,7 @@ object AppNotifier {
 
         val nm = NotificationManagerCompat.from(context)
 
-        nm.notify(TAG_EPISODES, "$movieId:${episode ?: 0}".hashCode(), notif)
+        nm.notify(TAG_EPISODES, movieId.hashCode(), notif)
         nm.notify(ID_EPISODES_SUMMARY, episodesSummary(context, channelId))
         return true
     }
