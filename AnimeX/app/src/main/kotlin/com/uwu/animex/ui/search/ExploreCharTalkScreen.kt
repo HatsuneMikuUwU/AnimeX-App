@@ -23,7 +23,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -40,8 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -54,8 +51,6 @@ import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -103,12 +98,10 @@ import coil3.request.ImageRequest
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.NpcTalkChoice
-import com.uwu.animex.data.user.NpcTalkLine
 import com.uwu.animex.data.user.NpcTalkSession
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
@@ -124,11 +117,6 @@ import kotlinx.coroutines.launch
 
 private const val TYPEWRITER_CHAR_DELAY_MS = 22L
 
-private data class TalkLogEntry(
-    val speaker: String,
-    val text: String,
-    val isUser: Boolean = false,
-)
 
 @Suppress("UNUSED_PARAMETER")
 @Composable
@@ -154,8 +142,6 @@ fun ExploreCharTalkScreen(
     var lastBg by remember(npcId) { mutableStateOf<String?>(null) }
     var lastSprite by remember(npcId) { mutableStateOf<String?>(null) }
     var pendingPlayerText by remember(npcId) { mutableStateOf<String?>(null) }
-    var log by remember(npcId) { mutableStateOf<List<TalkLogEntry>>(emptyList()) }
-    var showLogSheet by remember(npcId) { mutableStateOf(false) }
     var showChatInput by remember(npcId) { mutableStateOf(false) }
 
     val draftState = rememberTextFieldState()
@@ -173,20 +159,6 @@ fun ExploreCharTalkScreen(
         }
     }
 
-    fun appendLinesToLog(lines: List<NpcTalkLine>) {
-        val added =
-            lines
-                .filter { it.text.isNotBlank() }
-                .map { line ->
-                    TalkLogEntry(
-                        speaker = line.speakerName.ifBlank { npcName.ifBlank { "Narasi" } },
-                        text = line.text,
-                    )
-                }
-        if (added.isNotEmpty()) {
-            log = (log + added).takeLast(60)
-        }
-    }
 
     fun initTalk() {
         if (!loggedIn) {
@@ -209,7 +181,6 @@ fun ExploreCharTalkScreen(
                                 null
                             }
                     }
-                    appendLinesToLog(next.lines)
                 }.onFailure { err ->
                     error = err.message ?: "Gagal memulai obrolan karakter"
                 }
@@ -224,9 +195,6 @@ fun ExploreCharTalkScreen(
             sending = true
             val spoken = choice.text.ifBlank { choice.flag }
             pendingPlayerText = spoken
-            if (spoken.isNotBlank()) {
-                log = (log + TalkLogEntry(speaker = "Kamu", text = spoken, isUser = true)).takeLast(60)
-            }
             runSuspendCatching {
                 UserApi.npcTalkChoose(
                     npcId = npcId,
@@ -238,7 +206,6 @@ fun ExploreCharTalkScreen(
                 session = next
                 lineIndex = 0
                 pendingPlayerText = null
-                appendLinesToLog(next.lines)
             }.onFailure { err ->
                 pendingPlayerText = null
                 snackbar.show(scope, err.message ?: "Gagal mengirim pilihan")
@@ -256,7 +223,6 @@ fun ExploreCharTalkScreen(
         scope.launch {
             sending = true
             pendingPlayerText = text
-            log = (log + TalkLogEntry(speaker = "Kamu", text = text, isUser = true)).takeLast(60)
             runSuspendCatching {
                 UserApi.npcTalkSend(
                     npcId = npcId,
@@ -268,7 +234,6 @@ fun ExploreCharTalkScreen(
                 session = next
                 lineIndex = 0
                 pendingPlayerText = null
-                appendLinesToLog(next.lines)
             }.onFailure { err ->
                 pendingPlayerText = null
                 snackbar.show(scope, err.message ?: "Gagal mengirim pesan")
@@ -674,20 +639,6 @@ fun ExploreCharTalkScreen(
                     )
                 }
             }
-            if (log.isNotEmpty()) {
-                FloatingGlassButton(
-                    contentDescription = "Riwayat dialog",
-                    onClick = hapticClick { showLogSheet = true },
-                    backdrop = backdrop,
-                    size = barHeight,
-                ) {
-                    Icon(
-                        Icons.Outlined.History,
-                        contentDescription = null,
-                        tint = cs.onSurface,
-                    )
-                }
-            }
         }
 
         AnimatedVisibility(
@@ -708,60 +659,6 @@ fun ExploreCharTalkScreen(
         )
     }
 
-    if (showLogSheet) {
-        AppModalBottomSheet(onDismissRequest = { showLogSheet = false }) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            ) {
-                Text(
-                    text = "Riwayat Dialog",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
-                LazyColumn(
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(log) { entry ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(if (entry.isUser) cs.primaryContainer else cs.secondaryContainer),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Person,
-                                    contentDescription = null,
-                                    tint = if (entry.isUser) cs.onPrimaryContainer else cs.onSecondaryContainer,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = entry.speaker,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (entry.isUser) cs.primary else cs.secondary,
-                                )
-                                Text(
-                                    text = entry.text,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = cs.onSurface,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable
