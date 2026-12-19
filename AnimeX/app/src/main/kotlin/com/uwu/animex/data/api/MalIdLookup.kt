@@ -68,7 +68,6 @@ object MalIdLookup {
         val data: List<MalItem>? = null,
     )
 
-    private const val LEGACY_PREF_NAME = "animex_id_map_cache"
     private const val CACHE_FILE = "mal_id_map.json"
     private const val ENDPOINT = "https://api.myanimelist.net/v2/anime"
     private const val FIELDS = "alternative_titles,media_type,num_episodes,start_date,start_season"
@@ -105,36 +104,16 @@ object MalIdLookup {
                 f to cacheGeneration
             }
         AppScope.io.launch {
-            if (target.isFile) {
-                val loaded =
-                    runCatching {
-                        gson.fromJson<Map<String, String>>(
-                            target.readText(),
-                            object : TypeToken<Map<String, String>>() {}.type,
-                        )
-                    }.getOrNull()
-                if (loaded != null) {
-                    synchronized(diskMap) {
-                        if (gen == cacheGeneration) loaded.forEach { (k, v) -> diskMap.putIfAbsent(k, v) }
-                    }
-                }
-            } else {
-                // Migrasi satu kali dari SharedPreferences lama ke cacheDir lalu hapus file lama.
-                val legacy = app.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE)
-                val oldEntries = legacy.all
-                var migrated = false
-                if (oldEntries.isNotEmpty()) {
-                    synchronized(diskMap) {
-                        if (gen == cacheGeneration) {
-                            oldEntries.forEach { (k, v) ->
-                                val raw = v as? String ?: return@forEach
-                                if (diskMap.putIfAbsent(k, raw) == null) migrated = true
-                            }
-                        }
-                    }
-                }
-                if (migrated) scheduleSave()
-                runCatching { app.deleteSharedPreferences(LEGACY_PREF_NAME) }
+            if (!target.isFile) return@launch
+            val loaded =
+                runCatching {
+                    gson.fromJson<Map<String, String>>(
+                        target.readText(),
+                        object : TypeToken<Map<String, String>>() {}.type,
+                    )
+                }.getOrNull() ?: return@launch
+            synchronized(diskMap) {
+                if (gen == cacheGeneration) loaded.forEach { (k, v) -> diskMap.putIfAbsent(k, v) }
             }
         }
     }

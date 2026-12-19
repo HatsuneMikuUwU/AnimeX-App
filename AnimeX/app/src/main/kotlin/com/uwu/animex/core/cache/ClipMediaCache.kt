@@ -13,10 +13,8 @@ import java.io.File
 object ClipMediaCache {
     const val DIR = "cuplix_media"
     const val INDEX_DB = "cuplix_media_index.db"
-    private const val LEGACY_INDEX_DB = "exoplayer_internal.db"
     private const val MAX_BYTES = 256L * 1024 * 1024
     private const val MAX_AGE_MS = 14L * 24 * 60 * 60 * 1000
-    private val SQLITE_SUFFIXES = listOf("", "-journal", "-wal", "-shm")
 
     @Volatile
     private var cache: SimpleCache? = null
@@ -54,20 +52,12 @@ object ClipMediaCache {
     }
 
     private fun create(app: Context): SimpleCache {
-        discardLegacyIndex(app)
         val index = IndexDatabase(app, File(app.cacheDir, INDEX_DB))
         return SimpleCache(
             File(app.cacheDir, DIR),
             LeastRecentlyUsedCacheEvictor(MAX_BYTES),
             index,
         )
-    }
-
-    private fun discardLegacyIndex(app: Context) {
-        val legacy = app.getDatabasePath(LEGACY_INDEX_DB)
-        SQLITE_SUFFIXES.forEach { suffix ->
-            runCatching { File(legacy.parentFile, legacy.name + suffix).delete() }
-        }
     }
 }
 

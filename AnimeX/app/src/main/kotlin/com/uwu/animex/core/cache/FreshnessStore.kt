@@ -21,7 +21,6 @@ import java.util.concurrent.TimeUnit
  * resets freshness alongside cached payloads instead of leaving stale markers behind.
  */
 object FreshnessStore {
-    private const val LEGACY_PREF_FILE = "animex_freshness"
     private const val CACHE_FILE = "freshness_store.json"
     private const val DEFAULT_OWNER = "0"
     private const val SAVE_DELAY_MS = 1_500L
@@ -56,18 +55,6 @@ object FreshnessStore {
                     )
                 }.getOrNull()
             loaded?.forEach { (k, v) -> if (v > 0L) timestamps[k] = v }
-        } else {
-            // Migrasi satu kali dari SharedPreferences lama ke cacheDir lalu hapus file lama.
-            val legacy = app.getSharedPreferences(LEGACY_PREF_FILE, Context.MODE_PRIVATE)
-            val oldEntries = legacy.all
-            if (oldEntries.isNotEmpty()) {
-                oldEntries.forEach { (k, v) ->
-                    val ts = (v as? Number)?.toLong() ?: return@forEach
-                    if (ts > 0L) timestamps[k] = ts
-                }
-                scheduleSave()
-            }
-            runCatching { app.deleteSharedPreferences(LEGACY_PREF_FILE) }
         }
     }
 
