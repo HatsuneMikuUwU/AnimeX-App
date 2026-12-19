@@ -1,0 +1,568 @@
+@file:OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+)
+
+package com.uwu.animex.ui.detail
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthReject
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.then
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.uwu.animex.R
+import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.model.ExploreItem
+import com.uwu.animex.ui.common.AppDatePickerDialog
+import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.BadgeStyle
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogConfirmButton
+import com.uwu.animex.ui.common.ExpressiveToggleChip
+import com.uwu.animex.ui.common.ShapedIconBadge
+import com.uwu.animex.ui.common.SheetItemSurface
+import com.uwu.animex.ui.common.SheetOptionItem
+import com.uwu.animex.ui.common.SingleItemShape
+import com.uwu.animex.ui.common.formatReadableDate
+import com.uwu.animex.ui.common.groupedItemShape
+import com.uwu.animex.ui.common.hapticClick
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+
+@Composable
+internal fun MovieEditFieldEditor(
+    field: MovieEditField,
+    currentValue: String,
+    genres: List<ExploreItem>,
+    genresLoading: Boolean,
+    genresError: String?,
+    onRetryGenres: () -> Unit,
+    busy: Boolean,
+    errorMsg: String?,
+    onClearError: () -> Unit,
+    onBindSubmit: (() -> Unit) -> Unit,
+    onSubmit: (String) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val textState = rememberTextFieldState(initialText = currentValue)
+    val initialDate = remember(field, currentValue) { parseDateParts(currentValue) }
+    val dayState = rememberTextFieldState(initialText = initialDate.first)
+    val monthState = rememberTextFieldState(initialText = initialDate.second)
+    val yearState = rememberTextFieldState(initialText = initialDate.third)
+    var showDatePicker by remember(field) { mutableStateOf(false) }
+
+    var selectedType by remember(field, currentValue) {
+        val normalized =
+            when (currentValue.trim().lowercase(Locale.ROOT)) {
+                "series", "serial" -> "TV"
+                else -> currentValue.trim()
+            }
+        mutableStateOf(
+            ANIME_TYPES.firstOrNull { it.equals(normalized, ignoreCase = true) } ?: ANIME_TYPES.first(),
+        )
+    }
+
+    val initialGenreNames =
+        remember(field, currentValue) {
+            currentValue
+                .split(",")
+                .map { it.trim().lowercase(Locale.ROOT) }
+                .filter { it.isNotEmpty() }
+                .toSet()
+        }
+    var selectedGenreIds by remember(field, genres) {
+        mutableStateOf(
+            genres
+                .filter { it.displayName.trim().lowercase(Locale.ROOT) in initialGenreNames }
+                .mapNotNull { it.id?.trim()?.takeIf { id -> id.isNotEmpty() } }
+                .toSet(),
+        )
+    }
+    var localValidationError by remember(field) { mutableStateOf<String?>(null) }
+
+    if (showDatePicker) {
+        val pickerState =
+            rememberDatePickerState(
+                initialSelectedDateMillis =
+                    millisFromDateParts(
+                        dayState.text.toString(),
+                        monthState.text.toString(),
+                        yearState.text.toString(),
+                    ),
+            )
+        AppDatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            shape = MaterialTheme.shapes.extraLarge,
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_save)) {
+                    pickerState.selectedDateMillis?.let { ms ->
+                        val cal =
+                            Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                                timeInMillis = ms
+                            }
+                        dayState.setTextAndPlaceCursorAtEnd(
+                            String.format(Locale.US, "%02d", cal.get(Calendar.DAY_OF_MONTH)),
+                        )
+                        monthState.setTextAndPlaceCursorAtEnd(
+                            String.format(Locale.US, "%02d", cal.get(Calendar.MONTH) + 1),
+                        )
+                        yearState.setTextAndPlaceCursorAtEnd(
+                            String.format(Locale.US, "%04d", cal.get(Calendar.YEAR)),
+                        )
+                        localValidationError = null
+                        onClearError()
+                    }
+                    showDatePicker = false
+                }
+            },
+            dismissButton = {
+                DialogCancelButton(AppStrings.get(R.string.str_cancel)) {
+                    showDatePicker = false
+                }
+            },
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
+
+    SideEffect {
+        onBindSubmit {
+            localValidationError = null
+            onClearError()
+            val payloadValue =
+                when (field) {
+                    MovieEditField.TITLE,
+                    MovieEditField.SYNONYMS,
+                    MovieEditField.SYNOPSIS,
+                    MovieEditField.STUDIO,
+                    -> {
+                        val v = textState.text.toString().trim()
+                        if (v.isEmpty()) {
+                            localValidationError = AppStrings.get(R.string.str_edit_info_validation_empty)
+                            null
+                        } else {
+                            v
+                        }
+                    }
+
+                    MovieEditField.TYPE -> selectedType
+
+                    MovieEditField.AIRED_START,
+                    MovieEditField.AIRED_END,
+                    -> {
+                        val dStr = dayState.text.toString().trim()
+                        val mStr = monthState.text.toString().trim()
+                        val yStr = yearState.text.toString().trim()
+                        if (dStr.isEmpty() && mStr.isEmpty() && yStr.isEmpty()) {
+                            localValidationError = AppStrings.get(R.string.str_edit_info_validation_date)
+                            null
+                        } else {
+                            val d = dStr.toIntOrNull() ?: 0
+                            val m = mStr.toIntOrNull() ?: 0
+                            val y = yStr.toIntOrNull() ?: 0
+                            if ((dStr.isNotEmpty() && d !in 1..31) ||
+                                (mStr.isNotEmpty() && m !in 1..12) ||
+                                (yStr.isNotEmpty() && y !in 1900..2100)
+                            ) {
+                                localValidationError = AppStrings.get(R.string.str_edit_info_validation_date)
+                                null
+                            } else {
+                                String.format(Locale.US, "%04d-%02d-%02d", y, m, d)
+                            }
+                        }
+                    }
+
+                    MovieEditField.GENRE -> {
+                        val chosen = genres.filter { it.id?.trim() in selectedGenreIds }
+                        if (chosen.isEmpty()) {
+                            localValidationError = AppStrings.get(R.string.str_edit_info_validation_genre)
+                            null
+                        } else {
+                            val arr = JSONArray()
+                            chosen.forEach { item ->
+                                arr.put(
+                                    JSONObject()
+                                        .put("id", item.id?.trim().orEmpty())
+                                        .put("name", item.displayName),
+                                )
+                            }
+                            arr.toString()
+                        }
+                    }
+                }
+            if (payloadValue != null) {
+                onSubmit(payloadValue)
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        EditInfoBanner(AppStrings.get(field.hintRes))
+
+        val borderlessColors =
+            OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = Color.Transparent,
+                focusedBorderColor = Color.Transparent,
+                disabledBorderColor = Color.Transparent,
+            )
+
+        when (field) {
+            MovieEditField.TITLE,
+            MovieEditField.SYNONYMS,
+            MovieEditField.STUDIO,
+            -> {
+                SheetItemSurface(shape = SingleItemShape) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ShapedIconBadge(field.icon, contentDescription = AppStrings.get(field.labelRes))
+                        OutlinedTextField(
+                            state = textState,
+                            placeholder = { Text(AppStrings.get(field.labelRes)) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            enabled = !busy,
+                            colors = borderlessColors,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+
+            MovieEditField.SYNOPSIS -> {
+                SheetItemSurface(shape = SingleItemShape) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Box(Modifier.padding(top = 8.dp)) {
+                            ShapedIconBadge(field.icon, contentDescription = AppStrings.get(field.labelRes))
+                        }
+                        OutlinedTextField(
+                            state = textState,
+                            placeholder = { Text(AppStrings.get(field.labelRes)) },
+                            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 6, maxHeightInLines = 16),
+                            enabled = !busy,
+                            colors = borderlessColors,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+
+            MovieEditField.TYPE -> {
+                ANIME_TYPES.forEachIndexed { index, option ->
+                    SheetOptionItem(
+                        index = index,
+                        count = ANIME_TYPES.size,
+                        icon = Icons.Outlined.Category,
+                        label = AppStrings.animeType(option),
+                        selected = selectedType.equals(option, ignoreCase = true),
+                        onClick = {
+                            if (!busy) {
+                                selectedType = option
+                                localValidationError = null
+                                onClearError()
+                            }
+                        },
+                    )
+                }
+            }
+
+            MovieEditField.AIRED_START,
+            MovieEditField.AIRED_END,
+            -> {
+                val previewDate =
+                    buildString {
+                        val y = yearState.text.toString().trim()
+                        val m = monthState.text.toString().trim()
+                        val d = dayState.text.toString().trim()
+                        if (y.isNotEmpty() || m.isNotEmpty() || d.isNotEmpty()) {
+                            append(y.ifEmpty { "0000" }.padStart(4, '0'))
+                            append('-')
+                            append(m.ifEmpty { "00" }.padStart(2, '0'))
+                            append('-')
+                            append(d.ifEmpty { "00" }.padStart(2, '0'))
+                        }
+                    }
+                SheetItemSurface(
+                    shape = groupedItemShape(0, 2),
+                    onClick = { if (!busy) showDatePicker = true },
+                ) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ShapedIconBadge(Icons.Outlined.CalendarToday, contentDescription = null)
+                        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                            Text(
+                                text = AppStrings.get(field.labelRes),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = cs.onSurface,
+                            )
+                            val displayPreview =
+                                previewDate.takeIf { it.isNotBlank() }?.let { formatReadableDate(it) ?: it }.orEmpty()
+                            Text(
+                                text =
+                                    displayPreview.ifBlank {
+                                        AppStrings.get(R.string.str_edit_info_empty_value)
+                                    },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (displayPreview.isNotBlank()) cs.primary else cs.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            Icons.Outlined.ChevronRight,
+                            contentDescription = null,
+                            tint = cs.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                SheetItemSurface(shape = groupedItemShape(1, 2)) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        OutlinedTextField(
+                            state = dayState,
+                            label = {
+                                Text(
+                                    AppStrings.get(R.string.str_edit_info_day),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            placeholder = { Text(AppStrings.get(R.string.str_edit_info_day_hint)) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            enabled = !busy,
+                            colors = borderlessColors,
+                            modifier = Modifier.weight(1.15f),
+                        )
+                        OutlinedTextField(
+                            state = monthState,
+                            label = {
+                                Text(
+                                    AppStrings.get(R.string.str_edit_info_month),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            placeholder = { Text(AppStrings.get(R.string.str_edit_info_month_hint)) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            enabled = !busy,
+                            colors = borderlessColors,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            state = yearState,
+                            label = {
+                                Text(
+                                    AppStrings.get(R.string.str_edit_info_year),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            placeholder = { Text(AppStrings.get(R.string.str_edit_info_year_hint)) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(4)),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            enabled = !busy,
+                            colors = borderlessColors,
+                            modifier = Modifier.weight(1.15f),
+                        )
+                    }
+                }
+            }
+
+            MovieEditField.GENRE -> {
+                SheetItemSurface(shape = SingleItemShape) {
+                    when {
+                        genresLoading -> {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 28.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AppLoadingIndicator(modifier = Modifier.size(32.dp))
+                            }
+                        }
+
+                        genresError != null -> {
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = genresError,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = cs.error,
+                                )
+                                TextButton(
+                                    onClick = hapticClick { onRetryGenres() },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Text(AppStrings.get(R.string.str_retry))
+                                }
+                            }
+                        }
+
+                        else -> {
+                            FlowRow(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                genres.forEach { genreItem ->
+                                    val gid = genreItem.id?.trim().orEmpty()
+                                    val selected = gid in selectedGenreIds
+                                    ExpressiveToggleChip(
+                                        selected = selected,
+                                        onClick = {
+                                            if (!busy && gid.isNotEmpty()) {
+                                                selectedGenreIds =
+                                                    if (selected) selectedGenreIds - gid else selectedGenreIds + gid
+                                                localValidationError = null
+                                                onClearError()
+                                            }
+                                        },
+                                        label = genreItem.displayName,
+                                        enabled = !busy,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        val displayError = localValidationError ?: errorMsg
+        if (!displayError.isNullOrBlank()) {
+            Spacer(Modifier.height(8.dp))
+            SheetItemSurface(
+                shape = SingleItemShape,
+                container = cs.errorContainer,
+            ) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ShapedIconBadge(
+                        Icons.Outlined.ErrorOutline,
+                        style = BadgeStyle.Error,
+                        size = 34.dp,
+                        iconSize = 18.dp,
+                    )
+                    Text(
+                        text = displayError,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onErrorContainer,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun EditInfoBanner(text: String) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 12.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(cs.tertiaryContainer)
+            .padding(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.Info,
+            contentDescription = null,
+            tint = cs.onTertiaryContainer,
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = cs.onTertiaryContainer,
+        )
+    }
+}
