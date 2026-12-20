@@ -937,13 +937,14 @@ fun NobarScreen(
                         .widthIn(max = 300.dp)
                         .heightIn(max = 176.dp),
             ) {
+                val recentComments = remember(comments) { comments.takeLast(14).reversed() }
                 LazyColumn(
                     state = commentsListState,
                     verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom),
                     reverseLayout = true,
                     userScrollEnabled = commentsScrollable,
                 ) {
-                    items(comments.takeLast(14).reversed(), key = { it.id }, contentType = { "comment" }) { msg ->
+                    items(recentComments, key = { it.id }, contentType = { "comment" }) { msg ->
                         NobarFloatingCommentPill(
                             comment = msg,
                             onOpenProfile = onOpenProfile,

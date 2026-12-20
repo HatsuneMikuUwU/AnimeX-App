@@ -50,6 +50,7 @@ fun MovieGrid(
     asList: Boolean = false,
     gridState: androidx.compose.foundation.lazy.grid.LazyGridState = rememberLazyGridState(),
 ) {
+    val unique = remember(list) { list.distinctById() }
     LazyVerticalGrid(
         state = gridState,
         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
@@ -65,7 +66,7 @@ fun MovieGrid(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(
-            list.distinctById(),
+            unique,
             key = { it.listKey() },
             contentType = { if (asList) "newTitle" else "portrait" },
         ) { m ->

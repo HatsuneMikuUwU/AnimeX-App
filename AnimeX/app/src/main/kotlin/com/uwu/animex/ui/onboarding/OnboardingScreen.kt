@@ -234,14 +234,14 @@ fun OnboardingScreen(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             ) { index ->
-                val distance =
-                    ((pagerState.currentPage - index) + pagerState.currentPageOffsetFraction)
-                        .absoluteValue
-                        .coerceIn(0f, 1f)
                 OnboardingPageContent(
                     page = pages[index],
                     palette = paletteFor(index),
-                    distance = distance,
+                    distanceProvider = {
+                        ((pagerState.currentPage - index) + pagerState.currentPageOffsetFraction)
+                            .absoluteValue
+                            .coerceIn(0f, 1f)
+                    },
                 )
             }
 
@@ -338,7 +338,7 @@ private fun OnboardingHero(
     heroShape: Shape,
     accentShape: Shape,
     palette: Palette,
-    distance: Float,
+    distanceProvider: () -> Float,
     size: Dp,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -382,8 +382,9 @@ private fun OnboardingHero(
             Modifier
                 .size(size)
                 .graphicsLayer {
-                    alpha = 1f - distance
-                    val s = 1f - 0.2f * distance
+                    val d = distanceProvider()
+                    alpha = 1f - d
+                    val s = 1f - 0.2f * d
                     scaleX = s
                     scaleY = s
                 },
@@ -435,7 +436,7 @@ private fun OnboardingHero(
 private fun OnboardingPageContent(
     page: OnboardPage,
     palette: Palette,
-    distance: Float,
+    distanceProvider: () -> Float,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
@@ -447,7 +448,7 @@ private fun OnboardingPageContent(
             heroShape = page.heroShape,
             accentShape = page.accentShape,
             palette = palette,
-            distance = distance,
+            distanceProvider = distanceProvider,
             size = 280.dp,
         )
 
@@ -458,7 +459,7 @@ private fun OnboardingPageContent(
             style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.graphicsLayer { alpha = 1f - distance },
+            modifier = Modifier.graphicsLayer { alpha = 1f - distanceProvider() },
         )
         Spacer(Modifier.height(12.dp))
         Text(
@@ -466,7 +467,7 @@ private fun OnboardingPageContent(
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.graphicsLayer { alpha = 1f - distance },
+            modifier = Modifier.graphicsLayer { alpha = 1f - distanceProvider() },
         )
     }
 }

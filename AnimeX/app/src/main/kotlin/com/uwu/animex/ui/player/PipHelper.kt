@@ -116,6 +116,7 @@ object PipHelper {
     }
 
     fun onPlayerDisposed(activity: Activity?) {
+        lastActivity = null
         sourceRect = null
         playerActive = false
         isPlaying = false

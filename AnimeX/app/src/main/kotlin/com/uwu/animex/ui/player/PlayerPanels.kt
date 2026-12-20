@@ -7,8 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -79,7 +78,7 @@ internal val SLEEP_OPTIONS: List<String>
         SLEEP_TIMER_MINUTES.map { AppStrings.get(R.string.fmt_minutes, it) } +
         AppStrings.get(R.string.str_after_this_episode)
 
-private val SLEEP_OPTION_END_OF_EPISODE = SLEEP_OPTIONS.lastIndex
+private val SLEEP_OPTION_END_OF_EPISODE = SLEEP_TIMER_MINUTES.size + 1
 
 private var lastTimedSleepOption = -1
 
@@ -287,8 +286,9 @@ internal fun SeekBar(
     val total = duration.coerceAtLeast(1L)
     val frac = drag ?: (position.toFloat() / total).coerceIn(0f, 1f)
     val bufFrac = (buffered.toFloat() / total).coerceIn(0f, 1f)
+    val waveActive = isPlaying && drag == null && duration > 0L
     val waveAmp by animateFloatAsState(
-        targetValue = if (isPlaying && drag == null && duration > 0L) 1f else 0f,
+        targetValue = if (waveActive) 1f else 0f,
         animationSpec = spring(stiffness = 400f),
         label = "seek-wave-amp",
     )
@@ -297,12 +297,16 @@ internal fun SeekBar(
         animationSpec = spring(stiffness = 500f),
         label = "seek-drag-progress",
     )
-    val wavePhase by rememberInfiniteTransition(label = "seek-wave").animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing)),
-        label = "seek-wave-phase",
-    )
+    val wavePhaseAnim = remember { Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(waveActive) {
+        if (!waveActive) return@LaunchedEffect
+        val twoPi = (2.0 * PI).toFloat()
+        while (true) {
+            wavePhaseAnim.snapTo(0f)
+            wavePhaseAnim.animateTo(twoPi, tween(1100, easing = LinearEasing))
+        }
+    }
+    val wavePhase = wavePhaseAnim.value
     val wavePath = remember { Path() }
     Canvas(
         modifier

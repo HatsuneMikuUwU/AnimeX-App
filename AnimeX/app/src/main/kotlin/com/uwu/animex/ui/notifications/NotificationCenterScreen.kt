@@ -212,19 +212,22 @@ fun NotificationCenterScreen(
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
                                 items(history, key = { "${it.mediaId}-${it.time}" }) { item ->
+                                    val relativeTime =
+                                        remember(item.time) {
+                                            DateUtils
+                                                .getRelativeTimeSpanString(
+                                                    item.time,
+                                                    System.currentTimeMillis(),
+                                                    DateUtils.MINUTE_IN_MILLIS,
+                                                ).toString()
+                                        }
                                     NotificationCard(
                                         imageUrl =
                                             artworkOverrides[item.mediaId.trim()]
                                                 ?.poster
                                                 ?.takeIf { it.isNotBlank() }
                                                 ?: item.image,
-                                        label =
-                                            DateUtils
-                                                .getRelativeTimeSpanString(
-                                                    item.time,
-                                                    System.currentTimeMillis(),
-                                                    DateUtils.MINUTE_IN_MILLIS,
-                                                ).toString(),
+                                        label = relativeTime,
                                         title = item.title,
                                         body = item.content,
                                         actionIcon = Icons.Outlined.Close,

@@ -246,7 +246,8 @@ private fun ReplyItem(
     val reactEnabled = loggedIn && hasId
     val liked = reply.reaction.equals("Y", true)
     val disliked = reply.reaction.equals("N", true)
-    val time = formatDiscussionTime(reply.time ?: reply.createdAt)
+    val rawReplyTime = reply.time ?: reply.createdAt
+    val time = remember(rawReplyTime) { formatDiscussionTime(rawReplyTime) }
     val meta =
         listOfNotNull(
             time?.takeIf { it.isNotBlank() },
@@ -491,7 +492,8 @@ internal fun DiscussionRow(
     val liked = discussion.reaction.equals("Y", true)
     val disliked = discussion.reaction.equals("N", true)
     val reactEnabled = loggedIn && hasId
-    val time = formatDiscussionTime(discussion.time ?: discussion.createdAt)
+    val rawDiscussionTime = discussion.time ?: discussion.createdAt
+    val time = remember(rawDiscussionTime) { formatDiscussionTime(rawDiscussionTime) }
     val meta =
         listOfNotNull(
             time?.takeIf { it.isNotBlank() },
@@ -900,6 +902,17 @@ private fun formatRelativeUnit(
     return AppStrings.get(R.string.fmt_ago, count.toString(), unit)
 }
 
+private val DiscussionTimeFormatters: ThreadLocal<List<SimpleDateFormat>> =
+    object : ThreadLocal<List<SimpleDateFormat>>() {
+        override fun initialValue(): List<SimpleDateFormat> =
+            DiscussionTimePatterns.map { (pattern, tzId) ->
+                SimpleDateFormat(pattern, Locale.US).apply {
+                    isLenient = false
+                    if (tzId != null) timeZone = TimeZone.getTimeZone(tzId)
+                }
+            }
+    }
+
 internal fun formatDiscussionTime(raw: String?): String? {
     val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     RelativeAgoEn.matchEntire(trimmed)?.let { m ->
@@ -912,13 +925,9 @@ internal fun formatDiscussionTime(raw: String?): String? {
     }
     if (trimmed.length < 10 || !trimmed[0].isDigit() || trimmed[4] != '-') return trimmed
     var parsedMs: Long? = null
-    for ((pattern, tzId) in DiscussionTimePatterns) {
+    val formatters = DiscussionTimeFormatters.get() ?: emptyList()
+    for (fmt in formatters) {
         try {
-            val fmt =
-                SimpleDateFormat(pattern, Locale.US).apply {
-                    isLenient = false
-                    if (tzId != null) timeZone = TimeZone.getTimeZone(tzId)
-                }
             val parsed = fmt.parse(trimmed)
             if (parsed != null) {
                 parsedMs = parsed.time

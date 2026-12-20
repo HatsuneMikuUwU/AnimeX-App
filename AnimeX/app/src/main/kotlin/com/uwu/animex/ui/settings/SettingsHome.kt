@@ -30,6 +30,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -172,9 +173,11 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val sections =
-        layout.order.filter {
-            (it != HomeSection.Cuplix || cuplixEnabled) &&
-                (it != HomeSection.Manra || animeinAccountEnabled)
+        remember(layout.order, cuplixEnabled, animeinAccountEnabled) {
+            layout.order.filter {
+                (it != HomeSection.Cuplix || cuplixEnabled) &&
+                    (it != HomeSection.Manra || animeinAccountEnabled)
+            }
         }
     val sheetState =
         rememberBottomSheetState(

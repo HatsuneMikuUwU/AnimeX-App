@@ -274,39 +274,41 @@ fun contentTopPadding(): Dp {
 fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
 @Composable
-fun isListScrollingUp(listState: LazyListState): Boolean {
-    var previousIndex by remember(listState) { mutableIntStateOf(listState.firstVisibleItemIndex) }
-    var previousOffset by remember(listState) { mutableIntStateOf(listState.firstVisibleItemScrollOffset) }
-    return remember(listState) {
+fun isListScrollingUp(listState: LazyListState): Boolean =
+    remember(listState) {
+        var previousIndex = listState.firstVisibleItemIndex
+        var previousOffset = listState.firstVisibleItemScrollOffset
         derivedStateOf {
+            val curIndex = listState.firstVisibleItemIndex
+            val curOffset = listState.firstVisibleItemScrollOffset
             val up =
-                if (previousIndex != listState.firstVisibleItemIndex) {
-                    previousIndex > listState.firstVisibleItemIndex
+                if (previousIndex != curIndex) {
+                    previousIndex > curIndex
                 } else {
-                    previousOffset >= listState.firstVisibleItemScrollOffset
+                    previousOffset >= curOffset
                 }
-            previousIndex = listState.firstVisibleItemIndex
-            previousOffset = listState.firstVisibleItemScrollOffset
+            previousIndex = curIndex
+            previousOffset = curOffset
             up
         }
     }.value
-}
 
 @Composable
-fun isGridScrollingUp(gridState: LazyGridState): Boolean {
-    var previousIndex by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemIndex) }
-    var previousOffset by remember(gridState) { mutableIntStateOf(gridState.firstVisibleItemScrollOffset) }
-    return remember(gridState) {
+fun isGridScrollingUp(gridState: LazyGridState): Boolean =
+    remember(gridState) {
+        var previousIndex = gridState.firstVisibleItemIndex
+        var previousOffset = gridState.firstVisibleItemScrollOffset
         derivedStateOf {
+            val curIndex = gridState.firstVisibleItemIndex
+            val curOffset = gridState.firstVisibleItemScrollOffset
             val up =
-                if (previousIndex != gridState.firstVisibleItemIndex) {
-                    previousIndex > gridState.firstVisibleItemIndex
+                if (previousIndex != curIndex) {
+                    previousIndex > curIndex
                 } else {
-                    previousOffset >= gridState.firstVisibleItemScrollOffset
+                    previousOffset >= curOffset
                 }
-            previousIndex = gridState.firstVisibleItemIndex
-            previousOffset = gridState.firstVisibleItemScrollOffset
+            previousIndex = curIndex
+            previousOffset = curOffset
             up
         }
     }.value
-}

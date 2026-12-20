@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -221,11 +221,6 @@ fun ExploreCharTalkScreen(
             ?: npcName
 
     val statusTop = stableStatusBarTopPadding()
-    val bottomInset =
-        WindowInsets.navigationBars
-            .union(WindowInsets.ime)
-            .asPaddingValues()
-            .calculateBottomPadding()
 
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
         Box(
@@ -411,7 +406,8 @@ fun ExploreCharTalkScreen(
             modifier =
                 Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = bottomInset + 20.dp),
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                    .padding(end = 20.dp, bottom = 20.dp),
         ) {
             FloatingGlassButton(
                 contentDescription = null,
@@ -435,7 +431,8 @@ fun ExploreCharTalkScreen(
                 Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = bottomInset + 8.dp),
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
         ) {
             val inputHeight = 56.dp
             val inputShape = RoundedCornerShape(inputHeight / 2)

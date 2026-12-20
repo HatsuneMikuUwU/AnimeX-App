@@ -119,13 +119,15 @@ private fun rememberTodayIndex(): Int {
 fun rememberNewReleaseCount(viewModel: ScheduleViewModel): Int {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val today = rememberTodayIndex()
-    return (state as? UiState.Ready)
-        ?.value
-        .orEmpty()
-        .filter { it.day.equals(DAYS[today], ignoreCase = true) }
-        .filter { it.time.orEmpty().contains("new", ignoreCase = true) }
-        .distinctBy { it.id }
-        .size
+    return remember(state, today) {
+        (state as? UiState.Ready)
+            ?.value
+            .orEmpty()
+            .filter { it.day.equals(DAYS[today], ignoreCase = true) }
+            .filter { it.time.orEmpty().contains("new", ignoreCase = true) }
+            .distinctBy { it.id }
+            .size
+    }
 }
 
 @Composable

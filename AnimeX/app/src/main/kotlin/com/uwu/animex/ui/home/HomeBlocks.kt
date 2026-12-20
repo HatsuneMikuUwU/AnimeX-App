@@ -90,8 +90,9 @@ fun HotBlock(
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
+    val unique = remember(list) { list.distinctById() }
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(list.distinctById(), key = { _, m -> m.listKey() }, contentType = { _, _ -> "hot" }) { index, m ->
+        itemsIndexed(unique, key = { _, m -> m.listKey() }, contentType = { _, _ -> "hot" }) { index, m ->
             val statusLongClick = rememberStatusLongClick(m)
             Column(
                 Modifier
@@ -200,7 +201,7 @@ fun PopularBlock(
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
-    val chunks = list.distinctById().chunked(3)
+    val chunks = remember(list) { list.distinctById().chunked(3) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),

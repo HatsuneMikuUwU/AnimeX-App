@@ -37,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -238,8 +239,8 @@ fun PortraitRow(
     genreAsChip: Boolean = false,
 ) {
     val scale = rememberHomeCardScale()
+    val unique = remember(list) { list.distinctById() }
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val unique = list.distinctById()
         items(unique, key = { it.listKey() }, contentType = { "portrait" }) { m ->
             PortraitCard(m, Modifier.width(105.dp * scale), showTime, genreAsChip = genreAsChip) { m.id?.let(onOpen) }
         }
@@ -253,8 +254,9 @@ fun NewTitleRow(
     onOpen: (String) -> Unit,
 ) {
     val scale = rememberHomeCardScale()
+    val pairs = remember(list) { list.distinctById().chunked(2) }
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(list.distinctById().chunked(2), key = { it.first().listKey() }, contentType = { "newTitle" }) { pair ->
+        items(pairs, key = { it.first().listKey() }, contentType = { "newTitle" }) { pair ->
             Column(Modifier.width(280.dp * scale), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { m -> NewTitleCard(m, onOpen, Modifier.fillMaxWidth()) }
             }
@@ -358,8 +360,9 @@ fun WaitingRow(
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
+    val unique = remember(list) { list.distinctById() }
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(list.distinctById(), key = { it.listKey() }, contentType = { "waiting" }) { m ->
+        items(unique, key = { it.listKey() }, contentType = { "waiting" }) { m ->
             val click: () -> Unit = { m.id?.let(onOpen) }
             val statusLongClick = rememberStatusLongClick(m)
             Column(
