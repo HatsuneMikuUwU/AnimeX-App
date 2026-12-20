@@ -266,25 +266,33 @@ internal fun EpisodeListContent(
             }
         }
 
+    val currentPool = if (episodes.isNotEmpty()) episodes else initialEpisodes
+    val hasAnyEpisode = currentPool.isNotEmpty() || oldestEps.isNotEmpty() || initialFirstEpisode != null
+    val needIdx: String? =
+        remember(hasAnyEpisode, currentPool, malWatched, histIdx, histDone) {
+            if (!hasAnyEpisode) {
+                null
+            } else {
+                when {
+                    malWatched != null &&
+                        malWatched in 1 until Int.MAX_VALUE &&
+                        episodeByIndex(currentPool, (malWatched + 1).toString()) == null ->
+                        (malWatched + 1).toString()
+                    histIdx != null && episodeByIndex(currentPool, histIdx) == null -> histIdx
+                    histIdx != null && histDone && episodeByIndex(currentPool, nextIndexOf(histIdx)) == null ->
+                        nextIndexOf(histIdx)
+                    else -> null
+                }
+            }
+        }
+
     var enrichedPlay by remember(id) { mutableStateOf<PlayTarget?>(null) }
     var enriching by remember(id) { mutableStateOf(false) }
 
-    var enrichDone by remember(id, histIdx, malWatched) { mutableStateOf(false) }
+    var enrichDone by remember(id, needIdx) { mutableStateOf(needIdx == null) }
 
-    LaunchedEffect(id, histIdx, histEpId, histDone, malWatched, localPlay?.episode?.id) {
-        val pool = if (episodes.isNotEmpty()) episodes else initialEpisodes
-
-        val needIdx: String? =
-            when {
-                malWatched != null &&
-                    malWatched in 1 until Int.MAX_VALUE &&
-                    episodeByIndex(pool, (malWatched + 1).toString()) == null ->
-                    (malWatched + 1).toString()
-                histIdx != null && episodeByIndex(pool, histIdx) == null -> histIdx
-                histIdx != null && histDone && episodeByIndex(pool, nextIndexOf(histIdx)) == null ->
-                    nextIndexOf(histIdx)
-                else -> null
-            }
+    LaunchedEffect(id, needIdx, histIdx, histEpId, histDone, malWatched, localPlay?.episode?.id) {
+        val pool = currentPool
 
         if (needIdx == null) {
             enrichedPlay = null
@@ -349,8 +357,13 @@ internal fun EpisodeListContent(
     val isResumeTarget = playTargetState?.kind == PlayKind.Resume
     val isContinueNext = playTargetState?.kind == PlayKind.ContinueNext
 
-    val hasProgress = histIdx != null || malWatched != null
-    val playResolving = playTarget == null && hasProgress && (enriching || !enrichDone)
+    val hasProgress = histIdx != null || (malWatched != null && malWatched > 0)
+    val playResolving =
+        playTarget == null &&
+            hasAnyEpisode &&
+            hasProgress &&
+            needIdx != null &&
+            (enriching || !enrichDone)
 
     var actionEp by remember { mutableStateOf<Episode?>(null) }
     var externalEpId by rememberSaveable { mutableStateOf<String?>(null) }
