@@ -25,6 +25,7 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.core.network.RetryInterceptor
 
 object MalIdLookup {
     data class Ids(
@@ -244,6 +245,7 @@ object MalIdLookup {
             .newBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            .apply { interceptors().removeAll { it is RetryInterceptor } }
             .build()
 
     private suspend fun search(query: String): List<MalNode> =

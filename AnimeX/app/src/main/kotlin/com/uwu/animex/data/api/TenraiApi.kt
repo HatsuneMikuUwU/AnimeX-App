@@ -18,6 +18,8 @@ import okhttp3.Request
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.core.AppScope
+import kotlinx.coroutines.launch
 
 data class TenraiRecommendation(
     val malId: Int,
@@ -151,19 +153,16 @@ object TenraiApi {
             return existing.await()
         }
 
-        return try {
-            val result = fetchRecommendations(malId)
-            fresh.complete(result)
-            result
-        } catch (e: CancellationException) {
-            fresh.cancel(e)
-            throw e
-        } catch (_: Throwable) {
-            fresh.complete(emptyList())
-            emptyList()
-        } finally {
-            inFlight.remove(malId, fresh)
+        AppScope.io.launch {
+            try {
+                fresh.complete(fetchRecommendations(malId))
+            } catch (_: Throwable) {
+                fresh.complete(emptyList())
+            } finally {
+                inFlight.remove(malId, fresh)
+            }
         }
+        return fresh.await()
     }
 
     suspend fun episodeFlags(malId: Int): TenraiEpisodeFlags {
@@ -185,20 +184,16 @@ object TenraiApi {
             return existing.await()
         }
 
-        return try {
-            val result = fetchEpisodeFlags(malId)
-            fresh.complete(result)
-            result
-        } catch (e: CancellationException) {
-            fresh.cancel(e)
-            throw e
-        } catch (_: Throwable) {
-            val empty = TenraiEpisodeFlags()
-            fresh.complete(empty)
-            empty
-        } finally {
-            flagsInFlight.remove(malId, fresh)
+        AppScope.io.launch {
+            try {
+                fresh.complete(fetchEpisodeFlags(malId))
+            } catch (_: Throwable) {
+                fresh.complete(TenraiEpisodeFlags())
+            } finally {
+                flagsInFlight.remove(malId, fresh)
+            }
         }
+        return fresh.await()
     }
 
     suspend fun episodes(
@@ -225,20 +220,16 @@ object TenraiApi {
             return existing.await()
         }
 
-        return try {
-            val result = fetchEpisodes(malId)
-            fresh.complete(result)
-            result
-        } catch (e: CancellationException) {
-            fresh.cancel(e)
-            throw e
-        } catch (_: Throwable) {
-            val empty = TenraiEpisodes()
-            fresh.complete(empty)
-            empty
-        } finally {
-            episodesInFlight.remove(malId, fresh)
+        AppScope.io.launch {
+            try {
+                fresh.complete(fetchEpisodes(malId))
+            } catch (_: Throwable) {
+                fresh.complete(TenraiEpisodes())
+            } finally {
+                episodesInFlight.remove(malId, fresh)
+            }
         }
+        return fresh.await()
     }
 
     private suspend fun fetchEpisodes(malId: Int): TenraiEpisodes =
@@ -427,19 +418,16 @@ object TenraiApi {
             return existing.await()
         }
 
-        return try {
-            val result = fetchPictures(malId)
-            fresh.complete(result)
-            result
-        } catch (e: CancellationException) {
-            fresh.cancel(e)
-            throw e
-        } catch (_: Throwable) {
-            fresh.complete(emptyList())
-            emptyList()
-        } finally {
-            picturesInFlight.remove(malId, fresh)
+        AppScope.io.launch {
+            try {
+                fresh.complete(fetchPictures(malId))
+            } catch (_: Throwable) {
+                fresh.complete(emptyList())
+            } finally {
+                picturesInFlight.remove(malId, fresh)
+            }
         }
+        return fresh.await()
     }
 
     private suspend fun fetchPictures(malId: Int): List<String> =

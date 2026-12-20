@@ -27,6 +27,9 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.core.AppScope
+import com.uwu.animex.core.network.RetryInterceptor
+import kotlinx.coroutines.launch
 
 enum class SkipType(
     val apiValue: String,
@@ -113,6 +116,7 @@ object AniSkip {
             .newBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            .apply { interceptors().removeAll { it is RetryInterceptor } }
             .build()
 
     private const val BASE_URL = "https://api.aniskip.com/v2"
@@ -251,16 +255,16 @@ object AniSkip {
         if (existing != null) {
             return existing.await()
         }
-        return try {
-            val outcome = lookup(malId, episode, durationSec)
-            fresh.complete(outcome)
-            outcome
-        } catch (t: Throwable) {
-            fresh.completeExceptionally(t)
-            throw t
-        } finally {
-            inFlight.remove(key, fresh)
+        AppScope.io.launch {
+            try {
+                fresh.complete(lookup(malId, episode, durationSec))
+            } catch (t: Throwable) {
+                fresh.completeExceptionally(t)
+            } finally {
+                inFlight.remove(key, fresh)
+            }
         }
+        return fresh.await()
     }
 
     private suspend fun lookup(

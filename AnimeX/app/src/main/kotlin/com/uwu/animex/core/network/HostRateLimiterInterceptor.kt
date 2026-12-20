@@ -6,6 +6,9 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
 import kotlin.random.Random
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Host-level rate-limit gate with AniSync-style stale-aware headroom tracking,
@@ -52,6 +55,13 @@ class HostRateLimiterInterceptor : Interceptor {
 
     private fun stateFor(host: String): HostState? =
         states[host] ?: suffixStates.firstOrNull { host.endsWith(it.first) }?.second
+
+    fun cooldownRemainingMs(host: String): Long {
+        val state = stateFor(host.lowercase()) ?: return 0L
+        return synchronized(state) {
+            (state.blockedUntilMs - System.currentTimeMillis()).coerceAtLeast(0L)
+        }
+    }
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
@@ -155,7 +165,7 @@ class HostRateLimiterInterceptor : Interceptor {
         val resetEpochSec = response.header("X-RateLimit-Reset")?.trim()?.toLongOrNull()
         val resetAtMs = resetEpochSec?.let { it * 1_000L } ?: 0L
         val resetMs = if (resetAtMs > now) resetAtMs - now else null
-        val retryAfterSec = response.header("Retry-After")?.trim()?.toLongOrNull()
+        val retryAfterMs = parseRetryAfterMs(response, state.policy.maxCooldownMs)
 
         synchronized(state) {
             if (resetAtMs > now) {
@@ -168,7 +178,7 @@ class HostRateLimiterInterceptor : Interceptor {
             if (response.code == 429) {
                 val cooldownMs =
                     when {
-                        retryAfterSec != null && retryAfterSec > 0L -> retryAfterSec * 1_000L
+                        retryAfterMs > 0L -> retryAfterMs
                         resetMs != null && resetMs > 0L -> resetMs
                         else -> DEFAULT_429_COOLDOWN_MS
                     }.coerceIn(1_000L, state.policy.maxCooldownMs)
@@ -206,8 +216,32 @@ class HostRateLimiterInterceptor : Interceptor {
         }
     }
 
+    private fun parseRetryAfterMs(
+        response: Response,
+        maxMs: Long,
+    ): Long {
+        val raw = response.header("Retry-After")?.trim()?.takeIf { it.isNotEmpty() } ?: return 0L
+        val deltaSeconds = raw.toLongOrNull()
+        val requestedMs =
+            if (deltaSeconds != null) {
+                if (deltaSeconds <= 0L) 0L else deltaSeconds.coerceAtMost(maxMs / 1_000L + 1L) * 1_000L
+            } else {
+                val dateMs =
+                    runCatching {
+                        SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US)
+                            .apply {
+                                isLenient = false
+                                timeZone = TimeZone.getTimeZone("GMT")
+                            }.parse(raw)
+                            ?.time
+                    }.getOrNull() ?: return 0L
+                (dateMs - System.currentTimeMillis()).coerceAtLeast(0L)
+            }
+        return requestedMs.coerceAtMost(maxMs)
+    }
+
     companion object {
-        private const val MAX_QUEUE_WAIT_MS = 20_000L
+        internal const val MAX_QUEUE_WAIT_MS = 20_000L
         private const val LOW_BUDGET_THRESHOLD = 8
         private const val PREFETCH_RESERVE = 3
         private const val BACKGROUND_RESERVE = 6

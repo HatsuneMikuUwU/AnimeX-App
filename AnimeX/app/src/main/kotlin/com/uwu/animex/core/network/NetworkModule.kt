@@ -86,6 +86,8 @@ object NetworkModule {
         return builder
     }
 
+    private val rateLimiter = HostRateLimiterInterceptor()
+
     val client: OkHttpClient by lazy {
         OkHttpClient
             .Builder()
@@ -96,8 +98,8 @@ object NetworkModule {
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
-            .addInterceptor(RetryInterceptor())
-            .addInterceptor(HostRateLimiterInterceptor())
+            .addInterceptor(RetryInterceptor(rateLimiter = rateLimiter))
+            .addInterceptor(rateLimiter)
             .build()
     }
 

@@ -19,6 +19,9 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.uwu.animex.core.AppScope
+import com.uwu.animex.core.network.RetryInterceptor
+import kotlinx.coroutines.launch
 
 enum class MalFetchPolicy {
     CACHE_FIRST,
@@ -70,6 +73,7 @@ object MalClient {
             .newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .apply { interceptors().removeAll { it is RetryInterceptor } }
             .build()
     }
 
@@ -443,15 +447,15 @@ private class MalRequestCoalescer {
         val created = CompletableDeferred<String>()
         val racer = inflight.putIfAbsent(key, created)
         if (racer != null) return racer.await()
-        return try {
-            val result = block()
-            created.complete(result)
-            result
-        } catch (t: Throwable) {
-            created.completeExceptionally(t)
-            throw t
-        } finally {
-            inflight.remove(key, created)
+        AppScope.io.launch {
+            try {
+                created.complete(block())
+            } catch (t: Throwable) {
+                created.completeExceptionally(t)
+            } finally {
+                inflight.remove(key, created)
+            }
         }
+        return created.await()
     }
 }

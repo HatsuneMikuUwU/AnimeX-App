@@ -159,10 +159,6 @@ class PlayerViewModel(
                     val last = if (ascending) Api.lastEpisodePage(movieId) else 0
                     val first = if (ascending && last > 0) Api.episodes(movieId, page = last) else newest
                     nextPage = if (ascending) last - 1 else 1
-                    withTimeoutOrNull(1_200L) {
-                        aniZipJob?.join()
-                        episodeFlagsJob?.join()
-                    }
                     _episodeList.update {
                         it.copy(
                             episodes = sortEpisodes(first).distinctBy { e -> e.id },

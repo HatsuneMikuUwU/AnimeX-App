@@ -25,6 +25,9 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
+import com.uwu.animex.core.AppScope
+import com.uwu.animex.core.network.RetryInterceptor
+import kotlinx.coroutines.launch
 
 data class AniZipEpisode(
     val title: String?,
@@ -77,6 +80,7 @@ object AniZip {
             .newBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            .apply { interceptors().removeAll { it is RetryInterceptor } }
             .build()
 
     private val gate = Semaphore(3)
@@ -583,32 +587,33 @@ object AniZip {
             return existing.await()
         }
 
-        return try {
-            val loaded =
-                gate.withPermit {
-                    cached(movieId)?.let { return@withPermit it.value }
+        AppScope.io.launch {
+            try {
+                val loaded =
+                    gate.withPermit {
+                        cached(movieId)?.let { return@withPermit it.value }
 
-                    val d = download(movieId)
-                    val info = d.info
-                    when {
-                        info != null -> {
-                            cachePut(movieId, info, HIT_TTL_MS)
-                            writeDisk(movieId, info)
+                        val d = download(movieId)
+                        val info = d.info
+                        when {
+                            info != null -> {
+                                cachePut(movieId, info, HIT_TTL_MS)
+                                writeDisk(movieId, info)
+                            }
+                            d.failed -> Unit
+                            d.lookupMissed -> cachePut(movieId, null, RETRY_TTL_MS)
+                            else -> cachePut(movieId, null, MISS_TTL_MS)
                         }
-                        d.failed -> Unit
-                        d.lookupMissed -> cachePut(movieId, null, RETRY_TTL_MS)
-                        else -> cachePut(movieId, null, MISS_TTL_MS)
+                        info
                     }
-                    info
-                }
-            fresh.complete(loaded)
-            loaded
-        } catch (t: Throwable) {
-            fresh.completeExceptionally(t)
-            throw t
-        } finally {
-            inFlight.remove(movieId, fresh)
+                fresh.complete(loaded)
+            } catch (t: Throwable) {
+                fresh.completeExceptionally(t)
+            } finally {
+                inFlight.remove(movieId, fresh)
+            }
         }
+        return fresh.await()
     }
 
     suspend fun refresh(

@@ -16,6 +16,7 @@ class RetryInterceptor(
     private val baseDelayMs: Long = 500L,
     private val maxRetryAfterMs: Long = 15_000L,
     private val maxIoRetries: Int = 1,
+    private val rateLimiter: HostRateLimiterInterceptor? = null,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
@@ -23,11 +24,21 @@ class RetryInterceptor(
         var ioAttempt = 0
         while (true) {
             var retryAfterMs = 0L
+            var deferToRateLimiter = false
             try {
                 val response = chain.proceed(request)
                 if (!request.isRetrySafe() || !response.shouldRetry()) return response
                 if (attempt >= maxRetries) return response
-                retryAfterMs = parseRetryAfterMs(response)
+                if (response.code == 429) {
+                    val hostCooldownMs = rateLimiter?.cooldownRemainingMs(request.url.host) ?: 0L
+                    if (hostCooldownMs > HostRateLimiterInterceptor.MAX_QUEUE_WAIT_MS) {
+                        return response
+                    }
+                    if (hostCooldownMs > 0L) {
+                        deferToRateLimiter = true
+                    }
+                }
+                retryAfterMs = if (deferToRateLimiter) 0L else parseRetryAfterMs(response)
                 response.close()
             } catch (e: IOException) {
                 val giveUp =
@@ -43,13 +54,15 @@ class RetryInterceptor(
             }
 
             attempt++
-            val backoff = baseDelayMs shl (attempt - 1).coerceAtMost(4)
-            val jitter = (0..(backoff / 4).coerceAtLeast(1).toInt()).random()
-            try {
-                chain.call().sleepCancellable(maxOf(retryAfterMs, backoff + jitter))
-            } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
-                throw IOException(AppStrings.get(R.string.str_retry_cancelled))
+            if (!deferToRateLimiter) {
+                val backoff = baseDelayMs shl (attempt - 1).coerceAtMost(4)
+                val jitter = (0..(backoff / 4).coerceAtLeast(1).toInt()).random()
+                try {
+                    chain.call().sleepCancellable(maxOf(retryAfterMs, backoff + jitter))
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw IOException(AppStrings.get(R.string.str_retry_cancelled))
+                }
             }
             if (chain.call().isCanceled()) throw IOException(AppStrings.get(R.string.str_request_cancelled))
         }

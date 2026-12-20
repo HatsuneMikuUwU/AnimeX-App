@@ -154,7 +154,7 @@ fun PlayerScreen(
     var showPrev by remember { mutableStateOf(false) }
 
     val skipFiller by PlayerPrefs.skipFiller.collectAsStateWithLifecycle()
-    var episodeFlags by remember(curMovieId) { mutableStateOf(TenraiEpisodeFlags()) }
+    val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
     var nextCanonEp by remember(curEpId) { mutableStateOf<Episode?>(null) }
     var skipFillerDismissed by remember(curEpId) { mutableStateOf(false) }
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
@@ -162,11 +162,7 @@ fun PlayerScreen(
     val artworkOverride = curMovieId?.trim()?.takeIf { it.isNotEmpty() }?.let { artworkOverrides[it] }
     LaunchedEffect(curMovieId) {
         viewModel.loadAniZip(curMovieId)
-        episodeFlags = TenraiEpisodeFlags()
-        val mId = curMovieId ?: return@LaunchedEffect
-        val malId =
-            Mal.malIdFor(mId) ?: runSuspendCatching { MalIdLookup.find(mId) }.getOrNull() ?: return@LaunchedEffect
-        episodeFlags = runSuspendCatching { TenraiApi.episodeFlags(malId) }.getOrDefault(TenraiEpisodeFlags())
+        viewModel.loadEpisodeFlags(curMovieId)
     }
 
     var nextLookup by remember { mutableStateOf<Api.NextEpisodeLookup>(Api.NextEpisodeLookup.Unknown) }
@@ -182,8 +178,11 @@ fun PlayerScreen(
                 }.getOrDefault(Api.NextEpisodeLookup.Unknown)
 
             var candidate =
-                runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
-                    ?: (nextLookup as? Api.NextEpisodeLookup.Exists)?.episode
+                when (val lookup = nextLookup) {
+                    is Api.NextEpisodeLookup.Exists -> lookup.episode
+                    is Api.NextEpisodeLookup.NoNext -> null
+                    is Api.NextEpisodeLookup.Unknown -> runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
+                }
 
             val curIsFiller = episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull())
             if ((skipFiller || curIsFiller) && candidate != null && episodeFlags.filler.isNotEmpty()) {

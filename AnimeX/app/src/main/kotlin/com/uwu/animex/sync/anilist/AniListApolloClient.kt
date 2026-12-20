@@ -41,6 +41,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import com.uwu.animex.core.AppScope
+import kotlinx.coroutines.launch
 
 /**
  * Shared Apollo Kotlin GraphQL client for all AniList operations.
@@ -277,16 +279,17 @@ private class AniListRequestCoalescer : ApolloInterceptor {
                 emit(racer.await() as ApolloResponse<D>)
                 return@flow
             }
-            try {
-                val response = chain.proceed(request).first()
-                created.complete(response)
-                emit(response)
-            } catch (t: Throwable) {
-                created.completeExceptionally(t)
-                throw t
-            } finally {
-                inflight.remove(key, created)
+            AppScope.io.launch {
+                try {
+                    created.complete(chain.proceed(request).first())
+                } catch (t: Throwable) {
+                    created.completeExceptionally(t)
+                } finally {
+                    inflight.remove(key, created)
+                }
             }
+            @Suppress("UNCHECKED_CAST")
+            emit(created.await() as ApolloResponse<D>)
         }
     }
 
