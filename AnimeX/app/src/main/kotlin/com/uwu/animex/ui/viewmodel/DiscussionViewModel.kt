@@ -11,6 +11,7 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
 import com.uwu.animex.ui.common.UiState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -96,8 +97,15 @@ class DiscussionViewModel private constructor(
     private val _loadMoreError = MutableStateFlow(false)
     val loadMoreError: StateFlow<Boolean> = _loadMoreError.asStateFlow()
 
+    private var loadMoreJob: Job? = null
+    private var pageGeneration: Long = 0L
+
     init {
         pager.onReset = {
+            pageGeneration++
+            loadMoreJob?.cancel()
+            loadMoreJob = null
+            _loadingMore.value = false
             _hasMore.value = scope != DiscussionScope.Cuplix
             _loadMoreError.value = false
         }
@@ -124,26 +132,33 @@ class DiscussionViewModel private constructor(
             return
         }
         val page = pager.nextPage
+        val gen = pageGeneration
         _loadingMore.value = true
         _loadMoreError.value = false
-        viewModelScope.launch {
-            try {
-                val result = pager.loadPage(page)
-                val current = (state.value as? UiState.Ready)?.value.orEmpty()
-                val knownIds = current.mapNotNull { it.id }.toHashSet()
-                val newItems = result.filter { it.id == null || knownIds.add(it.id) }
-                pager.nextPage = page + 1
-                _hasMore.value = result.size >= DISCUSSION_PAGE_SIZE && newItems.isNotEmpty()
-                updateReadyValue(current + newItems)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _loadMoreError.value = true
-                _sendError.tryEmit(e.toUserMessage())
-            } finally {
-                _loadingMore.value = false
+        loadMoreJob?.cancel()
+        loadMoreJob =
+            viewModelScope.launch {
+                try {
+                    val result = pager.loadPage(page)
+                    if (gen != pageGeneration) return@launch
+                    val current = (state.value as? UiState.Ready)?.value.orEmpty()
+                    val knownIds = current.mapNotNull { it.id }.toHashSet()
+                    val newItems = result.filter { it.id == null || knownIds.add(it.id) }
+                    pager.nextPage = page + 1
+                    _hasMore.value = result.size >= DISCUSSION_PAGE_SIZE && newItems.isNotEmpty()
+                    updateReadyValue(current + newItems)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (gen != pageGeneration) return@launch
+                    _loadMoreError.value = true
+                    _sendError.tryEmit(e.toUserMessage())
+                } finally {
+                    if (gen == pageGeneration) {
+                        _loadingMore.value = false
+                    }
+                }
             }
-        }
     }
 
     fun send(

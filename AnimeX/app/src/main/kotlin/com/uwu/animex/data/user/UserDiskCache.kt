@@ -102,8 +102,13 @@ object UserDiskCache {
 
     fun peekUserWaifu(userId: String?): WaifuCollection? {
         val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        return userWaifuMem.get(key)
+    }
+
+    suspend fun readStaleUserWaifu(userId: String?): WaifuCollection? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
         userWaifuMem.get(key)?.let { return it }
-        return userWaifuDisk.peek(
+        return userWaifuDisk.read(
             key = key,
             type = WaifuCollection::class.java,
             ttlMs = STALE_PEEK_MS,
@@ -130,10 +135,12 @@ object UserDiskCache {
         userWaifuDisk.write(key, collection)
     }
 
-    fun peekOtherWaifu(key: String): List<WaifuItem>? {
+    fun peekOtherWaifu(key: String): List<WaifuItem>? = otherWaifuMem.get(key)
+
+    suspend fun readStaleOtherWaifu(key: String): List<WaifuItem>? {
         otherWaifuMem.get(key)?.let { return it }
         return otherWaifuDisk
-            .peek<OtherWaifuDiskEnvelope>(
+            .read<OtherWaifuDiskEnvelope>(
                 key = key,
                 type = OtherWaifuDiskEnvelope::class.java,
                 ttlMs = STALE_PEEK_MS,
@@ -192,9 +199,17 @@ object UserDiskCache {
         page: Int = 1,
     ): List<AnimeinNotification>? {
         val key = "${userId ?: "0"}:$page"
+        return notificationMem.get(key)
+    }
+
+    suspend fun readStaleNotifications(
+        userId: String?,
+        page: Int = 1,
+    ): List<AnimeinNotification>? {
+        val key = "${userId ?: "0"}:$page"
         notificationMem.get(key)?.let { return it }
         return notificationDisk
-            .peek<NotificationListDiskEnvelope>(
+            .read<NotificationListDiskEnvelope>(
                 key = key,
                 type = NotificationListDiskEnvelope::class.java,
                 ttlMs = STALE_PEEK_MS,
@@ -238,6 +253,15 @@ object UserDiskCache {
         clearDiscussions()
         notificationMem.clear()
         notificationDisk.clear()
+    }
+
+    fun trimMemory() {
+        otherProfileMem.clear()
+        otherFavoritesMem.clear()
+        userWaifuMem.clear()
+        otherWaifuMem.clear()
+        discussionMem.clear()
+        notificationMem.clear()
     }
 
     fun trim() {

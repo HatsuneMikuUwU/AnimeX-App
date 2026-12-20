@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
@@ -519,8 +520,10 @@ object Downloads {
             ?: error(AppStrings.get(R.string.str_download_interrupted))
         val temp = File(ctx.cacheDir, "cuplix_${id.replace(Regex("[^A-Za-z0-9]"), "_")}.mp4")
         try {
-            CuplixClipExport.export(ctx, item.url, start, end, temp) { percent ->
-                progress(id, temp.length(), percent * 0.95f)
+            CuplixClipExport.export(ctx, item.url, start, end, temp, headers = item.headers) { percent ->
+                withContext(Dispatchers.IO) {
+                    progress(id, temp.length(), percent * 0.95f)
+                }
             }
             val (doc, _) = docFor(ctx, root, item, "video/mp4")
             val out = openStreamForWrite(ctx, doc.uri, append = false)

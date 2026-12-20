@@ -6,6 +6,8 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -49,12 +51,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +66,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +82,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
@@ -84,17 +92,23 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.manra.ManraChoice
 import com.uwu.animex.data.manra.ManraLineType
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.LocalBlurBackdrop
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
+import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.ManraPlayViewModel
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -134,6 +148,8 @@ fun ManraPlayScreen(
     val snackbar = remember { SnackbarHostState() }
     val loggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val backdrop = rememberBlurBackdrop()
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
 
     val activeChapterIdx = ui.activeChapterIdx
     val activeChapterId = ui.activeChapterId
@@ -160,6 +176,23 @@ fun ManraPlayScreen(
         viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
     }
 
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var inForeground by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_START -> inForeground = true
+                    Lifecycle.Event.ON_STOP -> inForeground = false
+                    else -> Unit
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val bgmPlayer = remember { MediaPlayer() }
     var bgmPreparedUrl by remember { mutableStateOf<String?>(null) }
     var bgmReady by remember { mutableStateOf(false) }
@@ -167,6 +200,7 @@ fun ManraPlayScreen(
     val currentLine = lines.getOrNull(lineIndex)
     val isVideoLine = currentLine?.type == ManraLineType.VIDEO_SHORT && !currentLine.videoUrl.isNullOrBlank()
     val videoMutesBgm = isVideoLine && currentLine.videoUseSound
+    val bgmShouldPlay by rememberUpdatedState(inForeground && soundEnabled && !videoMutesBgm)
 
     DisposableEffect(Unit) {
         onDispose {
@@ -178,7 +212,7 @@ fun ManraPlayScreen(
         }
     }
 
-    LaunchedEffect(currentBgmUrl, soundEnabled, videoMutesBgm) {
+    LaunchedEffect(currentBgmUrl, soundEnabled, videoMutesBgm, inForeground) {
         val targetUrl = currentBgmUrl?.takeIf { it.isNotBlank() }
         if (targetUrl == null) {
             try {
@@ -187,7 +221,7 @@ fun ManraPlayScreen(
             }
             return@LaunchedEffect
         }
-        val effectiveVolume = if (soundEnabled && !videoMutesBgm) MANRA_BGM_VOLUME else 0f
+        val effectiveVolume = if (inForeground && soundEnabled && !videoMutesBgm) MANRA_BGM_VOLUME else 0f
         if (targetUrl == bgmPreparedUrl && bgmReady) {
             try {
                 bgmPlayer.setVolume(effectiveVolume, effectiveVolume)
@@ -197,6 +231,7 @@ fun ManraPlayScreen(
             }
             return@LaunchedEffect
         }
+        if (!inForeground) return@LaunchedEffect
         bgmPreparedUrl = targetUrl
         bgmReady = false
         try {
@@ -212,7 +247,7 @@ fun ManraPlayScreen(
             bgmPlayer.isLooping = true
             bgmPlayer.setOnPreparedListener { mp ->
                 bgmReady = true
-                val vol = if (soundEnabled && !videoMutesBgm) MANRA_BGM_VOLUME else 0f
+                val vol = if (bgmShouldPlay) MANRA_BGM_VOLUME else 0f
                 mp.setVolume(vol, vol)
                 if (vol > 0f) mp.start()
             }
@@ -668,7 +703,7 @@ fun ManraPlayScreen(
             }
         }
 
-        // Top floating glass controls (single horizontal row, matching FloatingTopBar 56.dp back button)
+        // Top floating glass controls (single horizontal row, matching FloatingTopBar 56.dp back button & actions pill)
         val barSize = 56.dp
         val atStartMsg = stringResource(R.string.str_manra_at_start)
         Row(
@@ -676,9 +711,9 @@ fun ManraPlayScreen(
                 Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .padding(top = statusTop + 8.dp, start = 12.dp, end = 12.dp),
+                    .padding(top = statusTop + 8.dp, start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FloatingGlassButton(
                 contentDescription = stringResource(R.string.str_back),
@@ -690,63 +725,79 @@ fun ManraPlayScreen(
             }
             Spacer(Modifier.weight(1f))
             if (lines.isNotEmpty() && !finished) {
-                FloatingGlassButton(
-                    contentDescription = null,
-                    onClick =
-                        hapticClick {
-                            if (lineIndex > 0) {
-                                viewModel.previousLine()
-                            } else {
-                                snackbar.show(scope, atStartMsg)
-                            }
-                        },
-                    backdrop = backdrop,
-                    size = barSize,
+                Row(
+                    modifier =
+                        Modifier
+                            .height(barSize)
+                            .animateContentSize(
+                                animationSpec =
+                                    tween(
+                                        durationMillis = AppMotion.AOIGRAM_TOOLBAR_MS,
+                                        easing = AppMotion.EaseOutQuint,
+                                    ),
+                            ).barGlass(glassStyle, backdrop, CircleShape, cs.surfaceContainer)
+                            .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Outlined.SkipPrevious, contentDescription = null, tint = cs.onSurface)
-                }
-                FloatingGlassButton(
-                    contentDescription =
-                        stringResource(
-                            if (autoPlay) R.string.str_autoplay_on else R.string.str_autoplay_off,
-                        ),
-                    onClick = hapticClick { autoPlay = !autoPlay },
-                    backdrop = backdrop,
-                    size = barSize,
-                ) {
-                    Icon(
-                        imageVector = if (autoPlay) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                        contentDescription = null,
-                        tint = if (autoPlay) cs.primary else cs.onSurface,
-                    )
-                }
-                FloatingGlassButton(
-                    contentDescription = stringResource(R.string.str_manra_read_again),
-                    onClick =
-                        hapticClick {
-                            autoPlay = false
-                            viewModel.replayChapter()
-                        },
-                    backdrop = backdrop,
-                    size = barSize,
-                ) {
-                    Icon(Icons.Outlined.Replay, contentDescription = null, tint = cs.onSurface)
-                }
-                FloatingGlassButton(
-                    contentDescription = null,
-                    onClick = hapticClick { soundEnabled = !soundEnabled },
-                    backdrop = backdrop,
-                    size = barSize,
-                ) {
-                    Icon(
-                        if (soundEnabled) {
-                            Icons.AutoMirrored.Outlined.VolumeUp
-                        } else {
-                            Icons.AutoMirrored.Outlined.VolumeOff
-                        },
-                        contentDescription = null,
-                        tint = cs.onSurface,
-                    )
+                    CompositionLocalProvider(
+                        LocalContentColor provides cs.onSurface,
+                        LocalBlurBackdrop provides backdrop,
+                    ) {
+                        DetailActionButton(
+                            enabled = true,
+                            onClick =
+                                hapticClick {
+                                    if (lineIndex > 0) {
+                                        viewModel.previousLine()
+                                    } else {
+                                        snackbar.show(scope, atStartMsg)
+                                    }
+                                },
+                        ) {
+                            Icon(Icons.Outlined.SkipPrevious, contentDescription = null, tint = cs.onSurface)
+                        }
+                        DetailActionButton(
+                            enabled = true,
+                            onClick = hapticClick { autoPlay = !autoPlay },
+                        ) {
+                            Icon(
+                                imageVector = if (autoPlay) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                                contentDescription =
+                                    stringResource(
+                                        if (autoPlay) R.string.str_autoplay_on else R.string.str_autoplay_off,
+                                    ),
+                                tint = if (autoPlay) cs.primary else cs.onSurface,
+                            )
+                        }
+                        DetailActionButton(
+                            enabled = true,
+                            onClick =
+                                hapticClick {
+                                    autoPlay = false
+                                    viewModel.replayChapter()
+                                },
+                        ) {
+                            Icon(
+                                Icons.Outlined.Replay,
+                                contentDescription = stringResource(R.string.str_manra_read_again),
+                                tint = cs.onSurface,
+                            )
+                        }
+                        DetailActionButton(
+                            enabled = true,
+                            onClick = hapticClick { soundEnabled = !soundEnabled },
+                        ) {
+                            Icon(
+                                if (soundEnabled) {
+                                    Icons.AutoMirrored.Outlined.VolumeUp
+                                } else {
+                                    Icons.AutoMirrored.Outlined.VolumeOff
+                                },
+                                contentDescription = null,
+                                tint = cs.onSurface,
+                            )
+                        }
+                    }
                 }
             }
         }

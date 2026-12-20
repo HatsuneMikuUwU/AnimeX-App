@@ -2,10 +2,12 @@ package com.uwu.animex.data.user
 
 import android.content.Context
 import com.google.gson.Gson
+import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.data.model.MovieArtworkPage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -109,8 +111,11 @@ object ArtworkGalleryCache {
             mem.keys.removeAll { it.startsWith(prefix) }
         }
         val safePrefix = prefix.replace(Regex("[^A-Za-z0-9_-]"), "_")
-        dir?.listFiles()?.forEach { f ->
-            if (f.name.startsWith(safePrefix)) f.delete()
+        val d = dir ?: return
+        AppScope.io.launch {
+            d.listFiles()?.forEach { f ->
+                if (f.name.startsWith(safePrefix)) f.delete()
+            }
         }
     }
 
@@ -120,14 +125,24 @@ object ArtworkGalleryCache {
             mem.keys.removeAll { it.startsWith(prefix) }
         }
         val safePrefix = prefix.replace(Regex("[^A-Za-z0-9_-]"), "_")
-        dir?.listFiles()?.forEach { f ->
-            if (f.name.startsWith(safePrefix)) f.delete()
+        val d = dir ?: return
+        AppScope.io.launch {
+            d.listFiles()?.forEach { f ->
+                if (f.name.startsWith(safePrefix)) f.delete()
+            }
         }
+    }
+
+    fun trimMemory() {
+        synchronized(mem) { mem.clear() }
     }
 
     fun clearCache() {
         synchronized(mem) { mem.clear() }
-        dir?.listFiles()?.forEach { it.delete() }
+        val d = dir ?: return
+        AppScope.io.launch {
+            d.listFiles()?.forEach { it.delete() }
+        }
     }
 
     fun trim() {

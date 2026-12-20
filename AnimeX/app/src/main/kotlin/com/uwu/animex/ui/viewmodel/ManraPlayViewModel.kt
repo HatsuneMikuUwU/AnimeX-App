@@ -155,7 +155,7 @@ class ManraPlayViewModel(
                         val resolved = if (byId >= 0) byId else bySeq
                         if (resolved in playData.lines.indices) startIdx = resolved
                     }
-                    val initialLine = playData.lines.getOrNull(startIdx)
+                    val (stageBg, stageSprite, stageBgm) = resolveStageState(playData.lines, startIdx)
                     _ui.update { cur ->
                         cur.copy(
                             lines = playData.lines,
@@ -165,9 +165,9 @@ class ManraPlayViewModel(
                             commentCount = playData.commentCount,
                             loading = false,
                             error = null,
-                            lastBg = initialLine?.imageBgUrl?.takeIf { it.isNotBlank() },
-                            currentBgmUrl = initialLine?.soundBgUrl?.takeIf { it.isNotBlank() },
-                            lastSprite = resolveSprite(initialLine, fallback = null),
+                            lastBg = stageBg,
+                            currentBgmUrl = stageBgm,
+                            lastSprite = stageSprite,
                         )
                     }
                     launch { runSuspendCatching { ManraApi.recordChapterView(chId) } }
@@ -236,11 +236,29 @@ class ManraPlayViewModel(
     }
 
     fun previousLine() {
-        _ui.update { it.copy(lineIndex = (it.lineIndex - 1).coerceAtLeast(0)) }
+        _ui.update { cur ->
+            val prevIdx = (cur.lineIndex - 1).coerceAtLeast(0)
+            val (stageBg, stageSprite, stageBgm) = resolveStageState(cur.lines, prevIdx)
+            cur.copy(
+                lineIndex = prevIdx,
+                lastBg = stageBg,
+                lastSprite = stageSprite,
+                currentBgmUrl = stageBgm,
+            )
+        }
     }
 
     fun replayChapter() {
-        _ui.update { it.copy(finished = false, lineIndex = 0) }
+        _ui.update { cur ->
+            val (stageBg, stageSprite, stageBgm) = resolveStageState(cur.lines, 0)
+            cur.copy(
+                finished = false,
+                lineIndex = 0,
+                lastBg = stageBg,
+                lastSprite = stageSprite,
+                currentBgmUrl = stageBgm,
+            )
+        }
     }
 
     fun submitChoice(
@@ -416,6 +434,23 @@ class ManraPlayViewModel(
                 _messages.tryEmit(err.message ?: AppStrings.get(R.string.str_manra_comment_react_failed))
             }
         }
+    }
+
+    private fun resolveStageState(
+        lines: List<ManraLine>,
+        targetIndex: Int,
+    ): Triple<String?, String?, String?> {
+        if (lines.isEmpty() || targetIndex !in lines.indices) return Triple(null, null, null)
+        var bg: String? = null
+        var sprite: String? = null
+        var bgm: String? = null
+        for (i in 0..targetIndex) {
+            val line = lines[i]
+            line.imageBgUrl?.takeIf { it.isNotBlank() }?.let { bg = it }
+            line.soundBgUrl?.takeIf { it.isNotBlank() }?.let { bgm = it }
+            sprite = resolveSprite(line, fallback = sprite)
+        }
+        return Triple(bg, sprite, bgm)
     }
 
     private fun resolveSprite(

@@ -64,10 +64,13 @@ import com.uwu.animex.service.PlaybackService
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.player.PipHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.net.UnknownServiceException
+import kotlin.coroutines.resume
 import kotlin.math.abs
 
 private const val BUFFER_MIN_MS = 30_000
@@ -236,15 +239,19 @@ internal fun ExoView(
         player.prepare()
         player.playWhenReady = true
         if (offline && start > 0L) {
-            player.addListener(
-                object : Player.Listener {
-                    override fun onPlaybackStateChanged(playbackState: Int) {
-                        if (playbackState != Player.STATE_READY) return
-                        player.removeListener(this)
-                        if (abs(player.currentPosition - start) > RESEEK_TOLERANCE_MS) player.seekTo(start)
+            suspendCancellableCoroutine<Unit> { cont ->
+                val reseekListener =
+                    object : Player.Listener {
+                        override fun onPlaybackStateChanged(playbackState: Int) {
+                            if (playbackState != Player.STATE_READY) return
+                            player.removeListener(this)
+                            if (abs(player.currentPosition - start) > RESEEK_TOLERANCE_MS) player.seekTo(start)
+                            if (cont.isActive) cont.resume(Unit)
+                        }
                     }
-                },
-            )
+                player.addListener(reseekListener)
+                cont.invokeOnCancellation { player.removeListener(reseekListener) }
+            }
         }
     }
     LaunchedEffect(player) {
@@ -260,6 +267,7 @@ internal fun ExoView(
     var keepOn by remember(player) { mutableStateOf(player.shouldKeepScreenOn()) }
     DisposableEffect(player) {
         var retries = 0
+        var retryJob: Job? = null
         val listener =
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -295,10 +303,12 @@ internal fun ExoView(
                     ) {
                         retries++
                         val attempt = retries
-                        scope.launch {
-                            delay(RETRY_DELAY_MS * attempt)
-                            val _ = runCatching { if (player.playerError != null) player.prepare() }
-                        }
+                        retryJob?.cancel()
+                        retryJob =
+                            scope.launch {
+                                delay(RETRY_DELAY_MS * attempt)
+                                val _ = runCatching { if (player.playerError != null) player.prepare() }
+                            }
                     } else {
                         latestOnStreamError(error)
                     }
@@ -307,6 +317,8 @@ internal fun ExoView(
         player.addListener(listener)
         if (reusing && player.playbackState == Player.STATE_ENDED) latestOnEnded()
         onDispose {
+            retryJob?.cancel()
+            retryJob = null
             player.removeListener(listener)
             if (PlaybackSessions.current?.player === player && !latestIsFinished()) {
                 val crossed = Progress.save(epId, player.currentPosition, player.duration)
@@ -318,12 +330,22 @@ internal fun ExoView(
     val backgroundPlay by PlayerPrefs.backgroundPlay.collectAsStateWithLifecycle()
 
     val lifecycleOwner: LifecycleOwner = (ctx.findActivity() as? LifecycleOwner) ?: LocalLifecycleOwner.current
+    val inPip by PipHelper.inPip.collectAsStateWithLifecycle()
+    var inForeground by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
     DisposableEffect(player, lifecycleOwner, backgroundPlay) {
         val observer =
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_STOP -> if (!PipHelper.inPip.value) player.onAppBackgrounded(backgroundPlay)
-                    Lifecycle.Event.ON_START -> player.setVideoDisabled(false)
+                    Lifecycle.Event.ON_STOP -> {
+                        inForeground = false
+                        if (!PipHelper.inPip.value) player.onAppBackgrounded(backgroundPlay)
+                    }
+                    Lifecycle.Event.ON_START -> {
+                        inForeground = true
+                        player.setVideoDisabled(false)
+                    }
                     else -> Unit
                 }
             }
@@ -387,8 +409,9 @@ internal fun ExoView(
         }
     }
 
-    LaunchedEffect(playerViewRef, videoEffect, keepOn) {
-        if (!VideoEffectsSupported || !videoEffect.animated || !keepOn) return@LaunchedEffect
+    val surfaceVisible = inForeground || inPip
+    LaunchedEffect(playerViewRef, videoEffect, keepOn, surfaceVisible) {
+        if (!VideoEffectsSupported || !videoEffect.animated || !keepOn || !surfaceVisible) return@LaunchedEffect
         val pv = playerViewRef ?: return@LaunchedEffect
         val target = pv.videoSurfaceView ?: pv
         var startNanos = -1L

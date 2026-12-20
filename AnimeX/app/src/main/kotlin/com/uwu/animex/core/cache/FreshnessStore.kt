@@ -45,16 +45,26 @@ object FreshnessStore {
         val app = context.applicationContext
         val target = File(app.cacheDir, CACHE_FILE)
         file = target
+        val gen = synchronized(saveLock) { generation }
 
-        if (target.isFile) {
+        AppScope.io.launch {
+            if (!target.isFile) return@launch
             val loaded =
                 runCatching {
                     gson.fromJson<Map<String, Long>>(
                         target.readText(),
                         object : TypeToken<Map<String, Long>>() {}.type,
                     )
-                }.getOrNull()
-            loaded?.forEach { (k, v) -> if (v > 0L) timestamps[k] = v }
+                }.getOrNull() ?: return@launch
+            val stillValid = synchronized(saveLock) { gen == generation }
+            if (!stillValid) return@launch
+            var added = false
+            loaded.forEach { (k, v) ->
+                if (v > 0L && timestamps.putIfAbsent(k, v) == null) {
+                    added = true
+                }
+            }
+            if (added) _version.update { it + 1 }
         }
     }
 

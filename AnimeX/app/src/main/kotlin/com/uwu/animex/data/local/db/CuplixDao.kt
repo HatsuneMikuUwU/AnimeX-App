@@ -29,6 +29,16 @@ interface CuplixDao {
     )
     suspend fun trimClips(keep: Int)
 
+    @Query(
+        """
+        DELETE FROM cuplix_watched
+        WHERE clipKey NOT IN (
+            SELECT clipKey FROM cuplix_watched ORDER BY watchedAt DESC LIMIT :maxRows
+        )
+        """,
+    )
+    suspend fun pruneWatchedRows(maxRows: Int)
+
     @Query("SELECT * FROM cuplix_saved ORDER BY savedAt DESC")
     fun observeSaved(): Flow<List<CuplixSavedEntity>>
 

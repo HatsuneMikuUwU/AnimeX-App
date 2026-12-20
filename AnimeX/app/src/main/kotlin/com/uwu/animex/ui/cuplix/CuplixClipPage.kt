@@ -244,9 +244,7 @@ internal fun CuplixClipPage(
     var attempt by remember { mutableIntStateOf(0) }
     var streamUrl by remember(episodeId, attempt) { mutableStateOf<String?>(null) }
     var failed by remember(episodeId, attempt) { mutableStateOf(false) }
-    var played by remember { mutableStateOf(false) }
-    LaunchedEffect(active) { if (active) played = true }
-    val loadStream = active || preload || played
+    val loadStream = active || preload
     LaunchedEffect(episodeId, attempt, loadStream) {
         if (!loadStream || streamUrl != null) return@LaunchedEffect
         val server =
@@ -348,7 +346,7 @@ internal fun CuplixClipPage(
         sync()
         if (!shouldPlay) return@LaunchedEffect
         while (true) {
-            withFrameNanos { }
+            delay(100L)
             sync()
         }
     }
@@ -378,6 +376,7 @@ internal fun CuplixClipPage(
     val hapticHold = rememberStableHapticAction(HapticFeedbackType.LongPress)
     val hapticTap = rememberStableHapticAction(HapticFeedbackType.ContextClick)
     val clipStateKey = remember(clip) { cuplixKey(clip) }
+    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val savedClips by CuplixSaved.clips.collectAsStateWithLifecycle()
     val isSaved = remember(savedClips, clipStateKey) { savedClips.any { cuplixKey(it) == clipStateKey } }
     val downloadId = remember(clipStateKey) { cuplixDownloadId(clip) }
@@ -560,7 +559,7 @@ internal fun CuplixClipPage(
             )
         }
 
-        if (showComments && AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle().value) {
+        if (showComments && animeinAccountEnabled) {
             val clipId = clip.id.orEmpty()
             if (clipId.isNotBlank()) {
                 CuplixCommentSheet(

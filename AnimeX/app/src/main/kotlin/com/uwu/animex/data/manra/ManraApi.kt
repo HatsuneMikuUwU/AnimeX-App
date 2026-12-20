@@ -11,8 +11,8 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.ApiTransport
 import com.uwu.animex.data.user.UserApiCore
 import com.uwu.animex.data.user.UserSession
+import java.util.Collections
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 
 object ManraApi {
     private data class CacheEntry<T>(
@@ -20,18 +20,30 @@ object ManraApi {
         val at: Long,
     )
 
-    private val listCache = ConcurrentHashMap<String, CacheEntry<List<ManraSummary>>>()
-    private val detailCache = ConcurrentHashMap<String, CacheEntry<ManraDetail>>()
-    private val playCache = ConcurrentHashMap<String, CacheEntry<ManraPlayData>>()
-    private val castPanelCache = ConcurrentHashMap<String, CacheEntry<ManraCastPanel>>()
-    private val castGalleryCache = ConcurrentHashMap<String, CacheEntry<ManraCastGalleryPage>>()
+    private fun <T> lruMap(maxEntries: Int): MutableMap<String, CacheEntry<T>> =
+        Collections.synchronizedMap(
+            object : LinkedHashMap<String, CacheEntry<T>>(16, 0.75f, true) {
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CacheEntry<T>>?): Boolean =
+                    size > maxEntries
+            },
+        )
 
-    private fun authTag(): String = if (UserSession.isLoggedIn()) "auth" else "anon"
+    private val listCache = lruMap<List<ManraSummary>>(maxEntries = 32)
+    private val detailCache = lruMap<ManraDetail>(maxEntries = 64)
+    private val playCache = lruMap<ManraPlayData>(maxEntries = 24)
+    private val castPanelCache = lruMap<ManraCastPanel>(maxEntries = 64)
+    private val castGalleryCache = lruMap<ManraCastGalleryPage>(maxEntries = 48)
+
+    private fun authTag(): String =
+        UserSession.userId()?.takeIf { it.isNotBlank() }?.let { "u:$it" }
+            ?: if (UserSession.isLoggedIn()) "auth" else "anon"
 
     private fun <T> CacheEntry<T>.isFresh(kind: CacheKind): Boolean {
         val ttl = CachePolicy.ttlMs(kind)
         return ttl == Long.MAX_VALUE || SystemClock.elapsedRealtime() - at < ttl
     }
+
+    fun trimMemory() = clearCache()
 
     fun clearCache() {
         listCache.clear()

@@ -13,6 +13,7 @@ import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
+import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
@@ -61,6 +62,10 @@ object AppCache {
         val _ = runCatching { context.applicationContext.imageLoader.memoryCache?.clear() }
         Api.trimMemory()
         MalClient.trimMemory()
+        UserDiskCache.trimMemory()
+        ArtworkGalleryCache.trimMemory()
+        AnimeinProfileCache.trimMemory()
+        ManraApi.trimMemory()
     }
 
     suspend fun sizeBytes(context: Context): Long =
@@ -111,6 +116,7 @@ object AppCache {
             AnimeinProfileCache.clear()
             UserApi.clearProfileCaches()
             UserDiskCache.clearAll()
+            ManraApi.clearCache()
             clearAniListPublicCache()
             FreshnessStore.forgetAll()
             Translator.clearCache()

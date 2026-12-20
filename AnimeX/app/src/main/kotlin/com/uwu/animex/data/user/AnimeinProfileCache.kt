@@ -42,20 +42,33 @@ object AnimeinProfileCache {
         if (cacheFile != null) return
         val f = File(context.applicationContext.cacheDir, "animein_profile_cache.json")
         cacheFile = f
-        val activeUserId = UserSession.userId()
-        if (activeUserId.isNullOrBlank()) return
-        if (!f.isFile) return
-        val parsed = runCatching { gson.fromJson(f.readText(), AnimeinProfileSnapshot::class.java) }.getOrNull()
-        if (parsed != null && parsed.userId == activeUserId) {
-            snapshot = parsed
-            parsed.favorites.forEach { m ->
-                val id = m.id?.takeIf { it.isNotBlank() } ?: return@forEach
-                UserApi.rememberFavorite(id, true)
-            }
-        } else {
-            try {
-                f.delete()
-            } catch (_: Exception) {
+        val gen = writeGen.get()
+        ioExecutor.execute {
+            if (writeGen.get() != gen) return@execute
+            val activeUserId = UserSession.userId()
+            if (activeUserId.isNullOrBlank() || !f.isFile) return@execute
+            val parsed = runCatching { gson.fromJson(f.readText(), AnimeinProfileSnapshot::class.java) }.getOrNull()
+            if (parsed != null && parsed.userId == activeUserId && UserSession.userId() == activeUserId) {
+                val applied =
+                    synchronized(this@AnimeinProfileCache) {
+                        if (writeGen.get() != gen) {
+                            false
+                        } else {
+                            snapshot = parsed
+                            true
+                        }
+                    }
+                if (applied) {
+                    parsed.favorites.forEach { m ->
+                        val id = m.id?.takeIf { it.isNotBlank() } ?: return@forEach
+                        UserApi.rememberFavorite(id, true)
+                    }
+                }
+            } else if (writeGen.get() == gen) {
+                try {
+                    f.delete()
+                } catch (_: Exception) {
+                }
             }
         }
     }
@@ -131,6 +144,11 @@ object AnimeinProfileCache {
         if (f.isFile && System.currentTimeMillis() - f.lastModified() > MAX_DISK_AGE_MS) {
             clear()
         }
+    }
+
+    @Synchronized
+    fun trimMemory() {
+        snapshot = AnimeinProfileSnapshot()
     }
 
     @Synchronized

@@ -112,6 +112,24 @@ class NotificationCenterViewModel : ViewModel() {
         }
         inboxJob =
             viewModelScope.launch {
+                if (reset && !force && _inbox.value.items.isEmpty()) {
+                    val stale = UserDiskCache.readStaleNotifications(UserSession.userId(), page = 1)
+                    if (!stale.isNullOrEmpty()) {
+                        _inbox.update { state ->
+                            if (state.items.isEmpty()) {
+                                state.copy(
+                                    items = stale,
+                                    page = 2,
+                                    hasMore = true,
+                                    loading = false,
+                                    refreshing = true,
+                                )
+                            } else {
+                                state
+                            }
+                        }
+                    }
+                }
                 val res = runSuspendCatching { UserApi.userNotifications(page = targetPage, force = force) }
                 res
                     .onSuccess { list ->

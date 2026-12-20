@@ -73,6 +73,8 @@ class AnimeinProfileViewModel : ViewModel() {
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     private var lastUserId: String? = UserSession.userId()
+    private var favGeneration: Long = 0L
+    private var cuplixGeneration: Long = 0L
 
     init {
         viewModelScope.launch {
@@ -89,6 +91,8 @@ class AnimeinProfileViewModel : ViewModel() {
                     }
                 } else {
                     lastUserId = null
+                    favGeneration++
+                    cuplixGeneration++
                     AnimeinProfileCache.clear()
                     _ui.value = AnimeinProfileUi()
                 }
@@ -321,14 +325,16 @@ class AnimeinProfileViewModel : ViewModel() {
     ) {
         val cur = _ui.value
         if (!reset && (cur.favLoading || cur.favLoadingMore || !cur.favHasMore)) return
+        val gen = if (reset) ++favGeneration else favGeneration
         if (reset) {
-            _ui.update { it.copy(favLoading = if (silent) it.favLoading else true, favError = null) }
+            _ui.update { it.copy(favLoading = if (silent) it.favLoading else true, favLoadingMore = false, favError = null) }
         } else {
             _ui.update { it.copy(favLoadingMore = true) }
         }
         try {
             val targetPage = if (reset) 0 else cur.favPage + 1
             val pageItems = UserApi.favoriteMovies(targetPage)
+            if (gen != favGeneration) return
             val nextPage = if (reset) 0 else targetPage
             val nextHasMore = pageItems.size >= FAVORITE_PAGE_MIN_SIZE
             var savedList: List<Movie> = emptyList()
@@ -353,6 +359,7 @@ class AnimeinProfileViewModel : ViewModel() {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (gen != favGeneration) return
             if (reset) {
                 if (!_ui.value.favLoaded) {
                     _ui.update { it.copy(favError = e.toUserMessage()) }
@@ -361,7 +368,9 @@ class AnimeinProfileViewModel : ViewModel() {
                 _messages.tryEmit(AppStrings.get(R.string.str_failed_to_load_animein_favorites))
             }
         } finally {
-            _ui.update { it.copy(favLoading = false, favLoadingMore = false) }
+            if (gen == favGeneration) {
+                _ui.update { it.copy(favLoading = false, favLoadingMore = false) }
+            }
         }
     }
 
@@ -409,8 +418,9 @@ class AnimeinProfileViewModel : ViewModel() {
         if (uid.isBlank()) return
         val cur = _ui.value
         if (!reset && (cur.myCuplixLoading || cur.myCuplixLoadingMore || !cur.myCuplixHasMore)) return
+        val gen = if (reset) ++cuplixGeneration else cuplixGeneration
         if (reset) {
-            _ui.update { it.copy(myCuplixLoading = if (silent) it.myCuplixLoading else true, myCuplixError = null) }
+            _ui.update { it.copy(myCuplixLoading = if (silent) it.myCuplixLoading else true, myCuplixLoadingMore = false, myCuplixError = null) }
         } else {
             _ui.update { it.copy(myCuplixLoadingMore = true) }
         }
@@ -423,6 +433,7 @@ class AnimeinProfileViewModel : ViewModel() {
                     idUserFyp = uid,
                     force = true,
                 )
+            if (gen != cuplixGeneration) return
             _ui.update { state ->
                 val nextList =
                     if (reset) {
@@ -442,6 +453,7 @@ class AnimeinProfileViewModel : ViewModel() {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (gen != cuplixGeneration) return
             if (reset) {
                 if (!_ui.value.myCuplixLoaded) {
                     _ui.update { it.copy(myCuplixError = e.toUserMessage()) }
@@ -450,7 +462,9 @@ class AnimeinProfileViewModel : ViewModel() {
                 _messages.tryEmit(AppStrings.get(R.string.str_failed_to_load_cuplix))
             }
         } finally {
-            _ui.update { it.copy(myCuplixLoading = false, myCuplixLoadingMore = false) }
+            if (gen == cuplixGeneration) {
+                _ui.update { it.copy(myCuplixLoading = false, myCuplixLoadingMore = false) }
+            }
         }
     }
 

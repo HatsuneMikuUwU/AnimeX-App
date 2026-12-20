@@ -70,6 +70,7 @@ class GlobalChatViewModel : ViewModel() {
     val events: SharedFlow<GlobalChatEvent> = _events.asSharedFlow()
 
     private var accountEnabled: Boolean = false
+    private var inForeground: Boolean = true
     private var attachedImageBytes: ByteArray? = null
     private var pollingJob: Job? = null
 
@@ -84,15 +85,27 @@ class GlobalChatViewModel : ViewModel() {
         if (_uiState.value.messages.isEmpty()) {
             loadInitial(showRefresh = false)
         }
-        startPollingIfNeeded()
+        if (inForeground) startPollingIfNeeded()
+    }
+
+    fun onForegroundChanged(active: Boolean) {
+        if (inForeground == active) return
+        inForeground = active
+        if (!active) {
+            pollingJob?.cancel()
+            pollingJob = null
+        } else if (accountEnabled) {
+            startPollingIfNeeded()
+        }
     }
 
     private fun startPollingIfNeeded() {
-        if (pollingJob?.isActive == true) return
+        if (!inForeground || pollingJob?.isActive == true) return
         pollingJob =
             viewModelScope.launch {
-                while (isActive && accountEnabled) {
+                while (isActive && accountEnabled && inForeground) {
                     delay(_uiState.value.refreshMs)
+                    if (!inForeground) break
                     pollNew()
                 }
             }

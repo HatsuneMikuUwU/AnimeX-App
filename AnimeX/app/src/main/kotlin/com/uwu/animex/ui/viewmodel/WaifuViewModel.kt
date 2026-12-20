@@ -84,6 +84,22 @@ class WaifuViewModel(
                 )
             }
             if (isSelf) {
+                if (!isPullRefresh && _ui.value.editedItems.isEmpty()) {
+                    val stale = UserDiskCache.readStaleUserWaifu(UserSession.userId())
+                    if (stale != null) {
+                        _ui.update { state ->
+                            if (state.editedItems.isEmpty()) {
+                                state.copy(
+                                    original = stale,
+                                    editedItems = stale.items,
+                                    loading = false,
+                                )
+                            } else {
+                                state
+                            }
+                        }
+                    }
+                }
                 runSuspendCatching { UserApi.userWaifu(force = isPullRefresh) }
                     .onSuccess { col ->
                         _ui.update {
@@ -109,6 +125,23 @@ class WaifuViewModel(
                         }
                     }
             } else {
+                if (!isPullRefresh && _ui.value.otherItems.isEmpty()) {
+                    val key = "${UserSession.userId() ?: "0"}:${userId.trim()}:0"
+                    val stale = UserDiskCache.readStaleOtherWaifu(key)
+                    if (!stale.isNullOrEmpty()) {
+                        _ui.update { state ->
+                            if (state.otherItems.isEmpty()) {
+                                state.copy(
+                                    otherItems = stale,
+                                    otherHasMore = stale.size >= 10,
+                                    loading = false,
+                                )
+                            } else {
+                                state
+                            }
+                        }
+                    }
+                }
                 runSuspendCatching { UserApi.otherProfileWaifu(userId, page = 0, force = isPullRefresh) }
                     .onSuccess { list ->
                         _ui.update {

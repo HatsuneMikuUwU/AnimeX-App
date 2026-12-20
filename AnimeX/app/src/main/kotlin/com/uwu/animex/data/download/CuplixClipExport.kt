@@ -18,6 +18,7 @@ import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.UrlSecurity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -41,9 +42,12 @@ object CuplixClipExport {
         startMs: Long,
         endMs: Long,
         output: File,
-        onProgress: (Float) -> Unit,
-    ) = withContext(Dispatchers.Main) {
-        output.delete()
+        headers: Map<String, String>? = null,
+        onProgress: suspend (Float) -> Unit,
+    ) {
+        val secureUrl = UrlSecurity.secure(url)
+        withContext(Dispatchers.IO) { output.delete() }
+        withContext(Dispatchers.Main) {
         val holder = ProgressHolder()
         val handler = Handler(Looper.getMainLooper())
         coroutineScope {
@@ -60,7 +64,13 @@ object CuplixClipExport {
                 }
             try {
                 suspendCancellableCoroutine<Unit> { cont ->
-                    val dataSource = OkHttpDataSource.Factory(NetworkModule.streamClient).setUserAgent(BROWSER_UA)
+                    val dataSource =
+                        OkHttpDataSource
+                            .Factory(NetworkModule.streamClient)
+                            .setUserAgent(BROWSER_UA)
+                            .apply {
+                                if (!headers.isNullOrEmpty()) setDefaultRequestProperties(headers)
+                            }
                     val clipping =
                         MediaItem.ClippingConfiguration
                             .Builder()
@@ -70,7 +80,7 @@ object CuplixClipExport {
                     val item =
                         MediaItem
                             .Builder()
-                            .setUri(url)
+                            .setUri(secureUrl)
                             .setClippingConfiguration(clipping)
                             .build()
                     val transformer =
@@ -109,6 +119,7 @@ object CuplixClipExport {
             } finally {
                 poller.cancel()
             }
+        }
         }
     }
 }
