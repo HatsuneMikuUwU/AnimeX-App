@@ -151,12 +151,39 @@ object TrackerOutbox {
         kind: String,
         old: String?,
         new: String?,
-    ): String? {
-        if (kind != KIND_STATUS) return new
-        val newer = gson.fromJson(new, SyncStatus::class.java)
-        val older = runCatching { gson.fromJson(old, SyncStatus::class.java) }.getOrNull()
-        return gson.toJson(older?.mergedWith(newer) ?: newer)
-    }
+    ): String? =
+        when (kind) {
+            KIND_STATUS -> {
+                val newer = gson.fromJson(new, SyncStatus::class.java)
+                val older = runCatching { gson.fromJson(old, SyncStatus::class.java) }.getOrNull()
+                gson.toJson(older?.mergedWith(newer) ?: newer)
+            }
+            KIND_ANILIST_ENTRY -> {
+                val newer = gson.fromJson(new, AniListEditUpdate::class.java)
+                val older = runCatching { gson.fromJson(old, AniListEditUpdate::class.java) }.getOrNull()
+                if (older == null) {
+                    new
+                } else {
+                    gson.toJson(
+                        AniListEditUpdate(
+                            status = newer.status ?: older.status,
+                            score = newer.score ?: older.score,
+                            progress = newer.progress ?: older.progress,
+                            startedAt = newer.startedAt ?: older.startedAt,
+                            completedAt = newer.completedAt ?: older.completedAt,
+                            repeat = newer.repeat ?: older.repeat,
+                            priority = newer.priority ?: older.priority,
+                            isPrivate = newer.isPrivate ?: older.isPrivate,
+                            hiddenFromStatusLists = newer.hiddenFromStatusLists ?: older.hiddenFromStatusLists,
+                            notes = newer.notes ?: older.notes,
+                            advancedScores = newer.advancedScores ?: older.advancedScores,
+                            customLists = newer.customLists ?: older.customLists,
+                        ),
+                    )
+                }
+            }
+            else -> new
+        }
 
     suspend fun flush(source: TrackerSource): FlushReport {
         val dao = dao()

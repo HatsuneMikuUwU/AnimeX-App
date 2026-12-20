@@ -64,6 +64,7 @@ class AnimeXApp :
         // Core & network
         DohSettings.init(this)
         ConnectivityMonitor.init(this)
+        UserSession.init(this)
         AppCache.init(this)
         CacheMaintenanceWorker.schedule(this)
 
@@ -79,7 +80,6 @@ class AnimeXApp :
 
         // Accounts, trackers & local stores
         AccountManager.init(this)
-        UserSession.init(this)
         Mal.init(this)
         AniList.init(this)
         ArtworkOverrides.init(this)

@@ -241,9 +241,10 @@ object AniList {
         _loggedIn.value = false
         _favorites.value = emptyList()
         _history.value = ProfileHistoryState()
+        val prevUserId = _user.value?.id?.toString() ?: "0"
         _user.value = null
         _links.value = emptyMap()
-        FreshnessStore.forgetOwner(_user.value?.id?.toString() ?: "0")
+        FreshnessStore.forgetOwner(prevUserId)
         favoritesFetchedAtMs = 0L
         preloadCache.clear()
         preloadAtMs.clear()

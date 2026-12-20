@@ -364,18 +364,12 @@ internal object UserApiCore {
 
                 var (code, obj, authErrorHeader) = executeOnce(domain, guest, bearer)
                 val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))
-                val initialMessage = messageOf(obj)
-                val softAuthFailure =
+                val explicitAccessAuthError =
                     code != 401 &&
                         sendBearer &&
-                        initialMessage != null &&
-                        (
-                            initialMessage.contains("login", ignoreCase = true) ||
-                                initialMessage.contains("token", ignoreCase = true) ||
-                                initialMessage.contains("sesi", ignoreCase = true)
-                        )
+                        authErrorCode.equals(ApiAuthPolicy.CODE_INVALID_ACCESS_TOKEN, ignoreCase = true)
 
-                if (allowAuthRetry && (code == 401 || softAuthFailure)) {
+                if (allowAuthRetry && (code == 401 || explicitAccessAuthError)) {
                     val action =
                         if (code == 401) {
                             ApiAuthPolicy.decide401Retry(
@@ -571,15 +565,9 @@ internal object UserApiCore {
             var bearer = ensureAccessToken()
             var (code, obj, authErrorHeader) = executeOnce(bearer)
             val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))
-            val initialMessage = messageOf(obj)
-            val softAuthFailure =
+            val explicitAccessAuthError =
                 code != 401 &&
-                    initialMessage != null &&
-                    (
-                        initialMessage.contains("login", ignoreCase = true) ||
-                            initialMessage.contains("token", ignoreCase = true) ||
-                            initialMessage.contains("sesi", ignoreCase = true)
-                    )
+                    authErrorCode.equals(ApiAuthPolicy.CODE_INVALID_ACCESS_TOKEN, ignoreCase = true)
             val shouldRefresh =
                 when {
                     code == 401 ->
@@ -589,7 +577,7 @@ internal object UserApiCore {
                             hasRefreshToken = !UserSession.refreshToken().isNullOrBlank(),
                             canUseGuest = false,
                         ) == AuthRetryAction.REFRESH_ACCESS
-                    softAuthFailure -> !UserSession.refreshToken().isNullOrBlank()
+                    explicitAccessAuthError -> !UserSession.refreshToken().isNullOrBlank()
                     else -> false
                 }
             if (shouldRefresh) {

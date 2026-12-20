@@ -3,11 +3,8 @@ package com.uwu.animex.data.user
 import android.content.Context
 import com.google.gson.Gson
 import com.uwu.animex.data.model.Movie
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import java.io.File
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
 data class AnimeinProfileSnapshot(
@@ -24,7 +21,14 @@ data class AnimeinProfileSnapshot(
 object AnimeinProfileCache {
     private const val MAX_DISK_AGE_MS = 7L * 24 * 60 * 60 * 1000
     private val gson = Gson()
-    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val ioExecutor =
+        Executors.newSingleThreadExecutor { r ->
+            Thread(r, "animein-profile-cache-io").apply {
+                isDaemon = true
+                priority = Thread.MIN_PRIORITY
+            }
+        }
+    private val writeGen = AtomicLong()
     private val tmpSeq = AtomicLong()
 
     @Volatile
@@ -87,7 +91,7 @@ object AnimeinProfileCache {
     fun saveHistory(
         userId: String?,
         items: List<AnimeinHistoryItem>,
-        movies: List<Movie> = snapshot.historyMovies,
+        movies: List<Movie>? = null,
     ) {
         val uid = userId?.takeIf { it.isNotBlank() } ?: return
         val base = if (snapshot.userId == uid) snapshot else AnimeinProfileSnapshot(userId = uid)
@@ -95,7 +99,7 @@ object AnimeinProfileCache {
             base.copy(
                 userId = uid,
                 history = items,
-                historyMovies = movies,
+                historyMovies = movies ?: base.historyMovies,
                 histLoaded = true,
             )
         snapshot = next
@@ -131,9 +135,11 @@ object AnimeinProfileCache {
 
     @Synchronized
     fun clear() {
+        val gen = writeGen.incrementAndGet()
         snapshot = AnimeinProfileSnapshot()
         val f = cacheFile ?: return
-        ioScope.launch {
+        ioExecutor.execute {
+            if (writeGen.get() != gen) return@execute
             try {
                 f.delete()
             } catch (_: Exception) {
@@ -142,13 +148,20 @@ object AnimeinProfileCache {
     }
 
     private fun persistAsync(value: AnimeinProfileSnapshot) {
+        val gen = writeGen.incrementAndGet()
         val f = cacheFile ?: return
-        val json = runCatching { gson.toJson(value) }.getOrNull() ?: return
-        ioScope.launch {
+        ioExecutor.execute {
+            if (writeGen.get() != gen) return@execute
+            val json = runCatching { gson.toJson(value) }.getOrNull() ?: return@execute
+            if (writeGen.get() != gen) return@execute
             try {
                 val parent = f.parentFile
                 val tmp = File(parent, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
                 tmp.writeText(json)
+                if (writeGen.get() != gen) {
+                    tmp.delete()
+                    return@execute
+                }
                 if (!tmp.renameTo(f)) {
                     f.delete()
                     if (!tmp.renameTo(f)) tmp.delete()

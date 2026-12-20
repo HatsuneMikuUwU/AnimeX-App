@@ -172,8 +172,12 @@ object Downloads {
         headers: Map<String, String> = emptyMap(),
     ) {
         if (app == null) init(context)
+        val staleJob: Job?
         synchronized(lock) {
-            val old = _items.value[epId]?.takeIf { it.url == url }
+            val existing = _items.value[epId]
+            val sameUrl = existing?.url == url
+            staleJob = if (existing != null && !sameUrl) jobs.remove(epId) else null
+            val old = existing?.takeIf { sameUrl }
             val next =
                 old?.copy(
                     status = Status.QUEUED,
@@ -192,6 +196,7 @@ object Downloads {
                     )
             _items.update { it + (epId to next) }
         }
+        staleJob?.cancel()
         persist()
         pump()
     }
@@ -305,10 +310,13 @@ object Downloads {
                     .take(free)
             next.forEach { item ->
                 _items.update { it + (item.id to item.copy(status = Status.DOWNLOADING, error = null)) }
-                val job = scope.launch(start = CoroutineStart.LAZY) { run(c, item.id) }
+                val expectedUrl = item.url
+                val job = scope.launch(start = CoroutineStart.LAZY) { run(c, item.id, expectedUrl) }
                 jobs[item.id] = job
                 job.invokeOnCompletion {
-                    synchronized(lock) { jobs.remove(item.id) }
+                    synchronized(lock) {
+                        if (jobs[item.id] === job) jobs.remove(item.id)
+                    }
                     pump()
                 }
                 job.start()
@@ -328,6 +336,7 @@ object Downloads {
     private suspend fun run(
         ctx: Context,
         id: String,
+        expectedUrl: String,
     ) {
         try {
             val tree = _folderUri.value ?: error(AppStrings.get(R.string.str_you_haven_t_selected_a_download))
@@ -337,18 +346,30 @@ object Downloads {
             ) {
                 error(AppStrings.get(R.string.str_download_folder_is_inaccessible_please_choose))
             }
-            val item = _items.value[id] ?: return
+            val item = _items.value[id]?.takeIf { it.url == expectedUrl } ?: return
             when {
                 item.meta.isClip -> clip(ctx, id, root)
                 ".m3u8" in item.url.lowercase() -> hls(ctx, id, root)
                 else -> progressive(ctx, id, root)
             }
-            update(id, save = true) { it.copy(status = Status.COMPLETED, percent = 100f, error = null) }
+            update(id, save = true) { cur ->
+                if (cur.url == expectedUrl) {
+                    cur.copy(status = Status.COMPLETED, percent = 100f, error = null)
+                } else {
+                    cur
+                }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
-            update(id, save = true) { it.copy(status = Status.FAILED, error = e.toUserMessage()) }
+            update(id, save = true) { cur ->
+                if (cur.url == expectedUrl) {
+                    cur.copy(status = Status.FAILED, error = e.toUserMessage())
+                } else {
+                    cur
+                }
+            }
         }
     }
 
