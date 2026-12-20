@@ -139,7 +139,7 @@ fun CuplixCommentSheet(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            itemsIndexed(items, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
+                            itemsIndexed(items, key = { index, d -> d.id ?: "item-$index" }, contentType = { _, _ -> "comment" }) { _, d ->
                                 DiscussionRow(
                                     discussion = d,
                                     currentUserId = session?.id,

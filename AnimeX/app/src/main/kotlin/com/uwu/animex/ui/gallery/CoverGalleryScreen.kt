@@ -309,6 +309,7 @@ fun CoverGalleryScreen(
                             items(
                                 count = 4,
                                 key = { "cover-ph-$it" },
+                                contentType = { "placeholder" },
                             ) {
                                 CoverArtworkCardPlaceholder()
                             }
@@ -347,6 +348,7 @@ fun CoverGalleryScreen(
                             itemsIndexed(
                                 items = ui.displayItems,
                                 key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
+                                contentType = { _, _ -> "cover" },
                             ) { _, artwork ->
                                 CoverArtworkCard(
                                     artwork = artwork,

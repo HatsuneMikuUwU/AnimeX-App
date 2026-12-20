@@ -266,7 +266,10 @@ fun AdminNotifyScreen(
                                         IconButton(onClick = { showCode = !showCode }) {
                                             Icon(
                                                 if (showCode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                                contentDescription = null,
+                                                contentDescription =
+                                                    stringResource(
+                                                        if (showCode) R.string.str_hide_password else R.string.str_show_password,
+                                                    ),
                                             )
                                         }
                                     },

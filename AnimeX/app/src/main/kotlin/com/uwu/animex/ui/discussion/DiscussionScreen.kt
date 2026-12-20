@@ -356,7 +356,7 @@ fun DiscussionScreen(
                                     )
                                 }
                             }
-                            itemsIndexed(chronologicalItems, key = { index, d -> d.id ?: "item-$index" }) { _, d ->
+                            itemsIndexed(chronologicalItems, key = { index, d -> d.id ?: "item-$index" }, contentType = { _, _ -> "discussion" }) { _, d ->
                                 val thread =
                                     if (isEpisode) {
                                         d.id
@@ -648,7 +648,7 @@ private fun DiscussionInputBar(
                         IconButton(onClick = hapticClick(block = onCancelReply)) {
                             Icon(
                                 Icons.Outlined.Close,
-                                contentDescription = null,
+                                contentDescription = AppStrings.get(R.string.str_close),
                                 tint = cs.onSurfaceVariant,
                             )
                         }

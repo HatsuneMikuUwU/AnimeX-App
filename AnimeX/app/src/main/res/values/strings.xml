@@ -1506,4 +1506,7 @@
     <string name="str_predictive_back_exit_follow_gesture">Follow Gesture</string>
     <string name="str_predictive_back_exit_always_right">Always Right</string>
     <string name="str_predictive_back_exit_always_left">Always Left</string>
+    <string name="str_move_up">Move up</string>
+    <string name="str_move_down">Move down</string>
+    <string name="global_chat_attach_image">Attach image</string>
 </resources>

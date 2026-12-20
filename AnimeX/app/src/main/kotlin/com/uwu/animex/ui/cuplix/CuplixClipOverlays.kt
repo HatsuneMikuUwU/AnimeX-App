@@ -77,6 +77,7 @@ import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import kotlin.math.min
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.heightIn
 
 @Composable
 internal fun ClipInfo(
@@ -102,6 +103,7 @@ internal fun ClipInfo(
                     modifier =
                         Modifier
                             .weight(1f, fill = false)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(50))
                             .then(
                                 if (creatorId != null) {
@@ -126,21 +128,28 @@ internal fun ClipInfo(
                 if (episode != null) {
                     Box(
                         Modifier
-                            .hapticClick(onClick = onPlayEpisode)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(Color.White)
-                            .height(32.dp)
-                            .padding(horizontal = 14.dp),
+                            .hapticClick(onClick = onPlayEpisode),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            episode,
-                            color = Color.Black,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(Color.White)
+                                .height(32.dp)
+                                .padding(horizontal = 14.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                episode,
+                                color = Color.Black,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }

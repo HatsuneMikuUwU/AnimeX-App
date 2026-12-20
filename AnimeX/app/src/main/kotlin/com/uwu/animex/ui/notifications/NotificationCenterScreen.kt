@@ -182,7 +182,7 @@ fun NotificationCenterScreen(
                         ),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(availableTabs, key = { it.name }) { t ->
+                    items(availableTabs, key = { it.name }, contentType = { "tab" }) { t ->
                         ExpressiveToggleChip(
                             selected = t == current,
                             onClick = { tab = t.name },
@@ -214,7 +214,7 @@ fun NotificationCenterScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
-                                items(history, key = { "${it.mediaId}-${it.time}" }) { item ->
+                                items(history, key = { "${it.mediaId}-${it.time}" }, contentType = { "history" }) { item ->
                                     val relativeTime =
                                         remember(item.time) {
                                             DateUtils
@@ -256,7 +256,7 @@ fun NotificationCenterScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
-                                items(watching, key = { it.movieId }) { item ->
+                                items(watching, key = { it.movieId }, contentType = { "watching" }) { item ->
                                     NotificationCard(
                                         imageUrl =
                                             artworkOverrides[item.movieId.trim()]

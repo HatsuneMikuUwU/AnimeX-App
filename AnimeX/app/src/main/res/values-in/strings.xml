@@ -1505,4 +1505,7 @@
     <string name="str_predictive_back_exit_follow_gesture">Ikuti Gestur</string>
     <string name="str_predictive_back_exit_always_right">Selalu Kanan</string>
     <string name="str_predictive_back_exit_always_left">Selalu Kiri</string>
+    <string name="str_move_up">Pindah ke atas</string>
+    <string name="str_move_down">Pindah ke bawah</string>
+    <string name="global_chat_attach_image">Lampirkan gambar</string>
 </resources>

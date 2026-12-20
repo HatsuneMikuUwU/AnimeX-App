@@ -292,7 +292,7 @@ internal fun ManraChapterCommentsSheet(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            itemsIndexed(items, key = { index, c -> c.id.ifBlank { "item-$index" } }) { _, item ->
+                            itemsIndexed(items, key = { index, c -> c.id.ifBlank { "item-$index" } }, contentType = { _, _ -> "comment" }) { _, item ->
                                 val discussion =
                                     remember(item) {
                                         UserApi.Discussion(

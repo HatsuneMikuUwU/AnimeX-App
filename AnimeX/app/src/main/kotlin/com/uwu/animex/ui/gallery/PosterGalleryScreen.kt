@@ -312,6 +312,7 @@ fun PosterGalleryScreen(
                             items(
                                 count = 6,
                                 key = { "poster-ph-$it" },
+                                contentType = { "placeholder" },
                             ) {
                                 PosterArtworkCardPlaceholder()
                             }
@@ -349,6 +350,7 @@ fun PosterGalleryScreen(
                             itemsIndexed(
                                 items = ui.displayItems,
                                 key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
+                                contentType = { _, _ -> "poster" },
                             ) { _, artwork ->
                                 PosterArtworkCard(
                                     artwork = artwork,
@@ -371,6 +373,7 @@ fun PosterGalleryScreen(
                                 items(
                                     count = 2,
                                     key = { "poster-more-ph-$it" },
+                                    contentType = { "placeholder" },
                                 ) {
                                     PosterArtworkCardPlaceholder()
                                 }

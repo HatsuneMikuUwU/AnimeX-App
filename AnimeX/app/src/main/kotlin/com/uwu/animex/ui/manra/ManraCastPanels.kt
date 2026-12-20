@@ -307,7 +307,7 @@ internal fun ManraCastGalleryPanel(
                             verticalArrangement = Arrangement.spacedBy(18.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            items(items, key = { it.id }) { item ->
+                            items(items, key = { it.id }, contentType = { "gallery" }) { item ->
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     AsyncImage(
                                         model = item.thumbUrl,
@@ -571,7 +571,7 @@ internal fun ManraCastCommentsPanel(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            itemsIndexed(items, key = { index, c -> c.id.ifBlank { "cast-$index" } }) { _, item ->
+                            itemsIndexed(items, key = { index, c -> c.id.ifBlank { "cast-$index" } }, contentType = { _, _ -> "comment" }) { _, item ->
                                 val isMine =
                                     !session?.id.isNullOrBlank() &&
                                         !item.isCharacter &&

@@ -502,15 +502,15 @@ internal fun NobarControlsOverlay(
                         shape = CircleShape,
                         color = Color(0xFFFF4D6D).copy(alpha = 0.24f),
                         border = BorderStroke(1.dp, Color(0xFFFF4D6D).copy(alpha = 0.55f)),
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector =
                                     if (loggedIn) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.str_like),
                                 tint = Color(0xFFFF4D6D),
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(22.dp),
                             )
                         }
                     }

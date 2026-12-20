@@ -192,7 +192,7 @@ internal fun CategoryContent(
                 )
             }
             if (characters.isNotEmpty()) {
-                itemsIndexed(characters, key = { idx, item -> "char-${item.id ?: idx}" }) { index, item ->
+                itemsIndexed(characters, key = { idx, item -> "char-${item.id ?: idx}" }, contentType = { _, _ -> "character" }) { index, item ->
                     CharacterCard(
                         name = item.displayName,
                         imageUrl = item.imageUrl,

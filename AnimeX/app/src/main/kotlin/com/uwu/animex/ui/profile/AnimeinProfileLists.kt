@@ -249,6 +249,7 @@ internal fun AnimeinHistoryListSection(
                             items(
                                 items = items,
                                 key = { it.id_history ?: "${it.id_movie}-${it.id}-${it.key_time_stream}" },
+                                contentType = { "history" },
                             ) { item ->
                                 val hid = item.id_history.orEmpty()
                                 val epNum = item.index?.trim()?.toIntOrNull()

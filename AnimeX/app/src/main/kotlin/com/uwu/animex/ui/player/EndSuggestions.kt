@@ -88,7 +88,7 @@ internal fun EndSuggestions(
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(movies, key = { it.movie.id ?: it.movie.title.orEmpty() }) { sm ->
+                items(movies, key = { it.movie.id ?: it.movie.title.orEmpty() }, contentType = { "suggestion" }) { sm ->
                     val m = sm.movie
                     Column(
                         Modifier

@@ -259,7 +259,7 @@ private fun SelfWaifuList(
                 modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 10.dp),
             )
         }
-        itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+        itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> "waifu" }) { index, item ->
             Row(
                 modifier =
                     Modifier
@@ -322,27 +322,25 @@ private fun SelfWaifuList(
                         )
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = hapticClick { onMove(index, index - 1) },
                         enabled = !saving && index > 0,
-                        modifier = Modifier.size(32.dp),
                     ) {
                         Icon(
                             Icons.Outlined.ArrowUpward,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            contentDescription = stringResource(R.string.str_move_up),
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                     IconButton(
                         onClick = hapticClick { onMove(index, index + 1) },
                         enabled = !saving && index < items.lastIndex,
-                        modifier = Modifier.size(32.dp),
                     ) {
                         Icon(
                             Icons.Outlined.ArrowDownward,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            contentDescription = stringResource(R.string.str_move_down),
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }

@@ -191,7 +191,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
         sheetState = sheetState,
     ) {
         LazyColumn(Modifier.weight(1f, fill = false)) {
-            itemsIndexed(sections, key = { _, section -> section.key }) { index, section ->
+            itemsIndexed(sections, key = { _, section -> section.key }, contentType = { _, _ -> "section" }) { index, section ->
                 HomeSectionRow(
                     section = section,
                     index = index,
@@ -248,13 +248,13 @@ private fun HomeSectionRow(
             IconButton(onClick = moveUp, enabled = index > 0) {
                 Icon(
                     Icons.Outlined.KeyboardArrowUp,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.str_move_up),
                 )
             }
             IconButton(onClick = moveDown, enabled = index < count - 1) {
                 Icon(
                     Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.str_move_down),
                 )
             }
         }

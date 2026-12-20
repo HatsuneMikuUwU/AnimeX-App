@@ -59,6 +59,7 @@ import com.uwu.animex.ui.theme.paletteColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import androidx.compose.ui.graphics.luminance
 
 @Composable
 internal fun ColorSchemePreview() {
@@ -248,7 +249,7 @@ internal fun FallbackSwatchContent(
                     Icon(
                         Icons.Outlined.Check,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = if (base.luminance() > 0.5f) Color.Black else Color.White,
                         modifier = Modifier.size(16.dp),
                     )
                 }
