@@ -713,6 +713,7 @@
     <string name="str_request_cancelled">Request cancelled</string>
     <string name="str_requires_android_12_or_higher">Requires Android 12 or higher</string>
     <string name="str_requires_android_13_or_higher">Requires Android 13 or higher</string>
+    <string name="str_requires_android_14_or_higher">Requires Android 14 or higher</string>
     <string name="str_reset_all">Reset all</string>
     <string name="str_restore_previous_brightness_and_volume_when">Restore previous brightness and volume when opening the player</string>
     <string name="str_resume">Resume</string>
@@ -1455,4 +1456,15 @@
     <string name="notif_group_episodes">Episodes</string>
     <string name="notif_group_social">Discussions &amp; Community</string>
     <string name="notif_group_app">App &amp; Announcements</string>
+    <string name="str_predictive_back_animation">Predictive Back Animation</string>
+    <string name="str_predictive_back_exit_direction">Exit Direction</string>
+    <string name="str_select_scale_animation_first">Select Scale animation first</string>
+    <string name="str_predictive_back_none">None</string>
+    <string name="str_predictive_back_aosp">AOSP</string>
+    <string name="str_predictive_back_miuix" translatable="false">Miuix</string>
+    <string name="str_predictive_back_scale">Scale</string>
+    <string name="str_predictive_back_classic">Classic</string>
+    <string name="str_predictive_back_exit_follow_gesture">Follow Gesture</string>
+    <string name="str_predictive_back_exit_always_right">Always Right</string>
+    <string name="str_predictive_back_exit_always_left">Always Left</string>
 </resources>

@@ -111,6 +111,46 @@ enum class NavigationBarStyle(
         get() = labelProvider()
 }
 
+enum class PredictiveBackAnimation(
+    val value: String,
+    private val labelProvider: () -> String,
+) {
+    None("none", { AppStrings.get(R.string.str_predictive_back_none) }),
+    AOSP("aosp", { AppStrings.get(R.string.str_predictive_back_aosp) }),
+    MIUIX("miuix", { AppStrings.get(R.string.str_predictive_back_miuix) }),
+    Scale("scale", { AppStrings.get(R.string.str_predictive_back_scale) }),
+    Classic("ksu_classic", { AppStrings.get(R.string.str_predictive_back_classic) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
+    companion object {
+        fun fromValueOrDefault(value: String): PredictiveBackAnimation =
+            entries.find { it.value == value || it.name == value } ?: MIUIX
+    }
+}
+
+enum class PredictiveBackExitDirection(
+    val value: String,
+    private val labelProvider: () -> String,
+) {
+    FOLLOW_GESTURE("follow_gesture", { AppStrings.get(R.string.str_predictive_back_exit_follow_gesture) }),
+    ALWAYS_RIGHT("always_right", { AppStrings.get(R.string.str_predictive_back_exit_always_right) }),
+    ALWAYS_LEFT("always_left", { AppStrings.get(R.string.str_predictive_back_exit_always_left) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+
+    companion object {
+        fun fromValueOrDefault(value: String): PredictiveBackExitDirection =
+            entries.find { it.value == value || it.name == value } ?: ALWAYS_RIGHT
+    }
+}
+
 enum class ColorSpec(
     val label: String,
 ) {
@@ -232,6 +272,8 @@ data class AppearanceSettings(
     val backgroundParallax: Boolean = true,
     val randomInterval: RandomInterval = RandomInterval.ON_LAUNCH,
     val seasonalThemes: Boolean = true,
+    val predictiveBackAnimation: PredictiveBackAnimation = PredictiveBackAnimation.MIUIX,
+    val predictiveBackExitDirection: PredictiveBackExitDirection = PredictiveBackExitDirection.ALWAYS_RIGHT,
 )
 
 val AppearanceSettings.seedColor: Color
@@ -315,6 +357,16 @@ object Appearance {
                         RandomInterval.valueOf(p.getString(PrefKeys.Appearance.RANDOM_INTERVAL, null).orEmpty())
                     }.getOrDefault(d.randomInterval),
                 seasonalThemes = p.getBoolean(PrefKeys.Appearance.SEASONAL_THEMES, d.seasonalThemes),
+                predictiveBackAnimation =
+                    PredictiveBackAnimation.fromValueOrDefault(
+                        p.getString(PrefKeys.Appearance.PREDICTIVE_BACK_ANIMATION, null)
+                            ?: d.predictiveBackAnimation.value,
+                    ),
+                predictiveBackExitDirection =
+                    PredictiveBackExitDirection.fromValueOrDefault(
+                        p.getString(PrefKeys.Appearance.PREDICTIVE_BACK_EXIT_DIRECTION, null)
+                            ?: d.predictiveBackExitDirection.value,
+                    ),
             )
     }
 
@@ -388,6 +440,12 @@ object Appearance {
 
     fun setSeasonalThemes(enabled: Boolean) = update { it.copy(seasonalThemes = enabled) }
 
+    fun setPredictiveBackAnimation(animation: PredictiveBackAnimation) =
+        update { it.copy(predictiveBackAnimation = animation) }
+
+    fun setPredictiveBackExitDirection(direction: PredictiveBackExitDirection) =
+        update { it.copy(predictiveBackExitDirection = direction) }
+
     fun lastRandomBackground(): String? =
         if (::appContext.isInitialized) {
             appContext
@@ -453,6 +511,8 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.BACKGROUND_PARALLAX, next.backgroundParallax)
             .putString(PrefKeys.Appearance.RANDOM_INTERVAL, next.randomInterval.name)
             .putBoolean(PrefKeys.Appearance.SEASONAL_THEMES, next.seasonalThemes)
+            .putString(PrefKeys.Appearance.PREDICTIVE_BACK_ANIMATION, next.predictiveBackAnimation.value)
+            .putString(PrefKeys.Appearance.PREDICTIVE_BACK_EXIT_DIRECTION, next.predictiveBackExitDirection.value)
             .apply()
     }
 }

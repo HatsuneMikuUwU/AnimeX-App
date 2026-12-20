@@ -112,7 +112,9 @@ object DataBackup {
                             .put("backgroundType", a.backgroundType.name)
                             .put("backgroundParallax", a.backgroundParallax)
                             .put("randomInterval", a.randomInterval.name)
-                            .put("seasonalThemes", a.seasonalThemes),
+                            .put("seasonalThemes", a.seasonalThemes)
+                            .put("predictiveBackAnimation", a.predictiveBackAnimation.value)
+                            .put("predictiveBackExitDirection", a.predictiveBackExitDirection.value),
                     ).put("player", PlayerPrefs.exportJson())
                     .put("homeSections", HomeSectionPrefs.exportJson())
                     .put(
@@ -416,6 +418,14 @@ object DataBackup {
             randomInterval =
                 runCatching { RandomInterval.valueOf(optString("randomInterval")) }.getOrDefault(d.randomInterval),
             seasonalThemes = optBoolean("seasonalThemes", d.seasonalThemes),
+            predictiveBackAnimation =
+                PredictiveBackAnimation.fromValueOrDefault(
+                    optString("predictiveBackAnimation", d.predictiveBackAnimation.value),
+                ),
+            predictiveBackExitDirection =
+                PredictiveBackExitDirection.fromValueOrDefault(
+                    optString("predictiveBackExitDirection", d.predictiveBackExitDirection.value),
+                ),
         )
     }
 }

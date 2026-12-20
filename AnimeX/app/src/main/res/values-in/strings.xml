@@ -705,6 +705,7 @@
     <string name="str_request_cancelled">Request dibatalkan</string>
     <string name="str_requires_android_12_or_higher">Butuh Android 12 ke atas</string>
     <string name="str_requires_android_13_or_higher">Butuh Android 13 ke atas</string>
+    <string name="str_requires_android_14_or_higher">Butuh Android 14 ke atas</string>
     <string name="str_reset_all">Atur ulang semua</string>
     <string name="str_restore_previous_brightness_and_volume_when">Pas buka player, kecerahan dan volume balik ke yang kemarin</string>
     <string name="str_resume">Lanjutkan</string>
@@ -1455,4 +1456,14 @@
     <string name="notif_group_episodes">Episode</string>
     <string name="notif_group_social">Diskusi &amp; Komunitas</string>
     <string name="notif_group_app">Aplikasi &amp; Pengumuman</string>
+    <string name="str_predictive_back_animation">Animasi Kembali Prediktif</string>
+    <string name="str_predictive_back_exit_direction">Arah Keluar</string>
+    <string name="str_select_scale_animation_first">Pilih animasi Skala terlebih dahulu</string>
+    <string name="str_predictive_back_none">Tidak ada</string>
+    <string name="str_predictive_back_aosp">AOSP</string>
+    <string name="str_predictive_back_scale">Skala</string>
+    <string name="str_predictive_back_classic">Klasik</string>
+    <string name="str_predictive_back_exit_follow_gesture">Ikuti Gestur</string>
+    <string name="str_predictive_back_exit_always_right">Selalu Kanan</string>
+    <string name="str_predictive_back_exit_always_left">Selalu Kiri</string>
 </resources>

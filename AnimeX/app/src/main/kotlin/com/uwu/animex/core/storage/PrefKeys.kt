@@ -72,6 +72,8 @@ object PrefKeys {
         const val RANDOM_INTERVAL = "random_interval"
         const val SEASONAL_THEMES = "seasonal_themes"
         const val LAST_RANDOM = "last_random_background"
+        const val PREDICTIVE_BACK_ANIMATION = "predictive_back_animation"
+        const val PREDICTIVE_BACK_EXIT_DIRECTION = "predictive_back_exit_direction"
     }
 
     object Artwork {

@@ -1,9 +1,18 @@
 package com.uwu.animex.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Onboarding
+import com.uwu.animex.data.local.PredictiveBackAnimation
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.ui.anilist.AniListProfileScreen
 import com.uwu.animex.ui.auth.GoogleWebLoginScreen
@@ -50,6 +59,7 @@ import com.uwu.animex.ui.search.TypeScreen
 import com.uwu.animex.ui.search.YearScreen
 import com.uwu.animex.ui.tv.NobarScreen
 import com.uwu.animex.ui.update.UpdateScreen
+import com.uwu.animex.ui.navigation.predictiveback.appNavTransition
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
@@ -63,27 +73,48 @@ internal fun AppNavHost(
     state: AppState,
     pages: PageScope,
 ) {
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val predictiveBackAnimation = appearance.predictiveBackAnimation
+    val predictiveBackExitDirection = appearance.predictiveBackExitDirection
     val nav = state.nav
     val backdropColor = MaterialTheme.colorScheme.background
     val systemCornerRadius = rememberNavSystemCornerRadius()
+    val roundAllCorners =
+        predictiveBackAnimation == PredictiveBackAnimation.AOSP ||
+            predictiveBackAnimation == PredictiveBackAnimation.Scale ||
+            predictiveBackAnimation == PredictiveBackAnimation.Classic
     val effects =
-        remember(backdropColor, systemCornerRadius) {
+        remember(backdropColor, systemCornerRadius, roundAllCorners) {
             NavDisplayEffects(
                 enableCornerClip = true,
-                cornerClipRadius = systemCornerRadius,
-                cornerClipMode = NavCornerClipMode.All,
+                cornerClipRadius = if (roundAllCorners && systemCornerRadius <= 0.dp) 32.dp else systemCornerRadius,
+                cornerClipMode = if (roundAllCorners) NavCornerClipMode.All else NavCornerClipMode.Leading,
                 dimAmount = 0.5f,
                 backdropColor = backdropColor,
-                blockInputDuringTransition = true,
+                blockInputDuringTransition = false,
             )
         }
+    val transition =
+        remember(predictiveBackAnimation, predictiveBackExitDirection) {
+            appNavTransition(
+                animation = predictiveBackAnimation,
+                exitDirection = predictiveBackExitDirection,
+            )
+        }
+    val onBack = remember(state) { state::pop }
+    val interceptPredictiveBack =
+        predictiveBackAnimation == PredictiveBackAnimation.None && state.backStack.size > 1
 
-    NavDisplay(
-        backStack = state.backStack,
-        onBack = state::pop,
-        transition = AppNavTransition,
-        effects = effects,
+    CompositionLocalProvider(
+        LocalPredictiveBackInterceptor provides if (interceptPredictiveBack) onBack else null,
     ) {
+        NavDisplay(
+            backStack = state.backStack,
+            modifier = Modifier.fillMaxSize().background(backdropColor),
+            onBack = onBack,
+            transition = transition,
+            effects = effects,
+        ) {
         // ── Core & Utility ───────────────────────────────────────────────────
         entry<Route.Onboarding>(swipeDismiss = NavSwipeDirection.None) { key ->
             pages.Page(key) {
@@ -598,6 +629,7 @@ internal fun AppNavHost(
                     onNeedLogin = state.openAnimeinLogin,
                 )
             }
+        }
         }
     }
 }

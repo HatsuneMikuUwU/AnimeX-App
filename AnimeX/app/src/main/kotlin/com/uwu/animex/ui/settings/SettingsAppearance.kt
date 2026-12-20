@@ -6,6 +6,7 @@
 
 package com.uwu.animex.ui.settings
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FormatColorFill
 import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Palette
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Tab
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TouchApp
@@ -72,6 +75,8 @@ import com.uwu.animex.data.local.NavigationBarStyle
 import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MAX
 import com.uwu.animex.data.local.PROGRESSIVE_BLUR_RADIUS_MIN
 import com.uwu.animex.data.local.PaletteStyle
+import com.uwu.animex.data.local.PredictiveBackAnimation
+import com.uwu.animex.data.local.PredictiveBackExitDirection
 import com.uwu.animex.data.local.ThemeMode
 import com.uwu.animex.data.local.contrastLabel
 import com.uwu.animex.data.local.seedColor
@@ -436,7 +441,12 @@ internal fun DisplayGroup() {
     var showRefreshRateTypeDialog by rememberSaveable { mutableStateOf(false) }
     var showDensityDialog by rememberSaveable { mutableStateOf(false) }
     var showFontDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 7
+    var showPredictiveBackAnimationDialog by rememberSaveable { mutableStateOf(false) }
+    var showPredictiveBackExitDirectionDialog by rememberSaveable { mutableStateOf(false) }
+    val predictiveBackSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+    val exitDirectionEnabled =
+        predictiveBackSupported && settings.predictiveBackAnimation == PredictiveBackAnimation.Scale
+    val itemCount = 9
 
     SettingGroup(
         icon = Icons.Outlined.AspectRatio,
@@ -539,6 +549,40 @@ internal fun DisplayGroup() {
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
         )
+        PrefItem(
+            icon = Icons.Outlined.Gesture,
+            title = AppStrings.get(R.string.str_predictive_back_animation),
+            subtitle =
+                if (predictiveBackSupported) {
+                    settings.predictiveBackAnimation.label
+                } else {
+                    AppStrings.get(R.string.str_requires_android_14_or_higher)
+                },
+            shape = itemShape(7, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = predictiveBackSupported,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showPredictiveBackAnimationDialog = true },
+        )
+        PrefItem(
+            icon = Icons.Outlined.SwapHoriz,
+            title = AppStrings.get(R.string.str_predictive_back_exit_direction),
+            subtitle =
+                when {
+                    !predictiveBackSupported -> AppStrings.get(R.string.str_requires_android_14_or_higher)
+                    exitDirectionEnabled -> settings.predictiveBackExitDirection.label
+                    else -> AppStrings.get(R.string.str_select_scale_animation_first)
+                },
+            shape = itemShape(8, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = exitDirectionEnabled,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showPredictiveBackExitDirectionDialog = true },
+        )
     }
 
     if (showNavBarStyleDialog) {
@@ -613,6 +657,30 @@ internal fun DisplayGroup() {
             onApply = Appearance::setFontScale,
             live = false,
             onDismiss = { showFontDialog = false },
+        )
+    }
+
+    if (showPredictiveBackAnimationDialog && predictiveBackSupported) {
+        OptionDialog(
+            icon = Icons.Outlined.Gesture,
+            title = AppStrings.get(R.string.str_predictive_back_animation),
+            options = PredictiveBackAnimation.entries,
+            selected = settings.predictiveBackAnimation,
+            label = { it.label },
+            onSelect = Appearance::setPredictiveBackAnimation,
+            onDismiss = { showPredictiveBackAnimationDialog = false },
+        )
+    }
+
+    if (showPredictiveBackExitDirectionDialog && exitDirectionEnabled) {
+        OptionDialog(
+            icon = Icons.Outlined.SwapHoriz,
+            title = AppStrings.get(R.string.str_predictive_back_exit_direction),
+            options = PredictiveBackExitDirection.entries,
+            selected = settings.predictiveBackExitDirection,
+            label = { it.label },
+            onSelect = Appearance::setPredictiveBackExitDirection,
+            onDismiss = { showPredictiveBackExitDirectionDialog = false },
         )
     }
 }

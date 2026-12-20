@@ -21,10 +21,16 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import top.yukonga.miuix.kmp.nav.core.NavBackStack
 
 /** Background painted by every page, so a page never shows the one underneath through itself. */
 val LocalPageBackground = compositionLocalOf<@Composable () -> Unit> { {} }
+
+/** Non-null when predictive back should be intercepted and dispatched as a normal pop. */
+internal val LocalPredictiveBackInterceptor = compositionLocalOf<(() -> Unit)?> { null }
 
 /** One ViewModelStore per page. Lives in the activity, so it survives rotation. */
 class PageStores : ViewModel() {
@@ -66,6 +72,13 @@ class PageScope(
         route: Route,
         content: @Composable () -> Unit,
     ) {
+        val interceptBack = LocalPredictiveBackInterceptor.current
+        val navigationEventState = rememberNavigationEventState(NavigationEventInfo.None)
+        NavigationBackHandler(
+            state = navigationEventState,
+            isBackEnabled = interceptBack != null,
+            onBackCompleted = { interceptBack?.invoke() },
+        )
         val uid = route.uid
         val owner = remember(uid) { PageViewModelOwner(stores.store(uid), parent) }
         DisposableEffect(uid) {
