@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -72,7 +74,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -141,6 +142,7 @@ import com.uwu.animex.ui.schedule.rememberNewReleaseCount
 import com.uwu.animex.ui.search.ExploreScreen
 import com.uwu.animex.ui.search.SearchHistoryList
 import com.uwu.animex.ui.theme.GlassStyle
+import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
@@ -250,8 +252,6 @@ fun MainScreen(
     onOpenUpdate: () -> Unit = {},
     isAtRoot: Boolean = true,
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    var previousTab by rememberSaveable { mutableIntStateOf(0) }
     val tabStateHolder = rememberSaveableStateHolder()
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val aniListLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
@@ -415,10 +415,16 @@ fun MainScreen(
             barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, estimatedBarHeight)
             else -> estimatedBarHeight
         }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { navItems.size })
+    val mainPagerState = rememberMainPagerState(pagerState)
+    val currentPage = mainPagerState.pagerState.currentPage
+    LaunchedEffect(currentPage) {
+        mainPagerState.syncPage()
+    }
+    val tab = mainPagerState.selectedPage
     val selectTab: (Int) -> Unit = { i ->
         if (i != tab) {
-            previousTab = tab
-            tab = i
+            mainPagerState.animateToPage(i)
         }
         if (query.isNotBlank()) clearSearch()
     }
@@ -542,12 +548,11 @@ fun MainScreen(
                                     scaleOut(tween(180, easing = FastOutLinearInEasing), targetScale = 0.96f),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            AnimatedContent(
-                                targetState = tab,
-                                transitionSpec = {
-                                    AppMotion.fadeThrough()
-                                },
-                                label = "main-tab",
+                            HorizontalPager(
+                                state = mainPagerState.pagerState,
+                                userScrollEnabled = true,
+                                overscrollEffect = null,
+                                beyondViewportPageCount = 1,
                                 modifier = Modifier.fillMaxSize(),
                             ) { currentTab ->
                                 tabStateHolder.SaveableStateProvider(key = currentTab) {

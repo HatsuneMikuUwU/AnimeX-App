@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.manra
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,6 +24,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -66,11 +67,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,7 +101,6 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AnimatedNavIcon
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.ErrorState
@@ -128,6 +126,7 @@ import com.uwu.animex.ui.detail.StripItem
 import com.uwu.animex.ui.detail.StripTile
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
+import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraDetailViewModel
@@ -173,7 +172,6 @@ fun ManraDetailScreen(
     val error = ui.error
     val likeBusy = ui.likeBusy
     val resetBusy = ui.resetBusy
-    var selectedTab by rememberSaveable(manraId) { mutableIntStateOf(0) }
     var choiceReplayTarget by remember(manraId) { mutableStateOf<Pair<ManraChapter, Int>?>(null) }
     var confirmResetTarget by remember(manraId) { mutableStateOf<Pair<ManraChapter, Int>?>(null) }
 
@@ -240,12 +238,25 @@ fun ManraDetailScreen(
         viewModel.toggleLike()
     }
 
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
+    val mainPagerState = rememberMainPagerState(pagerState)
+    val currentPage = mainPagerState.pagerState.currentPage
+    LaunchedEffect(currentPage) {
+        mainPagerState.syncPage()
+    }
+    LaunchedEffect(manraId) {
+        if (pagerState.currentPage != 0) {
+            pagerState.scrollToPage(0)
+            mainPagerState.syncPage()
+        }
+    }
+    val selectedTab = mainPagerState.selectedPage
     val isTopEntry = LocalIsTopNavEntry.current
     val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
     NavigationBackHandler(
         state = tabBackEventState,
         isBackEnabled = isTopEntry && selectedTab != 0,
-        onBackCompleted = { selectedTab = 0 },
+        onBackCompleted = { mainPagerState.animateToPage(0) },
     )
 
     val useNavRail = LocalWindowLayoutInfo.current.useNavigationRail
@@ -269,7 +280,7 @@ fun ManraDetailScreen(
                     tabs.forEachIndexed { i, item ->
                         NavigationRailItem(
                             selected = selectedTab == i,
-                            onClick = hapticClick { if (detail != null) selectedTab = i },
+                            onClick = hapticClick { if (detail != null) mainPagerState.animateToPage(i) },
                             icon = {
                                 AnimatedNavIcon(selectedTab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
                             },
@@ -304,11 +315,12 @@ fun ManraDetailScreen(
                     }
                     detail != null -> {
                         val d = detail
-                        val motion = MaterialTheme.motionScheme
-                        AnimatedContent(
-                            targetState = selectedTab,
-                            transitionSpec = { AppMotion.crossfade(motion) },
-                            label = "manra-detail-tab",
+                        HorizontalPager(
+                            state = mainPagerState.pagerState,
+                            userScrollEnabled = true,
+                            overscrollEffect = null,
+                            beyondViewportPageCount = 1,
+                            modifier = Modifier.fillMaxSize(),
                         ) { tab ->
                             when (tab) {
                                 0 ->
@@ -348,7 +360,7 @@ fun ManraDetailScreen(
             FloatingTabBarOverlay(
                 items = tabs,
                 selectedIndex = { selectedTab },
-                onSelected = { if (detail != null) selectedTab = it },
+                onSelected = { if (detail != null) mainPagerState.animateToPage(it) },
                 backdrop = backdrop,
                 label = { it.label },
                 icon = { item, i ->

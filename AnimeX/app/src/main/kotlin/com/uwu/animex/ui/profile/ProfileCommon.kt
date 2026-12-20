@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
@@ -318,6 +320,7 @@ internal fun ProfileActions(
 internal fun ProfileContent(
     info: ProfileInfo,
     tab: Int = 0,
+    pagerState: PagerState? = null,
     scrollState: ScrollState = rememberScrollState(),
     historyContent: (@Composable () -> Unit)? = null,
     statsContent: @Composable () -> Unit,
@@ -326,12 +329,25 @@ internal fun ProfileContent(
         Spacer(Modifier.height(8.dp + LocalTopInset.current))
         ProfileHero(info)
         Spacer(Modifier.height(if (!info.bio.isNullOrBlank()) 12.dp else 24.dp))
-        AnimatedContent(
-            targetState = historyContent != null && tab == 1,
-            transitionSpec = { AppMotion.fadeThrough() },
-            label = "profile-tab",
-        ) { showHistory ->
-            if (showHistory) historyContent?.invoke() else statsContent()
+        if (historyContent != null && pagerState != null) {
+            HorizontalPager(
+                state = pagerState,
+                userScrollEnabled = true,
+                overscrollEffect = null,
+                beyondViewportPageCount = 1,
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.fillMaxWidth(),
+            ) { page ->
+                if (page == 1) historyContent() else statsContent()
+            }
+        } else {
+            AnimatedContent(
+                targetState = historyContent != null && tab == 1,
+                transitionSpec = { AppMotion.fadeThrough() },
+                label = "profile-tab",
+            ) { showHistory ->
+                if (showHistory) historyContent?.invoke() else statsContent()
+            }
         }
 
         Spacer(Modifier.height(16.dp + fabBottomInset()))

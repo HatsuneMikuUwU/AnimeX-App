@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -57,7 +58,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,6 +118,7 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
+import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.navigation.NotificationRouter
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -212,7 +213,33 @@ fun DetailScreen(
     var lastStatus by remember(id, source) { mutableStateOf<WatchStatus?>(null) }
     var lastRewatching by remember(id, source) { mutableStateOf(false) }
 
-    var tab by rememberSaveable(id) { mutableIntStateOf(0) }
+    val detailTabs =
+        remember {
+            listOf(
+                DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, 0),
+                DetailTab(
+                    AppStrings.get(R.string.str_episode),
+                    Icons.Outlined.VideoLibrary,
+                    Icons.Filled.VideoLibrary,
+                    1,
+                ),
+                DetailTab(AppStrings.get(R.string.str_season), Icons.Outlined.Layers, Icons.Filled.Layers, 2),
+                DetailTab(AppStrings.get(R.string.str_characters), Icons.Outlined.People, Icons.Filled.People, 3),
+            )
+        }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
+    val mainPagerState = rememberMainPagerState(pagerState)
+    val currentPage = mainPagerState.pagerState.currentPage
+    LaunchedEffect(currentPage) {
+        mainPagerState.syncPage()
+    }
+    LaunchedEffect(id) {
+        if (pagerState.currentPage != 0) {
+            pagerState.scrollToPage(0)
+            mainPagerState.syncPage()
+        }
+    }
+    val tab = mainPagerState.selectedPage
     var episodeCount by remember(id) { mutableIntStateOf(0) }
     var unwatchedCount by remember(id) { mutableIntStateOf(0) }
     val ctx = LocalContext.current
@@ -332,25 +359,8 @@ fun DetailScreen(
     NavigationBackHandler(
         state = tabBackEventState,
         isBackEnabled = isTopEntry && tab != 0,
-        onBackCompleted = { tab = 0 },
+        onBackCompleted = { mainPagerState.animateToPage(0) },
     )
-    val detailTabs =
-        remember {
-            listOf(
-                DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, 0),
-                DetailTab(
-                    AppStrings.get(R.string.str_episode),
-                    Icons.Outlined.VideoLibrary,
-                    Icons.Filled.VideoLibrary,
-                    1,
-                ),
-                DetailTab(AppStrings.get(R.string.str_season), Icons.Outlined.Layers, Icons.Filled.Layers, 2),
-                DetailTab(AppStrings.get(R.string.str_characters), Icons.Outlined.People, Icons.Filled.People, 3),
-            )
-        }
-    LaunchedEffect(detailTabs.size) {
-        if (tab !in detailTabs.indices) tab = 0
-    }
 
     Row(Modifier.fillMaxSize()) {
         if (landscape && state !is UiState.Error) {
@@ -362,7 +372,7 @@ fun DetailScreen(
                     detailTabs.forEach { (label, icon, selectedIcon, index) ->
                         NavigationRailItem(
                             selected = tab == index,
-                            onClick = hapticClick { if (state is UiState.Ready) tab = index },
+                            onClick = hapticClick { if (state is UiState.Ready) mainPagerState.animateToPage(index) },
                             icon = {
                                 TabBadge(if (index == 1) episodeBadge else 0) {
                                     AnimatedNavIcon(tab == index, icon, label, selectedIcon = selectedIcon)
@@ -413,6 +423,7 @@ fun DetailScreen(
                             modifier = Modifier,
                             snackbar = snackbar,
                             tab = tab,
+                            pagerState = mainPagerState.pagerState,
                             isWaitingStatus = isWaitingStatus,
                             infoState = infoState,
                             episodeState = episodeState,
@@ -450,7 +461,7 @@ fun DetailScreen(
                 FloatingTabBarOverlay(
                     items = detailTabs,
                     selectedIndex = { tab },
-                    onSelected = { if (state is UiState.Ready) tab = it },
+                    onSelected = { if (state is UiState.Ready) mainPagerState.animateToPage(it) },
                     backdrop = backdrop,
                     label = { it.label },
                     icon = { item, i ->

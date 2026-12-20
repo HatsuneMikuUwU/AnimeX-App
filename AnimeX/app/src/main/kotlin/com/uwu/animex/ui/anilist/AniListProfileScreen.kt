@@ -4,13 +4,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -28,6 +27,7 @@ import com.uwu.animex.ui.profile.ProfileActions
 import com.uwu.animex.ui.profile.ProfileContent
 import com.uwu.animex.ui.profile.ProfileHistorySection
 import com.uwu.animex.ui.profile.ProfileInfo
+import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.viewmodel.AniListProfileViewModel
@@ -49,7 +49,13 @@ fun AniListProfileScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val pullRefreshing by viewModel.pullRefreshing.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
+    val mainPagerState = rememberMainPagerState(pagerState)
+    val currentPage = mainPagerState.pagerState.currentPage
+    LaunchedEffect(currentPage) {
+        mainPagerState.syncPage()
+    }
+    val tab = mainPagerState.selectedPage
 
     LaunchedEffect(message) {
         message?.let {
@@ -94,7 +100,7 @@ fun AniListProfileScreen(
             } else {
                 null
             },
-        tabs = if (loggedIn) ProfileTabState(tab) { tab = it } else null,
+        tabs = if (loggedIn) ProfileTabState(tab) { mainPagerState.animateToPage(it) } else null,
         refreshing = pullRefreshing,
         onRefresh = if (loggedIn) ({ viewModel.refreshAll() }) else null,
     ) {
@@ -122,6 +128,7 @@ fun AniListProfileScreen(
                         badges = buildAniListBadges(u),
                     ),
                 tab = tab,
+                pagerState = mainPagerState.pagerState,
                 historyContent = {
                     ProfileHistorySection(
                         state = historyState,

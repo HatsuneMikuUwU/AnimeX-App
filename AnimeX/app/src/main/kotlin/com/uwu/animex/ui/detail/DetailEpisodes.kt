@@ -4,7 +4,6 @@ package com.uwu.animex.ui.detail
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Update
@@ -53,7 +54,6 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Trailer
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.character.CharacterListTab
-import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -106,6 +106,7 @@ internal fun EpisodeListContent(
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState,
     tab: Int,
+    pagerState: PagerState,
     isWaitingStatus: Boolean = false,
     infoState: LazyListState,
     episodeState: LazyListState,
@@ -620,11 +621,12 @@ internal fun EpisodeListContent(
 
     val episodeFallbackImage =
         movie?.image_cover?.takeIf { it.isNotBlank() } ?: movie?.image_poster?.takeIf { it.isNotBlank() }
-    AnimatedContent(
-        targetState = tab,
+    HorizontalPager(
+        state = pagerState,
+        userScrollEnabled = true,
+        overscrollEffect = null,
+        beyondViewportPageCount = 1,
         modifier = modifier.fillMaxSize(),
-        transitionSpec = { AppMotion.fadeThrough() },
-        label = "detail-tab",
     ) { currentTab ->
         when (currentTab) {
             0 ->
