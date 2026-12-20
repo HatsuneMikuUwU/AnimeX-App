@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -61,6 +60,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -115,7 +115,6 @@ internal fun NobarVotePanel(
                         .pointerInput(Unit) { detectTapGestures { } },
                 shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp),
                 color = PlayerGlassPanelFill,
-                border = GlassBorder,
             ) {
                 Column(
                     modifier =
@@ -176,62 +175,58 @@ internal fun NobarVotePanel(
                         )
                     }
 
-                    // Rules & status info
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        if (snap != null && snap.enabled) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
+                    // Rules & status info (hidden during anime search for more list space)
+                    if (voteState.tab != NobarVoteTab.SEARCH) {
+                        Column(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            if (snap != null && snap.enabled) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        text =
+                                            stringResource(
+                                                R.string.nobar_vote_rules,
+                                                snap.nextThreshold,
+                                                snap.switchThreshold,
+                                            ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White.copy(alpha = 0.92f),
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+
+                            val bannerText =
+                                when (voteState.tab) {
+                                    NobarVoteTab.VOTES -> voteState.statusMessage
+                                    NobarVoteTab.EPISODES ->
+                                        voteState.catalogError
+                                            ?: if (voteState.catalogLoading) {
+                                                stringResource(R.string.nobar_vote_loading)
+                                            } else {
+                                                stringResource(R.string.nobar_vote_pick_episode_hint)
+                                            }
+                                    NobarVoteTab.SEARCH -> ""
+                                }
+                            if (bannerText.isNotBlank()) {
                                 Text(
-                                    text =
-                                        stringResource(
-                                            R.string.nobar_vote_rules,
-                                            snap.nextThreshold,
-                                            snap.switchThreshold,
-                                        ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.92f),
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    text = bannerText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.74f),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                        }
-
-                        val bannerText =
-                            when (voteState.tab) {
-                                NobarVoteTab.VOTES -> voteState.statusMessage
-                                NobarVoteTab.SEARCH ->
-                                    voteState.catalogError
-                                        ?: if (voteState.catalogLoading) {
-                                            stringResource(R.string.nobar_vote_searching)
-                                        } else {
-                                            stringResource(R.string.nobar_vote_pick_anime_hint)
-                                        }
-                                NobarVoteTab.EPISODES ->
-                                    voteState.catalogError
-                                        ?: if (voteState.catalogLoading) {
-                                            stringResource(R.string.nobar_vote_loading)
-                                        } else {
-                                            stringResource(R.string.nobar_vote_pick_episode_hint)
-                                        }
-                            }
-                        if (bannerText.isNotBlank()) {
-                            Text(
-                                text = bannerText,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.74f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
 
@@ -250,7 +245,6 @@ internal fun NobarVotePanel(
                             VoteCandidatesContent(
                                 voteState = voteState,
                                 canVote = canVote,
-                                onOpenSearch = onOpenSearch,
                                 onToggleCandidateVote = onToggleCandidateVote,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             )
@@ -353,7 +347,6 @@ private fun VoteSearchBar(
 private fun VoteCandidatesContent(
     voteState: NobarVoteUiState,
     canVote: Boolean,
-    onOpenSearch: () -> Unit,
     onToggleCandidateVote: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -384,22 +377,8 @@ private fun VoteCandidatesContent(
                 text = stringResource(R.string.nobar_vote_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.78f),
+                textAlign = TextAlign.Center,
             )
-            if (canVote) {
-                Spacer(Modifier.height(14.dp))
-                FilledTonalButton(
-                    onClick = hapticClick(block = onOpenSearch),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.nobar_vote_search_title))
-                }
-            }
         }
         return
     }

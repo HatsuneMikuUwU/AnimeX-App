@@ -29,7 +29,7 @@ object NetworkModule {
 
     private const val ANIMEIN_UA =
         "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) " +
-            "Mobile Safari/537.36 ANIMEIN/5.3.0"
+            "Mobile Safari/537.36 ANIMEIN/5.3.1"
 
     private const val ANIMEIN_CLIENT = "android"
 

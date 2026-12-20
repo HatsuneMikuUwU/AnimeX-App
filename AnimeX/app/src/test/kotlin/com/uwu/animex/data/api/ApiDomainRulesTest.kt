@@ -146,7 +146,7 @@ class ApiDomainRulesTest {
     @Test
     fun identifiesPublicNoAuthPaths() {
         assertTrue(ApiAuthPolicy.isPublicNoAuthPath("data/setup/data"))
-        assertTrue(ApiAuthPolicy.isPublicNoAuthPath("/3/2/apk/setup?apk_ver=5.3.0"))
+        assertTrue(ApiAuthPolicy.isPublicNoAuthPath("/3/2/apk/setup?apk_ver=5.3.1"))
         assertTrue(ApiAuthPolicy.isPublicNoAuthPath("/maintenance"))
         assertFalse(ApiAuthPolicy.isPublicNoAuthPath("3/2/home/list"))
         assertFalse(ApiAuthPolicy.isPublicNoAuthPath("3/2/user/profile"))

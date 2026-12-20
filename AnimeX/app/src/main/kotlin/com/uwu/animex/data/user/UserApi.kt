@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object UserApi {
-    const val APK_VER = "5.3.0"
+    const val APK_VER = "5.3.1"
 
     private val gson: Gson get() = UserApiCore.gson
 
