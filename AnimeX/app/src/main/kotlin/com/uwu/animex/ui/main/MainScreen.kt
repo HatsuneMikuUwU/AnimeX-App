@@ -97,6 +97,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
@@ -128,7 +131,6 @@ import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
@@ -139,6 +141,7 @@ import com.uwu.animex.ui.schedule.rememberNewReleaseCount
 import com.uwu.animex.ui.search.ExploreScreen
 import com.uwu.animex.ui.search.SearchHistoryList
 import com.uwu.animex.ui.theme.GlassStyle
+import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
@@ -245,6 +248,7 @@ fun MainScreen(
     onOpenGlobalChat: () -> Unit = {},
     onOpenNobar: () -> Unit = {},
     onOpenUpdate: () -> Unit = {},
+    isAtRoot: Boolean = true,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var previousTab by rememberSaveable { mutableIntStateOf(0) }
@@ -390,7 +394,7 @@ fun MainScreen(
         }
     }
 
-    val landscape = isLandscape()
+    val landscape = LocalWindowLayoutInfo.current.useNavigationRail
     val baseNav = rememberNavItems()
     val navItems =
         baseNav.mapIndexed { i, item ->
@@ -418,6 +422,13 @@ fun MainScreen(
         }
         if (query.isNotBlank()) clearSearch()
     }
+
+    val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = tabBackEventState,
+        isBackEnabled = isAtRoot && !searchExpanded && !hasSearchText && tab != 0,
+        onBackCompleted = { selectTab(0) },
+    )
 
     val backdrop = rememberBlurBackdrop()
     val appearance by Appearance.settings.collectAsStateWithLifecycle()

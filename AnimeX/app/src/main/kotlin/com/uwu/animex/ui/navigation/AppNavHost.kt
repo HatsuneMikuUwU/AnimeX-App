@@ -8,6 +8,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
@@ -102,8 +104,14 @@ internal fun AppNavHost(
             )
         }
     val onBack = remember(state) { state::pop }
+    val swipeBackDirection =
+        when (LocalLayoutDirection.current) {
+            LayoutDirection.Rtl -> NavSwipeDirection.RightToLeft
+            LayoutDirection.Ltr -> NavSwipeDirection.LeftToRight
+        }
     val interceptPredictiveBack =
         predictiveBackAnimation == PredictiveBackAnimation.None && state.backStack.size > 1
+    val isMainAtRoot = state.backStack.size == 1 && state.backStack.lastOrNull() is Route.Main
 
     CompositionLocalProvider(
         LocalPredictiveBackInterceptor provides if (interceptPredictiveBack) onBack else null,
@@ -161,10 +169,11 @@ internal fun AppNavHost(
                     onOpenNotifications = { nav.push(Route.Notifications()) },
                     onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
                     onOpenNobar = state::openNobar,
+                    isAtRoot = isMainAtRoot,
                 )
             }
         }
-        entry<Route.Notifications>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Notifications>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 NotificationCenterScreen(
                     onBack = state::pop,
@@ -173,7 +182,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.GlobalChat>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.GlobalChat>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 GlobalChatScreen(
                     onBack = state::pop,
@@ -193,12 +202,12 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.Update>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Update>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 UpdateScreen(onBack = state::pop)
             }
         }
-        entry<Route.About>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.About>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AboutScreen(
                     onBack = state::pop,
@@ -206,17 +215,17 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.CrashLogs>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.CrashLogs>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 CrashLogsScreen(onBack = state::pop)
             }
         }
-        entry<Route.AdminNotify>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.AdminNotify>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AdminNotifyScreen(onBack = state::pop)
             }
         }
-        entry<Route.Downloads>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Downloads>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 DownloadsPage(
                     onBack = state::pop,
@@ -229,7 +238,7 @@ internal fun AppNavHost(
         }
 
         // ── Profile & Auth ───────────────────────────────────────────────────
-        entry<Route.Login>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Login>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 LoginScreen(
                     onBack = state::pop,
@@ -246,7 +255,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.Mal>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Mal>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 MalProfileScreen(
                     onBack = state::pop,
@@ -254,7 +263,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.AniList>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.AniList>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AniListProfileScreen(
                     onBack = state::pop,
@@ -262,7 +271,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.Animein>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Animein>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AnimeinProfileScreen(
                     onBack = state::pop,
@@ -274,7 +283,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.AnimeinFavorites>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.AnimeinFavorites>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AnimeinFavoritesScreen(
                     onBack = state::pop,
@@ -282,7 +291,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.AnimeinHistory>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.AnimeinHistory>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AnimeinHistoryScreen(
                     onBack = state::pop,
@@ -293,7 +302,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.AnimeinCuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.AnimeinCuplix>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AnimeinMyCuplixScreen(
                     onBack = state::pop,
@@ -301,7 +310,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.AnimeinUser>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.AnimeinUser>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AnimeinUserProfileScreen(
                     userId = key.userId,
@@ -315,7 +324,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.AnimeinUserFavorites>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.AnimeinUserFavorites>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 AnimeinUserFavoritesScreen(
                     userId = key.userId,
@@ -325,7 +334,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.Waifu>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Waifu>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 WaifuScreen(
                     userId = key.userId,
@@ -339,7 +348,7 @@ internal fun AppNavHost(
         }
 
         // ── Explore Characters & Manra ───────────────────────────────────────
-        entry<Route.ExploreChar>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.ExploreChar>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 CharacterScreen(
                     onBack = state::pop,
@@ -349,7 +358,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.ExploreCharTalk>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.ExploreCharTalk>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 ExploreCharTalkScreen(
                     npcId = key.npcId,
@@ -361,7 +370,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.ManraList>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.ManraList>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 ManraListScreen(
                     onBack = state::pop,
@@ -369,7 +378,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.ManraDetail>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.ManraDetail>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 ManraDetailScreen(
                     manraId = key.manraId,
@@ -410,7 +419,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.ManraCast>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.ManraCast>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 ManraCastScreen(
                     castId = key.castId,
@@ -425,27 +434,27 @@ internal fun AppNavHost(
         }
 
         // ── Catalog, Detail & Discussions ────────────────────────────────────
-        entry<Route.Category>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Category>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 CategoryScreen(onBack = state::pop, onFilter = state::openFilter)
             }
         }
-        entry<Route.Studio>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Studio>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 StudioScreen(onBack = state::pop, onFilter = state::openFilter)
             }
         }
-        entry<Route.Year>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Year>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 YearScreen(onBack = state::pop, onFilter = state::openFilter)
             }
         }
-        entry<Route.Type>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Type>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 TypeScreen(onBack = state::pop, onFilter = state::openFilter)
             }
         }
-        entry<Route.Listing>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Listing>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 ListScreen(
                     key = key.key,
@@ -457,7 +466,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.Filter>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Filter>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 FilterListScreen(
                     kind = key.kind,
@@ -468,7 +477,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.Detail>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Detail>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 DetailScreen(
                     id = key.id,
@@ -502,7 +511,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.PosterGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.PosterGallery>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 PosterGalleryScreen(
                     movieId = key.id,
@@ -514,7 +523,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.CoverGallery>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.CoverGallery>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 CoverGalleryScreen(
                     movieId = key.id,
@@ -526,7 +535,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.MovieCuplix>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.MovieCuplix>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 MovieCuplixScreen(
                     movieId = key.id,
@@ -537,7 +546,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.MovieContributors>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.MovieContributors>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 MovieContributorScreen(
                     movieId = key.id,
@@ -547,7 +556,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.MovieEditInfo>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.MovieEditInfo>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 MovieEditInfoScreen(
                     movieId = key.id,
@@ -556,7 +565,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.Discussion>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Discussion>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 DiscussionScreen(
                     movieId = key.id,
@@ -568,7 +577,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.EpisodeComment>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.EpisodeComment>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 DiscussionScreen(
                     movieId = key.id,
@@ -584,7 +593,7 @@ internal fun AppNavHost(
         }
 
         // ── Cuplix ───────────────────────────────────────────────────────────
-        entry<Route.Clips>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.Clips>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 CuplixAllScreen(
                     onBack = state::pop,
@@ -594,7 +603,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.ClipsSaved>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.ClipsSaved>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 CuplixSavedScreen(
                     onBack = state::pop,
@@ -602,7 +611,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.ClipsHistory>(swipeDismiss = NavSwipeDirection.None) { key ->
+        entry<Route.ClipsHistory>(swipeDismiss = swipeBackDirection) { key ->
             pages.Page(key) {
                 CuplixHistoryScreen(
                     onBack = state::pop,

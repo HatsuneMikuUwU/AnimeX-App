@@ -26,7 +26,9 @@ import com.uwu.animex.ui.common.OfflineBanner
 import com.uwu.animex.ui.player.PipHelper
 import com.uwu.animex.ui.player.PlayerHost
 import com.uwu.animex.ui.settings.SettingsSheet
+import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.theme.rememberWindowLayoutInfo
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
@@ -40,12 +42,15 @@ fun App(state: AppState = rememberAppState()) {
     val playerInPip by PipHelper.inPip.collectAsStateWithLifecycle()
     val online by ConnectivityMonitor.online.collectAsStateWithLifecycle()
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val windowLayoutInfo = rememberWindowLayoutInfo()
+    val mainUsesNavRail = windowLayoutInfo.useNavigationRail && state.top is Route.Main
 
     val backgroundActive = state.isBackgroundActive(appearance, isLandscape, playerInPip)
-    val screenHandlesBlurBg = !isLandscape && appearance.blur && isRuntimeShaderSupported()
+    val screenHandlesBlurBg = !isLandscape && !mainUsesNavRail && appearance.blur && isRuntimeShaderSupported()
     val suppressOfflineBanner = state.suppressOfflineBanner(playerInPip)
 
     CompositionLocalProvider(
+        LocalWindowLayoutInfo provides windowLayoutInfo,
         LocalOpenStatusSheet provides state.openStatusSheet,
         LocalMiniPlayerInset provides state.miniPlayerInset(miniFloating),
         LocalAnimatedBackgroundActive provides backgroundActive,
@@ -86,7 +91,7 @@ fun App(state: AppState = rememberAppState()) {
             )
 
             PlayerHost(
-                hasFloatingBottomBar = state.hasFloatingBottomBar(isLandscape),
+                hasFloatingBottomBar = state.hasFloatingBottomBar(isLandscape || mainUsesNavRail),
                 hidden = state.hidePlayerOverlay,
                 backdrop = playerBackdrop,
                 onOpenAnime = { animeId ->
