@@ -76,6 +76,15 @@ import com.uwu.animex.ui.viewmodel.NobarVoteTab
 import com.uwu.animex.ui.viewmodel.NobarVoteUiState
 import top.yukonga.miuix.kmp.glass.glassPress
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 internal fun NobarVotePanel(
@@ -282,6 +291,23 @@ private fun VoteSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val textState = rememberTextFieldState(initialText = query)
+    val latestQuery by rememberUpdatedState(query)
+    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
+
+    LaunchedEffect(query) {
+        if (textState.text.toString() != query) {
+            textState.setTextAndPlaceCursorAtEnd(query)
+        }
+    }
+    LaunchedEffect(textState) {
+        snapshotFlow { textState.text.toString() }
+            .distinctUntilChanged()
+            .collect { value ->
+                if (value != latestQuery) latestOnQueryChange(value)
+            }
+    }
+
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = Color.White.copy(alpha = 0.08f),
@@ -303,28 +329,34 @@ private fun VoteSearchBar(
                 modifier = Modifier.weight(1f),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.nobar_vote_search_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.55f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
                 BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
+                    state = textState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = MaterialTheme.typography.bodySmall.copy(color = Color.White),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     modifier = Modifier.fillMaxWidth(),
+                    decorator = { inner ->
+                        if (textState.text.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.nobar_vote_search_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.55f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        inner()
+                    },
                 )
             }
-            if (query.isNotEmpty()) {
+            if (textState.text.isNotEmpty()) {
                 Surface(
-                    onClick = hapticClick { onQueryChange("") },
+                    onClick =
+                        hapticClick {
+                            textState.clearText()
+                            onQueryChange("")
+                        },
                     shape = CircleShape,
                     color = Color.White.copy(alpha = 0.12f),
                     modifier = Modifier.size(24.dp),
@@ -332,7 +364,7 @@ private fun VoteSearchBar(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.str_close),
                             tint = Color.White,
                             modifier = Modifier.size(14.dp),
                         )
