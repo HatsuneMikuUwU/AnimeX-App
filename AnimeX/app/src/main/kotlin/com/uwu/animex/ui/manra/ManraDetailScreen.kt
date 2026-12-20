@@ -81,6 +81,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.api.AniZip
@@ -119,6 +122,7 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.detail.ExpandableSynopsis
 import com.uwu.animex.ui.detail.StripItem
 import com.uwu.animex.ui.detail.StripTile
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraDetailViewModel
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -229,6 +233,14 @@ fun ManraDetailScreen(
         }
         viewModel.toggleLike()
     }
+
+    val isTopEntry = LocalIsTopNavEntry.current
+    val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = tabBackEventState,
+        isBackEnabled = isTopEntry && selectedTab != 0,
+        onBackCompleted = { selectedTab = 0 },
+    )
 
     val showBar = error == null || detail != null
     val topBarSpace = floatingTopBarSpace()

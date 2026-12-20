@@ -32,6 +32,9 @@ val LocalPageBackground = compositionLocalOf<@Composable () -> Unit> { {} }
 /** Non-null when predictive back should be intercepted and dispatched as a normal pop. */
 internal val LocalPredictiveBackInterceptor = compositionLocalOf<(() -> Unit)?> { null }
 
+/** True when this page is currently the top entry of the navigation back stack. */
+val LocalIsTopNavEntry = compositionLocalOf { true }
+
 /** One ViewModelStore per page. Lives in the activity, so it survives rotation. */
 class PageStores : ViewModel() {
     private val stores = HashMap<String, ViewModelStore>()
@@ -72,14 +75,15 @@ class PageScope(
         route: Route,
         content: @Composable () -> Unit,
     ) {
+        val uid = route.uid
+        val isTop = (stack.lastOrNull() as? Route)?.uid == uid
         val interceptBack = LocalPredictiveBackInterceptor.current
         val navigationEventState = rememberNavigationEventState(NavigationEventInfo.None)
         NavigationBackHandler(
             state = navigationEventState,
-            isBackEnabled = interceptBack != null,
+            isBackEnabled = isTop && interceptBack != null,
             onBackCompleted = { interceptBack?.invoke() },
         )
-        val uid = route.uid
         val owner = remember(uid) { PageViewModelOwner(stores.store(uid), parent) }
         DisposableEffect(uid) {
             stores.composed.add(uid)
@@ -90,7 +94,10 @@ class PageScope(
         }
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             LocalPageBackground.current()
-            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+            CompositionLocalProvider(
+                LocalViewModelStoreOwner provides owner,
+                LocalIsTopNavEntry provides isTop,
+            ) {
                 saved.SaveableStateProvider(uid) { content() }
             }
         }

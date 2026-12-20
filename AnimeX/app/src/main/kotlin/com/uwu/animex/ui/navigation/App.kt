@@ -44,6 +44,7 @@ fun App(state: AppState = rememberAppState()) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val windowLayoutInfo = rememberWindowLayoutInfo()
     val mainUsesNavRail = windowLayoutInfo.useNavigationRail && state.top is Route.Main
+    val screenUsesNavRail = windowLayoutInfo.useNavigationRail && (state.top is Route.Main || state.top is Route.Detail)
 
     val backgroundActive = state.isBackgroundActive(appearance, isLandscape, playerInPip)
     val screenHandlesBlurBg = !isLandscape && !mainUsesNavRail && appearance.blur && isRuntimeShaderSupported()
@@ -91,7 +92,7 @@ fun App(state: AppState = rememberAppState()) {
             )
 
             PlayerHost(
-                hasFloatingBottomBar = state.hasFloatingBottomBar(isLandscape || mainUsesNavRail),
+                hasFloatingBottomBar = state.hasFloatingBottomBar(isLandscape || screenUsesNavRail),
                 hidden = state.hidePlayerOverlay,
                 backdrop = playerBackdrop,
                 onOpenAnime = { animeId ->

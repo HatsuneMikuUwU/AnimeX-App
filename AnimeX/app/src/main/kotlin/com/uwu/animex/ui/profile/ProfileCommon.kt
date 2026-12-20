@@ -109,6 +109,10 @@ import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -127,6 +131,13 @@ internal fun ProfileScaffold(
     content: @Composable () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val isTopEntry = LocalIsTopNavEntry.current
+    val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = tabBackEventState,
+        isBackEnabled = isTopEntry && tabs != null && tabs.selected != 0,
+        onBackCompleted = { tabs?.onSelect?.invoke(0) },
+    )
     val backdrop = rememberBlurBackdrop()
     val topBarSpace = floatingTopBarSpace()
     val bottomInset = if (tabs != null) floatingTabBarSpace() + 8.dp else stableNavBarBottomPadding()

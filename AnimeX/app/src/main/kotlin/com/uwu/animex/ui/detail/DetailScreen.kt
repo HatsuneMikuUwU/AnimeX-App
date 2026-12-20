@@ -67,6 +67,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
@@ -110,12 +113,13 @@ import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
-import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.navigation.NotificationRouter
+import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.viewmodel.DetailViewModel
@@ -322,7 +326,14 @@ fun DetailScreen(
     val episodeBadge =
         if (badgeStatus == WatchStatus.WATCHING || badgeStatus == WatchStatus.PLAN_TO_WATCH) unwatchedCount else 0
 
-    val landscape = isLandscape()
+    val landscape = LocalWindowLayoutInfo.current.useNavigationRail
+    val isTopEntry = LocalIsTopNavEntry.current
+    val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = tabBackEventState,
+        isBackEnabled = isTopEntry && tab != 0,
+        onBackCompleted = { tab = 0 },
+    )
     val detailTabs =
         remember {
             listOf(
