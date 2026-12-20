@@ -14,6 +14,9 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtworkPage
 import com.uwu.animex.data.tv.TvPlayback
 import com.uwu.animex.data.tv.TvState
+import com.uwu.animex.data.tv.TvVoteCatalogEpisode
+import com.uwu.animex.data.tv.TvVoteCatalogMovie
+import com.uwu.animex.data.tv.TvVoteCatalogPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -837,6 +840,18 @@ object UserApi {
         channelId: String = TvState.DEFAULT_CHANNEL_ID,
         slotId: String,
     ): TvPlayback? = UserApiSocial.tvPlayback(channelId, slotId)
+
+    suspend fun tvVoteMovies(
+        channelId: String = TvState.DEFAULT_CHANNEL_ID,
+        query: String = "",
+        cursor: String? = null,
+    ): TvVoteCatalogPage<TvVoteCatalogMovie> = UserApiSocial.tvVoteMovies(channelId, query, cursor)
+
+    suspend fun tvVoteEpisodes(
+        channelId: String = TvState.DEFAULT_CHANNEL_ID,
+        movieId: String,
+        cursor: String? = null,
+    ): TvVoteCatalogPage<TvVoteCatalogEpisode> = UserApiSocial.tvVoteEpisodes(channelId, movieId, cursor)
 
     suspend fun reportUseServerUser(episodeServerId: String) = UserApiSocial.reportUseServerUser(episodeServerId)
 

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.HighQuality
+import androidx.compose.material.icons.outlined.HowToVote
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PictureInPictureAlt
@@ -101,6 +102,7 @@ internal fun NobarControlsOverlay(
     isPlaying: Boolean,
     muted: Boolean,
     loggedIn: Boolean,
+    hasActiveVote: Boolean,
     commentState: TextFieldState,
     onBack: () -> Unit,
     onResyncLive: () -> Unit,
@@ -118,6 +120,7 @@ internal fun NobarControlsOverlay(
     onToggleMute: () -> Unit,
     onSendComment: () -> Unit,
     onNeedLogin: () -> Unit,
+    onOpenVote: () -> Unit,
     onTapLove: () -> Unit,
 ) {
     AnimatedVisibility(
@@ -483,6 +486,15 @@ internal fun NobarControlsOverlay(
                         onNeedLogin = onNeedLogin,
                         modifier = Modifier.weight(1f),
                     )
+
+                    if (!imeVisible && loggedIn) {
+                        NobarGlassPillButton(
+                            icon = Icons.Outlined.HowToVote,
+                            label = stringResource(R.string.nobar_vote_open),
+                            active = hasActiveVote,
+                            onClick = onOpenVote,
+                        )
+                    }
 
                     Surface(
                         onClick = hapticClick(block = onTapLove),

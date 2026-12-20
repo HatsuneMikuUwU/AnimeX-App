@@ -11,6 +11,9 @@ import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.model.MovieArtworkPage
 import com.uwu.animex.data.tv.TvPlayback
 import com.uwu.animex.data.tv.TvState
+import com.uwu.animex.data.tv.TvVoteCatalogEpisode
+import com.uwu.animex.data.tv.TvVoteCatalogMovie
+import com.uwu.animex.data.tv.TvVoteCatalogPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -770,6 +773,73 @@ internal object UserApiSocial {
             data.get("playback")?.takeIf { it.isJsonObject }?.asJsonObject
                 ?: data
         return runCatching { gson.fromJson(playbackObj, TvPlayback::class.java) }.getOrNull()
+    }
+
+    suspend fun tvVoteMovies(
+        channelId: String = TvState.DEFAULT_CHANNEL_ID,
+        query: String = "",
+        cursor: String? = null,
+    ): TvVoteCatalogPage<TvVoteCatalogMovie> {
+        val params = LinkedHashMap<String, String>()
+        params["channel_id"] = channelId
+        query.trim().takeIf { it.isNotEmpty() }?.let { params["q"] = it }
+        cursor?.trim()?.takeIf { it.isNotEmpty() }?.let { params["cursor"] = it }
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.TV_VOTE_MOVIES),
+                query = params,
+                authed = UserSession.isLoggedIn(),
+                extraHeaders = mapOf("Cache-Control" to "no-store"),
+            )
+        val data = dataOf(root) ?: root
+        val arr = data.get("items")?.takeIf { it.isJsonArray }?.asJsonArray
+        val items = ArrayList<TvVoteCatalogMovie>()
+        if (arr != null) {
+            for (el in arr) {
+                if (!el.isJsonObject) continue
+                val obj = el.asJsonObject
+                val movieId = obj.str("movie_id") ?: continue
+                val movieTitle = obj.str("movie_title") ?: continue
+                val poster = obj.str("image_poster").orEmpty()
+                items.add(TvVoteCatalogMovie(movieId = movieId, movieTitle = movieTitle, imagePoster = poster))
+            }
+        }
+        val nextCursor = data.str("next_cursor")?.takeIf { it != cursor }
+        return TvVoteCatalogPage(items = items, nextCursor = nextCursor)
+    }
+
+    suspend fun tvVoteEpisodes(
+        channelId: String = TvState.DEFAULT_CHANNEL_ID,
+        movieId: String,
+        cursor: String? = null,
+    ): TvVoteCatalogPage<TvVoteCatalogEpisode> {
+        val params = LinkedHashMap<String, String>()
+        params["channel_id"] = channelId
+        params["movie_id"] = movieId
+        cursor?.trim()?.takeIf { it.isNotEmpty() }?.let { params["cursor"] = it }
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.TV_VOTE_EPISODES),
+                query = params,
+                authed = UserSession.isLoggedIn(),
+                extraHeaders = mapOf("Cache-Control" to "no-store"),
+            )
+        val data = dataOf(root) ?: root
+        val arr = data.get("items")?.takeIf { it.isJsonArray }?.asJsonArray
+        val items = ArrayList<TvVoteCatalogEpisode>()
+        if (arr != null) {
+            for (el in arr) {
+                if (!el.isJsonObject) continue
+                val obj = el.asJsonObject
+                val episodeId = obj.str("episode_id") ?: continue
+                val episodeNumber = obj.str("episode_number") ?: continue
+                items.add(TvVoteCatalogEpisode(episodeId = episodeId, episodeNumber = episodeNumber))
+            }
+        }
+        val nextCursor = data.str("next_cursor")?.takeIf { it != cursor }
+        return TvVoteCatalogPage(items = items, nextCursor = nextCursor)
     }
 
     suspend fun reportUseServerUser(episodeServerId: String) {

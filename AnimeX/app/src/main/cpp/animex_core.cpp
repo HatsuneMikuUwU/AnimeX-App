@@ -414,6 +414,10 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/manra/cast/gift");
   case MANRA_CAST_GIFT_SEND:
     return OBFUSCATED_TEXT("data/manra/cast/gift/send");
+  case TV_VOTE_MOVIES:
+    return OBFUSCATED_TEXT("data/tv/vote/movies");
+  case TV_VOTE_EPISODES:
+    return OBFUSCATED_TEXT("data/tv/vote/episodes");
 
   default:
     return "";

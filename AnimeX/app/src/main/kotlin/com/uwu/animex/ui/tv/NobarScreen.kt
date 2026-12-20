@@ -111,6 +111,7 @@ import com.uwu.animex.data.discord.DiscordActivitySnapshot
 import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.PlayerPrefs
+import com.uwu.animex.data.tv.TvConnectionState
 import com.uwu.animex.data.tv.TvSource
 import com.uwu.animex.data.tv.TvState
 import com.uwu.animex.data.user.UserSession
@@ -186,7 +187,9 @@ fun NobarScreen(
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
 
     val clock = viewModel.clock
+    val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val voteState by viewModel.voteState.collectAsStateWithLifecycle()
     val reactionState = rememberNobarReactionState()
 
     val tvState = uiState.tvState
@@ -323,6 +326,7 @@ fun NobarScreen(
 
     BackHandler {
         when {
+            voteState.panelOpen -> viewModel.navigateVoteBack()
             showQualityDialog || showEffectDialog || showSleepDialog -> {
                 showQualityDialog = false
                 showEffectDialog = false
@@ -640,6 +644,17 @@ fun NobarScreen(
         }
     }
 
+    // Sync TV vote context whenever broadcast slot or connection changes
+    LaunchedEffect(tvState, connectionState) {
+        val st = tvState
+        val playable = st != null && st.isPlayable(clock.nowServerMs())
+        viewModel.syncVoteContext(
+            slotId = st?.slotId(),
+            instanceId = st?.realtimeInstanceId,
+            isReady = playable && connectionState == TvConnectionState.CONNECTED,
+        )
+    }
+
     // Tune player whenever tvState or preferredQuality updates
     LaunchedEffect(tvState, preferredQuality) {
         val st = tvState ?: return@LaunchedEffect
@@ -659,9 +674,17 @@ fun NobarScreen(
     LaunchedEffect(Unit) {
         while (isActive) {
             delay(1_000L)
-            val st = viewModel.uiState.value.tvState ?: continue
+            val st = viewModel.uiState.value.tvState
             val now = clock.nowServerMs()
-            if (st.isPlayable(now)) {
+            val playable = st != null && st.isPlayable(now)
+            viewModel.syncVoteContext(
+                slotId = st?.slotId(),
+                instanceId = st?.realtimeInstanceId,
+                isReady = playable && viewModel.connectionState.value == TvConnectionState.CONNECTED,
+            )
+            viewModel.tickVote()
+            if (st == null) continue
+            if (playable) {
                 val targetPos = st.computePositionMs(now)
                 val dur =
                     st.current?.durationMs()?.takeIf { it > 0L }
@@ -743,7 +766,8 @@ fun NobarScreen(
         val onAir = st != null && st.isPlayable(clock.nowServerMs())
         val isMaintenance = st?.status.equals("maintenance", ignoreCase = true)
         val anyPanelOpen =
-            (showQualityDialog && currentSources.isNotEmpty()) ||
+            voteState.panelOpen ||
+                (showQualityDialog && currentSources.isNotEmpty()) ||
                 (showEffectDialog && VideoEffectsSupported) ||
                 showSleepDialog
         val showControls = !inPip && !locked && !anyPanelOpen && (controlsVisible || !onAir || imeVisible)
@@ -1062,6 +1086,7 @@ fun NobarScreen(
                 isPlaying = isPlaying,
                 muted = muted,
                 loggedIn = loggedIn,
+                hasActiveVote = !voteState.snapshot?.myVoteEpisodeId.isNullOrBlank(),
                 commentState = commentState,
                 onBack = onBack,
                 onResyncLive = {
@@ -1084,22 +1109,26 @@ fun NobarScreen(
                 },
                 onOpenSleep = {
                     controlsTouchTick++
+                    viewModel.closeVotePanel()
                     showQualityDialog = false
                     showEffectDialog = false
                     showSleepDialog = true
                 },
                 onOpenEffects = {
                     controlsTouchTick++
+                    viewModel.closeVotePanel()
                     showQualityDialog = false
                     showSleepDialog = false
                     showEffectDialog = true
                 },
                 onEnterPip = {
                     controlsVisible = false
+                    viewModel.closeVotePanel()
                     PipHelper.enter(activity)
                 },
                 onOpenQuality = {
                     controlsTouchTick++
+                    viewModel.closeVotePanel()
                     showEffectDialog = false
                     showSleepDialog = false
                     showQualityDialog = true
@@ -1126,6 +1155,13 @@ fun NobarScreen(
                 },
                 onSendComment = ::handleSendComment,
                 onNeedLogin = onNeedLogin,
+                onOpenVote = {
+                    controlsTouchTick++
+                    showQualityDialog = false
+                    showEffectDialog = false
+                    showSleepDialog = false
+                    viewModel.openVotePanel()
+                },
                 onTapLove = ::handleTapLove,
             )
 
@@ -1157,6 +1193,24 @@ fun NobarScreen(
                     showSleepDialog = false
                     controlsTouchTick++
                 },
+            )
+
+            NobarVotePanel(
+                voteState = voteState,
+                onDismiss = {
+                    viewModel.closeVotePanel()
+                    controlsTouchTick++
+                },
+                onBack = { viewModel.navigateVoteBack() },
+                onReload = { viewModel.reloadVotePanel() },
+                onOpenSearch = { viewModel.openVoteSearch() },
+                onSearchQueryChange = { viewModel.updateVoteSearchQuery(it) },
+                onLoadMoreMovies = { viewModel.loadMoreVoteMovies() },
+                onSelectMovie = { viewModel.selectVoteMovie(it) },
+                onLoadMoreEpisodes = { viewModel.loadMoreVoteEpisodes() },
+                onSelectEpisode = { viewModel.selectVoteEpisode(it) },
+                onConfirmEpisodeVote = { viewModel.confirmSelectedEpisodeVote() },
+                onToggleCandidateVote = { viewModel.castOrCancelVote(it) },
             )
         }
     }

@@ -1,6 +1,7 @@
 package com.uwu.animex.data.tv
 
 import android.os.SystemClock
+import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
 import java.net.URI
 
@@ -253,3 +254,155 @@ class TvClock(
         return anchorServerMs + elapsed
     }
 }
+
+data class TvVoteCandidate(
+    val movieId: String,
+    val movieTitle: String,
+    val episodeId: String,
+    val episodeNumber: String,
+    val imagePoster: String,
+    val votes: Int,
+) {
+    companion object {
+        fun parse(obj: JsonObject?): TvVoteCandidate? {
+            if (obj == null) return null
+            val movieId = obj.reqStr("movie_id") ?: return null
+            val movieTitle = obj.reqStr("movie_title") ?: return null
+            val episodeId = obj.reqStr("episode_id") ?: return null
+            val episodeNumber = obj.reqStr("episode_number") ?: return null
+            val imagePoster = obj.optStr("image_poster").orEmpty()
+            val votes = obj.optInt("votes").coerceAtLeast(0)
+            return TvVoteCandidate(
+                movieId = movieId,
+                movieTitle = movieTitle,
+                episodeId = episodeId,
+                episodeNumber = episodeNumber,
+                imagePoster = imagePoster,
+                votes = votes,
+            )
+        }
+    }
+}
+
+data class TvVoteSnapshot(
+    val channelId: String,
+    val slotId: String,
+    val roundId: String,
+    val realtimeInstanceId: String,
+    val version: Long,
+    val enabled: Boolean,
+    val canVote: Boolean,
+    val nextThreshold: Int,
+    val switchThreshold: Int,
+    val candidates: List<TvVoteCandidate>,
+    val myVoteEpisodeId: String?,
+    val lockedNext: TvVoteCandidate?,
+) {
+    companion object {
+        fun parse(
+            obj: JsonObject?,
+            expectedChannelId: String = TvState.DEFAULT_CHANNEL_ID,
+        ): TvVoteSnapshot? {
+            if (obj == null) return null
+            val schemaVersion = obj.optInt("schema_version")
+            if (schemaVersion != 1) return null
+            val channelId = obj.reqStr("channel_id") ?: return null
+            if (channelId != expectedChannelId) return null
+            val slotId = obj.reqStr("slot_id") ?: return null
+            val roundId = obj.reqStr("round_id") ?: return null
+            val realtimeInstanceId = obj.reqStr("realtime_instance_id") ?: return null
+            val version = obj.optLong("version", -1L)
+            if (version < 0L) return null
+            val enabled = obj.optBool("enabled") ?: return null
+            val canVote = obj.optBool("can_vote") ?: return null
+            val nextThreshold = obj.optInt("next_threshold")
+            val switchThreshold = obj.optInt("switch_threshold")
+            if (nextThreshold <= 0 || switchThreshold <= nextThreshold) return null
+
+            val rawCandidates = obj.get("candidates")?.takeIf { it.isJsonArray }?.asJsonArray ?: return null
+            val candidates = ArrayList<TvVoteCandidate>(rawCandidates.size())
+            val seenEpisodes = HashSet<String>(rawCandidates.size())
+            for (el in rawCandidates) {
+                if (!el.isJsonObject) return null
+                val candidate = TvVoteCandidate.parse(el.asJsonObject) ?: return null
+                if (!seenEpisodes.add(candidate.episodeId)) return null
+                candidates.add(candidate)
+            }
+
+            val myVoteEpisodeId =
+                obj
+                    .get("my_vote")
+                    ?.takeIf { it.isJsonObject }
+                    ?.asJsonObject
+                    ?.reqStr("episode_id")
+
+            val lockedNext =
+                obj
+                    .get("locked_next")
+                    ?.takeIf { it.isJsonObject }
+                    ?.asJsonObject
+                    ?.let { TvVoteCandidate.parse(it) }
+
+            return TvVoteSnapshot(
+                channelId = channelId,
+                slotId = slotId,
+                roundId = roundId,
+                realtimeInstanceId = realtimeInstanceId,
+                version = version,
+                enabled = enabled,
+                canVote = canVote,
+                nextThreshold = nextThreshold,
+                switchThreshold = switchThreshold,
+                candidates = candidates,
+                myVoteEpisodeId = myVoteEpisodeId,
+                lockedNext = lockedNext,
+            )
+        }
+    }
+}
+
+data class TvVoteCatalogMovie(
+    val movieId: String,
+    val movieTitle: String,
+    val imagePoster: String,
+)
+
+data class TvVoteCatalogEpisode(
+    val episodeId: String,
+    val episodeNumber: String,
+)
+
+data class TvVoteCatalogPage<T>(
+    val items: List<T>,
+    val nextCursor: String?,
+)
+
+private fun JsonObject.optStr(key: String): String? =
+    get(key)
+        ?.takeIf { it.isJsonPrimitive }
+        ?.asString
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+
+private fun JsonObject.reqStr(key: String): String? = optStr(key)
+
+private fun JsonObject.optInt(
+    key: String,
+    default: Int = 0,
+): Int =
+    get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->
+        runCatching { prim.asInt }.getOrNull() ?: prim.asString.trim().toIntOrNull()
+    } ?: default
+
+private fun JsonObject.optLong(
+    key: String,
+    default: Long = 0L,
+): Long =
+    get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->
+        runCatching { prim.asLong }.getOrNull() ?: prim.asString.trim().toLongOrNull()
+    } ?: default
+
+private fun JsonObject.optBool(key: String): Boolean? =
+    get(key)?.takeIf { it.isJsonPrimitive }?.let { prim ->
+        runCatching { prim.asBoolean }.getOrNull()
+    }

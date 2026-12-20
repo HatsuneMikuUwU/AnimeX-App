@@ -131,6 +131,8 @@ object NativeCore {
     const val MANRA_CAST_COMMENT_SEND = 123
     const val MANRA_CAST_GIFT = 124
     const val MANRA_CAST_GIFT_SEND = 125
+    const val TV_VOTE_MOVIES = 126
+    const val TV_VOTE_EPISODES = 127
 
     init {
         System.loadLibrary("animexcore")

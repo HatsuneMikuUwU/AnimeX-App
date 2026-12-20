@@ -61,16 +61,29 @@ sealed interface TvRealtimeEvent {
         val serverNowMs: Long,
     ) : TvRealtimeEvent
 
+    data class VoteSnapshot(
+        val snapshot: TvVoteSnapshot,
+    ) : TvRealtimeEvent
+
     data class Ack(
         val operation: String,
         val status: String,
         val requestId: String?,
+        val voteSnapshot: TvVoteSnapshot? = null,
+    ) : TvRealtimeEvent
+
+    data class VoteError(
+        val code: String,
+        val message: String,
+        val requestId: String? = null,
+        val retryAfterMs: Long = 0L,
     ) : TvRealtimeEvent
 
     data class Error(
         val code: String,
         val message: String,
         val retryAfterMs: Long = 0L,
+        val requestId: String? = null,
     ) : TvRealtimeEvent
 
     data class StateVersionChanged(
@@ -209,6 +222,58 @@ class TvRealtimeClient(
                 addProperty("count", count)
             }
         return sendJson(obj)
+    }
+
+    fun sendVoteGetState(slotId: String): String? {
+        if (!joined || slotId.isBlank()) return null
+        val reqId = newRequestId()
+        val obj =
+            baseEnvelope("tv.vote.get_state", reqId).apply {
+                addProperty("slot_id", slotId)
+            }
+        return if (sendJson(obj)) reqId else null
+    }
+
+    fun sendVoteCast(
+        slotId: String,
+        roundId: String,
+        episodeId: String,
+    ): String? {
+        if (!joined || slotId.isBlank() || roundId.isBlank() || episodeId.isBlank()) return null
+        val reqId = newRequestId()
+        val obj =
+            baseEnvelope("tv.vote.cast", reqId).apply {
+                addProperty("slot_id", slotId)
+                addProperty("round_id", roundId)
+                addProperty("episode_id", episodeId)
+            }
+        return if (sendJson(obj)) reqId else null
+    }
+
+    fun sendVoteCancel(
+        slotId: String,
+        roundId: String,
+        episodeId: String,
+    ): String? {
+        if (!joined || slotId.isBlank() || roundId.isBlank() || episodeId.isBlank()) return null
+        val reqId = newRequestId()
+        val obj =
+            baseEnvelope("tv.vote.cancel", reqId).apply {
+                addProperty("slot_id", slotId)
+                addProperty("round_id", roundId)
+                addProperty("episode_id", episodeId)
+            }
+        return if (sendJson(obj)) reqId else null
+    }
+
+    fun sendVoteHeartbeat(slotId: String): String? {
+        if (!joined || slotId.isBlank()) return null
+        val reqId = newRequestId()
+        val obj =
+            baseEnvelope("tv.vote.heartbeat", reqId).apply {
+                addProperty("slot_id", slotId)
+            }
+        return if (sendJson(obj)) reqId else null
     }
 
     private fun openSocket() {
@@ -460,23 +525,47 @@ class TvRealtimeClient(
                 }
             }
 
+            "tv.vote.snapshot" -> {
+                val snap = TvVoteSnapshot.parse(data, expectedChannelId = channelId) ?: return
+                _events.tryEmit(TvRealtimeEvent.VoteSnapshot(snap))
+            }
+
             "tv.ack" -> {
                 val op = data.str("operation").orEmpty()
                 val status = data.str("status").orEmpty()
                 val reqId = root.str("request_id") ?: data.str("request_id")
-                _events.tryEmit(TvRealtimeEvent.Ack(op, status, reqId))
+                val voteSnap =
+                    data
+                        .get("snapshot")
+                        ?.takeIf { it.isJsonObject }
+                        ?.asJsonObject
+                        ?.let { TvVoteSnapshot.parse(it, expectedChannelId = channelId) }
+                _events.tryEmit(TvRealtimeEvent.Ack(op, status, reqId, voteSnap))
+            }
+
+            "tv.vote.error" -> {
+                val code = data.str("code") ?: root.str("code").orEmpty()
+                val msg = data.str("message") ?: root.str("message").orEmpty()
+                val reqId = root.str("request_id") ?: data.str("request_id")
+                val retryAfter =
+                    data.longVal("retry_after_ms").takeIf { it > 0L }
+                        ?: root.longVal("retry_after_ms").coerceAtLeast(0L)
+                _events.tryEmit(TvRealtimeEvent.VoteError(code, msg, reqId, retryAfter))
             }
 
             "tv.error" -> {
-                val code = data.str("code").orEmpty()
-                val msg = data.str("message").orEmpty()
-                val retryAfter = data.longVal("retry_after_ms").coerceAtLeast(0L)
+                val code = data.str("code") ?: root.str("code").orEmpty()
+                val msg = data.str("message") ?: root.str("message").orEmpty()
+                val reqId = root.str("request_id") ?: data.str("request_id")
+                val retryAfter =
+                    data.longVal("retry_after_ms").takeIf { it > 0L }
+                        ?: root.longVal("retry_after_ms").coerceAtLeast(0L)
                 if (code == "NOT_JOINED") {
                     sendJson(baseEnvelope("tv.join"))
                 } else if (code == "STALE_SLOT" || code == "CHANNEL_OFF_AIR") {
                     sendJson(baseEnvelope("tv.get_state"))
                 }
-                _events.tryEmit(TvRealtimeEvent.Error(code, msg, retryAfter))
+                _events.tryEmit(TvRealtimeEvent.Error(code, msg, retryAfter, reqId))
             }
         }
     }
