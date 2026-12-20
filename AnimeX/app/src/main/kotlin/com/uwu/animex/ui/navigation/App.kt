@@ -44,7 +44,15 @@ fun App(state: AppState = rememberAppState()) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val windowLayoutInfo = rememberWindowLayoutInfo()
     val mainUsesNavRail = windowLayoutInfo.useNavigationRail && state.top is Route.Main
-    val screenUsesNavRail = windowLayoutInfo.useNavigationRail && (state.top is Route.Main || state.top is Route.Detail)
+    val screenUsesNavRail =
+        windowLayoutInfo.useNavigationRail &&
+            (
+                state.top is Route.Main ||
+                    state.top is Route.Detail ||
+                    state.top is Route.Mal ||
+                    state.top is Route.AniList ||
+                    state.top is Route.ManraDetail
+            )
 
     val backgroundActive = state.isBackgroundActive(appearance, isLandscape, playerInPip)
     val screenHandlesBlurBg = !isLandscape && !mainUsesNavRail && appearance.blur && isRuntimeShaderSupported()

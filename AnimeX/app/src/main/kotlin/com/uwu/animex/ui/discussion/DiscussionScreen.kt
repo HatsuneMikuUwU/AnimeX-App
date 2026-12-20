@@ -3,6 +3,7 @@
 package com.uwu.animex.ui.discussion
 
 import androidx.activity.compose.BackHandler
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -205,7 +206,8 @@ fun DiscussionScreen(
         }
     val chronologicalItems = remember(items) { items.asReversed() }
 
-    BackHandler(enabled = replyTarget != null) { threadCtrl.cancelReply() }
+    val isTopEntry = LocalIsTopNavEntry.current
+    BackHandler(enabled = isTopEntry && replyTarget != null) { threadCtrl.cancelReply() }
 
     LaunchedEffect(viewModel) {
         viewModel.sendError.collect { snackbar.show(snackScope, it) }

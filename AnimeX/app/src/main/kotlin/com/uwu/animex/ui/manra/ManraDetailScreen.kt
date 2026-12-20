@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +56,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -122,7 +125,9 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.detail.ExpandableSynopsis
 import com.uwu.animex.ui.detail.StripItem
 import com.uwu.animex.ui.detail.StripTile
+import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
+import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraDetailViewModel
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -242,20 +247,44 @@ fun ManraDetailScreen(
         onBackCompleted = { selectedTab = 0 },
     )
 
-    val showBar = error == null || detail != null
+    val useNavRail = LocalWindowLayoutInfo.current.useNavigationRail
+    val hasTabs = error == null || detail != null
+    val showBar = hasTabs && !useNavRail
     val topBarSpace = floatingTopBarSpace()
+    val navBottom = stableNavBarBottomPadding()
     val contentPad =
         PaddingValues(
             top = topBarSpace,
-            bottom = if (showBar) floatingTabBarSpace() + 8.dp else 0.dp,
+            bottom = if (showBar) floatingTabBarSpace() + 8.dp else navBottom,
         )
 
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(screenContainerColor()),
-    ) {
+    Row(Modifier.fillMaxSize()) {
+        if (useNavRail && hasTabs) {
+            NavigationRail(containerColor = Color.Transparent) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    tabs.forEachIndexed { i, item ->
+                        NavigationRailItem(
+                            selected = selectedTab == i,
+                            onClick = hapticClick { if (detail != null) selectedTab = i },
+                            icon = {
+                                AnimatedNavIcon(selectedTab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                            },
+                            label = { Text(item.label) },
+                        )
+                    }
+                }
+            }
+        }
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(screenContainerColor()),
+        ) {
         BlurContentBox(contentPad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = refreshing,
@@ -351,6 +380,7 @@ fun ManraDetailScreen(
             hostState = snackbar,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = topBarSpace),
         )
+        }
     }
 
     choiceReplayTarget?.let { (chapter, idx) ->

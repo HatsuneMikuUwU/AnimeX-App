@@ -317,11 +317,11 @@ fun MainScreen(
     val hasSearchText = textFieldState.text.isNotEmpty() || query.isNotBlank()
 
     BackHandler(
-        enabled = hasSearchText && !searchExpanded,
+        enabled = isAtRoot && hasSearchText && !searchExpanded,
     ) { clearSearch() }
 
     BackHandler(
-        enabled = searchExpanded,
+        enabled = isAtRoot && searchExpanded,
     ) { closeSearch() }
 
     val renderExpandedSearchContent: @Composable (FocusRequester) -> Unit = { pillFocusRequester ->

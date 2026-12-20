@@ -220,7 +220,7 @@ internal fun AppNavHost(
                 CrashLogsScreen(onBack = state::pop)
             }
         }
-        entry<Route.AdminNotify>(swipeDismiss = swipeBackDirection) { key ->
+        entry<Route.AdminNotify>(swipeDismiss = NavSwipeDirection.None) { key ->
             pages.Page(key) {
                 AdminNotifyScreen(onBack = state::pop)
             }
@@ -556,7 +556,7 @@ internal fun AppNavHost(
                 )
             }
         }
-        entry<Route.MovieEditInfo>(swipeDismiss = swipeBackDirection) { key ->
+        entry<Route.MovieEditInfo>(swipeDismiss = NavSwipeDirection.None) { key ->
             pages.Page(key) {
                 MovieEditInfoScreen(
                     movieId = key.id,

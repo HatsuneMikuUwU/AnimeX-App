@@ -12,6 +12,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -165,7 +166,8 @@ fun GlobalChatScreen(
     val barHeight = with(density) { barHeightPx.toDp() }
     val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
 
-    BackHandler(enabled = replyTarget != null) { viewModel.setReplyTarget(null) }
+    val isTopEntry = LocalIsTopNavEntry.current
+    BackHandler(enabled = isTopEntry && replyTarget != null) { viewModel.setReplyTarget(null) }
 
     LaunchedEffect(replyTarget) {
         if (replyTarget != null) {

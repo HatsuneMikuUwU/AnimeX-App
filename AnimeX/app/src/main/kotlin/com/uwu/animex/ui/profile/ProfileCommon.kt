@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,6 +66,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
@@ -113,6 +118,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
+import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -138,15 +144,38 @@ internal fun ProfileScaffold(
         isBackEnabled = isTopEntry && tabs != null && tabs.selected != 0,
         onBackCompleted = { tabs?.onSelect?.invoke(0) },
     )
+    val useNavRail = tabs != null && LocalWindowLayoutInfo.current.useNavigationRail
+    val showBar = tabs != null && !useNavRail
     val backdrop = rememberBlurBackdrop()
     val topBarSpace = floatingTopBarSpace()
-    val bottomInset = if (tabs != null) floatingTabBarSpace() + 8.dp else stableNavBarBottomPadding()
+    val bottomInset = if (showBar) floatingTabBarSpace() + 8.dp else stableNavBarBottomPadding()
     val contentPad = PaddingValues(top = topBarSpace, bottom = bottomInset)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(screenContainerColor()),
-    ) {
+    Row(Modifier.fillMaxSize()) {
+        if (useNavRail) {
+            NavigationRail(containerColor = Color.Transparent) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    tabItems.forEachIndexed { i, item ->
+                        NavigationRailItem(
+                            selected = tabs.selected == i,
+                            onClick = hapticClick { tabs.onSelect(i) },
+                            icon = {
+                                AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                            },
+                            label = { Text(item.label) },
+                        )
+                    }
+                }
+            }
+        }
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(screenContainerColor()),
+        ) {
         BlurContentBox(contentPad, backdrop) {
             if (onRefresh != null) {
                 ExpressivePullToRefreshBox(
@@ -170,7 +199,7 @@ internal fun ProfileScaffold(
             actions = actions,
             modifier = Modifier.align(Alignment.TopCenter),
         )
-        if (tabs != null) {
+        if (showBar) {
             FloatingTabBarOverlay(
                 items = tabItems,
                 selectedIndex = { tabs.selected },
@@ -187,6 +216,7 @@ internal fun ProfileScaffold(
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset),
             backdrop = backdrop,
         )
+        }
     }
 }
 

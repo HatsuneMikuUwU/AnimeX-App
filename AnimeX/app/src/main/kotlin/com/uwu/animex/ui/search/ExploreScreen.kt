@@ -5,6 +5,7 @@ package com.uwu.animex.ui.search
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -519,8 +520,9 @@ private fun BrowseCategories(
         )
 
         val shown = results
-        BackHandler(enabled = cropUri != null) { cropUri = null }
-        BackHandler(enabled = shown != null) { results = null }
+        val isTopEntry = LocalIsTopNavEntry.current
+        BackHandler(enabled = isTopEntry && cropUri != null) { cropUri = null }
+        BackHandler(enabled = isTopEntry && shown != null) { results = null }
         AnimatedVisibility(
             visible = shown != null,
             enter = AppMotion.fadeEnter(),
