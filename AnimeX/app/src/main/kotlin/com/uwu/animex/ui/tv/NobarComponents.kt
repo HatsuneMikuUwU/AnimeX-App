@@ -89,14 +89,14 @@ internal fun NobarGlassCircleButton(
         color = GlassFill,
         border = GlassBorder,
         interactionSource = interactionSource,
-        modifier = Modifier.size(44.dp).glassPress(interactionSource = interactionSource),
+        modifier = Modifier.size(38.dp).glassPress(interactionSource = interactionSource),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(19.dp),
             )
         }
     }
