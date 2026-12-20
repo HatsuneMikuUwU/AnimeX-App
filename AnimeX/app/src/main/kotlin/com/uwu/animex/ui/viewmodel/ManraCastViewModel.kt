@@ -38,6 +38,7 @@ data class ManraCastUi(
     val galleryLoading: Boolean = true,
     val galleryLoadingMore: Boolean = false,
     val galleryUploading: Boolean = false,
+    val galleryError: String? = null,
     val commentItems: List<ManraCastComment> = emptyList(),
     val commentHasMore: Boolean = false,
     val commentLoading: Boolean = true,
@@ -149,7 +150,11 @@ class ManraCastViewModel(
         if (!reset && (cur.galleryLoading || cur.galleryLoadingMore || !cur.galleryHasMore)) return
         viewModelScope.launch {
             _ui.update {
-                if (reset) it.copy(galleryLoading = true) else it.copy(galleryLoadingMore = true)
+                if (reset) {
+                    it.copy(galleryLoading = true, galleryError = null)
+                } else {
+                    it.copy(galleryLoadingMore = true)
+                }
             }
             val nextPage = if (reset) 1 else galleryPage + 1
             runSuspendCatching { ManraApi.castGallery(castId, page = nextPage, sort = targetSort) }
@@ -162,6 +167,7 @@ class ManraCastViewModel(
                                 galleryHasMore = res.hasMore,
                                 galleryLoading = false,
                                 galleryLoadingMore = false,
+                                galleryError = null,
                             )
                         } else {
                             val seen = state.galleryItems.mapTo(HashSet()) { it.id }
@@ -176,8 +182,15 @@ class ManraCastViewModel(
                         }
                     }
                 }.onFailure { err ->
-                    _ui.update { it.copy(galleryLoading = false, galleryLoadingMore = false) }
-                    _messages.tryEmit(err.message ?: AppStrings.get(R.string.str_manra_gallery_load_failed))
+                    val msg = err.message ?: AppStrings.get(R.string.str_manra_gallery_load_failed)
+                    _ui.update {
+                        it.copy(
+                            galleryLoading = false,
+                            galleryLoadingMore = false,
+                            galleryError = if (reset || it.galleryItems.isEmpty()) msg else it.galleryError,
+                        )
+                    }
+                    _messages.tryEmit(msg)
                 }
         }
     }

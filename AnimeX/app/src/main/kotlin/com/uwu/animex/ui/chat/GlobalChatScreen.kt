@@ -447,7 +447,6 @@ fun GlobalChatScreen(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .imePadding()
                         .onSizeChanged { barHeightPx = it.height },
             )
         }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,6 +42,7 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
 import top.yukonga.miuix.kmp.squircle.squircleSurface
+import androidx.compose.foundation.lazy.itemsIndexed
 
 private enum class CharacterPhase { Loading, Empty, Content }
 
@@ -88,11 +88,11 @@ fun CharacterListTab(
                         ),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    items(
+                    itemsIndexed(
                         characters,
-                        key = { it.id ?: it.character.name },
-                        contentType = { "character" },
-                    ) { item ->
+                        key = { idx, item -> item.id ?: "${item.character.name}-$idx" },
+                        contentType = { _, _ -> "character" },
+                    ) { _, item ->
                         CharacterListRow(item, Modifier)
                     }
                     item(key = "character-spacer") { Spacer(Modifier.height(fabClearance() - 14.dp)) }

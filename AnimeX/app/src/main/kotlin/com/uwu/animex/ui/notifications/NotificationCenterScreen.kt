@@ -80,6 +80,9 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.NotificationCenterViewModel
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 private enum class CenterTab(
     private val labelProvider: () -> String,
@@ -297,17 +300,27 @@ fun NotificationCenterScreen(
                                         }
                                     }
                                     inbox.error != null && inbox.items.isEmpty() -> {
-                                        ErrorState(
-                                            message = inbox.error.orEmpty(),
-                                            onRetry = { viewModel.refreshInbox(loggedIn) },
-                                        )
+                                        Box(
+                                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            ErrorState(
+                                                message = inbox.error.orEmpty(),
+                                                onRetry = { viewModel.refreshInbox(loggedIn) },
+                                            )
+                                        }
                                     }
                                     inbox.items.isEmpty() -> {
-                                        AnimatedEmptyState(
-                                            icon = CenterTab.Inbox.icon,
-                                            title = AppStrings.get(R.string.str_animein_inbox_empty),
-                                            message = AppStrings.get(R.string.str_animein_inbox_empty_desc),
-                                        )
+                                        Box(
+                                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            AnimatedEmptyState(
+                                                icon = CenterTab.Inbox.icon,
+                                                title = AppStrings.get(R.string.str_animein_inbox_empty),
+                                                message = AppStrings.get(R.string.str_animein_inbox_empty_desc),
+                                            )
+                                        }
                                     }
                                     else -> {
                                         LazyColumn(
@@ -315,10 +328,13 @@ fun NotificationCenterScreen(
                                             contentPadding = contentPadding,
                                             verticalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
-                                            items(
+                                            itemsIndexed(
                                                 inbox.items,
-                                                key = { it.id ?: "${it.code}-${it.date}-${it.message.hashCode()}" },
-                                            ) { item ->
+                                                key = { idx, item ->
+                                                    item.id ?: "${item.code}-${item.date}-${item.message.hashCode()}-$idx"
+                                                },
+                                                contentType = { _, _ -> "inbox" },
+                                            ) { _, item ->
                                                 AnimeinInboxCard(
                                                     item = item,
                                                     onClick = {

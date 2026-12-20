@@ -115,6 +115,7 @@ internal fun ManraCastGalleryPanel(
     val loading = ui.galleryLoading
     val loadingMore = ui.galleryLoadingMore
     val uploading = ui.galleryUploading
+    val error = ui.galleryError
     var menuExpanded by remember { mutableStateOf(false) }
     var previewUrl by remember { mutableStateOf<String?>(null) }
 
@@ -278,6 +279,12 @@ internal fun ManraCastGalleryPanel(
                                 }
                             }
                         }
+                    }
+                    error != null && items.isEmpty() -> {
+                        ErrorState(
+                            message = error,
+                            onRetry = { onLoad(true) },
+                        )
                     }
                     items.isEmpty() -> {
                         Box(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {

@@ -384,8 +384,8 @@ fun MalEditSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
             Row(

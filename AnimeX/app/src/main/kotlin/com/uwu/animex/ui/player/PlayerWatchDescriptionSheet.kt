@@ -75,6 +75,7 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.resolvedPoster
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.navigationBarsPadding
 
 @Composable
 internal fun YouTubeDescriptionSheetPanel(
@@ -165,6 +166,7 @@ internal fun YouTubeDescriptionSheetPanel(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

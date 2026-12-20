@@ -78,6 +78,7 @@ import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.viewmodel.ManraPlayUi
 import com.uwu.animex.ui.viewmodel.ManraPlayViewModel
+import androidx.compose.foundation.layout.imePadding
 
 @Composable
 internal fun ManraNarrationCard(
@@ -251,7 +252,7 @@ internal fun ManraChapterCommentsSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 360.dp, max = 560.dp)) {
+        Column(Modifier.fillMaxWidth().imePadding().heightIn(min = 360.dp, max = 560.dp)) {
             Row(
                 Modifier
                     .fillMaxWidth()

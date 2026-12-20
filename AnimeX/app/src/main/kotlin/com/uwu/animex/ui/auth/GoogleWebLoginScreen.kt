@@ -44,6 +44,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.viewmodel.GoogleWebLoginViewModel
+import androidx.compose.foundation.layout.imePadding
 
 private const val ANIMEIN_WEB_LOGIN_URL = "https://animeinweb.com/login"
 private const val CHROME_MOBILE_UA =
@@ -205,7 +206,8 @@ fun GoogleWebLoginScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(pad)
-                    .padding(top = LocalTopInset.current, bottom = LocalBottomInset.current),
+                    .padding(top = LocalTopInset.current, bottom = LocalBottomInset.current)
+                    .imePadding(),
         ) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),

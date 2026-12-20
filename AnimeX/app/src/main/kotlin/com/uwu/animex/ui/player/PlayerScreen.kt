@@ -405,7 +405,9 @@ fun PlayerScreen(
 
     LaunchedEffect(expanded, appDarkTheme) {
         val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
-        controller?.isAppearanceLightStatusBars = if (expanded) false else !appDarkTheme
+        val lightBars = if (expanded) false else !appDarkTheme
+        controller?.isAppearanceLightStatusBars = lightBars
+        controller?.isAppearanceLightNavigationBars = lightBars
         if (!expanded) {
             setFullscreen(activity, false)
             activity?.window?.let { w ->
@@ -432,6 +434,7 @@ fun PlayerScreen(
                 ThemeMode.DARK -> true
             }
             controller?.isAppearanceLightStatusBars = !isDark
+            controller?.isAppearanceLightNavigationBars = !isDark
             activity?.window?.let { w ->
                 w.attributes =
                     w.attributes.apply {

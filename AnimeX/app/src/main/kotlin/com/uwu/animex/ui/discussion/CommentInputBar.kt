@@ -26,7 +26,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
@@ -69,6 +68,7 @@ internal fun CommentInputBar(
     onSend: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val currentSession by UserSession.user.collectAsStateWithLifecycle()
     val canSend = loggedIn && !sending && draftState.text.isNotBlank()
     if (!loggedIn) {
         Row(
@@ -145,74 +145,57 @@ internal fun CommentInputBar(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val currentSession by UserSession.user.collectAsStateWithLifecycle()
             UserAvatar(
                 username,
                 size = 36.dp,
-                modifier = Modifier.padding(bottom = 4.dp),
+                modifier = Modifier.padding(bottom = 6.dp),
                 pokemon = currentSession?.image,
             )
             Box(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 44.dp)
-                    .then(if (loggedIn) Modifier else Modifier.hapticClick(onClick = onNeedLogin))
                     .clip(RoundedCornerShape(22.dp))
                     .background(cs.surfaceContainerHighest)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (loggedIn) {
-                    BasicTextField(
-                        state = draftState,
-                        enabled = !sending,
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
-                        cursorBrush = SolidColor(cs.primary),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                        decorator = { inner ->
-                            if (draftState.text.isEmpty()) {
-                                Text(
-                                    placeholder,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = cs.onSurfaceVariant,
-                                )
-                            }
-                            inner()
-                        },
-                    )
-                } else {
-                    Text(
-                        AppStrings.get(R.string.str_log_in_first_to_comment),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = cs.onSurfaceVariant,
-                    )
-                }
+                BasicTextField(
+                    state = draftState,
+                    enabled = !sending,
+                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                    cursorBrush = SolidColor(cs.primary),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                    decorator = { inner ->
+                        if (draftState.text.isEmpty()) {
+                            Text(
+                                placeholder,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = cs.onSurfaceVariant,
+                            )
+                        }
+                        inner()
+                    },
+                )
             }
             IconButton(
                 onClick =
                     hapticClick {
-                        if (!loggedIn) {
-                            onNeedLogin()
-                        } else if (canSend) {
+                        if (canSend) {
                             onSend(draftState.text.toString().trim())
                         }
                     },
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(48.dp),
             ) {
-                when {
-                    sending -> AppLoadingIndicator(Modifier.size(24.dp))
-                    !loggedIn -> Icon(
-                        Icons.AutoMirrored.Outlined.Login,
-                        contentDescription = AppStrings.get(R.string.str_log_in),
-                        tint = cs.onSurface,
+                if (sending) {
+                    AppLoadingIndicator(Modifier.size(24.dp))
+                } else {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.Send,
+                        contentDescription = AppStrings.get(R.string.str_send),
+                        tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                     )
-                    else ->
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Send,
-                            contentDescription = AppStrings.get(R.string.str_send),
-                            tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
-                        )
                 }
             }
         }

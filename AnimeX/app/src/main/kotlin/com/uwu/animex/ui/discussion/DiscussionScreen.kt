@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -117,6 +116,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 private val InputBarHeight = 56.dp
 
@@ -528,7 +532,6 @@ fun DiscussionScreen(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .imePadding()
                         .onSizeChanged { barHeightPx = it.height },
             )
         }
@@ -594,7 +597,7 @@ private fun DiscussionInputBar(
         )
         Column(
             Modifier
-                .navigationBarsPadding()
+                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
                 .padding(horizontal = 16.dp)
                 .padding(top = 8.dp, bottom = 8.dp)
                 .widthIn(max = 640.dp)
