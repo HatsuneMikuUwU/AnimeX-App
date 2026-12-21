@@ -253,38 +253,38 @@ fun AnimeinProfileScreen(
                     Column(Modifier.padding(horizontal = 16.dp)) {
                         SectionTitle(AppStrings.get(R.string.str_profile_collection_activity))
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        AccountActionRow(
-                            index = 0,
-                            count = 4,
-                            icon = Icons.Outlined.FavoriteBorder,
-                            title = AppStrings.get(R.string.str_favorites),
-                            subtitle = AppStrings.get(R.string.str_profile_favorites_subtitle),
-                            onClick = onOpenFavorites,
-                        )
-                        AccountActionRow(
-                            index = 1,
-                            count = 4,
-                            icon = Icons.Outlined.History,
-                            title = AppStrings.get(R.string.str_history),
-                            subtitle = AppStrings.get(R.string.str_profile_history_subtitle),
-                            onClick = onOpenHistory,
-                        )
-                        AccountActionRow(
-                            index = 2,
-                            count = 4,
-                            icon = Icons.Outlined.Movie,
-                            title = AppStrings.get(R.string.str_cuplix),
-                            subtitle = AppStrings.get(R.string.str_profile_cuplix_subtitle),
-                            onClick = onOpenCuplix,
-                        )
-                        AccountActionRow(
-                            index = 3,
-                            count = 4,
-                            icon = Icons.Outlined.Face,
-                            title = AppStrings.get(R.string.str_waifu_collection),
-                            subtitle = AppStrings.get(R.string.str_profile_waifu_subtitle),
-                            onClick = onOpenWaifu,
-                        )
+                            AccountActionRow(
+                                index = 0,
+                                count = 4,
+                                icon = Icons.Outlined.FavoriteBorder,
+                                title = AppStrings.get(R.string.str_favorites),
+                                subtitle = AppStrings.get(R.string.str_profile_favorites_subtitle),
+                                onClick = onOpenFavorites,
+                            )
+                            AccountActionRow(
+                                index = 1,
+                                count = 4,
+                                icon = Icons.Outlined.History,
+                                title = AppStrings.get(R.string.str_history),
+                                subtitle = AppStrings.get(R.string.str_profile_history_subtitle),
+                                onClick = onOpenHistory,
+                            )
+                            AccountActionRow(
+                                index = 2,
+                                count = 4,
+                                icon = Icons.Outlined.Movie,
+                                title = AppStrings.get(R.string.str_cuplix),
+                                subtitle = AppStrings.get(R.string.str_profile_cuplix_subtitle),
+                                onClick = onOpenCuplix,
+                            )
+                            AccountActionRow(
+                                index = 3,
+                                count = 4,
+                                icon = Icons.Outlined.Face,
+                                title = AppStrings.get(R.string.str_waifu_collection),
+                                subtitle = AppStrings.get(R.string.str_profile_waifu_subtitle),
+                                onClick = onOpenWaifu,
+                            )
                         }
                     }
                     AnimeinAccountSettingsSection(

@@ -58,7 +58,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.uwu.animex.ui.viewmodel.WaifuViewModel
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.user.WaifuItem
@@ -79,6 +78,7 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.WaifuViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
@@ -274,8 +274,7 @@ private fun SelfWaifuList(
                             } else {
                                 Modifier
                             },
-                        )
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(
@@ -369,7 +368,9 @@ private fun OtherWaifuGrid(
     LaunchedEffect(gridState, hasMore, loadingMore) {
         if (!hasMore || loadingMore) return@LaunchedEffect
         snapshotFlow {
-            val lastVisible = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val lastVisible = gridState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
             val total = gridState.layoutInfo.totalItemsCount
             total > 0 && lastVisible >= total - 4
         }.distinctUntilChanged().collect { nearEnd ->
@@ -405,8 +406,7 @@ private fun OtherWaifuGrid(
                             } else {
                                 Modifier
                             },
-                        )
-                        .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 20.dp),
+                        ).squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 20.dp),
             ) {
                 AsyncImage(
                     model = item.image,

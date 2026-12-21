@@ -5,10 +5,10 @@ import com.uwu.animex.data.local.AppStrings
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
-import kotlin.random.Random
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.random.Random
 
 /**
  * Host-level rate-limit gate with AniSync-style stale-aware headroom tracking,
@@ -105,7 +105,10 @@ class HostRateLimiterInterceptor : Interceptor {
                 if (priority != RequestPriority.Interactive) {
                     val rem = state.lastRemaining
                     val lowHeadroom =
-                        state.policy.trackHeadroom && rem != null && rem - state.inFlight <= reserve && state.resetAtMs > now
+                        state.policy.trackHeadroom &&
+                            rem != null &&
+                            rem - state.inFlight <= reserve &&
+                            state.resetAtMs > now
                     if (state.blockedUntilMs > now || lowHeadroom) {
                         return@synchronized -1L
                     }

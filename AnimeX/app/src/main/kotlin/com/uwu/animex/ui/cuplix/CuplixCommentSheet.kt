@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -54,7 +55,6 @@ import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
-import androidx.compose.foundation.layout.imePadding
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,7 +139,12 @@ fun CuplixCommentSheet(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            itemsIndexed(items, key = { index, d -> d.id ?: "item-$index" }, contentType = { _, _ -> "comment" }) { _, d ->
+                            itemsIndexed(items, key = {
+                                index,
+                                d,
+                                ->
+                                d.id ?: "item-$index"
+                            }, contentType = { _, _ -> "comment" }) { _, d ->
                                 DiscussionRow(
                                     discussion = d,
                                     currentUserId = session?.id,

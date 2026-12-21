@@ -327,7 +327,13 @@ class AnimeinProfileViewModel : ViewModel() {
         if (!reset && (cur.favLoading || cur.favLoadingMore || !cur.favHasMore)) return
         val gen = if (reset) ++favGeneration else favGeneration
         if (reset) {
-            _ui.update { it.copy(favLoading = if (silent) it.favLoading else true, favLoadingMore = false, favError = null) }
+            _ui.update {
+                it.copy(
+                    favLoading = if (silent) it.favLoading else true,
+                    favLoadingMore = false,
+                    favError = null,
+                )
+            }
         } else {
             _ui.update { it.copy(favLoadingMore = true) }
         }
@@ -420,7 +426,13 @@ class AnimeinProfileViewModel : ViewModel() {
         if (!reset && (cur.myCuplixLoading || cur.myCuplixLoadingMore || !cur.myCuplixHasMore)) return
         val gen = if (reset) ++cuplixGeneration else cuplixGeneration
         if (reset) {
-            _ui.update { it.copy(myCuplixLoading = if (silent) it.myCuplixLoading else true, myCuplixLoadingMore = false, myCuplixError = null) }
+            _ui.update {
+                it.copy(
+                    myCuplixLoading = if (silent) it.myCuplixLoading else true,
+                    myCuplixLoadingMore = false,
+                    myCuplixError = null,
+                )
+            }
         } else {
             _ui.update { it.copy(myCuplixLoadingMore = true) }
         }

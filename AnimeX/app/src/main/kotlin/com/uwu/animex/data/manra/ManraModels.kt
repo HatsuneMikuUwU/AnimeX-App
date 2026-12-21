@@ -6,8 +6,7 @@ enum class ManraMode {
     ;
 
     companion object {
-        fun fromRaw(raw: String?): ManraMode =
-            if (raw.equals("choice", ignoreCase = true)) CHOICE else STORY
+        fun fromRaw(raw: String?): ManraMode = if (raw.equals("choice", ignoreCase = true)) CHOICE else STORY
     }
 }
 
@@ -219,4 +218,3 @@ data class ManraCastCommentPage(
     val items: List<ManraCastComment> = emptyList(),
     val hasMore: Boolean = false,
 )
-

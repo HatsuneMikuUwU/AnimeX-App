@@ -5,7 +5,6 @@ package com.uwu.animex.ui.search
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -95,6 +94,7 @@ import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.SearchViewModel

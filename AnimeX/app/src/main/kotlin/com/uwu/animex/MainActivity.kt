@@ -21,11 +21,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.notification.NotificationCadence
 import com.uwu.animex.data.local.AppLanguagePrefs
-import com.uwu.animex.notifications.discussion.DiscussionNotificationService
-import com.uwu.animex.notifications.schedule.EpisodeNotificationService
-import kotlinx.coroutines.launch
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ThemeMode
+import com.uwu.animex.notifications.discussion.DiscussionNotificationService
+import com.uwu.animex.notifications.schedule.EpisodeNotificationService
 import com.uwu.animex.ui.navigation.App
 import com.uwu.animex.ui.navigation.IntentRouter
 import com.uwu.animex.ui.player.PipHelper
@@ -33,6 +32,7 @@ import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.util.DisplayRefreshRate
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {

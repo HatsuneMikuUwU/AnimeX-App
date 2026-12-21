@@ -3,7 +3,6 @@
 package com.uwu.animex.ui.discussion
 
 import androidx.activity.compose.BackHandler
-import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -17,15 +16,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -104,6 +108,7 @@ import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
@@ -116,11 +121,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 
 private val InputBarHeight = 56.dp
 
@@ -356,7 +356,12 @@ fun DiscussionScreen(
                                     )
                                 }
                             }
-                            itemsIndexed(chronologicalItems, key = { index, d -> d.id ?: "item-$index" }, contentType = { _, _ -> "discussion" }) { _, d ->
+                            itemsIndexed(chronologicalItems, key = {
+                                index,
+                                d,
+                                ->
+                                d.id ?: "item-$index"
+                            }, contentType = { _, _ -> "discussion" }) { _, d ->
                                 val thread =
                                     if (isEpisode) {
                                         d.id

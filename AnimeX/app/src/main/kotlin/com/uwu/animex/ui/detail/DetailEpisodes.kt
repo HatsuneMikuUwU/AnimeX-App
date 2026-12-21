@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,7 +60,6 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.isLandscape
-import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.download.rememberEpisodeDownload
@@ -132,7 +131,11 @@ internal fun EpisodeListContent(
     val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
     val vmScores by viewModel.scores.collectAsStateWithLifecycle()
     val scores =
-        if (vmScores.malLoaded || vmScores.aniListLoaded || vmScores.malScore != null || vmScores.aniListScore != null) {
+        if (vmScores.malLoaded ||
+            vmScores.aniListLoaded ||
+            vmScores.malScore != null ||
+            vmScores.aniListScore != null
+        ) {
             vmScores
         } else {
             initialScores

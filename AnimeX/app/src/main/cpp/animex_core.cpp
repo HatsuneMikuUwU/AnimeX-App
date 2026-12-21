@@ -433,8 +433,7 @@ bool isVolatilePath(const std::string &path) {
              std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/manra/chapter/")) !=
              std::string::npos ||
-         path.find(OBFUSCATED_TEXT("data/manra/cast/")) !=
-             std::string::npos ||
+         path.find(OBFUSCATED_TEXT("data/manra/cast/")) != std::string::npos ||
          path.find(OBFUSCATED_TEXT("data/movie/stream/use_server_user")) !=
              std::string::npos;
 }

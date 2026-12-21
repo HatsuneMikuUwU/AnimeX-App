@@ -61,9 +61,9 @@ open class LoadViewModel<T>(
                 try {
                     val result = block()
                     if (gen == generation) {
-                    _state.value = UiState.Ready(result)
-                    cooldown.fetched()
-                }
+                        _state.value = UiState.Ready(result)
+                        cooldown.fetched()
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

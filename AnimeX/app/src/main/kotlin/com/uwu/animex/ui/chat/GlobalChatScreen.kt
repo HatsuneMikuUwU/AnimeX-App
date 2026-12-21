@@ -12,7 +12,6 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
-import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -92,13 +91,13 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
-import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -108,6 +107,7 @@ import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.GlobalChatEvent
 import com.uwu.animex.ui.viewmodel.GlobalChatViewModel

@@ -1,10 +1,10 @@
 package com.uwu.animex.ui.anilist
 
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,12 +22,12 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.profile.LoginPrompt
 import com.uwu.animex.ui.profile.ProfileActions
 import com.uwu.animex.ui.profile.ProfileContent
 import com.uwu.animex.ui.profile.ProfileHistorySection
 import com.uwu.animex.ui.profile.ProfileInfo
-import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.viewmodel.AniListProfileViewModel

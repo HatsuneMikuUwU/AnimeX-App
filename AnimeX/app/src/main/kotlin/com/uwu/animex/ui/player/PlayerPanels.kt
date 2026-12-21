@@ -4,10 +4,9 @@ package com.uwu.animex.ui.player
 
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -510,7 +509,12 @@ internal fun PlayerOptionPanel(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    itemsIndexed(options, key = { i, label -> "$i-$label" }, contentType = { _, _ -> "option" }) { i, label ->
+                    itemsIndexed(options, key = {
+                        i,
+                        label,
+                        ->
+                        "$i-$label"
+                    }, contentType = { _, _ -> "option" }) { i, label ->
                         val current = i == selected
                         val rowInteraction = remember { MutableInteractionSource() }
                         Surface(

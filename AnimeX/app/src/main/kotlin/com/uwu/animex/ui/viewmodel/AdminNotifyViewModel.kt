@@ -1,7 +1,7 @@
 package com.uwu.animex.ui.viewmodel
 
-import androidx.compose.runtime.Immutable
 import android.content.Context
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope

@@ -174,10 +174,12 @@ internal fun millisFromDateParts(
     val y = yStr.toIntOrNull()?.takeIf { it in 1900..2100 } ?: return null
     val m = mStr.toIntOrNull()?.takeIf { it in 1..12 } ?: return null
     val d = dStr.toIntOrNull()?.takeIf { it in 1..31 } ?: return null
-    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        clear()
-        set(y, m - 1, d)
-    }.timeInMillis
+    return Calendar
+        .getInstance(TimeZone.getTimeZone("UTC"))
+        .apply {
+            clear()
+            set(y, m - 1, d)
+        }.timeInMillis
 }
 
 internal val DigitsOnlyTransformation =

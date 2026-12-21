@@ -32,6 +32,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,6 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
-import androidx.compose.ui.semantics.clearAndSetSemantics
 
 fun Modifier.defaultPlaceholder(visible: Boolean = true): Modifier =
     composed {
@@ -68,7 +68,13 @@ private fun PhLine(
     fraction: Float = 1f,
     style: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
-    Text("Placeholder", modifier.fillMaxWidth(fraction).defaultPlaceholder().clearAndSetSemantics {}, style = style, maxLines = 1)
+    Text(
+        "Placeholder",
+        modifier.fillMaxWidth(fraction).defaultPlaceholder().clearAndSetSemantics {
+        },
+        style = style,
+        maxLines = 1,
+    )
 }
 
 @Composable

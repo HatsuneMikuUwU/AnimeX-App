@@ -59,7 +59,10 @@ object AppCache {
         level: Int,
     ) {
         if (level < ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) return
-        val _ = runCatching { context.applicationContext.imageLoader.memoryCache?.clear() }
+        val _ = runCatching {
+            context.applicationContext.imageLoader.memoryCache
+                ?.clear()
+        }
         Api.trimMemory()
         MalClient.trimMemory()
         UserDiskCache.trimMemory()

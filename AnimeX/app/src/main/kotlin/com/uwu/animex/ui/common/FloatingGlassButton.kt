@@ -50,8 +50,7 @@ fun FloatingGlassButton(
                     } else {
                         Modifier
                     },
-                )
-                .clickable(
+                ).clickable(
                     interactionSource = interactionSource,
                     indication = null,
                     role = Role.Button,

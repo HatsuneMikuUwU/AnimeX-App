@@ -48,78 +48,78 @@ object CuplixClipExport {
         val secureUrl = UrlSecurity.secure(url)
         withContext(Dispatchers.IO) { output.delete() }
         withContext(Dispatchers.Main) {
-        val holder = ProgressHolder()
-        val handler = Handler(Looper.getMainLooper())
-        coroutineScope {
-            var running: Transformer? = null
-            val poller =
-                launch {
-                    while (true) {
-                        delay(POLL_MS)
-                        val current = running ?: continue
-                        if (current.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) {
-                            onProgress(holder.progress.toFloat())
+            val holder = ProgressHolder()
+            val handler = Handler(Looper.getMainLooper())
+            coroutineScope {
+                var running: Transformer? = null
+                val poller =
+                    launch {
+                        while (true) {
+                            delay(POLL_MS)
+                            val current = running ?: continue
+                            if (current.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) {
+                                onProgress(holder.progress.toFloat())
+                            }
                         }
                     }
-                }
-            try {
-                suspendCancellableCoroutine<Unit> { cont ->
-                    val dataSource =
-                        OkHttpDataSource
-                            .Factory(NetworkModule.streamClient)
-                            .setUserAgent(BROWSER_UA)
-                            .apply {
-                                if (!headers.isNullOrEmpty()) setDefaultRequestProperties(headers)
-                            }
-                    val clipping =
-                        MediaItem.ClippingConfiguration
-                            .Builder()
-                            .setStartPositionMs(startMs)
-                            .setEndPositionMs(endMs)
-                            .build()
-                    val item =
-                        MediaItem
-                            .Builder()
-                            .setUri(secureUrl)
-                            .setClippingConfiguration(clipping)
-                            .build()
-                    val transformer =
-                        Transformer
-                            .Builder(ctx)
-                            .setAssetLoaderFactory(
-                                DefaultAssetLoaderFactory(
-                                    ctx,
-                                    DefaultDecoderFactory.Builder(ctx).build(),
-                                    Clock.DEFAULT,
-                                    DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource),
-                                    DataSourceBitmapLoader.Builder(ctx).build(),
-                                ),
-                            ).addListener(
-                                object : Transformer.Listener {
-                                    override fun onCompleted(
-                                        composition: Composition,
-                                        exportResult: ExportResult,
-                                    ) {
-                                        if (cont.isActive) cont.resume(Unit)
-                                    }
+                try {
+                    suspendCancellableCoroutine<Unit> { cont ->
+                        val dataSource =
+                            OkHttpDataSource
+                                .Factory(NetworkModule.streamClient)
+                                .setUserAgent(BROWSER_UA)
+                                .apply {
+                                    if (!headers.isNullOrEmpty()) setDefaultRequestProperties(headers)
+                                }
+                        val clipping =
+                            MediaItem.ClippingConfiguration
+                                .Builder()
+                                .setStartPositionMs(startMs)
+                                .setEndPositionMs(endMs)
+                                .build()
+                        val item =
+                            MediaItem
+                                .Builder()
+                                .setUri(secureUrl)
+                                .setClippingConfiguration(clipping)
+                                .build()
+                        val transformer =
+                            Transformer
+                                .Builder(ctx)
+                                .setAssetLoaderFactory(
+                                    DefaultAssetLoaderFactory(
+                                        ctx,
+                                        DefaultDecoderFactory.Builder(ctx).build(),
+                                        Clock.DEFAULT,
+                                        DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource),
+                                        DataSourceBitmapLoader.Builder(ctx).build(),
+                                    ),
+                                ).addListener(
+                                    object : Transformer.Listener {
+                                        override fun onCompleted(
+                                            composition: Composition,
+                                            exportResult: ExportResult,
+                                        ) {
+                                            if (cont.isActive) cont.resume(Unit)
+                                        }
 
-                                    override fun onError(
-                                        composition: Composition,
-                                        exportResult: ExportResult,
-                                        exportException: ExportException,
-                                    ) {
-                                        if (cont.isActive) cont.resumeWithException(exportException)
-                                    }
-                                },
-                            ).build()
-                    running = transformer
-                    cont.invokeOnCancellation { handler.post { transformer.cancel() } }
-                    transformer.start(EditedMediaItem.Builder(item).build(), output.absolutePath)
+                                        override fun onError(
+                                            composition: Composition,
+                                            exportResult: ExportResult,
+                                            exportException: ExportException,
+                                        ) {
+                                            if (cont.isActive) cont.resumeWithException(exportException)
+                                        }
+                                    },
+                                ).build()
+                        running = transformer
+                        cont.invokeOnCancellation { handler.post { transformer.cancel() } }
+                        transformer.start(EditedMediaItem.Builder(item).build(), output.absolutePath)
+                    }
+                } finally {
+                    poller.cancel()
                 }
-            } finally {
-                poller.cancel()
             }
-        }
         }
     }
 }

@@ -97,7 +97,17 @@ internal fun CategoryContent(
                     icon = Icons.Outlined.Category,
                 )
             }
-            itemsIndexed(genres, key = { index, item -> "genre-$index-${item.id ?: item.displayName}" }, contentType = { _, _ -> "genre" }) { index, item ->
+            itemsIndexed(genres, key = {
+                index,
+                item,
+                ->
+                "genre-$index-${item.id ?: item.displayName}"
+            }, contentType = {
+                _,
+                _,
+                ->
+                "genre"
+            }) { index, item ->
                 GenreCard(
                     item = item,
                     modifier =
@@ -153,7 +163,12 @@ internal fun CategoryContent(
                     icon = Icons.Outlined.CalendarMonth,
                 )
             }
-            itemsIndexed(years, key = { index, item -> "year-$index-${item.displayName}" }, contentType = { _, _ -> "year" }) { index, item ->
+            itemsIndexed(years, key = {
+                index,
+                item,
+                ->
+                "year-$index-${item.displayName}"
+            }, contentType = { _, _ -> "year" }) { index, item ->
                 YearCard(
                     item = item,
                     modifier =
@@ -192,7 +207,12 @@ internal fun CategoryContent(
                 )
             }
             if (characters.isNotEmpty()) {
-                itemsIndexed(characters, key = { idx, item -> "char-${item.id ?: idx}" }, contentType = { _, _ -> "character" }) { index, item ->
+                itemsIndexed(characters, key = {
+                    idx,
+                    item,
+                    ->
+                    "char-${item.id ?: idx}"
+                }, contentType = { _, _ -> "character" }) { index, item ->
                     CharacterCard(
                         name = item.displayName,
                         imageUrl = item.imageUrl,

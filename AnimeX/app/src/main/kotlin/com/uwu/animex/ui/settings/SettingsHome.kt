@@ -30,9 +30,9 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -191,7 +191,12 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
         sheetState = sheetState,
     ) {
         LazyColumn(Modifier.weight(1f, fill = false)) {
-            itemsIndexed(sections, key = { _, section -> section.key }, contentType = { _, _ -> "section" }) { index, section ->
+            itemsIndexed(sections, key = {
+                _,
+                section,
+                ->
+                section.key
+            }, contentType = { _, _ -> "section" }) { index, section ->
                 HomeSectionRow(
                     section = section,
                     index = index,

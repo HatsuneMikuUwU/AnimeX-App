@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -118,7 +118,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 private const val TYPEWRITER_CHAR_DELAY_MS = 22L
 
-
 @Suppress("UNUSED_PARAMETER")
 @Composable
 fun ExploreCharTalkScreen(
@@ -169,7 +168,6 @@ fun ExploreCharTalkScreen(
             }
         }
     }
-
 
     fun submitMessage() {
         val text = draftState.text.toString().trim()
@@ -553,8 +551,7 @@ fun ExploreCharTalkScreen(
                                 } else {
                                     Modifier
                                 },
-                            )
-                            .padding(horizontal = 16.dp),
+                            ).padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -593,7 +590,6 @@ fun ExploreCharTalkScreen(
                     .padding(top = statusTop + 60.dp),
         )
     }
-
 }
 
 @Composable

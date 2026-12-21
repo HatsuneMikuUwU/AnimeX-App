@@ -136,13 +136,13 @@ import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.home.HomeScreen
+import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.profile.AccountAvatar
 import com.uwu.animex.ui.schedule.ScheduleScreen
 import com.uwu.animex.ui.schedule.rememberNewReleaseCount
 import com.uwu.animex.ui.search.ExploreScreen
 import com.uwu.animex.ui.search.SearchHistoryList
 import com.uwu.animex.ui.theme.GlassStyle
-import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.isProgressiveBlurActive

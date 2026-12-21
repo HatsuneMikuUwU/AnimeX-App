@@ -26,8 +26,9 @@ class DiscussionCheckWorker(
         val prefs = NotificationPrefs.state.value
         val enabled = prefs.enabled && prefs.discussions
         if (!adjust(app, enabled)) return Result.success()
-        return runSuspendCatching { withRequestPriority(RequestPriority.Background) { DiscussionNotificationService.checkAll(app) } }
-            .fold({ Result.success() }, { Result.retry() })
+        return runSuspendCatching {
+            withRequestPriority(RequestPriority.Background) { DiscussionNotificationService.checkAll(app) }
+        }.fold({ Result.success() }, { Result.retry() })
     }
 
     companion object {
@@ -59,7 +60,12 @@ class DiscussionCheckWorker(
                         NotificationCadence.setScheduledMinutes(app, UNIQUE_NAME, 0L)
                     }
                     NotificationCadence.Action.KEEP -> enqueue(app, manager, target!!, ExistingPeriodicWorkPolicy.KEEP)
-                    NotificationCadence.Action.UPDATE -> enqueue(app, manager, target!!, ExistingPeriodicWorkPolicy.UPDATE)
+                    NotificationCadence.Action.UPDATE -> enqueue(
+                        app,
+                        manager,
+                        target!!,
+                        ExistingPeriodicWorkPolicy.UPDATE,
+                    )
                 }
             }
         }

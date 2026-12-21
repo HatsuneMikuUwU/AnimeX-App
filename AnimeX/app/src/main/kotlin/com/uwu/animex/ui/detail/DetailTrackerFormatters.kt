@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.TrackerLink

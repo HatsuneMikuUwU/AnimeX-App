@@ -1018,8 +1018,13 @@ object Api {
         return buildList {
             for (el in arr) {
                 val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+
                 fun str(key: String): String? =
-                    obj.get(key)?.takeIf { it.isJsonPrimitive && !it.isJsonNull }?.asString?.trim()
+                    obj
+                        .get(key)
+                        ?.takeIf { it.isJsonPrimitive && !it.isJsonNull }
+                        ?.asString
+                        ?.trim()
                 val id = str("id").orEmpty()
                 if (id.isBlank()) continue
                 val displayName = str("name_full")?.takeIf { it.isNotEmpty() } ?: str("name").orEmpty()

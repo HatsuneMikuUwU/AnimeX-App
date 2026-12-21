@@ -386,7 +386,11 @@ internal fun CuplixClipPage(
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         val ambientLandscape = aspect?.let { it >= 1f } ?: true
-        if (active && ambientLandscape && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !clip.url_thumbnail.isNullOrBlank()) {
+        if (active &&
+            ambientLandscape &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !clip.url_thumbnail.isNullOrBlank()
+        ) {
             Box(Modifier.fillMaxSize()) {
                 Poster(clip.url_thumbnail, Modifier.fillMaxSize().blur(48.dp), radius = 0.dp)
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))

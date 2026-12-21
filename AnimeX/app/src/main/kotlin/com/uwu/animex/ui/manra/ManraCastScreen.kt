@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -79,7 +78,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.user.UserSession
@@ -89,6 +87,7 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
@@ -167,7 +166,11 @@ fun ManraCastScreen(
             .union(WindowInsets.ime)
             .asPaddingValues()
             .calculateBottomPadding()
-    val displayName = panel?.name?.ifBlank { initialName }.orEmpty().ifBlank { initialName }
+    val displayName = panel
+        ?.name
+        ?.ifBlank { initialName }
+        .orEmpty()
+        .ifBlank { initialName }
     val activePoseUrl =
         when {
             isShy && !panel?.shyPoseUrl.isNullOrBlank() -> panel.shyPoseUrl
@@ -591,6 +594,4 @@ fun ManraCastScreen(
             modifier = Modifier.align(Alignment.TopCenter).padding(top = statusTop + 72.dp),
         )
     }
-
 }
-

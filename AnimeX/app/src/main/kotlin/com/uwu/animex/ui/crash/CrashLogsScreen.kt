@@ -460,7 +460,12 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
-                                itemsIndexed(filteredLive, key = { _, entry -> entry.id }, contentType = { _, _ -> "liveLog" }) { index, entry ->
+                                itemsIndexed(filteredLive, key = {
+                                    _,
+                                    entry,
+                                    ->
+                                    entry.id
+                                }, contentType = { _, _ -> "liveLog" }) { index, entry ->
                                     val shape = logItemShape(index, filteredLive.size)
                                     LiveLogRow(
                                         entry = entry,
@@ -493,7 +498,17 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
-                                itemsIndexed(crashLogs, key = { _, entry -> entry.file.absolutePath }, contentType = { _, _ -> "crashLog" }) { index, entry ->
+                                itemsIndexed(crashLogs, key = {
+                                    _,
+                                    entry,
+                                    ->
+                                    entry.file.absolutePath
+                                }, contentType = {
+                                    _,
+                                    _,
+                                    ->
+                                    "crashLog"
+                                }) { index, entry ->
                                     val shape = logItemShape(index, crashLogs.size)
                                     Surface(
                                         shape = shape,

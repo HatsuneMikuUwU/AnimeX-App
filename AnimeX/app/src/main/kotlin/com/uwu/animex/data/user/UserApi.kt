@@ -857,8 +857,7 @@ object UserApi {
 
     suspend fun userWaifu(force: Boolean = false): WaifuCollection = UserApiWaifu.userWaifu(force)
 
-    suspend fun updateUserWaifu(collection: WaifuCollection): WaifuCollection =
-        UserApiWaifu.updateUserWaifu(collection)
+    suspend fun updateUserWaifu(collection: WaifuCollection): WaifuCollection = UserApiWaifu.updateUserWaifu(collection)
 
     suspend fun otherProfileWaifu(
         userId: String,

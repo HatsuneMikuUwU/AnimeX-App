@@ -125,7 +125,9 @@ internal fun ManraCastGalleryPanel(
 
     val shouldLoadMore by remember(hasMore, loading, loadingMore) {
         derivedStateOf {
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val lastVisible = listState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
             val total = listState.layoutInfo.totalItemsCount
             total > 0 && lastVisible >= total - 3 && hasMore && !loading && !loadingMore
         }
@@ -410,8 +412,7 @@ internal fun ManraCastGalleryPanel(
                             .background(Color.Black.copy(alpha = 0.92f))
                             .then(
                                 if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier,
-                            )
-                            .clickable { previewUrl = null },
+                            ).clickable { previewUrl = null },
                     contentAlignment = Alignment.Center,
                 ) {
                     AsyncImage(
@@ -476,7 +477,9 @@ internal fun ManraCastCommentsPanel(
 
     val shouldLoadMore by remember(hasMore, loading, loadingMore) {
         derivedStateOf {
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val lastVisible = listState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
             val total = listState.layoutInfo.totalItemsCount
             total > 0 && lastVisible >= total - 3 && hasMore && !loading && !loadingMore
         }
@@ -571,7 +574,17 @@ internal fun ManraCastCommentsPanel(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            itemsIndexed(items, key = { index, c -> c.id.ifBlank { "cast-$index" } }, contentType = { _, _ -> "comment" }) { _, item ->
+                            itemsIndexed(items, key = {
+                                index,
+                                c,
+                                ->
+                                c.id.ifBlank { "cast-$index" }
+                            }, contentType = {
+                                _,
+                                _,
+                                ->
+                                "comment"
+                            }) { _, item ->
                                 val isMine =
                                     !session?.id.isNullOrBlank() &&
                                         !item.isCharacter &&

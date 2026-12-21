@@ -46,7 +46,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,8 +82,6 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
-import com.uwu.animex.data.api.TenraiApi
-import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
@@ -181,7 +179,12 @@ fun PlayerScreen(
                 when (val lookup = nextLookup) {
                     is Api.NextEpisodeLookup.Exists -> lookup.episode
                     is Api.NextEpisodeLookup.NoNext -> null
-                    is Api.NextEpisodeLookup.Unknown -> runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
+                    is Api.NextEpisodeLookup.Unknown -> runSuspendCatching {
+                        Api.nextEpisode(
+                            mId,
+                            curIndex,
+                        )
+                    }.getOrNull()
                 }
 
             val curIsFiller = episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull())
@@ -537,6 +540,7 @@ fun PlayerScreen(
         activeEpId = activeEpId,
         activeServerId = activeServerId,
     )
+
     fun toggleMiniPlayback() {
         val p = playerRef ?: PlaybackSessions.current?.player ?: return
         when {

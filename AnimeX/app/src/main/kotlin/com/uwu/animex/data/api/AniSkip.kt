@@ -7,11 +7,13 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
+import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.RetryInterceptor
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.graphql.GetSeasonChainByMalIdQuery
 import com.uwu.animex.graphql.type.MediaFormat
@@ -21,15 +23,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import com.uwu.animex.core.AppScope
-import com.uwu.animex.core.network.RetryInterceptor
-import kotlinx.coroutines.launch
 
 enum class SkipType(
     val apiValue: String,

@@ -118,7 +118,8 @@ private fun GraphicsLayerScope.applyNoPredictiveTransform(
     val direction = if (scope.layoutDirection == LayoutDirection.Rtl) -1f else 1f
     val isLowerEntry =
         scope.role == NavRole.Covered ||
-            scope.role == NavRole.Top && scope.settle?.phase == NavSettlePhase.Commit
+            scope.role == NavRole.Top &&
+            scope.settle?.phase == NavSettlePhase.Commit
     if (isLowerEntry) {
         translationX = -direction * (1f - progress) * widthPx * 0.25f
         alpha = 0.9f + 0.1f * progress

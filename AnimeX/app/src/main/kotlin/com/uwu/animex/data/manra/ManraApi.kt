@@ -108,8 +108,7 @@ object ManraApi {
             }
     }
 
-    private fun JsonObject.obj(name: String): JsonObject? =
-        get(name)?.takeIf { it.isJsonObject }?.asJsonObject
+    private fun JsonObject.obj(name: String): JsonObject? = get(name)?.takeIf { it.isJsonObject }?.asJsonObject
 
     private fun JsonObject.arr(vararg keys: String): JsonArray? {
         for (key in keys) {
@@ -869,5 +868,4 @@ object ManraApi {
             authed = true,
         )
     }
-
 }

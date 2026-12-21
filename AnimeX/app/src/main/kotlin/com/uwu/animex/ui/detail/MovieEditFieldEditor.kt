@@ -293,7 +293,10 @@ internal fun MovieEditFieldDialog(
                     -> {
                         val lineLimits =
                             when (field) {
-                                MovieEditField.SYNONYMS -> TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 6)
+                                MovieEditField.SYNONYMS -> TextFieldLineLimits.MultiLine(
+                                    minHeightInLines = 2,
+                                    maxHeightInLines = 6,
+                                )
                                 else -> TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 4)
                             }
                         OutlinedTextField(
@@ -373,7 +376,13 @@ internal fun MovieEditFieldDialog(
                                     tint = cs.primary,
                                 )
                                 val displayPreview =
-                                    previewDate.takeIf { it.isNotBlank() }?.let { formatReadableDate(it) ?: it }.orEmpty()
+                                    previewDate
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let {
+                                            formatReadableDate(
+                                                it,
+                                            ) ?: it
+                                        }.orEmpty()
                                 Text(
                                     text =
                                         displayPreview.ifBlank {
@@ -407,7 +416,9 @@ internal fun MovieEditFieldDialog(
                                 },
                                 placeholder = { Text(AppStrings.get(R.string.str_edit_info_day_hint)) },
                                 lineLimits = TextFieldLineLimits.SingleLine,
-                                inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
+                                inputTransformation = DigitsOnlyTransformation.then(
+                                    InputTransformation.maxLengthReject(2),
+                                ),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 enabled = !busy,
                                 shape = RoundedCornerShape(14.dp),
@@ -425,7 +436,9 @@ internal fun MovieEditFieldDialog(
                                 },
                                 placeholder = { Text(AppStrings.get(R.string.str_edit_info_month_hint)) },
                                 lineLimits = TextFieldLineLimits.SingleLine,
-                                inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(2)),
+                                inputTransformation = DigitsOnlyTransformation.then(
+                                    InputTransformation.maxLengthReject(2),
+                                ),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 enabled = !busy,
                                 shape = RoundedCornerShape(14.dp),
@@ -443,7 +456,9 @@ internal fun MovieEditFieldDialog(
                                 },
                                 placeholder = { Text(AppStrings.get(R.string.str_edit_info_year_hint)) },
                                 lineLimits = TextFieldLineLimits.SingleLine,
-                                inputTransformation = DigitsOnlyTransformation.then(InputTransformation.maxLengthReject(4)),
+                                inputTransformation = DigitsOnlyTransformation.then(
+                                    InputTransformation.maxLengthReject(4),
+                                ),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 enabled = !busy,
                                 shape = RoundedCornerShape(14.dp),

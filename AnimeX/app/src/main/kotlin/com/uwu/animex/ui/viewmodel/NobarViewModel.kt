@@ -944,7 +944,11 @@ class NobarViewModel : ViewModel() {
                 _voteState.update {
                     it.copy(
                         catalogLoading = false,
-                        catalogError = err.toUserMessage().ifBlank { AppStrings.get(R.string.nobar_vote_catalog_failed) },
+                        catalogError = err.toUserMessage().ifBlank {
+                            AppStrings.get(
+                                R.string.nobar_vote_catalog_failed,
+                            )
+                        },
                     )
                 }
             }
@@ -996,7 +1000,11 @@ class NobarViewModel : ViewModel() {
                                 it.copy(
                                     catalogLoading = false,
                                     catalogError =
-                                        err.toUserMessage().ifBlank { AppStrings.get(R.string.nobar_vote_catalog_failed) },
+                                        err.toUserMessage().ifBlank {
+                                            AppStrings.get(
+                                                R.string.nobar_vote_catalog_failed,
+                                            )
+                                        },
                                 )
                             }
                         }

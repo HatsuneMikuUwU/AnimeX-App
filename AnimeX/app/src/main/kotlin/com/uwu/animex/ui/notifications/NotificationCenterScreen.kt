@@ -20,9 +20,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Close
@@ -67,9 +70,9 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
-import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
+import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -80,9 +83,6 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.NotificationCenterViewModel
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 
 private enum class CenterTab(
     private val labelProvider: () -> String,
@@ -214,7 +214,11 @@ fun NotificationCenterScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             ) {
-                                items(history, key = { "${it.mediaId}-${it.time}" }, contentType = { "history" }) { item ->
+                                items(
+                                    history,
+                                    key = { "${it.mediaId}-${it.time}" },
+                                    contentType = { "history" },
+                                ) { item ->
                                     val relativeTime =
                                         remember(item.time) {
                                             DateUtils
@@ -331,7 +335,8 @@ fun NotificationCenterScreen(
                                             itemsIndexed(
                                                 inbox.items,
                                                 key = { idx, item ->
-                                                    item.id ?: "${item.code}-${item.date}-${item.message.hashCode()}-$idx"
+                                                    item.id
+                                                        ?: "${item.code}-${item.date}-${item.message.hashCode()}-$idx"
                                                 },
                                                 contentType = { _, _ -> "inbox" },
                                             ) { _, item ->

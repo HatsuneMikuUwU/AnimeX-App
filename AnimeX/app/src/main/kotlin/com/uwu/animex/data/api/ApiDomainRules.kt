@@ -146,7 +146,11 @@ object ApiAuthPolicy {
         )
 
     fun isPublicNoAuthPath(path: String): Boolean {
-        val normalized = path.trim().substringBefore('?').trimStart('/').trimEnd('/')
+        val normalized = path
+            .trim()
+            .substringBefore('?')
+            .trimStart('/')
+            .trimEnd('/')
         return normalized in PUBLIC_NO_AUTH_PATHS
     }
 

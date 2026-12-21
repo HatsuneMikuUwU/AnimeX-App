@@ -22,10 +22,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +29,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -94,7 +92,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.uwu.animex.ui.common.SteadyAsyncImage
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.background.screenContainerColor
@@ -110,15 +110,13 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.RotatingCookieFrame
+import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -164,7 +162,12 @@ internal fun ProfileScaffold(
                             selected = tabs.selected == i,
                             onClick = hapticClick { tabs.onSelect(i) },
                             icon = {
-                                AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                                AnimatedNavIcon(
+                                    tabs.selected == i,
+                                    item.icon,
+                                    item.label,
+                                    selectedIcon = item.selectedIcon,
+                                )
                             },
                             label = { Text(item.label) },
                         )
@@ -178,46 +181,46 @@ internal fun ProfileScaffold(
                 .fillMaxHeight()
                 .background(screenContainerColor()),
         ) {
-        BlurContentBox(contentPad, backdrop) {
-            if (onRefresh != null) {
-                ExpressivePullToRefreshBox(
-                    isRefreshing = refreshing,
-                    onRefresh = onRefresh,
-                    modifier = Modifier.fillMaxSize(),
-                ) { content() }
-            } else {
-                content()
+            BlurContentBox(contentPad, backdrop) {
+                if (onRefresh != null) {
+                    ExpressivePullToRefreshBox(
+                        isRefreshing = refreshing,
+                        onRefresh = onRefresh,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { content() }
+                } else {
+                    content()
+                }
             }
-        }
-        FloatingTopBar(
-            backdrop = backdrop,
-            onBack = onBack,
-            title =
-                title
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { text ->
-                        { Text(text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    },
-            actions = actions,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-        if (showBar) {
-            FloatingTabBarOverlay(
-                items = tabItems,
-                selectedIndex = { tabs.selected },
-                onSelected = tabs.onSelect,
+            FloatingTopBar(
                 backdrop = backdrop,
-                label = { it.label },
-                icon = { item, i ->
-                    AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
-                },
+                onBack = onBack,
+                title =
+                    title
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { text ->
+                            { Text(text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        },
+                actions = actions,
+                modifier = Modifier.align(Alignment.TopCenter),
             )
-        }
-        FloatingBulletinHost(
-            snackbar,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset),
-            backdrop = backdrop,
-        )
+            if (showBar) {
+                FloatingTabBarOverlay(
+                    items = tabItems,
+                    selectedIndex = { tabs.selected },
+                    onSelected = tabs.onSelect,
+                    backdrop = backdrop,
+                    label = { it.label },
+                    icon = { item, i ->
+                        AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                    },
+                )
+            }
+            FloatingBulletinHost(
+                snackbar,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset),
+                backdrop = backdrop,
+            )
         }
     }
 }

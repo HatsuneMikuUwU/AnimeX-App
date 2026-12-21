@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,9 +27,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CheckCircle
@@ -121,10 +121,10 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.detail.ExpandableSynopsis
 import com.uwu.animex.ui.detail.StripItem
 import com.uwu.animex.ui.detail.StripTile
-import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
@@ -282,7 +282,12 @@ fun ManraDetailScreen(
                             selected = selectedTab == i,
                             onClick = hapticClick { if (detail != null) mainPagerState.animateToPage(i) },
                             icon = {
-                                AnimatedNavIcon(selectedTab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                                AnimatedNavIcon(
+                                    selectedTab == i,
+                                    item.icon,
+                                    item.label,
+                                    selectedIcon = item.selectedIcon,
+                                )
                             },
                             label = { Text(item.label) },
                         )
@@ -297,102 +302,102 @@ fun ManraDetailScreen(
                     .fillMaxHeight()
                     .background(screenContainerColor()),
         ) {
-        BlurContentBox(contentPad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = { viewModel.load(force = true) },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                when {
-                    loading && detail == null -> {
-                        ManraDetailPlaceholder()
-                    }
-                    error != null && detail == null -> {
-                        ErrorState(
-                            message = error,
-                            onRetry = { viewModel.load(force = true) },
-                        )
-                    }
-                    detail != null -> {
-                        val d = detail
-                        HorizontalPager(
-                            state = mainPagerState.pagerState,
-                            userScrollEnabled = true,
-                            overscrollEffect = null,
-                            beyondViewportPageCount = 1,
-                            modifier = Modifier.fillMaxSize(),
-                        ) { tab ->
-                            when (tab) {
-                                0 ->
-                                    ManraInfoTab(
-                                        d = d,
-                                        onStartReading = { idx -> onChapterClick(d, d.chapters[idx], idx) },
-                                    )
-                                1 ->
-                                    ManraChaptersTab(
-                                        chapters = d.chapters,
-                                        onChapterClick = { ch, idx -> onChapterClick(d, ch, idx) },
-                                    )
-                                else ->
-                                    ManraCastsTab(
-                                        casts = d.casts,
-                                        onCastClick = { cast ->
-                                            if (cast.locked) {
-                                                snackbar.show(scope, AppStrings.get(R.string.str_manra_cast_locked))
-                                            } else {
-                                                onOpenCast(
-                                                    cast.castId,
-                                                    cast.npcId,
-                                                    cast.fullName,
-                                                    cast.imageUrl.orEmpty(),
-                                                )
-                                            }
-                                        },
-                                    )
+            BlurContentBox(contentPad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = { viewModel.load(force = true) },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    when {
+                        loading && detail == null -> {
+                            ManraDetailPlaceholder()
+                        }
+                        error != null && detail == null -> {
+                            ErrorState(
+                                message = error,
+                                onRetry = { viewModel.load(force = true) },
+                            )
+                        }
+                        detail != null -> {
+                            val d = detail
+                            HorizontalPager(
+                                state = mainPagerState.pagerState,
+                                userScrollEnabled = true,
+                                overscrollEffect = null,
+                                beyondViewportPageCount = 1,
+                                modifier = Modifier.fillMaxSize(),
+                            ) { tab ->
+                                when (tab) {
+                                    0 ->
+                                        ManraInfoTab(
+                                            d = d,
+                                            onStartReading = { idx -> onChapterClick(d, d.chapters[idx], idx) },
+                                        )
+                                    1 ->
+                                        ManraChaptersTab(
+                                            chapters = d.chapters,
+                                            onChapterClick = { ch, idx -> onChapterClick(d, ch, idx) },
+                                        )
+                                    else ->
+                                        ManraCastsTab(
+                                            casts = d.casts,
+                                            onCastClick = { cast ->
+                                                if (cast.locked) {
+                                                    snackbar.show(scope, AppStrings.get(R.string.str_manra_cast_locked))
+                                                } else {
+                                                    onOpenCast(
+                                                        cast.castId,
+                                                        cast.npcId,
+                                                        cast.fullName,
+                                                        cast.imageUrl.orEmpty(),
+                                                    )
+                                                }
+                                            },
+                                        )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        if (showBar) {
-            FloatingTabBarOverlay(
-                items = tabs,
-                selectedIndex = { selectedTab },
-                onSelected = { if (detail != null) mainPagerState.animateToPage(it) },
+            if (showBar) {
+                FloatingTabBarOverlay(
+                    items = tabs,
+                    selectedIndex = { selectedTab },
+                    onSelected = { if (detail != null) mainPagerState.animateToPage(it) },
+                    backdrop = backdrop,
+                    label = { it.label },
+                    icon = { item, i ->
+                        AnimatedNavIcon(selectedTab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                    },
+                )
+            }
+
+            FloatingTopBar(
                 backdrop = backdrop,
-                label = { it.label },
-                icon = { item, i ->
-                    AnimatedNavIcon(selectedTab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                onBack = onBack,
+                modifier = Modifier.align(Alignment.TopCenter),
+                actions = {
+                    val active = detail
+                    val liked = active?.liked == true
+                    DetailActionButton(
+                        enabled = active != null && !likeBusy,
+                        onClick = hapticClick { toggleLike() },
+                    ) {
+                        Icon(
+                            imageVector = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = stringResource(R.string.str_like),
+                            tint = if (liked) cs.error else cs.onSurface,
+                        )
+                    }
                 },
             )
-        }
 
-        FloatingTopBar(
-            backdrop = backdrop,
-            onBack = onBack,
-            modifier = Modifier.align(Alignment.TopCenter),
-            actions = {
-                val active = detail
-                val liked = active?.liked == true
-                DetailActionButton(
-                    enabled = active != null && !likeBusy,
-                    onClick = hapticClick { toggleLike() },
-                ) {
-                    Icon(
-                        imageVector = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = stringResource(R.string.str_like),
-                        tint = if (liked) cs.error else cs.onSurface,
-                    )
-                }
-            },
-        )
-
-        FloatingBulletinHost(
-            hostState = snackbar,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = topBarSpace),
-        )
+            FloatingBulletinHost(
+                hostState = snackbar,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = topBarSpace),
+            )
         }
     }
 
@@ -501,7 +506,10 @@ private fun ManraInfoTab(
     val coverUrl = d.imageCover ?: d.imagePoster
     val genres =
         remember(d.genres) {
-            d.genres.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            d.genres
+                .split(',')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
         }
     val firstPlayableIdx = remember(d.chapters) { d.chapters.indexOfFirst { !it.locked } }
     val modeLabel =
@@ -793,7 +801,6 @@ private fun ManraCastsTab(
         }
     }
 }
-
 
 @Composable
 private fun ManraChapterRow(

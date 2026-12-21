@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -78,7 +79,6 @@ import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.viewmodel.ManraPlayUi
 import com.uwu.animex.ui.viewmodel.ManraPlayViewModel
-import androidx.compose.foundation.layout.imePadding
 
 @Composable
 internal fun ManraNarrationCard(
@@ -239,7 +239,9 @@ internal fun ManraChapterCommentsSheet(
 
     val shouldLoadMore by remember(hasMore, loading, loadingMore) {
         derivedStateOf {
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val lastVisible = listState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
             val total = listState.layoutInfo.totalItemsCount
             total > 0 && lastVisible >= total - 3 && hasMore && !loading && !loadingMore
         }
@@ -292,7 +294,17 @@ internal fun ManraChapterCommentsSheet(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            itemsIndexed(items, key = { index, c -> c.id.ifBlank { "item-$index" } }, contentType = { _, _ -> "comment" }) { _, item ->
+                            itemsIndexed(items, key = {
+                                index,
+                                c,
+                                ->
+                                c.id.ifBlank { "item-$index" }
+                            }, contentType = {
+                                _,
+                                _,
+                                ->
+                                "comment"
+                            }) { _, item ->
                                 val discussion =
                                     remember(item) {
                                         UserApi.Discussion(

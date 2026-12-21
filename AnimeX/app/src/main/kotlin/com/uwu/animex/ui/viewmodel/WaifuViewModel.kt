@@ -79,7 +79,14 @@ class WaifuViewModel(
             _ui.update { state ->
                 state.copy(
                     refreshing = if (isPullRefresh) true else state.refreshing,
-                    loading = if (!isPullRefresh && state.editedItems.isEmpty() && state.otherItems.isEmpty()) true else state.loading,
+                    loading = if (!isPullRefresh &&
+                        state.editedItems.isEmpty() &&
+                        state.otherItems.isEmpty()
+                    ) {
+                        true
+                    } else {
+                        state.loading
+                    },
                     error = null,
                 )
             }

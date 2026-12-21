@@ -23,6 +23,7 @@ import com.apollographql.cache.normalized.memory.MemoryCacheFactory
 import com.apollographql.cache.normalized.sql.SqlNormalizedCacheFactory
 import com.apollographql.cache.normalized.storeReceivedDate
 import com.uwu.animex.R
+import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.graphql.cache.Cache
@@ -35,14 +36,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.Buffer
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import com.uwu.animex.core.AppScope
-import kotlinx.coroutines.launch
 
 /**
  * Shared Apollo Kotlin GraphQL client for all AniList operations.

@@ -93,9 +93,7 @@ class AppState(
                     top is Route.AniList
             )
 
-    fun miniPlayerInset(
-        miniFloating: Boolean,
-    ): Dp =
+    fun miniPlayerInset(miniFloating: Boolean): Dp =
         if (isPlayerActive && !isPlayerExpanded && !miniFloating && !hidePlayerOverlay) {
             MiniPlayerDockedSpace
         } else {

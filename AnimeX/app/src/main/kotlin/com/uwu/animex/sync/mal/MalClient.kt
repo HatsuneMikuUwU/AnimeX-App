@@ -7,21 +7,21 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import android.util.LruCache
 import com.uwu.animex.R
+import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.RetryInterceptor
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.sync.HttpException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import okhttp3.RequestBody
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import com.uwu.animex.core.AppScope
-import com.uwu.animex.core.network.RetryInterceptor
-import kotlinx.coroutines.launch
 
 enum class MalFetchPolicy {
     CACHE_FIRST,

@@ -291,7 +291,8 @@ internal object ApiTransport {
             if (code == 401 && allowAuth) {
                 val bodyCode =
                     runCatching {
-                        JsonParser.parseString(body)
+                        JsonParser
+                            .parseString(body)
                             .takeIf { it.isJsonObject }
                             ?.asJsonObject
                             ?.get("code")
@@ -332,7 +333,8 @@ internal object ApiTransport {
             if (code !in 200..299) {
                 val finalBodyCode =
                     runCatching {
-                        JsonParser.parseString(body)
+                        JsonParser
+                            .parseString(body)
                             .takeIf { it.isJsonObject }
                             ?.asJsonObject
                             ?.get("code")
