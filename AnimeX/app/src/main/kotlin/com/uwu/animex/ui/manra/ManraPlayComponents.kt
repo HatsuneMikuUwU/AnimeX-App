@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Forum
@@ -229,7 +230,6 @@ internal fun ManraChapterCommentsSheet(
 
     LaunchedEffect(viewModel) {
         viewModel.commentSent.collect {
-            draftState.clearText()
             try {
                 listState.requestScrollToItem(0)
             } catch (_: Throwable) {
@@ -375,7 +375,17 @@ internal fun ManraChapterCommentsSheet(
                 onCancelReply = {},
                 focusRequester = focusRequester,
                 onNeedLogin = onNeedLogin,
-                onSend = { text -> viewModel.sendComment(text) },
+                onSend = { text ->
+                    draftState.clearText()
+                    viewModel.sendComment(
+                        text = text,
+                        onFailure = {
+                            if (draftState.text.isEmpty()) {
+                                draftState.setTextAndPlaceCursorAtEnd(text)
+                            }
+                        },
+                    )
+                },
             )
         }
     }

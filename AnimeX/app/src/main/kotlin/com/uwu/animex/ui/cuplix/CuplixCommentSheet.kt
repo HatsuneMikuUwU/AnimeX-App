@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Forum
@@ -194,8 +195,15 @@ fun CuplixCommentSheet(
                 focusRequester = focusRequester,
                 onNeedLogin = onNeedLogin,
                 onSend = { text ->
-                    viewModel.send(text) {
-                        draftState.clearText()
+                    draftState.clearText()
+                    viewModel.send(
+                        text = text,
+                        onFailure = {
+                            if (draftState.text.isEmpty()) {
+                                draftState.setTextAndPlaceCursorAtEnd(text)
+                            }
+                        },
+                    ) {
                         val _ = runCatching { listState.requestScrollToItem(0) }
                     }
                 },

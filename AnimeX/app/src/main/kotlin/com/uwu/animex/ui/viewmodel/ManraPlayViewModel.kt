@@ -383,9 +383,15 @@ class ManraPlayViewModel(
         }
     }
 
-    fun sendComment(text: String) {
+    fun sendComment(
+        text: String,
+        onFailure: (() -> Unit)? = null,
+    ) {
         val state = _ui.value
-        if (state.commentSending) return
+        if (state.commentSending) {
+            onFailure?.invoke()
+            return
+        }
         viewModelScope.launch {
             _ui.update { it.copy(commentSending = true) }
             runSuspendCatching { ManraApi.sendChapterComment(state.activeChapterId, text) }
@@ -395,6 +401,7 @@ class ManraPlayViewModel(
                     loadComments(reset = true)
                 }.onFailure { err ->
                     _ui.update { it.copy(commentSending = false) }
+                    onFailure?.invoke()
                     _messages.tryEmit(err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed))
                 }
         }

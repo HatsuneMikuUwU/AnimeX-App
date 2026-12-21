@@ -163,9 +163,13 @@ class DiscussionViewModel private constructor(
 
     fun send(
         text: String,
+        onFailure: (() -> Unit)? = null,
         onSent: () -> Unit,
     ) {
-        if (_sending.value || _actionBusy.value) return
+        if (_sending.value || _actionBusy.value) {
+            onFailure?.invoke()
+            return
+        }
         _sending.value = true
         viewModelScope.launch {
             try {
@@ -206,6 +210,7 @@ class DiscussionViewModel private constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                onFailure?.invoke()
                 _sendError.tryEmit(e.toUserMessage())
             } finally {
                 _sending.value = false
@@ -293,11 +298,19 @@ class DiscussionViewModel private constructor(
     fun reply(
         discussion: UserApi.Discussion,
         text: String,
+        onFailure: (() -> Unit)? = null,
         onSuccess: () -> Unit,
     ) {
-        if (scope != DiscussionScope.Episode || text.isBlank()) return
-        val id = discussion.id?.takeIf(String::isNotBlank) ?: return
-        performAction(refreshAfter = true, onSuccess = onSuccess) {
+        if (scope != DiscussionScope.Episode || text.isBlank()) {
+            onFailure?.invoke()
+            return
+        }
+        val id =
+            discussion.id?.takeIf(String::isNotBlank) ?: run {
+                onFailure?.invoke()
+                return
+            }
+        performAction(refreshAfter = true, onSuccess = onSuccess, onFailure = onFailure) {
             UserApi.episodeCommentReply(id, text.trim())
             val replies = runCatching { UserApi.episodeCommentReplies(id, page = 1) }.getOrNull().orEmpty()
             val latestReplyId = replies.firstOrNull()?.id
@@ -431,9 +444,13 @@ class DiscussionViewModel private constructor(
     private fun performAction(
         refreshAfter: Boolean,
         onSuccess: () -> Unit,
+        onFailure: (() -> Unit)? = null,
         action: suspend () -> Unit,
     ) {
-        if (_sending.value || _actionBusy.value) return
+        if (_sending.value || _actionBusy.value) {
+            onFailure?.invoke()
+            return
+        }
         _actionBusy.value = true
         viewModelScope.launch {
             try {
@@ -443,6 +460,7 @@ class DiscussionViewModel private constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                onFailure?.invoke()
                 _sendError.tryEmit(e.toUserMessage())
             } finally {
                 _actionBusy.value = false

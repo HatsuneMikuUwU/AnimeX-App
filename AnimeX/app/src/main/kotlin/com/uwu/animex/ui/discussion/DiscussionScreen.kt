@@ -517,15 +517,32 @@ fun DiscussionScreen(
                 focusRequester = focusRequester,
                 onSend = { text ->
                     val target = replyTarget
+                    draftState.clearText()
                     if (target == null) {
-                        viewModel.send(text) {
-                            draftState.clearText()
+                        viewModel.send(
+                            text = text,
+                            onFailure = {
+                                if (draftState.text.isEmpty()) {
+                                    draftState.setTextAndPlaceCursorAtEnd(text)
+                                }
+                            },
+                        ) {
                             scrollOnUpdate = true
                         }
                     } else {
-                        viewModel.reply(target.parent, text) {
-                            draftState.clearText()
-                            threadCtrl.replyTarget = null
+                        threadCtrl.replyTarget = null
+                        viewModel.reply(
+                            discussion = target.parent,
+                            text = text,
+                            onFailure = {
+                                if (draftState.text.isEmpty()) {
+                                    draftState.setTextAndPlaceCursorAtEnd(text)
+                                }
+                                if (threadCtrl.replyTarget == null) {
+                                    threadCtrl.replyTarget = target
+                                }
+                            },
+                        ) {
                             snackbar.show(snackScope, AppStrings.get(R.string.str_reply_sent))
                             target.parent.id?.takeIf(String::isNotBlank)?.let { id ->
                                 threadCtrl.loadThread(target.parent, threadCtrl.threadOf(id))

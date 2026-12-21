@@ -60,6 +60,10 @@ sealed interface GlobalChatEvent {
     ) : GlobalChatEvent
 
     data object ClearDraft : GlobalChatEvent
+
+    data class RestoreDraft(
+        val text: String,
+    ) : GlobalChatEvent
 }
 
 class GlobalChatViewModel : ViewModel() {
@@ -247,10 +251,22 @@ class GlobalChatViewModel : ViewModel() {
         val current = _uiState.value
         val imgBytes = attachedImageBytes
         val imgName = current.attachedImageName
-        if (current.sending || (text.isBlank() && imgBytes == null)) return
-        val replyId = current.replyTarget?.id?.takeIf { it.isNotBlank() }
+        if (current.sending || (text.isBlank() && imgBytes == null)) {
+            if (text.isNotBlank()) _events.tryEmit(GlobalChatEvent.RestoreDraft(text))
+            return
+        }
+        val replyTarget = current.replyTarget
+        val replyId = replyTarget?.id?.takeIf { it.isNotBlank() }
+        attachedImageBytes = null
+        _uiState.update {
+            it.copy(
+                sending = true,
+                replyTarget = null,
+                attachedImageName = null,
+                hasAttachedImage = false,
+            )
+        }
         viewModelScope.launch {
-            _uiState.update { it.copy(sending = true) }
             val res =
                 runSuspendCatching {
                     UserApi.chatSend(
@@ -262,15 +278,6 @@ class GlobalChatViewModel : ViewModel() {
                 }
             res
                 .onSuccess {
-                    attachedImageBytes = null
-                    _uiState.update {
-                        it.copy(
-                            replyTarget = null,
-                            attachedImageName = null,
-                            hasAttachedImage = false,
-                        )
-                    }
-                    _events.tryEmit(GlobalChatEvent.ClearDraft)
                     pollNew()
                     val latest = _uiState.value
                     markReadIfLoggedIn(latest.messages, hasSentMessage = true)
@@ -279,6 +286,19 @@ class GlobalChatViewModel : ViewModel() {
                         _events.tryEmit(GlobalChatEvent.ScrollToIndex(targetIndex, animate = true))
                     }
                 }.onFailure { err ->
+                    if (imgBytes != null && attachedImageBytes == null) {
+                        attachedImageBytes = imgBytes
+                    }
+                    _uiState.update { state ->
+                        state.copy(
+                            replyTarget = state.replyTarget ?: replyTarget,
+                            attachedImageName = if (!state.hasAttachedImage && imgBytes != null) imgName else state.attachedImageName,
+                            hasAttachedImage = state.hasAttachedImage || imgBytes != null,
+                        )
+                    }
+                    if (text.isNotBlank()) {
+                        _events.tryEmit(GlobalChatEvent.RestoreDraft(text))
+                    }
                     _events.tryEmit(
                         GlobalChatEvent.ShowSnackbar(
                             err.toUserMessage(),

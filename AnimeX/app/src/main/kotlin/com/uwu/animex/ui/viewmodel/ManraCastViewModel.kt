@@ -293,9 +293,15 @@ class ManraCastViewModel(
         }
     }
 
-    fun sendComment(text: String) {
+    fun sendComment(
+        text: String,
+        onFailure: (() -> Unit)? = null,
+    ) {
         val trimmed = text.trim()
-        if (trimmed.isEmpty() || _ui.value.commentSending) return
+        if (trimmed.isEmpty() || _ui.value.commentSending) {
+            onFailure?.invoke()
+            return
+        }
         viewModelScope.launch {
             _ui.update { it.copy(commentSending = true) }
             runSuspendCatching { ManraApi.sendCastComment(castId, trimmed) }
@@ -305,6 +311,7 @@ class ManraCastViewModel(
                     loadComments(reset = true)
                 }.onFailure { err ->
                     _ui.update { it.copy(commentSending = false) }
+                    onFailure?.invoke()
                     _messages.tryEmit(err.message ?: AppStrings.get(R.string.str_manra_comment_send_failed))
                 }
         }

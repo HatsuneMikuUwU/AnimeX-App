@@ -37,6 +37,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Campaign
@@ -206,10 +207,14 @@ fun GlobalChatScreen(
             when (event) {
                 is GlobalChatEvent.ShowSnackbar -> snackbar.show(scope, event.message)
                 is GlobalChatEvent.ScrollToIndex -> {
-                    if (event.animate) {
-                        listState.animateScrollToItem(event.index)
-                    } else {
-                        listState.scrollToItem(event.index)
+                    scope.launch {
+                        runCatching {
+                            if (event.animate) {
+                                listState.animateScrollToItem(event.index)
+                            } else {
+                                listState.scrollToItem(event.index)
+                            }
+                        }
                     }
                 }
                 is GlobalChatEvent.NewMessagesArrived -> {
@@ -221,10 +226,17 @@ fun GlobalChatScreen(
                                     ?.index ?: 0
                             ) >= event.prevLastIndex - 2
                     if (wasNearBottom) {
-                        listState.animateScrollToItem(event.targetIndex)
+                        scope.launch {
+                            runCatching { listState.animateScrollToItem(event.targetIndex) }
+                        }
                     }
                 }
                 GlobalChatEvent.ClearDraft -> draftState.clearText()
+                is GlobalChatEvent.RestoreDraft -> {
+                    if (draftState.text.isEmpty()) {
+                        draftState.setTextAndPlaceCursorAtEnd(event.text)
+                    }
+                }
             }
         }
     }
@@ -442,7 +454,10 @@ fun GlobalChatScreen(
                     imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 focusRequester = focusRequester,
-                onSend = { text -> viewModel.submitMessage(text) },
+                onSend = { text ->
+                    draftState.clearText()
+                    viewModel.submitMessage(text)
+                },
                 onNeedLogin = onNeedLogin,
                 modifier =
                     Modifier

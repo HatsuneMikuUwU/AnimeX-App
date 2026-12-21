@@ -39,6 +39,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Comment
@@ -142,13 +143,6 @@ fun ManraCastScreen(
         viewModel.messages.collect { msg -> snackbar.show(scope, msg) }
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.commentSent.collect {
-            commentDraftState.clearText()
-            showCommentInput = false
-        }
-    }
-
     LaunchedEffect(castId, loggedIn) { viewModel.loadPanel() }
 
     fun toggleLike() {
@@ -220,7 +214,17 @@ fun ManraCastScreen(
             onNeedLogin()
             return
         }
-        viewModel.sendComment(text)
+        commentDraftState.clearText()
+        showCommentInput = false
+        viewModel.sendComment(
+            text = text,
+            onFailure = {
+                if (commentDraftState.text.isEmpty()) {
+                    commentDraftState.setTextAndPlaceCursorAtEnd(text)
+                }
+                showCommentInput = true
+            },
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize().background(screenContainerColor())) {
