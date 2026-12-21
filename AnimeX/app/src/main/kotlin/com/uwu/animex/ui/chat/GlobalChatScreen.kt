@@ -113,6 +113,7 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.GlobalChatEvent
 import com.uwu.animex.ui.viewmodel.GlobalChatViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -167,6 +168,7 @@ fun GlobalChatScreen(
     val draftState = rememberTextFieldState()
     var previewImageUrl by remember { mutableStateOf<String?>(null) }
     var logoutDialog by remember { mutableStateOf(false) }
+    var highlightedMessageId by remember { mutableStateOf<String?>(null) }
     var barHeightPx by remember { mutableIntStateOf(0) }
     val barHeight = with(density) { barHeightPx.toDp() }
     val shouldLoadOlder by remember { derivedStateOf { listState.firstVisibleItemIndex <= 2 } }
@@ -195,6 +197,13 @@ fun GlobalChatScreen(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             viewModel.onForegroundChanged(false)
+        }
+    }
+
+    LaunchedEffect(highlightedMessageId) {
+        if (highlightedMessageId != null) {
+            delay(1400L)
+            highlightedMessageId = null
         }
     }
 
@@ -235,6 +244,23 @@ fun GlobalChatScreen(
                 is GlobalChatEvent.RestoreDraft -> {
                     if (draftState.text.isEmpty()) {
                         draftState.setTextAndPlaceCursorAtEnd(event.text)
+                    }
+                }
+                is GlobalChatEvent.JumpToMessage -> {
+                    val latest = viewModel.uiState.value
+                    val msgIndex = latest.messages.indexOfFirst { it.id == event.messageId }
+                    if (msgIndex >= 0) {
+                        val headerCount =
+                            (if (latest.newsBanner != null) 1 else 0) +
+                                when {
+                                    latest.loadOlderError -> 1
+                                    latest.loadingOlder -> 3
+                                    else -> 0
+                                }
+                        highlightedMessageId = event.messageId
+                        scope.launch {
+                            runCatching { listState.animateScrollToItem(headerCount + msgIndex) }
+                        }
                     }
                 }
             }
@@ -378,7 +404,9 @@ fun GlobalChatScreen(
                                         currentUserId = myUserId,
                                         loggedIn = loggedIn,
                                         actionBusy = actionBusy || sending,
+                                        highlighted = !msg.id.isNullOrBlank() && msg.id == highlightedMessageId,
                                         onStartReply = { viewModel.setReplyTarget(msg) },
+                                        onJumpToReply = { replyId -> viewModel.jumpToMessage(replyId) },
                                         onCopy = { text ->
                                             val cm = ctx.getSystemService(
                                                 Context.CLIPBOARD_SERVICE,

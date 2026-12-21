@@ -6,9 +6,11 @@
 
 package com.uwu.animex.ui.chat
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -59,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -203,7 +206,9 @@ internal fun GlobalChatRow(
     currentUserId: String?,
     loggedIn: Boolean,
     actionBusy: Boolean,
+    highlighted: Boolean = false,
     onStartReply: () -> Unit,
+    onJumpToReply: (String) -> Unit = {},
     onCopy: (String) -> Unit,
     onEdit: (GlobalChatMessage, String, () -> Unit) -> Unit,
     onDelete: (GlobalChatMessage, () -> Unit) -> Unit,
@@ -234,7 +239,18 @@ internal fun GlobalChatRow(
             timeLabel,
             AppStrings.get(R.string.global_chat_edited).takeIf { isEdited },
         ).joinToString(" · ")
-    val bubbleColor = if (isMine) cs.primaryContainer else cs.surfaceContainer
+    val baseBubbleColor = if (isMine) cs.primaryContainer else cs.surfaceContainer
+    val highlightBubbleColor =
+        if (isMine) {
+            cs.primary.copy(alpha = 0.28f).compositeOver(baseBubbleColor)
+        } else {
+            cs.primaryContainer.copy(alpha = 0.7f).compositeOver(baseBubbleColor)
+        }
+    val bubbleColor by animateColorAsState(
+        targetValue = if (highlighted) highlightBubbleColor else baseBubbleColor,
+        animationSpec = tween(durationMillis = 320),
+        label = "chat-bubble-highlight",
+    )
     val bubbleFg = if (isMine) cs.onPrimaryContainer else cs.onSurface
     val subFg = if (isMine) cs.onPrimaryContainer.copy(alpha = 0.72f) else cs.onSurfaceVariant
 
@@ -349,7 +365,8 @@ internal fun GlobalChatRow(
                                     }
                                 }
 
-                                if (!message.id_chat_replay.isNullOrBlank() &&
+                                val replyId = message.id_chat_replay?.takeIf { it.isNotBlank() }
+                                if (replyId != null &&
                                     (!message.text_replay.isNullOrBlank() || !message.user_name_replay.isNullOrBlank())
                                 ) {
                                     Row(
@@ -357,6 +374,7 @@ internal fun GlobalChatRow(
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(10.dp))
                                             .background(bubbleFg.copy(alpha = 0.08f))
+                                            .hapticClick(onClick = { onJumpToReply(replyId) })
                                             .padding(horizontal = 8.dp, vertical = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),

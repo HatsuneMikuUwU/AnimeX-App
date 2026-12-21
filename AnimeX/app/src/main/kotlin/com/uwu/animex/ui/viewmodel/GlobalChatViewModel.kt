@@ -64,6 +64,10 @@ sealed interface GlobalChatEvent {
     data class RestoreDraft(
         val text: String,
     ) : GlobalChatEvent
+
+    data class JumpToMessage(
+        val messageId: String,
+    ) : GlobalChatEvent
 }
 
 class GlobalChatViewModel : ViewModel() {
@@ -77,6 +81,7 @@ class GlobalChatViewModel : ViewModel() {
     private var inForeground: Boolean = true
     private var attachedImageBytes: ByteArray? = null
     private var pollingJob: Job? = null
+    private var jumpJob: Job? = null
 
     fun onAccountEnabledChanged(enabled: Boolean) {
         accountEnabled = enabled
@@ -228,6 +233,64 @@ class GlobalChatViewModel : ViewModel() {
                 }
             _uiState.update { it.copy(loadingOlder = false) }
         }
+    }
+
+    fun jumpToMessage(messageId: String) {
+        if (messageId.isBlank()) return
+        jumpJob?.cancel()
+        if (_uiState.value.messages.any { it.id == messageId }) {
+            _events.tryEmit(GlobalChatEvent.JumpToMessage(messageId))
+            return
+        }
+        jumpJob =
+            viewModelScope.launch {
+                val maxPages = 5
+                var pagesLoaded = 0
+                try {
+                    while (isActive && pagesLoaded < maxPages) {
+                        val current = _uiState.value
+                        if (current.messages.any { it.id == messageId }) {
+                            _events.tryEmit(GlobalChatEvent.JumpToMessage(messageId))
+                            return@launch
+                        }
+                        if (current.loadingOlder || !current.hasMoreOlder || current.messages.isEmpty()) break
+                        val low = lowestIdOf(current.messages) ?: break
+                        _uiState.update { it.copy(loadingOlder = true, loadOlderError = false) }
+                        val res = runSuspendCatching { UserApi.chatData(lowestId = low) }
+                        var shouldContinue = false
+                        res
+                            .onSuccess { feed ->
+                                if (feed.messages.isEmpty()) {
+                                    _uiState.update { it.copy(hasMoreOlder = false) }
+                                } else {
+                                    val existing = _uiState.value.messages
+                                    val prevCount = existing.size
+                                    val merged =
+                                        withContext(Dispatchers.Default) {
+                                            mergeMessages(feed.messages, existing, feed.updates)
+                                        }
+                                    if (merged.size == prevCount) {
+                                        _uiState.update { it.copy(hasMoreOlder = false) }
+                                    } else {
+                                        _uiState.update { it.copy(messages = merged) }
+                                        shouldContinue = true
+                                    }
+                                }
+                            }.onFailure {
+                                _uiState.update { it.copy(loadOlderError = true) }
+                            }
+                        _uiState.update { it.copy(loadingOlder = false) }
+                        if (_uiState.value.messages.any { it.id == messageId }) {
+                            _events.tryEmit(GlobalChatEvent.JumpToMessage(messageId))
+                            return@launch
+                        }
+                        if (!shouldContinue) break
+                        pagesLoaded++
+                    }
+                } finally {
+                    _uiState.update { it.copy(loadingOlder = false) }
+                }
+            }
     }
 
     fun setReplyTarget(target: GlobalChatMessage?) {
