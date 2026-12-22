@@ -6,7 +6,7 @@ googleServices = "4.5.0"
 
 # AndroidX & Compose
 composeBom = "2026.12.00"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
 coreSplashscreen = "1.0.1"
 documentfile = "1.1.0"
 activityCompose = "1.13.0"
