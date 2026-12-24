@@ -38,9 +38,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -117,12 +114,15 @@ import com.uwu.animex.ui.navigation.NotificationRouter
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import kotlin.math.roundToInt
 
 internal data class WatchChip(
     val icon: ImageVector,
@@ -626,7 +626,7 @@ internal fun PlayerWatchPage(
             )
         val isOther = reportEpisodeReasonIndex == reportReasons.lastIndex
         AppDialog(
-            icon = Icons.Outlined.Flag,
+            icon = SolarIcons.LineDuotone.Flag.imageVector,
             title = AppStrings.get(R.string.str_report_episode_title),
             onDismiss = { if (!reportEpisodeBusy) reportEpisodeDialog = false },
             text = {
@@ -688,7 +688,7 @@ internal fun PlayerWatchPage(
     if (cuplixDialog) {
         val dur = durationMs().coerceAtLeast(0L)
         AppDialog(
-            icon = Icons.Outlined.Movie,
+            icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
             title = AppStrings.get(R.string.str_cuplix_create_title),
             onDismiss = { if (!cuplixSaving) cuplixDialog = false },
             text = {

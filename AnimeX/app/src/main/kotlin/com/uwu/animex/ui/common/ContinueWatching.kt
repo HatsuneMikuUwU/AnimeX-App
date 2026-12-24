@@ -22,9 +22,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +55,9 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -263,7 +263,7 @@ private fun ContinueWatchingCard(
         Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
             Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
             Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
-                Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
+                Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White)
             }
             if (hasTime) {
                 Text(
@@ -379,7 +379,7 @@ fun ContinueWatchingRow(
     val target = pendingRemove
     if (target != null) {
         AppDialog(
-            icon = Icons.Outlined.DeleteOutline,
+            icon = SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
             onDismiss = { pendingRemove = null },
             title = AppStrings.get(R.string.str_remove_from_continue_watching),
             text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted, target.title.orEmpty())) },
@@ -432,7 +432,7 @@ fun ContinueWatchingGrid(
     val target = pendingRemove
     if (target != null) {
         AppDialog(
-            icon = Icons.Outlined.DeleteOutline,
+            icon = SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
             onDismiss = { pendingRemove = null },
             title = AppStrings.get(R.string.str_remove_from_continue_watching),
             text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted, target.title.orEmpty())) },

@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +49,8 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberHomeCardScale
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
@@ -118,7 +118,7 @@ fun ManraPosterCard(
                             ),
                 )
                 OverlayChip(
-                    Icons.Outlined.FavoriteBorder,
+                    SolarIcons.LineDuotone.Heart.imageVector,
                     fmtNum(item.likes),
                     cs.tertiary,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),

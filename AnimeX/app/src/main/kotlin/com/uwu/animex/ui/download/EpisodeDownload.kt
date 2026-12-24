@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +38,8 @@ import com.uwu.animex.ui.common.BatteryOptimizationDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.show
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Download
 import kotlinx.coroutines.launch
 
 @Composable
@@ -152,7 +152,7 @@ fun rememberEpisodeDownload(
 
     pick?.let { (ep, servers) ->
         AppDialog(
-            icon = Icons.Outlined.Download,
+            icon = SolarIcons.LineDuotone.Download.imageVector,
             onDismiss = { pick = null },
             title = AppStrings.get(R.string.str_which_quality_do_you_prefer),
             text = {

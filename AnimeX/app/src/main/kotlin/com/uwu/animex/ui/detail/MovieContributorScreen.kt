@@ -18,13 +18,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.MilitaryTech
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -69,6 +62,13 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.profile.formatCount
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.MovieContributorViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.CrownStar
+import io.github.wolfeleo2.solaricons.boldduotone.CupStar as CupStarBold
+import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
+import io.github.wolfeleo2.solaricons.lineduotone.CupStar
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Like
 
 private const val CONTRIBUTOR_LOAD_MORE_THRESHOLD = 4
 
@@ -169,7 +169,7 @@ fun MovieContributorScreen(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 AnimatedEmptyState(
-                                    icon = Icons.Outlined.EmojiEvents,
+                                    icon = SolarIcons.LineDuotone.CupStar.imageVector,
                                     title = stringResource(R.string.str_contributors_empty_title),
                                     message = stringResource(R.string.str_contributors_empty_desc),
                                 )
@@ -279,17 +279,17 @@ private fun ContributorCard(
                                 val (rankIcon, rankBg, rankFg) =
                                     when (rank) {
                                         1 -> Triple(
-                                            Icons.Filled.EmojiEvents,
+                                            SolarIcons.BoldDuotone.CupStarBold.imageVector,
                                             cs.primaryContainer,
                                             cs.onPrimaryContainer,
                                         )
                                         2 -> Triple(
-                                            Icons.Filled.WorkspacePremium,
+                                            SolarIcons.BoldDuotone.CrownStar.imageVector,
                                             cs.secondaryContainer,
                                             cs.onSecondaryContainer,
                                         )
                                         else -> Triple(
-                                            Icons.Filled.MilitaryTech,
+                                            SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
                                             cs.tertiaryContainer,
                                             cs.onTertiaryContainer,
                                         )
@@ -334,7 +334,7 @@ private fun ContributorCard(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Visibility,
+                            imageVector = SolarIcons.LineDuotone.Eye.imageVector,
                             contentDescription = null,
                             tint = cs.onSurfaceVariant,
                             modifier = Modifier.size(13.dp),
@@ -351,7 +351,7 @@ private fun ContributorCard(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.ThumbUp,
+                            imageVector = SolarIcons.LineDuotone.Like.imageVector,
                             contentDescription = null,
                             tint = cs.onSurfaceVariant,
                             modifier = Modifier.size(13.dp),

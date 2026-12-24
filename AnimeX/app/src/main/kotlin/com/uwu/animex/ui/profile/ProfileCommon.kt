@@ -35,30 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.automirrored.outlined.Login
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Cake
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.FormatQuote
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -120,6 +96,29 @@ import com.uwu.animex.ui.common.stableNavBarBottomPadding
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Chart2 as Chart2Bold
+import io.github.wolfeleo2.solaricons.boldduotone.History as HistoryBold
+import io.github.wolfeleo2.solaricons.lineduotone.Cake
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarMark
+import io.github.wolfeleo2.solaricons.lineduotone.Chart2
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Earth
+import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Letter
+import io.github.wolfeleo2.solaricons.lineduotone.List
+import io.github.wolfeleo2.solaricons.lineduotone.Login2
+import io.github.wolfeleo2.solaricons.lineduotone.Logout2
+import io.github.wolfeleo2.solaricons.lineduotone.MapPoint
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Quote
+import io.github.wolfeleo2.solaricons.lineduotone.Repeat
+import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
+import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
+import io.github.wolfeleo2.solaricons.lineduotone.VerifiedCheck
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.min
@@ -245,7 +244,7 @@ internal fun LoginPrompt(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Outlined.AccountCircle,
+                SolarIcons.LineDuotone.UserCircle.imageVector,
                 contentDescription = null,
                 modifier = Modifier.size(76.dp),
                 tint = cs.onPrimaryContainer,
@@ -275,7 +274,7 @@ internal fun LoginPrompt(
                 contentPadding = PaddingValues(horizontal = 28.dp),
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.Login,
+                    SolarIcons.LineDuotone.Login2.imageVector,
                     contentDescription = null,
                     modifier = Modifier.size(ButtonDefaults.IconSize),
                 )
@@ -308,11 +307,11 @@ internal fun ProfileActions(
 ) {
     val cs = MaterialTheme.colorScheme
     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpen)) {
-        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = openLabel, tint = cs.onSurface)
+        Icon(SolarIcons.LineDuotone.SquareShareLine.imageVector, contentDescription = openLabel, tint = cs.onSurface)
     }
     DetailActionButton(enabled = true, onClick = hapticClick(block = onLogout)) {
         Icon(
-            Icons.AutoMirrored.Outlined.Logout,
+            SolarIcons.LineDuotone.Logout2.imageVector,
             contentDescription = AppStrings.get(R.string.str_log_out),
             tint = cs.error,
         )
@@ -371,8 +370,8 @@ internal class ProfileTabState(
 private val profileTabs: List<ProfileTab>
     get() =
         listOf(
-            ProfileTab(AppStrings.get(R.string.str_statistics), Icons.Outlined.BarChart, Icons.Filled.BarChart),
-            ProfileTab(AppStrings.get(R.string.str_history), Icons.Outlined.History, Icons.Filled.History),
+            ProfileTab(AppStrings.get(R.string.str_statistics), SolarIcons.LineDuotone.Chart2.imageVector, SolarIcons.BoldDuotone.Chart2Bold.imageVector),
+            ProfileTab(AppStrings.get(R.string.str_history), SolarIcons.LineDuotone.History.imageVector, SolarIcons.BoldDuotone.HistoryBold.imageVector),
         )
 
 @Composable
@@ -447,15 +446,15 @@ private fun ProfileHero(user: ProfileInfo) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 user.badges.filter { it.isNotBlank() }.forEach { badge ->
-                    InfoPill(Icons.Outlined.Verified, badge, highlighted = true)
+                    InfoPill(SolarIcons.LineDuotone.VerifiedCheck.imageVector, badge, highlighted = true)
                 }
-                user.email?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Email, it) }
-                user.location?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.LocationOn, it) }
-                user.birthday?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Cake, it) }
-                user.gender?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Person, it) }
-                user.timeZone?.takeIf { it.isNotBlank() }?.let { InfoPill(Icons.Outlined.Public, it) }
+                user.email?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Letter.imageVector, it) }
+                user.location?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.MapPoint.imageVector, it) }
+                user.birthday?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Cake.imageVector, it) }
+                user.gender?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.UserRounded.imageVector, it) }
+                user.timeZone?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Earth.imageVector, it) }
                 InfoPill(
-                    Icons.Outlined.Schedule,
+                    SolarIcons.LineDuotone.ClockCircle.imageVector,
                     if (user.joined != null) {
                         AppStrings.get(R.string.fmt_joined_since, user.joined)
                     } else {
@@ -484,7 +483,7 @@ private fun ProfileAvatarFrame(pic: String?) {
             )
         } else {
             Icon(
-                Icons.Outlined.AccountCircle,
+                SolarIcons.LineDuotone.UserCircle.imageVector,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
                 tint = cs.onPrimary,
@@ -521,7 +520,7 @@ private fun ProfileBioCard(bio: String) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.FormatQuote,
+                    SolarIcons.LineDuotone.Quote.imageVector,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = cs.onPrimaryContainer,
@@ -776,7 +775,7 @@ internal fun TrackerHighlightGrid(
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.Star,
+                SolarIcons.LineDuotone.Star.imageVector,
                 meanScore,
                 AppStrings.get(R.string.str_mean_score),
                 cs.primaryContainer,
@@ -785,7 +784,7 @@ internal fun TrackerHighlightGrid(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.AutoMirrored.Outlined.List,
+                SolarIcons.LineDuotone.List.imageVector,
                 totalAnime,
                 AppStrings.get(R.string.str_total_anime),
                 cs.secondaryContainer,
@@ -796,7 +795,7 @@ internal fun TrackerHighlightGrid(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.PlayCircleOutline,
+                SolarIcons.LineDuotone.PlayCircle.imageVector,
                 episodes,
                 AppStrings.get(R.string.str_episode),
                 cs.tertiaryContainer,
@@ -805,7 +804,7 @@ internal fun TrackerHighlightGrid(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.Outlined.Event,
+                SolarIcons.LineDuotone.CalendarMark.imageVector,
                 daysWatched,
                 AppStrings.get(R.string.str_days_watched),
                 cs.primaryContainer,
@@ -816,7 +815,7 @@ internal fun TrackerHighlightGrid(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.Schedule,
+                SolarIcons.LineDuotone.ClockCircle.imageVector,
                 daysPlanned,
                 AppStrings.get(R.string.str_days_planned),
                 cs.secondaryContainer,
@@ -825,7 +824,7 @@ internal fun TrackerHighlightGrid(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.Outlined.Info,
+                SolarIcons.LineDuotone.InfoCircle.imageVector,
                 standardDeviation,
                 AppStrings.get(R.string.str_standard_deviation),
                 cs.tertiaryContainer,
@@ -836,7 +835,7 @@ internal fun TrackerHighlightGrid(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.StarBorder,
+                SolarIcons.LineDuotone.Star.imageVector,
                 ratedAnime,
                 AppStrings.get(R.string.str_rated_anime),
                 cs.primaryContainer,
@@ -845,7 +844,7 @@ internal fun TrackerHighlightGrid(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.Outlined.Repeat,
+                SolarIcons.LineDuotone.Repeat.imageVector,
                 rewatches,
                 AppStrings.get(R.string.str_rewatch),
                 cs.secondaryContainer,

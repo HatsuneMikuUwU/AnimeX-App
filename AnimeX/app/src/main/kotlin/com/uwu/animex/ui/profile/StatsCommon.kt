@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -52,6 +51,7 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.CompactErrorState
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
 import java.util.Locale
 import kotlin.math.roundToLong
 

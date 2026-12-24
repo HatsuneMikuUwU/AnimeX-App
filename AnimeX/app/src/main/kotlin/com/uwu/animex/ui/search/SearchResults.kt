@@ -20,12 +20,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Face
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -56,6 +50,12 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Tv
+import io.github.wolfeleo2.solaricons.lineduotone.Widget4
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 private const val PREVIEW_LIMIT = 3
@@ -94,7 +94,7 @@ internal fun CategoryContent(
                     AppStrings.get(R.string.str_categories),
                     onMore = onOpenCategory,
                     topPadding = 4.dp,
-                    icon = Icons.Outlined.Category,
+                    icon = SolarIcons.LineDuotone.Widget4.imageVector,
                 )
             }
             itemsIndexed(genres, key = {
@@ -130,7 +130,7 @@ internal fun CategoryContent(
                 AppStrings.get(R.string.str_studios),
                 onMore = onOpenStudio,
                 topPadding = if (genres.isEmpty()) 4.dp else 18.dp,
-                icon = Icons.Outlined.Movie,
+                icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
             )
             if (studios.isNotEmpty()) {
                 Row(
@@ -160,7 +160,7 @@ internal fun CategoryContent(
                 SectionHeader(
                     AppStrings.get(R.string.str_years),
                     onMore = onOpenYear,
-                    icon = Icons.Outlined.CalendarMonth,
+                    icon = SolarIcons.LineDuotone.Calendar.imageVector,
                 )
             }
             itemsIndexed(years, key = {
@@ -182,7 +182,7 @@ internal fun CategoryContent(
         }
 
         item {
-            SectionHeader(AppStrings.get(R.string.str_types), onMore = onOpenType, icon = Icons.Outlined.Tv)
+            SectionHeader(AppStrings.get(R.string.str_types), onMore = onOpenType, icon = SolarIcons.LineDuotone.Tv.imageVector)
             Row(
                 Modifier
                     .horizontalScroll(rememberScrollState())
@@ -203,7 +203,7 @@ internal fun CategoryContent(
                 SectionHeader(
                     AppStrings.get(R.string.str_characters),
                     onMore = onOpenExploreChar,
-                    icon = Icons.Outlined.Face,
+                    icon = SolarIcons.LineDuotone.SmileCircle.imageVector,
                 )
             }
             if (characters.isNotEmpty()) {

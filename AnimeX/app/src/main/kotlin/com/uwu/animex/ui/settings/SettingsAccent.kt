@@ -25,9 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -57,9 +54,12 @@ import com.uwu.animex.data.local.seedColor
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.paletteColorScheme
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
 
 @Composable
 internal fun ColorSchemePreview() {
@@ -94,7 +94,7 @@ internal fun ColorSchemePreview() {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.Edit,
+                    SolarIcons.LineDuotone.PenNewSquare.imageVector,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = scheme.inversePrimary,
@@ -217,7 +217,7 @@ internal fun SwatchContent(
             ) {
                 if (selected) {
                     Icon(
-                        Icons.Outlined.Check,
+                        SolarIcons.LineDuotone.CheckCircle.imageVector,
                         contentDescription = null,
                         tint = scheme.inversePrimary,
                         modifier = Modifier.size(16.dp),
@@ -247,7 +247,7 @@ internal fun FallbackSwatchContent(
             ) {
                 if (selected) {
                     Icon(
-                        Icons.Outlined.Check,
+                        SolarIcons.LineDuotone.CheckCircle.imageVector,
                         contentDescription = null,
                         tint = if (base.luminance() > 0.5f) Color.Black else Color.White,
                         modifier = Modifier.size(16.dp),

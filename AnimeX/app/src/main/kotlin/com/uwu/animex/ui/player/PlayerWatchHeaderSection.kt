@@ -29,21 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Error
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.SkipNext
-import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -81,6 +66,21 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Bell as BellBold
+import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.Repeat
+import io.github.wolfeleo2.solaricons.lineduotone.Share
+import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
+import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
+import io.github.wolfeleo2.solaricons.lineduotone.SortFromTopToBottom
 
 @Composable
 internal fun YouTubeWatchHeader(
@@ -240,7 +240,7 @@ internal fun YouTubeChannelBar(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(
-                    if (alertActive) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
+                    if (alertActive) SolarIcons.BoldDuotone.BellBold.imageVector else SolarIcons.LineDuotone.Bell.imageVector,
                     contentDescription = if (alertActive) {
                         AppStrings.get(
                             R.string.str_turn_off_notifications,
@@ -321,7 +321,7 @@ internal fun YouTubeActionPillsRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        Icons.Outlined.SkipPrevious,
+                        SolarIcons.LineDuotone.SkipPrevious.imageVector,
                         contentDescription = null,
                         tint = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
                         modifier = Modifier.size(18.dp),
@@ -361,7 +361,7 @@ internal fun YouTubeActionPillsRow(
                         color = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
                     )
                     Icon(
-                        Icons.Outlined.SkipNext,
+                        SolarIcons.LineDuotone.SkipNext.imageVector,
                         contentDescription = AppStrings.get(R.string.str_next_episode),
                         tint = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
                         modifier = Modifier.size(18.dp),
@@ -386,7 +386,7 @@ internal fun YouTubeActionPillsRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(
-                if (rewatching) Icons.Outlined.Repeat else status?.icon ?: Icons.Outlined.BookmarkBorder,
+                if (rewatching) SolarIcons.LineDuotone.Repeat.imageVector else status?.icon ?: SolarIcons.LineDuotone.Bookmark.imageVector,
                 contentDescription = null,
                 tint = cs.onSurface,
                 modifier = Modifier.size(18.dp),
@@ -406,7 +406,7 @@ internal fun YouTubeActionPillsRow(
         }
 
         YouTubePillActionChip(
-            icon = Icons.Outlined.Share,
+            icon = SolarIcons.LineDuotone.Share.imageVector,
             label = AppStrings.get(R.string.str_share),
             onClick = onShare,
         )
@@ -441,7 +441,7 @@ internal fun YouTubeActionPillsRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 when (currentDownload?.status) {
-                    null -> Icon(Icons.Outlined.Download, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
+                    null -> Icon(SolarIcons.LineDuotone.Download.imageVector, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
                     Downloads.Status.QUEUED -> AppLoadingIndicator(Modifier.size(16.dp))
                     Downloads.Status.DOWNLOADING ->
                         if (currentDownload.percent >= 0f) {
@@ -453,16 +453,16 @@ internal fun YouTubeActionPillsRow(
                             AppLoadingIndicator(Modifier.size(16.dp))
                         }
                     Downloads.Status.PAUSED ->
-                        Icon(Icons.Outlined.Pause, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
+                        Icon(SolarIcons.LineDuotone.Pause.imageVector, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
                     Downloads.Status.COMPLETED ->
                         Icon(
-                            Icons.Outlined.CheckCircle,
+                            SolarIcons.LineDuotone.CheckCircle.imageVector,
                             null,
                             tint = cs.onSecondaryContainer,
                             modifier = Modifier.size(18.dp),
                         )
                     Downloads.Status.FAILED ->
-                        Icon(Icons.Outlined.Error, null, tint = cs.error, modifier = Modifier.size(18.dp))
+                        Icon(SolarIcons.LineDuotone.DangerCircle.imageVector, null, tint = cs.error, modifier = Modifier.size(18.dp))
                 }
                 Text(
                     dlLabel,
@@ -542,7 +542,7 @@ internal fun YouTubeActionPillsRow(
 
         if (onCreateCuplix != null) {
             YouTubePillActionChip(
-                icon = Icons.Outlined.Movie,
+                icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
                 label = AppStrings.get(R.string.str_cuplix_create),
                 onClick = onCreateCuplix,
             )
@@ -550,7 +550,7 @@ internal fun YouTubeActionPillsRow(
 
         if (onReportEpisode != null) {
             YouTubePillActionChip(
-                icon = Icons.Outlined.Flag,
+                icon = SolarIcons.LineDuotone.Flag.imageVector,
                 label = AppStrings.get(R.string.str_report_episode),
                 onClick = onReportEpisode,
             )
@@ -678,7 +678,7 @@ internal fun WatchSortButton(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
-            Icons.AutoMirrored.Outlined.Sort,
+            SolarIcons.LineDuotone.SortFromTopToBottom.imageVector,
             contentDescription = if (newestFirst) {
                 AppStrings.get(
                     R.string.str_sort_newest_first,

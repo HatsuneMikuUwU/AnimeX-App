@@ -24,12 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -72,6 +66,12 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.SmartphoneUpdate
+import io.github.wolfeleo2.solaricons.lineduotone.StarShine
 import kotlinx.coroutines.launch
 
 @Composable
@@ -161,9 +161,9 @@ fun UpdateBanner(
                 ) {
                     Icon(
                         if (state is AppUpdate.State.Downloading) {
-                            Icons.Outlined.Download
+                            SolarIcons.LineDuotone.Download.imageVector
                         } else {
-                            Icons.Outlined.NewReleases
+                            SolarIcons.LineDuotone.StarShine.imageVector
                         },
                         contentDescription = null,
                         tint = onContainer,
@@ -353,7 +353,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth().height(56.dp),
                             ) {
                                 Icon(
-                                    Icons.Outlined.SystemUpdate,
+                                    SolarIcons.LineDuotone.SmartphoneUpdate.imageVector,
                                     contentDescription = null,
                                     modifier = Modifier.size(ButtonDefaults.IconSize),
                                 )
@@ -381,7 +381,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth().height(56.dp),
                             ) {
                                 Icon(
-                                    Icons.Outlined.Download,
+                                    SolarIcons.LineDuotone.Download.imageVector,
                                     contentDescription = null,
                                     modifier = Modifier.size(ButtonDefaults.IconSize),
                                 )
@@ -408,7 +408,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.Description,
+                            SolarIcons.LineDuotone.DocumentText.imageVector,
                             contentDescription = null,
                             modifier = Modifier.size(ButtonDefaults.IconSize),
                         )
@@ -458,7 +458,7 @@ private fun VersionCard(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Outlined.NewReleases,
+                SolarIcons.LineDuotone.StarShine.imageVector,
                 contentDescription = null,
                 tint = cs.primary,
                 modifier = Modifier.size(26.dp),
@@ -474,7 +474,7 @@ private fun VersionCard(
             if (release.publishedAt.isNotBlank()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Outlined.Schedule,
+                        SolarIcons.LineDuotone.ClockCircle.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
                         tint = cs.primary,

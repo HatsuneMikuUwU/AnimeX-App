@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -56,6 +53,9 @@ import com.uwu.animex.ui.viewmodel.TrackerStaff
 import com.uwu.animex.ui.viewmodel.TrackerStatusBucket
 import com.uwu.animex.ui.viewmodel.TrackerStreamingEpisode
 import com.uwu.animex.ui.viewmodel.TrackerTag
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
 
 @Composable
 internal fun InfoSection(
@@ -103,10 +103,10 @@ internal fun InfoSection(
                 Triple(
                     AppStrings.get(R.string.str_airing_period),
                     "${it.first} – ${it.second}",
-                    Icons.Outlined.CalendarMonth,
+                    SolarIcons.LineDuotone.Calendar.imageVector,
                 )
             } else {
-                Triple(AppStrings.get(R.string.str_airing_start), it.first, Icons.Outlined.CalendarMonth)
+                Triple(AppStrings.get(R.string.str_airing_start), it.first, SolarIcons.LineDuotone.Calendar.imageVector)
             }
         }
     val synonyms =
@@ -267,7 +267,7 @@ private fun TrackerNextAiringCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.Schedule,
+                    SolarIcons.LineDuotone.ClockCircle.imageVector,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp),

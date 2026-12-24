@@ -34,16 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -87,8 +77,18 @@ import com.uwu.animex.notifications.AlarmManagerScheduler
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
-import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Alarm
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.BatteryCharge
+import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Compass
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.Play
 import kotlin.math.absoluteValue
+import kotlinx.coroutines.launch
 
 private data class OnboardPage(
     val icon: ImageVector,
@@ -126,28 +126,28 @@ fun OnboardingScreen(
         } else {
             listOf(
                 OnboardPage(
-                    icon = Icons.Outlined.PlayArrow,
+                    icon = SolarIcons.LineDuotone.Play.imageVector,
                     title = AppStrings.get(R.string.str_hello_welcome_to_animex),
                     body = AppStrings.get(R.string.str_watching_anime_made_easy_fast_clean),
                     heroShape = MaterialShapes.Cookie9Sided.toShape(),
                     accentShape = MaterialShapes.Sunny.toShape(),
                 ),
                 OnboardPage(
-                    icon = Icons.Outlined.Explore,
+                    icon = SolarIcons.LineDuotone.Compass.imageVector,
                     title = AppStrings.get(R.string.str_search_anything_and_find_it),
                     body = AppStrings.get(R.string.str_type_your_favorite_title_or_browse),
                     heroShape = MaterialShapes.Clover4Leaf.toShape(),
                     accentShape = MaterialShapes.Cookie6Sided.toShape(),
                 ),
                 OnboardPage(
-                    icon = Icons.Outlined.Download,
+                    icon = SolarIcons.LineDuotone.Download.imageVector,
                     title = AppStrings.get(R.string.str_save_now_watch_later),
                     body = AppStrings.get(R.string.str_episodes_download_in_the_background_so),
                     heroShape = MaterialShapes.SoftBurst.toShape(),
                     accentShape = MaterialShapes.Pill.toShape(),
                 ),
                 OnboardPage(
-                    icon = Icons.Outlined.Notifications,
+                    icon = SolarIcons.LineDuotone.Bell.imageVector,
                     title = AppStrings.get(R.string.str_never_miss_an_episode),
                     body = AppStrings.get(R.string.str_connect_to_myanimelist_and_get_notified),
                     heroShape = MaterialShapes.Flower.toShape(),
@@ -165,7 +165,7 @@ fun OnboardingScreen(
     val permissionPages =
         setup.items.mapIndexed { index, item ->
             OnboardPage(
-                icon = if (item.granted) Icons.Outlined.Check else item.icon,
+                icon = if (item.granted) SolarIcons.LineDuotone.CheckCircle.imageVector else item.icon,
                 title = item.title,
                 body = item.body,
                 heroShape = permissionShapes[index].first,
@@ -187,7 +187,7 @@ fun OnboardingScreen(
     val cta =
         when {
             current != null && !current.granted -> CtaState(current.cta, current.icon)
-            !isLast -> CtaState(AppStrings.get(R.string.str_continue), Icons.AutoMirrored.Outlined.ArrowForward)
+            !isLast -> CtaState(AppStrings.get(R.string.str_continue), SolarIcons.LineDuotone.ArrowRight.imageVector)
             setup.allGranted -> CtaState(
                 if (permissionsOnly) {
                     AppStrings.get(
@@ -196,9 +196,9 @@ fun OnboardingScreen(
                 } else {
                     AppStrings.get(R.string.str_let_s_watch)
                 },
-                Icons.Outlined.Check,
+                SolarIcons.LineDuotone.CheckCircle.imageVector,
             )
-            else -> CtaState(AppStrings.get(R.string.str_grant_permissions), Icons.AutoMirrored.Outlined.ArrowBack)
+            else -> CtaState(AppStrings.get(R.string.str_grant_permissions), SolarIcons.LineDuotone.ArrowLeft.imageVector)
         }
 
     BackHandler(enabled = permissionsOnly || pagerState.currentPage > 0) {
@@ -272,7 +272,7 @@ fun OnboardingScreen(
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
-                                    Icons.AutoMirrored.Outlined.ArrowBack,
+                                    SolarIcons.LineDuotone.ArrowLeft.imageVector,
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -555,7 +555,7 @@ private fun rememberSetupState(): SetupState {
     return SetupState(
         listOf(
             SetupItem(
-                icon = Icons.Outlined.Notifications,
+                icon = SolarIcons.LineDuotone.Bell.imageVector,
                 title = AppStrings.get(R.string.str_allow_notifications),
                 cta = AppStrings.get(R.string.str_allow_notifications),
                 body = AppStrings.get(R.string.str_so_new_episode_alerts_can_appear),
@@ -569,7 +569,7 @@ private fun rememberSetupState(): SetupState {
                 },
             ),
             SetupItem(
-                icon = Icons.Outlined.Alarm,
+                icon = SolarIcons.LineDuotone.Alarm.imageVector,
                 title = AppStrings.get(R.string.str_exact_alarm_for_timely_alerts),
                 cta = AppStrings.get(R.string.str_allow_alarm),
                 body = AppStrings.get(R.string.str_so_alerts_arrive_right_when_episodes),
@@ -577,7 +577,7 @@ private fun rememberSetupState(): SetupState {
                 onGrant = { AlarmManagerScheduler.openExactAlarmSettings(ctx) },
             ),
             SetupItem(
-                icon = Icons.Outlined.BatteryChargingFull,
+                icon = SolarIcons.LineDuotone.BatteryCharge.imageVector,
                 title = AppStrings.get(R.string.str_prevent_system_from_stopping_app),
                 cta = AppStrings.get(R.string.str_allow_in_background),
                 body = AppStrings.get(R.string.str_disable_battery_restrictions_so_the_system),

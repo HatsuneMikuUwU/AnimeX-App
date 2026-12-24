@@ -25,17 +25,6 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.CheckCircleOutline
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockReset
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PersonAdd
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -88,6 +77,17 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.LoginViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
+import io.github.wolfeleo2.solaricons.lineduotone.Letter
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.LockPassword
+import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
+import io.github.wolfeleo2.solaricons.lineduotone.UserPlusRounded
+import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -143,7 +143,7 @@ fun LoginScreen(
                 Spacer(Modifier.height(16.dp + LocalTopInset.current))
                 RotatingCookieFrame(frameSize = 144.dp, innerSize = 96.dp) {
                     Icon(
-                        Icons.Outlined.AccountCircle,
+                        SolarIcons.LineDuotone.UserCircle.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(44.dp),
                         tint = cs.onPrimary,
@@ -166,7 +166,7 @@ fun LoginScreen(
                 Spacer(Modifier.height(28.dp))
 
                 LoginField(
-                    icon = Icons.Outlined.Person,
+                    icon = SolarIcons.LineDuotone.UserRounded.imageVector,
                     label = AppStrings.get(R.string.str_email_or_username),
                     state = identityState,
                     index = 0,
@@ -178,7 +178,7 @@ fun LoginScreen(
                         ),
                 )
                 LoginField(
-                    icon = Icons.Outlined.Lock,
+                    icon = SolarIcons.LineDuotone.Lock.imageVector,
                     label = AppStrings.get(R.string.str_password),
                     state = passwordState,
                     index = 1,
@@ -191,7 +191,7 @@ fun LoginScreen(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                if (showPass) SolarIcons.LineDuotone.EyeClosed.imageVector else SolarIcons.LineDuotone.Eye.imageVector,
                                 contentDescription = if (showPass) {
                                     AppStrings.get(
                                         R.string.str_hide_password,
@@ -225,7 +225,7 @@ fun LoginScreen(
                             Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Outlined.ErrorOutline, contentDescription = null)
+                            Icon(SolarIcons.LineDuotone.DangerCircle.imageVector, contentDescription = null)
                             Spacer(Modifier.width(12.dp))
                             Text(state.error.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                         }
@@ -247,7 +247,7 @@ fun LoginScreen(
                             Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Outlined.CheckCircleOutline, contentDescription = null)
+                            Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = null)
                             Spacer(Modifier.width(12.dp))
                             Text(state.notice.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                         }
@@ -412,7 +412,7 @@ private fun RegisterDialog(
     }
 
     AppDialog(
-        icon = Icons.Outlined.PersonAdd,
+        icon = SolarIcons.LineDuotone.UserPlusRounded.imageVector,
         title = AppStrings.get(R.string.str_register_title),
         onDismiss = { if (!busy) onDismiss() },
         text = {
@@ -448,7 +448,7 @@ private fun RegisterDialog(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                if (showPass) SolarIcons.LineDuotone.EyeClosed.imageVector else SolarIcons.LineDuotone.Eye.imageVector,
                                 contentDescription = null,
                             )
                         }
@@ -526,7 +526,7 @@ private fun ForgetPasswordDialog(
     }
 
     AppDialog(
-        icon = Icons.Outlined.LockReset,
+        icon = SolarIcons.LineDuotone.LockPassword.imageVector,
         title = AppStrings.get(R.string.str_forget_password_title),
         onDismiss = { if (!busy) onDismiss() },
         text = {
@@ -539,7 +539,7 @@ private fun ForgetPasswordDialog(
                 OutlinedTextField(
                     state = emailState,
                     label = { Text(AppStrings.get(R.string.str_register_email)) },
-                    leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
+                    leadingIcon = { Icon(SolarIcons.LineDuotone.Letter.imageVector, contentDescription = null) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !busy,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),

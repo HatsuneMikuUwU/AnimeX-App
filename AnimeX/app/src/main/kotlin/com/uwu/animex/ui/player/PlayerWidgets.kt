@@ -28,17 +28,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.HighQuality
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -97,6 +86,17 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.ThreadState
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloudOff
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.LockUnlocked
+import io.github.wolfeleo2.solaricons.lineduotone.Refresh
 import top.yukonga.miuix.kmp.glass.glassPress
 
 @Composable
@@ -148,7 +148,7 @@ internal fun EmbedTopBar(
             ) {
                 OverlayButton(onBack) {
                     Icon(
-                        if (compact) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.ArrowBack,
+                        if (compact) SolarIcons.LineDuotone.AltArrowDown.imageVector else SolarIcons.LineDuotone.ArrowLeft.imageVector,
                         contentDescription = if (compact) {
                             AppStrings.get(
                                 R.string.str_minimize_to_mini_player,
@@ -169,7 +169,7 @@ internal fun EmbedTopBar(
                 if (showSources) {
                     OverlayButton(onSources) {
                         Icon(
-                            Icons.Outlined.HighQuality,
+                            SolarIcons.LineDuotone.HighQuality.imageVector,
                             contentDescription = AppStrings.get(R.string.str_quality),
                             tint = Color.White,
                         )
@@ -179,7 +179,7 @@ internal fun EmbedTopBar(
                 if (onComment != null) {
                     OverlayButton(onComment) {
                         Icon(
-                            Icons.Outlined.Forum,
+                            SolarIcons.LineDuotone.Dialog2.imageVector,
                             contentDescription = AppStrings.get(R.string.str_episode_comments),
                             tint = Color.White,
                         )
@@ -189,7 +189,7 @@ internal fun EmbedTopBar(
                 if (showLock) {
                     OverlayButton({ onLock(true) }) {
                         Icon(
-                            Icons.Outlined.LockOpen,
+                            SolarIcons.LineDuotone.LockUnlocked.imageVector,
                             contentDescription = null,
                             tint = Color.White,
                         )
@@ -200,7 +200,7 @@ internal fun EmbedTopBar(
             Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp)) {
                 OverlayButton({ onLock(false) }) {
                     Icon(
-                        Icons.Outlined.Lock,
+                        SolarIcons.LineDuotone.Lock.imageVector,
                         contentDescription = null,
                         tint = Color.White,
                     )
@@ -290,7 +290,7 @@ internal fun EpisodePanel(
                     )
                     OverlayButton(onClick = onDismiss, size = 36.dp) {
                         Icon(
-                            Icons.Outlined.Close,
+                            SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = AppStrings.get(R.string.str_close),
                             tint = Color.White,
                             modifier = Modifier.size(18.dp),
@@ -355,7 +355,7 @@ internal fun EpisodePanel(
                                         }
                                         if (Progress.isDone(ep.id)) {
                                             Icon(
-                                                Icons.Outlined.CheckCircle,
+                                                SolarIcons.LineDuotone.CheckCircle.imageVector,
                                                 contentDescription = null,
                                                 tint =
                                                     if (current) {
@@ -478,7 +478,7 @@ internal fun CommentsPanel(
                         containerColor = cs.surfaceContainerHigh.copy(alpha = 0.85f),
                     ) {
                         Icon(
-                            Icons.Outlined.Close,
+                            SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = AppStrings.get(R.string.str_close),
                             tint = cs.onSurface,
                             modifier = Modifier.size(18.dp),
@@ -492,7 +492,7 @@ internal fun CommentsPanel(
                 ) { _ ->
                     if (items.isEmpty()) {
                         AnimatedEmptyState(
-                            icon = Icons.Outlined.Forum,
+                            icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                             title = AppStrings.get(R.string.str_no_comments_yet),
                             message = AppStrings.get(R.string.str_no_one_has_commented_on_this),
                         )
@@ -562,7 +562,7 @@ internal fun PlayerLoadError(
         ) {
             IconButton(onClick = hapticClick(block = onRetry), shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    Icons.Outlined.Refresh,
+                    SolarIcons.LineDuotone.Refresh.imageVector,
                     contentDescription = AppStrings.get(R.string.str_try_again),
                     tint = Color.White,
                 )
@@ -589,7 +589,7 @@ internal fun PlayerLoadError(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Outlined.CloudOff,
+                        SolarIcons.LineDuotone.CloudOff.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(28.dp),
                         tint = cs.error,
@@ -611,7 +611,7 @@ internal fun PlayerLoadError(
                     onClick = hapticClick(block = onRetry),
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = null)
+                    Icon(SolarIcons.LineDuotone.Refresh.imageVector, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(AppStrings.get(R.string.str_try_again))
                 }

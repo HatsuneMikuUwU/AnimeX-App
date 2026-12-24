@@ -33,30 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.FastForward
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Forward10
-import androidx.compose.material.icons.outlined.Fullscreen
-import androidx.compose.material.icons.outlined.FullscreenExit
-import androidx.compose.material.icons.outlined.HighQuality
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PauseCircleOutline
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.Replay10
-import androidx.compose.material.icons.outlined.SkipNext
-import androidx.compose.material.icons.outlined.SkipPrevious
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -108,10 +84,34 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.player.PipHelper
-import kotlinx.coroutines.delay
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.FullScreen
+import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
+import io.github.wolfeleo2.solaricons.lineduotone.MaximizeSquare2
+import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.PauseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.QuitFullScreen
+import io.github.wolfeleo2.solaricons.lineduotone.Restart
+import io.github.wolfeleo2.solaricons.lineduotone.Rewind10SecondsBack
+import io.github.wolfeleo2.solaricons.lineduotone.Rewind10SecondsForward
+import io.github.wolfeleo2.solaricons.lineduotone.RewindForward
+import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
+import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
+import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
+import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import io.github.wolfeleo2.solaricons.lineduotone.VideoLibrary
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private val PlayerTextShadow = Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 1f), blurRadius = 6f)
 
@@ -171,7 +171,7 @@ private fun YouTubeAutoplayButton(
             },
     ) {
         Icon(
-            if (checked) Icons.Outlined.PlayCircleOutline else Icons.Outlined.PauseCircleOutline,
+            if (checked) SolarIcons.LineDuotone.PlayCircle.imageVector else SolarIcons.LineDuotone.PauseCircle.imageVector,
             contentDescription = if (checked) {
                 AppStrings.get(
                     R.string.str_autoplay_on,
@@ -858,7 +858,7 @@ fun PlayerChrome(
                     if (compact) {
                         OverlayButton(onBack, size = 38.dp) {
                             Icon(
-                                Icons.Outlined.KeyboardArrowDown,
+                                SolarIcons.LineDuotone.AltArrowDown.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_minimize_to_mini_player),
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),
@@ -866,7 +866,7 @@ fun PlayerChrome(
                         }
                         Spacer(Modifier.weight(1f))
                         if (opVisible) {
-                            PillButton(Icons.Outlined.FastForward, AppStrings.get(R.string.str_skip_op)) { skipOp() }
+                            PillButton(SolarIcons.LineDuotone.RewindForward.imageVector, AppStrings.get(R.string.str_skip_op)) { skipOp() }
                             Spacer(Modifier.width(8.dp))
                         }
                         YouTubeAutoplayButton(
@@ -889,7 +889,7 @@ fun PlayerChrome(
                     } else {
                         OverlayButton(onBack, size = 38.dp) {
                             Icon(
-                                Icons.AutoMirrored.Outlined.ArrowBack,
+                                SolarIcons.LineDuotone.ArrowLeft.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_back),
                                 tint = Color.White,
                                 modifier = Modifier.size(19.dp),
@@ -906,7 +906,7 @@ fun PlayerChrome(
                             if (onComment != null) {
                                 OverlayButton(onComment, size = 38.dp) {
                                     Icon(
-                                        Icons.Outlined.Forum,
+                                        SolarIcons.LineDuotone.Dialog2.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_episode_comments),
                                         tint = Color.White,
                                         modifier = Modifier.size(19.dp),
@@ -916,7 +916,7 @@ fun PlayerChrome(
                             if (PlayerButton.LOCK !in hiddenButtons) {
                                 OverlayButton({ onLockedChange(true) }, size = 38.dp) {
                                     Icon(
-                                        Icons.Outlined.Lock,
+                                        SolarIcons.LineDuotone.Lock.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_lock),
                                         tint = Color.White,
                                         modifier = Modifier.size(19.dp),
@@ -933,7 +933,7 @@ fun PlayerChrome(
                                     size = 38.dp,
                                 ) {
                                     Icon(
-                                        Icons.AutoMirrored.Outlined.OpenInNew,
+                                        SolarIcons.LineDuotone.SquareShareLine.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_external),
                                         tint = Color.White,
                                         modifier = Modifier.size(19.dp),
@@ -943,7 +943,7 @@ fun PlayerChrome(
                             if (PlayerButton.ROTATE !in hiddenButtons) {
                                 OverlayButton({ onToggleFullscreen() }, size = 38.dp) {
                                     Icon(
-                                        Icons.Outlined.FullscreenExit,
+                                        SolarIcons.LineDuotone.QuitFullScreen.imageVector,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(19.dp),
@@ -952,7 +952,7 @@ fun PlayerChrome(
                             }
                             if (PlayerButton.SLEEP !in hiddenButtons) {
                                 PillButton(
-                                    icon = Icons.Outlined.Bedtime,
+                                    icon = SolarIcons.LineDuotone.MoonSleep.imageVector,
                                     label = sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode),
                                     active = sleepDeadlineMs > 0L || sleepAfterEpisode,
                                 ) {
@@ -976,7 +976,7 @@ fun PlayerChrome(
                                         },
                                 ) {
                                     Icon(
-                                        if (effectActive) videoEffect.icon() else Icons.Outlined.AutoFixHigh,
+                                        if (effectActive) videoEffect.icon() else SolarIcons.LineDuotone.MagicWand3.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_video_effects),
                                         tint =
                                             if (effectActive) {
@@ -990,7 +990,7 @@ fun PlayerChrome(
                             }
                             if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
                                 PillButton(
-                                    icon = Icons.Outlined.HighQuality,
+                                    icon = SolarIcons.LineDuotone.HighQuality.imageVector,
                                     label =
                                         qualityLabel?.takeIf { it.isNotBlank() } ?: AppStrings.get(
                                             R.string.str_quality,
@@ -1001,7 +1001,7 @@ fun PlayerChrome(
                                 }
                             }
                             if (PlayerButton.RESIZE !in hiddenButtons) {
-                                PillButton(Icons.Outlined.AspectRatio, resize.label) {
+                                PillButton(SolarIcons.LineDuotone.MaximizeSquare2.imageVector, resize.label) {
                                     val n = resize.next()
                                     onResize(n)
                                     showHint(n.label)
@@ -1010,7 +1010,7 @@ fun PlayerChrome(
                             }
                             if (PlayerButton.SPEED !in hiddenButtons) {
                                 PillButton(
-                                    icon = Icons.Outlined.Speed,
+                                    icon = SolarIcons.LineDuotone.SpeedometerMiddle.imageVector,
                                     label = speedLabel(speed),
                                     active = speed != 1f,
                                 ) {
@@ -1019,7 +1019,7 @@ fun PlayerChrome(
                                 }
                             }
                             if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
-                                PillButton(Icons.Outlined.VideoLibrary, AppStrings.get(R.string.str_episode)) {
+                                PillButton(SolarIcons.LineDuotone.VideoLibrary.imageVector, AppStrings.get(R.string.str_episode)) {
                                     visible = false
                                     onEpisodes()
                                 }
@@ -1042,7 +1042,7 @@ fun PlayerChrome(
                             size = 42.dp,
                         ) {
                             Icon(
-                                Icons.Outlined.Replay10,
+                                SolarIcons.LineDuotone.Rewind10SecondsBack.imageVector,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),
@@ -1065,9 +1065,9 @@ fun PlayerChrome(
                                 Icon(
                                     imageVector =
                                         when {
-                                            ended -> Icons.Outlined.Replay
-                                            playWhenReady -> Icons.Outlined.Pause
-                                            else -> Icons.Outlined.PlayArrow
+                                            ended -> SolarIcons.LineDuotone.Restart.imageVector
+                                            playWhenReady -> SolarIcons.LineDuotone.Pause.imageVector
+                                            else -> SolarIcons.LineDuotone.Play.imageVector
                                         },
                                     contentDescription = null,
                                     tint = Color.White,
@@ -1084,7 +1084,7 @@ fun PlayerChrome(
                             size = 42.dp,
                         ) {
                             Icon(
-                                Icons.Outlined.Forward10,
+                                SolarIcons.LineDuotone.Rewind10SecondsForward.imageVector,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),
@@ -1146,7 +1146,7 @@ fun PlayerChrome(
                                 size = 38.dp,
                             ) {
                                 Icon(
-                                    Icons.Outlined.Fullscreen,
+                                    SolarIcons.LineDuotone.FullScreen.imageVector,
                                     contentDescription = AppStrings.get(R.string.str_fullscreen),
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),
@@ -1313,7 +1313,7 @@ fun PlayerChrome(
                                 enabled = hasPrev,
                             ) {
                                 Icon(
-                                    Icons.Outlined.SkipPrevious,
+                                    SolarIcons.LineDuotone.SkipPrevious.imageVector,
                                     contentDescription = null,
                                     tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
                                     modifier = Modifier.size(19.dp),
@@ -1327,7 +1327,7 @@ fun PlayerChrome(
                                 size = 38.dp,
                             ) {
                                 Icon(
-                                    Icons.Outlined.Replay10,
+                                    SolarIcons.LineDuotone.Rewind10SecondsBack.imageVector,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(19.dp),
@@ -1343,9 +1343,9 @@ fun PlayerChrome(
                                 Icon(
                                     imageVector =
                                         when {
-                                            ended -> Icons.Outlined.Replay
-                                            playWhenReady -> Icons.Outlined.Pause
-                                            else -> Icons.Outlined.PlayArrow
+                                            ended -> SolarIcons.LineDuotone.Restart.imageVector
+                                            playWhenReady -> SolarIcons.LineDuotone.Pause.imageVector
+                                            else -> SolarIcons.LineDuotone.Play.imageVector
                                         },
                                     contentDescription = null,
                                     tint = Color.White,
@@ -1360,7 +1360,7 @@ fun PlayerChrome(
                                 size = 38.dp,
                             ) {
                                 Icon(
-                                    Icons.Outlined.Forward10,
+                                    SolarIcons.LineDuotone.Rewind10SecondsForward.imageVector,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(19.dp),
@@ -1375,7 +1375,7 @@ fun PlayerChrome(
                                 enabled = hasNext,
                             ) {
                                 Icon(
-                                    Icons.Outlined.SkipNext,
+                                    SolarIcons.LineDuotone.SkipNext.imageVector,
                                     contentDescription = AppStrings.get(R.string.str_next_episode),
                                     tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
                                     modifier = Modifier.size(19.dp),
@@ -1384,7 +1384,7 @@ fun PlayerChrome(
                             Spacer(Modifier.weight(1f))
                             if (opVisible) {
                                 PillButton(
-                                    Icons.Outlined.FastForward,
+                                    SolarIcons.LineDuotone.RewindForward.imageVector,
                                     AppStrings.get(R.string.str_skip_op),
                                 ) { skipOp() }
                             }

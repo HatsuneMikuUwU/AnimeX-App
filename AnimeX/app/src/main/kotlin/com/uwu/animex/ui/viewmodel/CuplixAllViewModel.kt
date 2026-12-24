@@ -1,9 +1,5 @@
 package com.uwu.animex.ui.viewmodel
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
@@ -12,6 +8,10 @@ import com.uwu.animex.R
 import com.uwu.animex.data.api.CuplixAllFeed
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.ui.common.CuplixCardBadge
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,9 +24,9 @@ enum class CuplixAllSort(
     val icon: ImageVector,
     val cardBadge: CuplixCardBadge,
 ) {
-    Likes("scroll_likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp, CuplixCardBadge.Likes),
-    Newest("scroll_new", R.string.str_latest, Icons.Outlined.Update, CuplixCardBadge.Views),
-    Oldest("scroll_old", R.string.str_oldest, Icons.Outlined.History, CuplixCardBadge.Views),
+    Likes("scroll_likes", R.string.str_cuplix_sort_likes, SolarIcons.LineDuotone.Like.imageVector, CuplixCardBadge.Likes),
+    Newest("scroll_new", R.string.str_latest, SolarIcons.LineDuotone.RefreshSquare.imageVector, CuplixCardBadge.Views),
+    Oldest("scroll_old", R.string.str_oldest, SolarIcons.LineDuotone.History.imageVector, CuplixCardBadge.Views),
     ;
 
     companion object {

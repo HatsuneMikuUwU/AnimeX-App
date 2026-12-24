@@ -31,15 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -88,6 +79,15 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Broom
+import io.github.wolfeleo2.solaricons.lineduotone.Bug
+import io.github.wolfeleo2.solaricons.lineduotone.Copy
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Programming
+import io.github.wolfeleo2.solaricons.lineduotone.Share
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -165,7 +165,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        Icons.Outlined.ContentCopy,
+                                        SolarIcons.LineDuotone.Copy.imageVector,
                                         contentDescription = stringResource(R.string.crash_log_copy),
                                     )
                                 }
@@ -184,7 +184,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        Icons.Outlined.Share,
+                                        SolarIcons.LineDuotone.Share.imageVector,
                                         contentDescription = stringResource(R.string.str_share),
                                     )
                                 }
@@ -198,7 +198,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        Icons.Outlined.DeleteOutline,
+                                        SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
                                         contentDescription = stringResource(R.string.action_delete),
                                         tint = cs.error,
                                     )
@@ -221,7 +221,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            Icons.Outlined.ContentCopy,
+                                            SolarIcons.LineDuotone.Copy.imageVector,
                                             contentDescription = stringResource(R.string.crash_log_copy),
                                         )
                                     }
@@ -244,7 +244,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            Icons.Outlined.Share,
+                                            SolarIcons.LineDuotone.Share.imageVector,
                                             contentDescription = stringResource(R.string.str_share),
                                         )
                                     }
@@ -258,7 +258,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            Icons.Outlined.DeleteSweep,
+                                            SolarIcons.LineDuotone.Broom.imageVector,
                                             contentDescription = stringResource(R.string.str_clear_all),
                                             tint = cs.error,
                                         )
@@ -278,7 +278,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        Icons.Outlined.DeleteSweep,
+                                        SolarIcons.LineDuotone.Broom.imageVector,
                                         contentDescription = stringResource(R.string.str_clear_all),
                                         tint = cs.error,
                                     )
@@ -299,7 +299,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                     shape = RoundedCornerShape(16.dp),
                     icon = {
                         Icon(
-                            if (paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause,
+                            if (paused) SolarIcons.LineDuotone.Play.imageVector else SolarIcons.LineDuotone.Pause.imageVector,
                             contentDescription =
                                 stringResource(
                                     if (paused) R.string.live_log_resume else R.string.live_log_pause,
@@ -442,7 +442,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
 
                         if (filteredLive.isEmpty()) {
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.Terminal,
+                                icon = SolarIcons.LineDuotone.Programming.imageVector,
                                 title = stringResource(R.string.live_log_empty),
                                 message = stringResource(R.string.live_log_empty_message),
                                 modifier = Modifier.weight(1f),
@@ -481,7 +481,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                     } else {
                         if (crashLogs.isEmpty()) {
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.BugReport,
+                                icon = SolarIcons.LineDuotone.Bug.imageVector,
                                 title = stringResource(R.string.crash_log_empty),
                                 message = stringResource(R.string.crash_log_empty_message),
                                 modifier = Modifier.weight(1f),
@@ -531,7 +531,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                                 contentAlignment = Alignment.Center,
                                             ) {
                                                 Icon(
-                                                    Icons.Outlined.BugReport,
+                                                    SolarIcons.LineDuotone.Bug.imageVector,
                                                     contentDescription = null,
                                                     tint = cs.onErrorContainer,
                                                     modifier = Modifier.size(20.dp),

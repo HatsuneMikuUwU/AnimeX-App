@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +40,8 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.UsersGroupRounded
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 private enum class CharacterPhase { Loading, Empty, Content }
@@ -72,7 +72,7 @@ fun CharacterListTab(
             CharacterPhase.Loading -> CharacterListPlaceholder()
             CharacterPhase.Empty ->
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.People,
+                    icon = SolarIcons.LineDuotone.UsersGroupRounded.imageVector,
                     title = AppStrings.get(R.string.str_character_not_found),
                 )
             CharacterPhase.Content ->

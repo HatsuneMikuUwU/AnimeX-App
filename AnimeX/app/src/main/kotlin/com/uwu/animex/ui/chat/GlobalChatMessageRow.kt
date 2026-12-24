@@ -31,14 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Reply
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.MilitaryTech
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -91,8 +83,16 @@ import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.common.resolvedPoster
-import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.CrownStar
+import io.github.wolfeleo2.solaricons.boldduotone.CupStar
+import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
+import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
+import io.github.wolfeleo2.solaricons.lineduotone.Reply
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 private fun ChatSwipeToReply(
@@ -158,7 +158,7 @@ private fun ChatSwipeToReply(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.AutoMirrored.Outlined.Reply,
+                SolarIcons.LineDuotone.Reply.imageVector,
                 contentDescription = null,
                 tint = if (passed) cs.onPrimary else cs.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
@@ -323,17 +323,17 @@ internal fun GlobalChatRow(
                                             val (rankIcon, rankBg, rankFg) =
                                                 when (rank) {
                                                     1 -> Triple(
-                                                        Icons.Filled.EmojiEvents,
+                                                        SolarIcons.BoldDuotone.CupStar.imageVector,
                                                         cs.primaryContainer,
                                                         cs.onPrimaryContainer,
                                                     )
                                                     2 -> Triple(
-                                                        Icons.Filled.WorkspacePremium,
+                                                        SolarIcons.BoldDuotone.CrownStar.imageVector,
                                                         cs.secondaryContainer,
                                                         cs.onSecondaryContainer,
                                                     )
                                                     else -> Triple(
-                                                        Icons.Filled.MilitaryTech,
+                                                        SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
                                                         cs.tertiaryContainer,
                                                         cs.onTertiaryContainer,
                                                     )
@@ -519,7 +519,7 @@ internal fun GlobalChatRow(
 
     if (editDialog) {
         AppDialog(
-            icon = Icons.Outlined.Edit,
+            icon = SolarIcons.LineDuotone.PenNewSquare.imageVector,
             title = AppStrings.get(R.string.global_chat_editing),
             onDismiss = { if (!actionBusy) editDialog = false },
             text = {
@@ -547,7 +547,7 @@ internal fun GlobalChatRow(
 
     if (deleteDialog) {
         AppDialog(
-            icon = Icons.Outlined.Delete,
+            icon = SolarIcons.LineDuotone.TrashBinTrash.imageVector,
             title = AppStrings.get(R.string.action_delete),
             onDismiss = { if (!actionBusy) deleteDialog = false },
             text = { Text(AppStrings.get(R.string.global_chat_delete_confirm)) },
@@ -562,7 +562,7 @@ internal fun GlobalChatRow(
 
     if (reportDialog) {
         AppDialog(
-            icon = Icons.Outlined.Flag,
+            icon = SolarIcons.LineDuotone.Flag.imageVector,
             title = AppStrings.get(R.string.str_report),
             onDismiss = { if (!actionBusy) reportDialog = false },
             text = { Text(AppStrings.get(R.string.global_chat_report_confirm)) },

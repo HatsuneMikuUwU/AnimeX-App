@@ -16,17 +16,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckCircleOutline
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.PauseCircleOutline
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material.icons.outlined.RemoveCircleOutline
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
@@ -73,21 +62,30 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.common.toggleHaptic
-import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.MinusCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PauseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.launch
 
 internal val STATUS_ORDER: List<Pair<WatchStatus?, androidx.compose.ui.graphics.vector.ImageVector>> =
     listOf(
-        null to Icons.Outlined.RemoveCircleOutline,
-        WatchStatus.WATCHING to Icons.Outlined.PlayCircleOutline,
-        WatchStatus.PLAN_TO_WATCH to Icons.Outlined.Schedule,
-        WatchStatus.COMPLETED to Icons.Outlined.CheckCircleOutline,
-        WatchStatus.ON_HOLD to Icons.Outlined.PauseCircleOutline,
-        WatchStatus.DROPPED to Icons.Outlined.DeleteOutline,
+        null to SolarIcons.LineDuotone.MinusCircle.imageVector,
+        WatchStatus.WATCHING to SolarIcons.LineDuotone.PlayCircle.imageVector,
+        WatchStatus.PLAN_TO_WATCH to SolarIcons.LineDuotone.ClockCircle.imageVector,
+        WatchStatus.COMPLETED to SolarIcons.LineDuotone.CheckCircle.imageVector,
+        WatchStatus.ON_HOLD to SolarIcons.LineDuotone.PauseCircle.imageVector,
+        WatchStatus.DROPPED to SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
     )
 
 internal val SCORE_LABELS: List<String>
@@ -217,14 +215,14 @@ internal fun ProgressRow(
                 },
                 enabled = value > 0,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = null) }
+            ) { Icon(SolarIcons.LineDuotone.MinusCircle.imageVector, contentDescription = null) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onPlus()
                 },
                 enabled = max == null || value < max,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Add, contentDescription = AppStrings.get(R.string.str_add)) }
+            ) { Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = AppStrings.get(R.string.str_add)) }
         }
     }
 }
@@ -260,14 +258,14 @@ internal fun ValueRow(
                 },
                 enabled = minusEnabled,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = null) }
+            ) { Icon(SolarIcons.LineDuotone.MinusCircle.imageVector, contentDescription = null) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onPlus()
                 },
                 enabled = plusEnabled,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Add, contentDescription = AppStrings.get(R.string.str_add)) }
+            ) { Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = AppStrings.get(R.string.str_add)) }
         }
     }
 }
@@ -305,7 +303,7 @@ internal fun DateField(
             }
             if (date != null) {
                 IconButton(onClick = hapticClick(block = onClear), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = null)
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
                 }
             }
         }
@@ -344,7 +342,7 @@ internal fun SwitchRow(
                 onCheckedChange = null,
                 thumbContent = {
                     Icon(
-                        imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
+                        imageVector = if (checked) SolarIcons.LineDuotone.CheckCircle.imageVector else SolarIcons.LineDuotone.CloseCircle.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(SwitchDefaults.IconSize),
                     )
@@ -409,7 +407,7 @@ internal fun DeleteRow(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ShapedIconBadge(Icons.Outlined.DeleteOutline, style = BadgeStyle.Error)
+            ShapedIconBadge(SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector, style = BadgeStyle.Error)
             Text(
                 AppStrings.get(R.string.action_delete),
                 Modifier.padding(horizontal = 16.dp),

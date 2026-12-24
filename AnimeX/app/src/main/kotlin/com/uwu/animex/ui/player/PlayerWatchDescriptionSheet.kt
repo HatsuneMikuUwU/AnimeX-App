@@ -30,10 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -75,6 +71,9 @@ import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.resolvedPoster
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Translate
 import kotlin.math.roundToInt
 
 @Composable
@@ -157,7 +156,7 @@ internal fun YouTubeDescriptionSheetPanel(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Close, contentDescription = null)
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)
@@ -250,7 +249,7 @@ internal fun YouTubeDescriptionSheetPanel(
                                 if (translating) {
                                     AppLoadingIndicator(Modifier.size(16.dp))
                                 } else {
-                                    Icon(Icons.Outlined.Translate, null, modifier = Modifier.size(16.dp))
+                                    Icon(SolarIcons.LineDuotone.Translate.imageVector, null, modifier = Modifier.size(16.dp))
                                 }
                                 Spacer(Modifier.width(6.dp))
                                 Text(

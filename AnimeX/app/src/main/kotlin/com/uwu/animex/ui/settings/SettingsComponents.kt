@@ -24,10 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -66,6 +62,10 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.toggleHaptic
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 
 private val ItemOuter = 19.dp
 
@@ -161,7 +161,7 @@ internal fun SwitchItem(
                 enabled = enabled,
                 thumbContent = {
                     Icon(
-                        imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
+                        imageVector = if (checked) SolarIcons.LineDuotone.CheckCircle.imageVector else SolarIcons.LineDuotone.CloseCircle.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(SwitchDefaults.IconSize),
                     )
@@ -211,7 +211,7 @@ internal fun SettingGroup(
             )
             IconButton(onClick = toggle, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    Icons.Outlined.KeyboardArrowDown,
+                    SolarIcons.LineDuotone.AltArrowDown.imageVector,
                     contentDescription = stringResource(
                         if (expanded) R.string.action_collapse else R.string.action_expand,
                     ),

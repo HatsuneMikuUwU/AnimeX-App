@@ -26,17 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Inbox
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -83,14 +72,25 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.NotificationCenterViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.BellOff
+import io.github.wolfeleo2.solaricons.lineduotone.Broom
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.Inbox
+import io.github.wolfeleo2.solaricons.lineduotone.Megaphone
 
 private enum class CenterTab(
     private val labelProvider: () -> String,
     val icon: ImageVector,
 ) {
-    History({ AppStrings.get(R.string.str_history) }, Icons.Outlined.History),
-    Watching({ AppStrings.get(R.string.str_watched) }, Icons.Outlined.Notifications),
-    Inbox({ AppStrings.get(R.string.str_animein_inbox) }, Icons.Outlined.Inbox),
+    History({ AppStrings.get(R.string.str_history) }, SolarIcons.LineDuotone.History.imageVector),
+    Watching({ AppStrings.get(R.string.str_watched) }, SolarIcons.LineDuotone.Bell.imageVector),
+    Inbox({ AppStrings.get(R.string.str_animein_inbox) }, SolarIcons.LineDuotone.Inbox.imageVector),
 
     ;
 
@@ -156,7 +156,7 @@ fun NotificationCenterScreen(
                 },
                 trailingIcon =
                     if (current == CenterTab.History && history.isNotEmpty()) {
-                        Icons.Outlined.DeleteSweep
+                        SolarIcons.LineDuotone.Broom.imageVector
                     } else {
                         null
                     },
@@ -237,7 +237,7 @@ fun NotificationCenterScreen(
                                         label = relativeTime,
                                         title = item.title,
                                         body = item.content,
-                                        actionIcon = Icons.Outlined.Close,
+                                        actionIcon = SolarIcons.LineDuotone.CloseCircle.imageVector,
                                         actionDescription = AppStrings.get(R.string.str_remove_from_history),
                                         onClick = { onOpen(item.mediaId) },
                                         onAction = { viewModel.removeHistory(item) },
@@ -275,7 +275,7 @@ fun NotificationCenterScreen(
                                             } else {
                                                 AppStrings.get(R.string.str_no_episode_data_yet)
                                             },
-                                        actionIcon = Icons.Outlined.NotificationsOff,
+                                        actionIcon = SolarIcons.LineDuotone.BellOff.imageVector,
                                         actionDescription = AppStrings.get(R.string.str_stop_watching),
                                         onClick = { onOpen(item.movieId) },
                                         onAction = { viewModel.disableAlert(item.movieId) },
@@ -390,12 +390,12 @@ private fun AnimeinInboxCard(
     val unread = item.flag_read != "1"
     val (typeIcon, typeLabel) =
         when (item.code?.lowercase()) {
-            "chat" -> Icons.Outlined.Forum to AppStrings.get(R.string.global_chat_title)
-            "comment" -> Icons.Outlined.Forum to AppStrings.get(R.string.str_notif_type_comment)
-            "episode" -> Icons.Outlined.Movie to AppStrings.get(R.string.str_episode)
-            "poster" -> Icons.Outlined.Image to AppStrings.get(R.string.str_notif_type_poster)
-            "cover" -> Icons.Outlined.Image to AppStrings.get(R.string.str_notif_type_cover)
-            else -> Icons.Outlined.Campaign to AppStrings.get(R.string.str_notif_type_info)
+            "chat" -> SolarIcons.LineDuotone.Dialog2.imageVector to AppStrings.get(R.string.global_chat_title)
+            "comment" -> SolarIcons.LineDuotone.Dialog2.imageVector to AppStrings.get(R.string.str_notif_type_comment)
+            "episode" -> SolarIcons.LineDuotone.ClapperboardPlay.imageVector to AppStrings.get(R.string.str_episode)
+            "poster" -> SolarIcons.LineDuotone.GalleryMinimalistic.imageVector to AppStrings.get(R.string.str_notif_type_poster)
+            "cover" -> SolarIcons.LineDuotone.GalleryMinimalistic.imageVector to AppStrings.get(R.string.str_notif_type_cover)
+            else -> SolarIcons.LineDuotone.Megaphone.imageVector to AppStrings.get(R.string.str_notif_type_info)
         }
     val meta = listOfNotNull(typeLabel, item.date?.takeIf { it.isNotBlank() }).joinToString(" · ")
 

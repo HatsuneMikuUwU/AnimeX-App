@@ -22,13 +22,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -79,6 +72,13 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.WaifuViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowUp
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import kotlinx.coroutines.flow.distinctUntilChanged
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
@@ -155,7 +155,7 @@ fun WaifuScreen(
                         ui.isSelf -> {
                             if (ui.editedItems.isEmpty()) {
                                 AnimatedEmptyState(
-                                    icon = Icons.Outlined.FavoriteBorder,
+                                    icon = SolarIcons.LineDuotone.Heart.imageVector,
                                     title = stringResource(R.string.str_waifu_empty_title),
                                     message = stringResource(R.string.str_waifu_empty_mine_desc),
                                 )
@@ -172,7 +172,7 @@ fun WaifuScreen(
                         else -> {
                             if (ui.otherItems.isEmpty()) {
                                 AnimatedEmptyState(
-                                    icon = Icons.Outlined.FavoriteBorder,
+                                    icon = SolarIcons.LineDuotone.Heart.imageVector,
                                     title = stringResource(R.string.str_waifu_empty_other_title),
                                     message = stringResource(R.string.str_waifu_empty_other_desc),
                                 )
@@ -201,7 +201,7 @@ fun WaifuScreen(
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             } else {
-                                Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.str_save))
+                                Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = stringResource(R.string.str_save))
                             }
                         },
                         text = {
@@ -306,7 +306,7 @@ private fun SelfWaifuList(
                     ) {
                         Icon(
                             imageVector =
-                                if (item.isVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                                if (item.isVisible) SolarIcons.LineDuotone.Eye.imageVector else SolarIcons.LineDuotone.EyeClosed.imageVector,
                             contentDescription = null,
                             tint = if (item.isVisible) cs.primary else cs.onSurfaceVariant,
                             modifier = Modifier.size(14.dp),
@@ -327,7 +327,7 @@ private fun SelfWaifuList(
                         enabled = !saving && index > 0,
                     ) {
                         Icon(
-                            Icons.Outlined.ArrowUpward,
+                            SolarIcons.LineDuotone.ArrowUp.imageVector,
                             contentDescription = stringResource(R.string.str_move_up),
                             modifier = Modifier.size(20.dp),
                         )
@@ -337,7 +337,7 @@ private fun SelfWaifuList(
                         enabled = !saving && index < items.lastIndex,
                     ) {
                         Icon(
-                            Icons.Outlined.ArrowDownward,
+                            SolarIcons.LineDuotone.ArrowDown.imageVector,
                             contentDescription = stringResource(R.string.str_move_down),
                             modifier = Modifier.size(20.dp),
                         )

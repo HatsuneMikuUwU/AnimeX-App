@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -39,6 +37,8 @@ import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 
 @Composable
 internal fun EndSuggestions(
@@ -132,7 +132,7 @@ internal fun EndSuggestions(
             modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(Icons.Outlined.Close, contentDescription = AppStrings.get(R.string.str_close))
+            Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = AppStrings.get(R.string.str_close))
         }
     }
 }

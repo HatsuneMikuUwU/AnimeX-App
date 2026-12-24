@@ -15,33 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Animation
-import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.BlurOn
-import androidx.compose.material.icons.outlined.BrightnessMedium
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.Colorize
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.FormatColorFill
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.Gesture
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.SettingsSuggest
-import androidx.compose.material.icons.outlined.Shuffle
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Style
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.Tab
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.ZoomIn
-import androidx.compose.material.icons.rounded.RadioButtonChecked
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -101,6 +74,33 @@ import com.uwu.animex.ui.theme.toHexString
 import com.uwu.animex.ui.theme.toUiScalePercent
 import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.util.RefreshRateType
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.RecordCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Circle
+import io.github.wolfeleo2.solaricons.lineduotone.Confetti
+import io.github.wolfeleo2.solaricons.lineduotone.Contrast
+import io.github.wolfeleo2.solaricons.lineduotone.CursorClick
+import io.github.wolfeleo2.solaricons.lineduotone.Layers
+import io.github.wolfeleo2.solaricons.lineduotone.MagicWand2
+import io.github.wolfeleo2.solaricons.lineduotone.MagnifierZoomIn
+import io.github.wolfeleo2.solaricons.lineduotone.MaximizeSquare2
+import io.github.wolfeleo2.solaricons.lineduotone.Moon
+import io.github.wolfeleo2.solaricons.lineduotone.PaintBucket
+import io.github.wolfeleo2.solaricons.lineduotone.Palette2
+import io.github.wolfeleo2.solaricons.lineduotone.PaletteRound
+import io.github.wolfeleo2.solaricons.lineduotone.PanelBottom
+import io.github.wolfeleo2.solaricons.lineduotone.Pipette
+import io.github.wolfeleo2.solaricons.lineduotone.PlayStream
+import io.github.wolfeleo2.solaricons.lineduotone.RadialBlur
+import io.github.wolfeleo2.solaricons.lineduotone.SettingsMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.Shuffle
+import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
+import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
+import io.github.wolfeleo2.solaricons.lineduotone.Sun
+import io.github.wolfeleo2.solaricons.lineduotone.Sun2
+import io.github.wolfeleo2.solaricons.lineduotone.TextFormat
+import io.github.wolfeleo2.solaricons.lineduotone.TransferHorizontal
+import io.github.wolfeleo2.solaricons.lineduotone.Tuning2
 
 @Composable
 internal fun ThemeColorGroup() {
@@ -119,12 +119,12 @@ internal fun ThemeColorGroup() {
     val itemCount = 10
 
     SettingGroup(
-        icon = Icons.Outlined.Palette,
+        icon = SolarIcons.LineDuotone.Palette2.imageVector,
         title = stringResource(R.string.settings_theme_colors),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Palette,
+            icon = SolarIcons.LineDuotone.Palette2.imageVector,
             title = AppStrings.get(R.string.str_color_scheme),
             subtitle =
                 if (dynamicActive) {
@@ -142,7 +142,7 @@ internal fun ThemeColorGroup() {
             end = { ColorSchemePreview() },
         )
         PrefItem(
-            icon = Icons.Outlined.Colorize,
+            icon = SolarIcons.LineDuotone.Pipette.imageVector,
             title = AppStrings.get(R.string.str_custom_color),
             subtitle =
                 when {
@@ -162,7 +162,7 @@ internal fun ThemeColorGroup() {
             badgeTint = cs.onPrimary,
         )
         SwitchItem(
-            icon = Icons.Outlined.FormatColorFill,
+            icon = SolarIcons.LineDuotone.PaintBucket.imageVector,
             title = AppStrings.get(R.string.str_dynamic_colors),
             subtitle =
                 if (DynamicColorSupported) {
@@ -176,7 +176,7 @@ internal fun ThemeColorGroup() {
             onChange = Appearance::setDynamicColor,
         )
         SwitchItem(
-            icon = Icons.Outlined.Contrast,
+            icon = SolarIcons.LineDuotone.Contrast.imageVector,
             title = AppStrings.get(R.string.str_amoled_mode),
             subtitle = AppStrings.get(R.string.str_pure_black_background_in_dark_mode),
             shape = itemShape(3, itemCount),
@@ -185,7 +185,7 @@ internal fun ThemeColorGroup() {
             onChange = Appearance::setAmoled,
         )
         PrefItem(
-            icon = Icons.Outlined.Style,
+            icon = SolarIcons.LineDuotone.PaletteRound.imageVector,
             title = AppStrings.get(R.string.str_palette_style),
             subtitle = settings.paletteStyle.label,
             shape = itemShape(4, itemCount),
@@ -196,7 +196,7 @@ internal fun ThemeColorGroup() {
             onClick = { showStyleDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Tune,
+            icon = SolarIcons.LineDuotone.Tuning2.imageVector,
             title = AppStrings.get(R.string.str_color_spec),
             subtitle =
                 if (settings.paletteStyle.forcesSpec2026) {
@@ -220,7 +220,7 @@ internal fun ThemeColorGroup() {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
-            icon = Icons.Outlined.Contrast,
+            icon = SolarIcons.LineDuotone.Contrast.imageVector,
             title = AppStrings.get(R.string.str_contrast),
             subtitle = settings.contrast.contrastLabel(),
             shape = itemShape(6, itemCount),
@@ -231,7 +231,7 @@ internal fun ThemeColorGroup() {
             onClick = { showContrastDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Palette,
+            icon = SolarIcons.LineDuotone.Palette2.imageVector,
             title = AppStrings.get(R.string.str_per_role_colors),
             subtitle =
                 if (settings.roleOverrides.isEmpty) {
@@ -247,7 +247,7 @@ internal fun ThemeColorGroup() {
             onClick = { showRoleSheet = true },
         )
         SwitchItem(
-            icon = Icons.Outlined.Animation,
+            icon = SolarIcons.LineDuotone.PlayStream.imageVector,
             title = AppStrings.get(R.string.str_animate_color_changes),
             subtitle = AppStrings.get(R.string.str_smoothly_animate_app_colors_when_changing),
             shape = itemShape(8, itemCount),
@@ -256,7 +256,7 @@ internal fun ThemeColorGroup() {
             onChange = Appearance::setAnimateColorChange,
         )
         PrefItem(
-            icon = Icons.Outlined.Timer,
+            icon = SolarIcons.LineDuotone.Stopwatch.imageVector,
             title = AppStrings.get(R.string.str_animation_duration),
             subtitle =
                 if (settings.animateColorChange) {
@@ -303,7 +303,7 @@ internal fun ThemeColorGroup() {
 
     if (showStyleDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Style,
+            icon = SolarIcons.LineDuotone.PaletteRound.imageVector,
             title = AppStrings.get(R.string.str_palette_style),
             options = PaletteStyle.entries,
             selected = settings.paletteStyle,
@@ -315,7 +315,7 @@ internal fun ThemeColorGroup() {
 
     if (showSpecDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Tune,
+            icon = SolarIcons.LineDuotone.Tuning2.imageVector,
             title = AppStrings.get(R.string.str_color_spec),
             options = offeredSpecs,
             selected = if (settings.colorSpec in offeredSpecs) settings.colorSpec else runningSpec,
@@ -337,12 +337,12 @@ internal fun VisualEffectsGroup() {
     val progressiveRadiusEnabled = barEffectEnabled && settings.progressiveBlur
 
     SettingGroup(
-        icon = Icons.Outlined.BlurOn,
+        icon = SolarIcons.LineDuotone.RadialBlur.imageVector,
         title = stringResource(R.string.settings_visual_effects),
         initiallyExpanded = false,
     ) {
         SwitchItem(
-            icon = Icons.Outlined.BlurOn,
+            icon = SolarIcons.LineDuotone.RadialBlur.imageVector,
             title = AppStrings.get(R.string.str_blur_effect),
             subtitle =
                 if (BlurSupported) {
@@ -356,7 +356,7 @@ internal fun VisualEffectsGroup() {
             onChange = Appearance::setBlur,
         )
         PrefItem(
-            icon = Icons.Outlined.Tab,
+            icon = SolarIcons.LineDuotone.PanelBottom.imageVector,
             title = AppStrings.get(R.string.str_bar_effect),
             subtitle =
                 when {
@@ -376,7 +376,7 @@ internal fun VisualEffectsGroup() {
             badgeTint = cs.onPrimary,
         )
         SwitchItem(
-            icon = Icons.Outlined.BlurOn,
+            icon = SolarIcons.LineDuotone.RadialBlur.imageVector,
             title = AppStrings.get(R.string.str_progressive_blur),
             subtitle =
                 when {
@@ -390,7 +390,7 @@ internal fun VisualEffectsGroup() {
             onChange = Appearance::setProgressiveBlur,
         )
         PrefItem(
-            icon = Icons.Outlined.Tune,
+            icon = SolarIcons.LineDuotone.Tuning2.imageVector,
             title = AppStrings.get(R.string.str_progressive_blur_radius),
             subtitle =
                 when {
@@ -411,7 +411,7 @@ internal fun VisualEffectsGroup() {
 
     if (showBarEffectDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Tab,
+            icon = SolarIcons.LineDuotone.PanelBottom.imageVector,
             title = AppStrings.get(R.string.str_bar_effect),
             options = BarEffect.entries,
             selected = settings.barEffect,
@@ -449,12 +449,12 @@ internal fun DisplayGroup() {
     val itemCount = 9
 
     SettingGroup(
-        icon = Icons.Outlined.AspectRatio,
+        icon = SolarIcons.LineDuotone.MaximizeSquare2.imageVector,
         title = stringResource(R.string.settings_display_interaction),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Tab,
+            icon = SolarIcons.LineDuotone.PanelBottom.imageVector,
             title = AppStrings.get(R.string.str_nav_bar_style),
             subtitle = settings.navigationBarStyle.label,
             shape = itemShape(0, itemCount),
@@ -465,7 +465,7 @@ internal fun DisplayGroup() {
             onClick = { showNavBarStyleDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Speed,
+            icon = SolarIcons.LineDuotone.SpeedometerMiddle.imageVector,
             title = AppStrings.get(R.string.str_refresh_rate),
             subtitle =
                 when {
@@ -486,7 +486,7 @@ internal fun DisplayGroup() {
             onClick = { showRefreshRateDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Speed,
+            icon = SolarIcons.LineDuotone.SpeedometerMiddle.imageVector,
             title = AppStrings.get(R.string.str_refresh_rate_type),
             subtitle = settings.refreshRateType.label,
             shape = itemShape(2, itemCount),
@@ -498,7 +498,7 @@ internal fun DisplayGroup() {
             onClick = { showRefreshRateTypeDialog = true },
         )
         SwitchItem(
-            icon = Icons.Outlined.AspectRatio,
+            icon = SolarIcons.LineDuotone.MaximizeSquare2.imageVector,
             title = AppStrings.get(R.string.str_auto_scale),
             subtitle = AppStrings.get(R.string.str_adjust_ui_size_to_match_your),
             shape = itemShape(3, itemCount),
@@ -507,7 +507,7 @@ internal fun DisplayGroup() {
             onChange = Appearance::setAutoScaleUi,
         )
         PrefItem(
-            icon = Icons.Outlined.ZoomIn,
+            icon = SolarIcons.LineDuotone.MagnifierZoomIn.imageVector,
             title = AppStrings.get(R.string.str_display_scale),
             subtitle =
                 if (settings.autoScaleUi) {
@@ -524,7 +524,7 @@ internal fun DisplayGroup() {
             onClick = { showDensityDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.FormatSize,
+            icon = SolarIcons.LineDuotone.TextFormat.imageVector,
             title = AppStrings.get(R.string.str_font_size),
             subtitle =
                 if (settings.autoScaleUi) {
@@ -541,7 +541,7 @@ internal fun DisplayGroup() {
             onClick = { showFontDialog = true },
         )
         SwitchItem(
-            icon = Icons.Outlined.TouchApp,
+            icon = SolarIcons.LineDuotone.CursorClick.imageVector,
             title = AppStrings.get(R.string.str_haptics),
             subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
             shape = itemShape(6, itemCount),
@@ -550,7 +550,7 @@ internal fun DisplayGroup() {
             onChange = Appearance::setHapticsEnabled,
         )
         PrefItem(
-            icon = Icons.Outlined.Gesture,
+            icon = SolarIcons.LineDuotone.MagicWand2.imageVector,
             title = AppStrings.get(R.string.str_predictive_back_animation),
             subtitle =
                 if (predictiveBackSupported) {
@@ -567,7 +567,7 @@ internal fun DisplayGroup() {
             onClick = { showPredictiveBackAnimationDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.SwapHoriz,
+            icon = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
             title = AppStrings.get(R.string.str_predictive_back_exit_direction),
             subtitle =
                 when {
@@ -587,7 +587,7 @@ internal fun DisplayGroup() {
 
     if (showNavBarStyleDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Tab,
+            icon = SolarIcons.LineDuotone.PanelBottom.imageVector,
             title = AppStrings.get(R.string.str_nav_bar_style),
             options = NavigationBarStyle.entries,
             selected = settings.navigationBarStyle,
@@ -602,7 +602,7 @@ internal fun DisplayGroup() {
         val selectedRate =
             if (settings.refreshRateHz in supportedRefreshRates) settings.refreshRateHz else 0
         OptionDialog(
-            icon = Icons.Outlined.Speed,
+            icon = SolarIcons.LineDuotone.SpeedometerMiddle.imageVector,
             title = AppStrings.get(R.string.str_refresh_rate),
             options = refreshOptions,
             selected = selectedRate,
@@ -614,7 +614,7 @@ internal fun DisplayGroup() {
 
     if (showRefreshRateTypeDialog && refreshRateSupported && settings.refreshRateHz > 0) {
         OptionDialog(
-            icon = Icons.Outlined.Speed,
+            icon = SolarIcons.LineDuotone.SpeedometerMiddle.imageVector,
             title = AppStrings.get(R.string.str_refresh_rate_type),
             options = RefreshRateType.entries,
             selected = settings.refreshRateType,
@@ -626,7 +626,7 @@ internal fun DisplayGroup() {
 
     if (showDensityDialog) {
         LiveScaleDialog(
-            icon = Icons.Outlined.ZoomIn,
+            icon = SolarIcons.LineDuotone.MagnifierZoomIn.imageVector,
             title = AppStrings.get(R.string.str_display_scale),
             description =
                 AppStrings.get(R.string.str_scales_the_entire_app_ui_elements) +
@@ -644,7 +644,7 @@ internal fun DisplayGroup() {
 
     if (showFontDialog) {
         LiveScaleDialog(
-            icon = Icons.Outlined.FormatSize,
+            icon = SolarIcons.LineDuotone.TextFormat.imageVector,
             title = AppStrings.get(R.string.str_font_size),
             description =
                 AppStrings.get(R.string.str_adjusts_text_size_only_on_top) +
@@ -662,7 +662,7 @@ internal fun DisplayGroup() {
 
     if (showPredictiveBackAnimationDialog && predictiveBackSupported) {
         OptionDialog(
-            icon = Icons.Outlined.Gesture,
+            icon = SolarIcons.LineDuotone.MagicWand2.imageVector,
             title = AppStrings.get(R.string.str_predictive_back_animation),
             options = PredictiveBackAnimation.entries,
             selected = settings.predictiveBackAnimation,
@@ -674,7 +674,7 @@ internal fun DisplayGroup() {
 
     if (showPredictiveBackExitDirectionDialog && exitDirectionEnabled) {
         OptionDialog(
-            icon = Icons.Outlined.SwapHoriz,
+            icon = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
             title = AppStrings.get(R.string.str_predictive_back_exit_direction),
             options = PredictiveBackExitDirection.entries,
             selected = settings.predictiveBackExitDirection,
@@ -787,12 +787,12 @@ internal fun BackgroundGroup() {
     val types = remember { BackgroundType.entries.filter { it !in BackgroundType.SEASONAL } }
 
     SettingGroup(
-        icon = Icons.Outlined.Animation,
+        icon = SolarIcons.LineDuotone.PlayStream.imageVector,
         title = stringResource(R.string.settings_background),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Animation,
+            icon = SolarIcons.LineDuotone.PlayStream.imageVector,
             title = AppStrings.get(R.string.str_choose_background),
             subtitle = "${settings.backgroundType.label}: ${settings.backgroundType.description}",
             shape = itemShape(0, count),
@@ -803,7 +803,7 @@ internal fun BackgroundGroup() {
             onClick = { showPicker = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Shuffle,
+            icon = SolarIcons.LineDuotone.Shuffle.imageVector,
             title = AppStrings.get(R.string.str_change_random_background),
             subtitle =
                 if (random) {
@@ -820,7 +820,7 @@ internal fun BackgroundGroup() {
             onClick = { showIntervalDialog = true },
         )
         SwitchItem(
-            icon = Icons.Outlined.Layers,
+            icon = SolarIcons.LineDuotone.Layers.imageVector,
             title = AppStrings.get(R.string.str_background_parallax),
             subtitle =
                 if (none) {
@@ -834,7 +834,7 @@ internal fun BackgroundGroup() {
             onChange = Appearance::setBackgroundParallax,
         )
         SwitchItem(
-            icon = Icons.Outlined.Celebration,
+            icon = SolarIcons.LineDuotone.Confetti.imageVector,
             title = AppStrings.get(R.string.str_seasonal_themes),
             subtitle =
                 when {
@@ -855,7 +855,7 @@ internal fun BackgroundGroup() {
 
     if (showPicker) {
         OptionDialog(
-            icon = Icons.Outlined.Animation,
+            icon = SolarIcons.LineDuotone.PlayStream.imageVector,
             title = AppStrings.get(R.string.settings_background),
             options = types,
             selected = settings.backgroundType,
@@ -866,7 +866,7 @@ internal fun BackgroundGroup() {
     }
     if (showIntervalDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Shuffle,
+            icon = SolarIcons.LineDuotone.Shuffle.imageVector,
             title = AppStrings.get(R.string.str_change_random_background),
             options = RandomInterval.entries,
             selected = settings.randomInterval,
@@ -881,15 +881,15 @@ internal fun BackgroundGroup() {
 internal fun NightModeGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     SettingGroup(
-        icon = Icons.Outlined.BrightnessMedium,
+        icon = SolarIcons.LineDuotone.Sun.imageVector,
         title = stringResource(R.string.settings_night_mode),
         initiallyExpanded = false,
     ) {
         val options =
             listOf(
-                Triple(stringResource(R.string.theme_dark), Icons.Outlined.DarkMode, ThemeMode.DARK),
-                Triple(stringResource(R.string.theme_light), Icons.Outlined.LightMode, ThemeMode.LIGHT),
-                Triple(stringResource(R.string.theme_system), Icons.Outlined.SettingsSuggest, ThemeMode.SYSTEM),
+                Triple(stringResource(R.string.theme_dark), SolarIcons.LineDuotone.Moon.imageVector, ThemeMode.DARK),
+                Triple(stringResource(R.string.theme_light), SolarIcons.LineDuotone.Sun2.imageVector, ThemeMode.LIGHT),
+                Triple(stringResource(R.string.theme_system), SolarIcons.LineDuotone.SettingsMinimalistic.imageVector, ThemeMode.SYSTEM),
             )
         options.forEachIndexed { index, (label, icon, mode) ->
             NightModeItem(
@@ -924,7 +924,7 @@ internal fun NightModeItem(
         badgeTint = if (selected) cs.secondaryContainer else cs.onPrimary,
         end = {
             Icon(
-                if (selected) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
+                if (selected) SolarIcons.BoldDuotone.RecordCircle.imageVector else SolarIcons.LineDuotone.Circle.imageVector,
                 contentDescription = null,
                 modifier = Modifier.padding(end = 8.dp),
             )
@@ -957,7 +957,7 @@ private fun ProgressiveBlurRadiusDialog(
         )
 
     AppDialog(
-        icon = Icons.Outlined.BlurOn,
+        icon = SolarIcons.LineDuotone.RadialBlur.imageVector,
         title = AppStrings.get(R.string.str_progressive_blur_radius),
         onDismiss = cancel,
         confirmButton = {

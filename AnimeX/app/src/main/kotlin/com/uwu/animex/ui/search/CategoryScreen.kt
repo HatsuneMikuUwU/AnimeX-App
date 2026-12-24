@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
@@ -46,6 +44,8 @@ import com.uwu.animex.ui.viewmodel.LoadViewModel
 import com.uwu.animex.ui.viewmodel.StudiosViewModel
 import com.uwu.animex.ui.viewmodel.TypesViewModel
 import com.uwu.animex.ui.viewmodel.YearsViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
 
 @Composable
 fun CategoryScreen(
@@ -193,7 +193,7 @@ private fun ExploreListScaffold(
                     loading = { ExploreListPlaceholder(cardHeight) },
                 ) { list ->
                     if (list.isEmpty()) {
-                        AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = emptyMessage)
+                        AnimatedEmptyState(icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector, title = emptyMessage)
                     } else {
                         LazyColumn(
                             Modifier.fillMaxSize(),

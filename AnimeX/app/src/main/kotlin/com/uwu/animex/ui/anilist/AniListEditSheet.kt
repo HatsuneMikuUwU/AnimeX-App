@@ -15,28 +15,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ListAlt
-import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.CheckCircleOutline
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.PauseCircleOutline
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.PriorityHigh
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.RepeatOne
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SentimentDissatisfied
-import androidx.compose.material.icons.outlined.SentimentNeutral
-import androidx.compose.material.icons.outlined.SentimentSatisfied
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -102,6 +80,27 @@ import com.uwu.animex.ui.tracker.dateOf
 import com.uwu.animex.ui.tracker.millisOf
 import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarCheck
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarDate
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.ClipboardList
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Cloud
+import io.github.wolfeleo2.solaricons.lineduotone.DangerTriangle
+import io.github.wolfeleo2.solaricons.lineduotone.ExpressionlessCircle
+import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.Notes
+import io.github.wolfeleo2.solaricons.lineduotone.PauseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Repeat
+import io.github.wolfeleo2.solaricons.lineduotone.RepeatOne
+import io.github.wolfeleo2.solaricons.lineduotone.SadCircle
+import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -125,16 +124,16 @@ private enum class AniStatus(
 ) {
     CURRENT("CURRENT", {
         AppStrings.get(R.string.str_watching)
-    }, Icons.Outlined.PlayCircleOutline, WatchStatus.WATCHING),
+    }, SolarIcons.LineDuotone.PlayCircle.imageVector, WatchStatus.WATCHING),
     PLANNING("PLANNING", {
         AppStrings.get(R.string.episode_channel_plan_to_watch_name)
-    }, Icons.Outlined.Schedule, WatchStatus.PLAN_TO_WATCH),
+    }, SolarIcons.LineDuotone.ClockCircle.imageVector, WatchStatus.PLAN_TO_WATCH),
     COMPLETED("COMPLETED", {
         AppStrings.get(R.string.str_completed)
-    }, Icons.Outlined.CheckCircleOutline, WatchStatus.COMPLETED),
-    DROPPED("DROPPED", { AppStrings.get(R.string.str_dropped) }, Icons.Outlined.DeleteOutline, WatchStatus.DROPPED),
-    PAUSED("PAUSED", { AppStrings.get(R.string.str_on_hold) }, Icons.Outlined.PauseCircleOutline, WatchStatus.ON_HOLD),
-    REPEATING("REPEATING", { AppStrings.get(R.string.str_rewatching) }, Icons.Outlined.Repeat, WatchStatus.COMPLETED),
+    }, SolarIcons.LineDuotone.CheckCircle.imageVector, WatchStatus.COMPLETED),
+    DROPPED("DROPPED", { AppStrings.get(R.string.str_dropped) }, SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector, WatchStatus.DROPPED),
+    PAUSED("PAUSED", { AppStrings.get(R.string.str_on_hold) }, SolarIcons.LineDuotone.PauseCircle.imageVector, WatchStatus.ON_HOLD),
+    REPEATING("REPEATING", { AppStrings.get(R.string.str_rewatching) }, SolarIcons.LineDuotone.Repeat.imageVector, WatchStatus.COMPLETED),
     ;
 
     val label: String
@@ -158,9 +157,9 @@ private enum class AniStatus(
 internal val SMILEYS: List<Triple<Int, ImageVector, String>>
     get() =
         listOf(
-            Triple(1, Icons.Outlined.SentimentDissatisfied, AppStrings.get(R.string.str_decrease_2)),
-            Triple(2, Icons.Outlined.SentimentNeutral, AppStrings.get(R.string.str_smiley_okay)),
-            Triple(3, Icons.Outlined.SentimentSatisfied, AppStrings.get(R.string.str_score_good)),
+            Triple(1, SolarIcons.LineDuotone.SadCircle.imageVector, AppStrings.get(R.string.str_decrease_2)),
+            Triple(2, SolarIcons.LineDuotone.ExpressionlessCircle.imageVector, AppStrings.get(R.string.str_smiley_okay)),
+            Triple(3, SolarIcons.LineDuotone.SmileCircle.imageVector, AppStrings.get(R.string.str_score_good)),
         )
 
 internal fun scoreText(value: Double): String = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
@@ -445,7 +444,7 @@ fun AniListEditSheet(
     if (showCustomLists) {
         var draft by remember { mutableStateOf(customSelected) }
         AppDialog(
-            icon = Icons.AutoMirrored.Outlined.ListAlt,
+            icon = SolarIcons.LineDuotone.ClipboardList.imageVector,
             onDismiss = { showCustomLists = false },
             title = AppStrings.get(R.string.str_custom_list),
             text = {
@@ -488,7 +487,7 @@ fun AniListEditSheet(
 
     if (confirmDelete) {
         AppDialog(
-            icon = Icons.Outlined.DeleteOutline,
+            icon = SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
             onDismiss = { confirmDelete = false },
             title = AppStrings.get(R.string.str_remove_from_list),
             text = {
@@ -547,7 +546,7 @@ fun AniListEditSheet(
                 is AniState.Failed -> Notice(AppStrings.get(R.string.fmt_anilist_only_local_status_will_be, s.msg))
                 AniState.Loading, is AniState.Ready -> {
                     ProgressRow(
-                        icon = Icons.Outlined.PlayCircleOutline,
+                        icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
                         value = progress,
                         total = total,
                         label = AppStrings.get(R.string.str_episode),
@@ -568,7 +567,7 @@ fun AniListEditSheet(
                     Spacer(Modifier.height(SheetGroupGap))
 
                     DateField(
-                        Icons.Outlined.CalendarToday,
+                        SolarIcons.LineDuotone.CalendarDate.imageVector,
                         AppStrings.get(R.string.str_start_date),
                         startDate,
                         { picker = 0 },
@@ -576,7 +575,7 @@ fun AniListEditSheet(
                         groupedItemShape(0, 2),
                     )
                     DateField(
-                        Icons.Outlined.EventAvailable,
+                        SolarIcons.LineDuotone.CalendarCheck.imageVector,
                         AppStrings.get(R.string.str_finish_date),
                         endDate,
                         { picker = 1 },
@@ -587,7 +586,7 @@ fun AniListEditSheet(
                     Spacer(Modifier.height(SheetGroupGap))
 
                     ValueRow(
-                        icon = Icons.Outlined.PriorityHigh,
+                        icon = SolarIcons.LineDuotone.DangerTriangle.imageVector,
                         label = AppStrings.get(R.string.fmt_priority, PRIORITY_LABELS[priority.coerceIn(0, 2)]),
                         shape = groupedItemShape(0, 3),
                         minusEnabled = priority > 0,
@@ -596,14 +595,14 @@ fun AniListEditSheet(
                         onPlus = { priority = (priority + 1).coerceIn(0, 2) },
                     )
                     SwitchRow(
-                        Icons.Outlined.Repeat,
+                        SolarIcons.LineDuotone.Repeat.imageVector,
                         AppStrings.get(R.string.str_rewatching),
                         status == AniStatus.REPEATING,
                         { status = if (it) AniStatus.REPEATING else AniStatus.CURRENT },
                         groupedItemShape(1, 3),
                     )
                     ProgressRow(
-                        icon = Icons.Outlined.RepeatOne,
+                        icon = SolarIcons.LineDuotone.RepeatOne.imageVector,
                         value = repeat,
                         total = null,
                         label = AppStrings.get(R.string.str_total_rewatches),
@@ -617,24 +616,24 @@ fun AniListEditSheet(
                     Spacer(Modifier.height(SheetGroupGap))
 
                     ActionRow(
-                        icon = Icons.AutoMirrored.Outlined.ListAlt,
+                        icon = SolarIcons.LineDuotone.ClipboardList.imageVector,
                         title = AppStrings.get(R.string.str_custom_list),
                         shape = groupedItemShape(0, 3),
                     ) { showCustomLists = true }
                     SwitchRow(
-                        Icons.Outlined.VisibilityOff,
+                        SolarIcons.LineDuotone.EyeClosed.imageVector,
                         AppStrings.get(R.string.str_hide_from_status_lists),
                         hidden,
                         { hidden = it },
                         groupedItemShape(1, 3),
                     )
-                    SwitchRow(Icons.Outlined.Lock, AppStrings.get(R.string.str_private), isPrivate, {
+                    SwitchRow(SolarIcons.LineDuotone.Lock.imageVector, AppStrings.get(R.string.str_private), isPrivate, {
                         isPrivate = it
                     }, groupedItemShape(2, 3))
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, {
+                    TextRow(SolarIcons.LineDuotone.Notes.imageVector, AppStrings.get(R.string.str_personal_notes), notes, {
                         notes =
                             it
                     })
@@ -646,7 +645,7 @@ fun AniListEditSheet(
                             val value = advanced[name] ?: 0.0
                             if (options.scoreFormat == "POINT_100") {
                                 ProgressRow(
-                                    icon = Icons.Outlined.Star,
+                                    icon = SolarIcons.LineDuotone.Star.imageVector,
                                     value = value.toInt(),
                                     total = 100,
                                     label = name,
@@ -658,7 +657,7 @@ fun AniListEditSheet(
                                 )
                             } else {
                                 DecimalScoreRow(
-                                    icon = Icons.Outlined.Star,
+                                    icon = SolarIcons.LineDuotone.Star.imageVector,
                                     value = value,
                                     label = name,
                                     shape = groupedItemShape(index, advancedCount),
@@ -683,7 +682,7 @@ fun AniListEditSheet(
             var footerIndex = 0
             if (mirrorCandidate != null) {
                 SwitchRow(
-                    Icons.Outlined.Cloud,
+                    SolarIcons.LineDuotone.Cloud.imageVector,
                     AppStrings.get(R.string.str_also_sync_to_mal),
                     mirrorOn,
                     { SyncSourcePref.setMirror(it) },
@@ -691,7 +690,7 @@ fun AniListEditSheet(
                 )
             }
             SwitchRow(
-                Icons.Outlined.Sync,
+                SolarIcons.LineDuotone.RefreshCircle.imageVector,
                 AppStrings.get(R.string.str_auto_sync),
                 autoSync,
                 { AniList.updateAutoSync(it) },

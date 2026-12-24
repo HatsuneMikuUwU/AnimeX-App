@@ -38,11 +38,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -112,6 +107,11 @@ import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.GlobalChatEvent
 import com.uwu.animex.ui.viewmodel.GlobalChatViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Logout2
+import io.github.wolfeleo2.solaricons.lineduotone.Megaphone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -310,7 +310,7 @@ fun GlobalChatScreen(
         ) {
             if (!animeinAccountEnabled) {
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.Forum,
+                    icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                     title = AppStrings.get(R.string.global_chat_title),
                     message = AppStrings.get(R.string.global_chat_disabled),
                 )
@@ -330,7 +330,7 @@ fun GlobalChatScreen(
                         }
                         messages.isEmpty() -> {
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.Forum,
+                                icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                                 title = AppStrings.get(R.string.global_chat_empty),
                                 message = AppStrings.get(R.string.global_chat_empty_desc),
                             )
@@ -362,7 +362,7 @@ fun GlobalChatScreen(
                                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                             ) {
                                                 Icon(
-                                                    Icons.Outlined.Campaign,
+                                                    SolarIcons.LineDuotone.Megaphone.imageVector,
                                                     contentDescription = null,
                                                     modifier = Modifier.size(20.dp),
                                                 )
@@ -438,7 +438,7 @@ fun GlobalChatScreen(
         FloatingTopBar(
             backdrop = backdrop,
             onBack = onBack,
-            trailingIcon = if (animeinAccountEnabled && loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
+            trailingIcon = if (animeinAccountEnabled && loggedIn) SolarIcons.LineDuotone.Logout2.imageVector else null,
             trailingDescription = AppStrings.get(R.string.str_log_out),
             trailingTint = cs.error,
             onTrailingClick = { logoutDialog = true },
@@ -497,7 +497,7 @@ fun GlobalChatScreen(
 
     if (logoutDialog) {
         AppDialog(
-            icon = Icons.AutoMirrored.Outlined.Logout,
+            icon = SolarIcons.LineDuotone.Logout2.imageVector,
             title = AppStrings.get(R.string.str_log_out_of_account),
             onDismiss = { logoutDialog = false },
             text = { Text(AppStrings.get(R.string.str_you_need_to_log_in_again)) },
@@ -535,7 +535,7 @@ fun GlobalChatScreen(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        Icons.Outlined.Close,
+                        SolarIcons.LineDuotone.CloseCircle.imageVector,
                         contentDescription = stringResource(R.string.str_close),
                         tint = Color.White,
                     )

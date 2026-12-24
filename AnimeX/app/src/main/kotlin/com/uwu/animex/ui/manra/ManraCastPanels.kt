@@ -24,16 +24,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Comment
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Collections
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -83,6 +73,16 @@ import com.uwu.animex.ui.discussion.formatDiscussionTime
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraCastUi
 import com.uwu.animex.ui.viewmodel.ManraCastViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
+import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundLine
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Gallery
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryAdd
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.MenuDots
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -185,7 +185,7 @@ internal fun ManraCastGalleryPanel(
                             AppLoadingIndicator(Modifier.size(20.dp))
                         } else {
                             Icon(
-                                Icons.Outlined.MoreHoriz,
+                                SolarIcons.LineDuotone.MenuDots.imageVector,
                                 contentDescription = stringResource(R.string.str_more),
                                 tint = cs.onSurface,
                             )
@@ -198,7 +198,7 @@ internal fun ManraCastGalleryPanel(
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.str_manra_upload)) },
-                            leadingIcon = { Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null) },
+                            leadingIcon = { Icon(SolarIcons.LineDuotone.GalleryAdd.imageVector, contentDescription = null) },
                             onClick = {
                                 menuExpanded = false
                                 if (!loggedIn) {
@@ -215,7 +215,7 @@ internal fun ManraCastGalleryPanel(
                             text = { Text(stringResource(R.string.gallery_sort_new)) },
                             trailingIcon =
                                 if (sort == "newest") {
-                                    { Icon(Icons.Outlined.Check, contentDescription = null) }
+                                    { Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = null) }
                                 } else {
                                     null
                                 },
@@ -228,7 +228,7 @@ internal fun ManraCastGalleryPanel(
                             text = { Text(stringResource(R.string.gallery_sort_top)) },
                             trailingIcon =
                                 if (sort == "top") {
-                                    { Icon(Icons.Outlined.Check, contentDescription = null) }
+                                    { Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = null) }
                                 } else {
                                     null
                                 },
@@ -291,7 +291,7 @@ internal fun ManraCastGalleryPanel(
                     items.isEmpty() -> {
                         Box(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.Collections,
+                                icon = SolarIcons.LineDuotone.Gallery.imageVector,
                                 title = stringResource(R.string.str_manra_gallery_empty),
                                 message =
                                     stringResource(
@@ -365,9 +365,9 @@ internal fun ManraCastGalleryPanel(
                                                 Icon(
                                                     imageVector =
                                                         if (item.upped) {
-                                                            Icons.Filled.ThumbUp
+                                                            SolarIcons.BoldDuotone.LikeBold.imageVector
                                                         } else {
-                                                            Icons.Outlined.ThumbUp
+                                                            SolarIcons.LineDuotone.Like.imageVector
                                                         },
                                                     contentDescription = null,
                                                     modifier = Modifier.size(15.dp),
@@ -429,7 +429,7 @@ internal fun ManraCastGalleryPanel(
                     size = 56.dp,
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = statusTop + 8.dp, end = 12.dp),
                 ) {
-                    Icon(Icons.Outlined.Close, contentDescription = null, tint = cs.onSurface)
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null, tint = cs.onSurface)
                 }
             }
         }
@@ -514,7 +514,7 @@ internal fun ManraCastCommentsPanel(
                 Box {
                     IconButton(onClick = hapticClick { menuExpanded = true }) {
                         Icon(
-                            Icons.Outlined.MoreHoriz,
+                            SolarIcons.LineDuotone.MenuDots.imageVector,
                             contentDescription = stringResource(R.string.str_more),
                             tint = cs.onSurface,
                         )
@@ -527,7 +527,7 @@ internal fun ManraCastCommentsPanel(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.str_write_comment)) },
                             leadingIcon = {
-                                Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null)
+                                Icon(SolarIcons.LineDuotone.ChatRoundLine.imageVector, contentDescription = null)
                             },
                             onClick = {
                                 menuExpanded = false
@@ -556,7 +556,7 @@ internal fun ManraCastCommentsPanel(
                     items.isEmpty() -> {
                         Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.Forum,
+                                icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                                 title = stringResource(R.string.str_no_comments_yet),
                             )
                         }

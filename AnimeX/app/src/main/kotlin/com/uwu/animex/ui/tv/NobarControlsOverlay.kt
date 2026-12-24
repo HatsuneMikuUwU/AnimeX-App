@@ -27,26 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.HighQuality
-import androidx.compose.material.icons.outlined.HowToVote
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PictureInPictureAlt
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.RemoveRedEye
-import androidx.compose.material.icons.outlined.ScreenRotation
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -80,6 +60,26 @@ import com.uwu.animex.ui.player.PlayerOptionPanel
 import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.ChatRound
+import io.github.wolfeleo2.solaricons.lineduotone.Checklist
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.MaximizeSquare2
+import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.Pip2
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Refresh
+import io.github.wolfeleo2.solaricons.lineduotone.SmartphoneRotateOrientation
+import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import io.github.wolfeleo2.solaricons.lineduotone.Stars
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
@@ -146,7 +146,7 @@ internal fun NobarControlsOverlay(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     NobarGlassCircleButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                        icon = SolarIcons.LineDuotone.ArrowLeft.imageVector,
                         contentDescription = stringResource(R.string.str_back),
                         onClick = onBack,
                     )
@@ -194,7 +194,7 @@ internal fun NobarControlsOverlay(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(
-                                Icons.Outlined.RemoveRedEye,
+                                SolarIcons.LineDuotone.Eye.imageVector,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(14.dp),
@@ -224,14 +224,14 @@ internal fun NobarControlsOverlay(
                     val movieId = st?.current?.movieId?.takeIf { it.isNotBlank() }
                     if (movieId != null) {
                         NobarGlassCircleButton(
-                            icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                            icon = SolarIcons.LineDuotone.SquareShareLine.imageVector,
                             contentDescription = null,
                             onClick = { onOpenDetail(movieId) },
                         )
                     }
 
                     NobarGlassCircleButton(
-                        icon = Icons.Outlined.ChatBubbleOutline,
+                        icon = SolarIcons.LineDuotone.ChatRound.imageVector,
                         contentDescription = null,
                         tint = if (commentsEnabled) Color.White else Color.White.copy(alpha = 0.42f),
                         onClick = onToggleComments,
@@ -239,7 +239,7 @@ internal fun NobarControlsOverlay(
 
                     if (PlayerButton.LOCK !in hiddenButtons) {
                         NobarGlassCircleButton(
-                            icon = Icons.Outlined.Lock,
+                            icon = SolarIcons.LineDuotone.Lock.imageVector,
                             contentDescription = stringResource(R.string.str_lock),
                             onClick = onLock,
                         )
@@ -247,7 +247,7 @@ internal fun NobarControlsOverlay(
 
                     if (PlayerButton.ROTATE !in hiddenButtons) {
                         NobarGlassCircleButton(
-                            icon = Icons.Outlined.ScreenRotation,
+                            icon = SolarIcons.LineDuotone.SmartphoneRotateOrientation.imageVector,
                             contentDescription = null,
                             onClick = onToggleRotate,
                         )
@@ -255,7 +255,7 @@ internal fun NobarControlsOverlay(
 
                     if (PlayerButton.SLEEP !in hiddenButtons) {
                         NobarGlassPillButton(
-                            icon = Icons.Outlined.Bedtime,
+                            icon = SolarIcons.LineDuotone.MoonSleep.imageVector,
                             label =
                                 if (sleepRemainingSec > 0) {
                                     "${(sleepRemainingSec + 59) / 60}m"
@@ -269,7 +269,7 @@ internal fun NobarControlsOverlay(
 
                     if (VideoEffectsSupported && PlayerButton.VIDEO_EFFECT !in hiddenButtons) {
                         NobarGlassCircleButton(
-                            icon = Icons.Outlined.AutoAwesome,
+                            icon = SolarIcons.LineDuotone.Stars.imageVector,
                             contentDescription = stringResource(R.string.str_video_effects),
                             tint =
                                 if (videoEffect != VideoEffectPreset.OFF) {
@@ -283,7 +283,7 @@ internal fun NobarControlsOverlay(
 
                     if (PipHelper.isSupported(activity)) {
                         NobarGlassCircleButton(
-                            icon = Icons.Outlined.PictureInPictureAlt,
+                            icon = SolarIcons.LineDuotone.Pip2.imageVector,
                             contentDescription = null,
                             onClick = onEnterPip,
                         )
@@ -291,7 +291,7 @@ internal fun NobarControlsOverlay(
 
                     if (PlayerButton.QUALITY !in hiddenButtons && currentSources.size > 1) {
                         NobarGlassPillButton(
-                            icon = Icons.Outlined.HighQuality,
+                            icon = SolarIcons.LineDuotone.HighQuality.imageVector,
                             label = activeSource?.label() ?: "Auto",
                             onClick = onOpenQuality,
                         )
@@ -299,14 +299,14 @@ internal fun NobarControlsOverlay(
 
                     if (PlayerButton.RESIZE !in hiddenButtons) {
                         NobarGlassPillButton(
-                            icon = Icons.Outlined.AspectRatio,
+                            icon = SolarIcons.LineDuotone.MaximizeSquare2.imageVector,
                             label = resizeModeLabel(resizeMode),
                             onClick = onCycleResizeMode,
                         )
                     }
 
                     NobarGlassCircleButton(
-                        icon = Icons.Outlined.Refresh,
+                        icon = SolarIcons.LineDuotone.Refresh.imageVector,
                         contentDescription = null,
                         onClick = onRefresh,
                     )
@@ -462,16 +462,16 @@ internal fun NobarControlsOverlay(
                 ) {
                     if (onAir && !imeVisible) {
                         NobarGlassCircleButton(
-                            icon = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                            icon = if (isPlaying) SolarIcons.LineDuotone.Pause.imageVector else SolarIcons.LineDuotone.Play.imageVector,
                             contentDescription = null,
                             onClick = onTogglePlayPause,
                         )
                         NobarGlassCircleButton(
                             icon =
                                 if (muted) {
-                                    Icons.AutoMirrored.Outlined.VolumeOff
+                                    SolarIcons.LineDuotone.VolumeCross.imageVector
                                 } else {
-                                    Icons.AutoMirrored.Outlined.VolumeUp
+                                    SolarIcons.LineDuotone.VolumeLoud.imageVector
                                 },
                             contentDescription = null,
                             onClick = onToggleMute,
@@ -489,7 +489,7 @@ internal fun NobarControlsOverlay(
 
                     if (!imeVisible && loggedIn) {
                         NobarGlassPillButton(
-                            icon = Icons.Outlined.HowToVote,
+                            icon = SolarIcons.LineDuotone.Checklist.imageVector,
                             label = stringResource(R.string.nobar_vote_open),
                             active = hasActiveVote,
                             onClick = onOpenVote,
@@ -507,7 +507,7 @@ internal fun NobarControlsOverlay(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector =
-                                    if (loggedIn) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                    if (loggedIn) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                                 contentDescription = stringResource(R.string.str_like),
                                 tint = Color(0xFFFF4D6D),
                                 modifier = Modifier.size(20.dp),

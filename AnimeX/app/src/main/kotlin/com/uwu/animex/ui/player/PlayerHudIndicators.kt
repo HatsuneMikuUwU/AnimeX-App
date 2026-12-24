@@ -19,15 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.BrightnessMedium
-import androidx.compose.material.icons.outlined.FastForward
-import androidx.compose.material.icons.outlined.Forward10
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Replay10
-import androidx.compose.material.icons.outlined.ThumbDown
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,9 +36,18 @@ import com.uwu.animex.data.api.SkipStamp
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.hapticClick
-import top.yukonga.miuix.kmp.glass.glassPress
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Dislike
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.Rewind10SecondsBack
+import io.github.wolfeleo2.solaricons.lineduotone.Rewind10SecondsForward
+import io.github.wolfeleo2.solaricons.lineduotone.RewindForward
+import io.github.wolfeleo2.solaricons.lineduotone.Sun
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.glass.glassPress
 
 @Composable
 internal fun BoxScope.PlayerHudIndicators(
@@ -132,7 +132,7 @@ internal fun BoxScope.PlayerHudIndicators(
         modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
     ) {
         OverlayButton(onUnlock) {
-            Icon(Icons.Outlined.Lock, contentDescription = null, tint = Color.White)
+            Icon(SolarIcons.LineDuotone.Lock.imageVector, contentDescription = null, tint = Color.White)
         }
     }
 }
@@ -168,7 +168,7 @@ private fun BoxScope.AniSkipPill(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Outlined.ThumbUp,
+                        SolarIcons.LineDuotone.Like.imageVector,
                         contentDescription = null,
                         tint = if (stampVote == true) MaterialTheme.colorScheme.primary else Color.White,
                         modifier =
@@ -185,7 +185,7 @@ private fun BoxScope.AniSkipPill(
                                 .size(16.dp),
                     )
                     Icon(
-                        Icons.Outlined.ThumbDown,
+                        SolarIcons.LineDuotone.Dislike.imageVector,
                         contentDescription = null,
                         tint = if (stampVote == false) MaterialTheme.colorScheme.error else Color.White,
                         modifier =
@@ -219,7 +219,7 @@ private fun BoxScope.AniSkipPill(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    Icons.Outlined.FastForward,
+                    SolarIcons.LineDuotone.RewindForward.imageVector,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(18.dp),
@@ -251,7 +251,7 @@ private fun BoxScope.SeekAccumulationIndicator(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(
-                if (forward) Icons.Outlined.Forward10 else Icons.Outlined.Replay10,
+                if (forward) SolarIcons.LineDuotone.Rewind10SecondsForward.imageVector else SolarIcons.LineDuotone.Rewind10SecondsBack.imageVector,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(if (compact) 28.dp else 32.dp),
@@ -320,9 +320,9 @@ private fun BoxScope.SideLevelIndicator(
         ) {
             Icon(
                 if (controllingBrightness) {
-                    Icons.Outlined.BrightnessMedium
+                    SolarIcons.LineDuotone.Sun.imageVector
                 } else {
-                    Icons.AutoMirrored.Outlined.VolumeUp
+                    SolarIcons.LineDuotone.VolumeLoud.imageVector
                 },
                 contentDescription = null,
                 tint = Color.White,
@@ -395,7 +395,7 @@ private fun BoxScope.TopHintPill(
         ) {
             if (holding) {
                 Icon(
-                    Icons.Outlined.FastForward,
+                    SolarIcons.LineDuotone.RewindForward.imageVector,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(16.dp),

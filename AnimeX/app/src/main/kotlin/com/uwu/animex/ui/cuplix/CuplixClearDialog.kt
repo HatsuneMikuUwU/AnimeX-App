@@ -1,7 +1,5 @@
 package com.uwu.animex.ui.cuplix
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.uwu.animex.R
@@ -9,6 +7,8 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Broom
 
 @Composable
 internal fun CuplixClearDialog(
@@ -18,7 +18,7 @@ internal fun CuplixClearDialog(
     onDismiss: () -> Unit,
 ) {
     AppDialog(
-        icon = Icons.Outlined.DeleteSweep,
+        icon = SolarIcons.LineDuotone.Broom.imageVector,
         onDismiss = onDismiss,
         title = title,
         text = { Text(message) },

@@ -11,9 +11,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -59,6 +56,9 @@ import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.CuplixAllSort
 import com.uwu.animex.ui.viewmodel.CuplixAllViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.History
 import kotlinx.coroutines.launch
 
 private const val LOAD_MORE_THRESHOLD = 4
@@ -109,14 +109,14 @@ fun CuplixAllScreen(
                 actions = {
                     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpenSaved)) {
                         Icon(
-                            Icons.Outlined.BookmarkBorder,
+                            SolarIcons.LineDuotone.Bookmark.imageVector,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     DetailActionButton(enabled = true, onClick = hapticClick(block = onOpenHistory)) {
                         Icon(
-                            Icons.Outlined.History,
+                            SolarIcons.LineDuotone.History.imageVector,
                             contentDescription = AppStrings.get(R.string.str_cuplix_history),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )

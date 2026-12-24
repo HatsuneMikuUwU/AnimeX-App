@@ -22,24 +22,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -124,6 +106,24 @@ import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.viewmodel.DetailViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Bell as BellBold
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.boldduotone.InfoCircle as InfoCircleBold
+import io.github.wolfeleo2.solaricons.boldduotone.Layers as LayersBold
+import io.github.wolfeleo2.solaricons.boldduotone.UsersGroupRounded as UsersGroupRoundedBold
+import io.github.wolfeleo2.solaricons.boldduotone.VideoLibrary as VideoLibraryBold
+import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Layers
+import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
+import io.github.wolfeleo2.solaricons.lineduotone.Repeat
+import io.github.wolfeleo2.solaricons.lineduotone.Share
+import io.github.wolfeleo2.solaricons.lineduotone.UsersGroupRounded
+import io.github.wolfeleo2.solaricons.lineduotone.VideoLibrary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -216,15 +216,15 @@ fun DetailScreen(
     val detailTabs =
         remember {
             listOf(
-                DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, 0),
+                DetailTab("Info", SolarIcons.LineDuotone.InfoCircle.imageVector, SolarIcons.BoldDuotone.InfoCircleBold.imageVector, 0),
                 DetailTab(
                     AppStrings.get(R.string.str_episode),
-                    Icons.Outlined.VideoLibrary,
-                    Icons.Filled.VideoLibrary,
+                    SolarIcons.LineDuotone.VideoLibrary.imageVector,
+                    SolarIcons.BoldDuotone.VideoLibraryBold.imageVector,
                     1,
                 ),
-                DetailTab(AppStrings.get(R.string.str_season), Icons.Outlined.Layers, Icons.Filled.Layers, 2),
-                DetailTab(AppStrings.get(R.string.str_characters), Icons.Outlined.People, Icons.Filled.People, 3),
+                DetailTab(AppStrings.get(R.string.str_season), SolarIcons.LineDuotone.Layers.imageVector, SolarIcons.BoldDuotone.LayersBold.imageVector, 2),
+                DetailTab(AppStrings.get(R.string.str_characters), SolarIcons.LineDuotone.UsersGroupRounded.imageVector, SolarIcons.BoldDuotone.UsersGroupRoundedBold.imageVector, 3),
             )
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
@@ -490,7 +490,7 @@ fun DetailScreen(
                         onClick = hapticClick { if (movie != null) shareAnime(ctx, movie) },
                     ) {
                         Icon(
-                            Icons.Outlined.Share,
+                            SolarIcons.LineDuotone.Share.imageVector,
                             contentDescription = AppStrings.get(R.string.str_share),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
@@ -503,7 +503,7 @@ fun DetailScreen(
                             },
                         ) {
                             Icon(
-                                Icons.Outlined.Forum,
+                                SolarIcons.LineDuotone.Dialog2.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_discussions),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
@@ -527,7 +527,7 @@ fun DetailScreen(
                         },
                     ) {
                         Icon(
-                            if (alertOn) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
+                            if (alertOn) SolarIcons.BoldDuotone.BellBold.imageVector else SolarIcons.LineDuotone.Bell.imageVector,
                             contentDescription =
                                 if (alertOn) {
                                     AppStrings.get(
@@ -646,7 +646,7 @@ fun DetailScreen(
                                 label = "detail-fav-icon",
                             ) { f ->
                                 Icon(
-                                    if (f) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    if (f) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                                     contentDescription =
                                         if (f) {
                                             AppStrings.get(
@@ -722,7 +722,7 @@ fun DetailScreen(
                                 modifier = Modifier.padding(end = 4.dp),
                             ) {
                                 Icon(
-                                    Icons.Outlined.Edit,
+                                    SolarIcons.LineDuotone.PenNewSquare.imageVector,
                                     contentDescription = AppStrings.get(R.string.str_edit_anime_info),
                                 )
                             }
@@ -739,7 +739,7 @@ fun DetailScreen(
                                     label = "fab-status-icon",
                                 ) { (s, rw) ->
                                     Icon(
-                                        if (rw) Icons.Outlined.Repeat else s?.icon ?: Icons.Outlined.BookmarkBorder,
+                                        if (rw) SolarIcons.LineDuotone.Repeat.imageVector else s?.icon ?: SolarIcons.LineDuotone.Bookmark.imageVector,
                                         contentDescription = null,
                                     )
                                 }

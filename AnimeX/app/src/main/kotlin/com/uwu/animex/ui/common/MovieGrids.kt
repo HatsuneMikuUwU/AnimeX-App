@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -39,6 +37,8 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.PagedListViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
 
 @Composable
 fun MovieGrid(
@@ -186,7 +186,7 @@ fun PaginatedMovieGrid(
                 PagedPhase.Error -> ErrorState(error.orEmpty(), { viewModel.retryInitial() })
                 PagedPhase.Empty ->
                     AnimatedEmptyState(
-                        icon = Icons.Outlined.SearchOff,
+                        icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector,
                         title = AppStrings.get(R.string.str_no_results_found),
                     )
                 PagedPhase.Content -> {

@@ -29,10 +29,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Login
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +64,10 @@ import com.uwu.animex.data.tv.TvState
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
+import io.github.wolfeleo2.solaricons.lineduotone.Login2
+import io.github.wolfeleo2.solaricons.lineduotone.Tv
 import top.yukonga.miuix.kmp.glass.glassPress
 
 internal val GlassFill = Color(0x78000000)
@@ -217,7 +217,7 @@ internal fun NobarOverlayInputBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.Login,
+                    SolarIcons.LineDuotone.Login2.imageVector,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(16.dp),
@@ -295,7 +295,7 @@ internal fun NobarOverlayInputBar(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.Send,
+                    SolarIcons.LineDuotone.Forward.imageVector,
                     contentDescription = stringResource(R.string.str_send),
                     tint =
                         if (canSubmit) {
@@ -346,7 +346,7 @@ internal fun NobarOffAirBackdrop(
             when {
                 !loggedIn -> {
                     Icon(
-                        Icons.Outlined.LiveTv,
+                        SolarIcons.LineDuotone.Tv.imageVector,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.82f),
                         modifier = Modifier.size(38.dp),
@@ -395,7 +395,7 @@ internal fun NobarOffAirBackdrop(
 
                 isMaintenance -> {
                     Icon(
-                        Icons.Outlined.LiveTv,
+                        SolarIcons.LineDuotone.Tv.imageVector,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.82f),
                         modifier = Modifier.size(38.dp),
@@ -415,7 +415,7 @@ internal fun NobarOffAirBackdrop(
 
                 else -> {
                     Icon(
-                        Icons.Outlined.LiveTv,
+                        SolarIcons.LineDuotone.Tv.imageVector,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.82f),
                         modifier = Modifier.size(38.dp),
@@ -458,7 +458,7 @@ internal fun NobarDisabledView(onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            Icons.Outlined.LiveTv,
+            SolarIcons.LineDuotone.Tv.imageVector,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.7f),
             modifier = Modifier.size(48.dp),

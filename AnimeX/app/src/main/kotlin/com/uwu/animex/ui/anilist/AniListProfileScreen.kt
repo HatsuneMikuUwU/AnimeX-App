@@ -1,8 +1,6 @@
 package com.uwu.animex.ui.anilist
 
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +29,8 @@ import com.uwu.animex.ui.profile.ProfileInfo
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.viewmodel.AniListProfileViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Logout2
 import java.util.Locale
 
 @Composable
@@ -66,7 +66,7 @@ fun AniListProfileScreen(
 
     if (confirmLogout) {
         AppDialog(
-            icon = Icons.AutoMirrored.Outlined.Logout,
+            icon = SolarIcons.LineDuotone.Logout2.imageVector,
             onDismiss = { confirmLogout = false },
             title = AppStrings.get(R.string.str_log_out_of_anilist),
             text = {

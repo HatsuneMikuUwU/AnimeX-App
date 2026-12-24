@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -48,6 +46,8 @@ import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraListViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Book2
 
 @Composable
 fun ManraListScreen(
@@ -127,7 +127,7 @@ fun ManraListScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
                                         AnimatedEmptyState(
-                                            icon = Icons.Outlined.AutoStories,
+                                            icon = SolarIcons.LineDuotone.Book2.imageVector,
                                             title = stringResource(R.string.str_manra_empty_title),
                                             message = stringResource(R.string.str_manra_empty_subtitle),
                                         )

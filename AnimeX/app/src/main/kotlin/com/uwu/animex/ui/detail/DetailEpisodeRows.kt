@@ -18,14 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Error
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -69,6 +61,13 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Translate
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
@@ -185,12 +184,12 @@ internal fun EpisodeRow(
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
                         if (done) {
                             Icon(
-                                Icons.Outlined.Check,
+                                SolarIcons.LineDuotone.CheckCircle.imageVector,
                                 contentDescription = null,
                                 tint = Color.White,
                             )
                         } else {
-                            Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
+                            Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White)
                         }
                     }
                     if (showProgress && !done && progress > 0f) {
@@ -305,7 +304,7 @@ internal fun DownloadButton(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (item == null) {
-                Icon(Icons.Outlined.Download, contentDescription = AppStrings.get(R.string.str_download))
+                Icon(SolarIcons.LineDuotone.Download.imageVector, contentDescription = AppStrings.get(R.string.str_download))
             } else {
                 when (item.status) {
                     Downloads.Status.QUEUED ->
@@ -320,18 +319,18 @@ internal fun DownloadButton(
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
                     Downloads.Status.PAUSED -> Icon(
-                        Icons.Outlined.Pause,
+                        SolarIcons.LineDuotone.Pause.imageVector,
                         contentDescription = AppStrings.get(R.string.str_paused),
                     )
                     Downloads.Status.COMPLETED ->
                         Icon(
-                            Icons.Outlined.CheckCircle,
+                            SolarIcons.LineDuotone.CheckCircle.imageVector,
                             contentDescription = AppStrings.get(R.string.str_download_complete),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     Downloads.Status.FAILED ->
                         Icon(
-                            Icons.Outlined.Error,
+                            SolarIcons.LineDuotone.DangerCircle.imageVector,
                             contentDescription = AppStrings.get(R.string.str_failed),
                             tint = MaterialTheme.colorScheme.error,
                         )
@@ -441,7 +440,7 @@ private fun OverviewWithTranslate(
             if (loading) {
                 AppLoadingIndicator(Modifier.size(18.dp))
             } else {
-                Icon(Icons.Outlined.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(SolarIcons.LineDuotone.Translate.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(8.dp))
             Text(

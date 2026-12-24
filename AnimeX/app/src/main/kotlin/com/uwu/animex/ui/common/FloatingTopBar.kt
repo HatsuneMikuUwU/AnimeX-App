@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -55,6 +53,8 @@ import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.theme.topScrim
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.glass.glassPress
@@ -173,7 +173,7 @@ fun FloatingTopBar(
                 backdrop = backdrop,
                 size = BarHeight,
             ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
+                Icon(SolarIcons.LineDuotone.ArrowLeft.imageVector, contentDescription = null, tint = cs.onSurface)
             }
             if (title != null) {
                 Row(

@@ -40,15 +40,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Comment
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Collections
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -96,6 +87,15 @@ import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.ManraCastViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundLine
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
+import io.github.wolfeleo2.solaricons.lineduotone.Gallery
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import kotlinx.coroutines.delay
 
 private enum class CastSheetTab {
@@ -317,7 +317,7 @@ fun ManraCastScreen(
                     } else if (!sidePanelOpen) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Outlined.Person,
+                                SolarIcons.LineDuotone.UserRounded.imageVector,
                                 contentDescription = null,
                                 tint = cs.onSurfaceVariant.copy(alpha = 0.35f),
                                 modifier = Modifier.size(96.dp),
@@ -403,7 +403,7 @@ fun ManraCastScreen(
                         backdrop = backdrop,
                         size = barSize,
                     ) {
-                        Icon(Icons.Outlined.Collections, contentDescription = null, tint = cs.onSurface)
+                        Icon(SolarIcons.LineDuotone.Gallery.imageVector, contentDescription = null, tint = cs.onSurface)
                     }
                     FloatingGlassButton(
                         contentDescription = stringResource(R.string.str_comments),
@@ -411,7 +411,7 @@ fun ManraCastScreen(
                         backdrop = backdrop,
                         size = barSize,
                     ) {
-                        Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, tint = cs.onSurface)
+                        Icon(SolarIcons.LineDuotone.ChatRoundLine.imageVector, contentDescription = null, tint = cs.onSurface)
                     }
                 }
             }
@@ -432,7 +432,7 @@ fun ManraCastScreen(
                     backdrop = backdrop,
                     size = barSize,
                 ) {
-                    Icon(Icons.Outlined.Close, contentDescription = null, tint = cs.onSurface)
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null, tint = cs.onSurface)
                 }
             }
 
@@ -482,7 +482,7 @@ fun ManraCastScreen(
                         size = barSize,
                     ) {
                         Icon(
-                            Icons.Outlined.Close,
+                            SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = null,
                             tint = cs.onSurfaceVariant,
                         )
@@ -539,7 +539,7 @@ fun ManraCastScreen(
                             AppLoadingIndicator(Modifier.size(24.dp))
                         } else {
                             Icon(
-                                Icons.AutoMirrored.Outlined.Send,
+                                SolarIcons.LineDuotone.Forward.imageVector,
                                 contentDescription = null,
                                 tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                             )
@@ -572,7 +572,7 @@ fun ManraCastScreen(
                 backdrop = backdrop,
                 size = barSize,
             ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
+                Icon(SolarIcons.LineDuotone.ArrowLeft.imageVector, contentDescription = null, tint = cs.onSurface)
             }
             Spacer(Modifier.weight(1f))
             if (!sidePanelOpen) {
@@ -584,7 +584,7 @@ fun ManraCastScreen(
                         size = barSize,
                     ) {
                         Icon(
-                            imageVector = if (p.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            imageVector = if (p.liked) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                             contentDescription = null,
                             tint = if (p.liked) cs.error else cs.onSurface,
                         )

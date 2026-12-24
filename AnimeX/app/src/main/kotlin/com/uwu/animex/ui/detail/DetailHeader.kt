@@ -18,13 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.RssFeed
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,6 +53,11 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.releaseYearLabel
 import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Rss
+import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
+import io.github.wolfeleo2.solaricons.lineduotone.Tv
 import kotlinx.coroutines.flow.map
 
 @Composable
@@ -182,7 +180,7 @@ internal fun Header(
                         },
                     )
                 } else {
-                    Icon(Icons.Outlined.PlayArrow, contentDescription = null)
+                    Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         when {
@@ -237,12 +235,12 @@ internal fun HeaderMeta(
                 )
             ).joinToString(" • ")
                 .takeIf { it.isNotEmpty() }
-                ?.let { Icons.Outlined.Tv to it },
+                ?.let { SolarIcons.LineDuotone.Tv.imageVector to it },
             m.status
                 .cleanInfo()
                 ?.let { AppStrings.airingStatus(it.toTitleCase()) }
-                ?.let { Icons.Outlined.RssFeed to it },
-            epCount.takeIf { it > 0 }?.let { Icons.Outlined.Timer to AppStrings.get(R.string.fmt_episodes_count, it) },
+                ?.let { SolarIcons.LineDuotone.Rss.imageVector to it },
+            epCount.takeIf { it > 0 }?.let { SolarIcons.LineDuotone.Stopwatch.imageVector to AppStrings.get(R.string.fmt_episodes_count, it) },
         )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         lines.forEach { (icon, text) ->
@@ -342,7 +340,7 @@ internal fun HeaderLandscape(
                             },
                         )
                     } else {
-                        Icon(Icons.Outlined.PlayArrow, contentDescription = null)
+                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(
                             when {

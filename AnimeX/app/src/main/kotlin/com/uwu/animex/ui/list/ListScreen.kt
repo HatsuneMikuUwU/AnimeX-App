@@ -18,21 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Eco
-import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.LocalFlorist
-import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -90,8 +75,23 @@ import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.GenresViewModel
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
-import kotlinx.coroutines.delay
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Broom
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar as CalendarLine
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarClose
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Filter
+import io.github.wolfeleo2.solaricons.lineduotone.Flower
+import io.github.wolfeleo2.solaricons.lineduotone.Grid2x2
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
+import io.github.wolfeleo2.solaricons.lineduotone.Leaf
+import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
+import io.github.wolfeleo2.solaricons.lineduotone.Rows2
+import io.github.wolfeleo2.solaricons.lineduotone.Snowflake
+import io.github.wolfeleo2.solaricons.lineduotone.Sun2
 import java.util.Calendar
+import kotlinx.coroutines.delay
 
 private enum class HistoryPhase { Pending, Empty, Content }
 
@@ -151,9 +151,9 @@ fun ListScreen(
                 },
                 trailingIcon =
                     when {
-                        key == "history" -> if (allHistory.isNotEmpty()) Icons.Outlined.DeleteSweep else null
-                        asList -> Icons.Outlined.GridView
-                        else -> Icons.Outlined.ViewAgenda
+                        key == "history" -> if (allHistory.isNotEmpty()) SolarIcons.LineDuotone.Broom.imageVector else null
+                        asList -> SolarIcons.LineDuotone.Grid2x2.imageVector
+                        else -> SolarIcons.LineDuotone.Rows2.imageVector
                     },
                 trailingDescription =
                     when {
@@ -189,7 +189,7 @@ fun ListScreen(
                         HistoryPhase.Pending -> Box(Modifier.fillMaxSize())
                         HistoryPhase.Empty ->
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.History,
+                                icon = SolarIcons.LineDuotone.HistoryLine.imageVector,
                                 title = AppStrings.get(R.string.str_you_haven_t_watched_anything_yet),
                                 message = AppStrings.get(R.string.str_anime_you_watch_will_appear_here),
                             )
@@ -214,7 +214,7 @@ fun ListScreen(
                         val list = data.filter { it.day.equals(todayLabel, true) }
                         if (list.isEmpty()) {
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.EventBusy,
+                                icon = SolarIcons.LineDuotone.CalendarClose.imageVector,
                                 title = AppStrings.get(R.string.str_schedule_is_empty),
                             )
                         } else {
@@ -235,7 +235,7 @@ fun ListScreen(
                     UiStateContent(state = homeState, onRetry = { homeVm.refresh() }) { data ->
                         if (data.waiting.isEmpty()) {
                             AnimatedEmptyState(
-                                icon = Icons.Outlined.SearchOff,
+                                icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector,
                                 title = AppStrings.get(R.string.str_no_results_found),
                             )
                         } else {
@@ -276,11 +276,11 @@ private val YEAR_SEASONS: List<Pair<String, String>>
 
 private fun seasonIcon(value: String): ImageVector =
     when (value) {
-        "spring" -> Icons.Outlined.LocalFlorist
-        "summer" -> Icons.Outlined.WbSunny
-        "fall" -> Icons.Outlined.Eco
-        "winter" -> Icons.Outlined.AcUnit
-        else -> Icons.Outlined.CalendarMonth
+        "spring" -> SolarIcons.LineDuotone.Flower.imageVector
+        "summer" -> SolarIcons.LineDuotone.Sun2.imageVector
+        "fall" -> SolarIcons.LineDuotone.Leaf.imageVector
+        "winter" -> SolarIcons.LineDuotone.Snowflake.imageVector
+        else -> SolarIcons.LineDuotone.CalendarLine.imageVector
     }
 
 @Composable
@@ -341,7 +341,7 @@ fun FilterListScreen(
                 )
                 DetailActionButton(enabled = true, onClick = hapticClick { asList = !asList }) {
                     Icon(
-                        if (asList) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
+                        if (asList) SolarIcons.LineDuotone.Grid2x2.imageVector else SolarIcons.LineDuotone.Rows2.imageVector,
                         contentDescription = if (asList) {
                             AppStrings.get(
                                 R.string.str_grid_view,
@@ -373,9 +373,9 @@ fun FilterListScreen(
                 trailingIcon = if (isYear) {
                     null
                 } else if (asList) {
-                    Icons.Outlined.GridView
+                    SolarIcons.LineDuotone.Grid2x2.imageVector
                 } else {
-                    Icons.Outlined.ViewAgenda
+                    SolarIcons.LineDuotone.Rows2.imageVector
                 },
                 trailingDescription = if (asList) {
                     AppStrings.get(
@@ -452,7 +452,7 @@ private fun GenreFilterButton(
         DetailActionButton(enabled = genres.isNotEmpty(), onClick = hapticClick { open = true }) {
             AppBadgedBox(count = selected.size) {
                 Icon(
-                    Icons.Outlined.FilterList,
+                    SolarIcons.LineDuotone.Filter.imageVector,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
@@ -466,7 +466,7 @@ private fun GenreFilterButton(
             if (selected.isNotEmpty()) {
                 FloatingGlassMenuItem(
                     text = { Text(AppStrings.get(R.string.str_clear_filter)) },
-                    leadingIcon = { Icon(Icons.Outlined.Close, contentDescription = null) },
+                    leadingIcon = { Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null) },
                     onClick = hapticClick { onClear() },
                 )
                 FloatingGlassMenuDivider()
@@ -477,7 +477,7 @@ private fun GenreFilterButton(
                 FloatingGlassMenuItem(
                     text = { Text(g.displayName, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal) },
                     leadingIcon = {
-                        if (on) Icon(Icons.Outlined.Check, contentDescription = null) else Spacer(Modifier.size(20.dp))
+                        if (on) Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = null) else Spacer(Modifier.size(20.dp))
                     },
                     onClick = hapticClick { onToggle(gid) },
                 )

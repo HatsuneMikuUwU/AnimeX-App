@@ -21,21 +21,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.Face
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Stars
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -80,9 +65,24 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.AnimeinProfileViewModel
-import kotlinx.coroutines.flow.distinctUntilChanged
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.CupStar
+import io.github.wolfeleo2.solaricons.lineduotone.Earth
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
+import io.github.wolfeleo2.solaricons.lineduotone.Letter
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.Logout2
+import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
+import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
+import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 internal const val LOAD_MORE_THRESHOLD_PX = 400
 
@@ -120,7 +120,7 @@ fun AnimeinProfileScreen(
     if (confirmLogout) {
         var logoutAllDevices by remember { mutableStateOf(false) }
         AppDialog(
-            icon = Icons.AutoMirrored.Outlined.Logout,
+            icon = SolarIcons.LineDuotone.Logout2.imageVector,
             onDismiss = { confirmLogout = false },
             title = AppStrings.get(R.string.str_log_out_of_animein),
             text = {
@@ -166,7 +166,7 @@ fun AnimeinProfileScreen(
     when (activeDialog) {
         AccountDialog.USERNAME -> {
             SingleFieldDialog(
-                icon = Icons.Outlined.Person,
+                icon = SolarIcons.LineDuotone.UserRounded.imageVector,
                 title = AppStrings.get(R.string.str_change_username),
                 initial = user?.username.orEmpty(),
                 busy = ui.accountBusy,
@@ -178,7 +178,7 @@ fun AnimeinProfileScreen(
         }
         AccountDialog.EMAIL -> {
             SingleFieldDialog(
-                icon = Icons.Outlined.Email,
+                icon = SolarIcons.LineDuotone.Letter.imageVector,
                 title = AppStrings.get(R.string.str_change_email),
                 initial = user?.email.orEmpty(),
                 keyboardType = KeyboardType.Email,
@@ -210,7 +210,7 @@ fun AnimeinProfileScreen(
                 {
                     DetailActionButton(enabled = true, onClick = hapticClick { confirmLogout = true }) {
                         Icon(
-                            Icons.AutoMirrored.Outlined.Logout,
+                            SolarIcons.LineDuotone.Logout2.imageVector,
                             contentDescription = AppStrings.get(R.string.str_log_out),
                             tint = cs.error,
                         )
@@ -256,7 +256,7 @@ fun AnimeinProfileScreen(
                             AccountActionRow(
                                 index = 0,
                                 count = 4,
-                                icon = Icons.Outlined.FavoriteBorder,
+                                icon = SolarIcons.LineDuotone.Heart.imageVector,
                                 title = AppStrings.get(R.string.str_favorites),
                                 subtitle = AppStrings.get(R.string.str_profile_favorites_subtitle),
                                 onClick = onOpenFavorites,
@@ -264,7 +264,7 @@ fun AnimeinProfileScreen(
                             AccountActionRow(
                                 index = 1,
                                 count = 4,
-                                icon = Icons.Outlined.History,
+                                icon = SolarIcons.LineDuotone.HistoryLine.imageVector,
                                 title = AppStrings.get(R.string.str_history),
                                 subtitle = AppStrings.get(R.string.str_profile_history_subtitle),
                                 onClick = onOpenHistory,
@@ -272,7 +272,7 @@ fun AnimeinProfileScreen(
                             AccountActionRow(
                                 index = 2,
                                 count = 4,
-                                icon = Icons.Outlined.Movie,
+                                icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
                                 title = AppStrings.get(R.string.str_cuplix),
                                 subtitle = AppStrings.get(R.string.str_profile_cuplix_subtitle),
                                 onClick = onOpenCuplix,
@@ -280,7 +280,7 @@ fun AnimeinProfileScreen(
                             AccountActionRow(
                                 index = 3,
                                 count = 4,
-                                icon = Icons.Outlined.Face,
+                                icon = SolarIcons.LineDuotone.SmileCircle.imageVector,
                                 title = AppStrings.get(R.string.str_waifu_collection),
                                 subtitle = AppStrings.get(R.string.str_profile_waifu_subtitle),
                                 onClick = onOpenWaifu,
@@ -348,7 +348,7 @@ fun AnimeinFavoritesScreen(
                 loaded = ui.favLoaded,
                 error = ui.favError,
                 loadingMore = ui.favLoadingMore,
-                emptyIcon = Icons.Outlined.FavoriteBorder,
+                emptyIcon = SolarIcons.LineDuotone.Heart.imageVector,
                 emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
                 emptyDescription = AppStrings.get(R.string.str_no_animein_favorites_desc),
                 errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),
@@ -463,7 +463,7 @@ fun AnimeinMyCuplixScreen(
         val clipId = target.id.orEmpty()
         val busy = clipId in ui.deletingCuplixIds
         AppDialog(
-            icon = Icons.Outlined.Delete,
+            icon = SolarIcons.LineDuotone.TrashBinTrash.imageVector,
             onDismiss = { if (!busy) deleteCuplixTarget = null },
             title = AppStrings.get(R.string.str_delete_cuplix_confirm),
             text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
@@ -530,7 +530,7 @@ private fun AnimeinStatsSection(
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.FavoriteBorder,
+                SolarIcons.LineDuotone.Heart.imageVector,
                 favValue,
                 AppStrings.get(R.string.str_favorites),
                 cs.primaryContainer,
@@ -539,7 +539,7 @@ private fun AnimeinStatsSection(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.Outlined.Visibility,
+                SolarIcons.LineDuotone.Eye.imageVector,
                 formatCount(user?.views ?: 0L),
                 AppStrings.get(R.string.str_profile_views),
                 cs.secondaryContainer,
@@ -550,7 +550,7 @@ private fun AnimeinStatsSection(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.Stars,
+                SolarIcons.LineDuotone.StarsMinimalistic.imageVector,
                 formatCount(user?.likes ?: 0L),
                 AppStrings.get(R.string.str_profile_likes),
                 cs.tertiaryContainer,
@@ -559,7 +559,7 @@ private fun AnimeinStatsSection(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.Outlined.EmojiEvents,
+                SolarIcons.LineDuotone.CupStar.imageVector,
                 formatCount(user?.contribs ?: 0L),
                 AppStrings.get(R.string.str_profile_contribs),
                 cs.primaryContainer,
@@ -587,7 +587,7 @@ private fun AnimeinAccountSettingsSection(
             AccountActionRow(
                 index = 0,
                 count = 4,
-                icon = Icons.Outlined.Person,
+                icon = SolarIcons.LineDuotone.UserRounded.imageVector,
                 title = AppStrings.get(R.string.str_change_username),
                 subtitle = user?.username.orEmpty().ifBlank { "—" },
                 onClick = onEditUsername,
@@ -595,7 +595,7 @@ private fun AnimeinAccountSettingsSection(
             AccountActionRow(
                 index = 1,
                 count = 4,
-                icon = Icons.Outlined.Email,
+                icon = SolarIcons.LineDuotone.Letter.imageVector,
                 title = AppStrings.get(R.string.str_change_email),
                 subtitle = user?.email.orEmpty().ifBlank { "—" },
                 onClick = onEditEmail,
@@ -603,7 +603,7 @@ private fun AnimeinAccountSettingsSection(
             AccountActionRow(
                 index = 2,
                 count = 4,
-                icon = Icons.Outlined.Lock,
+                icon = SolarIcons.LineDuotone.Lock.imageVector,
                 title = AppStrings.get(R.string.str_change_password),
                 subtitle = AppStrings.get(R.string.str_change_password_subtitle),
                 onClick = onEditPassword,
@@ -619,7 +619,7 @@ private fun AnimeinAccountSettingsSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                ShapedIconBadge(icon = Icons.Outlined.Public)
+                ShapedIconBadge(icon = SolarIcons.LineDuotone.Earth.imageVector)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         AppStrings.get(R.string.str_share_favorites),
@@ -678,7 +678,7 @@ internal fun AccountActionRow(
             )
         }
         Icon(
-            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            SolarIcons.LineDuotone.AltArrowRight.imageVector,
             contentDescription = null,
             tint = cs.onSurfaceVariant,
         )
@@ -734,7 +734,7 @@ private fun PasswordChangeDialog(
     val oldPass = rememberTextFieldState()
     val newPass = rememberTextFieldState()
     AppDialog(
-        icon = Icons.Outlined.Lock,
+        icon = SolarIcons.LineDuotone.Lock.imageVector,
         onDismiss = onDismiss,
         title = AppStrings.get(R.string.str_change_password),
         text = {

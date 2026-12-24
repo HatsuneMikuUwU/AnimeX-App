@@ -1,10 +1,5 @@
 package com.uwu.animex.ui.viewmodel
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FormatListNumbered
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
@@ -19,6 +14,11 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.ui.common.CuplixCardBadge
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.ListOrdered
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,10 +33,10 @@ enum class MovieCuplixSort(
     val icon: ImageVector,
     val cardBadge: CuplixCardBadge,
 ) {
-    Newest("NEW", R.string.str_latest, Icons.Outlined.Update, CuplixCardBadge.Views),
-    Likes("likes", R.string.str_cuplix_sort_likes, Icons.Outlined.ThumbUp, CuplixCardBadge.Likes),
-    Views("views", R.string.str_cuplix_sort_views, Icons.Outlined.Visibility, CuplixCardBadge.Views),
-    Episode("episode", R.string.str_episode, Icons.Outlined.FormatListNumbered, CuplixCardBadge.Episode),
+    Newest("NEW", R.string.str_latest, SolarIcons.LineDuotone.RefreshSquare.imageVector, CuplixCardBadge.Views),
+    Likes("likes", R.string.str_cuplix_sort_likes, SolarIcons.LineDuotone.Like.imageVector, CuplixCardBadge.Likes),
+    Views("views", R.string.str_cuplix_sort_views, SolarIcons.LineDuotone.Eye.imageVector, CuplixCardBadge.Views),
+    Episode("episode", R.string.str_episode, SolarIcons.LineDuotone.ListOrdered.imageVector, CuplixCardBadge.Episode),
 }
 
 @Immutable

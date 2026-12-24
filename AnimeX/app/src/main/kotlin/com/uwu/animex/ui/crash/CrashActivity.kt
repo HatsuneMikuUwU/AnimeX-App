@@ -34,11 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -96,8 +91,13 @@ import com.uwu.animex.ui.theme.AppTheme
 import com.uwu.animex.ui.theme.UiScaled
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Bug
+import io.github.wolfeleo2.solaricons.lineduotone.Copy
+import io.github.wolfeleo2.solaricons.lineduotone.Refresh
+import io.github.wolfeleo2.solaricons.lineduotone.Share
 import java.io.File
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 class CrashActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -228,7 +228,7 @@ private fun CrashScreen(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            Icons.Outlined.ContentCopy,
+                            SolarIcons.LineDuotone.Copy.imageVector,
                             contentDescription = stringResource(R.string.crash_log_copy),
                         )
                     }
@@ -237,7 +237,7 @@ private fun CrashScreen(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            Icons.Outlined.Share,
+                            SolarIcons.LineDuotone.Share.imageVector,
                             contentDescription = stringResource(R.string.str_share),
                         )
                     }
@@ -279,7 +279,7 @@ private fun CrashScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.BugReport,
+                                imageVector = SolarIcons.LineDuotone.Bug.imageVector,
                                 contentDescription = null,
                                 tint = cs.onErrorContainer,
                                 modifier = Modifier.size(26.dp),
@@ -361,7 +361,7 @@ private fun CrashScreen(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f).height(48.dp),
                     ) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(SolarIcons.LineDuotone.Copy.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.crash_log_copy))
                     }
@@ -370,7 +370,7 @@ private fun CrashScreen(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f).height(48.dp),
                     ) {
-                        Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(SolarIcons.LineDuotone.Share.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.str_share))
                     }
@@ -383,7 +383,7 @@ private fun CrashScreen(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(SolarIcons.LineDuotone.Refresh.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.crash_screen_restart))
                 }

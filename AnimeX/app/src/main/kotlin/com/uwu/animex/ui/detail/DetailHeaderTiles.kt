@@ -27,23 +27,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.Collections
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -78,8 +61,24 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
-import top.yukonga.miuix.kmp.squircle.squircleSurface
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.Buildings
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CupStar
+import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
+import io.github.wolfeleo2.solaricons.lineduotone.Gallery
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryWide
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
+import io.github.wolfeleo2.solaricons.lineduotone.Sun2
+import io.github.wolfeleo2.solaricons.lineduotone.Translate
 import java.util.Locale
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 internal val InfoCardShape = RoundedCornerShape(24.dp)
 
@@ -127,7 +126,7 @@ internal fun StatStrip(
                 StripItem(
                     label = AppStrings.get(R.string.str_score),
                     value = String.format(Locale.US, "%.2f", score),
-                    icon = Icons.Outlined.Star,
+                    icon = SolarIcons.LineDuotone.Star.imageVector,
                     container = scheme.primaryContainer,
                     content = scheme.onPrimaryContainer,
                 )
@@ -141,7 +140,7 @@ internal fun StatStrip(
                 StripItem(
                     label = AppStrings.get(R.string.str_score),
                     value = "$score%",
-                    icon = Icons.Outlined.Star,
+                    icon = SolarIcons.LineDuotone.Star.imageVector,
                     container = scheme.primaryContainer,
                     content = scheme.onPrimaryContainer,
                 )
@@ -165,7 +164,7 @@ internal fun StatStrip(
                 StripItem(
                     label = AppStrings.get(R.string.str_score),
                     value = score,
-                    icon = Icons.Outlined.Star,
+                    icon = SolarIcons.LineDuotone.Star.imageVector,
                     container = scheme.primaryContainer,
                     content = scheme.onPrimaryContainer,
                 )
@@ -174,7 +173,7 @@ internal fun StatStrip(
                 StripItem(
                     AppStrings.get(R.string.str_views),
                     fmtNum(m.views),
-                    Icons.Outlined.PlayCircleOutline,
+                    SolarIcons.LineDuotone.PlayCircle.imageVector,
                     scheme.primaryContainer,
                     scheme.onPrimaryContainer,
                 )
@@ -185,7 +184,7 @@ internal fun StatStrip(
                 StripItem(
                     AppStrings.get(R.string.str_duration),
                     AppStrings.animeDuration(it),
-                    Icons.Outlined.Timer,
+                    SolarIcons.LineDuotone.Stopwatch.imageVector,
                     neutral,
                     onNeutral,
                     colored = false,
@@ -195,7 +194,7 @@ internal fun StatStrip(
                 StripItem(
                     AppStrings.get(R.string.str_favorites),
                     fmtNum(m.favorites),
-                    Icons.Outlined.FavoriteBorder,
+                    SolarIcons.LineDuotone.Heart.imageVector,
                     scheme.secondaryContainer,
                     scheme.onSecondaryContainer,
                 )
@@ -208,7 +207,7 @@ internal fun StatStrip(
                     StripItem(
                         AppStrings.get(R.string.str_season),
                         AppStrings.animeSeason(it),
-                        Icons.Outlined.WbSunny,
+                        SolarIcons.LineDuotone.Sun2.imageVector,
                         neutral,
                         onNeutral,
                         colored = false,
@@ -218,7 +217,7 @@ internal fun StatStrip(
                 StripItem(
                     AppStrings.get(R.string.str_studios),
                     it,
-                    Icons.Outlined.Business,
+                    SolarIcons.LineDuotone.Buildings.imageVector,
                     scheme.tertiaryContainer,
                     scheme.onTertiaryContainer,
                 )
@@ -231,7 +230,7 @@ internal fun StatStrip(
                     StripItem(
                         AppStrings.get(R.string.nav_schedule),
                         it.joinToString(" • "),
-                        Icons.Outlined.Schedule,
+                        SolarIcons.LineDuotone.ClockCircle.imageVector,
                         neutral,
                         onNeutral,
                         colored = false,
@@ -419,7 +418,7 @@ internal fun SynonymsTile(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_alternative_titles), Icons.Outlined.Translate)
+            CardLabel(AppStrings.get(R.string.str_alternative_titles), SolarIcons.LineDuotone.Translate.imageVector)
             FlowRow(
                 modifier = Modifier.padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -457,7 +456,7 @@ internal fun ExpandableSynopsis(
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_synopsis), Icons.Outlined.Description)
+            CardLabel(AppStrings.get(R.string.str_synopsis), SolarIcons.LineDuotone.DocumentText.imageVector)
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -489,7 +488,7 @@ internal fun ExpandableSynopsis(
                             style = MaterialTheme.typography.labelLarge,
                         )
                         Icon(
-                            Icons.Outlined.ExpandMore,
+                            SolarIcons.LineDuotone.AltArrowDown.imageVector,
                             contentDescription = if (expanded) {
                                 AppStrings.get(
                                     R.string.str_close_synopsis,
@@ -525,14 +524,14 @@ internal fun GalleryEntryRow(
         GalleryEntryCard(
             label = label,
             value = stringResource(R.string.gallery_poster_short),
-            icon = Icons.Outlined.PhotoLibrary,
+            icon = SolarIcons.LineDuotone.GalleryWide.imageVector,
             onClick = onOpenPosters,
             modifier = Modifier.weight(1f),
         )
         GalleryEntryCard(
             label = label,
             value = stringResource(R.string.gallery_cover_short),
-            icon = Icons.Outlined.Collections,
+            icon = SolarIcons.LineDuotone.Gallery.imageVector,
             onClick = onOpenCovers,
             modifier = Modifier.weight(1f),
         )
@@ -559,7 +558,7 @@ internal fun CuplixEntryRow(
             GalleryEntryCard(
                 label = stringResource(R.string.str_cuplix),
                 value = stringResource(R.string.str_cuplix_anime_entry),
-                icon = Icons.Outlined.Movie,
+                icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
                 onClick = onOpenCuplix,
                 modifier = Modifier.weight(1f),
             )
@@ -567,7 +566,7 @@ internal fun CuplixEntryRow(
         GalleryEntryCard(
             label = stringResource(R.string.str_profile_contribs),
             value = stringResource(R.string.str_contributors_anime_entry),
-            icon = Icons.Outlined.EmojiEvents,
+            icon = SolarIcons.LineDuotone.CupStar.imageVector,
             onClick = onOpenContributors,
             modifier = Modifier.weight(1f),
         )
@@ -603,7 +602,7 @@ private fun GalleryEntryCard(
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    imageVector = SolarIcons.LineDuotone.AltArrowRight.imageVector,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),

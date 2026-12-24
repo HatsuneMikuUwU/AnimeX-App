@@ -32,13 +32,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.ImageSearch
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.NorthWest
-import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -98,6 +91,12 @@ import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.SearchViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeftUp
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryCheck
+import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -169,13 +168,13 @@ fun SearchHistoryList(
                 }
             all.isEmpty() && typed.isBlank() ->
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.History,
+                    icon = SolarIcons.LineDuotone.History.imageVector,
                     title = AppStrings.get(R.string.str_nothing_searched_yet),
                     message = AppStrings.get(R.string.str_your_search_history_will_appear_here),
                 )
             else ->
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.SearchOff,
+                    icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector,
                     title = AppStrings.get(R.string.str_no_connection),
                     message = AppStrings.get(R.string.str_try_using_different_keywords),
                 )
@@ -266,7 +265,7 @@ fun SearchHistoryList(
                     }
                     IconButton(onClick = hapticClick { onFill(title) }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
-                            Icons.Outlined.NorthWest,
+                            SolarIcons.LineDuotone.ArrowLeftUp.imageVector,
                             contentDescription = null,
                             tint = cs.onSurfaceVariant,
                         )
@@ -327,7 +326,7 @@ fun SearchHistoryList(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            Icons.Outlined.History,
+                            SolarIcons.LineDuotone.History.imageVector,
                             contentDescription = null,
                             tint = cs.onPrimary,
                             modifier = Modifier.size(20.dp),
@@ -347,7 +346,7 @@ fun SearchHistoryList(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            Icons.Outlined.Close,
+                            SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = AppStrings.get(R.string.action_delete),
                             tint = cs.onSurfaceVariant,
                         )
@@ -502,7 +501,7 @@ private fun BrowseCategories(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 } else {
-                    Icon(Icons.Outlined.ImageSearch, contentDescription = AppStrings.get(R.string.str_search_by_image))
+                    Icon(SolarIcons.LineDuotone.GalleryCheck.imageVector, contentDescription = AppStrings.get(R.string.str_search_by_image))
                 }
             },
             text = {

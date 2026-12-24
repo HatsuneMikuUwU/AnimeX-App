@@ -18,11 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FormatListNumbered
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +42,11 @@ import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.ListOrdered
+import io.github.wolfeleo2.solaricons.lineduotone.Play
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
@@ -153,7 +153,7 @@ fun CuplixCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.PlayArrow,
+                    SolarIcons.LineDuotone.Play.imageVector,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(30.dp),
@@ -167,19 +167,19 @@ fun CuplixCard(
                             null
                         } else {
                             cuplixCountText(clip.count_views)?.let {
-                                Icons.Outlined.Visibility to
+                                SolarIcons.LineDuotone.Eye.imageVector to
                                     it
                             }
                         }
                     CuplixCardBadge.Likes ->
-                        if (hideStats) null else cuplixCountText(clip.count_likes)?.let { Icons.Outlined.ThumbUp to it }
+                        if (hideStats) null else cuplixCountText(clip.count_likes)?.let { SolarIcons.LineDuotone.Like.imageVector to it }
                     CuplixCardBadge.Episode ->
                         clip.episode
                             ?.trim()
                             ?.takeIf { it.isNotBlank() }
                             ?.let { ep ->
                                 val label = if (ep.startsWith("Ep", ignoreCase = true)) ep else "Ep $ep"
-                                Icons.Outlined.FormatListNumbered to label
+                                SolarIcons.LineDuotone.ListOrdered.imageVector to label
                             }
                 }
             if (badgeContent != null) {

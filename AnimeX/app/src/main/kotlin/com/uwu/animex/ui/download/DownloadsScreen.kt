@@ -20,13 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Error
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,6 +66,13 @@ import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowUp
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
 
 @Composable
 fun DownloadStatusButton(
@@ -110,7 +110,7 @@ fun DownloadStatusButton(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (item == null) {
-                StatusIcon(Icons.Outlined.Download, AppStrings.get(R.string.str_download))
+                StatusIcon(SolarIcons.LineDuotone.Download.imageVector, AppStrings.get(R.string.str_download))
             } else {
                 when (item.status) {
                     Downloads.Status.QUEUED ->
@@ -124,16 +124,16 @@ fun DownloadStatusButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> StatusIcon(Icons.Outlined.Pause, AppStrings.get(R.string.str_paused))
+                    Downloads.Status.PAUSED -> StatusIcon(SolarIcons.LineDuotone.Pause.imageVector, AppStrings.get(R.string.str_paused))
                     Downloads.Status.COMPLETED ->
                         StatusIcon(
-                            Icons.Outlined.CheckCircle,
+                            SolarIcons.LineDuotone.CheckCircle.imageVector,
                             AppStrings.get(R.string.str_download_complete),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     Downloads.Status.FAILED ->
                         StatusIcon(
-                            Icons.Outlined.Error,
+                            SolarIcons.LineDuotone.DangerCircle.imageVector,
                             AppStrings.get(R.string.str_failed),
                             tint = MaterialTheme.colorScheme.error,
                         )
@@ -294,7 +294,7 @@ fun DownloadsScreen(
         }
     if (groups.isEmpty()) {
         AnimatedEmptyState(
-            icon = Icons.Outlined.Download,
+            icon = SolarIcons.LineDuotone.Download.imageVector,
             title = AppStrings.get(R.string.str_no_downloads_yet),
             message = AppStrings.get(R.string.str_download_episodes_from_the_detail_page),
         )
@@ -446,7 +446,7 @@ private fun DownloadGroupCard(
                     )
                 }
                 Icon(
-                    if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                    if (expanded) SolarIcons.LineDuotone.AltArrowUp.imageVector else SolarIcons.LineDuotone.AltArrowDown.imageVector,
                     contentDescription = if (expanded) {
                         AppStrings.get(
                             R.string.str_close_episode_list,

@@ -6,13 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.OpenInBrowser
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -25,6 +18,13 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.SheetOptionItem
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckRead
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Export
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
+import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
 import kotlin.math.abs
 
 internal fun List<Server>.bestDirect(): Server? {
@@ -65,21 +65,21 @@ internal fun EpisodeActionSheet(
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             val actions =
                 buildList {
-                    add(Triple(Icons.Outlined.OpenInBrowser, AppStrings.get(R.string.str_play_in_browser), onBrowser))
+                    add(Triple(SolarIcons.LineDuotone.Export.imageVector, AppStrings.get(R.string.str_play_in_browser), onBrowser))
                     add(
                         Triple(
-                            Icons.AutoMirrored.Outlined.OpenInNew,
+                            SolarIcons.LineDuotone.SquareShareLine.imageVector,
                             AppStrings.get(R.string.str_play_in_external_player),
                             onExternal,
                         ),
                     )
                     if (onDiscussion != null) {
-                        add(Triple(Icons.Outlined.Forum, AppStrings.get(R.string.str_episode_comments), onDiscussion))
+                        add(Triple(SolarIcons.LineDuotone.Dialog2.imageVector, AppStrings.get(R.string.str_episode_comments), onDiscussion))
                     }
                     if (!watched) {
                         add(
                             Triple(
-                                Icons.Outlined.Visibility,
+                                SolarIcons.LineDuotone.Eye.imageVector,
                                 AppStrings.get(R.string.str_mark_as_watched),
                                 onToggleWatched,
                             ),
@@ -87,7 +87,7 @@ internal fun EpisodeActionSheet(
                     } else if (canUnwatch) {
                         add(
                             Triple(
-                                Icons.Outlined.VisibilityOff,
+                                SolarIcons.LineDuotone.EyeClosed.imageVector,
                                 AppStrings.get(R.string.str_mark_as_unwatched),
                                 onToggleWatched,
                             ),
@@ -96,7 +96,7 @@ internal fun EpisodeActionSheet(
                     if (canMarkUpTo && (!watched || canUnwatch)) {
                         add(
                             Triple(
-                                Icons.Outlined.DoneAll,
+                                SolarIcons.LineDuotone.CheckRead.imageVector,
                                 AppStrings.get(R.string.str_mark_watched_up_to_this_episode),
                                 onWatchedUpTo,
                             ),

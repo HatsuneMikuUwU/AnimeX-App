@@ -18,19 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.SortByAlpha
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -107,6 +94,18 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.local.LocalBookmarkList
 import com.uwu.animex.ui.local.LocalProgressCard
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarDate
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.Link
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
+import io.github.wolfeleo2.solaricons.lineduotone.Repeat
+import io.github.wolfeleo2.solaricons.lineduotone.SortAlphabetically
+import io.github.wolfeleo2.solaricons.lineduotone.SortFromTopToBottom
+import io.github.wolfeleo2.solaricons.lineduotone.Star
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -120,8 +119,8 @@ private enum class BookmarkFilter(
     ON_HOLD({ WatchStatus.ON_HOLD.label }, WatchStatus.ON_HOLD, WatchStatus.ON_HOLD.icon),
     DROPPED({ WatchStatus.DROPPED.label }, WatchStatus.DROPPED, WatchStatus.DROPPED.icon),
     PLAN_TO_WATCH({ WatchStatus.PLAN_TO_WATCH.label }, WatchStatus.PLAN_TO_WATCH, WatchStatus.PLAN_TO_WATCH.icon),
-    REWATCHING({ AppStrings.get(R.string.str_rewatching) }, null, Icons.Outlined.Repeat),
-    FAVORITE({ AppStrings.get(R.string.str_favorites) }, null, Icons.Outlined.FavoriteBorder),
+    REWATCHING({ AppStrings.get(R.string.str_rewatching) }, null, SolarIcons.LineDuotone.Repeat.imageVector),
+    FAVORITE({ AppStrings.get(R.string.str_favorites) }, null, SolarIcons.LineDuotone.Heart.imageVector),
     ;
 
     val label: String
@@ -282,7 +281,7 @@ fun BookmarkScreen(
 
             picking?.let { (entry, candidates) ->
                 AppDialog(
-                    icon = Icons.Outlined.Link,
+                    icon = SolarIcons.LineDuotone.Link.imageVector,
                     onDismiss = { picking = null },
                     title = AppStrings.get(R.string.str_pick_the_best_match),
                     text = {
@@ -583,14 +582,14 @@ fun BookmarkScreen(
 private val ListSorting.icon: ImageVector
     get() =
         when (this) {
-            ListSorting.UpdatedNew -> Icons.Outlined.Update
-            ListSorting.UpdatedOld -> Icons.Outlined.History
-            ListSorting.AlphabeticalA -> Icons.Outlined.SortByAlpha
-            ListSorting.AlphabeticalZ -> Icons.AutoMirrored.Outlined.Sort
-            ListSorting.RatingHigh -> Icons.Outlined.Star
-            ListSorting.RatingLow -> Icons.Outlined.StarBorder
-            ListSorting.ReleaseDateNew -> Icons.Outlined.CalendarMonth
-            ListSorting.ReleaseDateOld -> Icons.Outlined.CalendarToday
+            ListSorting.UpdatedNew -> SolarIcons.LineDuotone.RefreshSquare.imageVector
+            ListSorting.UpdatedOld -> SolarIcons.LineDuotone.History.imageVector
+            ListSorting.AlphabeticalA -> SolarIcons.LineDuotone.SortAlphabetically.imageVector
+            ListSorting.AlphabeticalZ -> SolarIcons.LineDuotone.SortFromTopToBottom.imageVector
+            ListSorting.RatingHigh -> SolarIcons.LineDuotone.Star.imageVector
+            ListSorting.RatingLow -> SolarIcons.LineDuotone.Star.imageVector
+            ListSorting.ReleaseDateNew -> SolarIcons.LineDuotone.Calendar.imageVector
+            ListSorting.ReleaseDateOld -> SolarIcons.LineDuotone.CalendarDate.imageVector
         }
 
 private val LibraryItem.malId: Int get() = syncId.toIntOrNull() ?: 0
@@ -743,7 +742,7 @@ private fun MalCard(
 @Composable
 internal fun BookmarkEmptyState(filterLabel: String) =
     AnimatedEmptyState(
-        icon = Icons.Outlined.BookmarkBorder,
+        icon = SolarIcons.LineDuotone.Bookmark.imageVector,
         title = AppStrings.get(R.string.fmt_no_anime_in_yet, filterLabel),
         message = AppStrings.get(R.string.str_save_your_favorite_anime_here_so),
     )

@@ -23,10 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,9 +98,13 @@ import com.uwu.animex.ui.player.PlayerResize
 import com.uwu.animex.ui.player.VideoEffectApplier
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 private const val HOLD_MS = 250L
 private const val BUFFER_MIN_MS = 5_000
@@ -145,7 +145,7 @@ internal fun ClipViewsChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ShadowIcon(Icons.Outlined.Visibility, null, size = 16.dp)
+        ShadowIcon(SolarIcons.LineDuotone.Eye.imageVector, null, size = 16.dp)
         Text(
             AppStrings.get(R.string.fmt_views, views),
             color = Color.White,
@@ -597,7 +597,7 @@ internal fun CuplixClipPage(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = if (flashShowsPause) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                imageVector = if (flashShowsPause) SolarIcons.LineDuotone.Pause.imageVector else SolarIcons.LineDuotone.Play.imageVector,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(46.dp),

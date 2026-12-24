@@ -30,25 +30,6 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Shuffle
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -113,6 +94,24 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.AdminNotifyViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.BellRing
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
+import io.github.wolfeleo2.solaricons.lineduotone.Key
+import io.github.wolfeleo2.solaricons.lineduotone.Link
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.LockUnlocked
+import io.github.wolfeleo2.solaricons.lineduotone.Megaphone
+import io.github.wolfeleo2.solaricons.lineduotone.MusicNote
+import io.github.wolfeleo2.solaricons.lineduotone.Shuffle
+import io.github.wolfeleo2.solaricons.lineduotone.SmartphoneUpdate
+import io.github.wolfeleo2.solaricons.lineduotone.StarShine
+import io.github.wolfeleo2.solaricons.lineduotone.Stars
+import io.github.wolfeleo2.solaricons.lineduotone.TextHeading
 
 @Composable
 fun AdminNotifyScreen(
@@ -192,7 +191,7 @@ fun AdminNotifyScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                trailingIcon = if (config.isConfigured) Icons.Outlined.Lock else null,
+                trailingIcon = if (config.isConfigured) SolarIcons.LineDuotone.Lock.imageVector else null,
                 trailingDescription = stringResource(R.string.str_lock),
                 onTrailingClick = { showLockDialog = true },
             )
@@ -217,7 +216,7 @@ fun AdminNotifyScreen(
                             Modifier.fillMaxWidth().padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            ShapedIconBadge(Icons.Outlined.Lock, style = BadgeStyle.Default)
+                            ShapedIconBadge(SolarIcons.LineDuotone.Lock.imageVector, style = BadgeStyle.Default)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -253,7 +252,7 @@ fun AdminNotifyScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 ShapedIconBadge(
-                                    Icons.Outlined.Key,
+                                    SolarIcons.LineDuotone.Key.imageVector,
                                     contentDescription = stringResource(R.string.admin_notify_code_label),
                                 )
                                 OutlinedSecureTextField(
@@ -265,7 +264,7 @@ fun AdminNotifyScreen(
                                     trailingIcon = {
                                         IconButton(onClick = { showCode = !showCode }) {
                                             Icon(
-                                                if (showCode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                                if (showCode) SolarIcons.LineDuotone.EyeClosed.imageVector else SolarIcons.LineDuotone.Eye.imageVector,
                                                 contentDescription =
                                                     stringResource(
                                                         if (showCode) R.string.str_hide_password else R.string.str_show_password,
@@ -292,7 +291,7 @@ fun AdminNotifyScreen(
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.admin_notify_unlocking))
                             } else {
-                                Icon(Icons.Outlined.LockOpen, contentDescription = null)
+                                Icon(SolarIcons.LineDuotone.LockUnlocked.imageVector, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.admin_notify_unlock_button))
                             }
@@ -304,7 +303,7 @@ fun AdminNotifyScreen(
                             Modifier.fillMaxWidth().padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            ShapedIconBadge(Icons.Outlined.CheckCircle, style = BadgeStyle.Selected)
+                            ShapedIconBadge(SolarIcons.LineDuotone.CheckCircle.imageVector, style = BadgeStyle.Selected)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -378,9 +377,9 @@ fun AdminNotifyScreen(
                                     Icon(
                                         imageVector =
                                             when (selectedType) {
-                                                AdminNotifyType.DEV_ANNOUNCEMENT -> Icons.Outlined.Campaign
-                                                AdminNotifyType.APP_UPDATE_STABLE -> Icons.Outlined.SystemUpdate
-                                                AdminNotifyType.APP_UPDATE_DEV -> Icons.Outlined.NewReleases
+                                                AdminNotifyType.DEV_ANNOUNCEMENT -> SolarIcons.LineDuotone.Megaphone.imageVector
+                                                AdminNotifyType.APP_UPDATE_STABLE -> SolarIcons.LineDuotone.SmartphoneUpdate.imageVector
+                                                AdminNotifyType.APP_UPDATE_DEV -> SolarIcons.LineDuotone.StarShine.imageVector
                                             },
                                         contentDescription = null,
                                         tint = cs.primary,
@@ -419,7 +418,7 @@ fun AdminNotifyScreen(
                         AdminFieldRow(
                             state = titleState,
                             label = stringResource(R.string.admin_notify_field_title),
-                            icon = Icons.Outlined.Title,
+                            icon = SolarIcons.LineDuotone.TextHeading.imageVector,
                             shape = groupedItemShape(0, 3),
                             enabled = !sending,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -427,7 +426,7 @@ fun AdminNotifyScreen(
                         AdminFieldRow(
                             state = bodyState,
                             label = stringResource(R.string.admin_notify_field_body),
-                            icon = Icons.Outlined.Description,
+                            icon = SolarIcons.LineDuotone.DocumentText.imageVector,
                             shape = groupedItemShape(1, 3),
                             enabled = !sending,
                             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
@@ -435,7 +434,7 @@ fun AdminNotifyScreen(
                         AdminFieldRow(
                             state = urlState,
                             label = stringResource(R.string.admin_notify_field_url),
-                            icon = Icons.Outlined.Link,
+                            icon = SolarIcons.LineDuotone.Link.imageVector,
                             shape = groupedItemShape(2, 3),
                             enabled = !sending,
                             keyboardOptions = KeyboardOptions(
@@ -447,7 +446,7 @@ fun AdminNotifyScreen(
                         AdminFieldRow(
                             state = versionState,
                             label = stringResource(R.string.admin_notify_field_version),
-                            icon = Icons.Outlined.SystemUpdate,
+                            icon = SolarIcons.LineDuotone.SmartphoneUpdate.imageVector,
                             shape = SingleItemShape,
                             enabled = !sending,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -503,7 +502,7 @@ fun AdminNotifyScreen(
                             enabled = !sending,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
                         ) {
-                            Icon(Icons.Outlined.NotificationsActive, contentDescription = null)
+                            Icon(SolarIcons.LineDuotone.BellRing.imageVector, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.admin_notify_test_local))
                         }
@@ -519,7 +518,7 @@ fun AdminNotifyScreen(
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.admin_notify_sending))
                             } else {
-                                Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null)
+                                Icon(SolarIcons.LineDuotone.Forward.imageVector, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.admin_notify_send_button))
                             }
@@ -532,7 +531,7 @@ fun AdminNotifyScreen(
 
     if (showLockDialog) {
         AppDialog(
-            icon = Icons.Outlined.Lock,
+            icon = SolarIcons.LineDuotone.Lock.imageVector,
             onDismiss = { showLockDialog = false },
             title = stringResource(R.string.admin_notify_lock_title),
             text = { Text(stringResource(R.string.admin_notify_lock_body)) },
@@ -571,7 +570,7 @@ fun AdminNotifyScreen(
                 "v${versionState.text.toString().trim().removePrefix("v").removePrefix("V")}"
             }
         AppDialog(
-            icon = Icons.AutoMirrored.Outlined.Send,
+            icon = SolarIcons.LineDuotone.Forward.imageVector,
             onDismiss = { showConfirmSend = false },
             title = stringResource(R.string.admin_notify_confirm_title),
             text = {
@@ -617,7 +616,7 @@ private fun GreetingPresetsCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ShapedIconBadge(Icons.Outlined.MusicNote, style = BadgeStyle.Selected)
+                ShapedIconBadge(SolarIcons.LineDuotone.MusicNote.imageVector, style = BadgeStyle.Selected)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -661,7 +660,7 @@ private fun GreetingPresetsCard(
                     enabled = enabled,
                     modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                 ) {
-                    Icon(Icons.Outlined.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(SolarIcons.LineDuotone.Shuffle.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.str_random),
@@ -675,7 +674,7 @@ private fun GreetingPresetsCard(
                     enabled = enabled,
                     modifier = Modifier.weight(1.25f).heightIn(min = 44.dp),
                 ) {
-                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(SolarIcons.LineDuotone.Stars.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.admin_notify_preset_browse),
@@ -761,7 +760,7 @@ private fun GreetingPresetSheet(
                         )
                         if (isCurrent) {
                             Icon(
-                                imageVector = Icons.Outlined.Check,
+                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
                                 contentDescription = null,
                                 tint = cs.primary,
                                 modifier = Modifier.size(20.dp),

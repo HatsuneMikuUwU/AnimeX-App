@@ -17,16 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.LocalOffer
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -71,6 +61,16 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.MovieEditInfoViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarCheck
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarMark
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
+import io.github.wolfeleo2.solaricons.lineduotone.TagPrice
+import io.github.wolfeleo2.solaricons.lineduotone.TextHeading
+import io.github.wolfeleo2.solaricons.lineduotone.Translate
+import io.github.wolfeleo2.solaricons.lineduotone.Widget4
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -84,49 +84,49 @@ internal enum class MovieEditField(
         apiType = "title",
         labelRes = R.string.str_edit_info_field_title,
         hintRes = R.string.str_edit_info_hint_title,
-        icon = Icons.Outlined.Title,
+        icon = SolarIcons.LineDuotone.TextHeading.imageVector,
     ),
     SYNONYMS(
         apiType = "synonyms",
         labelRes = R.string.str_edit_info_field_synonyms,
         hintRes = R.string.str_edit_info_hint_synonyms,
-        icon = Icons.Outlined.Translate,
+        icon = SolarIcons.LineDuotone.Translate.imageVector,
     ),
     SYNOPSIS(
         apiType = "synopsis",
         labelRes = R.string.str_synopsis,
         hintRes = R.string.str_edit_info_hint_synopsis,
-        icon = Icons.Outlined.Description,
+        icon = SolarIcons.LineDuotone.DocumentText.imageVector,
     ),
     TYPE(
         apiType = "type",
         labelRes = R.string.str_edit_info_field_type,
         hintRes = R.string.str_edit_info_hint_type,
-        icon = Icons.Outlined.Category,
+        icon = SolarIcons.LineDuotone.Widget4.imageVector,
     ),
     AIRED_START(
         apiType = "aired_start",
         labelRes = R.string.str_edit_info_field_aired_start,
         hintRes = R.string.str_edit_info_hint_date,
-        icon = Icons.Outlined.Event,
+        icon = SolarIcons.LineDuotone.CalendarMark.imageVector,
     ),
     AIRED_END(
         apiType = "aired_end",
         labelRes = R.string.str_edit_info_field_aired_end,
         hintRes = R.string.str_edit_info_hint_date,
-        icon = Icons.Outlined.EventAvailable,
+        icon = SolarIcons.LineDuotone.CalendarCheck.imageVector,
     ),
     STUDIO(
         apiType = "studio",
         labelRes = R.string.str_edit_info_field_studio,
         hintRes = R.string.str_edit_info_hint_studio,
-        icon = Icons.Outlined.Movie,
+        icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
     ),
     GENRE(
         apiType = "genre",
         labelRes = R.string.str_edit_info_field_genre,
         hintRes = R.string.str_edit_info_hint_genre,
-        icon = Icons.Outlined.LocalOffer,
+        icon = SolarIcons.LineDuotone.TagPrice.imageVector,
     ),
 }
 
@@ -390,7 +390,7 @@ private fun MovieEditFieldMenu(
                         )
                     }
                     Icon(
-                        imageVector = Icons.Outlined.ChevronRight,
+                        imageVector = SolarIcons.LineDuotone.AltArrowRight.imageVector,
                         contentDescription = null,
                         tint = cs.onSurfaceVariant,
                     )

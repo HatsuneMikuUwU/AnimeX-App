@@ -25,10 +25,6 @@ import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -77,10 +73,14 @@ import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberHomeCardScale
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.resolvedPoster
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Fire
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import kotlin.math.absoluteValue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
-import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -133,7 +133,7 @@ fun HotBlock(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            Icons.Outlined.LocalFireDepartment,
+                            SolarIcons.LineDuotone.Fire.imageVector,
                             null,
                             Modifier.size(12.dp),
                             tint = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -149,7 +149,7 @@ fun HotBlock(
                     }
                     if (!hideStats) {
                         OverlayChip(
-                            Icons.Outlined.FavoriteBorder,
+                            SolarIcons.LineDuotone.Heart.imageVector,
                             fmtNum(m.favorites),
                             MaterialTheme.colorScheme.tertiary,
                             Modifier.align(Alignment.BottomEnd).padding(8.dp),
@@ -467,7 +467,7 @@ fun RandomPreviewPager(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            Icons.Outlined.PlayArrow,
+                            SolarIcons.LineDuotone.Play.imageVector,
                             contentDescription = null,
                             modifier = Modifier.size(28.dp),
                         )

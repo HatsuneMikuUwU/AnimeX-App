@@ -17,13 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.Leaderboard
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,6 +42,13 @@ import com.uwu.animex.ui.viewmodel.TrackerRanking
 import com.uwu.animex.ui.viewmodel.TrackerScoreBucket
 import com.uwu.animex.ui.viewmodel.TrackerStatusBucket
 import com.uwu.animex.ui.viewmodel.TrackerTag
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Chart2
+import io.github.wolfeleo2.solaricons.lineduotone.CupStar
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
+import io.github.wolfeleo2.solaricons.lineduotone.Hashtag
+import io.github.wolfeleo2.solaricons.lineduotone.Ranking
 import java.util.Locale
 
 @Composable
@@ -63,7 +63,7 @@ internal fun TrackerStatsCard(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(title, Icons.Outlined.Leaderboard)
+            CardLabel(title, SolarIcons.LineDuotone.Ranking.imageVector)
             StaggeredTwoColumnGrid(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 spacing = 8.dp,
@@ -107,7 +107,7 @@ internal fun TrackerRankingsCard(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_rankings), Icons.Outlined.EmojiEvents)
+            CardLabel(AppStrings.get(R.string.str_rankings), SolarIcons.LineDuotone.CupStar.imageVector)
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -185,7 +185,7 @@ internal fun TrackerDistributionCard(
         ) {
             if (scoreDistribution.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CardLabel(AppStrings.get(R.string.str_score_distribution), Icons.Outlined.BarChart)
+                    CardLabel(AppStrings.get(R.string.str_score_distribution), SolarIcons.LineDuotone.Chart2.imageVector)
                     val maxAmount = scoreDistribution.maxOf { it.amount }.coerceAtLeast(1)
                     Row(
                         modifier = Modifier.fillMaxWidth().height(92.dp),
@@ -235,7 +235,7 @@ internal fun TrackerDistributionCard(
             if (statusDistribution.isNotEmpty()) {
                 val total = statusDistribution.sumOf { it.amount }.coerceAtLeast(1)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CardLabel(AppStrings.get(R.string.str_status_distribution), Icons.Outlined.Leaderboard)
+                    CardLabel(AppStrings.get(R.string.str_status_distribution), SolarIcons.LineDuotone.Ranking.imageVector)
                     Row(
                         modifier =
                             Modifier
@@ -319,7 +319,7 @@ internal fun TrackerTagsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CardLabel(AppStrings.get(R.string.str_tags), Icons.Outlined.Tag)
+                CardLabel(AppStrings.get(R.string.str_tags), SolarIcons.LineDuotone.Hashtag.imageVector)
                 if (spoilerCount > 0) {
                     Surface(
                         onClick = hapticClick { showSpoilers = !showSpoilers },
@@ -332,7 +332,7 @@ internal fun TrackerTagsCard(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                imageVector = if (showSpoilers) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                imageVector = if (showSpoilers) SolarIcons.LineDuotone.EyeClosed.imageVector else SolarIcons.LineDuotone.Eye.imageVector,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(14.dp),

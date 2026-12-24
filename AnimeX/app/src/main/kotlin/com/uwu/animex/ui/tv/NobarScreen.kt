@@ -46,11 +46,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.Brightness6
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -128,10 +123,15 @@ import com.uwu.animex.ui.player.VideoEffectsSupported
 import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.viewmodel.NobarUiEvent
 import com.uwu.animex.ui.viewmodel.NobarViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Contrast
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
 private const val MAX_VOLUME_BOOST_MB = 1_200
@@ -988,7 +988,7 @@ fun NobarScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Outlined.Lock,
+                            SolarIcons.LineDuotone.Lock.imageVector,
                             contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(22.dp),
@@ -1031,11 +1031,11 @@ fun NobarScreen(
                         Icon(
                             imageVector =
                                 if (kind == GestureHudKind.BRIGHTNESS) {
-                                    Icons.Outlined.Brightness6
+                                    SolarIcons.LineDuotone.Contrast.imageVector
                                 } else if (gestureHudValue <= 0.01f) {
-                                    Icons.AutoMirrored.Outlined.VolumeOff
+                                    SolarIcons.LineDuotone.VolumeCross.imageVector
                                 } else {
-                                    Icons.AutoMirrored.Outlined.VolumeUp
+                                    SolarIcons.LineDuotone.VolumeLoud.imageVector
                                 },
                             contentDescription = null,
                             tint = if (kind == GestureHudKind.VOLUME &&

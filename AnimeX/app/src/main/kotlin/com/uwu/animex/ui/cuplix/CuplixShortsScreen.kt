@@ -20,11 +20,6 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +59,11 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.player.findActivity
 import com.uwu.animex.ui.viewmodel.CuplixShortsViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowUp
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import kotlinx.coroutines.delay
 
 private const val VIEW_AFTER_MS = 3_000L
@@ -280,7 +280,7 @@ fun CuplixShortsScreen(
         ) {
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
                 ShadowIcon(
-                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    SolarIcons.LineDuotone.ArrowLeft.imageVector,
                     contentDescription = null,
                 )
             }
@@ -289,7 +289,7 @@ fun CuplixShortsScreen(
             }
             IconButton(onClick = toggleMute, modifier = Modifier.align(Alignment.CenterEnd)) {
                 ShadowIcon(
-                    if (muted) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
+                    if (muted) SolarIcons.LineDuotone.VolumeCross.imageVector else SolarIcons.LineDuotone.VolumeLoud.imageVector,
                     contentDescription = if (muted) {
                         AppStrings.get(
                             R.string.str_unmute,
@@ -318,7 +318,7 @@ private fun ScrollHint() {
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
-            Icons.Outlined.KeyboardArrowUp,
+            SolarIcons.LineDuotone.AltArrowUp.imageVector,
             contentDescription = null,
             tint = Color.White,
             modifier =

@@ -24,18 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Reply
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.MilitaryTech
-import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.ThumbDown
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -81,11 +69,23 @@ import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
-import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.CrownStar
+import io.github.wolfeleo2.solaricons.boldduotone.CupStar
+import io.github.wolfeleo2.solaricons.boldduotone.Dislike as DislikeBold
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
+import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
+import io.github.wolfeleo2.solaricons.lineduotone.Dislike
+import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
+import io.github.wolfeleo2.solaricons.lineduotone.Reply
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 private fun SwipeToReply(
@@ -151,7 +151,7 @@ private fun SwipeToReply(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.AutoMirrored.Outlined.Reply,
+                SolarIcons.LineDuotone.Reply.imageVector,
                 contentDescription = null,
                 tint = if (passed) cs.onPrimary else cs.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
@@ -370,7 +370,7 @@ private fun ReplyItem(
                     if (socialActions) {
                         ActionLabel(
                             text = reply.likeCount ?: "0",
-                            icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                            icon = if (liked) SolarIcons.BoldDuotone.LikeBold.imageVector else SolarIcons.LineDuotone.Like.imageVector,
                             active = liked,
                             enabled = reactEnabled,
                             readOnly = readOnly,
@@ -378,7 +378,7 @@ private fun ReplyItem(
                         )
                         ActionLabel(
                             text = reply.dislikeCount ?: "0",
-                            icon = if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                            icon = if (disliked) SolarIcons.BoldDuotone.DislikeBold.imageVector else SolarIcons.LineDuotone.Dislike.imageVector,
                             active = disliked,
                             enabled = reactEnabled,
                             readOnly = readOnly,
@@ -392,7 +392,7 @@ private fun ReplyItem(
 
     if (editDialog) {
         AppDialog(
-            icon = Icons.Outlined.Edit,
+            icon = SolarIcons.LineDuotone.PenNewSquare.imageVector,
             title = AppStrings.get(R.string.str_edit_comment),
             onDismiss = { if (!actionBusy) editDialog = false },
             text = {
@@ -420,7 +420,7 @@ private fun ReplyItem(
 
     if (deleteDialog) {
         AppDialog(
-            icon = Icons.Outlined.Delete,
+            icon = SolarIcons.LineDuotone.TrashBinTrash.imageVector,
             title = AppStrings.get(R.string.str_delete_comment),
             onDismiss = { if (!actionBusy) deleteDialog = false },
             text = { Text(AppStrings.get(R.string.str_this_action_cannot_be_undone)) },
@@ -435,7 +435,7 @@ private fun ReplyItem(
 
     if (reportDialog) {
         AppDialog(
-            icon = Icons.Outlined.Flag,
+            icon = SolarIcons.LineDuotone.Flag.imageVector,
             title = AppStrings.get(R.string.str_report_comment),
             onDismiss = { if (!actionBusy) reportDialog = false },
             text = { Text(AppStrings.get(R.string.str_your_report_will_be_sent_to)) },
@@ -596,17 +596,17 @@ internal fun DiscussionRow(
                                             val (rankIcon, rankBg, rankFg) =
                                                 when (rank) {
                                                     1 -> Triple(
-                                                        Icons.Filled.EmojiEvents,
+                                                        SolarIcons.BoldDuotone.CupStar.imageVector,
                                                         cs.primaryContainer,
                                                         cs.onPrimaryContainer,
                                                     )
                                                     2 -> Triple(
-                                                        Icons.Filled.WorkspacePremium,
+                                                        SolarIcons.BoldDuotone.CrownStar.imageVector,
                                                         cs.secondaryContainer,
                                                         cs.onSecondaryContainer,
                                                     )
                                                     else -> Triple(
-                                                        Icons.Filled.MilitaryTech,
+                                                        SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
                                                         cs.tertiaryContainer,
                                                         cs.onTertiaryContainer,
                                                     )
@@ -696,7 +696,7 @@ internal fun DiscussionRow(
                             }
                             ActionLabel(
                                 text = discussion.likeCount ?: "0",
-                                icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                icon = if (liked) SolarIcons.BoldDuotone.LikeBold.imageVector else SolarIcons.LineDuotone.Like.imageVector,
                                 active = liked,
                                 enabled = reactEnabled,
                                 readOnly = !allowReactions,
@@ -704,7 +704,7 @@ internal fun DiscussionRow(
                             )
                             ActionLabel(
                                 text = discussion.dislikeCount ?: "0",
-                                icon = if (disliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                                icon = if (disliked) SolarIcons.BoldDuotone.DislikeBold.imageVector else SolarIcons.LineDuotone.Dislike.imageVector,
                                 active = disliked,
                                 enabled = reactEnabled,
                                 readOnly = !allowReactions,
@@ -780,7 +780,7 @@ internal fun DiscussionRow(
 
     if (editDialog) {
         AppDialog(
-            icon = Icons.Outlined.Edit,
+            icon = SolarIcons.LineDuotone.PenNewSquare.imageVector,
             title = if (isEpisode) {
                 AppStrings.get(
                     R.string.str_edit_comment,
@@ -814,7 +814,7 @@ internal fun DiscussionRow(
 
     if (deleteDialog) {
         AppDialog(
-            icon = Icons.Outlined.Delete,
+            icon = SolarIcons.LineDuotone.TrashBinTrash.imageVector,
             title = if (isEpisode) {
                 AppStrings.get(
                     R.string.str_delete_comment,
@@ -835,7 +835,7 @@ internal fun DiscussionRow(
 
     if (reportDialog) {
         AppDialog(
-            icon = Icons.Outlined.Flag,
+            icon = SolarIcons.LineDuotone.Flag.imageVector,
             title = if (isEpisode) {
                 AppStrings.get(
                     R.string.str_report_comment,

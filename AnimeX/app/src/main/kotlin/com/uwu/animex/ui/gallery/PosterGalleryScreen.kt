@@ -26,13 +26,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -91,6 +84,13 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ArtworkGalleryKind
 import com.uwu.animex.ui.viewmodel.ArtworkGalleryViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
+import io.github.wolfeleo2.solaricons.lineduotone.Earth
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryAdd
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryWide
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
@@ -239,7 +239,7 @@ fun PosterGalleryScreen(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                Icons.Outlined.RestartAlt,
+                                SolarIcons.LineDuotone.RestartCircle.imageVector,
                                 contentDescription = stringResource(R.string.settings_home_reset_default),
                             )
                         }
@@ -254,7 +254,7 @@ fun PosterGalleryScreen(
                                 AppLoadingIndicator(Modifier.size(20.dp))
                             } else {
                                 Icon(
-                                    Icons.Outlined.AddPhotoAlternate,
+                                    SolarIcons.LineDuotone.GalleryAdd.imageVector,
                                     contentDescription = null,
                                 )
                             }
@@ -326,7 +326,7 @@ fun PosterGalleryScreen(
                                     verticalArrangement = Arrangement.spacedBy(16.dp),
                                 ) {
                                     AnimatedEmptyState(
-                                        icon = Icons.Outlined.PhotoLibrary,
+                                        icon = SolarIcons.LineDuotone.GalleryWide.imageVector,
                                         title = stringResource(R.string.gallery_poster_empty_title),
                                         message = ui.errorMsg ?: stringResource(R.string.gallery_poster_empty_desc),
                                     )
@@ -522,7 +522,7 @@ private fun PosterArtworkCard(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            Icons.Outlined.Public,
+                            SolarIcons.LineDuotone.Earth.imageVector,
                             contentDescription = null,
                             tint = cs.onSecondaryContainer,
                             modifier = Modifier.size(13.dp),
@@ -589,7 +589,7 @@ private fun PosterArtworkCard(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Icon(
-                                    if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                    if (artwork.isLiked) SolarIcons.BoldDuotone.LikeBold.imageVector else SolarIcons.LineDuotone.Like.imageVector,
                                     contentDescription = null,
                                     modifier = Modifier.size(13.dp),
                                 )

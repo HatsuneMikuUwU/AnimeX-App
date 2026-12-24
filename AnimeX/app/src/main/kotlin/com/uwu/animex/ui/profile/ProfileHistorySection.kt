@@ -14,10 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -58,6 +54,10 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.Link
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -112,7 +112,7 @@ internal fun ProfileHistorySection(
 
     picking?.let { (item, candidates) ->
         AppDialog(
-            icon = Icons.Outlined.Link,
+            icon = SolarIcons.LineDuotone.Link.imageVector,
             onDismiss = { picking = null },
             title = AppStrings.get(R.string.str_pick_the_best_match),
             text = {
@@ -160,7 +160,7 @@ internal fun ProfileHistorySection(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Outlined.History, contentDescription = null, tint = cs.onSurfaceVariant)
+                Icon(SolarIcons.LineDuotone.History.imageVector, contentDescription = null, tint = cs.onSurfaceVariant)
                 Text(AppStrings.get(R.string.str_no_history_yet), color = cs.onSurfaceVariant)
             }
         else -> {
@@ -276,7 +276,7 @@ private fun HistoryGroup(
             )
             Spacer(Modifier.size(8.dp))
             Icon(
-                Icons.Outlined.ExpandMore,
+                SolarIcons.LineDuotone.AltArrowDown.imageVector,
                 contentDescription = if (open) {
                     AppStrings.get(
                         R.string.str_close,

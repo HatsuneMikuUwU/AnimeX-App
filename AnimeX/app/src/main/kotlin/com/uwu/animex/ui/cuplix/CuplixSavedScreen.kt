@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,6 +37,9 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.Broom
 
 @Composable
 fun CuplixSavedScreen(
@@ -63,7 +63,7 @@ fun CuplixSavedScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                trailingIcon = if (saved.isNotEmpty()) Icons.Outlined.DeleteSweep else null,
+                trailingIcon = if (saved.isNotEmpty()) SolarIcons.LineDuotone.Broom.imageVector else null,
                 trailingDescription = AppStrings.get(R.string.str_clear_all_saved),
                 onTrailingClick = { confirmClear = true },
             )
@@ -73,7 +73,7 @@ fun CuplixSavedScreen(
         BlurContentBox(pad, backdrop) {
             if (saved.isEmpty()) {
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.BookmarkBorder,
+                    icon = SolarIcons.LineDuotone.Bookmark.imageVector,
                     title = AppStrings.get(R.string.str_no_saved_cuplix_yet),
                     message = AppStrings.get(R.string.str_tap_the_save_icon_on_cuplix),
                 )

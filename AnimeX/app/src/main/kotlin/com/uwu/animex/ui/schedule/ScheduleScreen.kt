@@ -14,15 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.Filter1
-import androidx.compose.material.icons.outlined.Filter2
-import androidx.compose.material.icons.outlined.Filter3
-import androidx.compose.material.icons.outlined.Filter4
-import androidx.compose.material.icons.outlined.Filter5
-import androidx.compose.material.icons.outlined.Filter6
-import androidx.compose.material.icons.outlined.Filter7
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -59,6 +50,15 @@ import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar as CalendarLine
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarAdd
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarCheck
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarClose
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarDate
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarMark
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarSearch
 import java.util.Calendar
 
 val DAYS = listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")
@@ -77,13 +77,13 @@ private fun dayLabel(i: Int): String =
 private val DAY_ICONS: List<ImageVector>
     get() =
         listOf(
-            Icons.Outlined.Filter1,
-            Icons.Outlined.Filter2,
-            Icons.Outlined.Filter3,
-            Icons.Outlined.Filter4,
-            Icons.Outlined.Filter5,
-            Icons.Outlined.Filter6,
-            Icons.Outlined.Filter7,
+            SolarIcons.LineDuotone.CalendarLine.imageVector,
+            SolarIcons.LineDuotone.CalendarDate.imageVector,
+            SolarIcons.LineDuotone.CalendarMark.imageVector,
+            SolarIcons.LineDuotone.CalendarMinimalistic.imageVector,
+            SolarIcons.LineDuotone.CalendarAdd.imageVector,
+            SolarIcons.LineDuotone.CalendarCheck.imageVector,
+            SolarIcons.LineDuotone.CalendarSearch.imageVector,
         )
 
 private fun todayIndex() = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
@@ -178,7 +178,7 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
                 val list = data.filter { it.day.equals(DAYS[day], true) }
                 if (list.isEmpty()) {
                     AnimatedEmptyState(
-                        icon = Icons.Outlined.EventBusy,
+                        icon = SolarIcons.LineDuotone.CalendarClose.imageVector,
                         title = AppStrings.get(R.string.str_schedule_is_empty),
                     )
                 } else {

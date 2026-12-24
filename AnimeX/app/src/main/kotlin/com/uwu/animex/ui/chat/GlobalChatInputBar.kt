@@ -36,11 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Login
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -77,6 +72,11 @@ import com.uwu.animex.ui.theme.bottomScrim
 import com.uwu.animex.ui.theme.isProgressiveBlurActive
 import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.resolveGlassStyle
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.Login2
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 
@@ -188,7 +188,7 @@ internal fun GlobalChatInputBar(
                         }
                         IconButton(onClick = hapticClick(block = onCancelReply)) {
                             Icon(
-                                Icons.Outlined.Close,
+                                SolarIcons.LineDuotone.CloseCircle.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_close),
                                 tint = cs.onSurfaceVariant,
                             )
@@ -215,7 +215,7 @@ internal fun GlobalChatInputBar(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.Image,
+                            SolarIcons.LineDuotone.GalleryMinimalistic.imageVector,
                             contentDescription = null,
                             tint = cs.primary,
                             modifier = Modifier.size(18.dp),
@@ -230,7 +230,7 @@ internal fun GlobalChatInputBar(
                         )
                         IconButton(onClick = hapticClick(block = onClearImage)) {
                             Icon(
-                                Icons.Outlined.Close,
+                                SolarIcons.LineDuotone.CloseCircle.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_close),
                                 tint = cs.onSurfaceVariant,
                             )
@@ -254,7 +254,7 @@ internal fun GlobalChatInputBar(
                         size = InputBarHeight,
                     ) {
                         Icon(
-                            Icons.Outlined.Image,
+                            SolarIcons.LineDuotone.GalleryMinimalistic.imageVector,
                             contentDescription = null,
                             tint = if (hasAttachedImage) cs.primary else cs.onSurfaceVariant,
                         )
@@ -324,13 +324,13 @@ internal fun GlobalChatInputBar(
                         sending -> AppLoadingIndicator(Modifier.size(24.dp))
                         !loggedIn ->
                             Icon(
-                                Icons.AutoMirrored.Outlined.Login,
+                                SolarIcons.LineDuotone.Login2.imageVector,
                                 contentDescription = null,
                                 tint = cs.onSurface,
                             )
                         else ->
                             Icon(
-                                Icons.AutoMirrored.Outlined.Send,
+                                SolarIcons.LineDuotone.Forward.imageVector,
                                 contentDescription = null,
                                 tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                             )

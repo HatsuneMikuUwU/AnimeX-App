@@ -25,10 +25,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -63,6 +59,10 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.rememberStatusLongClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Layers
+import io.github.wolfeleo2.solaricons.lineduotone.Play
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
@@ -76,7 +76,7 @@ internal fun SeasonListTab(
 ) {
     if (seasons.isEmpty()) {
         AnimatedEmptyState(
-            icon = Icons.Outlined.Layers,
+            icon = SolarIcons.LineDuotone.Layers.imageVector,
             title = AppStrings.get(R.string.str_no_other_seasons),
             modifier = modifier,
         )
@@ -318,7 +318,7 @@ internal fun TrailerRow(
 @Composable
 internal fun EpisodesNotAiredTab(modifier: Modifier = Modifier) {
     AnimatedEmptyState(
-        icon = Icons.Outlined.Schedule,
+        icon = SolarIcons.LineDuotone.ClockCircle.imageVector,
         title = AppStrings.get(R.string.str_not_yet_aired),
         message = AppStrings.get(R.string.str_episodes_will_appear_here_once_this),
         modifier = modifier,
@@ -368,7 +368,7 @@ internal fun TrailerCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.PlayArrow,
+                    SolarIcons.LineDuotone.Play.imageVector,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(32.dp),

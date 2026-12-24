@@ -27,11 +27,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,11 +62,16 @@ import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.hapticClick
-import org.json.JSONArray
-import org.json.JSONObject
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarDate
+import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import org.json.JSONArray
+import org.json.JSONObject
 
 @Composable
 internal fun MovieEditFieldDialog(
@@ -371,7 +371,7 @@ internal fun MovieEditFieldDialog(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Icon(
-                                    Icons.Outlined.CalendarToday,
+                                    SolarIcons.LineDuotone.CalendarDate.imageVector,
                                     contentDescription = null,
                                     tint = cs.primary,
                                 )
@@ -393,7 +393,7 @@ internal fun MovieEditFieldDialog(
                                     modifier = Modifier.weight(1f),
                                 )
                                 Icon(
-                                    Icons.Outlined.ChevronRight,
+                                    SolarIcons.LineDuotone.AltArrowRight.imageVector,
                                     contentDescription = null,
                                     tint = cs.onSurfaceVariant,
                                 )
@@ -543,7 +543,7 @@ internal fun MovieEditFieldDialog(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.ErrorOutline,
+                            SolarIcons.LineDuotone.DangerCircle.imageVector,
                             contentDescription = null,
                             tint = cs.onErrorContainer,
                             modifier = Modifier.size(18.dp),
@@ -576,7 +576,7 @@ internal fun EditInfoBanner(text: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.Outlined.Info,
+            SolarIcons.LineDuotone.InfoCircle.imageVector,
             contentDescription = null,
             tint = cs.onTertiaryContainer,
         )

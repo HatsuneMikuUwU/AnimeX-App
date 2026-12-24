@@ -35,14 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Error
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -114,6 +106,13 @@ import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.DiscussionThreadController
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.ChevronsUpDown
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.MenuDotsVertical
+import io.github.wolfeleo2.solaricons.lineduotone.Play
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 internal fun LazyListScope.watchSimilarFeedItems(
@@ -291,7 +290,7 @@ private fun YouTubeRecommendationCard(
                 modifier = Modifier.size(36.dp),
             ) {
                 Icon(
-                    Icons.Outlined.MoreVert,
+                    SolarIcons.LineDuotone.MenuDotsVertical.imageVector,
                     contentDescription = null,
                     tint = cs.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
@@ -461,7 +460,7 @@ private fun YouTubeEpisodeListItem(
                                 .padding(horizontal = 8.dp, vertical = 3.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.PlayArrow,
+                            SolarIcons.LineDuotone.Play.imageVector,
                             contentDescription = null,
                             tint = cs.onPrimary,
                             modifier = Modifier.size(13.dp),
@@ -484,12 +483,12 @@ private fun YouTubeEpisodeListItem(
                 ) {
                     if (done) {
                         Icon(
-                            Icons.Outlined.Check,
+                            SolarIcons.LineDuotone.CheckCircle.imageVector,
                             contentDescription = null,
                             tint = Color.White,
                         )
                     } else {
-                        Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
+                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White)
                     }
                 }
                 if (!done && progress > 0f) {
@@ -617,7 +616,7 @@ internal fun CommentsPreviewCard(
             )
             Spacer(Modifier.weight(1f))
             Icon(
-                Icons.Outlined.UnfoldMore,
+                SolarIcons.LineDuotone.ChevronsUpDown.imageVector,
                 contentDescription = null,
                 tint = cs.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -779,7 +778,7 @@ internal fun EpisodeCommentsPanel(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.Outlined.Close, contentDescription = null)
+                Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
             }
         }
         HorizontalDivider(color = cs.outlineVariant)
@@ -791,7 +790,7 @@ internal fun EpisodeCommentsPanel(
             ) { _ ->
                 if (items.isEmpty()) {
                     AnimatedEmptyState(
-                        icon = Icons.Outlined.Forum,
+                        icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                         title = AppStrings.get(R.string.str_no_comments_yet),
                         message = AppStrings.get(R.string.str_be_the_first),
                     )

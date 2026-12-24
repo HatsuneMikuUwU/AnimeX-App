@@ -22,14 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.EmojiEvents
-import androidx.compose.material.icons.outlined.Face
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Stars
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -70,6 +62,14 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.AnimeinUserProfileViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.lineduotone.CupStar
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
+import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Suppress("UNUSED_PARAMETER")
@@ -148,7 +148,7 @@ fun AnimeinUserProfileScreen(
                             },
                     ) {
                         Icon(
-                            if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            if (liked) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                             contentDescription = AppStrings.get(R.string.str_like),
                             tint = if (liked) cs.primary else cs.onSurface,
                         )
@@ -167,7 +167,7 @@ fun AnimeinUserProfileScreen(
                             },
                     ) {
                         Icon(
-                            Icons.Outlined.Flag,
+                            SolarIcons.LineDuotone.Flag.imageVector,
                             contentDescription = AppStrings.get(R.string.str_report),
                             tint = cs.onSurface,
                         )
@@ -214,7 +214,7 @@ fun AnimeinUserProfileScreen(
                                 AccountActionRow(
                                     index = 0,
                                     count = 2,
-                                    icon = Icons.Outlined.FavoriteBorder,
+                                    icon = SolarIcons.LineDuotone.Heart.imageVector,
                                     title = AppStrings.get(R.string.str_favorites),
                                     subtitle =
                                         AppStrings.get(
@@ -226,7 +226,7 @@ fun AnimeinUserProfileScreen(
                                 AccountActionRow(
                                     index = 1,
                                     count = 2,
-                                    icon = Icons.Outlined.Face,
+                                    icon = SolarIcons.LineDuotone.SmileCircle.imageVector,
                                     title = AppStrings.get(R.string.str_waifu_collection),
                                     subtitle = AppStrings.get(R.string.fmt_profile_user_waifu_subtitle, resolvedTitle),
                                     onClick = { onOpenWaifu(userId, resolvedTitle) },
@@ -242,7 +242,7 @@ fun AnimeinUserProfileScreen(
     if (reportDialog) {
         val isOther = reportReasonIndex == reportReasons.lastIndex
         AppDialog(
-            icon = Icons.Outlined.Flag,
+            icon = SolarIcons.LineDuotone.Flag.imageVector,
             title = AppStrings.get(R.string.str_report_profile),
             onDismiss = { if (!ui.reportBusy) reportDialog = false },
             text = {
@@ -316,7 +316,7 @@ private fun OtherUserStatsSection(
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.FavoriteBorder,
+                SolarIcons.LineDuotone.Heart.imageVector,
                 favValue,
                 AppStrings.get(R.string.str_favorites),
                 cs.primaryContainer,
@@ -325,7 +325,7 @@ private fun OtherUserStatsSection(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.Outlined.Visibility,
+                SolarIcons.LineDuotone.Eye.imageVector,
                 formatCount(profile.views),
                 AppStrings.get(R.string.str_profile_views),
                 cs.secondaryContainer,
@@ -336,7 +336,7 @@ private fun OtherUserStatsSection(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HighlightTile(
-                Icons.Outlined.Stars,
+                SolarIcons.LineDuotone.StarsMinimalistic.imageVector,
                 formatCount(profile.likes),
                 AppStrings.get(R.string.str_profile_likes),
                 cs.tertiaryContainer,
@@ -345,7 +345,7 @@ private fun OtherUserStatsSection(
                 Modifier.weight(1f),
             )
             HighlightTile(
-                Icons.Outlined.EmojiEvents,
+                SolarIcons.LineDuotone.CupStar.imageVector,
                 formatCount(profile.contribs),
                 AppStrings.get(R.string.str_profile_contribs),
                 cs.primaryContainer,
@@ -414,7 +414,7 @@ fun AnimeinUserFavoritesScreen(
                 loaded = ui.favLoaded,
                 error = ui.favError,
                 loadingMore = ui.favLoadingMore,
-                emptyIcon = Icons.Outlined.FavoriteBorder,
+                emptyIcon = SolarIcons.LineDuotone.Heart.imageVector,
                 emptyTitle = AppStrings.get(R.string.str_no_animein_favorites),
                 emptyDescription = AppStrings.get(R.string.str_no_public_favorites_desc),
                 errorMessage = AppStrings.get(R.string.str_failed_to_load_animein_favorites),

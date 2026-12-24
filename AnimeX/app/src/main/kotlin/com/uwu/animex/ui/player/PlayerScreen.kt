@@ -24,14 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.HighQuality
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -60,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -111,12 +104,19 @@ import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
+import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
+import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
+import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
+import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.lerp as lerpColor
 
 @Composable
 fun PlayerScreen(
@@ -669,7 +669,7 @@ fun PlayerScreen(
         buildList {
             add(
                 WatchChip(
-                    icon = Icons.Outlined.HighQuality,
+                    icon = SolarIcons.LineDuotone.HighQuality.imageVector,
                     label = qualityChipLabel,
                     menu = {
                         QualityGlassMenu(
@@ -690,7 +690,7 @@ fun PlayerScreen(
             )
             add(
                 WatchChip(
-                    icon = Icons.Outlined.Speed,
+                    icon = SolarIcons.LineDuotone.SpeedometerMiddle.imageVector,
                     label = speedLabel(speed),
                     highlighted = speed != 1f,
                     menu = {
@@ -707,7 +707,7 @@ fun PlayerScreen(
             )
             add(
                 WatchChip(
-                    icon = Icons.Outlined.Bedtime,
+                    icon = SolarIcons.LineDuotone.MoonSleep.imageVector,
                     label = sleepChipLabel,
                     highlighted = sleepActive,
                     menu = {
@@ -737,7 +737,7 @@ fun PlayerScreen(
                     WatchChip(
                         icon =
                             if (videoEffect == VideoEffectPreset.OFF) {
-                                Icons.Outlined.AutoFixHigh
+                                SolarIcons.LineDuotone.MagicWand3.imageVector
                             } else {
                                 videoEffect.icon()
                             },
@@ -757,7 +757,7 @@ fun PlayerScreen(
                 )
             }
             add(
-                WatchChip(Icons.AutoMirrored.Outlined.OpenInNew, AppStrings.get(R.string.str_external)) {
+                WatchChip(SolarIcons.LineDuotone.SquareShareLine.imageVector, AppStrings.get(R.string.str_external)) {
                     openExternalCurrent()
                 },
             )
@@ -1247,9 +1247,9 @@ fun PlayerScreen(
                                             OverlayButton(topBarBackOrMinimize) {
                                                 Icon(
                                                     if (fullscreen) {
-                                                        Icons.AutoMirrored.Outlined.ArrowBack
+                                                        SolarIcons.LineDuotone.ArrowLeft.imageVector
                                                     } else {
-                                                        Icons.Outlined.KeyboardArrowDown
+                                                        SolarIcons.LineDuotone.AltArrowDown.imageVector
                                                     },
                                                     contentDescription =
                                                         if (fullscreen) {

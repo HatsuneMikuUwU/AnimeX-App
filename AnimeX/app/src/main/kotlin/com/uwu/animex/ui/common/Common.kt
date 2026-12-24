@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -60,6 +57,9 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.background.rememberActiveBackground
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloudOff
+import io.github.wolfeleo2.solaricons.lineduotone.Refresh
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -110,7 +110,7 @@ fun ErrorState(
 ) {
     val cs = MaterialTheme.colorScheme
     AnimatedEmptyState(
-        icon = Icons.Outlined.CloudOff,
+        icon = SolarIcons.LineDuotone.CloudOff.imageVector,
         title = AppStrings.get(R.string.str_oops_something_went_wrong),
         message = message,
         containerColor = cs.errorContainer,
@@ -123,7 +123,7 @@ fun ErrorState(
             onRetry?.let { retry ->
                 {
                     FilledTonalButton(onClick = hapticClick(block = retry), shapes = ButtonDefaults.shapes()) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(SolarIcons.LineDuotone.Refresh.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(AppStrings.get(R.string.str_try_again))
                     }
@@ -154,7 +154,7 @@ fun CompactErrorState(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Outlined.CloudOff,
+                SolarIcons.LineDuotone.CloudOff.imageVector,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
                 tint = cs.error,
@@ -179,7 +179,7 @@ fun CompactErrorState(
         if (onRetry != null) {
             Spacer(Modifier.height(4.dp))
             FilledTonalButton(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(SolarIcons.LineDuotone.Refresh.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(AppStrings.get(R.string.str_try_again))
             }
@@ -209,7 +209,7 @@ fun OfflineBanner(
         FloatingBulletinPill(
             message = AppStrings.get(R.string.str_offline_showing_cached_data),
             onDismiss = { dismissed = true },
-            icon = Icons.Outlined.CloudOff,
+            icon = SolarIcons.LineDuotone.CloudOff.imageVector,
             accentColor = MaterialTheme.colorScheme.error,
             backdrop = backdrop,
             fromTop = true,

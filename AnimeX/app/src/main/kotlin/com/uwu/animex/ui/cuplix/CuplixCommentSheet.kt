@@ -16,9 +16,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -56,6 +53,9 @@ import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +117,7 @@ fun CuplixCommentSheet(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss)) {
-                    Icon(Icons.Outlined.Close, contentDescription = null)
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)
@@ -129,7 +129,7 @@ fun CuplixCommentSheet(
                 ) { _ ->
                     if (items.isEmpty()) {
                         AnimatedEmptyState(
-                            icon = Icons.Outlined.Forum,
+                            icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                             title = AppStrings.get(R.string.str_no_comments_yet),
                             message = AppStrings.get(R.string.str_be_the_first),
                         )

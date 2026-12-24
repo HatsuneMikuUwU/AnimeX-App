@@ -22,9 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -80,6 +77,9 @@ import com.uwu.animex.ui.discussion.CommentInputBar
 import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.viewmodel.ManraPlayUi
 import com.uwu.animex.ui.viewmodel.ManraPlayViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 
 @Composable
 internal fun ManraNarrationCard(
@@ -268,7 +268,7 @@ internal fun ManraChapterCommentsSheet(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = hapticClick(block = onDismiss)) {
-                    Icon(Icons.Outlined.Close, contentDescription = null)
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
                 }
             }
             HorizontalDivider(color = cs.outlineVariant)
@@ -282,7 +282,7 @@ internal fun ManraChapterCommentsSheet(
                     }
                     items.isEmpty() -> {
                         AnimatedEmptyState(
-                            icon = Icons.Outlined.Forum,
+                            icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                             title = AppStrings.get(R.string.str_no_comments_yet),
                             message = AppStrings.get(R.string.str_be_the_first),
                         )

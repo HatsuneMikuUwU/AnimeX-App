@@ -28,18 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -75,6 +63,18 @@ import com.uwu.animex.ui.common.RotatingCookieFrame
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.Bug
+import io.github.wolfeleo2.solaricons.lineduotone.Code
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Palette2
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshCircle
+import io.github.wolfeleo2.solaricons.lineduotone.SmartphoneUpdate
+import io.github.wolfeleo2.solaricons.lineduotone.StarShine
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/AnimeX-App"
 
@@ -95,22 +95,22 @@ private val HIGHLIGHTS: List<AboutHighlight>
     get() =
         listOf(
             AboutHighlight(
-                Icons.Outlined.Download,
+                SolarIcons.LineDuotone.Download.imageVector,
                 AppStrings.get(R.string.str_offline_mode),
                 AppStrings.get(R.string.str_download_episodes_watch_offline),
             ),
             AboutHighlight(
-                Icons.Outlined.Sync,
+                SolarIcons.LineDuotone.RefreshCircle.imageVector,
                 AppStrings.get(R.string.str_sync_trackers),
                 AppStrings.get(R.string.str_watch_progress_syncs_to_trackers),
             ),
             AboutHighlight(
-                Icons.Outlined.Notifications,
+                SolarIcons.LineDuotone.Bell.imageVector,
                 AppStrings.get(R.string.str_release_notifications),
                 AppStrings.get(R.string.str_know_right_when_a_new_episode),
             ),
             AboutHighlight(
-                Icons.Outlined.Palette,
+                SolarIcons.LineDuotone.Palette2.imageVector,
                 "Material You",
                 AppStrings.get(R.string.str_dynamic_color_follows_system_theme),
             ),
@@ -146,25 +146,25 @@ fun AboutScreen(
     val uri = LocalUriHandler.current
     val links =
         listOf(
-            AboutLink(Icons.Outlined.Code, AppStrings.get(R.string.str_source_code), "HatsuneMikuUwU/AnimeX-App") {
+            AboutLink(SolarIcons.LineDuotone.Code.imageVector, AppStrings.get(R.string.str_source_code), "HatsuneMikuUwU/AnimeX-App") {
                 uri.openUri(REPO_URL)
             },
             AboutLink(
-                Icons.Outlined.NewReleases,
+                SolarIcons.LineDuotone.StarShine.imageVector,
                 AppStrings.get(R.string.str_releases),
                 AppStrings.get(R.string.str_release_notes_and_latest_apk),
             ) {
                 uri.openUri("$REPO_URL/releases/latest")
             },
             AboutLink(
-                Icons.Outlined.BugReport,
+                SolarIcons.LineDuotone.Bug.imageVector,
                 AppStrings.get(R.string.str_report_an_issue),
                 AppStrings.get(R.string.str_found_a_bug_or_have_a),
             ) {
                 uri.openUri("$REPO_URL/issues")
             },
             AboutLink(
-                Icons.Outlined.SystemUpdate,
+                SolarIcons.LineDuotone.SmartphoneUpdate.imageVector,
                 AppStrings.get(R.string.str_check_for_updates),
                 AppStrings.get(R.string.fmt_you_are_on_v, BuildConfig.VERSION_NAME),
                 onOpenUpdate,
@@ -220,7 +220,7 @@ fun AboutScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Outlined.Favorite,
+                        SolarIcons.LineDuotone.Heart.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.primary,
@@ -401,7 +401,7 @@ private fun LinkGroup(links: List<AboutLink>) {
                         )
                     }
                     Icon(
-                        Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        SolarIcons.LineDuotone.AltArrowRight.imageVector,
                         contentDescription = null,
                         tint = cs.onSurfaceVariant,
                     )
@@ -435,7 +435,7 @@ private fun DisclaimerCard() {
             .padding(20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(Icons.Outlined.Info, contentDescription = null, tint = cs.onTertiaryContainer)
+        Icon(SolarIcons.LineDuotone.InfoCircle.imageVector, contentDescription = null, tint = cs.onTertiaryContainer)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 AppStrings.get(R.string.str_unofficial_app),

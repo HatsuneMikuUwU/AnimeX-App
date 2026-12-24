@@ -22,10 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,6 +59,10 @@ import com.uwu.animex.ui.cropview.EdgeType
 import com.uwu.animex.ui.cropview.ImageCropView
 import com.uwu.animex.ui.cropview.rememberSaveableImageCrop
 import com.uwu.animex.ui.theme.UiScaled
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Magnifier
+import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
 
 private val cropOptions =
     listOf(
@@ -137,7 +137,7 @@ fun ImageCropScreen(
                                         ),
                                 ) {
                                     Icon(
-                                        Icons.Outlined.Close,
+                                        SolarIcons.LineDuotone.CloseCircle.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_cancel),
                                     )
                                 }
@@ -155,7 +155,7 @@ fun ImageCropScreen(
                                         ),
                                 ) {
                                     Icon(
-                                        Icons.Outlined.RestartAlt,
+                                        SolarIcons.LineDuotone.RestartCircle.imageVector,
                                         contentDescription = AppStrings.get(R.string.action_reset),
                                     )
                                 }
@@ -217,7 +217,7 @@ fun ImageCropScreen(
                                 contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
                             ) {
                                 Icon(
-                                    Icons.Outlined.Search,
+                                    SolarIcons.LineDuotone.Magnifier.imageVector,
                                     contentDescription = null,
                                     modifier = Modifier.size(
                                         ButtonDefaults.iconSizeFor(ButtonDefaults.MediumContainerHeight),

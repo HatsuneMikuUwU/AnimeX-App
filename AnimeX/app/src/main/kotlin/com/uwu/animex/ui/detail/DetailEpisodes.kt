@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SnackbarHostState
@@ -67,17 +65,19 @@ import com.uwu.animex.ui.player.ExternalPlayer
 import com.uwu.animex.ui.player.rememberExternalLauncher
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.DetailViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.outlined.History as HistoryIcon
 
 internal enum class EpisodeSort(
     private val labelProvider: () -> String,
     val icon: ImageVector,
 ) {
-    Newest({ AppStrings.get(R.string.str_newest_episodes) }, Icons.Outlined.Update),
-    Oldest({ AppStrings.get(R.string.str_oldest_episodes) }, Icons.Outlined.HistoryIcon),
+    Newest({ AppStrings.get(R.string.str_newest_episodes) }, SolarIcons.LineDuotone.RefreshSquare.imageVector),
+    Oldest({ AppStrings.get(R.string.str_oldest_episodes) }, SolarIcons.LineDuotone.HistoryLine.imageVector),
 
     ;
 

@@ -25,13 +25,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -67,6 +60,11 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.resolvedPoster
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
@@ -230,7 +228,7 @@ internal fun AnimeinHistoryListSection(
             }
             empty -> {
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.History,
+                    icon = SolarIcons.LineDuotone.HistoryLine.imageVector,
                     title = AppStrings.get(R.string.str_no_animein_history),
                     message = AppStrings.get(R.string.str_no_animein_history_desc),
                 )
@@ -347,7 +345,7 @@ internal fun AnimeinHistoryListSection(
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Icon(
-                                                Icons.Outlined.Close,
+                                                SolarIcons.LineDuotone.CloseCircle.imageVector,
                                                 contentDescription = AppStrings.get(R.string.str_remove_from_history),
                                                 modifier = Modifier.size(16.dp),
                                                 tint = cs.onSurfaceVariant,
@@ -557,7 +555,7 @@ internal fun AnimeinMyCuplixSection(
                 )
             empty ->
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.Movie,
+                    icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
                     title = AppStrings.get(R.string.str_no_my_cuplix),
                     message = AppStrings.get(R.string.str_no_my_cuplix_desc),
                 )
@@ -623,7 +621,7 @@ internal fun AnimeinMyCuplixSection(
                                     onClick = hapticClick { onDelete(clip) },
                                 ) {
                                     Icon(
-                                        Icons.Outlined.Delete,
+                                        SolarIcons.LineDuotone.TrashBinTrash.imageVector,
                                         contentDescription = AppStrings.get(R.string.action_delete),
                                         tint = cs.error,
                                     )

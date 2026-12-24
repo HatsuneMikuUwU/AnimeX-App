@@ -10,9 +10,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -32,6 +29,9 @@ import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.ui.common.SteadyAsyncImage
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.UserCircle as UserCircleBold
+import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
 
 @Composable
 fun AccountAvatar(
@@ -69,7 +69,7 @@ fun AccountAvatar(
         )
     } else {
         Icon(
-            if (selected) Icons.Filled.AccountCircle else Icons.Outlined.AccountCircle,
+            if (selected) SolarIcons.BoldDuotone.UserCircleBold.imageVector else SolarIcons.LineDuotone.UserCircle.imageVector,
             contentDescription = if (malLoggedIn ||
                 aniLoggedIn
             ) {

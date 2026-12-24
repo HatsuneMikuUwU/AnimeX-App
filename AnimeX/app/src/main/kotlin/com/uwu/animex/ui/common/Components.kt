@@ -18,13 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.BrokenImage
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -68,9 +61,16 @@ import com.uwu.animex.data.local.ArtworkOverride
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
-import top.yukonga.miuix.kmp.squircle.squircleSurface
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryRemove
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import java.text.NumberFormat
 import java.util.Locale
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 internal val EpisodePrefix = Regex("^Episode\\s*", RegexOption.IGNORE_CASE)
 
@@ -184,7 +184,7 @@ fun Poster(
                 attempt++
             }
             Icon(
-                Icons.Outlined.BrokenImage,
+                SolarIcons.LineDuotone.GalleryRemove.imageVector,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier
@@ -302,7 +302,7 @@ fun SectionHeader(
         if (onMore != null) {
             FilledTonalIconButton(onClick = hapticClick(block = onMore), shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    SolarIcons.LineDuotone.AltArrowRight.imageVector,
                     contentDescription = null,
                 )
             }
@@ -335,7 +335,7 @@ internal fun StatLine(
 @Composable
 internal fun ViewsBadge() =
     Icon(
-        Icons.Outlined.PlayCircleOutline,
+        SolarIcons.LineDuotone.PlayCircle.imageVector,
         null,
         Modifier.size(14.dp),
         tint = MaterialTheme.colorScheme.error,
@@ -344,7 +344,7 @@ internal fun ViewsBadge() =
 @Composable
 internal fun StarBadge() =
     Icon(
-        Icons.Outlined.FavoriteBorder,
+        SolarIcons.LineDuotone.Heart.imageVector,
         null,
         Modifier.size(14.dp),
         tint = MaterialTheme.colorScheme.tertiary,
@@ -353,7 +353,7 @@ internal fun StarBadge() =
 @Composable
 internal fun ScheduleBadge() =
     Icon(
-        Icons.Outlined.Schedule,
+        SolarIcons.LineDuotone.ClockCircle.imageVector,
         null,
         Modifier.size(14.dp),
         tint = MaterialTheme.colorScheme.secondary,
@@ -362,7 +362,7 @@ internal fun ScheduleBadge() =
 @Composable
 internal fun CalendarBadge() =
     Icon(
-        Icons.Outlined.CalendarMonth,
+        SolarIcons.LineDuotone.Calendar.imageVector,
         null,
         Modifier.size(14.dp),
         tint = MaterialTheme.colorScheme.secondary,

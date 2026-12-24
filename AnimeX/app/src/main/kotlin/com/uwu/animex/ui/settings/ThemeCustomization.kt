@@ -27,19 +27,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.Colorize
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.InvertColors
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Tonality
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
@@ -109,6 +96,19 @@ import com.uwu.animex.ui.theme.parseHexColor
 import com.uwu.animex.ui.theme.toHexString
 import com.uwu.animex.ui.theme.tonalRamp
 import com.uwu.animex.ui.tracker.SheetGroupGap
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ColourTuning
+import io.github.wolfeleo2.solaricons.lineduotone.Contrast
+import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.Hashtag
+import io.github.wolfeleo2.solaricons.lineduotone.History2
+import io.github.wolfeleo2.solaricons.lineduotone.Opacity
+import io.github.wolfeleo2.solaricons.lineduotone.PaintBrush
+import io.github.wolfeleo2.solaricons.lineduotone.Palette
+import io.github.wolfeleo2.solaricons.lineduotone.Palette2
+import io.github.wolfeleo2.solaricons.lineduotone.Pipette
+import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -124,7 +124,7 @@ internal fun ContrastDialog(onDismiss: () -> Unit) {
     }
 
     AppDialog(
-        icon = Icons.Outlined.Contrast,
+        icon = SolarIcons.LineDuotone.Contrast.imageVector,
         title = AppStrings.get(R.string.str_contrast),
         onDismiss = cancel,
         confirmButton = {
@@ -163,7 +163,7 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(original) }
 
     AppDialog(
-        icon = Icons.Outlined.Timer,
+        icon = SolarIcons.LineDuotone.Stopwatch.imageVector,
         title = AppStrings.get(R.string.str_animation_duration),
         onDismiss = onDismiss,
         confirmButton = {
@@ -344,7 +344,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ShapedIconBadge(Icons.Outlined.Image)
+                ShapedIconBadge(SolarIcons.LineDuotone.GalleryMinimalistic.imageVector)
                 Text(
                     if (extracting) {
                         AppStrings.get(
@@ -392,7 +392,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
         if (settings.paletteStyle == PaletteStyle.Cmf) {
             Spacer(Modifier.height(SheetGroupGap))
             ColorRoleRow(
-                icon = Icons.Outlined.ColorLens,
+                icon = SolarIcons.LineDuotone.Palette.imageVector,
                 title = AppStrings.get(R.string.str_tertiary_seed_cmf),
                 argb = settings.cmfTertiarySeed,
                 emptyLabel = AppStrings.get(R.string.str_automatic_from_base_color),
@@ -507,7 +507,7 @@ private fun ColorEditorGroup(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ShapedIconBadge(Icons.Outlined.Colorize)
+            ShapedIconBadge(SolarIcons.LineDuotone.Pipette.imageVector)
             Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 Text(
                     label,
@@ -541,7 +541,7 @@ private fun ColorEditorGroup(
                     if (current != latestHex) latestOnHexChange(current)
                 }
             }
-            ShapedIconBadge(Icons.Outlined.Tag)
+            ShapedIconBadge(SolarIcons.LineDuotone.Hashtag.imageVector)
             OutlinedTextField(
                 state = hexState,
                 lineLimits = TextFieldLineLimits.SingleLine,
@@ -591,7 +591,7 @@ private fun ColorRoleRow(
             }
             if (argb != 0) {
                 IconButton(onClick = hapticClick(block = onReset), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Restore, contentDescription = AppStrings.get(R.string.action_reset))
+                    Icon(SolarIcons.LineDuotone.History2.imageVector, contentDescription = AppStrings.get(R.string.action_reset))
                 }
             }
             SeedPreview(if (argb != 0) Color(argb) else autoColor)
@@ -638,12 +638,12 @@ private fun PaletteRole.themeColor(cs: ColorScheme): Color =
 private val PaletteRole.icon: ImageVector
     get() =
         when (this) {
-            PaletteRole.PRIMARY -> Icons.Outlined.Palette
-            PaletteRole.SECONDARY -> Icons.Outlined.ColorLens
-            PaletteRole.TERTIARY -> Icons.Outlined.Brush
-            PaletteRole.NEUTRAL -> Icons.Outlined.Tonality
-            PaletteRole.NEUTRAL_VARIANT -> Icons.Outlined.InvertColors
-            PaletteRole.ERROR -> Icons.Outlined.ErrorOutline
+            PaletteRole.PRIMARY -> SolarIcons.LineDuotone.Palette2.imageVector
+            PaletteRole.SECONDARY -> SolarIcons.LineDuotone.Palette.imageVector
+            PaletteRole.TERTIARY -> SolarIcons.LineDuotone.PaintBrush.imageVector
+            PaletteRole.NEUTRAL -> SolarIcons.LineDuotone.ColourTuning.imageVector
+            PaletteRole.NEUTRAL_VARIANT -> SolarIcons.LineDuotone.Opacity.imageVector
+            PaletteRole.ERROR -> SolarIcons.LineDuotone.DangerCircle.imageVector
         }
 
 @Composable

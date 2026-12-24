@@ -1,13 +1,12 @@
 package com.uwu.animex.ui.notifications
 
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.uwu.animex.R
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Moon
+import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
+import io.github.wolfeleo2.solaricons.lineduotone.Sun2
 import java.util.Calendar
 
 internal const val MIKU_GREETING_TITLE = "Hatsune Miku"
@@ -19,7 +18,7 @@ internal enum class GreetingTimeSlot(
 ) {
     MORNING(
         labelRes = R.string.admin_notify_preset_morning,
-        icon = Icons.Outlined.WbSunny,
+        icon = SolarIcons.LineDuotone.Sun2.imageVector,
         presets =
             listOf(
                 "Pagi~! Matahari udah naik nih! Jangan lupa sarapan dulu ya biar semangatmu penuh seharian, Miku dukung dari sini!",
@@ -36,7 +35,7 @@ internal enum class GreetingTimeSlot(
     ),
     NOON(
         labelRes = R.string.admin_notify_preset_noon,
-        icon = Icons.Outlined.LightMode,
+        icon = SolarIcons.LineDuotone.Sun2.imageVector,
         presets =
             listOf(
                 "Siang~! Udah masuk jam istirahat nih! Jangan lupa makan siang sama minum air yang cukup ya, jangan sampai telat~",
@@ -53,7 +52,7 @@ internal enum class GreetingTimeSlot(
     ),
     AFTERNOON(
         labelRes = R.string.admin_notify_preset_afternoon,
-        icon = Icons.Outlined.Bedtime,
+        icon = SolarIcons.LineDuotone.MoonSleep.imageVector,
         presets =
             listOf(
                 "Sore~! Langit udah mulai adem nih, waktunya pelan-pelan lepasin capek hari ini! Kamu udah keren banget kok hari ini~",
@@ -70,7 +69,7 @@ internal enum class GreetingTimeSlot(
     ),
     NIGHT(
         labelRes = R.string.admin_notify_preset_night,
-        icon = Icons.Outlined.DarkMode,
+        icon = SolarIcons.LineDuotone.Moon.imageVector,
         presets =
             listOf(
                 "Malam~! Waktunya santai maksimal nih! Mau lanjut nonton berapa episode bareng Miku? Tapi jangan sampai begadang banget ya~",

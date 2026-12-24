@@ -22,16 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CheckCircleOutline
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.PauseCircleOutline
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +47,16 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.PauseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Repeat
+import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -129,7 +129,7 @@ fun PortraitCard(
             }
             if (!starText.isNullOrBlank()) {
                 OverlayChip(
-                    if (scoreText != null) Icons.Outlined.Star else Icons.Outlined.FavoriteBorder,
+                    if (scoreText != null) SolarIcons.LineDuotone.Star.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                     fmtNum(starText),
                     MaterialTheme.colorScheme.tertiary,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
@@ -404,14 +404,14 @@ fun WaitingRow(
                         ) {
                             if (!releaseLabel.isNullOrBlank()) {
                                 OverlayChip(
-                                    Icons.Outlined.CalendarMonth,
+                                    SolarIcons.LineDuotone.Calendar.imageVector,
                                     releaseLabel,
                                     MaterialTheme.colorScheme.secondary,
                                 )
                             }
                             if (!starText.isNullOrBlank()) {
                                 OverlayChip(
-                                    if (scoreText != null) Icons.Outlined.Star else Icons.Outlined.FavoriteBorder,
+                                    if (scoreText != null) SolarIcons.LineDuotone.Star.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                                     fmtNum(starText),
                                     MaterialTheme.colorScheme.tertiary,
                                 )
@@ -489,7 +489,7 @@ fun ProgressPosterCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Outlined.Repeat,
+                        SolarIcons.LineDuotone.Repeat.imageVector,
                         null,
                         Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -517,7 +517,7 @@ fun ProgressPosterCard(
                         ),
                 )
                 OverlayChip(
-                    Icons.Outlined.Star,
+                    SolarIcons.LineDuotone.Star.imageVector,
                     "$rating",
                     MaterialTheme.colorScheme.tertiary,
                     modifier =
@@ -572,9 +572,9 @@ fun ProgressPosterCard(
 val WatchStatus.icon: ImageVector
     get() =
         when (this) {
-            WatchStatus.WATCHING -> Icons.Outlined.PlayCircleOutline
-            WatchStatus.COMPLETED -> Icons.Outlined.CheckCircleOutline
-            WatchStatus.ON_HOLD -> Icons.Outlined.PauseCircleOutline
-            WatchStatus.DROPPED -> Icons.Outlined.DeleteOutline
-            WatchStatus.PLAN_TO_WATCH -> Icons.Outlined.Schedule
+            WatchStatus.WATCHING -> SolarIcons.LineDuotone.PlayCircle.imageVector
+            WatchStatus.COMPLETED -> SolarIcons.LineDuotone.CheckCircle.imageVector
+            WatchStatus.ON_HOLD -> SolarIcons.LineDuotone.PauseCircle.imageVector
+            WatchStatus.DROPPED -> SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector
+            WatchStatus.PLAN_TO_WATCH -> SolarIcons.LineDuotone.ClockCircle.imageVector
         }

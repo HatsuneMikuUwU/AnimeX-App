@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,6 +37,9 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Broom
+import io.github.wolfeleo2.solaricons.lineduotone.History
 
 @Composable
 fun CuplixHistoryScreen(
@@ -64,7 +64,7 @@ fun CuplixHistoryScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                trailingIcon = if (history.isNotEmpty()) Icons.Outlined.DeleteSweep else null,
+                trailingIcon = if (history.isNotEmpty()) SolarIcons.LineDuotone.Broom.imageVector else null,
                 trailingDescription = AppStrings.get(R.string.str_clear_all_history),
                 onTrailingClick = { confirmClear = true },
             )
@@ -74,7 +74,7 @@ fun CuplixHistoryScreen(
         BlurContentBox(pad, backdrop) {
             if (history.isEmpty()) {
                 AnimatedEmptyState(
-                    icon = Icons.Outlined.History,
+                    icon = SolarIcons.LineDuotone.History.imageVector,
                     title = AppStrings.get(R.string.str_no_cuplix_history_yet),
                     message = AppStrings.get(R.string.str_cuplix_you_watch_will_appear_here),
                 )

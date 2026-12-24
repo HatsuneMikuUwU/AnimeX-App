@@ -2,12 +2,6 @@
 
 package com.uwu.animex.ui.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +22,12 @@ import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.GalleryMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.Subtitles
+import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
 
 @Composable
 internal fun DiscordRpcGroup() {
@@ -40,12 +40,12 @@ internal fun DiscordRpcGroup() {
     val itemCount = 5
 
     SettingGroup(
-        icon = Icons.Outlined.Forum,
+        icon = SolarIcons.LineDuotone.Dialog2.imageVector,
         title = stringResource(R.string.str_discord_rpc),
         initiallyExpanded = false,
     ) {
         SwitchItem(
-            icon = Icons.Outlined.Forum,
+            icon = SolarIcons.LineDuotone.Dialog2.imageVector,
             title = AppStrings.get(R.string.str_discord_rpc_enable),
             subtitle =
                 if (!cfg.isLoggedIn) {
@@ -65,7 +65,7 @@ internal fun DiscordRpcGroup() {
             },
         )
         PrefItem(
-            icon = Icons.Outlined.AccountCircle,
+            icon = SolarIcons.LineDuotone.UserCircle.imageVector,
             title = AppStrings.get(R.string.str_discord_rpc_account),
             subtitle =
                 when {
@@ -89,7 +89,7 @@ internal fun DiscordRpcGroup() {
             },
         )
         SwitchItem(
-            icon = Icons.Outlined.Schedule,
+            icon = SolarIcons.LineDuotone.ClockCircle.imageVector,
             title = AppStrings.get(R.string.str_discord_rpc_timestamps),
             subtitle = AppStrings.get(R.string.str_discord_rpc_timestamps_desc),
             shape = itemShape(2, itemCount),
@@ -98,7 +98,7 @@ internal fun DiscordRpcGroup() {
             onChange = DiscordRpcPrefs::setShowTimestamps,
         )
         SwitchItem(
-            icon = Icons.Outlined.Image,
+            icon = SolarIcons.LineDuotone.GalleryMinimalistic.imageVector,
             title = AppStrings.get(R.string.str_discord_rpc_artwork),
             subtitle = AppStrings.get(R.string.str_discord_rpc_artwork_desc),
             shape = itemShape(3, itemCount),
@@ -107,7 +107,7 @@ internal fun DiscordRpcGroup() {
             onChange = DiscordRpcPrefs::setShowArtwork,
         )
         SwitchItem(
-            icon = Icons.Outlined.Subtitles,
+            icon = SolarIcons.LineDuotone.Subtitles.imageVector,
             title = AppStrings.get(R.string.str_discord_rpc_episode_title),
             subtitle = AppStrings.get(R.string.str_discord_rpc_episode_title_desc),
             shape = itemShape(4, itemCount),
@@ -119,7 +119,7 @@ internal fun DiscordRpcGroup() {
 
     if (showLoginDialog) {
         AppDialog(
-            icon = Icons.Outlined.Forum,
+            icon = SolarIcons.LineDuotone.Dialog2.imageVector,
             title = AppStrings.get(R.string.str_discord_rpc_login_title),
             onDismiss = { showLoginDialog = false },
             confirmButton = {
@@ -145,7 +145,7 @@ internal fun DiscordRpcGroup() {
 
     if (showLogoutDialog) {
         AppDialog(
-            icon = Icons.Outlined.AccountCircle,
+            icon = SolarIcons.LineDuotone.UserCircle.imageVector,
             title = AppStrings.get(R.string.str_discord_rpc_logout_title),
             onDismiss = { showLogoutDialog = false },
             confirmButton = {

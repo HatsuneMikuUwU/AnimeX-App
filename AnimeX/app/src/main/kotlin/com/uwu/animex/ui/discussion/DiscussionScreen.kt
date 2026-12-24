@@ -41,12 +41,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Login
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -117,6 +111,12 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
+import io.github.wolfeleo2.solaricons.lineduotone.Login2
+import io.github.wolfeleo2.solaricons.lineduotone.Logout2
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -320,7 +320,7 @@ fun DiscussionScreen(
                 ) { _ ->
                     if (chronologicalItems.isEmpty()) {
                         AnimatedEmptyState(
-                            icon = Icons.Outlined.Forum,
+                            icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                             title = emptyTitle,
                             message = AppStrings.get(R.string.str_be_the_first),
                         )
@@ -474,7 +474,7 @@ fun DiscussionScreen(
         FloatingTopBar(
             backdrop = backdrop,
             onBack = onBack,
-            trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
+            trailingIcon = if (loggedIn) SolarIcons.LineDuotone.Logout2.imageVector else null,
             trailingDescription = AppStrings.get(R.string.str_log_out),
             trailingTint = MaterialTheme.colorScheme.error,
             onTrailingClick = { logoutDialog = true },
@@ -561,7 +561,7 @@ fun DiscussionScreen(
 
     if (logoutDialog) {
         AppDialog(
-            icon = Icons.AutoMirrored.Outlined.Logout,
+            icon = SolarIcons.LineDuotone.Logout2.imageVector,
             title = AppStrings.get(R.string.str_log_out_of_account),
             onDismiss = { logoutDialog = false },
             text = { Text(AppStrings.get(R.string.str_you_need_to_log_in_again)) },
@@ -669,7 +669,7 @@ private fun DiscussionInputBar(
                         }
                         IconButton(onClick = hapticClick(block = onCancelReply)) {
                             Icon(
-                                Icons.Outlined.Close,
+                                SolarIcons.LineDuotone.CloseCircle.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_close),
                                 tint = cs.onSurfaceVariant,
                             )
@@ -747,13 +747,13 @@ private fun DiscussionInputBar(
                     when {
                         sending -> AppLoadingIndicator(Modifier.size(24.dp))
                         !loggedIn -> Icon(
-                            Icons.AutoMirrored.Outlined.Login,
+                            SolarIcons.LineDuotone.Login2.imageVector,
                             contentDescription = null,
                             tint = cs.onSurface,
                         )
                         else ->
                             Icon(
-                                Icons.AutoMirrored.Outlined.Send,
+                                SolarIcons.LineDuotone.Forward.imageVector,
                                 contentDescription = null,
                                 tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                             )

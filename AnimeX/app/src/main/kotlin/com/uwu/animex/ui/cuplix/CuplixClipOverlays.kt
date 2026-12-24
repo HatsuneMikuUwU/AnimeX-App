@@ -24,14 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,10 +66,18 @@ import com.uwu.animex.ui.common.cuplixCountText
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.download.DownloadStatusButton
-import top.yukonga.miuix.kmp.squircle.squircleBorder
-import top.yukonga.miuix.kmp.squircle.squircleClip
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Bookmark as BookmarkBold
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
+import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Share
 import kotlin.math.min
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.squircle.squircleBorder
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
 internal fun ClipInfo(
@@ -180,7 +180,7 @@ internal fun ClipInfo(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                ShadowIcon(Icons.Outlined.PlayCircleOutline, null, size = 16.dp)
+                ShadowIcon(SolarIcons.LineDuotone.PlayCircle.imageVector, null, size = 16.dp)
                 Text(
                     pill,
                     color = Color.White,
@@ -217,7 +217,7 @@ internal fun ClipRail(
         if (animeinAccountEnabled) {
             RailAction(
                 bounceKey = liked,
-                icon = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                icon = if (liked) SolarIcons.BoldDuotone.LikeBold.imageVector else SolarIcons.LineDuotone.Like.imageVector,
                 label =
                     if (rememberHideStats()) {
                         AppStrings.get(R.string.str_like)
@@ -228,7 +228,7 @@ internal fun ClipRail(
                 onClick = onToggleLike,
             )
             RailAction(
-                icon = Icons.Outlined.Forum,
+                icon = SolarIcons.LineDuotone.Dialog2.imageVector,
                 label =
                     if (rememberHideStats()) {
                         AppStrings.get(R.string.str_comments)
@@ -238,9 +238,9 @@ internal fun ClipRail(
                 onClick = onComment,
             )
         }
-        RailAction(icon = Icons.Outlined.Share, label = AppStrings.get(R.string.str_share), onClick = onShare)
+        RailAction(icon = SolarIcons.LineDuotone.Share.imageVector, label = AppStrings.get(R.string.str_share), onClick = onShare)
         RailAction(
-            icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+            icon = if (saved) SolarIcons.BoldDuotone.BookmarkBold.imageVector else SolarIcons.LineDuotone.Bookmark.imageVector,
             label = if (saved) AppStrings.get(R.string.str_saved) else AppStrings.get(R.string.str_save),
             onClick = onToggleSave,
         )
@@ -418,7 +418,7 @@ internal fun HeartBurstView(
     }
     val halfSize = 44.dp
     ShadowIcon(
-        imageVector = Icons.Filled.ThumbUp,
+        imageVector = SolarIcons.BoldDuotone.LikeBold.imageVector,
         contentDescription = null,
         size = halfSize * 2,
         modifier =

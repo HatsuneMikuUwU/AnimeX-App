@@ -1,28 +1,28 @@
 package com.uwu.animex.ui.home
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.HourglassTop
-import androidx.compose.material.icons.outlined.Leaderboard
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.uwu.animex.data.local.HomeSection
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Book2
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarDate
+import io.github.wolfeleo2.solaricons.lineduotone.Fire
+import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.HourglassLine
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Ranking
+import io.github.wolfeleo2.solaricons.lineduotone.StarShine
+import io.github.wolfeleo2.solaricons.lineduotone.Stars
 
 val HomeSection.icon: ImageVector
     get() =
         when (this) {
-            HomeSection.Cuplix -> Icons.Outlined.PlayCircleOutline
-            HomeSection.Manra -> Icons.Outlined.AutoStories
-            HomeSection.ContinueWatching -> Icons.Outlined.History
-            HomeSection.NewEpisodes -> Icons.Outlined.NewReleases
-            HomeSection.Hot -> Icons.Outlined.LocalFireDepartment
-            HomeSection.NewTitles -> Icons.Outlined.AutoAwesome
-            HomeSection.Today -> Icons.Outlined.Today
-            HomeSection.Waiting -> Icons.Outlined.HourglassTop
-            HomeSection.Popular -> Icons.Outlined.Leaderboard
+            HomeSection.Cuplix -> SolarIcons.LineDuotone.PlayCircle.imageVector
+            HomeSection.Manra -> SolarIcons.LineDuotone.Book2.imageVector
+            HomeSection.ContinueWatching -> SolarIcons.LineDuotone.History.imageVector
+            HomeSection.NewEpisodes -> SolarIcons.LineDuotone.StarShine.imageVector
+            HomeSection.Hot -> SolarIcons.LineDuotone.Fire.imageVector
+            HomeSection.NewTitles -> SolarIcons.LineDuotone.Stars.imageVector
+            HomeSection.Today -> SolarIcons.LineDuotone.CalendarDate.imageVector
+            HomeSection.Waiting -> SolarIcons.LineDuotone.HourglassLine.imageVector
+            HomeSection.Popular -> SolarIcons.LineDuotone.Ranking.imageVector
         }

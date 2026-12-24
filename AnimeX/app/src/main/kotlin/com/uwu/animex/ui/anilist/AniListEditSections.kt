@@ -15,12 +15,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
@@ -60,6 +54,11 @@ import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.common.toggleHaptic
 import com.uwu.animex.ui.tracker.ProgressRow
 import com.uwu.animex.ui.tracker.SCORE_LABELS
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Star as StarBold
+import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
+import io.github.wolfeleo2.solaricons.lineduotone.MinusCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Star
 import kotlinx.coroutines.launch
 
 @Composable
@@ -73,7 +72,7 @@ internal fun ScoreSection(
     when (format) {
         "POINT_100" ->
             ProgressRow(
-                icon = Icons.Outlined.Star,
+                icon = SolarIcons.LineDuotone.Star.imageVector,
                 value = score.toInt(),
                 total = 100,
                 label = "",
@@ -86,7 +85,7 @@ internal fun ScoreSection(
             )
         "POINT_10_DECIMAL" ->
             DecimalScoreRow(
-                icon = Icons.Outlined.Star,
+                icon = SolarIcons.LineDuotone.Star.imageVector,
                 value = score,
                 label = "",
                 modifier = modifier,
@@ -107,7 +106,7 @@ internal fun ScoreSection(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                if (star <= current) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                if (star <= current) SolarIcons.BoldDuotone.StarBold.imageVector else SolarIcons.LineDuotone.Star.imageVector,
                                 contentDescription = "$star",
                                 tint =
                                     if (star <= current) {
@@ -136,7 +135,7 @@ internal fun ScoreSection(
             }
         else ->
             ProgressRow(
-                icon = Icons.Outlined.Star,
+                icon = SolarIcons.LineDuotone.Star.imageVector,
                 value = score.toInt(),
                 total = 10,
                 label = if (score.toInt() == 0) "" else SCORE_LABELS[score.toInt().coerceIn(0, 10)],
@@ -218,14 +217,14 @@ internal fun DecimalScoreRow(
                 },
                 enabled = value > 0,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Remove, contentDescription = null) }
+            ) { Icon(SolarIcons.LineDuotone.MinusCircle.imageVector, contentDescription = null) }
             FilledTonalIconButton(
                 onClick = hapticClick {
                     onChange((value + 0.5).coerceAtMost(10.0))
                 },
                 enabled = value < 10,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Outlined.Add, contentDescription = AppStrings.get(R.string.str_add)) }
+            ) { Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = AppStrings.get(R.string.str_add)) }
         }
     }
 }

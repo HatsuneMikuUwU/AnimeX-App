@@ -41,24 +41,6 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LiveTv
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -156,6 +138,24 @@ import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Bookmark as BookmarkBold
+import io.github.wolfeleo2.solaricons.boldduotone.CalendarRange as CalendarRangeBold
+import io.github.wolfeleo2.solaricons.boldduotone.Compass as CompassBold
+import io.github.wolfeleo2.solaricons.boldduotone.Home2 as Home2Bold
+import io.github.wolfeleo2.solaricons.boldduotone.UserCircle as UserCircleBold
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarRange
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Compass
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Home2
+import io.github.wolfeleo2.solaricons.lineduotone.Magnifier
+import io.github.wolfeleo2.solaricons.lineduotone.Settings
+import io.github.wolfeleo2.solaricons.lineduotone.Tv
+import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
@@ -177,10 +177,10 @@ private val MAIN_FADE_EXTRA = 16.dp
 @Composable
 private fun rememberNavItems(): List<NavItem> =
     listOf(
-        NavItem(stringResource(R.string.nav_home), Icons.Outlined.Home, Icons.Filled.Home),
-        NavItem(stringResource(R.string.nav_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
-        NavItem(stringResource(R.string.nav_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
-        NavItem(stringResource(R.string.nav_bookmark), Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
+        NavItem(stringResource(R.string.nav_home), SolarIcons.LineDuotone.Home2.imageVector, SolarIcons.BoldDuotone.Home2Bold.imageVector),
+        NavItem(stringResource(R.string.nav_schedule), SolarIcons.LineDuotone.CalendarRange.imageVector, SolarIcons.BoldDuotone.CalendarRangeBold.imageVector),
+        NavItem(stringResource(R.string.nav_explore), SolarIcons.LineDuotone.Compass.imageVector, SolarIcons.BoldDuotone.CompassBold.imageVector),
+        NavItem(stringResource(R.string.nav_bookmark), SolarIcons.LineDuotone.Bookmark.imageVector, SolarIcons.BoldDuotone.BookmarkBold.imageVector),
     )
 
 private const val PRELOAD_HOME_TIMEOUT_MS = 3_000L
@@ -344,7 +344,7 @@ fun MainScreen(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    SolarIcons.LineDuotone.ArrowLeft.imageVector,
                     contentDescription = stringResource(R.string.str_back),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
@@ -385,7 +385,7 @@ fun MainScreen(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        Icons.Outlined.Close,
+                        SolarIcons.LineDuotone.CloseCircle.imageVector,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
@@ -401,8 +401,8 @@ fun MainScreen(
             if (i == BOOKMARK_TAB && syncSource != SyncSource.LOCAL) {
                 NavItem(
                     label = syncSource.label,
-                    icon = Icons.Outlined.AccountCircle,
-                    selectedIcon = Icons.Filled.AccountCircle,
+                    icon = SolarIcons.LineDuotone.UserCircle.imageVector,
+                    selectedIcon = SolarIcons.BoldDuotone.UserCircleBold.imageVector,
                     useAccountAvatar = true,
                 )
             } else {
@@ -449,7 +449,7 @@ fun MainScreen(
                         FloatingActionButton(
                             onClick = { searchExpanded = true },
                         ) {
-                            Icon(Icons.Outlined.Search, contentDescription = null)
+                            Icon(SolarIcons.LineDuotone.Magnifier.imageVector, contentDescription = null)
                         }
                     },
                 ) {
@@ -470,7 +470,7 @@ fun MainScreen(
                                 selected = false,
                                 onClick = hapticClick(block = onOpenGlobalChat),
                                 icon = {
-                                    Icon(Icons.Outlined.Forum, contentDescription = null)
+                                    Icon(SolarIcons.LineDuotone.Dialog2.imageVector, contentDescription = null)
                                 },
                                 label = { Text(stringResource(R.string.nav_global_chat)) },
                             )
@@ -478,7 +478,7 @@ fun MainScreen(
                                 selected = false,
                                 onClick = hapticClick(block = onOpenNobar),
                                 icon = {
-                                    Icon(Icons.Outlined.LiveTv, contentDescription = null)
+                                    Icon(SolarIcons.LineDuotone.Tv.imageVector, contentDescription = null)
                                 },
                                 label = { Text(stringResource(R.string.nobar_title)) },
                             )
@@ -488,7 +488,7 @@ fun MainScreen(
                             onClick = hapticClick(block = onOpenNotifications),
                             icon = {
                                 AppBadgedBox(count = historyCount) {
-                                    Icon(Icons.Outlined.Notifications, contentDescription = null)
+                                    Icon(SolarIcons.LineDuotone.Bell.imageVector, contentDescription = null)
                                 }
                             },
                             label = { Text(stringResource(R.string.nav_notifications)) },
@@ -497,7 +497,7 @@ fun MainScreen(
                             selected = false,
                             onClick = hapticClick(block = onOpenProfile),
                             icon = {
-                                Icon(Icons.Outlined.Settings, contentDescription = null)
+                                Icon(SolarIcons.LineDuotone.Settings.imageVector, contentDescription = null)
                             },
                             label = { Text(stringResource(R.string.nav_settings)) },
                         )
@@ -692,7 +692,7 @@ fun MainScreen(
                                 size = 56.dp,
                             ) {
                                 Icon(
-                                    Icons.Outlined.Settings,
+                                    SolarIcons.LineDuotone.Settings.imageVector,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurface,
                                 )
@@ -729,7 +729,7 @@ fun MainScreen(
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        Icons.Outlined.Search,
+                                        SolarIcons.LineDuotone.Magnifier.imageVector,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurface,
                                     )
@@ -740,7 +740,7 @@ fun MainScreen(
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            Icons.Outlined.Forum,
+                                            SolarIcons.LineDuotone.Dialog2.imageVector,
                                             contentDescription = stringResource(R.string.global_chat_title),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
@@ -750,7 +750,7 @@ fun MainScreen(
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            Icons.Outlined.LiveTv,
+                                            SolarIcons.LineDuotone.Tv.imageVector,
                                             contentDescription = stringResource(R.string.nobar_title),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
@@ -762,7 +762,7 @@ fun MainScreen(
                                 ) {
                                     AppBadgedBox(count = historyCount) {
                                         Icon(
-                                            Icons.Outlined.Notifications,
+                                            SolarIcons.LineDuotone.Bell.imageVector,
                                             contentDescription = stringResource(R.string.notifications_center_cd),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )

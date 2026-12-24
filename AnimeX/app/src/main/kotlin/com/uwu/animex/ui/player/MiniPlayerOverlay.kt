@@ -22,14 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.SkipNext
-import androidx.compose.material.icons.outlined.Tab
-import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -57,9 +49,17 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.glassStroke
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PanelBottom
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Restart
+import io.github.wolfeleo2.solaricons.lineduotone.Rows2
+import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 @Composable
 internal fun MiniPlayerOverlay(
@@ -289,7 +289,7 @@ private fun DockedMiniPlayerOverlay(
                 epBadge = epBadge,
             )
             MiniPlayerControlRow(
-                modeIcon = Icons.Outlined.Tab,
+                modeIcon = SolarIcons.LineDuotone.PanelBottom.imageVector,
                 modeIconSize = 15.dp,
                 sideButtonSize = 30.dp,
                 playButtonWidth = 44.dp,
@@ -394,7 +394,7 @@ private fun FloatingMiniPlayerOverlay(
                 modifier = Modifier.clickable(onClick = hapticClick { onExpand?.invoke() }),
             )
             MiniPlayerControlRow(
-                modeIcon = Icons.Outlined.ViewAgenda,
+                modeIcon = SolarIcons.LineDuotone.Rows2.imageVector,
                 modeIconSize = 16.dp,
                 sideButtonSize = 32.dp,
                 playButtonWidth = 48.dp,
@@ -553,9 +553,9 @@ private fun MiniPlayerControlRow(
             } else {
                 Icon(
                     when {
-                        miniEnded -> Icons.Outlined.Replay
-                        miniPlayWhenReady -> Icons.Outlined.Pause
-                        else -> Icons.Outlined.PlayArrow
+                        miniEnded -> SolarIcons.LineDuotone.Restart.imageVector
+                        miniPlayWhenReady -> SolarIcons.LineDuotone.Pause.imageVector
+                        else -> SolarIcons.LineDuotone.Play.imageVector
                     },
                     contentDescription = null,
                     modifier = Modifier.size(playIconSize),
@@ -570,7 +570,7 @@ private fun MiniPlayerControlRow(
                 shapes = IconButtonDefaults.shapes(),
                 colors = tonalColors,
             ) {
-                Icon(Icons.Outlined.SkipNext, contentDescription = null, modifier = Modifier.size(nextIconSize))
+                Icon(SolarIcons.LineDuotone.SkipNext.imageVector, contentDescription = null, modifier = Modifier.size(nextIconSize))
             }
         }
 
@@ -581,7 +581,7 @@ private fun MiniPlayerControlRow(
             colors = tonalColors,
         ) {
             Icon(
-                Icons.Outlined.Close,
+                SolarIcons.LineDuotone.CloseCircle.imageVector,
                 contentDescription = closeContentDescription,
                 modifier = Modifier.size(16.dp),
             )

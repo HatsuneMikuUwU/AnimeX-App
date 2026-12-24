@@ -30,9 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -66,9 +63,12 @@ import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberStableHapticAction
-import top.yukonga.miuix.kmp.glass.glassPress
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import kotlin.math.PI
 import kotlin.math.sin
+import top.yukonga.miuix.kmp.glass.glassPress
 
 private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 
@@ -497,7 +497,7 @@ internal fun PlayerOptionPanel(
                     )
                     OverlayButton(onClick = onDismiss, size = 36.dp) {
                         Icon(
-                            Icons.Outlined.Close,
+                            SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = AppStrings.get(R.string.str_close),
                             tint = Color.White,
                             modifier = Modifier.size(18.dp),
@@ -543,7 +543,7 @@ internal fun PlayerOptionPanel(
                                 )
                                 if (current) {
                                     Icon(
-                                        Icons.Outlined.Check,
+                                        SolarIcons.LineDuotone.CheckCircle.imageVector,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp),

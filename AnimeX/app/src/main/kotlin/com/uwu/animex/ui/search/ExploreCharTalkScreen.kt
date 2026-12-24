@@ -45,12 +45,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Chat
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -113,6 +107,12 @@ import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.NpcTalkViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundDots
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -414,7 +414,7 @@ fun ExploreCharTalkScreen(
                 size = 56.dp,
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.Chat,
+                    SolarIcons.LineDuotone.ChatRoundDots.imageVector,
                     contentDescription = null,
                     tint = cs.onSurface,
                 )
@@ -448,7 +448,7 @@ fun ExploreCharTalkScreen(
                     size = inputHeight,
                 ) {
                     Icon(
-                        Icons.Outlined.Close,
+                        SolarIcons.LineDuotone.CloseCircle.imageVector,
                         contentDescription = null,
                         tint = cs.onSurfaceVariant,
                     )
@@ -496,7 +496,7 @@ fun ExploreCharTalkScreen(
                         AppLoadingIndicator(Modifier.size(24.dp))
                     } else {
                         Icon(
-                            Icons.AutoMirrored.Outlined.Send,
+                            SolarIcons.LineDuotone.Forward.imageVector,
                             contentDescription = null,
                             tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                         )
@@ -523,7 +523,7 @@ fun ExploreCharTalkScreen(
                 size = barHeight,
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    SolarIcons.LineDuotone.ArrowLeft.imageVector,
                     contentDescription = null,
                     tint = cs.onSurface,
                 )
@@ -556,7 +556,7 @@ fun ExploreCharTalkScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(
-                        Icons.Filled.Favorite,
+                        SolarIcons.BoldDuotone.Heart.imageVector,
                         contentDescription = null,
                         tint = cs.primary,
                         modifier = Modifier.size(18.dp),
@@ -772,7 +772,7 @@ private fun NpcSpeechBubble(
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
                                 Icon(
-                                    Icons.Filled.Favorite,
+                                    SolarIcons.BoldDuotone.Heart.imageVector,
                                     contentDescription = null,
                                     tint = cs.onTertiaryContainer,
                                     modifier =

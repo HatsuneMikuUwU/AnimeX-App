@@ -37,32 +37,6 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SettingsSuggest
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -121,6 +95,32 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.clearLoadCache
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.BellRing
+import io.github.wolfeleo2.solaricons.lineduotone.Broom
+import io.github.wolfeleo2.solaricons.lineduotone.Bug
+import io.github.wolfeleo2.solaricons.lineduotone.Cloud
+import io.github.wolfeleo2.solaricons.lineduotone.CloudUpload
+import io.github.wolfeleo2.solaricons.lineduotone.Database
+import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.Flask
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
+import io.github.wolfeleo2.solaricons.lineduotone.Global
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.History2
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Megaphone
+import io.github.wolfeleo2.solaricons.lineduotone.Programming
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshCircle
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
+import io.github.wolfeleo2.solaricons.lineduotone.Settings
+import io.github.wolfeleo2.solaricons.lineduotone.SettingsMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.Smartphone2
+import io.github.wolfeleo2.solaricons.lineduotone.Translate
+import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
+import io.github.wolfeleo2.solaricons.lineduotone.UserId
 import kotlinx.coroutines.launch
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
@@ -220,15 +220,15 @@ private fun LanguageGroup() {
     val ctx = LocalContext.current
     val selected by AppLanguagePrefs.language.collectAsStateWithLifecycle()
     SettingGroup(
-        icon = Icons.Outlined.Translate,
+        icon = SolarIcons.LineDuotone.Translate.imageVector,
         title = stringResource(R.string.settings_language),
         initiallyExpanded = false,
     ) {
         val options =
             listOf(
-                Triple(stringResource(R.string.language_system), Icons.Outlined.SettingsSuggest, AppLanguage.SYSTEM),
-                Triple(stringResource(R.string.language_english), Icons.Outlined.Language, AppLanguage.ENGLISH),
-                Triple(stringResource(R.string.language_indonesian), Icons.Outlined.Language, AppLanguage.INDONESIAN),
+                Triple(stringResource(R.string.language_system), SolarIcons.LineDuotone.SettingsMinimalistic.imageVector, AppLanguage.SYSTEM),
+                Triple(stringResource(R.string.language_english), SolarIcons.LineDuotone.Global.imageVector, AppLanguage.ENGLISH),
+                Triple(stringResource(R.string.language_indonesian), SolarIcons.LineDuotone.Global.imageVector, AppLanguage.INDONESIAN),
             )
         options.forEachIndexed { index, (label, icon, lang) ->
             NightModeItem(
@@ -283,12 +283,12 @@ private fun NotificationsGroup() {
     }
 
     SettingGroup(
-        icon = Icons.Outlined.Notifications,
+        icon = SolarIcons.LineDuotone.Bell.imageVector,
         title = stringResource(R.string.nav_notifications),
         initiallyExpanded = false,
     ) {
         SwitchItem(
-            icon = Icons.Outlined.NotificationsActive,
+            icon = SolarIcons.LineDuotone.BellRing.imageVector,
             title = stringResource(R.string.settings_notif_background),
             subtitle =
                 when {
@@ -302,7 +302,7 @@ private fun NotificationsGroup() {
             onChange = ::setMaster,
         )
         SwitchItem(
-            icon = Icons.Outlined.Update,
+            icon = SolarIcons.LineDuotone.RefreshSquare.imageVector,
             title = stringResource(R.string.update_channel_name),
             subtitle =
                 if (s.enabled) {
@@ -316,7 +316,7 @@ private fun NotificationsGroup() {
             onChange = { change { copy(appUpdates = it) } },
         )
         SwitchItem(
-            icon = Icons.Outlined.Science,
+            icon = SolarIcons.LineDuotone.Flask.imageVector,
             title = stringResource(R.string.settings_notif_prereleases),
             subtitle =
                 when {
@@ -330,7 +330,7 @@ private fun NotificationsGroup() {
             onChange = { change { copy(prereleases = it) } },
         )
         SwitchItem(
-            icon = Icons.Outlined.Notifications,
+            icon = SolarIcons.LineDuotone.Bell.imageVector,
             title = stringResource(R.string.episode_channel_name),
             subtitle =
                 if (s.enabled) {
@@ -344,7 +344,7 @@ private fun NotificationsGroup() {
             onChange = { change { copy(episodes = it) } },
         )
         SwitchItem(
-            icon = Icons.Outlined.NotificationsActive,
+            icon = SolarIcons.LineDuotone.BellRing.imageVector,
             title = stringResource(R.string.discussion_channel_name),
             subtitle =
                 when {
@@ -359,7 +359,7 @@ private fun NotificationsGroup() {
             onChange = { change { copy(discussions = it) } },
         )
         PrefItem(
-            icon = Icons.Outlined.Settings,
+            icon = SolarIcons.LineDuotone.Settings.imageVector,
             title = stringResource(R.string.settings_notif_system_settings),
             subtitle = stringResource(R.string.settings_notif_system_settings_subtitle),
             shape = itemShape(itemCount - 1, itemCount),
@@ -397,12 +397,12 @@ private fun NetworkGroup() {
             }
 
     SettingGroup(
-        icon = Icons.Outlined.Cloud,
+        icon = SolarIcons.LineDuotone.Cloud.imageVector,
         title = stringResource(R.string.settings_network),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Language,
+            icon = SolarIcons.LineDuotone.Global.imageVector,
             title = stringResource(R.string.str_api_domain),
             subtitle = "${domainTitle(domainChannel)} · ${domainDetail(domainChannel)}",
             shape = itemShape(0, 2),
@@ -413,7 +413,7 @@ private fun NetworkGroup() {
             onClick = { showDomainDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Cloud,
+            icon = SolarIcons.LineDuotone.Cloud.imageVector,
             title = stringResource(R.string.str_dns_over_https),
             subtitle = "${selected.label} · ${selected.description}",
             shape = itemShape(1, 2),
@@ -427,7 +427,7 @@ private fun NetworkGroup() {
 
     if (showDomainDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Language,
+            icon = SolarIcons.LineDuotone.Global.imageVector,
             title = stringResource(R.string.str_api_domain),
             options = ApiDomainChannel.entries,
             selected = domainChannel,
@@ -439,7 +439,7 @@ private fun NetworkGroup() {
 
     if (showDnsDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Cloud,
+            icon = SolarIcons.LineDuotone.Cloud.imageVector,
             title = stringResource(R.string.str_dns_over_https),
             options = DohProvider.entries,
             selected = selected,
@@ -456,12 +456,12 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
     val uri = LocalUriHandler.current
 
     SettingGroup(
-        icon = Icons.Outlined.Forum,
+        icon = SolarIcons.LineDuotone.Dialog2.imageVector,
         title = stringResource(R.string.settings_about),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Info,
+            icon = SolarIcons.LineDuotone.InfoCircle.imageVector,
             title = stringResource(R.string.settings_about_animex),
             subtitle = stringResource(R.string.settings_about_animex_subtitle, BuildConfig.VERSION_NAME),
             shape = itemShape(0, 3),
@@ -470,7 +470,7 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
             onClick = onOpenAbout,
         )
         PrefItem(
-            icon = Icons.AutoMirrored.Outlined.Send,
+            icon = SolarIcons.LineDuotone.Forward.imageVector,
             title = "MikuDayo",
             subtitle = stringResource(R.string.settings_telegram_subtitle),
             shape = itemShape(1, 3),
@@ -479,7 +479,7 @@ private fun AboutGroup(onOpenAbout: () -> Unit) {
             onClick = { uri.openUri(TELEGRAM_URL) },
         )
         PrefItem(
-            icon = Icons.Outlined.FavoriteBorder,
+            icon = SolarIcons.LineDuotone.Heart.imageVector,
             title = stringResource(R.string.settings_support_dev),
             subtitle = stringResource(R.string.settings_support_dev_subtitle),
             shape = itemShape(2, 3),
@@ -501,12 +501,12 @@ private fun DeveloperGroup(
     val adminReady = remember(ctx) { AdminFcmSender.isConfigured(ctx) }
 
     SettingGroup(
-        icon = Icons.Outlined.Terminal,
+        icon = SolarIcons.LineDuotone.Programming.imageVector,
         title = stringResource(R.string.settings_developer),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.BugReport,
+            icon = SolarIcons.LineDuotone.Bug.imageVector,
             title = stringResource(R.string.settings_crash_logs),
             subtitle =
                 if (crashCount > 0) {
@@ -522,7 +522,7 @@ private fun DeveloperGroup(
             onClick = onOpenCrashLogs,
         )
         PrefItem(
-            icon = Icons.Outlined.Campaign,
+            icon = SolarIcons.LineDuotone.Megaphone.imageVector,
             title = stringResource(R.string.admin_notify_title),
             subtitle =
                 stringResource(
@@ -559,9 +559,9 @@ private fun AccountsGroup(
     val accountCount = if (animeinAccountEnabled) 3 else 2
     val pic = user?.picture
 
-    SettingGroup(icon = Icons.Outlined.ManageAccounts, title = stringResource(R.string.settings_accounts)) {
+    SettingGroup(icon = SolarIcons.LineDuotone.UserId.imageVector, title = stringResource(R.string.settings_accounts)) {
         PrefItem(
-            icon = Icons.Outlined.AccountCircle,
+            icon = SolarIcons.LineDuotone.UserCircle.imageVector,
             title = if (loggedIn) {
                 user?.name ?: stringResource(
                     R.string.settings_loading_wait,
@@ -595,7 +595,7 @@ private fun AccountsGroup(
                         )
                     } else {
                         Icon(
-                            Icons.Outlined.AccountCircle,
+                            SolarIcons.LineDuotone.UserCircle.imageVector,
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
                             tint = cs.onPrimary,
@@ -605,7 +605,7 @@ private fun AccountsGroup(
             },
         )
         PrefItem(
-            icon = Icons.Outlined.AccountCircle,
+            icon = SolarIcons.LineDuotone.UserCircle.imageVector,
             title = if (aniListLoggedIn) {
                 aniListUser?.name ?: stringResource(
                     R.string.settings_loading_wait,
@@ -643,7 +643,7 @@ private fun AccountsGroup(
                         )
                     } else {
                         Icon(
-                            Icons.Outlined.AccountCircle,
+                            SolarIcons.LineDuotone.UserCircle.imageVector,
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
                             tint = cs.onPrimary,
@@ -654,7 +654,7 @@ private fun AccountsGroup(
         )
         if (animeinAccountEnabled) {
             PrefItem(
-                icon = Icons.Outlined.AccountCircle,
+                icon = SolarIcons.LineDuotone.UserCircle.imageVector,
                 title = if (animeinLoggedIn) {
                     animeinUser?.username ?: stringResource(
                         R.string.settings_loading_wait,
@@ -692,7 +692,7 @@ private fun AccountsGroup(
                             )
                         } else {
                             Icon(
-                                Icons.Outlined.AccountCircle,
+                                SolarIcons.LineDuotone.UserCircle.imageVector,
                                 contentDescription = null,
                                 modifier = Modifier.size(32.dp),
                                 tint = cs.onTertiary,
@@ -714,16 +714,16 @@ private fun SyncSourceGroup() {
     if (!malLoggedIn && !aniListLoggedIn) return
     val current = SyncSourcePref.effective(pref, malLoggedIn, aniListLoggedIn)
     SettingGroup(
-        icon = Icons.Outlined.Sync,
+        icon = SolarIcons.LineDuotone.RefreshCircle.imageVector,
         title = stringResource(R.string.settings_sync_source),
         initiallyExpanded = false,
     ) {
         val localLabel = stringResource(R.string.settings_sync_local)
         val options =
             buildList {
-                add(Triple(localLabel, Icons.Outlined.PhoneAndroid, SyncSource.LOCAL))
-                if (malLoggedIn) add(Triple("MyAnimeList", Icons.Outlined.Cloud, SyncSource.MAL))
-                if (aniListLoggedIn) add(Triple("AniList", Icons.Outlined.Cloud, SyncSource.ANILIST))
+                add(Triple(localLabel, SolarIcons.LineDuotone.Smartphone2.imageVector, SyncSource.LOCAL))
+                if (malLoggedIn) add(Triple("MyAnimeList", SolarIcons.LineDuotone.Cloud.imageVector, SyncSource.MAL))
+                if (aniListLoggedIn) add(Triple("AniList", SolarIcons.LineDuotone.Cloud.imageVector, SyncSource.ANILIST))
             }
         options.forEachIndexed { index, (label, icon, source) ->
             NightModeItem(
@@ -778,12 +778,12 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
         ) { uri -> if (uri != null) pendingRestore = uri }
 
     SettingGroup(
-        icon = Icons.Outlined.Storage,
+        icon = SolarIcons.LineDuotone.Database.imageVector,
         title = stringResource(R.string.settings_storage),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Download,
+            icon = SolarIcons.LineDuotone.Download.imageVector,
             title = stringResource(R.string.download_channel_name),
             subtitle = stringResource(R.string.settings_downloads_subtitle),
             shape = itemShape(0, 4),
@@ -794,7 +794,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
             onClick = onOpenDownloads,
         )
         PrefItem(
-            icon = Icons.Outlined.Backup,
+            icon = SolarIcons.LineDuotone.CloudUpload.imageVector,
             title = stringResource(R.string.settings_backup),
             subtitle =
                 stringResource(
@@ -809,7 +809,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
             onClick = { backupLauncher.launch(DataBackup.suggestedFileName()) },
         )
         PrefItem(
-            icon = Icons.Outlined.Restore,
+            icon = SolarIcons.LineDuotone.History2.imageVector,
             title = stringResource(R.string.settings_restore),
             subtitle = stringResource(R.string.settings_restore_subtitle),
             shape = itemShape(2, 4),
@@ -821,7 +821,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
             onClick = { restoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
         )
         PrefItem(
-            icon = Icons.Outlined.DeleteSweep,
+            icon = SolarIcons.LineDuotone.Broom.imageVector,
             title = stringResource(R.string.settings_clear_cache),
             subtitle =
                 when {
@@ -845,7 +845,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
 
     pendingRestore?.let { uri ->
         AppDialog(
-            icon = Icons.Outlined.Restore,
+            icon = SolarIcons.LineDuotone.History2.imageVector,
             onDismiss = { pendingRestore = null },
             title = stringResource(R.string.settings_restore_dialog_title),
             text = { Text(stringResource(R.string.settings_restore_dialog_body)) },
@@ -879,7 +879,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
 
     if (confirm) {
         AppDialog(
-            icon = Icons.Outlined.DeleteSweep,
+            icon = SolarIcons.LineDuotone.Broom.imageVector,
             onDismiss = { confirm = false },
             title = stringResource(R.string.settings_clear_cache_dialog_title),
             text = { Text(stringResource(R.string.settings_clear_cache_dialog_body)) },

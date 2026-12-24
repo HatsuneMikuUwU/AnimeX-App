@@ -236,8 +236,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.core)
-    implementation(libs.androidx.compose.material.icons.extended)
 
     // Lifecycle & Work
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -288,6 +286,8 @@ dependencies {
     implementation(libs.miuix.nav)
     implementation(libs.miuix.glass)
     implementation(libs.miuix.squircle)
+    implementation(libs.solar.icons.bold.duotone)
+    implementation(libs.solar.icons.line.duotone)
 
     // Testing
     testImplementation(libs.junit)

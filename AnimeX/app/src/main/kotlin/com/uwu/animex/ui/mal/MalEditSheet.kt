@@ -14,20 +14,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Label
-import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.EventRepeat
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.PriorityHigh
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.RepeatOne
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
@@ -88,6 +74,20 @@ import com.uwu.animex.ui.tracker.dateOf
 import com.uwu.animex.ui.tracker.millisOf
 import com.uwu.animex.ui.tracker.rememberMirrorCandidate
 import com.uwu.animex.ui.tracker.todayStr
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarCheck
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarDate
+import io.github.wolfeleo2.solaricons.lineduotone.CalendarMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.Cloud
+import io.github.wolfeleo2.solaricons.lineduotone.DangerTriangle
+import io.github.wolfeleo2.solaricons.lineduotone.Notes
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Repeat
+import io.github.wolfeleo2.solaricons.lineduotone.RepeatOne
+import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.Tag
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -360,7 +360,7 @@ fun MalEditSheet(
 
     if (confirmDelete) {
         AppDialog(
-            icon = Icons.Outlined.DeleteOutline,
+            icon = SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
             onDismiss = { confirmDelete = false },
             title = AppStrings.get(R.string.str_remove_from_list),
             text = {
@@ -422,7 +422,7 @@ fun MalEditSheet(
                 is MalState.Failed -> Notice(AppStrings.get(R.string.fmt_mal_only_local_status_will_be, s.msg))
                 MalState.Loading, is MalState.Ready -> {
                     ProgressRow(
-                        icon = Icons.Outlined.PlayCircleOutline,
+                        icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
                         value = progress,
                         total = total,
                         label = AppStrings.get(R.string.str_episode),
@@ -433,7 +433,7 @@ fun MalEditSheet(
                         onPlus = { changeProgress(progress + 1) },
                     )
                     ProgressRow(
-                        icon = Icons.Outlined.Star,
+                        icon = SolarIcons.LineDuotone.Star.imageVector,
                         value = score,
                         total = 10,
                         label = if (score == 0) "" else SCORE_LABELS[score],
@@ -447,7 +447,7 @@ fun MalEditSheet(
                     Spacer(Modifier.height(SheetGroupGap))
 
                     DateField(
-                        Icons.Outlined.CalendarToday,
+                        SolarIcons.LineDuotone.CalendarDate.imageVector,
                         AppStrings.get(R.string.str_start_date),
                         startDate,
                         { picker = 0 },
@@ -455,7 +455,7 @@ fun MalEditSheet(
                         groupedItemShape(0, 2),
                     )
                     DateField(
-                        Icons.Outlined.EventAvailable,
+                        SolarIcons.LineDuotone.CalendarCheck.imageVector,
                         AppStrings.get(R.string.str_finish_date),
                         endDate,
                         { picker = 1 },
@@ -465,9 +465,9 @@ fun MalEditSheet(
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(Icons.AutoMirrored.Outlined.Label, "Tag", tags, { tags = it }, groupedItemShape(0, 2))
+                    TextRow(SolarIcons.LineDuotone.Tag.imageVector, "Tag", tags, { tags = it }, groupedItemShape(0, 2))
                     ValueRow(
-                        icon = Icons.Outlined.PriorityHigh,
+                        icon = SolarIcons.LineDuotone.DangerTriangle.imageVector,
                         label = AppStrings.get(R.string.fmt_priority, PRIORITY_LABELS[priority]),
                         shape = groupedItemShape(1, 2),
                         minusEnabled = priority > 0,
@@ -479,14 +479,14 @@ fun MalEditSheet(
                     Spacer(Modifier.height(SheetGroupGap))
 
                     SwitchRow(
-                        Icons.Outlined.Repeat,
+                        SolarIcons.LineDuotone.Repeat.imageVector,
                         AppStrings.get(R.string.str_rewatching),
                         rewatching,
                         { rewatching = it },
                         groupedItemShape(0, 3),
                     )
                     ProgressRow(
-                        icon = Icons.Outlined.RepeatOne,
+                        icon = SolarIcons.LineDuotone.RepeatOne.imageVector,
                         value = rewatchCount,
                         total = null,
                         label = AppStrings.get(R.string.str_total_rewatches),
@@ -497,7 +497,7 @@ fun MalEditSheet(
                         onPlus = { rewatchCount++ },
                     )
                     ValueRow(
-                        icon = Icons.Outlined.EventRepeat,
+                        icon = SolarIcons.LineDuotone.CalendarMinimalistic.imageVector,
                         label = AppStrings.get(R.string.fmt_rewatch_value, REWATCH_LABELS[rewatchValue]),
                         shape = groupedItemShape(2, 3),
                         minusEnabled = rewatchValue > 0,
@@ -508,7 +508,7 @@ fun MalEditSheet(
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(Icons.AutoMirrored.Outlined.Notes, AppStrings.get(R.string.str_personal_notes), notes, {
+                    TextRow(SolarIcons.LineDuotone.Notes.imageVector, AppStrings.get(R.string.str_personal_notes), notes, {
                         notes =
                             it
                     })
@@ -528,7 +528,7 @@ fun MalEditSheet(
             var footerIndex = 0
             if (mirrorCandidate != null) {
                 SwitchRow(
-                    Icons.Outlined.Cloud,
+                    SolarIcons.LineDuotone.Cloud.imageVector,
                     AppStrings.get(R.string.str_also_sync_to_anilist),
                     mirrorOn,
                     { SyncSourcePref.setMirror(it) },
@@ -536,7 +536,7 @@ fun MalEditSheet(
                 )
             }
             SwitchRow(
-                Icons.Outlined.Sync,
+                SolarIcons.LineDuotone.RefreshCircle.imageVector,
                 AppStrings.get(R.string.str_auto_sync),
                 autoSync,
                 { Mal.updateAutoSync(it) },

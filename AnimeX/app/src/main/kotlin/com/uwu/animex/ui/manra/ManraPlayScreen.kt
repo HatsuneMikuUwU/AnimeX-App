@@ -33,18 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Comment
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.SkipNext
-import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material3.Button
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -110,6 +98,18 @@ import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.ManraPlayViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundLine
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.Pause
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Restart
+import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
+import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -359,7 +359,7 @@ fun ManraPlayScreen(
                 lines.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         AnimatedEmptyState(
-                            icon = Icons.Outlined.Replay,
+                            icon = SolarIcons.LineDuotone.Restart.imageVector,
                             title = stringResource(R.string.str_manra_lines_empty),
                         )
                     }
@@ -636,9 +636,9 @@ fun ManraPlayScreen(
                                         ) {
                                             Icon(
                                                 if (chapterLiked) {
-                                                    Icons.Filled.Favorite
+                                                    SolarIcons.BoldDuotone.HeartBold.imageVector
                                                 } else {
-                                                    Icons.Outlined.FavoriteBorder
+                                                    SolarIcons.LineDuotone.Heart.imageVector
                                                 },
                                                 contentDescription = null,
                                                 modifier = Modifier.size(18.dp),
@@ -652,7 +652,7 @@ fun ManraPlayScreen(
                                             shape = RoundedCornerShape(16.dp),
                                         ) {
                                             Icon(
-                                                Icons.AutoMirrored.Outlined.Comment,
+                                                SolarIcons.LineDuotone.ChatRoundLine.imageVector,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -675,7 +675,7 @@ fun ManraPlayScreen(
                                             modifier = Modifier.fillMaxWidth().height(48.dp),
                                             shape = RoundedCornerShape(16.dp),
                                         ) {
-                                            Icon(Icons.Outlined.SkipNext, contentDescription = null)
+                                            Icon(SolarIcons.LineDuotone.SkipNext.imageVector, contentDescription = null)
                                             Spacer(Modifier.width(8.dp))
                                             Text(stringResource(R.string.str_manra_next_chapter))
                                         }
@@ -688,7 +688,7 @@ fun ManraPlayScreen(
                                         modifier = Modifier.fillMaxWidth().height(48.dp),
                                         shape = RoundedCornerShape(16.dp),
                                     ) {
-                                        Icon(Icons.Outlined.Replay, contentDescription = null)
+                                        Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null)
                                         Spacer(Modifier.width(8.dp))
                                         Text(stringResource(R.string.str_manra_read_again))
                                     }
@@ -721,7 +721,7 @@ fun ManraPlayScreen(
                 backdrop = backdrop,
                 size = barSize,
             ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
+                Icon(SolarIcons.LineDuotone.ArrowLeft.imageVector, contentDescription = null, tint = cs.onSurface)
             }
             Spacer(Modifier.weight(1f))
             if (lines.isNotEmpty() && !finished) {
@@ -754,14 +754,14 @@ fun ManraPlayScreen(
                                     }
                                 },
                         ) {
-                            Icon(Icons.Outlined.SkipPrevious, contentDescription = null, tint = cs.onSurface)
+                            Icon(SolarIcons.LineDuotone.SkipPrevious.imageVector, contentDescription = null, tint = cs.onSurface)
                         }
                         DetailActionButton(
                             enabled = true,
                             onClick = hapticClick { autoPlay = !autoPlay },
                         ) {
                             Icon(
-                                imageVector = if (autoPlay) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                                imageVector = if (autoPlay) SolarIcons.LineDuotone.Pause.imageVector else SolarIcons.LineDuotone.Play.imageVector,
                                 contentDescription =
                                     stringResource(
                                         if (autoPlay) R.string.str_autoplay_on else R.string.str_autoplay_off,
@@ -778,7 +778,7 @@ fun ManraPlayScreen(
                                 },
                         ) {
                             Icon(
-                                Icons.Outlined.Replay,
+                                SolarIcons.LineDuotone.Restart.imageVector,
                                 contentDescription = stringResource(R.string.str_manra_read_again),
                                 tint = cs.onSurface,
                             )
@@ -789,9 +789,9 @@ fun ManraPlayScreen(
                         ) {
                             Icon(
                                 if (soundEnabled) {
-                                    Icons.AutoMirrored.Outlined.VolumeUp
+                                    SolarIcons.LineDuotone.VolumeLoud.imageVector
                                 } else {
-                                    Icons.AutoMirrored.Outlined.VolumeOff
+                                    SolarIcons.LineDuotone.VolumeCross.imageVector
                                 },
                                 contentDescription = null,
                                 tint = cs.onSurface,
@@ -811,7 +811,7 @@ fun ManraPlayScreen(
                 size = barSize,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = bottomInset + 16.dp),
             ) {
-                Icon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, tint = cs.onSurface)
+                Icon(SolarIcons.LineDuotone.ChatRoundLine.imageVector, contentDescription = null, tint = cs.onSurface)
             }
         }
 
@@ -825,7 +825,7 @@ fun ManraPlayScreen(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = bottomInset + 16.dp),
             ) {
                 Icon(
-                    imageVector = if (chapterLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    imageVector = if (chapterLiked) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                     contentDescription = null,
                     tint = if (chapterLiked) cs.error else cs.onSurface,
                 )

@@ -24,16 +24,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.LiveTv
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Recommend
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -71,6 +61,16 @@ import com.uwu.animex.ui.viewmodel.TrackerRecommendation
 import com.uwu.animex.ui.viewmodel.TrackerRelation
 import com.uwu.animex.ui.viewmodel.TrackerStaff
 import com.uwu.animex.ui.viewmodel.TrackerStreamingEpisode
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.Link
+import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import io.github.wolfeleo2.solaricons.lineduotone.Structure
+import io.github.wolfeleo2.solaricons.lineduotone.Translate
+import io.github.wolfeleo2.solaricons.lineduotone.Tv
+import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 
 @Composable
 internal fun TrackerStaffCard(
@@ -84,7 +84,7 @@ internal fun TrackerStaffCard(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_main_staff), Icons.Outlined.Person)
+            CardLabel(AppStrings.get(R.string.str_main_staff), SolarIcons.LineDuotone.UserRounded.imageVector)
             StaggeredTwoColumnGrid(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 spacing = 8.dp,
@@ -150,7 +150,7 @@ internal fun TrackerRelationsCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Box(Modifier.padding(horizontal = 16.dp)) {
-                CardLabel(AppStrings.get(R.string.str_relations), Icons.Outlined.AccountTree)
+                CardLabel(AppStrings.get(R.string.str_relations), SolarIcons.LineDuotone.Structure.imageVector)
             }
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -248,7 +248,7 @@ internal fun TrackerRecommendationsCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Box(Modifier.padding(horizontal = 16.dp)) {
-                CardLabel(AppStrings.get(R.string.str_recommendations), Icons.Outlined.Recommend)
+                CardLabel(AppStrings.get(R.string.str_recommendations), SolarIcons.LineDuotone.Like.imageVector)
             }
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -346,7 +346,7 @@ internal fun TrackerStreamingEpisodesCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Box(Modifier.padding(horizontal = 16.dp)) {
-                CardLabel(AppStrings.get(R.string.str_official_streaming), Icons.Outlined.LiveTv)
+                CardLabel(AppStrings.get(R.string.str_official_streaming), SolarIcons.LineDuotone.Tv.imageVector)
             }
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -446,7 +446,7 @@ internal fun TrackerBackgroundCard(
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_background), Icons.Outlined.Info)
+            CardLabel(AppStrings.get(R.string.str_background), SolarIcons.LineDuotone.InfoCircle.imageVector)
             Text(
                 shownText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -482,7 +482,7 @@ internal fun TrackerBackgroundCard(
                                 AppLoadingIndicator(Modifier.size(18.dp))
                             } else {
                                 Icon(
-                                    Icons.Outlined.Translate,
+                                    SolarIcons.LineDuotone.Translate.imageVector,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -526,7 +526,7 @@ internal fun TrackerBackgroundCard(
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                                 Icon(
-                                    Icons.Outlined.ExpandMore,
+                                    SolarIcons.LineDuotone.AltArrowDown.imageVector,
                                     contentDescription =
                                         if (expanded) {
                                             AppStrings.get(R.string.str_close_synopsis)
@@ -556,7 +556,7 @@ internal fun TrackerLinksCard(
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_external_links), Icons.Outlined.Link)
+            CardLabel(AppStrings.get(R.string.str_external_links), SolarIcons.LineDuotone.Link.imageVector)
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -590,7 +590,7 @@ internal fun TrackerLinksCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Icon(
-                                Icons.AutoMirrored.Outlined.OpenInNew,
+                                SolarIcons.LineDuotone.SquareShareLine.imageVector,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(14.dp),

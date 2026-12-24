@@ -1,49 +1,6 @@
 package com.uwu.animex.ui.player
 
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.AutoFixNormal
-import androidx.compose.material.icons.outlined.AutoFixOff
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.BlurCircular
-import androidx.compose.material.icons.outlined.BrightnessHigh
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.Camera
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.FilterBAndW
-import androidx.compose.material.icons.outlined.FilterVintage
-import androidx.compose.material.icons.outlined.FlashOn
-import androidx.compose.material.icons.outlined.Flip
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.HighQuality
-import androidx.compose.material.icons.outlined.InvertColors
-import androidx.compose.material.icons.outlined.Looks
-import androidx.compose.material.icons.outlined.MovieFilter
-import androidx.compose.material.icons.outlined.Nightlight
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.RemoveRedEye
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material.icons.outlined.Thermostat
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.TimerOff
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Tv
-import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.Water
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +14,47 @@ import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AlarmTurnOff
+import io.github.wolfeleo2.solaricons.lineduotone.Bolt
+import io.github.wolfeleo2.solaricons.lineduotone.BookBookmark
+import io.github.wolfeleo2.solaricons.lineduotone.Camera
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardOpenPlay
+import io.github.wolfeleo2.solaricons.lineduotone.Contrast
+import io.github.wolfeleo2.solaricons.lineduotone.Earth
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Flask
+import io.github.wolfeleo2.solaricons.lineduotone.FlipHorizontal
+import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
+import io.github.wolfeleo2.solaricons.lineduotone.Grid2x2
+import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
+import io.github.wolfeleo2.solaricons.lineduotone.MagicWand
+import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
+import io.github.wolfeleo2.solaricons.lineduotone.Monitor
+import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
+import io.github.wolfeleo2.solaricons.lineduotone.MoonStars
+import io.github.wolfeleo2.solaricons.lineduotone.Opacity
+import io.github.wolfeleo2.solaricons.lineduotone.PaintBrush
+import io.github.wolfeleo2.solaricons.lineduotone.Palette
+import io.github.wolfeleo2.solaricons.lineduotone.Palette2
+import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
+import io.github.wolfeleo2.solaricons.lineduotone.Programming
+import io.github.wolfeleo2.solaricons.lineduotone.Puzzle
+import io.github.wolfeleo2.solaricons.lineduotone.RadialBlur
+import io.github.wolfeleo2.solaricons.lineduotone.Shadow
+import io.github.wolfeleo2.solaricons.lineduotone.SlashCircle
+import io.github.wolfeleo2.solaricons.lineduotone.SpecialEffects
+import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
+import io.github.wolfeleo2.solaricons.lineduotone.StarRainbow
+import io.github.wolfeleo2.solaricons.lineduotone.Stars
+import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
+import io.github.wolfeleo2.solaricons.lineduotone.Sun2
+import io.github.wolfeleo2.solaricons.lineduotone.Thermometer
+import io.github.wolfeleo2.solaricons.lineduotone.Tuning2
+import io.github.wolfeleo2.solaricons.lineduotone.Tv
+import io.github.wolfeleo2.solaricons.lineduotone.Videocamera
+import io.github.wolfeleo2.solaricons.lineduotone.Waterdrop
 
 internal data class PlayerMenuOption(
     val icon: ImageVector,
@@ -100,7 +98,7 @@ internal fun PlayerOptionGlassMenu(
                     if (isSelected) {
                         {
                             Icon(
-                                imageVector = Icons.Outlined.Check,
+                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
                                 contentDescription = null,
                                 tint = cs.primary,
                             )
@@ -124,7 +122,7 @@ internal fun SpeedGlassMenu(
     val speeds = speedChoices()
     PlayerOptionGlassMenu(
         expanded = expanded,
-        options = speeds.map { PlayerMenuOption(Icons.Outlined.Speed, speedLabel(it)) },
+        options = speeds.map { PlayerMenuOption(SolarIcons.LineDuotone.SpeedometerMiddle.imageVector, speedLabel(it)) },
         selected = speeds.indexOf(speed),
         onDismiss = onDismiss,
     ) { index -> onSelect(speeds[index]) }
@@ -145,9 +143,9 @@ internal fun SleepTimerGlassMenu(
             SLEEP_OPTIONS.mapIndexed { index, label ->
                 val icon =
                     when (index) {
-                        0 -> Icons.Outlined.TimerOff
-                        SLEEP_OPTIONS.lastIndex -> Icons.Outlined.Bedtime
-                        else -> Icons.Outlined.Timer
+                        0 -> SolarIcons.LineDuotone.AlarmTurnOff.imageVector
+                        SLEEP_OPTIONS.lastIndex -> SolarIcons.LineDuotone.MoonSleep.imageVector
+                        else -> SolarIcons.LineDuotone.Stopwatch.imageVector
                     }
                 PlayerMenuOption(icon, label)
             },
@@ -169,7 +167,7 @@ internal fun QualityGlassMenu(
         options =
             servers.map { server ->
                 PlayerMenuOption(
-                    if (server.isDirect) Icons.Outlined.HighQuality else Icons.Outlined.Public,
+                    if (server.isDirect) SolarIcons.LineDuotone.HighQuality.imageVector else SolarIcons.LineDuotone.Earth.imageVector,
                     server.label(),
                 )
             },
@@ -181,42 +179,42 @@ internal fun QualityGlassMenu(
 
 internal fun VideoEffectPreset.icon(): ImageVector =
     when (this) {
-        VideoEffectPreset.OFF -> Icons.Outlined.AutoFixOff
-        VideoEffectPreset.ENHANCE_LOW -> Icons.Outlined.AutoFixNormal
-        VideoEffectPreset.ENHANCE_MEDIUM -> Icons.Outlined.AutoFixHigh
-        VideoEffectPreset.ENHANCE_HIGH -> Icons.Outlined.AutoAwesome
-        VideoEffectPreset.VIVID_COLORS -> Icons.Outlined.Palette
-        VideoEffectPreset.MORE_CONTRAST -> Icons.Outlined.Contrast
-        VideoEffectPreset.SHARPEN -> Icons.Outlined.Tune
-        VideoEffectPreset.BRIGHTEN_DARK_SCENES -> Icons.Outlined.BrightnessHigh
-        VideoEffectPreset.WARM_COLORS -> Icons.Outlined.WbSunny
-        VideoEffectPreset.COLOR_BLIND_DEUTERANOPIA -> Icons.Outlined.Visibility
-        VideoEffectPreset.COLOR_BLIND_PROTANOPIA -> Icons.Outlined.RemoveRedEye
-        VideoEffectPreset.COLOR_BLIND_TRITANOPIA -> Icons.Outlined.ColorLens
-        VideoEffectPreset.BLACK_AND_WHITE -> Icons.Outlined.FilterBAndW
-        VideoEffectPreset.ALIEN_COLORS -> Icons.Outlined.Science
-        VideoEffectPreset.ASCII_ART -> Icons.Outlined.Terminal
-        VideoEffectPreset.COMIC_BOOK -> Icons.AutoMirrored.Outlined.MenuBook
-        VideoEffectPreset.CRT_TV -> Icons.Outlined.Tv
-        VideoEffectPreset.FISHEYE -> Icons.Outlined.Camera
-        VideoEffectPreset.INVERTED_COLORS -> Icons.Outlined.InvertColors
-        VideoEffectPreset.KALEIDOSCOPE -> Icons.Outlined.FilterVintage
-        VideoEffectPreset.MIRROR_IMAGE -> Icons.Outlined.Flip
-        VideoEffectPreset.NEON_EDGES -> Icons.Outlined.FlashOn
-        VideoEffectPreset.NIGHT_VISION -> Icons.Outlined.Nightlight
-        VideoEffectPreset.OLD_FILM -> Icons.Outlined.MovieFilter
-        VideoEffectPreset.PENCIL_SKETCH -> Icons.Outlined.Edit
-        VideoEffectPreset.POP_ART -> Icons.Outlined.Brush
-        VideoEffectPreset.PUZZLE -> Icons.Outlined.Extension
-        VideoEffectPreset.RAINBOW -> Icons.Outlined.Looks
-        VideoEffectPreset.RETRO_HANDHELD -> Icons.Outlined.SportsEsports
-        VideoEffectPreset.RETRO_PC -> Icons.Outlined.Computer
-        VideoEffectPreset.THERMAL_CAMERA -> Icons.Outlined.Thermostat
-        VideoEffectPreset.TILT_SHIFT -> Icons.Outlined.BlurCircular
-        VideoEffectPreset.TINY_PLANET -> Icons.Outlined.Public
-        VideoEffectPreset.UNDERWATER -> Icons.Outlined.Water
-        VideoEffectPreset.VHS_TAPE -> Icons.Outlined.Videocam
-        VideoEffectPreset.VIDEO_WALL -> Icons.Outlined.GridView
+        VideoEffectPreset.OFF -> SolarIcons.LineDuotone.SlashCircle.imageVector
+        VideoEffectPreset.ENHANCE_LOW -> SolarIcons.LineDuotone.MagicWand.imageVector
+        VideoEffectPreset.ENHANCE_MEDIUM -> SolarIcons.LineDuotone.MagicWand3.imageVector
+        VideoEffectPreset.ENHANCE_HIGH -> SolarIcons.LineDuotone.Stars.imageVector
+        VideoEffectPreset.VIVID_COLORS -> SolarIcons.LineDuotone.Palette2.imageVector
+        VideoEffectPreset.MORE_CONTRAST -> SolarIcons.LineDuotone.Contrast.imageVector
+        VideoEffectPreset.SHARPEN -> SolarIcons.LineDuotone.Tuning2.imageVector
+        VideoEffectPreset.BRIGHTEN_DARK_SCENES -> SolarIcons.LineDuotone.Sun2.imageVector
+        VideoEffectPreset.WARM_COLORS -> SolarIcons.LineDuotone.Sun2.imageVector
+        VideoEffectPreset.COLOR_BLIND_DEUTERANOPIA -> SolarIcons.LineDuotone.Eye.imageVector
+        VideoEffectPreset.COLOR_BLIND_PROTANOPIA -> SolarIcons.LineDuotone.Eye.imageVector
+        VideoEffectPreset.COLOR_BLIND_TRITANOPIA -> SolarIcons.LineDuotone.Palette.imageVector
+        VideoEffectPreset.BLACK_AND_WHITE -> SolarIcons.LineDuotone.Shadow.imageVector
+        VideoEffectPreset.ALIEN_COLORS -> SolarIcons.LineDuotone.Flask.imageVector
+        VideoEffectPreset.ASCII_ART -> SolarIcons.LineDuotone.Programming.imageVector
+        VideoEffectPreset.COMIC_BOOK -> SolarIcons.LineDuotone.BookBookmark.imageVector
+        VideoEffectPreset.CRT_TV -> SolarIcons.LineDuotone.Tv.imageVector
+        VideoEffectPreset.FISHEYE -> SolarIcons.LineDuotone.Camera.imageVector
+        VideoEffectPreset.INVERTED_COLORS -> SolarIcons.LineDuotone.Opacity.imageVector
+        VideoEffectPreset.KALEIDOSCOPE -> SolarIcons.LineDuotone.SpecialEffects.imageVector
+        VideoEffectPreset.MIRROR_IMAGE -> SolarIcons.LineDuotone.FlipHorizontal.imageVector
+        VideoEffectPreset.NEON_EDGES -> SolarIcons.LineDuotone.Bolt.imageVector
+        VideoEffectPreset.NIGHT_VISION -> SolarIcons.LineDuotone.MoonStars.imageVector
+        VideoEffectPreset.OLD_FILM -> SolarIcons.LineDuotone.ClapperboardOpenPlay.imageVector
+        VideoEffectPreset.PENCIL_SKETCH -> SolarIcons.LineDuotone.PenNewSquare.imageVector
+        VideoEffectPreset.POP_ART -> SolarIcons.LineDuotone.PaintBrush.imageVector
+        VideoEffectPreset.PUZZLE -> SolarIcons.LineDuotone.Puzzle.imageVector
+        VideoEffectPreset.RAINBOW -> SolarIcons.LineDuotone.StarRainbow.imageVector
+        VideoEffectPreset.RETRO_HANDHELD -> SolarIcons.LineDuotone.Gamepad.imageVector
+        VideoEffectPreset.RETRO_PC -> SolarIcons.LineDuotone.Monitor.imageVector
+        VideoEffectPreset.THERMAL_CAMERA -> SolarIcons.LineDuotone.Thermometer.imageVector
+        VideoEffectPreset.TILT_SHIFT -> SolarIcons.LineDuotone.RadialBlur.imageVector
+        VideoEffectPreset.TINY_PLANET -> SolarIcons.LineDuotone.Earth.imageVector
+        VideoEffectPreset.UNDERWATER -> SolarIcons.LineDuotone.Waterdrop.imageVector
+        VideoEffectPreset.VHS_TAPE -> SolarIcons.LineDuotone.Videocamera.imageVector
+        VideoEffectPreset.VIDEO_WALL -> SolarIcons.LineDuotone.Grid2x2.imageVector
     }
 
 @Composable

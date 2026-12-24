@@ -19,21 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +68,21 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Download
+import io.github.wolfeleo2.solaricons.lineduotone.Earth
+import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.lineduotone.ForbiddenCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
+import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Share
+import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 internal enum class GallerySort(
@@ -90,8 +90,8 @@ internal enum class GallerySort(
     val labelRes: Int,
     val icon: ImageVector,
 ) {
-    Top("top", R.string.gallery_sort_top, Icons.Outlined.Star),
-    Newest("new", R.string.gallery_sort_new, Icons.Outlined.Update),
+    Top("top", R.string.gallery_sort_top, SolarIcons.LineDuotone.Star.imageVector),
+    Newest("new", R.string.gallery_sort_new, SolarIcons.LineDuotone.RefreshSquare.imageVector),
 }
 
 internal fun MovieArtwork.withToggledVote(target: String): Pair<MovieArtwork, String> {
@@ -198,10 +198,10 @@ internal fun GalleryMineCard(
         }
     val statusIcon =
         when (status) {
-            "ACTIVE" -> Icons.Outlined.Check
-            "REJECTED" -> Icons.Outlined.Close
-            "BANNED" -> Icons.Outlined.Block
-            else -> Icons.Outlined.Schedule
+            "ACTIVE" -> SolarIcons.LineDuotone.CheckCircle.imageVector
+            "REJECTED" -> SolarIcons.LineDuotone.CloseCircle.imageVector
+            "BANNED" -> SolarIcons.LineDuotone.ForbiddenCircle.imageVector
+            else -> SolarIcons.LineDuotone.ClockCircle.imageVector
         }
     Surface(
         shape = RoundedCornerShape(22.dp),
@@ -278,7 +278,7 @@ internal fun GalleryMineCard(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        Icons.Outlined.DeleteOutline,
+                        SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
                         contentDescription = stringResource(R.string.action_delete),
                         tint = cs.error,
                     )
@@ -311,7 +311,7 @@ internal fun ArtworkBadgesOverlay(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        Icons.Outlined.Check,
+                        SolarIcons.LineDuotone.CheckCircle.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(13.dp),
                     )
@@ -335,7 +335,7 @@ internal fun ArtworkBadgesOverlay(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        Icons.Outlined.Star,
+                        SolarIcons.LineDuotone.Star.imageVector,
                         contentDescription = null,
                         modifier = Modifier.size(13.dp),
                     )
@@ -440,7 +440,7 @@ internal fun ArtworkViewerDialog(
                             contentColor = Color.White,
                         ),
                 ) {
-                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.str_close))
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = stringResource(R.string.str_close))
                 }
                 Spacer(Modifier.weight(1f))
                 if (artwork != null) {
@@ -457,7 +457,7 @@ internal fun ArtworkViewerDialog(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                Icons.Outlined.Check,
+                                SolarIcons.LineDuotone.CheckCircle.imageVector,
                                 contentDescription = null,
                                 modifier = Modifier.size(13.dp),
                             )
@@ -544,7 +544,7 @@ internal fun ArtworkViewerDialog(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    Icons.Outlined.Public,
+                                    SolarIcons.LineDuotone.Earth.imageVector,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(18.dp),
@@ -585,7 +585,7 @@ internal fun ArtworkViewerDialog(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Icon(
-                                    if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                    if (artwork.isLiked) SolarIcons.BoldDuotone.LikeBold.imageVector else SolarIcons.LineDuotone.Like.imageVector,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -611,7 +611,7 @@ internal fun ArtworkViewerDialog(
                                 ),
                         ) {
                             Icon(
-                                Icons.Outlined.DeleteOutline,
+                                SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector,
                                 contentDescription = stringResource(R.string.action_delete),
                             )
                         }
@@ -626,7 +626,7 @@ internal fun ArtworkViewerDialog(
                                 ),
                         ) {
                             Icon(
-                                Icons.Outlined.Flag,
+                                SolarIcons.LineDuotone.Flag.imageVector,
                                 contentDescription = stringResource(R.string.str_report),
                             )
                         }
@@ -642,7 +642,7 @@ internal fun ArtworkViewerDialog(
                             ),
                     ) {
                         Icon(
-                            Icons.Outlined.Share,
+                            SolarIcons.LineDuotone.Share.imageVector,
                             contentDescription = stringResource(R.string.str_share),
                         )
                     }
@@ -663,7 +663,7 @@ internal fun ArtworkViewerDialog(
                             )
                         } else {
                             Icon(
-                                Icons.Outlined.Download,
+                                SolarIcons.LineDuotone.Download.imageVector,
                                 contentDescription = null,
                             )
                         }
@@ -677,7 +677,7 @@ internal fun ArtworkViewerDialog(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
-                            Icons.Outlined.RestartAlt,
+                            SolarIcons.LineDuotone.RestartCircle.imageVector,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
@@ -691,7 +691,7 @@ internal fun ArtworkViewerDialog(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
-                            Icons.Outlined.Check,
+                            SolarIcons.LineDuotone.CheckCircle.imageVector,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )

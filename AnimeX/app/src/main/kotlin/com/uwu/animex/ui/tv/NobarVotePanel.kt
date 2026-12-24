@@ -35,14 +35,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.HowToVote
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,6 +74,14 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.player.PlayerGlassPanelFill
 import com.uwu.animex.ui.viewmodel.NobarVoteTab
 import com.uwu.animex.ui.viewmodel.NobarVoteUiState
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Checklist
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Magnifier
+import io.github.wolfeleo2.solaricons.lineduotone.Refresh
 import kotlinx.coroutines.flow.distinctUntilChanged
 import top.yukonga.miuix.kmp.glass.glassPress
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -143,7 +143,7 @@ internal fun NobarVotePanel(
                     ) {
                         if (voteState.tab != NobarVoteTab.VOTES) {
                             NobarGlassCircleButton(
-                                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                                icon = SolarIcons.LineDuotone.ArrowLeft.imageVector,
                                 contentDescription = stringResource(R.string.str_back),
                                 onClick = onBack,
                             )
@@ -174,19 +174,19 @@ internal fun NobarVotePanel(
                         )
                         if (voteState.tab == NobarVoteTab.VOTES) {
                             NobarGlassCircleButton(
-                                icon = Icons.Outlined.Search,
+                                icon = SolarIcons.LineDuotone.Magnifier.imageVector,
                                 contentDescription = stringResource(R.string.nobar_vote_search_title),
                                 tint = if (canVote) Color.White else Color.White.copy(alpha = 0.42f),
                                 onClick = { if (canVote) onOpenSearch() },
                             )
                         }
                         NobarGlassCircleButton(
-                            icon = Icons.Outlined.Refresh,
+                            icon = SolarIcons.LineDuotone.Refresh.imageVector,
                             contentDescription = null,
                             onClick = onReload,
                         )
                         NobarGlassCircleButton(
-                            icon = Icons.Outlined.Close,
+                            icon = SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = stringResource(R.string.str_close),
                             onClick = onDismiss,
                         )
@@ -328,7 +328,7 @@ private fun VoteSearchBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                imageVector = Icons.Outlined.Search,
+                imageVector = SolarIcons.LineDuotone.Magnifier.imageVector,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.72f),
                 modifier = Modifier.size(18.dp),
@@ -371,7 +371,7 @@ private fun VoteSearchBar(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Outlined.Close,
+                            imageVector = SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = stringResource(R.string.str_close),
                             tint = Color.White,
                             modifier = Modifier.size(14.dp),
@@ -407,7 +407,7 @@ private fun VoteCandidatesContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(
-                imageVector = Icons.Outlined.HowToVote,
+                imageVector = SolarIcons.LineDuotone.Checklist.imageVector,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.55f),
                 modifier = Modifier.size(36.dp),
@@ -651,7 +651,7 @@ private fun VoteMovieSearchContent(
                         modifier = Modifier.weight(1f),
                     )
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        imageVector = SolarIcons.LineDuotone.AltArrowRight.imageVector,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.65f),
                         modifier = Modifier.size(20.dp),
@@ -765,7 +765,7 @@ private fun VoteEpisodePickerContent(
                             }
                             if (isSelected) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Check,
+                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
                                     contentDescription = stringResource(R.string.nobar_vote_selected),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp),

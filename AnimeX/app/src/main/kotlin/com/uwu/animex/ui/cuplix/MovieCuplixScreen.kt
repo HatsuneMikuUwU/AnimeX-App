@@ -13,8 +13,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
@@ -58,6 +56,8 @@ import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.MovieCuplixSort
 import com.uwu.animex.ui.viewmodel.MovieCuplixViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import kotlinx.coroutines.launch
 
 private const val MOVIE_CUPLIX_LOAD_MORE_THRESHOLD = 4
@@ -155,7 +155,7 @@ fun MovieCuplixScreen(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 AnimatedEmptyState(
-                                    icon = Icons.Outlined.Movie,
+                                    icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
                                     title = stringResource(R.string.str_cuplix_anime_empty_title),
                                     message = stringResource(R.string.str_cuplix_anime_empty_desc),
                                 )

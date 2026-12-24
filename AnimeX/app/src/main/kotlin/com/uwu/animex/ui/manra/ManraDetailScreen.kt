@@ -30,25 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.ForkRight
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.RssFeed
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -130,6 +111,25 @@ import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraDetailViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.Book2 as Book2Bold
+import io.github.wolfeleo2.solaricons.boldduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.boldduotone.InfoCircle as InfoCircleBold
+import io.github.wolfeleo2.solaricons.boldduotone.UsersGroupRounded as UsersGroupRoundedBold
+import io.github.wolfeleo2.solaricons.lineduotone.Book2
+import io.github.wolfeleo2.solaricons.lineduotone.BranchingPathsUp
+import io.github.wolfeleo2.solaricons.lineduotone.Eye
+import io.github.wolfeleo2.solaricons.lineduotone.Heart
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Lock
+import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Restart
+import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Rss
+import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
+import io.github.wolfeleo2.solaricons.lineduotone.UsersGroupRounded
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 private data class ManraDetailTab(
@@ -185,9 +185,9 @@ fun ManraDetailScreen(
     val tabs =
         remember(infoTabLabel, chapterTabLabel, castTabLabel) {
             listOf(
-                ManraDetailTab(infoTabLabel, Icons.Outlined.Info, Icons.Filled.Info),
-                ManraDetailTab(chapterTabLabel, Icons.Outlined.AutoStories, Icons.Filled.AutoStories),
-                ManraDetailTab(castTabLabel, Icons.Outlined.People, Icons.Filled.People),
+                ManraDetailTab(infoTabLabel, SolarIcons.LineDuotone.InfoCircle.imageVector, SolarIcons.BoldDuotone.InfoCircleBold.imageVector),
+                ManraDetailTab(chapterTabLabel, SolarIcons.LineDuotone.Book2.imageVector, SolarIcons.BoldDuotone.Book2Bold.imageVector),
+                ManraDetailTab(castTabLabel, SolarIcons.LineDuotone.UsersGroupRounded.imageVector, SolarIcons.BoldDuotone.UsersGroupRoundedBold.imageVector),
             )
         }
 
@@ -386,7 +386,7 @@ fun ManraDetailScreen(
                         onClick = hapticClick { toggleLike() },
                     ) {
                         Icon(
-                            imageVector = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            imageVector = if (liked) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
                             contentDescription = stringResource(R.string.str_like),
                             tint = if (liked) cs.error else cs.onSurface,
                         )
@@ -428,7 +428,7 @@ fun ManraDetailScreen(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) {
-                        Icon(Icons.Outlined.Replay, contentDescription = null)
+                        Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.str_manra_read_again))
                     }
@@ -446,7 +446,7 @@ fun ManraDetailScreen(
                                 contentColor = cs.onErrorContainer,
                             ),
                     ) {
-                        Icon(Icons.Outlined.RestartAlt, contentDescription = null)
+                        Icon(SolarIcons.LineDuotone.RestartCircle.imageVector, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.str_manra_replay_reset))
                     }
@@ -460,7 +460,7 @@ fun ManraDetailScreen(
         val d = detail
         if (d != null) {
             AppDialog(
-                icon = Icons.Outlined.RestartAlt,
+                icon = SolarIcons.LineDuotone.RestartCircle.imageVector,
                 title = stringResource(R.string.str_manra_replay_reset),
                 onDismiss = { if (!resetBusy) confirmResetTarget = null },
                 text = { Text(stringResource(R.string.str_manra_reset_confirm)) },
@@ -525,11 +525,11 @@ private fun ManraInfoTab(
             }
     val metaLines =
         listOfNotNull(
-            (if (d.mode == ManraMode.CHOICE) Icons.Outlined.ForkRight else Icons.Outlined.AutoStories) to modeLabel,
-            statusLabel?.let { Icons.Outlined.RssFeed to it },
+            (if (d.mode == ManraMode.CHOICE) SolarIcons.LineDuotone.BranchingPathsUp.imageVector else SolarIcons.LineDuotone.Book2.imageVector) to modeLabel,
+            statusLabel?.let { SolarIcons.LineDuotone.Rss.imageVector to it },
             d.chapters.size
                 .takeIf { it > 0 }
-                ?.let { Icons.Outlined.AutoStories to stringResource(R.string.fmt_manra_chapters, it) },
+                ?.let { SolarIcons.LineDuotone.Book2.imageVector to stringResource(R.string.fmt_manra_chapters, it) },
         )
 
     val viewsDigits = d.views.filter { it.isDigit() }.ifBlank { d.views }
@@ -546,7 +546,7 @@ private fun ManraInfoTab(
                 StripItem(
                     label = AppStrings.get(R.string.str_views),
                     value = fmtNum(viewsDigits),
-                    icon = Icons.Outlined.PlayCircleOutline,
+                    icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
                     container = cs.primaryContainer,
                     content = cs.onPrimaryContainer,
                 )
@@ -557,7 +557,7 @@ private fun ManraInfoTab(
                 StripItem(
                     label = stringResource(R.string.str_like),
                     value = fmtNum(likesDigits),
-                    icon = Icons.Outlined.FavoriteBorder,
+                    icon = SolarIcons.LineDuotone.Heart.imageVector,
                     container = cs.secondaryContainer,
                     content = cs.onSecondaryContainer,
                 )
@@ -568,7 +568,7 @@ private fun ManraInfoTab(
                 StripItem(
                     label = stringResource(R.string.str_manra_author),
                     value = author,
-                    icon = Icons.Outlined.Person,
+                    icon = SolarIcons.LineDuotone.UserRounded.imageVector,
                     container = cs.tertiaryContainer,
                     content = cs.onTertiaryContainer,
                 )
@@ -577,7 +577,7 @@ private fun ManraInfoTab(
                 StripItem(
                     label = stringResource(R.string.str_manra_tab_chapters),
                     value = d.chapters.size.toString(),
-                    icon = Icons.Outlined.AutoStories,
+                    icon = SolarIcons.LineDuotone.Book2.imageVector,
                     container = cs.surfaceContainer,
                     content = cs.onSurface,
                     colored = false,
@@ -589,7 +589,7 @@ private fun ManraInfoTab(
                 StripItem(
                     label = stringResource(R.string.str_manra_tab_casts),
                     value = d.casts.size.toString(),
-                    icon = Icons.Outlined.People,
+                    icon = SolarIcons.LineDuotone.UsersGroupRounded.imageVector,
                     container = cs.surfaceContainer,
                     content = cs.onSurface,
                     colored = false,
@@ -690,7 +690,7 @@ private fun ManraInfoTab(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
                     ) {
-                        Icon(Icons.Outlined.PlayArrow, contentDescription = null)
+                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.str_manra_start_reading))
                     }
@@ -733,7 +733,7 @@ private fun ManraChaptersTab(
 ) {
     if (chapters.isEmpty()) {
         AnimatedEmptyState(
-            icon = Icons.Outlined.AutoStories,
+            icon = SolarIcons.LineDuotone.Book2.imageVector,
             title = stringResource(R.string.str_manra_chapters_empty),
         )
         return
@@ -765,7 +765,7 @@ private fun ManraCastsTab(
 ) {
     if (casts.isEmpty()) {
         AnimatedEmptyState(
-            icon = Icons.Outlined.People,
+            icon = SolarIcons.LineDuotone.UsersGroupRounded.imageVector,
             title = stringResource(R.string.str_manra_casts_empty),
         )
         return
@@ -842,7 +842,7 @@ private fun ManraChapterRow(
                     )
                 } else {
                     Icon(
-                        Icons.Outlined.AutoStories,
+                        SolarIcons.LineDuotone.Book2.imageVector,
                         contentDescription = null,
                         tint = cs.onSurfaceVariant.copy(alpha = 0.5f),
                     )
@@ -865,7 +865,7 @@ private fun ManraChapterRow(
                         modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Outlined.Lock, contentDescription = null, tint = Color.White)
+                        Icon(SolarIcons.LineDuotone.Lock.imageVector, contentDescription = null, tint = Color.White)
                     }
                 }
             }
@@ -902,7 +902,7 @@ private fun ManraChapterRow(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.Visibility,
+                            SolarIcons.LineDuotone.Eye.imageVector,
                             contentDescription = null,
                             tint = cs.onSurfaceVariant,
                             modifier = Modifier.size(12.dp),
@@ -918,7 +918,7 @@ private fun ManraChapterRow(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.FavoriteBorder,
+                            SolarIcons.LineDuotone.Heart.imageVector,
                             contentDescription = null,
                             tint = cs.onSurfaceVariant,
                             modifier = Modifier.size(12.dp),
@@ -933,7 +933,7 @@ private fun ManraChapterRow(
             }
             if (chapter.finished) {
                 Icon(
-                    Icons.Filled.CheckCircle,
+                    SolarIcons.BoldDuotone.CheckCircle.imageVector,
                     contentDescription = null,
                     tint = cs.primary,
                     modifier = Modifier.size(22.dp),
@@ -978,7 +978,7 @@ private fun ManraCastCard(
                 )
             } else {
                 Icon(
-                    Icons.Outlined.Person,
+                    SolarIcons.LineDuotone.UserRounded.imageVector,
                     contentDescription = null,
                     tint = cs.onSurfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier.size(32.dp),
@@ -1003,7 +1003,7 @@ private fun ManraCastCard(
                     modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = Color.White)
+                    Icon(SolarIcons.LineDuotone.Lock.imageVector, contentDescription = null, tint = Color.White)
                 }
             }
         }
@@ -1024,7 +1024,7 @@ private fun ManraCastCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Icon(
-                    Icons.Outlined.FavoriteBorder,
+                    SolarIcons.LineDuotone.Heart.imageVector,
                     contentDescription = null,
                     tint = cs.onSurfaceVariant,
                     modifier = Modifier.size(12.dp),

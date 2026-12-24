@@ -8,8 +8,6 @@ package com.uwu.animex.ui.mal
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SnackbarHostState
@@ -42,6 +40,8 @@ import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.profile.prettyDate
 import com.uwu.animex.ui.viewmodel.MalProfileViewModel
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.Logout2
 
 @Composable
 fun MalProfileScreen(
@@ -66,7 +66,7 @@ fun MalProfileScreen(
 
     if (confirmLogout) {
         AppDialog(
-            icon = Icons.AutoMirrored.Outlined.Logout,
+            icon = SolarIcons.LineDuotone.Logout2.imageVector,
             onDismiss = { confirmLogout = false },
             title = AppStrings.get(R.string.str_log_out_of_mal),
             text = {

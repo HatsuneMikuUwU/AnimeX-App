@@ -25,9 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -53,6 +50,9 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Forward
 
 @Composable
 internal fun CommentInputBar(
@@ -131,7 +131,7 @@ internal fun CommentInputBar(
                 }
                 IconButton(onClick = hapticClick(block = onCancelReply)) {
                     Icon(
-                        Icons.Outlined.Close,
+                        SolarIcons.LineDuotone.CloseCircle.imageVector,
                         contentDescription = AppStrings.get(R.string.str_close),
                         tint = cs.onSurfaceVariant,
                     )
@@ -192,7 +192,7 @@ internal fun CommentInputBar(
                     AppLoadingIndicator(Modifier.size(24.dp))
                 } else {
                     Icon(
-                        Icons.AutoMirrored.Outlined.Send,
+                        SolarIcons.LineDuotone.Forward.imageVector,
                         contentDescription = AppStrings.get(R.string.str_send),
                         tint = if (canSend) cs.primary else cs.onSurface.copy(alpha = 0.38f),
                     )

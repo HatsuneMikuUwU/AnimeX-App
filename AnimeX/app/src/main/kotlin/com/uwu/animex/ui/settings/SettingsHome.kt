@@ -11,17 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CommentsDisabled
-import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.outlined.ViewCarousel
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +50,17 @@ import com.uwu.animex.ui.theme.HOME_CARD_SCALE_MIN
 import com.uwu.animex.ui.theme.HOME_CARD_SCALE_STEP
 import com.uwu.animex.ui.theme.coerceToHomeCardScale
 import com.uwu.animex.ui.theme.toUiScalePercent
+import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowUp
+import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundOff
+import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
+import io.github.wolfeleo2.solaricons.lineduotone.Hashtag
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PostsCarouselHorizontal
+import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Rows2
+import io.github.wolfeleo2.solaricons.lineduotone.Widget5
 
 @Composable
 internal fun HomeGroup() {
@@ -74,12 +74,12 @@ internal fun HomeGroup() {
     val itemCount = 6
 
     SettingGroup(
-        icon = Icons.Outlined.Dashboard,
+        icon = SolarIcons.LineDuotone.Widget5.imageVector,
         title = stringResource(R.string.settings_home_content),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.ViewAgenda,
+            icon = SolarIcons.LineDuotone.Rows2.imageVector,
             title = stringResource(R.string.settings_home_reorder),
             subtitle =
                 stringResource(
@@ -97,7 +97,7 @@ internal fun HomeGroup() {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
-            icon = Icons.Outlined.ViewCarousel,
+            icon = SolarIcons.LineDuotone.PostsCarouselHorizontal.imageVector,
             title = AppStrings.get(R.string.str_poster_size),
             subtitle = AppStrings.get(R.string.fmt_of_default_size, settings.homeCardScale.toUiScalePercent()),
             shape = itemShape(1, itemCount),
@@ -108,7 +108,7 @@ internal fun HomeGroup() {
             onClick = { showCardScaleDialog = true },
         )
         SwitchItem(
-            icon = Icons.Outlined.Tag,
+            icon = SolarIcons.LineDuotone.Hashtag.imageVector,
             title = AppStrings.get(R.string.str_compact_numbers),
             subtitle = AppStrings.get(R.string.str_shorten_view_and_favorite_counts_e),
             shape = itemShape(2, itemCount),
@@ -117,7 +117,7 @@ internal fun HomeGroup() {
             onChange = Appearance::setCompactNumbers,
         )
         SwitchItem(
-            icon = Icons.Outlined.VisibilityOff,
+            icon = SolarIcons.LineDuotone.EyeClosed.imageVector,
             title = AppStrings.get(R.string.str_hide_views_favorites),
             subtitle = AppStrings.get(R.string.str_hide_view_and_favorite_counts_on),
             shape = itemShape(3, itemCount),
@@ -126,7 +126,7 @@ internal fun HomeGroup() {
             onChange = Appearance::setHideStats,
         )
         SwitchItem(
-            icon = Icons.Outlined.PlayCircleOutline,
+            icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
             title = stringResource(R.string.settings_home_disable_cuplix),
             subtitle = stringResource(R.string.settings_home_disable_cuplix_subtitle),
             shape = itemShape(4, itemCount),
@@ -135,7 +135,7 @@ internal fun HomeGroup() {
             onChange = { CuplixPrefs.setEnabled(!it) },
         )
         SwitchItem(
-            icon = Icons.Outlined.CommentsDisabled,
+            icon = SolarIcons.LineDuotone.ChatRoundOff.imageVector,
             title = stringResource(R.string.settings_disable_animein_account),
             subtitle = stringResource(R.string.settings_disable_animein_account_subtitle),
             shape = itemShape(5, itemCount),
@@ -151,7 +151,7 @@ internal fun HomeGroup() {
 
     if (showCardScaleDialog) {
         LiveScaleDialog(
-            icon = Icons.Outlined.ViewCarousel,
+            icon = SolarIcons.LineDuotone.PostsCarouselHorizontal.imageVector,
             title = AppStrings.get(R.string.str_poster_size),
             description =
                 AppStrings.get(R.string.str_adjust_card_width_in_home_rows) +
@@ -210,7 +210,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
                         SheetOptionItem(
                             index = 0,
                             count = 1,
-                            icon = Icons.Outlined.RestartAlt,
+                            icon = SolarIcons.LineDuotone.RestartCircle.imageVector,
                             label = stringResource(R.string.settings_home_reset_default),
                             selected = false,
                             onClick = HomeSectionPrefs::reset,
@@ -252,13 +252,13 @@ private fun HomeSectionRow(
             )
             IconButton(onClick = moveUp, enabled = index > 0) {
                 Icon(
-                    Icons.Outlined.KeyboardArrowUp,
+                    SolarIcons.LineDuotone.AltArrowUp.imageVector,
                     contentDescription = stringResource(R.string.str_move_up),
                 )
             }
             IconButton(onClick = moveDown, enabled = index < count - 1) {
                 Icon(
-                    Icons.Outlined.KeyboardArrowDown,
+                    SolarIcons.LineDuotone.AltArrowDown.imageVector,
                     contentDescription = stringResource(R.string.str_move_down),
                 )
             }
