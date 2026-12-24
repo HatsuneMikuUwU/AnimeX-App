@@ -243,7 +243,6 @@ object Api {
                         .take(10)
                 HomeData(
                     slider = sliders,
-                    history = d.movies("history"),
                     update = d.movies("update"),
                     hot = d.movies("hot"),
                     new = d.movies("new"),

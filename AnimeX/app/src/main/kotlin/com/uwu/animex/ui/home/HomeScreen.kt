@@ -209,27 +209,16 @@ private fun HomeContent(
                         }
                     }
 
-                HomeSection.ContinueWatching -> {
-                    val historyIsLocal = localHistory.isNotEmpty()
-                    val history = if (historyIsLocal) continueWatching else h.history
+                HomeSection.ContinueWatching ->
                     section(
                         entry.title,
                         entry.icon,
-                        history,
-                        if (historyIsLocal) {
-                            { onMore("history") }
-                        } else {
-                            null
-                        },
+                        continueWatching,
+                        { onMore("history") },
                         keepSlot = true,
                     ) {
-                        if (historyIsLocal) {
-                            ContinueWatchingRow(history, onOpen, onPlay) { movie -> movie.id?.let(History::remove) }
-                        } else {
-                            PortraitRow(history, onOpen)
-                        }
+                        ContinueWatchingRow(continueWatching, onOpen, onPlay) { movie -> movie.id?.let(History::remove) }
                     }
-                }
 
                 HomeSection.NewEpisodes ->
                     section(entry.title, entry.icon, h.update, { onMore("update") }) {

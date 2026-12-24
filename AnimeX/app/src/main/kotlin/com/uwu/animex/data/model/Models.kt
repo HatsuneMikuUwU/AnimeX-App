@@ -247,7 +247,6 @@ data class CuplixNext(
 
 data class HomeData(
     val slider: List<Slider> = emptyList(),
-    val history: List<Movie> = emptyList(),
     val update: List<Movie> = emptyList(),
     val hot: List<Movie> = emptyList(),
     val new: List<Movie> = emptyList(),
