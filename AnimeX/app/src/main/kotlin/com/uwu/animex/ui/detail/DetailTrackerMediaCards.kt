@@ -71,6 +71,18 @@ import io.github.wolfeleo2.solaricons.lineduotone.Structure
 import io.github.wolfeleo2.solaricons.lineduotone.Translate
 import io.github.wolfeleo2.solaricons.lineduotone.Tv
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.sp
+import com.uwu.animex.ui.common.OverlayChip
+import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.StatLine
+import com.uwu.animex.ui.common.rememberHomeCardScale
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Star
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
 internal fun TrackerStaffCard(
@@ -142,7 +154,9 @@ internal fun TrackerRelationsCard(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
-    val ctx = LocalPlatformContext.current
+    val scale = rememberHomeCardScale()
+    val hasAnyFormat = remember(relations) { relations.any { !it.format.isNullOrBlank() } }
+    val hasAnyEpisodes = remember(relations) { relations.any { (it.episodes ?: 0) > 0 } }
     Surface(
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -155,79 +169,24 @@ internal fun TrackerRelationsCard(
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(relations, key = { "${it.id}_${it.relationType}" }) { item ->
                     val targetUrl = item.siteUrl ?: "https://anilist.co/anime/${item.id}"
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier =
-                            Modifier
-                                .width(118.dp)
-                                .hapticClick(role = Role.Button) {
-                                    val _ = runCatching { uriHandler.openUri(targetUrl) }
-                                },
-                    ) {
-                        Column {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(2f / 3f)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                            ) {
-                                if (!item.coverUrl.isNullOrBlank()) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(ctx).data(item.coverUrl).build(),
-                                        contentDescription = item.title,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                                ) {
-                                    Text(
-                                        text = formatRelationType(item.relationType),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    )
-                                }
-                            }
-                            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                                Text(
-                                    text = item.title,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                val meta =
-                                    listOfNotNull(
-                                        item.format?.let(::formatMediaFormat),
-                                        item.episodes?.let { "$it ep" },
-                                    ).joinToString(" · ")
-                                if (meta.isNotBlank()) {
-                                    Text(
-                                        text = meta,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 2.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    TrackerPortraitCard(
+                        posterUrl = item.coverUrl,
+                        title = item.title,
+                        modifier = Modifier.width(105.dp * scale),
+                        topChip = formatRelationType(item.relationType),
+                        eyebrow = item.format?.let(::formatMediaFormat),
+                        showEyebrow = hasAnyFormat,
+                        statIcon = SolarIcons.LineDuotone.PlayCircle.imageVector,
+                        statText = item.episodes?.takeIf { it > 0 }?.let { "$it ep" },
+                        showStatLine = hasAnyEpisodes,
+                        onClick = {
+                            val _ = runCatching { uriHandler.openUri(targetUrl) }
+                        },
+                    )
                 }
             }
         }
@@ -240,7 +199,9 @@ internal fun TrackerRecommendationsCard(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
-    val ctx = LocalPlatformContext.current
+    val scale = rememberHomeCardScale()
+    val hasAnyFormat = remember(recommendations) { recommendations.any { !it.format.isNullOrBlank() } }
+    val hasAnyRating = remember(recommendations) { recommendations.any { it.rating > 0 } }
     Surface(
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -253,81 +214,134 @@ internal fun TrackerRecommendationsCard(
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(recommendations, key = { it.id }) { item ->
                     val targetUrl = item.siteUrl ?: "https://anilist.co/anime/${item.id}"
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier =
-                            Modifier
-                                .width(118.dp)
-                                .hapticClick(role = Role.Button) {
-                                    val _ = runCatching { uriHandler.openUri(targetUrl) }
-                                },
-                    ) {
-                        Column {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(2f / 3f)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                            ) {
-                                if (!item.coverUrl.isNullOrBlank()) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(ctx).data(item.coverUrl).build(),
-                                        contentDescription = item.title,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                }
-                                item.score?.let { sc ->
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.92f),
-                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
-                                    ) {
-                                        Text(
-                                            text = "$sc%",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        )
-                                    }
-                                }
-                            }
-                            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                                Text(
-                                    text = item.title,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                val meta =
-                                    listOfNotNull(
-                                        item.format?.let(::formatMediaFormat),
-                                        if (item.rating > 0) "+${item.rating}" else null,
-                                    ).joinToString(" · ")
-                                if (meta.isNotBlank()) {
-                                    Text(
-                                        text = meta,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 2.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    TrackerPortraitCard(
+                        posterUrl = item.coverUrl,
+                        title = item.title,
+                        modifier = Modifier.width(105.dp * scale),
+                        scoreLabel = item.score?.let { "$it%" },
+                        eyebrow = item.format?.let(::formatMediaFormat),
+                        showEyebrow = hasAnyFormat,
+                        statIcon = SolarIcons.LineDuotone.Like.imageVector,
+                        statText = if (item.rating > 0) "+${item.rating}" else null,
+                        showStatLine = hasAnyRating,
+                        onClick = {
+                            val _ = runCatching { uriHandler.openUri(targetUrl) }
+                        },
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TrackerPortraitCard(
+    posterUrl: String?,
+    title: String,
+    modifier: Modifier = Modifier,
+    topChip: String? = null,
+    scoreLabel: String? = null,
+    eyebrow: String? = null,
+    showEyebrow: Boolean = false,
+    statIcon: ImageVector? = null,
+    statText: String? = null,
+    showStatLine: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier
+            .hapticClick(role = Role.Button, onClick = onClick)
+            .squircleClip(20.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(8.dp),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f)
+                .squircleClip(12.dp),
+        ) {
+            Poster(posterUrl, Modifier.fillMaxSize(), radius = 12.dp)
+            if (!scoreLabel.isNullOrBlank()) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(64.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)),
+                            ),
+                        ),
+                )
+            }
+            if (!topChip.isNullOrBlank()) {
+                Text(
+                    text = topChip,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(6.dp)
+                            .squircleClip(10.dp)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (!scoreLabel.isNullOrBlank()) {
+                OverlayChip(
+                    SolarIcons.LineDuotone.Star.imageVector,
+                    scoreLabel,
+                    MaterialTheme.colorScheme.tertiary,
+                    Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                    compact = true,
+                )
+            }
+        }
+        if (showEyebrow) {
+            Text(
+                text = eyebrow?.takeIf { it.isNotBlank() } ?: " ",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        Text(
+            text = title,
+            modifier = Modifier.padding(top = if (showEyebrow) 2.dp else 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            minLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            lineHeight = 16.sp,
+        )
+        if (showStatLine && statIcon != null) {
+            Spacer(Modifier.height(4.dp))
+            StatLine(
+                badge = {
+                    Icon(
+                        statIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                text = statText?.takeIf { it.isNotBlank() } ?: "—",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 14.sp,
+            )
         }
     }
 }
