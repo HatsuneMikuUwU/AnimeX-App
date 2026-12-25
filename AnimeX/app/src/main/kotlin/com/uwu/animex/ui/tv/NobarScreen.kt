@@ -9,10 +9,12 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.provider.Settings
 import android.view.LayoutInflater
+import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -79,6 +81,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -831,19 +834,44 @@ fun NobarScreen(
 
     val cs = MaterialTheme.colorScheme
     val statusBarTop = stableStatusBarTopPadding()
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val expandAnim = remember { Animatable(if (expanded) 1f else 0f) }
-    LaunchedEffect(expanded) {
-        expandAnim.animateTo(
-            targetValue = if (expanded) 1f else 0f,
-            animationSpec =
-                spring(
-                    dampingRatio = 0.88f,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-        )
+    LaunchedEffect(expanded, landscapeLocked) {
+        if (expanded && landscapeLocked) {
+            expandAnim.snapTo(1f)
+        } else {
+            expandAnim.animateTo(
+                targetValue = if (expanded) 1f else 0f,
+                animationSpec =
+                    spring(
+                        dampingRatio = 0.88f,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+            )
+        }
     }
-    val expandFrac = if (inPip) 1f else expandAnim.value.coerceIn(0f, 1f)
-    val isMinimizedVisual = !inPip && expandFrac < 0.55f
+    val snapFullscreen = inPip || (expanded && isLandscape)
+    val expandFrac = if (snapFullscreen) 1f else expandAnim.value.coerceIn(0f, 1f)
+    val isMinimizedVisual = !snapFullscreen && expandFrac < 0.55f
+
+    // Reset TextureView transform & re-attach video surface after expand/minimize or orientation change
+    LaunchedEffect(expanded, isLandscape, isMinimizedVisual, playerViewRef) {
+        val pv = playerViewRef ?: return@LaunchedEffect
+        delay(120L)
+        pv.post {
+            val tv = pv.videoSurfaceView as? TextureView
+            if (tv != null) {
+                tv.setTransform(null)
+                tv.requestLayout()
+                if (pv.player === player) {
+                    player.clearVideoTextureView(tv)
+                    player.setVideoTextureView(tv)
+                }
+            }
+            pv.requestLayout()
+            pv.invalidate()
+        }
+    }
 
     val st = tvState
     val onAir = st != null && st.isPlayable(clock.nowServerMs())
@@ -923,12 +951,12 @@ fun NobarScreen(
                     with(density) { dismissDragY.coerceAtLeast(0f).toDp() }
             }
 
-        val containerX = if (inPip) 0.dp else lerp(miniTargetX, 0.dp, expandFrac)
-        val containerY = if (inPip) 0.dp else lerp(miniTargetY, 0.dp, expandFrac)
-        val containerW = if (inPip) screenW else lerp(miniTargetW, screenW, expandFrac)
-        val containerH = if (inPip) screenH else lerp(miniTargetH, screenH, expandFrac)
-        val containerCorner = if (inPip) 0.dp else lerp(MiniPlayerCardCorner, 0.dp, expandFrac)
-        val containerElevation = if (inPip) 0.dp else lerp(12.dp, 0.dp, expandFrac)
+        val containerX = if (snapFullscreen) 0.dp else lerp(miniTargetX, 0.dp, expandFrac)
+        val containerY = if (snapFullscreen) 0.dp else lerp(miniTargetY, 0.dp, expandFrac)
+        val containerW = if (snapFullscreen) screenW else lerp(miniTargetW, screenW, expandFrac)
+        val containerH = if (snapFullscreen) screenH else lerp(miniTargetH, screenH, expandFrac)
+        val containerCorner = if (snapFullscreen) 0.dp else lerp(MiniPlayerCardCorner, 0.dp, expandFrac)
+        val containerElevation = if (snapFullscreen) 0.dp else lerp(12.dp, 0.dp, expandFrac)
 
         val videoMiniX = MiniPlayerVideoInset
         val videoMiniY = MiniPlayerVideoInset
@@ -936,11 +964,11 @@ fun NobarScreen(
         val videoMiniH = if (miniFloating) FloatingMiniVideoHeight else DockedMiniVideoHeight
         val videoMiniCorner = MiniPlayerVideoCorner
 
-        val curVideoX = if (inPip) 0.dp else lerp(videoMiniX, 0.dp, expandFrac)
-        val curVideoY = if (inPip) 0.dp else lerp(videoMiniY, 0.dp, expandFrac)
-        val curVideoW = if (inPip) screenW else lerp(videoMiniW, screenW, expandFrac)
-        val curVideoH = if (inPip) screenH else lerp(videoMiniH, screenH, expandFrac)
-        val curVideoCorner = if (inPip) 0.dp else lerp(videoMiniCorner, 0.dp, expandFrac)
+        val curVideoX = if (snapFullscreen) 0.dp else lerp(videoMiniX, 0.dp, expandFrac)
+        val curVideoY = if (snapFullscreen) 0.dp else lerp(videoMiniY, 0.dp, expandFrac)
+        val curVideoW = if (snapFullscreen) screenW else lerp(videoMiniW, screenW, expandFrac)
+        val curVideoH = if (snapFullscreen) screenH else lerp(videoMiniH, screenH, expandFrac)
+        val curVideoCorner = if (snapFullscreen) 0.dp else lerp(videoMiniCorner, 0.dp, expandFrac)
 
         val dismissFade =
             if (!miniFloating && expandFrac < 0.05f) {
