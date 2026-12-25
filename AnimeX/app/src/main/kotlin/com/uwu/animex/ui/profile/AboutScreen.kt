@@ -299,7 +299,7 @@ private fun HighlightGrid() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HIGHLIGHTS.chunked(2).forEachIndexed { row, pair ->
             Row(
-                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 pair.forEachIndexed { col, item ->

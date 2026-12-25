@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -314,7 +316,10 @@ private fun OtherUserStatsSection(
         }
 
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Heart.imageVector,
                 favValue,
@@ -322,7 +327,7 @@ private fun OtherUserStatsSection(
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 topLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.Eye.imageVector,
@@ -331,10 +336,13 @@ private fun OtherUserStatsSection(
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 topMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.StarsMinimalistic.imageVector,
                 formatCount(profile.likes),
@@ -342,7 +350,7 @@ private fun OtherUserStatsSection(
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 botLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.CupStar.imageVector,
@@ -351,7 +359,7 @@ private fun OtherUserStatsSection(
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 botMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
     }

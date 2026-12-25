@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
@@ -778,7 +779,10 @@ internal fun TrackerHighlightGrid(
     val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
     val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Star.imageVector,
                 meanScore,
@@ -786,7 +790,7 @@ internal fun TrackerHighlightGrid(
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 topLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.List.imageVector,
@@ -795,10 +799,13 @@ internal fun TrackerHighlightGrid(
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 topMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.PlayCircle.imageVector,
                 episodes,
@@ -806,7 +813,7 @@ internal fun TrackerHighlightGrid(
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 midLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.CalendarMark.imageVector,
@@ -815,10 +822,13 @@ internal fun TrackerHighlightGrid(
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 midMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.ClockCircle.imageVector,
                 daysPlanned,
@@ -826,7 +836,7 @@ internal fun TrackerHighlightGrid(
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 midLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.InfoCircle.imageVector,
@@ -835,10 +845,13 @@ internal fun TrackerHighlightGrid(
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 midMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Star.imageVector,
                 ratedAnime,
@@ -846,7 +859,7 @@ internal fun TrackerHighlightGrid(
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 botLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.Repeat.imageVector,
@@ -855,7 +868,7 @@ internal fun TrackerHighlightGrid(
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 botMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
     }

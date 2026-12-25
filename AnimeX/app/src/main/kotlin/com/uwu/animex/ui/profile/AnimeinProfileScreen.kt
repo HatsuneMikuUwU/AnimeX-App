@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -528,7 +531,10 @@ private fun AnimeinStatsSection(
         }
 
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Heart.imageVector,
                 favValue,
@@ -536,7 +542,7 @@ private fun AnimeinStatsSection(
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 topLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.Eye.imageVector,
@@ -545,10 +551,13 @@ private fun AnimeinStatsSection(
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
                 topMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             HighlightTile(
                 SolarIcons.LineDuotone.StarsMinimalistic.imageVector,
                 formatCount(user?.likes ?: 0L),
@@ -556,7 +565,7 @@ private fun AnimeinStatsSection(
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
                 botLeaning,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
                 SolarIcons.LineDuotone.CupStar.imageVector,
@@ -565,7 +574,7 @@ private fun AnimeinStatsSection(
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
                 botMirrored,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxHeight(),
             )
         }
     }
