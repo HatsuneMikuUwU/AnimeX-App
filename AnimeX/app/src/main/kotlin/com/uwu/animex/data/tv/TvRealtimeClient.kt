@@ -150,6 +150,7 @@ class TvRealtimeClient(
     private var reconnectJob: Job? = null
     private var timeSyncJob: Job? = null
     private var authJob: Job? = null
+    private var authTimeoutJob: Job? = null
 
     fun connect() {
         closedByUser = false
@@ -163,6 +164,8 @@ class TvRealtimeClient(
         timeSyncJob?.cancel()
         authJob?.cancel()
         authJob = null
+        authTimeoutJob?.cancel()
+        authTimeoutJob = null
         if (joined) {
             sendJson(baseEnvelope("tv.leave"))
         }
@@ -279,6 +282,8 @@ class TvRealtimeClient(
     private fun openSocket() {
         authJob?.cancel()
         authJob = null
+        authTimeoutJob?.cancel()
+        authTimeoutJob = null
         val _ = runCatching { socket?.cancel() }
         socket = null
         joined = false
@@ -340,6 +345,8 @@ class TvRealtimeClient(
                         if (webSocket !== socket) return
                         joined = false
                         timeSyncJob?.cancel()
+                        authTimeoutJob?.cancel()
+                        authTimeoutJob = null
                         if (!closedByUser) scheduleReconnect()
                     }
 
@@ -352,6 +359,8 @@ class TvRealtimeClient(
                         Log.w(TAG, "WS failure: ${t.message}")
                         joined = false
                         timeSyncJob?.cancel()
+                        authTimeoutJob?.cancel()
+                        authTimeoutJob = null
                         if (!closedByUser) scheduleReconnect()
                     }
                 },
@@ -361,6 +370,7 @@ class TvRealtimeClient(
     private fun triggerAuthenticate(
         webSocket: WebSocket,
         forceRefresh: Boolean,
+        silent: Boolean = false,
     ) {
         if (closedByUser || socket !== webSocket) return
         if (authPending) return
@@ -369,7 +379,7 @@ class TvRealtimeClient(
         authJob =
             scope.launch {
                 try {
-                    authenticate(webSocket, forceRefresh = forceRefresh)
+                    authenticate(webSocket, forceRefresh = forceRefresh, silent = silent)
                 } finally {
                     authPending = false
                 }
@@ -379,13 +389,18 @@ class TvRealtimeClient(
     private suspend fun authenticate(
         webSocket: WebSocket,
         forceRefresh: Boolean,
+        silent: Boolean = false,
     ) {
         if (closedByUser || socket !== webSocket) return
-        _connectionState.value = TvConnectionState.AUTHENTICATING
+        if (!silent) {
+            _connectionState.value = TvConnectionState.AUTHENTICATING
+        }
         val token = UserApi.ensureAccessToken(forceRefresh = forceRefresh)
         if (closedByUser || socket !== webSocket) return
         if (token.isNullOrBlank()) {
             sentAccessToken = null
+            authTimeoutJob?.cancel()
+            authTimeoutJob = null
             _connectionState.value = TvConnectionState.AUTH_REQUIRED
             return
         }
@@ -395,7 +410,29 @@ class TvRealtimeClient(
                 addProperty("event", "auth")
                 addProperty("access_token", token)
             }
-        webSocket.send(authPayload.toString())
+        if (webSocket.send(authPayload.toString())) {
+            scheduleAuthTimeout(webSocket, silent = silent)
+        }
+    }
+
+    private fun scheduleAuthTimeout(
+        webSocket: WebSocket,
+        silent: Boolean,
+    ) {
+        authTimeoutJob?.cancel()
+        authTimeoutJob =
+            scope.launch {
+                delay(AUTH_TIMEOUT_MS)
+                if (closedByUser || socket !== webSocket) return@launch
+                Log.w(TAG, "WS auth timeout after ${AUTH_TIMEOUT_MS}ms")
+                if (!authRecoveryUsed && UserSession.isLoggedIn()) {
+                    authRecoveryUsed = true
+                    triggerAuthenticate(webSocket, forceRefresh = true, silent = silent)
+                } else {
+                    val _ = runCatching { webSocket.close(1008, "auth_timeout") }
+                    scheduleReconnect()
+                }
+            }
     }
 
     private fun handleIncoming(
@@ -414,18 +451,23 @@ class TvRealtimeClient(
 
         when (event) {
             "auth_ok" -> {
+                authTimeoutJob?.cancel()
+                authTimeoutJob = null
+                val wasJoined = joined
                 authPending = false
                 authRecoveryUsed = false
                 _connectionState.value = TvConnectionState.CONNECTED
                 joined = true
-                sendJson(baseEnvelope("tv.join"))
-                sendTimeSync()
-                startPeriodicTimeSync()
+                if (!wasJoined) {
+                    sendJson(baseEnvelope("tv.join"))
+                    sendTimeSync()
+                    startPeriodicTimeSync()
+                }
             }
 
             "auth_expiring" -> {
                 if (!authPending && UserSession.isLoggedIn()) {
-                    triggerAuthenticate(webSocket, forceRefresh = true)
+                    triggerAuthenticate(webSocket, forceRefresh = true, silent = joined)
                 }
             }
 
@@ -441,6 +483,8 @@ class TvRealtimeClient(
             }
 
             "auth_error" -> {
+                authTimeoutJob?.cancel()
+                authTimeoutJob = null
                 joined = false
                 authPending = false
                 if (!authRecoveryUsed && UserSession.isLoggedIn()) {
@@ -627,6 +671,7 @@ class TvRealtimeClient(
 
     companion object {
         private const val TAG = "TvRealtimeClient"
+        private const val AUTH_TIMEOUT_MS = 15_000L
         private const val ANIMEIN_WS_UA =
             "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 ANIMEIN/${UserApi.APK_VER}"
     }

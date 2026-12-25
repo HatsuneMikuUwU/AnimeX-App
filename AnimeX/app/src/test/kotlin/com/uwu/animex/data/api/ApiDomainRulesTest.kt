@@ -286,4 +286,28 @@ class ApiDomainRulesTest {
             ),
         )
     }
+
+    @Test
+    fun extractsErrorCodeFromTopLevelAndNestedData() {
+        assertEquals(
+            ApiAuthPolicy.CODE_INVALID_ACCESS_TOKEN,
+            ApiAuthPolicy.extractErrorCode("""{"code":"invalid_access_token","message":"expired"}"""),
+        )
+        assertEquals(
+            ApiAuthPolicy.CODE_INVALID_GUEST_TOKEN,
+            ApiAuthPolicy.extractErrorCode("""{"status":401,"data":{"code":"INVALID_GUEST_TOKEN"}}"""),
+        )
+        assertNull(ApiAuthPolicy.extractErrorCode("not-json"))
+        assertNull(ApiAuthPolicy.extractErrorCode(null))
+    }
+
+    @Test
+    fun parsesRetryAfterSecondsWithSafeUpperBound() {
+        assertEquals(30_000L, ApiAuthPolicy.parseRetryAfterMs("30"))
+        assertEquals(300_000L, ApiAuthPolicy.parseRetryAfterMs("9999", maxMs = 300_000L))
+        assertEquals(0L, ApiAuthPolicy.parseRetryAfterMs("0"))
+        assertEquals(0L, ApiAuthPolicy.parseRetryAfterMs("-5"))
+        assertEquals(0L, ApiAuthPolicy.parseRetryAfterMs("Wed, 21 Oct 2026 07:28:00 GMT"))
+        assertEquals(0L, ApiAuthPolicy.parseRetryAfterMs(null))
+    }
 }

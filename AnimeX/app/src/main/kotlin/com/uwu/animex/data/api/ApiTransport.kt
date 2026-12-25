@@ -190,6 +190,7 @@ internal object ApiTransport {
     }
 
     private fun applyDomainOrder(channel: ApiDomainChannel) {
+        val previous = activeDomain
         val (primary, secondary) = ApiDomainPolicy.resolveOrder(channel, savedStandardDomain, savedAlphaDomain)
         activeDomain = primary
         mainDomain = primary
@@ -197,6 +198,9 @@ internal object ApiTransport {
         fallbackAt = 0L
         restoring = false
         restoreDelayMs = GATE_RETRY_MS
+        if (previous.isNotBlank() && !previous.equals(primary, ignoreCase = true)) {
+            UserApi.invalidateGuestToken()
+        }
     }
 
     fun setDomainChannel(channel: ApiDomainChannel) {
@@ -284,29 +288,42 @@ internal object ApiTransport {
             val allowGuest = allowAuth && !NativeCore.isPrivatePath(path) && !headers.containsKey("X-Guest-Token")
             val allowBearer = allowAuth && !headers.containsKey("Authorization")
 
-            var guest = if (allowGuest) UserApi.ensureGuestToken() else null
             var bearer = if (allowBearer) UserApi.ensureAccessToken() else null
+            var guest = if (allowGuest && bearer.isNullOrBlank()) UserApi.ensureGuestToken() else null
             var (code, body, authErrorHeader) = executeOnce(guest, bearer)
 
-            if (code == 401 && allowAuth) {
-                val bodyCode =
-                    runCatching {
-                        JsonParser
-                            .parseString(body)
-                            .takeIf { it.isJsonObject }
-                            ?.asJsonObject
-                            ?.get("code")
-                            ?.takeIf { it.isJsonPrimitive }
-                            ?.asString
-                    }.getOrNull()
-                val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, bodyCode)
+            val initialAuthErrorCode =
+                if (allowAuth) {
+                    ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, ApiAuthPolicy.extractErrorCode(body))
+                } else {
+                    null
+                }
+            val explicitAccessAuthError =
+                code != 401 &&
+                    allowBearer &&
+                    initialAuthErrorCode.equals(ApiAuthPolicy.CODE_INVALID_ACCESS_TOKEN, ignoreCase = true)
+            val explicitGuestAuthError =
+                code != 401 &&
+                    allowGuest &&
+                    (initialAuthErrorCode.equals(ApiAuthPolicy.CODE_INVALID_GUEST_TOKEN, ignoreCase = true) ||
+                        initialAuthErrorCode.equals(ApiAuthPolicy.CODE_GUEST_TOKEN_REQUIRED, ignoreCase = true))
+
+            if (allowAuth && (code == 401 || explicitAccessAuthError || explicitGuestAuthError)) {
                 val action =
-                    ApiAuthPolicy.decide401Retry(
-                        authErrorCode = authErrorCode,
-                        hasBearer = !bearer.isNullOrBlank(),
-                        hasRefreshToken = !UserSession.refreshToken().isNullOrBlank(),
-                        canUseGuest = allowGuest,
-                    )
+                    when {
+                        code == 401 ->
+                            ApiAuthPolicy.decide401Retry(
+                                authErrorCode = initialAuthErrorCode,
+                                hasBearer = !bearer.isNullOrBlank(),
+                                hasRefreshToken = !UserSession.refreshToken().isNullOrBlank(),
+                                canUseGuest = allowGuest,
+                            )
+                        explicitAccessAuthError && !UserSession.refreshToken().isNullOrBlank() ->
+                            AuthRetryAction.REFRESH_ACCESS
+                        explicitGuestAuthError ->
+                            AuthRetryAction.REFRESH_GUEST
+                        else -> AuthRetryAction.NONE
+                    }
                 var retried = false
                 if (action == AuthRetryAction.REFRESH_ACCESS || action == AuthRetryAction.REFRESH_BOTH) {
                     val refreshed = UserApi.refreshAccessToken(expectedToken = bearer)
@@ -331,17 +348,8 @@ internal object ApiTransport {
             }
 
             if (code !in 200..299) {
-                val finalBodyCode =
-                    runCatching {
-                        JsonParser
-                            .parseString(body)
-                            .takeIf { it.isJsonObject }
-                            ?.asJsonObject
-                            ?.get("code")
-                            ?.takeIf { it.isJsonPrimitive }
-                            ?.asString
-                    }.getOrNull()
-                val finalAuthCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, finalBodyCode)
+                val finalAuthCode =
+                    ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, ApiAuthPolicy.extractErrorCode(body))
                 val hintAlpha =
                     ApiAuthPolicy.needsAlphaDomainHint(
                         channel = _domainChannel.value,
@@ -608,7 +616,11 @@ internal object ApiTransport {
     }
 
     private fun switchTo(domain: String) {
+        val previous = activeDomain
         activeDomain = domain
+        if (previous.isNotBlank() && !previous.equals(domain, ignoreCase = true)) {
+            UserApi.invalidateGuestToken()
+        }
         if (domain == mainDomain) {
             restoring = false
             restoreDelayMs = GATE_RETRY_MS

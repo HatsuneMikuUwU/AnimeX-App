@@ -3,6 +3,7 @@ package com.uwu.animex.data.api
 import com.uwu.animex.R
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.UrlSecurity
+import com.google.gson.JsonParser
 import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.CancellationException
 
@@ -160,6 +161,26 @@ object ApiAuthPolicy {
     ): String? =
         headerCode?.trim()?.takeIf { it.isNotEmpty() }
             ?: bodyCode?.trim()?.takeIf { it.isNotEmpty() }
+
+    fun extractErrorCode(rawJson: String?): String? {
+        val text = rawJson?.trim().orEmpty()
+        if (text.isEmpty()) return null
+        return runCatching {
+            val root = JsonParser.parseString(text).takeIf { it.isJsonObject }?.asJsonObject ?: return@runCatching null
+            root.get("code")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+                ?: root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                    ?.get("code")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+        }.getOrNull()
+    }
+
+    fun parseRetryAfterMs(
+        headerValue: String?,
+        maxMs: Long = 300_000L,
+    ): Long? {
+        val seconds = headerValue?.trim()?.toLongOrNull() ?: return null
+        if (seconds <= 0L) return null
+        return (seconds * 1_000L).coerceAtMost(maxMs)
+    }
 
     fun decide401Retry(
         authErrorCode: String?,

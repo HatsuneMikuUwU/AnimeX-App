@@ -94,6 +94,8 @@ object UserApi {
         UserDiskCache.clearAll()
     }
 
+    fun invalidateGuestToken() = UserApiCore.invalidateGuestToken()
+
     suspend fun ensureGuestToken(forceRefresh: Boolean = false): String? = UserApiCore.ensureGuestToken(forceRefresh)
 
     suspend fun ensureAccessToken(forceRefresh: Boolean = false): String? = UserApiCore.ensureAccessToken(forceRefresh)
@@ -441,6 +443,7 @@ object UserApi {
                 refreshToken = tokens.refreshToken,
                 tokenExpiresAt = tokens.expiresAtMs,
                 tokenRefreshAt = tokens.refreshAtMs,
+                refreshTokenExpiresAt = tokens.refreshExpiresAtMs,
             )
 
         return runSuspendCatching { fetchProfile(id, key, accessToken) }

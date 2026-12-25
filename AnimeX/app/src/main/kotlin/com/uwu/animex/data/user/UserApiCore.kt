@@ -40,6 +40,7 @@ internal data class AuthTokenBundle(
     val refreshToken: String? = null,
     val expiresAtMs: Long = 0L,
     val refreshAtMs: Long = 0L,
+    val refreshExpiresAtMs: Long = 0L,
 )
 
 internal fun parseAuthTokens(
@@ -65,6 +66,13 @@ internal fun parseAuthTokens(
     val refreshAfterSec =
         tokens.longVal("refresh_after")?.takeIf { it > 0L }
             ?: (expiresInSec - 60L).coerceAtLeast(expiresInSec / 2L).coerceAtLeast(30L)
+    val rawRefreshExp = tokens.longVal("refresh_expires_at") ?: 0L
+    val refreshExpiresAtMs =
+        when {
+            rawRefreshExp <= 0L -> 0L
+            rawRefreshExp < 10_000_000_000L -> rawRefreshExp * 1_000L
+            else -> rawRefreshExp
+        }
 
     return AuthTokenBundle(
         guestToken = tokens.str("guest_token"),
@@ -72,6 +80,7 @@ internal fun parseAuthTokens(
         refreshToken = tokens.str("refresh_token"),
         expiresAtMs = nowMs + expiresInSec * 1_000L,
         refreshAtMs = nowMs + refreshAfterSec * 1_000L,
+        refreshExpiresAtMs = refreshExpiresAtMs,
     )
 }
 
@@ -91,7 +100,16 @@ internal object UserApiCore {
     private var guestToken: String? = null
 
     @Volatile
+    private var guestOrigin: String = ""
+
+    @Volatile
     private var guestRefreshAtMs: Long = 0L
+
+    @Volatile
+    private var guestBlockedUntilMs: Long = 0L
+
+    @Volatile
+    private var refreshBlockedUntilMs: Long = 0L
 
     internal suspend fun domain(): String {
         if (Api.activeDomain.isBlank()) Api.ensureReady()
@@ -125,23 +143,47 @@ internal object UserApiCore {
     internal fun authParams(forQuery: Boolean = false): Map<String, String> =
         if (forQuery) mapOf("apk_ver" to UserApi.APK_VER) else emptyMap()
 
-    internal fun cacheGuestToken(bundle: AuthTokenBundle) {
+    private fun currentOrigin(): String = Api.activeDomain.trimEnd('/')
+
+    internal fun invalidateGuestToken() {
+        guestToken = null
+        guestOrigin = ""
+        guestRefreshAtMs = 0L
+        guestBlockedUntilMs = 0L
+    }
+
+    internal fun cacheGuestToken(
+        bundle: AuthTokenBundle,
+        origin: String = currentOrigin(),
+    ) {
         val token = bundle.guestToken?.takeIf { it.isNotBlank() } ?: return
         guestToken = token
+        guestOrigin = origin.trimEnd('/')
         guestRefreshAtMs = bundle.refreshAtMs
+        guestBlockedUntilMs = 0L
     }
 
     suspend fun ensureGuestToken(forceRefresh: Boolean = false): String? {
         val now = System.currentTimeMillis()
+        val origin = currentOrigin()
         val cached = guestToken
-        if (!forceRefresh && !cached.isNullOrBlank() && now < guestRefreshAtMs) {
+        val sameOrigin = origin.isBlank() || guestOrigin.equals(origin, ignoreCase = true)
+        if (!forceRefresh && sameOrigin && !cached.isNullOrBlank() && now < guestRefreshAtMs) {
             return cached
+        }
+        if (now < guestBlockedUntilMs) {
+            return if (sameOrigin) cached else null
         }
         return guestMutex.withLock {
             val lockedNow = System.currentTimeMillis()
+            val lockedOrigin = runSuspendCatching { domain().trimEnd('/') }.getOrDefault(currentOrigin())
             val lockedCached = guestToken
-            if (!forceRefresh && !lockedCached.isNullOrBlank() && lockedNow < guestRefreshAtMs) {
+            val lockedSameOrigin = lockedOrigin.isBlank() || guestOrigin.equals(lockedOrigin, ignoreCase = true)
+            if (!forceRefresh && lockedSameOrigin && !lockedCached.isNullOrBlank() && lockedNow < guestRefreshAtMs) {
                 return@withLock lockedCached
+            }
+            if (lockedNow < guestBlockedUntilMs) {
+                return@withLock if (lockedSameOrigin) lockedCached else null
             }
             val payload =
                 mapOf(
@@ -151,21 +193,41 @@ internal object UserApiCore {
                 )
             val fetched =
                 runSuspendCatching {
-                    val root =
-                        request(
-                            method = "POST",
-                            path = NativeCore.path(NativeCore.AUTH_GUEST),
-                            jsonBody = payload,
-                            authed = false,
-                            includeGuestToken = false,
-                            allowAuthRetry = false,
-                        )
-                    parseAuthTokens(root, System.currentTimeMillis())
+                    withContext(Dispatchers.IO) {
+                        val base = lockedOrigin.ifBlank { domain().trimEnd('/') }
+                        val url =
+                            (base + "/" + NativeCore.path(NativeCore.AUTH_GUEST).trimStart('/'))
+                                .toHttpUrl()
+                        val reqBody = gson.toJson(payload).toRequestBody(jsonMedia)
+                        val req =
+                            Request
+                                .Builder()
+                                .url(url)
+                                .header("Accept", "application/json")
+                                .post(reqBody)
+                                .build()
+                        val call = http.newCall(req)
+                        val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
+                        try {
+                            call.execute().use { r ->
+                                if (r.code == 429 || r.code == 503) {
+                                    val retryMs = ApiAuthPolicy.parseRetryAfterMs(r.header("Retry-After")) ?: 30_000L
+                                    guestBlockedUntilMs = System.currentTimeMillis() + retryMs
+                                    return@use null
+                                }
+                                val root = parseJsonObject(r.body.string())
+                                if (r.code !in 200..299 || root == null) return@use null
+                                parseAuthTokens(root, System.currentTimeMillis())
+                            }
+                        } finally {
+                            handle.dispose()
+                        }
+                    }
                 }.getOrNull()
             if (fetched != null && !fetched.guestToken.isNullOrBlank()) {
-                cacheGuestToken(fetched)
+                cacheGuestToken(fetched, origin = lockedOrigin)
                 fetched.guestToken
-            } else if (!forceRefresh) {
+            } else if (!forceRefresh && lockedSameOrigin) {
                 guestToken
             } else {
                 null
@@ -190,6 +252,14 @@ internal object UserApiCore {
             ) {
                 return@withLock latest
             }
+            if (UserSession.isRefreshTokenExpired()) {
+                UserSession.clear()
+                UserApi.clearFavoriteCache()
+                return@withLock null
+            }
+            if (System.currentTimeMillis() < refreshBlockedUntilMs) {
+                return@withLock null
+            }
             val refresh = UserSession.refreshToken() ?: return@withLock null
             try {
                 val (code, root, authErrorHeader) =
@@ -210,6 +280,10 @@ internal object UserApiCore {
                         val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
                         try {
                             call.execute().use { r ->
+                                if (r.code == 429 || r.code == 503) {
+                                    val retryMs = ApiAuthPolicy.parseRetryAfterMs(r.header("Retry-After")) ?: 30_000L
+                                    refreshBlockedUntilMs = System.currentTimeMillis() + retryMs
+                                }
                                 val obj = parseJsonObject(r.body.string())
                                 Triple(r.code, obj, r.header(ApiAuthPolicy.HEADER_AUTH_ERROR))
                             }
@@ -237,11 +311,13 @@ internal object UserApiCore {
                 val bundle = parseAuthTokens(root, System.currentTimeMillis())
                 cacheGuestToken(bundle)
                 val newAccess = bundle.accessToken ?: return@withLock null
+                refreshBlockedUntilMs = 0L
                 UserSession.updateTokens(
                     accessToken = newAccess,
                     refreshToken = bundle.refreshToken,
                     expiresAtMs = bundle.expiresAtMs,
                     refreshAtMs = bundle.refreshAtMs,
+                    refreshExpiresAtMs = bundle.refreshExpiresAtMs,
                 )
                 newAccess
             } catch (e: CancellationException) {
@@ -359,8 +435,8 @@ internal object UserApiCore {
                     !extraHeaders.containsKey("Authorization")
 
             suspend fun send(domain: String): JsonObject {
-                var guest = if (sendGuestToken) ensureGuestToken() else null
                 var bearer = if (sendBearer) ensureAccessToken() else null
+                var guest = if (sendGuestToken && bearer.isNullOrBlank()) ensureGuestToken() else null
 
                 var (code, obj, authErrorHeader) = executeOnce(domain, guest, bearer)
                 val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))

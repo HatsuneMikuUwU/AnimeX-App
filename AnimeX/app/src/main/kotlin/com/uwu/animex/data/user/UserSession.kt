@@ -22,6 +22,7 @@ data class UserProfile(
     @SerializedName("refresh_token") val refreshToken: String? = null,
     @SerializedName("token_expires_at") val tokenExpiresAt: Long = 0L,
     @SerializedName("token_refresh_at") val tokenRefreshAt: Long = 0L,
+    @SerializedName("refresh_token_expires_at") val refreshTokenExpiresAt: Long = 0L,
     @SerializedName("views") val views: Long? = null,
     @SerializedName("likes") val likes: Long? = null,
     @SerializedName("contribs") val contribs: Long? = null,
@@ -65,12 +66,18 @@ object UserSession {
         return nowMs >= threshold
     }
 
+    fun isRefreshTokenExpired(nowMs: Long = System.currentTimeMillis()): Boolean {
+        val exp = _user.value?.refreshTokenExpiresAt ?: 0L
+        return exp > 0L && nowMs >= exp
+    }
+
     @Synchronized
     fun updateTokens(
         accessToken: String,
         refreshToken: String? = null,
         expiresAtMs: Long = 0L,
         refreshAtMs: Long = 0L,
+        refreshExpiresAtMs: Long = 0L,
     ) {
         val cur = _user.value ?: return
         save(
@@ -79,6 +86,7 @@ object UserSession {
                 refreshToken = refreshToken?.takeIf { it.isNotBlank() } ?: cur.refreshToken,
                 tokenExpiresAt = if (expiresAtMs > 0L) expiresAtMs else cur.tokenExpiresAt,
                 tokenRefreshAt = if (refreshAtMs > 0L) refreshAtMs else cur.tokenRefreshAt,
+                refreshTokenExpiresAt = if (refreshExpiresAtMs > 0L) refreshExpiresAtMs else cur.refreshTokenExpiresAt,
             ),
         )
     }
