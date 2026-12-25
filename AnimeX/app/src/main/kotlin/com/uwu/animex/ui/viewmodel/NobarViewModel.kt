@@ -280,6 +280,18 @@ class NobarViewModel : ViewModel() {
         realtimeClient.connect()
     }
 
+    fun disconnectSession() {
+        if (sessionConnected) {
+            sessionConnected = false
+            realtimeClient.disconnect()
+        }
+        clearPendingCommentReq()
+        loveBatchJob?.cancel()
+        loveBatchJob = null
+        pendingLoveCount = 0
+        resetVoteAll()
+    }
+
     private fun applyState(newState: TvState) {
         if (newState.serverTimeMs > 0L) clock.seedFromServerTime(newState.serverTimeMs)
         val oldSlot = _uiState.value.tvState?.slotId()

@@ -30,6 +30,7 @@ import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.rememberWindowLayoutInfo
 import com.uwu.animex.ui.tracker.TrackerEditSheet
+import com.uwu.animex.ui.tv.NobarHost
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
@@ -114,6 +115,24 @@ fun App(state: AppState = rememberAppState()) {
                 onOpenProfile = { uid, uname, av ->
                     state.minimizePlayerIfExpanded()
                     state.openAnimeinProfile(uid, uname, av)
+                },
+            )
+
+            NobarHost(
+                hasFloatingBottomBar = state.hasFloatingBottomBar(isLandscape || screenUsesNavRail),
+                hidden = state.hidePlayerOverlay,
+                backdrop = playerBackdrop,
+                onOpenDetail = { animeId ->
+                    state.minimizePlayerIfExpanded()
+                    state.openDetail(animeId)
+                },
+                onOpenProfile = { uid, uname, av ->
+                    state.minimizePlayerIfExpanded()
+                    state.openAnimeinProfile(uid, uname, av)
+                },
+                onNeedLogin = {
+                    state.minimizePlayerIfExpanded()
+                    state.openAnimeinLogin()
                 },
             )
 

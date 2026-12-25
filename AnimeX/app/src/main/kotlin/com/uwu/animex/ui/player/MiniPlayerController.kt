@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
+import com.uwu.animex.ui.tv.NobarMiniController
 
 data class PlayerSessionRequest(
     val epId: String,
@@ -52,6 +53,7 @@ object MiniPlayerController {
     ) {
         val cleanEpId = epId.trim()
         if (cleanEpId.isEmpty()) return
+        NobarMiniController.close()
         val normalizedIndex = epIndex.toEpisodeIndex()
         val cleanMovieId = movieId?.trim()?.takeIf { it.isNotEmpty() }
 

@@ -21,6 +21,7 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.BackgroundType
 import com.uwu.animex.ui.player.MiniPlayerController
 import com.uwu.animex.ui.player.MiniPlayerDockedSpace
+import com.uwu.animex.ui.tv.NobarMiniController
 import top.yukonga.miuix.kmp.nav.core.NavBackStack
 import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
 
@@ -55,6 +56,18 @@ class AppState(
     val isPlayerExpanded: Boolean
         get() = MiniPlayerController.expanded
 
+    val isNobarActive: Boolean
+        get() = NobarMiniController.isActive
+
+    val isNobarExpanded: Boolean
+        get() = NobarMiniController.expanded
+
+    val isAnyPlayerActive: Boolean
+        get() = isPlayerActive || isNobarActive
+
+    val isAnyPlayerExpanded: Boolean
+        get() = isPlayerExpanded || isNobarExpanded
+
     val hidePlayerOverlay: Boolean
         get() = isOnboarding || top is Route.Cuplix || top is Route.Nobar
 
@@ -82,7 +95,9 @@ class AppState(
     fun isPlayerFullscreen(
         isLandscape: Boolean,
         playerInPip: Boolean,
-    ): Boolean = isPlayerActive && isPlayerExpanded && (isLandscape || playerInPip)
+    ): Boolean =
+        (isPlayerActive && isPlayerExpanded && (isLandscape || playerInPip)) ||
+            (isNobarActive && isNobarExpanded)
 
     fun hasFloatingBottomBar(isLandscape: Boolean): Boolean =
         !isLandscape &&
@@ -94,7 +109,7 @@ class AppState(
             )
 
     fun miniPlayerInset(miniFloating: Boolean): Dp =
-        if (isPlayerActive && !isPlayerExpanded && !miniFloating && !hidePlayerOverlay) {
+        if (isAnyPlayerActive && !isAnyPlayerExpanded && !miniFloating && !hidePlayerOverlay) {
             MiniPlayerDockedSpace
         } else {
             0.dp
@@ -110,7 +125,7 @@ class AppState(
             !isPlayerFullscreen(isLandscape, playerInPip)
 
     fun suppressOfflineBanner(playerInPip: Boolean): Boolean =
-        (isPlayerActive && isPlayerExpanded) ||
+        (isAnyPlayerActive && isAnyPlayerExpanded) ||
             playerInPip ||
             isOnboarding ||
             top is Route.Cuplix ||
@@ -121,7 +136,7 @@ class AppState(
         online: Boolean,
         playerInPip: Boolean,
     ): Boolean =
-        (isPlayerActive && !isPlayerExpanded && !hidePlayerOverlay) ||
+        (isAnyPlayerActive && !isAnyPlayerExpanded && !hidePlayerOverlay) ||
             (!online && !suppressOfflineBanner(playerInPip))
 
     fun pop() = nav.pop()
@@ -141,6 +156,9 @@ class AppState(
     fun minimizePlayerIfExpanded() {
         if (MiniPlayerController.expanded) {
             MiniPlayerController.minimize()
+        }
+        if (NobarMiniController.expanded) {
+            NobarMiniController.minimize()
         }
     }
 
@@ -184,8 +202,8 @@ class AppState(
     }
 
     fun openNobar() {
-        minimizePlayerIfExpanded()
-        nav.push(Route.Nobar())
+        showSettings = false
+        NobarMiniController.open()
     }
 }
 
