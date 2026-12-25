@@ -152,6 +152,7 @@ internal fun TrackerStaffCard(
 internal fun TrackerRelationsCard(
     relations: List<TrackerRelation>,
     modifier: Modifier = Modifier,
+    onOpenItem: ((id: Int, title: String) -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     val scale = rememberHomeCardScale()
@@ -184,7 +185,11 @@ internal fun TrackerRelationsCard(
                         statText = item.episodes?.takeIf { it > 0 }?.let { "$it ep" },
                         showStatLine = hasAnyEpisodes,
                         onClick = {
-                            val _ = runCatching { uriHandler.openUri(targetUrl) }
+                            if (onOpenItem != null) {
+                                onOpenItem(item.id, item.title)
+                            } else {
+                                val _ = runCatching { uriHandler.openUri(targetUrl) }
+                            }
                         },
                     )
                 }
@@ -197,6 +202,7 @@ internal fun TrackerRelationsCard(
 internal fun TrackerRecommendationsCard(
     recommendations: List<TrackerRecommendation>,
     modifier: Modifier = Modifier,
+    onOpenItem: ((id: Int, title: String) -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     val scale = rememberHomeCardScale()
@@ -229,7 +235,11 @@ internal fun TrackerRecommendationsCard(
                         statText = if (item.rating > 0) "+${item.rating}" else null,
                         showStatLine = hasAnyRating,
                         onClick = {
-                            val _ = runCatching { uriHandler.openUri(targetUrl) }
+                            if (onOpenItem != null) {
+                                onOpenItem(item.id, item.title)
+                            } else {
+                                val _ = runCatching { uriHandler.openUri(targetUrl) }
+                            }
                         },
                     )
                 }

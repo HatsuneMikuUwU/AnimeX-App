@@ -56,6 +56,20 @@ import com.uwu.animex.ui.viewmodel.TrackerTag
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Calendar
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.api.TitleMatcher
+import com.uwu.animex.data.mal.Mal
+import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.show
+import io.github.wolfeleo2.solaricons.lineduotone.Link
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun InfoSection(
@@ -64,6 +78,8 @@ internal fun InfoSection(
     syncSource: SyncSource = SyncSource.LOCAL,
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
+    onOpen: (String) -> Unit = {},
+    snackbar: SnackbarHostState? = null,
 ) {
     val showMal = syncSource == SyncSource.MAL
     val showAni = syncSource == SyncSource.ANILIST
@@ -156,6 +172,84 @@ internal fun InfoSection(
     var lastLinks by remember { mutableStateOf<List<TrackerLink>>(emptyList()) }
     if (links.isNotEmpty()) lastLinks = links
 
+    val scope = rememberCoroutineScope()
+    var resolvingTrackerId by remember { mutableStateOf<Int?>(null) }
+    var pickingTracker by remember { mutableStateOf<Triple<Int, String, List<Movie>>?>(null) }
+
+    val openTrackerItem: (Int, String) -> Unit = open@{ remoteId, title ->
+        val cached = if (showMal) Mal.movieIdFor(remoteId) else AniList.movieIdFor(remoteId)
+        if (!cached.isNullOrBlank()) {
+            onOpen(cached)
+            return@open
+        }
+        if (resolvingTrackerId != null) return@open
+        resolvingTrackerId = remoteId
+        scope.launch {
+            try {
+                val found = TitleMatcher.find(listOf(title))
+                val bestId = found.best?.id
+                when {
+                    bestId != null -> {
+                        if (showMal) Mal.link(bestId, remoteId) else AniList.link(bestId, remoteId)
+                        onOpen(bestId)
+                    }
+                    found.ranked.isNotEmpty() -> pickingTracker = Triple(remoteId, title, found.ranked)
+                    else ->
+                        snackbar?.show(
+                            scope,
+                            AppStrings.get(R.string.fmt_was_not_found_on_animex_source, title),
+                        )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                snackbar?.show(scope, AppStrings.get(R.string.fmt_search_failed, e.toUserMessage()))
+            } finally {
+                resolvingTrackerId = null
+            }
+        }
+    }
+
+    pickingTracker?.let { (remoteId, title, candidates) ->
+        AppDialog(
+            icon = SolarIcons.LineDuotone.Link.imageVector,
+            onDismiss = { pickingTracker = null },
+            title = AppStrings.get(R.string.str_pick_the_best_match),
+            text = {
+                Column {
+                    Text(
+                        title,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    candidates.take(8).forEach { cand ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .hapticClick {
+                                    val movieId = cand.id ?: return@hapticClick
+                                    if (showMal) Mal.link(movieId, remoteId) else AniList.link(movieId, remoteId)
+                                    pickingTracker = null
+                                    onOpen(movieId)
+                                }.padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Poster(cand.image_poster, Modifier.size(40.dp, 56.dp), 8.dp)
+                            Text(
+                                cand.title.orEmpty(),
+                                modifier = Modifier.padding(start = 12.dp),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = { DialogCancelButton(AppStrings.get(R.string.str_cancel)) { pickingTracker = null } },
+        )
+    }
+
     val sectionEnter = fadeIn(tween(240)) + expandVertically(tween(280))
     val sectionExit = fadeOut(tween(180)) + shrinkVertically(tween(220))
     Column(
@@ -206,7 +300,11 @@ internal fun InfoSection(
         }
         AnimatedVisibility(visible = relations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
             if (lastRelations.isNotEmpty()) {
-                TrackerRelationsCard(relations = lastRelations, modifier = Modifier.fillMaxWidth())
+                TrackerRelationsCard(
+                    relations = lastRelations,
+                    modifier = Modifier.fillMaxWidth(),
+                    onOpenItem = openTrackerItem,
+                )
             }
         }
         AnimatedVisibility(visible = recommendations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
@@ -214,6 +312,7 @@ internal fun InfoSection(
                 TrackerRecommendationsCard(
                     recommendations = lastRecommendations,
                     modifier = Modifier.fillMaxWidth(),
+                    onOpenItem = openTrackerItem,
                 )
             }
         }

@@ -674,6 +674,8 @@ internal fun EpisodeListContent(
                             onOpenMovieContributors = onOpenMovieContributors,
                             scores = scores,
                             syncSource = source,
+                            onOpen = onOpen,
+                            snackbar = snackbar,
                         )
                     }
                     item(key = "trailers", contentType = "trailers") {
