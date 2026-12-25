@@ -625,8 +625,8 @@ private fun ManraInfoTab(
         modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
         contentPadding =
             PaddingValues(
-                top = LocalTopInset.current,
-                bottom = 24.dp + LocalBottomInset.current,
+                top = 8.dp + LocalTopInset.current,
+                bottom = 8.dp + LocalBottomInset.current,
             ),
     ) {
         item(key = "header") {
@@ -757,8 +757,8 @@ private fun ManraChaptersTab(
             PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 8.dp + LocalTopInset.current,
-                bottom = 24.dp + LocalBottomInset.current,
+                top = 16.dp + LocalTopInset.current,
+                bottom = 8.dp + LocalBottomInset.current,
             ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -790,8 +790,8 @@ private fun ManraCastsTab(
             PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 8.dp + LocalTopInset.current,
-                bottom = 24.dp + LocalBottomInset.current,
+                top = 16.dp + LocalTopInset.current,
+                bottom = 8.dp + LocalBottomInset.current,
             ),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
