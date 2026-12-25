@@ -14,7 +14,6 @@ import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.provider.Settings
 import android.view.LayoutInflater
-import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -66,6 +65,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -854,24 +854,6 @@ fun NobarScreen(
     val expandFrac = if (snapFullscreen) 1f else expandAnim.value.coerceIn(0f, 1f)
     val isMinimizedVisual = !snapFullscreen && expandFrac < 0.55f
 
-    // Reset TextureView transform & re-attach video surface after expand/minimize or orientation change
-    LaunchedEffect(expanded, isLandscape, isMinimizedVisual, playerViewRef) {
-        val pv = playerViewRef ?: return@LaunchedEffect
-        delay(120L)
-        pv.post {
-            val tv = pv.videoSurfaceView as? TextureView
-            if (tv != null) {
-                tv.setTransform(null)
-                tv.requestLayout()
-                if (pv.player === player) {
-                    player.clearVideoTextureView(tv)
-                    player.setVideoTextureView(tv)
-                }
-            }
-            pv.requestLayout()
-            pv.invalidate()
-        }
-    }
 
     val st = tvState
     val onAir = st != null && st.isPlayable(clock.nowServerMs())
@@ -1050,37 +1032,43 @@ fun NobarScreen(
                     if (onAir) {
                         val effectiveResizeMode =
                             if (isMinimizedVisual) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else resizeMode
-                        AndroidView(
-                            modifier = Modifier.fillMaxSize(),
-                            factory = { context ->
-                                (
-                                    LayoutInflater
-                                        .from(
-                                            context,
-                                        ).inflate(R.layout.player_texture_view, null, false) as PlayerView
-                                ).apply {
-                                    layoutParams =
-                                        ViewGroup.LayoutParams(
-                                            ViewGroup.LayoutParams.MATCH_PARENT,
-                                            ViewGroup.LayoutParams.MATCH_PARENT,
-                                        )
-                                    useController = false
-                                    this.player = player
-                                    this.resizeMode = effectiveResizeMode
-                                    setShutterBackgroundColor(android.graphics.Color.BLACK)
-                                    playerViewRef = this
-                                }
-                            },
-                            update = { pv ->
-                                if (playerViewRef !== pv) playerViewRef = pv
-                                if (pv.player !== player) pv.player = player
-                                if (pv.resizeMode != effectiveResizeMode) pv.resizeMode = effectiveResizeMode
-                                pv.keepScreenOn = (expanded || isPlaying) && (isPlaying || isBuffering)
-                                if (!videoEffect.animated) {
-                                    effectApplier.apply(pv.videoSurfaceView ?: pv, videoEffect, 0f)
-                                }
-                            },
-                        )
+                        key(expanded, isLandscape) {
+                            AndroidView(
+                                modifier = Modifier.fillMaxSize(),
+                                factory = { context ->
+                                    (
+                                        LayoutInflater
+                                            .from(
+                                                context,
+                                            ).inflate(R.layout.player_texture_view, null, false) as PlayerView
+                                    ).apply {
+                                        layoutParams =
+                                            ViewGroup.LayoutParams(
+                                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                            )
+                                        useController = false
+                                        this.player = player
+                                        this.resizeMode = effectiveResizeMode
+                                        setShutterBackgroundColor(android.graphics.Color.BLACK)
+                                        playerViewRef = this
+                                    }
+                                },
+                                update = { pv ->
+                                    if (playerViewRef !== pv) playerViewRef = pv
+                                    if (pv.player !== player) pv.player = player
+                                    if (pv.resizeMode != effectiveResizeMode) pv.resizeMode = effectiveResizeMode
+                                    pv.keepScreenOn = (expanded || isPlaying) && (isPlaying || isBuffering)
+                                    if (!videoEffect.animated) {
+                                        effectApplier.apply(pv.videoSurfaceView ?: pv, videoEffect, 0f)
+                                    }
+                                },
+                                onRelease = { pv ->
+                                    if (pv.player === player) pv.player = null
+                                    if (playerViewRef === pv) playerViewRef = null
+                                },
+                            )
+                        }
                     } else if (!isMinimizedVisual) {
                         NobarOffAirBackdrop(
                             state = st,
