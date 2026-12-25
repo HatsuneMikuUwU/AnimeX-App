@@ -217,13 +217,14 @@ fun GlobalChatScreen(
                 is GlobalChatEvent.ShowSnackbar -> snackbar.show(scope, event.message)
                 is GlobalChatEvent.ScrollToIndex -> {
                     scope.launch {
-                        runCatching {
-                            if (event.animate) {
+                        val _ =
+                            runCatching {
+                                if (event.animate) {
                                 listState.animateScrollToItem(event.index)
-                            } else {
-                                listState.scrollToItem(event.index)
+                                } else {
+                                    listState.scrollToItem(event.index)
+                                }
                             }
-                        }
                     }
                 }
                 is GlobalChatEvent.NewMessagesArrived -> {
@@ -236,7 +237,7 @@ fun GlobalChatScreen(
                             ) >= event.prevLastIndex - 2
                     if (wasNearBottom) {
                         scope.launch {
-                            runCatching { listState.animateScrollToItem(event.targetIndex) }
+                            val _ = runCatching { listState.animateScrollToItem(event.targetIndex) }
                         }
                     }
                 }
@@ -259,7 +260,7 @@ fun GlobalChatScreen(
                                 }
                         highlightedMessageId = event.messageId
                         scope.launch {
-                            runCatching { listState.animateScrollToItem(headerCount + msgIndex) }
+                            val _ = runCatching { listState.animateScrollToItem(headerCount + msgIndex) }
                         }
                     }
                 }
