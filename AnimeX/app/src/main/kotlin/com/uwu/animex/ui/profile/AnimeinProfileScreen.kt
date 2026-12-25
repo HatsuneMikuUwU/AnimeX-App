@@ -681,6 +681,7 @@ internal fun AccountActionRow(
             SolarIcons.LineDuotone.AltArrowRight.imageVector,
             contentDescription = null,
             tint = cs.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
         )
     }
 }

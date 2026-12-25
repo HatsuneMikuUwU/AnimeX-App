@@ -215,7 +215,7 @@ internal fun SettingGroup(
                     contentDescription = stringResource(
                         if (expanded) R.string.action_collapse else R.string.action_expand,
                     ),
-                    modifier = Modifier.rotate(rotation),
+                    modifier = Modifier.size(20.dp).rotate(rotation),
                     tint = cs.onSurface,
                 )
             }

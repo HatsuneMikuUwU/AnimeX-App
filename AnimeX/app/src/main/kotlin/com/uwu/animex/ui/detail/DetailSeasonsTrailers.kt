@@ -371,7 +371,7 @@ internal fun TrailerCard(
                     SolarIcons.LineDuotone.Play.imageVector,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(26.dp),
                 )
             }
             Text(

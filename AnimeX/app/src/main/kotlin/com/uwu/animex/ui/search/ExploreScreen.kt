@@ -268,6 +268,7 @@ fun SearchHistoryList(
                             SolarIcons.LineDuotone.ArrowLeftUp.imageVector,
                             contentDescription = null,
                             tint = cs.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
@@ -349,6 +350,7 @@ fun SearchHistoryList(
                             SolarIcons.LineDuotone.CloseCircle.imageVector,
                             contentDescription = AppStrings.get(R.string.action_delete),
                             tint = cs.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }

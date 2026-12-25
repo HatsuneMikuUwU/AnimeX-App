@@ -180,7 +180,7 @@ internal fun Header(
                         },
                     )
                 } else {
-                    Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null)
+                    Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         when {
@@ -340,7 +340,7 @@ internal fun HeaderLandscape(
                             },
                         )
                     } else {
-                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null)
+                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             when {

@@ -304,6 +304,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                 stringResource(
                                     if (paused) R.string.live_log_resume else R.string.live_log_pause,
                                 ),
+                            modifier = Modifier.size(20.dp),
                         )
                     },
                     text = {

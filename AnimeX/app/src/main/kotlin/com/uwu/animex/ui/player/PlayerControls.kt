@@ -861,7 +861,7 @@ fun PlayerChrome(
                                 SolarIcons.LineDuotone.AltArrowDown.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_minimize_to_mini_player),
                                 tint = Color.White,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                         Spacer(Modifier.weight(1f))
@@ -892,7 +892,7 @@ fun PlayerChrome(
                                 SolarIcons.LineDuotone.ArrowLeft.imageVector,
                                 contentDescription = AppStrings.get(R.string.str_back),
                                 tint = Color.White,
-                                modifier = Modifier.size(19.dp),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                         Spacer(Modifier.width(8.dp))
@@ -909,7 +909,7 @@ fun PlayerChrome(
                                         SolarIcons.LineDuotone.Dialog2.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_episode_comments),
                                         tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
@@ -919,7 +919,7 @@ fun PlayerChrome(
                                         SolarIcons.LineDuotone.Lock.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_lock),
                                         tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
@@ -936,7 +936,7 @@ fun PlayerChrome(
                                         SolarIcons.LineDuotone.SquareShareLine.imageVector,
                                         contentDescription = AppStrings.get(R.string.str_external),
                                         tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
@@ -946,7 +946,7 @@ fun PlayerChrome(
                                         SolarIcons.LineDuotone.QuitFullScreen.imageVector,
                                         contentDescription = null,
                                         tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
@@ -984,7 +984,7 @@ fun PlayerChrome(
                                             } else {
                                                 Color.White
                                             },
-                                        modifier = Modifier.size(19.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
@@ -1071,7 +1071,7 @@ fun PlayerChrome(
                                         },
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier = Modifier.size(if (ended) 28.dp else 26.dp),
                                 )
                             }
                         }
@@ -1316,7 +1316,7 @@ fun PlayerChrome(
                                     SolarIcons.LineDuotone.SkipPrevious.imageVector,
                                     contentDescription = null,
                                     tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
-                                    modifier = Modifier.size(19.dp),
+                                    modifier = Modifier.size(17.dp),
                                 )
                             }
                             OverlayButton(
@@ -1330,7 +1330,7 @@ fun PlayerChrome(
                                     SolarIcons.LineDuotone.Rewind10SecondsBack.imageVector,
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(19.dp),
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                             OverlayButton(
@@ -1349,7 +1349,7 @@ fun PlayerChrome(
                                         },
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = Modifier.size(if (ended) 20.dp else 18.dp),
                                 )
                             }
                             OverlayButton(
@@ -1363,7 +1363,7 @@ fun PlayerChrome(
                                     SolarIcons.LineDuotone.Rewind10SecondsForward.imageVector,
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(19.dp),
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                             OverlayButton(
@@ -1378,7 +1378,7 @@ fun PlayerChrome(
                                     SolarIcons.LineDuotone.SkipNext.imageVector,
                                     contentDescription = AppStrings.get(R.string.str_next_episode),
                                     tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
-                                    modifier = Modifier.size(19.dp),
+                                    modifier = Modifier.size(17.dp),
                                 )
                             }
                             Spacer(Modifier.weight(1f))

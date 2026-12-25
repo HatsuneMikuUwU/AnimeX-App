@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.verticalScroll
@@ -392,6 +393,7 @@ private fun MovieEditFieldMenu(
                         imageVector = SolarIcons.LineDuotone.AltArrowRight.imageVector,
                         contentDescription = null,
                         tint = cs.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }

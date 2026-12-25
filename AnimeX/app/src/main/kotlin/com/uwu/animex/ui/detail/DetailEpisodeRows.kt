@@ -189,7 +189,7 @@ internal fun EpisodeRow(
                                 tint = Color.White,
                             )
                         } else {
-                            Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White)
+                            Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                     }
                     if (showProgress && !done && progress > 0f) {
@@ -321,6 +321,7 @@ internal fun DownloadButton(
                     Downloads.Status.PAUSED -> Icon(
                         SolarIcons.LineDuotone.Pause.imageVector,
                         contentDescription = AppStrings.get(R.string.str_paused),
+                        modifier = Modifier.size(20.dp),
                     )
                     Downloads.Status.COMPLETED ->
                         Icon(

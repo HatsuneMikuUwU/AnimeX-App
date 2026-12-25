@@ -156,7 +156,7 @@ fun CuplixCard(
                     SolarIcons.LineDuotone.Play.imageVector,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(30.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
             val hideStats = rememberHideStats()

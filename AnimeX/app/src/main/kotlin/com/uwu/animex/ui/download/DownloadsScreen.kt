@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
@@ -89,11 +90,12 @@ fun DownloadStatusButton(
         icon: ImageVector,
         description: String,
         tint: Color = LocalContentColor.current,
+        iconSize: Dp = 24.dp,
     ) {
         if (iconShadow) {
-            ShadowIcon(icon, description, size = 26.dp, tint = tint)
+            ShadowIcon(icon, description, size = iconSize + 2.dp, tint = tint)
         } else {
-            Icon(icon, contentDescription = description, tint = tint)
+            Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
         }
     }
     Box(modifier) {
@@ -124,7 +126,7 @@ fun DownloadStatusButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> StatusIcon(SolarIcons.LineDuotone.Pause.imageVector, AppStrings.get(R.string.str_paused))
+                    Downloads.Status.PAUSED -> StatusIcon(SolarIcons.LineDuotone.Pause.imageVector, AppStrings.get(R.string.str_paused), iconSize = 20.dp)
                     Downloads.Status.COMPLETED ->
                         StatusIcon(
                             SolarIcons.LineDuotone.CheckCircle.imageVector,

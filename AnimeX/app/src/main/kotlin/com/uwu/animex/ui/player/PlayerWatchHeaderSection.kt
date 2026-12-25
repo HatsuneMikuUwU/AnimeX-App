@@ -324,7 +324,7 @@ internal fun YouTubeActionPillsRow(
                         SolarIcons.LineDuotone.SkipPrevious.imageVector,
                         contentDescription = null,
                         tint = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(15.dp),
                     )
                     Text(
                         AppStrings.get(R.string.str_prev_short),
@@ -364,7 +364,7 @@ internal fun YouTubeActionPillsRow(
                         SolarIcons.LineDuotone.SkipNext.imageVector,
                         contentDescription = AppStrings.get(R.string.str_next_episode),
                         tint = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(15.dp),
                     )
                 }
             }
@@ -453,7 +453,7 @@ internal fun YouTubeActionPillsRow(
                             AppLoadingIndicator(Modifier.size(16.dp))
                         }
                     Downloads.Status.PAUSED ->
-                        Icon(SolarIcons.LineDuotone.Pause.imageVector, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
+                        Icon(SolarIcons.LineDuotone.Pause.imageVector, null, tint = cs.onSurface, modifier = Modifier.size(16.dp))
                     Downloads.Status.COMPLETED ->
                         Icon(
                             SolarIcons.LineDuotone.CheckCircle.imageVector,

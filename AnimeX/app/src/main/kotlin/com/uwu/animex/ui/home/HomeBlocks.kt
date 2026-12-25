@@ -469,7 +469,7 @@ fun RandomPreviewPager(
                         Icon(
                             SolarIcons.LineDuotone.Play.imageVector,
                             contentDescription = null,
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }

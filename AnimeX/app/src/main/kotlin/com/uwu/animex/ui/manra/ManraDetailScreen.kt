@@ -703,7 +703,7 @@ private fun ManraInfoTab(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
                     ) {
-                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null)
+                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.str_manra_start_reading))
                     }

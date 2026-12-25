@@ -488,7 +488,7 @@ private fun YouTubeEpisodeListItem(
                             tint = Color.White,
                         )
                     } else {
-                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White)
+                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
                 if (!done && progress > 0f) {

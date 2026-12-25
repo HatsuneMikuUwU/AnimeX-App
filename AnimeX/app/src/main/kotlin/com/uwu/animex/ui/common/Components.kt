@@ -304,6 +304,7 @@ fun SectionHeader(
                 Icon(
                     SolarIcons.LineDuotone.AltArrowRight.imageVector,
                     contentDescription = null,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }

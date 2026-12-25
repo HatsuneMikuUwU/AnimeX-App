@@ -675,7 +675,7 @@ fun ManraPlayScreen(
                                             modifier = Modifier.fillMaxWidth().height(48.dp),
                                             shape = RoundedCornerShape(16.dp),
                                         ) {
-                                            Icon(SolarIcons.LineDuotone.SkipNext.imageVector, contentDescription = null)
+                                            Icon(SolarIcons.LineDuotone.SkipNext.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text(stringResource(R.string.str_manra_next_chapter))
                                         }
@@ -688,7 +688,7 @@ fun ManraPlayScreen(
                                         modifier = Modifier.fillMaxWidth().height(48.dp),
                                         shape = RoundedCornerShape(16.dp),
                                     ) {
-                                        Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null)
+                                        Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null, modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.width(8.dp))
                                         Text(stringResource(R.string.str_manra_read_again))
                                     }
@@ -754,7 +754,7 @@ fun ManraPlayScreen(
                                     }
                                 },
                         ) {
-                            Icon(SolarIcons.LineDuotone.SkipPrevious.imageVector, contentDescription = null, tint = cs.onSurface)
+                            Icon(SolarIcons.LineDuotone.SkipPrevious.imageVector, contentDescription = null, tint = cs.onSurface, modifier = Modifier.size(20.dp))
                         }
                         DetailActionButton(
                             enabled = true,
@@ -767,6 +767,7 @@ fun ManraPlayScreen(
                                         if (autoPlay) R.string.str_autoplay_on else R.string.str_autoplay_off,
                                     ),
                                 tint = if (autoPlay) cs.primary else cs.onSurface,
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                         DetailActionButton(
