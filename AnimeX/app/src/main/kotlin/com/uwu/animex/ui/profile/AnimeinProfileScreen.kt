@@ -339,7 +339,7 @@ fun AnimeinFavoritesScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 16.dp),
         ) {
             AnimeinMovieListSection(
                 items = ui.favorites,
@@ -390,7 +390,7 @@ fun AnimeinHistoryScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 16.dp),
         ) {
             AnimeinHistoryListSection(
                 items = ui.history,
@@ -489,7 +489,7 @@ fun AnimeinMyCuplixScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 16.dp),
         ) {
             AnimeinMyCuplixSection(
                 items = ui.myCuplix,

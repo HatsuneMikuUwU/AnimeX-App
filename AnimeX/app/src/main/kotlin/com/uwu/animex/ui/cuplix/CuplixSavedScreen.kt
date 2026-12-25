@@ -86,7 +86,7 @@ fun CuplixSavedScreen(
                             start = 16.dp,
                             end = 16.dp,
                             top = 16.dp + LocalTopInset.current,
-                            bottom = 8.dp + LocalBottomInset.current,
+                            bottom = 16.dp + LocalBottomInset.current,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -50,7 +50,6 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
-import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SheetItemSurface
@@ -322,7 +321,7 @@ fun MovieEditInfoScreen(
                                 .appScrollEndHaptic()
                                 .padding(
                                     top = 16.dp + topInset,
-                                    bottom = bottomInset + LocalMiniPlayerInset.current + 24.dp,
+                                    bottom = bottomInset + 16.dp,
                                 ),
                     ) {
                         MovieEditFieldMenu(

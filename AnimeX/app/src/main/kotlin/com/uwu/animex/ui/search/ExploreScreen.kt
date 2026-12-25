@@ -198,7 +198,7 @@ fun SearchHistoryList(
                 start = 16.dp,
                 end = 16.dp,
                 top = topContentPadding,
-                bottom = bottomInset + 24.dp,
+                bottom = bottomInset + 16.dp,
             ),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

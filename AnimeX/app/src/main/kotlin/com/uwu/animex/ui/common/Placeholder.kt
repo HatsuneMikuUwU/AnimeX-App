@@ -673,7 +673,7 @@ fun DetailPlaceholder() {
             .fillMaxSize()
             .clipToBounds()
             .verticalScroll(rememberScrollState(), enabled = false)
-            .padding(top = LocalTopInset.current, bottom = LocalBottomInset.current),
+            .padding(top = 8.dp + LocalTopInset.current, bottom = 8.dp + LocalBottomInset.current),
     ) {
         Ph(
             Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).fillMaxWidth().aspectRatio(16f / 9f),
@@ -728,7 +728,7 @@ fun ManraDetailPlaceholder() {
             .fillMaxSize()
             .clipToBounds()
             .verticalScroll(rememberScrollState(), enabled = false)
-            .padding(top = LocalTopInset.current, bottom = 24.dp + LocalBottomInset.current),
+            .padding(top = 8.dp + LocalTopInset.current, bottom = 8.dp + LocalBottomInset.current),
     ) {
         Ph(
             Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).fillMaxWidth().aspectRatio(16f / 9f),

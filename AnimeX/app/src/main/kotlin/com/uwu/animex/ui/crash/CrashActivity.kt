@@ -258,7 +258,7 @@ private fun CrashScreen(
                         .fillMaxSize()
                         .padding(horizontal = 16.dp),
             ) {
-                Spacer(Modifier.height(topInset + 12.dp))
+                Spacer(Modifier.height(topInset + 16.dp))
 
                 Surface(
                     shape = RoundedCornerShape(24.dp),

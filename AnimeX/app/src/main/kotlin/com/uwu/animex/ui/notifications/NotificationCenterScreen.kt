@@ -177,7 +177,7 @@ fun NotificationCenterScreen(
                         PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
-                            top = 12.dp + LocalTopInset.current,
+                            top = 16.dp + LocalTopInset.current,
                             bottom = 8.dp,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -197,7 +197,7 @@ fun NotificationCenterScreen(
                         start = 16.dp,
                         end = 16.dp,
                         top = 4.dp,
-                        bottom = 24.dp + LocalBottomInset.current,
+                        bottom = 16.dp + LocalBottomInset.current,
                     )
                 when (current) {
                     CenterTab.History ->

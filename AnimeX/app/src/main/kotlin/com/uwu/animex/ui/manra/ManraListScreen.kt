@@ -115,7 +115,7 @@ fun ManraListScreen(
                                     start = 16.dp,
                                     end = 16.dp,
                                     top = contentTopPadding(),
-                                    bottom = 20.dp + LocalBottomInset.current,
+                                    bottom = 16.dp + LocalBottomInset.current,
                                 ),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),

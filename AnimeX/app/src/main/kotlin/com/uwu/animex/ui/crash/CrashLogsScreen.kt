@@ -329,7 +329,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                         .fillMaxSize()
                         .padding(horizontal = 16.dp),
                 ) {
-                    Spacer(Modifier.height(topInset + 12.dp))
+                    Spacer(Modifier.height(topInset + 16.dp))
                     Text(
                         text = dateFormat.format(Date(currentCrash.timestamp)),
                         style = MaterialTheme.typography.titleMedium,
@@ -379,7 +379,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                         .widthIn(max = 640.dp)
                         .fillMaxSize(),
                 ) {
-                    Spacer(Modifier.height(topInset + 12.dp))
+                    Spacer(Modifier.height(topInset + 16.dp))
 
                     // Segmented pill switcher: Live vs Crash
                     Row(

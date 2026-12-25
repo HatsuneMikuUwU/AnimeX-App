@@ -48,6 +48,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +89,6 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.RotatingCookieFrame
 import com.uwu.animex.ui.common.SteadyAsyncImage
-import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.hapticClick
@@ -122,6 +123,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.VerifiedCheck
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.min
+
+private val LocalProfileHasBottomBar = compositionLocalOf { false }
 
 @Composable
 internal fun ProfileScaffold(
@@ -180,7 +183,8 @@ internal fun ProfileScaffold(
                 .fillMaxHeight()
                 .background(screenContainerColor()),
         ) {
-            BlurContentBox(contentPad, backdrop) {
+            CompositionLocalProvider(LocalProfileHasBottomBar provides showBar) {
+                BlurContentBox(contentPad, backdrop) {
                 if (onRefresh != null) {
                     ExpressivePullToRefreshBox(
                         isRefreshing = refreshing,
@@ -189,6 +193,7 @@ internal fun ProfileScaffold(
                     ) { content() }
                 } else {
                     content()
+                }
                 }
             }
             FloatingTopBar(
@@ -328,7 +333,7 @@ internal fun ProfileContent(
     statsContent: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
-        Spacer(Modifier.height(8.dp + LocalTopInset.current))
+        Spacer(Modifier.height(16.dp + LocalTopInset.current))
         ProfileHero(info)
         Spacer(Modifier.height(if (!info.bio.isNullOrBlank()) 12.dp else 24.dp))
         if (historyContent != null && pagerState != null) {
@@ -352,7 +357,7 @@ internal fun ProfileContent(
             }
         }
 
-        Spacer(Modifier.height(16.dp + fabBottomInset()))
+        Spacer(Modifier.height((if (LocalProfileHasBottomBar.current) 8.dp else 16.dp) + LocalBottomInset.current))
     }
 }
 

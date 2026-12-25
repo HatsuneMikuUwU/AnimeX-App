@@ -622,7 +622,7 @@ fun MainScreen(
                                                 onOpen(id)
                                             }
                                         },
-                                        topContentPadding = if (landscape) 72.dp else topInset + 8.dp,
+                                        topContentPadding = if (landscape) 72.dp else topInset + 16.dp,
                                     )
                                 }
                             }

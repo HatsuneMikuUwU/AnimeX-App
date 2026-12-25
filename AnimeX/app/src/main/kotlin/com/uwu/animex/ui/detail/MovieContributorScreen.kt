@@ -156,7 +156,7 @@ fun MovieContributorScreen(
                             start = 16.dp,
                             end = 16.dp,
                             top = 16.dp + topInset,
-                            bottom = bottomInset + 24.dp,
+                            bottom = bottomInset + 16.dp,
                         ),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

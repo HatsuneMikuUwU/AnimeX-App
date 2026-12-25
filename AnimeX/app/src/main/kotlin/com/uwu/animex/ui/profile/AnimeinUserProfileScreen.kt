@@ -405,7 +405,7 @@ fun AnimeinUserFavoritesScreen(
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(scrollState)
-                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 24.dp),
+                    .padding(top = LocalTopInset.current + 16.dp, bottom = LocalBottomInset.current + 16.dp),
         ) {
             AnimeinMovieListSection(
                 items = ui.favorites,
