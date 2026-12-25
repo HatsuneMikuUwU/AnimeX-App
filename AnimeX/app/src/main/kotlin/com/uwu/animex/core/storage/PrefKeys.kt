@@ -221,6 +221,8 @@ object PrefKeys {
         const val AUTO_SKIP_RECAP = "auto_skip_recap"
         const val SKIP_FILLER = "skip_filler"
         const val MINI_PLAYER_FLOATING = "mini_player_floating"
+        const val MINI_PLAYER_FLOAT_SNAP_RIGHT = "mini_player_float_snap_right"
+        const val MINI_PLAYER_FLOAT_Y_FRACTION = "mini_player_float_y_fraction"
         const val VIDEO_EFFECT = "video_effect"
         const val PLAYBACK_BUFFER_SIZE = "playback_buffer_size"
     }

@@ -1018,23 +1018,17 @@ fun PlayerScreen(
             (screenHPx - with(density) { miniBottomClearance.toPx() } - floatHPx)
                 .coerceAtLeast(minFloatY)
 
-        var floatPosInitialized by remember { mutableStateOf(false) }
         val floatXAnim = remember { Animatable(0f) }
         val floatYAnim = remember { Animatable(0f) }
 
-        LaunchedEffect(screenWPx, maxFloatY, miniFloating) {
-            if (!floatPosInitialized && screenWPx > 0f) {
-                floatPosInitialized = true
-                floatXAnim.snapTo((screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx))
-                floatYAnim.snapTo(maxFloatY)
-            } else if (floatPosInitialized) {
-                val clampedX = floatXAnim.value.coerceIn(
-                    marginPx,
-                    (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx),
-                )
-                val clampedY = floatYAnim.value.coerceIn(minFloatY, maxFloatY)
-                floatXAnim.snapTo(clampedX)
-                floatYAnim.snapTo(clampedY)
+        LaunchedEffect(screenWPx, minFloatY, maxFloatY, miniFloating) {
+            if (screenWPx > 0f) {
+                val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
+                val targetX = if (PlayerPrefs.miniPlayerFloatSnapRight.value) rightX else marginPx
+                val yFrac = PlayerPrefs.miniPlayerFloatYFraction.value.coerceIn(0f, 1f)
+                val targetY = minFloatY + (maxFloatY - minFloatY).coerceAtLeast(0f) * yFrac
+                floatXAnim.snapTo(targetX)
+                floatYAnim.snapTo(targetY)
             }
         }
 

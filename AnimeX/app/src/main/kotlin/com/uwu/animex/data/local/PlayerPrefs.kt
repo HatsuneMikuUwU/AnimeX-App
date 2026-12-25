@@ -182,6 +182,12 @@ object PlayerPrefs {
     private val _miniPlayerFloating = MutableStateFlow(true)
     val miniPlayerFloating: StateFlow<Boolean> = _miniPlayerFloating.asStateFlow()
 
+    private val _miniPlayerFloatSnapRight = MutableStateFlow(true)
+    val miniPlayerFloatSnapRight: StateFlow<Boolean> = _miniPlayerFloatSnapRight.asStateFlow()
+
+    private val _miniPlayerFloatYFraction = MutableStateFlow(1f)
+    val miniPlayerFloatYFraction: StateFlow<Float> = _miniPlayerFloatYFraction.asStateFlow()
+
     const val DEFAULT_SKIP_INTRO_MS = 85_000
 
     private val _skipIntroMs = MutableStateFlow(DEFAULT_SKIP_INTRO_MS)
@@ -262,6 +268,8 @@ object PlayerPrefs {
         _volumeBoost.value = sp.getBoolean(PrefKeys.Player.VOLUME_BOOST, false)
         _backgroundPlay.value = sp.getBoolean(PrefKeys.Player.BACKGROUND_PLAY, false)
         _miniPlayerFloating.value = sp.getBoolean(PrefKeys.Player.MINI_PLAYER_FLOATING, true)
+        _miniPlayerFloatSnapRight.value = sp.getBoolean(PrefKeys.Player.MINI_PLAYER_FLOAT_SNAP_RIGHT, true)
+        _miniPlayerFloatYFraction.value = sp.getFloat(PrefKeys.Player.MINI_PLAYER_FLOAT_Y_FRACTION, 1f).coerceIn(0f, 1f)
         _skipIntroMs.value = sp.getInt(PrefKeys.Player.SKIP_INTRO_MS, DEFAULT_SKIP_INTRO_MS).coerceIn(10_000, 300_000)
         _aniSkipEnabled.value = sp.getBoolean(PrefKeys.Player.ANISKIP_ENABLED, true)
         _autoSkipOp.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_OP, false)
@@ -416,6 +424,19 @@ object PlayerPrefs {
     fun setMiniPlayerFloating(value: Boolean) {
         _miniPlayerFloating.value = value
         edit { putBoolean(PrefKeys.Player.MINI_PLAYER_FLOATING, value) }
+    }
+
+    fun setMiniPlayerFloatPosition(
+        snapRight: Boolean,
+        yFraction: Float,
+    ) {
+        val clampedY = yFraction.coerceIn(0f, 1f)
+        _miniPlayerFloatSnapRight.value = snapRight
+        _miniPlayerFloatYFraction.value = clampedY
+        edit {
+            putBoolean(PrefKeys.Player.MINI_PLAYER_FLOAT_SNAP_RIGHT, snapRight)
+            putFloat(PrefKeys.Player.MINI_PLAYER_FLOAT_Y_FRACTION, clampedY)
+        }
     }
 
     fun setSkipIntroMs(value: Int) {

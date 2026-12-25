@@ -341,25 +341,29 @@ private fun FloatingMiniPlayerOverlay(
             .fillMaxSize()
             .graphicsLayer { alpha = miniAlpha }
             .pointerInput(screenWPx, minFloatY, maxFloatY) {
+                fun settleAndPersistFloatPosition() {
+                    val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
+                    val snapRight = floatXAnim.value + floatWPx / 2f >= screenWPx / 2f
+                    val snapX = if (snapRight) rightX else marginPx
+                    val ySpan = (maxFloatY - minFloatY).coerceAtLeast(1f)
+                    val yFrac = ((floatYAnim.value - minFloatY) / ySpan).coerceIn(0f, 1f)
+                    PlayerPrefs.setMiniPlayerFloatPosition(
+                        snapRight = snapRight,
+                        yFraction = yFrac,
+                    )
+                    animScope.launch {
+                        floatXAnim.animateTo(
+                            snapX,
+                            spring(
+                                dampingRatio = 0.8f,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        )
+                    }
+                }
                 detectDragGestures(
-                    onDragEnd = {
-                        val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
-                        val snapX =
-                            if (floatXAnim.value + floatWPx / 2f < screenWPx / 2f) {
-                                marginPx
-                            } else {
-                                rightX
-                            }
-                        animScope.launch {
-                            floatXAnim.animateTo(
-                                snapX,
-                                spring(
-                                    dampingRatio = 0.8f,
-                                    stiffness = Spring.StiffnessMediumLow,
-                                ),
-                            )
-                        }
-                    },
+                    onDragEnd = { settleAndPersistFloatPosition() },
+                    onDragCancel = { settleAndPersistFloatPosition() },
                 ) { change, amount ->
                     change.consume()
                     val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
