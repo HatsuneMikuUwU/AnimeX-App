@@ -289,7 +289,7 @@ internal object ApiTransport {
             val allowBearer = allowAuth && !headers.containsKey("Authorization")
 
             var bearer = if (allowBearer) UserApi.ensureAccessToken() else null
-            var guest = if (allowGuest && bearer.isNullOrBlank()) UserApi.ensureGuestToken() else null
+            var guest = if (allowGuest) UserApi.ensureGuestToken() else null
             var (code, body, authErrorHeader) = executeOnce(guest, bearer)
 
             val initialAuthErrorCode =

@@ -436,7 +436,7 @@ internal object UserApiCore {
 
             suspend fun send(domain: String): JsonObject {
                 var bearer = if (sendBearer) ensureAccessToken() else null
-                var guest = if (sendGuestToken && bearer.isNullOrBlank()) ensureGuestToken() else null
+                var guest = if (sendGuestToken) ensureGuestToken() else null
 
                 var (code, obj, authErrorHeader) = executeOnce(domain, guest, bearer)
                 val authErrorCode = ApiAuthPolicy.resolveAuthErrorCode(authErrorHeader, codeOf(obj))
