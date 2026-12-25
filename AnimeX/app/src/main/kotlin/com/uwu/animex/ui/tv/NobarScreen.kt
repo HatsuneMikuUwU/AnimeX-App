@@ -1032,10 +1032,11 @@ fun NobarScreen(
                     if (onAir) {
                         val effectiveResizeMode =
                             if (isMinimizedVisual) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else resizeMode
-                        key(expanded, isLandscape) {
+                        key(expanded) {
                             AndroidView(
                                 modifier = Modifier.fillMaxSize(),
                                 factory = { context ->
+                                    val prevPv = playerViewRef
                                     (
                                         LayoutInflater
                                             .from(
@@ -1048,24 +1049,31 @@ fun NobarScreen(
                                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                             )
                                         useController = false
-                                        this.player = player
                                         this.resizeMode = effectiveResizeMode
                                         setShutterBackgroundColor(android.graphics.Color.BLACK)
+                                        if (prevPv != null && prevPv !== this) {
+                                            PlayerView.switchTargetView(player, prevPv, this)
+                                        } else {
+                                            this.player = player
+                                        }
                                         playerViewRef = this
                                     }
                                 },
                                 update = { pv ->
-                                    if (playerViewRef !== pv) playerViewRef = pv
-                                    if (pv.player !== player) pv.player = player
-                                    if (pv.resizeMode != effectiveResizeMode) pv.resizeMode = effectiveResizeMode
-                                    pv.keepScreenOn = (expanded || isPlaying) && (isPlaying || isBuffering)
-                                    if (!videoEffect.animated) {
-                                        effectApplier.apply(pv.videoSurfaceView ?: pv, videoEffect, 0f)
+                                    if (playerViewRef === pv) {
+                                        if (pv.player !== player) pv.player = player
+                                        if (pv.resizeMode != effectiveResizeMode) pv.resizeMode = effectiveResizeMode
+                                        pv.keepScreenOn = (expanded || isPlaying) && (isPlaying || isBuffering)
+                                        if (!videoEffect.animated) {
+                                            effectApplier.apply(pv.videoSurfaceView ?: pv, videoEffect, 0f)
+                                        }
                                     }
                                 },
                                 onRelease = { pv ->
-                                    if (pv.player === player) pv.player = null
-                                    if (playerViewRef === pv) playerViewRef = null
+                                    if (playerViewRef === pv) {
+                                        if (pv.player === player) pv.player = null
+                                        playerViewRef = null
+                                    }
                                 },
                             )
                         }
