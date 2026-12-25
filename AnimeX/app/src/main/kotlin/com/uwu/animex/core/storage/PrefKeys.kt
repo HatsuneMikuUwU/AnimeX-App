@@ -74,6 +74,9 @@ object PrefKeys {
         const val LAST_RANDOM = "last_random_background"
         const val PREDICTIVE_BACK_ANIMATION = "predictive_back_animation"
         const val PREDICTIVE_BACK_EXIT_DIRECTION = "predictive_back_exit_direction"
+        const val APP_FONT_FAMILY = "app_font_family"
+        const val CUSTOM_FONT_FILE = "custom_font_file"
+        const val CUSTOM_FONT_NAME = "custom_font_name"
     }
 
     object Artwork {

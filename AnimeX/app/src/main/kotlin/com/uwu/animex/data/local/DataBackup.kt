@@ -114,7 +114,15 @@ object DataBackup {
                             .put("randomInterval", a.randomInterval.name)
                             .put("seasonalThemes", a.seasonalThemes)
                             .put("predictiveBackAnimation", a.predictiveBackAnimation.value)
-                            .put("predictiveBackExitDirection", a.predictiveBackExitDirection.value),
+                            .put("predictiveBackExitDirection", a.predictiveBackExitDirection.value)
+                            .put(
+                                "appFontFamily",
+                                if (a.appFontFamily == AppFontFamily.CUSTOM) {
+                                    AppFontFamily.GOOGLE_SANS_FLEX.name
+                                } else {
+                                    a.appFontFamily.name
+                                },
+                            ),
                     ).put("player", PlayerPrefs.exportJson())
                     .put("homeSections", HomeSectionPrefs.exportJson())
                     .put(
@@ -426,6 +434,9 @@ object DataBackup {
                 PredictiveBackExitDirection.fromValueOrDefault(
                     optString("predictiveBackExitDirection", d.predictiveBackExitDirection.value),
                 ),
+            appFontFamily =
+                runCatching { AppFontFamily.valueOf(optString("appFontFamily")) }
+                    .getOrDefault(d.appFontFamily),
         )
     }
 }

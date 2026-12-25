@@ -1509,4 +1509,19 @@
     <string name="str_move_up">Move up</string>
     <string name="str_move_down">Move down</string>
     <string name="global_chat_attach_image">Attach image</string>
+    <string name="str_app_font">App Font</string>
+    <string name="str_font_system">System Default</string>
+    <string name="str_font_custom">Custom Font</string>
+    <string name="fmt_font_custom_active">Custom · %1$s</string>
+    <string name="str_font_google_sans_flex_desc">Material 3 Expressive (Default)</string>
+    <string name="str_font_system_desc">Follows your device system font</string>
+    <string name="str_font_sans_serif_desc">Clean geometric sans-serif</string>
+    <string name="str_font_serif_desc">Classic editorial serif</string>
+    <string name="str_font_monospace_desc">Fixed-width technical typeface</string>
+    <string name="str_font_custom_empty_desc">Tap to import a .ttf or .otf file</string>
+    <string name="str_font_import_from_storage">Import Font</string>
+    <string name="str_font_replace_from_storage">Replace Font</string>
+    <string name="str_font_remove_custom">Remove custom font</string>
+    <string name="fmt_font_import_success">Applied custom font: %1$s</string>
+    <string name="str_font_import_failed">Invalid font file. Please choose a valid .ttf or .otf file.</string>
 </resources>

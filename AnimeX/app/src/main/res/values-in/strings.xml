@@ -1508,4 +1508,19 @@
     <string name="str_move_up">Pindah ke atas</string>
     <string name="str_move_down">Pindah ke bawah</string>
     <string name="global_chat_attach_image">Lampirkan gambar</string>
+    <string name="str_app_font">Font Aplikasi</string>
+    <string name="str_font_system">Font Sistem</string>
+    <string name="str_font_custom">Font Kustom</string>
+    <string name="fmt_font_custom_active">Kustom · %1$s</string>
+    <string name="str_font_google_sans_flex_desc">Material 3 Expressive (Bawaan)</string>
+    <string name="str_font_system_desc">Mengikuti font bawaan perangkat</string>
+    <string name="str_font_sans_serif_desc">Sans-serif bersih dan rapi</string>
+    <string name="str_font_serif_desc">Serif klasik bergaya editorial</string>
+    <string name="str_font_monospace_desc">Huruf lebar tetap bergaya teknis</string>
+    <string name="str_font_custom_empty_desc">Ketuk untuk impor file .ttf atau .otf</string>
+    <string name="str_font_import_from_storage">Impor Font</string>
+    <string name="str_font_replace_from_storage">Ganti Font</string>
+    <string name="str_font_remove_custom">Hapus font kustom</string>
+    <string name="fmt_font_import_success">Font kustom diterapkan: %1$s</string>
+    <string name="str_font_import_failed">File font tidak valid. Pilih file .ttf atau .otf yang valid.</string>
 </resources>

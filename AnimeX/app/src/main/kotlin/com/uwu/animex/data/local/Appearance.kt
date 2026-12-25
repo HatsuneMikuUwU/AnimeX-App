@@ -151,6 +151,22 @@ enum class PredictiveBackExitDirection(
     }
 }
 
+enum class AppFontFamily(
+    private val labelProvider: () -> String,
+) {
+    GOOGLE_SANS_FLEX({ "Google Sans Flex" }),
+    SYSTEM({ AppStrings.get(R.string.str_font_system) }),
+    SANS_SERIF({ "Sans Serif" }),
+    SERIF({ "Serif" }),
+    MONOSPACE({ "Monospace" }),
+    CUSTOM({ AppStrings.get(R.string.str_font_custom) }),
+
+    ;
+
+    val label: String
+        get() = labelProvider()
+}
+
 enum class ColorSpec(
     val label: String,
 ) {
@@ -274,6 +290,9 @@ data class AppearanceSettings(
     val seasonalThemes: Boolean = true,
     val predictiveBackAnimation: PredictiveBackAnimation = PredictiveBackAnimation.MIUIX,
     val predictiveBackExitDirection: PredictiveBackExitDirection = PredictiveBackExitDirection.ALWAYS_RIGHT,
+    val appFontFamily: AppFontFamily = AppFontFamily.GOOGLE_SANS_FLEX,
+    val customFontFile: String = "",
+    val customFontName: String = "",
 )
 
 val AppearanceSettings.seedColor: Color
@@ -367,6 +386,12 @@ object Appearance {
                         p.getString(PrefKeys.Appearance.PREDICTIVE_BACK_EXIT_DIRECTION, null)
                             ?: d.predictiveBackExitDirection.value,
                     ),
+                appFontFamily =
+                    runCatching {
+                        AppFontFamily.valueOf(p.getString(PrefKeys.Appearance.APP_FONT_FAMILY, null).orEmpty())
+                    }.getOrDefault(d.appFontFamily),
+                customFontFile = p.getString(PrefKeys.Appearance.CUSTOM_FONT_FILE, null).orEmpty(),
+                customFontName = p.getString(PrefKeys.Appearance.CUSTOM_FONT_NAME, null).orEmpty(),
             )
     }
 
@@ -446,6 +471,34 @@ object Appearance {
     fun setPredictiveBackExitDirection(direction: PredictiveBackExitDirection) =
         update { it.copy(predictiveBackExitDirection = direction) }
 
+    fun setAppFontFamily(family: AppFontFamily) =
+        update { it.copy(appFontFamily = family) }
+
+    fun setCustomFont(
+        fileName: String,
+        displayName: String,
+    ) = update {
+        it.copy(
+            appFontFamily = AppFontFamily.CUSTOM,
+            customFontFile = fileName,
+            customFontName = displayName,
+        )
+    }
+
+    fun clearCustomFont() =
+        update {
+            it.copy(
+                appFontFamily =
+                    if (it.appFontFamily == AppFontFamily.CUSTOM) {
+                        AppFontFamily.GOOGLE_SANS_FLEX
+                    } else {
+                        it.appFontFamily
+                    },
+                customFontFile = "",
+                customFontName = "",
+            )
+        }
+
     fun lastRandomBackground(): String? =
         if (::appContext.isInitialized) {
             appContext
@@ -466,7 +519,19 @@ object Appearance {
 
     fun restore(settings: AppearanceSettings) =
         update {
-            settings.copy(uiScale = it.uiScale, fontScale = it.fontScale, autoScaleUi = it.autoScaleUi)
+            settings.copy(
+                uiScale = it.uiScale,
+                fontScale = it.fontScale,
+                autoScaleUi = it.autoScaleUi,
+                customFontFile = it.customFontFile,
+                customFontName = it.customFontName,
+                appFontFamily =
+                    if (settings.appFontFamily == AppFontFamily.CUSTOM && it.customFontFile.isBlank()) {
+                        AppFontFamily.GOOGLE_SANS_FLEX
+                    } else {
+                        settings.appFontFamily
+                    },
+            )
         }
 
     private fun update(block: (AppearanceSettings) -> AppearanceSettings) {
@@ -513,6 +578,9 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.SEASONAL_THEMES, next.seasonalThemes)
             .putString(PrefKeys.Appearance.PREDICTIVE_BACK_ANIMATION, next.predictiveBackAnimation.value)
             .putString(PrefKeys.Appearance.PREDICTIVE_BACK_EXIT_DIRECTION, next.predictiveBackExitDirection.value)
+            .putString(PrefKeys.Appearance.APP_FONT_FAMILY, next.appFontFamily.name)
+            .putString(PrefKeys.Appearance.CUSTOM_FONT_FILE, next.customFontFile)
+            .putString(PrefKeys.Appearance.CUSTOM_FONT_NAME, next.customFontName)
             .apply()
     }
 }

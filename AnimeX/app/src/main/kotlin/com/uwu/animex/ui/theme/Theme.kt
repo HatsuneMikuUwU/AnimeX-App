@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
 import com.materialkolor.material3.DynamicMaterialExpressiveTheme
@@ -121,6 +122,7 @@ fun AppTheme(
     darkTheme: Boolean = rememberAppDarkTheme(settings.mode),
     content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current
     val systemSeed = if (DynamicColorSupported) colorResource(android.R.color.system_accent1_500) else null
     val seed = systemSeed.takeIf { settings.dynamicColor } ?: settings.seedColor
     val overrides = settings.roleOverrides
@@ -145,11 +147,16 @@ fun AppTheme(
             tween<Color>(durationMillis = settings.colorAnimationMs)
         }
 
+    val typography =
+        remember(settings.appFontFamily, settings.customFontFile) {
+            resolveAppTypography(context, settings.appFontFamily, settings.customFontFile)
+        }
+
     DynamicMaterialExpressiveTheme(
         state = state,
         motionScheme = MotionScheme.expressive(),
         shapes = AppShapes,
-        typography = AppTypography,
+        typography = typography,
         animate = settings.animateColorChange,
         animationSpec = colorSpec,
     ) {

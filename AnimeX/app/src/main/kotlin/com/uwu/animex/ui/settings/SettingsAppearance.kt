@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AppFontFamily
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.BarEffect
@@ -99,6 +100,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
 import io.github.wolfeleo2.solaricons.lineduotone.Sun
 import io.github.wolfeleo2.solaricons.lineduotone.Sun2
 import io.github.wolfeleo2.solaricons.lineduotone.TextFormat
+import io.github.wolfeleo2.solaricons.lineduotone.TextHeading
 import io.github.wolfeleo2.solaricons.lineduotone.TransferHorizontal
 import io.github.wolfeleo2.solaricons.lineduotone.Tuning2
 
@@ -440,13 +442,14 @@ internal fun DisplayGroup() {
     var showRefreshRateDialog by rememberSaveable { mutableStateOf(false) }
     var showRefreshRateTypeDialog by rememberSaveable { mutableStateOf(false) }
     var showDensityDialog by rememberSaveable { mutableStateOf(false) }
+    var showFontFamilySheet by rememberSaveable { mutableStateOf(false) }
     var showFontDialog by rememberSaveable { mutableStateOf(false) }
     var showPredictiveBackAnimationDialog by rememberSaveable { mutableStateOf(false) }
     var showPredictiveBackExitDirectionDialog by rememberSaveable { mutableStateOf(false) }
     val predictiveBackSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
     val exitDirectionEnabled =
         predictiveBackSupported && settings.predictiveBackAnimation == PredictiveBackAnimation.Scale
-    val itemCount = 9
+    val itemCount = 10
 
     SettingGroup(
         icon = SolarIcons.LineDuotone.MaximizeSquare2.imageVector,
@@ -540,11 +543,27 @@ internal fun DisplayGroup() {
             badgeTint = cs.onPrimary,
             onClick = { showFontDialog = true },
         )
+        PrefItem(
+            icon = SolarIcons.LineDuotone.TextHeading.imageVector,
+            title = AppStrings.get(R.string.str_app_font),
+            subtitle =
+                if (settings.appFontFamily == AppFontFamily.CUSTOM && settings.customFontName.isNotBlank()) {
+                    AppStrings.get(R.string.fmt_font_custom_active, settings.customFontName)
+                } else {
+                    settings.appFontFamily.label
+                },
+            shape = itemShape(6, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showFontFamilySheet = true },
+        )
         SwitchItem(
             icon = SolarIcons.LineDuotone.CursorClick.imageVector,
             title = AppStrings.get(R.string.str_haptics),
             subtitle = AppStrings.get(R.string.str_subtle_vibration_when_tapping_buttons_cards),
-            shape = itemShape(6, itemCount),
+            shape = itemShape(7, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -558,7 +577,7 @@ internal fun DisplayGroup() {
                 } else {
                     AppStrings.get(R.string.str_requires_android_14_or_higher)
                 },
-            shape = itemShape(7, itemCount),
+            shape = itemShape(8, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = predictiveBackSupported,
@@ -575,7 +594,7 @@ internal fun DisplayGroup() {
                     exitDirectionEnabled -> settings.predictiveBackExitDirection.label
                     else -> AppStrings.get(R.string.str_select_scale_animation_first)
                 },
-            shape = itemShape(8, itemCount),
+            shape = itemShape(9, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = exitDirectionEnabled,
@@ -640,6 +659,10 @@ internal fun DisplayGroup() {
             live = false,
             onDismiss = { showDensityDialog = false },
         )
+    }
+
+    if (showFontFamilySheet) {
+        FontSelectionSheet(onDismiss = { showFontFamilySheet = false })
     }
 
     if (showFontDialog) {
