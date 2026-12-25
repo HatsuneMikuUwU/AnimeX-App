@@ -201,15 +201,19 @@ fun ManraDetailScreen(
         index: Int,
         startFromBeginning: Boolean,
     ) {
-        val unlockedIds = d.chapters.filterNot { it.locked }.map { it.id }
-        val resolvedIdx = unlockedIds.indexOf(chapter.id).coerceAtLeast(0)
+        val allChapterIds = d.chapters.map { it.id }.ifEmpty { listOf(chapter.id) }
+        val resolvedIdx =
+            d.chapters
+                .indexOfFirst { it.id == chapter.id }
+                .takeIf { it >= 0 }
+                ?: index.coerceIn(0, (allChapterIds.size - 1).coerceAtLeast(0))
         onPlayChapter(
             d.id,
             chapter.id,
             d.title,
             "${chapter.indexLabel} ${chapter.title}",
-            unlockedIds.ifEmpty { listOf(chapter.id) },
-            resolvedIdx.coerceAtLeast(index.coerceAtMost((unlockedIds.size - 1).coerceAtLeast(0))),
+            allChapterIds,
+            resolvedIdx,
             startFromBeginning,
         )
     }
@@ -252,6 +256,15 @@ fun ManraDetailScreen(
     }
     val selectedTab = mainPagerState.selectedPage
     val isTopEntry = LocalIsTopNavEntry.current
+    var wasHidden by remember(manraId) { mutableStateOf(false) }
+    LaunchedEffect(isTopEntry, manraId) {
+        if (!isTopEntry) {
+            wasHidden = true
+        } else if (wasHidden) {
+            wasHidden = false
+            viewModel.load(force = true, silent = true)
+        }
+    }
     val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
     NavigationBackHandler(
         state = tabBackEventState,

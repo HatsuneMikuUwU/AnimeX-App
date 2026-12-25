@@ -14,7 +14,10 @@ import com.uwu.animex.data.manra.ManraChapterComment
 import com.uwu.animex.data.manra.ManraChoice
 import com.uwu.animex.data.manra.ManraLine
 import com.uwu.animex.data.manra.ManraLineType
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -76,6 +79,7 @@ class ManraPlayViewModel(
     val commentSent: SharedFlow<Unit> = _commentSent.asSharedFlow()
 
     private var commentPage = 1
+    private var finishJob: Job? = null
 
     fun switchChapter(
         index: Int,
@@ -94,7 +98,10 @@ class ManraPlayViewModel(
                 commentError = null,
             )
         }
-        loadChapter(chapterId, resetStart = false, loggedIn = loggedIn)
+        viewModelScope.launch {
+            finishJob?.join()
+            loadChapter(chapterId, resetStart = false, loggedIn = loggedIn)
+        }
     }
 
     fun loadChapter(
@@ -212,16 +219,20 @@ class ManraPlayViewModel(
         _ui.update { it.copy(finished = true) }
         val last = state.lines.lastOrNull()
         if (loggedIn && last != null && last.id.isNotBlank()) {
-            viewModelScope.launch {
-                runSuspendCatching {
-                    ManraApi.finishChapter(
-                        manraId = manraId,
-                        chapterId = state.activeChapterId,
-                        lineId = last.id,
-                        sequence = last.sequence,
-                    )
+            finishJob =
+                viewModelScope.launch {
+                    withContext(NonCancellable) {
+                        val _ =
+                            runSuspendCatching {
+                                ManraApi.finishChapter(
+                                    manraId = manraId,
+                                    chapterId = state.activeChapterId,
+                                    lineId = last.id,
+                                    sequence = last.sequence,
+                                )
+                            }
+                    }
                 }
-            }
         }
     }
 

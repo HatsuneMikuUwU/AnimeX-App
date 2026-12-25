@@ -11,6 +11,9 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.ApiTransport
 import com.uwu.animex.data.user.UserApiCore
 import com.uwu.animex.data.user.UserSession
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import java.util.Collections
 import java.util.Locale
 
@@ -33,6 +36,14 @@ object ManraApi {
     private val playCache = lruMap<ManraPlayData>(maxEntries = 24)
     private val castPanelCache = lruMap<ManraCastPanel>(maxEntries = 64)
     private val castGalleryCache = lruMap<ManraCastGalleryPage>(maxEntries = 48)
+
+    data class ChapterProgressUpdate(
+        val manraId: String,
+        val finishedChapterId: String? = null,
+    )
+
+    private val _detailUpdated = MutableSharedFlow<ChapterProgressUpdate>(extraBufferCapacity = 8)
+    val detailUpdated: SharedFlow<ChapterProgressUpdate> = _detailUpdated.asSharedFlow()
 
     private fun authTag(): String =
         UserSession.userId()?.takeIf { it.isNotBlank() }?.let { "u:$it" }
@@ -406,6 +417,8 @@ object ManraApi {
             form = form,
             authed = true,
         )
+        detailCache.remove("${authTag()}|$manraId")
+        _detailUpdated.tryEmit(ChapterProgressUpdate(manraId = manraId, finishedChapterId = chapterId))
     }
 
     suspend fun resetChapterProgress(
@@ -424,6 +437,9 @@ object ManraApi {
                 ),
             authed = true,
         )
+        detailCache.remove("${authTag()}|$manraId")
+        playCache.remove("${authTag()}|$chapterId")
+        _detailUpdated.tryEmit(ChapterProgressUpdate(manraId = manraId))
     }
 
     suspend fun playChapter(

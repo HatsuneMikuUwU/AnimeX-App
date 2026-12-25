@@ -46,12 +46,43 @@ class ManraDetailViewModel(
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
-    fun load(force: Boolean = false) {
+    init {
+        viewModelScope.launch {
+            ManraApi.detailUpdated.collect { update ->
+                if (update.manraId == manraId) {
+                    update.finishedChapterId?.let { applyLocalChapterUnlock(it) }
+                    load(force = true, silent = true)
+                }
+            }
+        }
+    }
+
+    private fun applyLocalChapterUnlock(finishedChapterId: String) {
+        _ui.update { state ->
+            val current = state.detail ?: return@update state
+            val finishedIdx = current.chapters.indexOfFirst { it.id == finishedChapterId }
+            if (finishedIdx < 0) return@update state
+            val updatedChapters =
+                current.chapters.mapIndexed { idx, ch ->
+                    when (idx) {
+                        finishedIdx -> ch.copy(finished = true, locked = false)
+                        finishedIdx + 1 -> ch.copy(locked = false)
+                        else -> ch
+                    }
+                }
+            state.copy(detail = current.copy(chapters = updatedChapters))
+        }
+    }
+
+    fun load(
+        force: Boolean = false,
+        silent: Boolean = false,
+    ) {
         viewModelScope.launch {
             _ui.update { state ->
                 state.copy(
                     loading = state.detail == null,
-                    refreshing = state.detail != null,
+                    refreshing = !silent && state.detail != null,
                     error = null,
                 )
             }
