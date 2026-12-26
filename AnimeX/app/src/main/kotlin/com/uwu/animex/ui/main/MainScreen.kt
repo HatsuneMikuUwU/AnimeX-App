@@ -92,7 +92,6 @@ import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.model.Cuplix
-import com.uwu.animex.data.nekopoi.NekopoiItem
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.notifications.subscription.NotificationHistory
@@ -262,7 +261,6 @@ fun MainScreen(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
     onOpenManra: (String) -> Unit = {},
-    onOpenNekopoi: (NekopoiItem) -> Unit = {},
     onOpenProfile: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     onOpenGlobalChat: () -> Unit = {},
@@ -575,7 +573,7 @@ fun MainScreen(
                             ) { currentTab ->
                                 tabStateHolder.SaveableStateProvider(key = currentTab) {
                                     when (currentTab) {
-                                        0 -> HomeScreen(onOpen, onMore, onPlay, onPlayCuplix, onOpenManra, onOpenNekopoi)
+                                        0 -> HomeScreen(onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
                                         1 -> ScheduleScreen(onOpen)
                                         2 ->
                                             ExploreScreen(

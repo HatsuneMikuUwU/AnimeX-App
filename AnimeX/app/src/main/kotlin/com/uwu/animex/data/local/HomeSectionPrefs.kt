@@ -23,7 +23,6 @@ enum class HomeSection(
     Waiting("waiting", { AppStrings.get(R.string.str_most_anticipated) }),
     Popular("popular", { AppStrings.get(R.string.str_popular) }),
     Manra("manra", { AppStrings.get(R.string.str_manra) }),
-    Nekopoi("nekopoi", { AppStrings.get(R.string.str_nekopoi) }),
 
     ;
 

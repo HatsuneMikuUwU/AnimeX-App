@@ -143,10 +143,6 @@ object DataBackup {
                             .put("enabled", CuplixPrefs.enabled.value)
                             .put("muted", CuplixPrefs.muted.value),
                     ).put(
-                        "nekopoi",
-                        JSONObject()
-                            .put("enabled", NekopoiPrefs.enabled.value),
-                    ).put(
                         "sync",
                         JSONObject()
                             .put("source", SyncSourcePref.source.value.name)
@@ -202,7 +198,6 @@ object DataBackup {
             val notifications = root.optJSONObject("notifications")
             val animeinAccount = root.optJSONObject("animeinAccount") ?: root.optJSONObject("community")
             val cuplix = root.optJSONObject("cuplix")
-            val nekopoi = root.optJSONObject("nekopoi")
             val sync = root.optJSONObject("sync")
 
             val database = AnimeDatabase.get(app)
@@ -242,9 +237,6 @@ object DataBackup {
             if (cuplix != null) {
                 if (cuplix.has("enabled")) CuplixPrefs.setEnabled(cuplix.optBoolean("enabled"))
                 if (cuplix.has("muted")) CuplixPrefs.setMuted(cuplix.optBoolean("muted"))
-            }
-            if (nekopoi != null && nekopoi.has("enabled")) {
-                NekopoiPrefs.setEnabled(nekopoi.optBoolean("enabled"))
             }
             if (sync != null) {
                 runCatching { SyncSource.valueOf(sync.optString("source")) }.getOrNull()?.let(SyncSourcePref::set)

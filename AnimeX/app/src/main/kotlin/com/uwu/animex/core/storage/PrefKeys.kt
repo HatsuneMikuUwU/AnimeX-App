@@ -106,11 +106,6 @@ object PrefKeys {
         const val MUTED = "muted"
     }
 
-    object Nekopoi {
-        const val FILE = "nekopoi"
-        const val ENABLED = "enabled"
-    }
-
     object CuplixSaved {
         const val FILE = "cuplix_saved"
         const val ITEMS = "items"

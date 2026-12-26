@@ -44,7 +44,6 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
-import com.uwu.animex.data.local.NekopoiPrefs
 
 fun Modifier.defaultPlaceholder(visible: Boolean = true): Modifier =
     composed {
@@ -477,7 +476,6 @@ fun HomePlaceholder() {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    val nekopoiEnabled by NekopoiPrefs.enabled.collectAsStateWithLifecycle()
     val scale = rememberHomeCardScale()
     Column(Modifier.fillMaxSize().clipToBounds().padding(top = 16.dp + LocalTopInset.current)) {
         HeroBannerPlaceholder()
@@ -488,10 +486,6 @@ fun HomePlaceholder() {
                     CuplixRowPlaceholder(scale)
                 }
                 HomeSection.Manra -> if (animeinAccountEnabled) {
-                    SectionHeaderPlaceholder()
-                    PosterRowPlaceholder(scale)
-                }
-                HomeSection.Nekopoi -> if (nekopoiEnabled) {
                     SectionHeaderPlaceholder()
                     PosterRowPlaceholder(scale)
                 }

@@ -14,7 +14,6 @@ import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
 import com.uwu.animex.data.manra.ManraApi
-import com.uwu.animex.data.nekopoi.NekopoiApi
 import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
@@ -70,7 +69,6 @@ object AppCache {
         ArtworkGalleryCache.trimMemory()
         AnimeinProfileCache.trimMemory()
         ManraApi.trimMemory()
-        NekopoiApi.trimMemory()
     }
 
     suspend fun sizeBytes(context: Context): Long =
@@ -122,7 +120,6 @@ object AppCache {
             UserApi.clearProfileCaches()
             UserDiskCache.clearAll()
             ManraApi.clearCache()
-            NekopoiApi.clearCache()
             clearAniListPublicCache()
             FreshnessStore.forgetAll()
             Translator.clearCache()
