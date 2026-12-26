@@ -62,10 +62,16 @@ object NekopoiApi {
     private val postCache = lruMap<NekopoiPostDetail>(maxEntries = 64)
     private val seriesCache = lruMap<NekopoiSeriesDetail>(maxEntries = 64)
 
-    private val baseUrl: String by lazy { NativeCore.path(NativeCore.NEKOPOI_BASE_URL) }
-    private val apiToken: String by lazy { NativeCore.path(NativeCore.NEKOPOI_TOKEN) }
-    private val apiSignature: String by lazy { NativeCore.path(NativeCore.NEKOPOI_SIGNATURE) }
-    private val appBuildCode: String by lazy { NativeCore.path(NativeCore.NEKOPOI_BUILD_CODE) }
+    private val baseUrl: String by lazy { NativeCore.path(NativeCore.NEKOPOI_BASE_URL).trim() }
+    private val apiToken: String by lazy { NativeCore.path(NativeCore.NEKOPOI_TOKEN).trim() }
+    private val apiSignature: String by lazy { NativeCore.path(NativeCore.NEKOPOI_SIGNATURE).trim() }
+    private val appBuildCode: String by lazy { NativeCore.path(NativeCore.NEKOPOI_BUILD_CODE).trim() }
+
+    @Volatile
+    private var useSwappedAuth: Boolean = false
+
+    @Volatile
+    private var useBrowserUa: Boolean = false
 
     private val hybridDns =
         object : Dns {
@@ -85,18 +91,29 @@ object NekopoiApi {
             .readTimeout(40, TimeUnit.SECONDS)
             .writeTimeout(40, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
-            .addInterceptor { chain ->
-                val req =
-                    chain
-                        .request()
-                        .newBuilder()
-                        .header("Token", apiToken)
-                        .header("Accept", "application/json")
-                        .header("AppBuildCode", appBuildCode)
-                        .header("AppSignature", apiSignature)
-                        .build()
-                chain.proceed(req)
-            }.build()
+            .build()
+    }
+
+    private fun buildRequest(
+        url: okhttp3.HttpUrl,
+        swappedAuth: Boolean,
+        browserUa: Boolean,
+    ): Request {
+        val tokenHeader = if (swappedAuth) apiSignature else apiToken
+        val sigHeader = if (swappedAuth) apiToken else apiSignature
+        val builder =
+            Request
+                .Builder()
+                .url(url)
+                .header("Token", tokenHeader)
+                .header("Accept", "application/json")
+                .header("AppBuildCode", appBuildCode)
+                .header("AppSignature", sigHeader)
+                .get()
+        if (browserUa) {
+            builder.header("User-Agent", NekopoiStreamExtractor.BROWSER_UA)
+        }
+        return builder.build()
     }
 
     private fun <T> CacheEntry<T>.isFresh(kind: CacheKind): Boolean {
@@ -424,25 +441,75 @@ object NekopoiApi {
             val base = baseUrl.trimEnd('/') + "/" + path.trimStart('/')
             val urlBuilder = base.toHttpUrl().newBuilder()
             query.forEach { (k, v) -> urlBuilder.addQueryParameter(k, v) }
-            val request = Request.Builder().url(urlBuilder.build()).get().build()
-            client.newCall(request).execute().use { response ->
-                val body = response.body.string()
-                if (!response.isSuccessful) {
-                    Log.w("NekopoiApi", "GET $path -> HTTP ${response.code}: ${body.take(160)}")
-                    throw ApiException.Http(response.code)
+            val httpUrl = urlBuilder.build()
+
+            // Try current auth/UA combo first; on HTTP 403, auto-probe swapped Token<->AppSignature and browser UA
+            val attempts =
+                buildList {
+                    add(useSwappedAuth to useBrowserUa)
+                    if (!useSwappedAuth) add(true to useBrowserUa) else add(false to useBrowserUa)
+                    add(useSwappedAuth to !useBrowserUa)
+                    add(!useSwappedAuth to !useBrowserUa)
+                }.distinct()
+
+            var lastCode = 0
+            var lastDetail = ""
+
+            for ((swapped, browserUa) in attempts) {
+                val request = buildRequest(httpUrl, swappedAuth = swapped, browserUa = browserUa)
+                client.newCall(request).execute().use { response ->
+                    val body = response.body.string()
+                    if (response.isSuccessful) {
+                        useSwappedAuth = swapped
+                        useBrowserUa = browserUa
+                        if (body.isBlank()) {
+                            throw IOException("Empty response")
+                        }
+                        val parsed =
+                            runCatching { JsonParser.parseString(body) }.getOrNull()
+                                ?: throw IOException("Invalid JSON response")
+                        if (!parsed.isJsonObject) {
+                            throw IOException("Unexpected JSON structure")
+                        }
+                        return@withContext parsed.asJsonObject
+                    }
+                    lastCode = response.code
+                    lastDetail = extractErrorSnippet(body)
+                    Log.w(
+                        "NekopoiApi",
+                        "GET $path (swapped=$swapped, ua=$browserUa) -> HTTP $lastCode: $lastDetail",
+                    )
+                    if (response.code != 403) {
+                        throw if (lastDetail.isNotBlank()) {
+                            ApiException.Remote("HTTP $lastCode: $lastDetail")
+                        } else {
+                            ApiException.Http(lastCode)
+                        }
+                    }
                 }
-                if (body.isBlank()) {
-                    throw IOException("Empty response")
-                }
-                val parsed =
-                    runCatching { JsonParser.parseString(body) }.getOrNull()
-                        ?: throw IOException("Invalid JSON response")
-                if (!parsed.isJsonObject) {
-                    throw IOException("Unexpected JSON structure")
-                }
-                parsed.asJsonObject
+            }
+
+            throw if (lastDetail.isNotBlank()) {
+                ApiException.Remote("HTTP $lastCode: $lastDetail")
+            } else {
+                ApiException.Http(lastCode)
             }
         }
+
+    private fun extractErrorSnippet(body: String): String {
+        val trimmed = body.trim()
+        if (trimmed.isEmpty()) return ""
+        val jsonMsg =
+            runCatching {
+                val obj = JsonParser.parseString(trimmed).asJsonObject
+                obj.str("message") ?: obj.str("error") ?: obj.str("status")
+            }.getOrNull()
+        if (!jsonMsg.isNullOrBlank()) return jsonMsg.take(120)
+        if ("cloudflare" in trimmed.lowercase(Locale.ROOT) || "just a moment" in trimmed.lowercase(Locale.ROOT)) {
+            return "Cloudflare challenge"
+        }
+        return cleanHtmlText(trimmed).take(120)
+    }
 
     private fun JsonObject.toRecentItem(category: String?): NekopoiItem? {
         val id = intVal("id")
