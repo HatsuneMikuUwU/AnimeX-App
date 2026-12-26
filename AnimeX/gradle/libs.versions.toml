@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
 kotlin = "2.5.0"
-ksp = "2.3.13"
+ksp = "2.3.16"
 googleServices = "4.5.0"
 
 # AndroidX & Compose
