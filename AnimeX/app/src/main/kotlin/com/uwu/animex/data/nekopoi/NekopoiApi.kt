@@ -1,6 +1,7 @@
 package com.uwu.animex.data.nekopoi
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.text.HtmlCompat
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
@@ -9,14 +10,17 @@ import com.google.gson.JsonParser
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.network.ApiException
-import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.core.security.NativeCore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.net.InetAddress
+import java.net.UnknownHostException
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -63,12 +67,24 @@ object NekopoiApi {
     private val apiSignature: String by lazy { NativeCore.path(NativeCore.NEKOPOI_SIGNATURE) }
     private val appBuildCode: String by lazy { NativeCore.path(NativeCore.NEKOPOI_BUILD_CODE) }
 
+    private val hybridDns =
+        object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> =
+                try {
+                    Dns.SYSTEM.lookup(hostname)
+                } catch (_: UnknownHostException) {
+                    DohDns.lookup(hostname)
+                }
+        }
+
     private val client: OkHttpClient by lazy {
-        NetworkModule.client
-            .newBuilder()
+        OkHttpClient
+            .Builder()
+            .dns(hybridDns)
             .connectTimeout(40, TimeUnit.SECONDS)
             .readTimeout(40, TimeUnit.SECONDS)
             .writeTimeout(40, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
             .addInterceptor { chain ->
                 val req =
                     chain
@@ -105,9 +121,10 @@ object NekopoiApi {
             peekRecent()?.let { return it }
         }
         val obj = getJsonObject("recent")
-        val carousel = obj.objArray("carousel").mapNotNull { it.toRecentItem(category = null) }
+        val root = obj.obj("data") ?: obj
+        val carousel = root.objArray("carousel").mapNotNull { it.toRecentItem(category = null) }
         val sections =
-            obj.objArray("posts").mapNotNull { sectionObj ->
+            root.objArray("posts").mapNotNull { sectionObj ->
                 val cat = sectionObj.str("category") ?: return@mapNotNull null
                 val items = sectionObj.objArray("data").mapNotNull { it.toRecentItem(category = cat) }
                 if (items.isEmpty()) null else NekopoiCategorySection(category = cat, items = items)
@@ -411,6 +428,7 @@ object NekopoiApi {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
+                    Log.w("NekopoiApi", "GET $path -> HTTP ${response.code}: ${body.take(160)}")
                     throw ApiException.Http(response.code)
                 }
                 if (body.isBlank()) {
