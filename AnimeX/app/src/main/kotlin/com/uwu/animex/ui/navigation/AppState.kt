@@ -130,7 +130,8 @@ class AppState(
             isOnboarding ||
             top is Route.Cuplix ||
             top is Route.Nobar ||
-            top is Route.ManraPlay
+            top is Route.ManraPlay ||
+            top is Route.NekopoiPlayer
 
     fun needsPlayerBackdrop(
         online: Boolean,

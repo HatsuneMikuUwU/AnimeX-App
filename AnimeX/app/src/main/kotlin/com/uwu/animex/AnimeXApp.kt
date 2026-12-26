@@ -30,6 +30,7 @@ import com.uwu.animex.data.local.CuplixWatched
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSectionPrefs
+import com.uwu.animex.data.local.NekopoiPrefs
 import com.uwu.animex.data.local.Onboarding
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
@@ -74,6 +75,7 @@ class AnimeXApp :
         SyncSourcePref.init(this)
         AnimeinAccountPrefs.init(this)
         CuplixPrefs.init(this)
+        NekopoiPrefs.init(this)
         HomeSectionPrefs.init(this)
         PlayerPrefs.init(this)
         DiscordRpcPrefs.init(this)

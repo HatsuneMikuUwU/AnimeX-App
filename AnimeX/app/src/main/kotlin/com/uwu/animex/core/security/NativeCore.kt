@@ -133,6 +133,10 @@ object NativeCore {
     const val MANRA_CAST_GIFT_SEND = 125
     const val TV_VOTE_MOVIES = 126
     const val TV_VOTE_EPISODES = 127
+    const val NEKOPOI_BASE_URL = 128
+    const val NEKOPOI_TOKEN = 129
+    const val NEKOPOI_SIGNATURE = 130
+    const val NEKOPOI_BUILD_CODE = 131
 
     init {
         System.loadLibrary("animexcore")

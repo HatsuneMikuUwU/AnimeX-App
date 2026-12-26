@@ -1524,4 +1524,33 @@
     <string name="str_font_remove_custom">Remove custom font</string>
     <string name="fmt_font_import_success">Applied custom font: %1$s</string>
     <string name="str_font_import_failed">Invalid font file. Please choose a valid .ttf or .otf file.</string>
+    <string name="str_nekopoi" translatable="false">Nekopoi</string>
+    <string name="settings_home_enable_nekopoi">Enable Nekopoi</string>
+    <string name="settings_home_enable_nekopoi_subtitle">Show the Nekopoi catalog on Home</string>
+    <string name="str_nekopoi_recent">Recent</string>
+    <string name="str_nekopoi_index">A–Z</string>
+    <string name="str_nekopoi_genres">Genres</string>
+    <string name="str_nekopoi_search_hint">Search Nekopoi…</string>
+    <string name="str_nekopoi_load_failed">Failed to load Nekopoi content</string>
+    <string name="str_nekopoi_empty_title">Nothing here</string>
+    <string name="str_nekopoi_empty_subtitle">Try another category, genre, or keyword</string>
+    <string name="str_nekopoi_reset">Reset</string>
+    <string name="str_nekopoi_apply">Apply</string>
+    <string name="str_nekopoi_watch_now">Watch Now</string>
+    <string name="str_nekopoi_stream_servers">Stream Servers</string>
+    <string name="fmt_nekopoi_server">Server %1$d</string>
+    <string name="str_nekopoi_synopsis">Synopsis</string>
+    <string name="str_nekopoi_series_info">Series</string>
+    <string name="str_nekopoi_downloads">Downloads</string>
+    <string name="str_nekopoi_copy_link">Copy link</string>
+    <string name="str_nekopoi_link_copied">Link copied</string>
+    <string name="str_nekopoi_open_browser">Open in browser</string>
+    <string name="str_nekopoi_reload">Reload</string>
+    <string name="fmt_nekopoi_episodes">Episodes (%1$d)</string>
+    <string name="str_nekopoi_extracting_stream">Extracting video stream…</string>
+    <string name="str_nekopoi_mode_exoplayer">ExoPlayer (Hybrid)</string>
+    <string name="str_nekopoi_mode_webview">WebView</string>
+    <string name="str_nekopoi_fallback_webview">Stream could not be extracted; switched to WebView</string>
+    <string name="str_nekopoi_use_webview">WebView</string>
+    <string name="str_nekopoi_retry_exoplayer">Try ExoPlayer</string>
 </resources>

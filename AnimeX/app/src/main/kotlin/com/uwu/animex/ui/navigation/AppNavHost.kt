@@ -42,6 +42,10 @@ import com.uwu.animex.ui.manra.ManraCastScreen
 import com.uwu.animex.ui.manra.ManraDetailScreen
 import com.uwu.animex.ui.manra.ManraListScreen
 import com.uwu.animex.ui.manra.ManraPlayScreen
+import com.uwu.animex.ui.nekopoi.NekopoiListScreen
+import com.uwu.animex.ui.nekopoi.NekopoiPlayerScreen
+import com.uwu.animex.ui.nekopoi.NekopoiPostScreen
+import com.uwu.animex.ui.nekopoi.NekopoiSeriesScreen
 import com.uwu.animex.ui.navigation.predictiveback.appNavTransition
 import com.uwu.animex.ui.notifications.AdminNotifyScreen
 import com.uwu.animex.ui.notifications.NotificationCenterScreen
@@ -145,9 +149,12 @@ internal fun AppNavHost(
                         onOpenUpdate = { nav.push(Route.Update()) },
                         onOpen = state::openDetail,
                         onMore = { section ->
-                            when (section) {
-                                "cuplix" -> nav.push(Route.Clips())
-                                "manra" -> nav.push(Route.ManraList())
+                            when {
+                                section == "cuplix" -> nav.push(Route.Clips())
+                                section == "manra" -> nav.push(Route.ManraList())
+                                section == "nekopoi" -> nav.push(Route.NekopoiList())
+                                section.startsWith("nekopoi:") ->
+                                    nav.push(Route.NekopoiList(initialCategory = section.removePrefix("nekopoi:")))
                                 else -> nav.push(Route.Listing(section))
                             }
                         },
@@ -165,6 +172,13 @@ internal fun AppNavHost(
                         },
                         onPlayCuplix = state::openCuplix,
                         onOpenManra = { nav.push(Route.ManraDetail(it)) },
+                        onOpenNekopoi = { item ->
+                            if (item.isSeries) {
+                                nav.push(Route.NekopoiSeries(item.id, item.title, item.image.orEmpty()))
+                            } else {
+                                nav.push(Route.NekopoiPost(item.id, item.title, item.image.orEmpty()))
+                            }
+                        },
                         onOpenProfile = state::openSettings,
                         onOpenNotifications = { nav.push(Route.Notifications()) },
                         onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
@@ -429,6 +443,66 @@ internal fun AppNavHost(
                         onBack = state::pop,
                         onNeedLogin = state.openAnimeinLogin,
                         onOpenUserProfile = { uid, uname -> state.openAnimeinProfile(uid, uname, null) },
+                    )
+                }
+            }
+
+            // ── Nekopoi ──────────────────────────────────────────────────────────
+            entry<Route.NekopoiList>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    NekopoiListScreen(
+                        initialCategory = key.initialCategory,
+                        initialGenreId = key.initialGenreId,
+                        onBack = state::pop,
+                        onOpenItem = { item ->
+                            if (item.isSeries) {
+                                nav.push(Route.NekopoiSeries(item.id, item.title, item.image.orEmpty()))
+                            } else {
+                                nav.push(Route.NekopoiPost(item.id, item.title, item.image.orEmpty()))
+                            }
+                        },
+                    )
+                }
+            }
+            entry<Route.NekopoiPost>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    NekopoiPostScreen(
+                        postId = key.postId,
+                        initialTitle = key.title,
+                        initialImage = key.image,
+                        onBack = state::pop,
+                        onPlayStream = { url, title, mirrors ->
+                            nav.push(Route.NekopoiPlayer(url = url, title = title, mirrors = mirrors))
+                        },
+                        onOpenSeries = { seriesId, title, image ->
+                            nav.push(Route.NekopoiSeries(seriesId, title, image))
+                        },
+                    )
+                }
+            }
+            entry<Route.NekopoiSeries>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    NekopoiSeriesScreen(
+                        seriesId = key.seriesId,
+                        initialTitle = key.title,
+                        initialImage = key.image,
+                        onBack = state::pop,
+                        onOpenPost = { postId, title, image ->
+                            nav.push(Route.NekopoiPost(postId, title, image))
+                        },
+                        onOpenGenre = { genreId ->
+                            nav.push(Route.NekopoiList(initialGenreId = genreId))
+                        },
+                    )
+                }
+            }
+            entry<Route.NekopoiPlayer>(swipeDismiss = NavSwipeDirection.None) { key ->
+                pages.Page(key) {
+                    NekopoiPlayerScreen(
+                        initialUrl = key.url,
+                        title = key.title,
+                        mirrors = key.mirrors,
+                        onBack = state::pop,
                     )
                 }
             }

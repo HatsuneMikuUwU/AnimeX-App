@@ -37,6 +37,7 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
+import com.uwu.animex.data.local.NekopoiPrefs
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SheetItemSurface
@@ -54,6 +55,7 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
 import io.github.wolfeleo2.solaricons.lineduotone.AltArrowUp
 import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundOff
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
 import io.github.wolfeleo2.solaricons.lineduotone.Hashtag
 import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
@@ -69,9 +71,10 @@ internal fun HomeGroup() {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val nekopoiEnabled by NekopoiPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 6
+    val itemCount = 7
 
     SettingGroup(
         icon = SolarIcons.LineDuotone.Widget5.imageVector,
@@ -143,6 +146,15 @@ internal fun HomeGroup() {
             enabled = true,
             onChange = { AnimeinAccountPrefs.setEnabled(!it) },
         )
+        SwitchItem(
+            icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
+            title = stringResource(R.string.settings_home_enable_nekopoi),
+            subtitle = stringResource(R.string.settings_home_enable_nekopoi_subtitle),
+            shape = itemShape(6, itemCount),
+            checked = nekopoiEnabled,
+            enabled = true,
+            onChange = NekopoiPrefs::setEnabled,
+        )
     }
 
     if (showSheet) {
@@ -172,11 +184,13 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val nekopoiEnabled by NekopoiPrefs.enabled.collectAsStateWithLifecycle()
     val sections =
-        remember(layout.order, cuplixEnabled, animeinAccountEnabled) {
+        remember(layout.order, cuplixEnabled, animeinAccountEnabled, nekopoiEnabled) {
             layout.order.filter {
                 (it != HomeSection.Cuplix || cuplixEnabled) &&
-                    (it != HomeSection.Manra || animeinAccountEnabled)
+                    (it != HomeSection.Manra || animeinAccountEnabled) &&
+                    (it != HomeSection.Nekopoi || nekopoiEnabled)
             }
         }
     val sheetState =

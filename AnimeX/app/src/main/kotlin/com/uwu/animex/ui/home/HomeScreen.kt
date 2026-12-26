@@ -33,8 +33,12 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionLayout
 import com.uwu.animex.data.local.HomeSectionPrefs
+import com.uwu.animex.data.local.NekopoiPrefs
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraSummary
+import com.uwu.animex.data.nekopoi.NekopoiApi
+import com.uwu.animex.data.nekopoi.NekopoiCategorySection
+import com.uwu.animex.data.nekopoi.NekopoiItem
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.HomeData
 import com.uwu.animex.data.model.Movie
@@ -54,6 +58,7 @@ import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.rememberContinueWatching
 import com.uwu.animex.ui.manra.ManraRow
+import com.uwu.animex.ui.nekopoi.NekopoiRow
 import com.uwu.animex.ui.schedule.DAYS
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
@@ -66,6 +71,7 @@ fun HomeScreen(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
     onOpenManra: (String) -> Unit = {},
+    onOpenNekopoi: (NekopoiItem) -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
     scheduleViewModel: ScheduleViewModel = viewModel(),
 ) {
@@ -100,7 +106,7 @@ fun HomeScreen(
             },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
+            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra, onOpenNekopoi)
         }
     }
 }
@@ -116,12 +122,14 @@ private fun HomeContent(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     onPlayCuplix: (Cuplix) -> Unit,
     onOpenManra: (String) -> Unit,
+    onOpenNekopoi: (NekopoiItem) -> Unit,
 ) {
     val localHistory by History.items.collectAsStateWithLifecycle()
     val continueWatching = rememberContinueWatching(localHistory)
     val cuplixFeed by CuplixHomeFeed.state.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val nekopoiEnabled by NekopoiPrefs.enabled.collectAsStateWithLifecycle()
     val cuplixSeeded = cuplixFeed.baseToken == h.cuplixToken
     val cuplixView =
         if (cuplixSeeded || cuplixFeed.clips.isNotEmpty()) {
@@ -146,6 +154,13 @@ private fun HomeContent(
         if (needsInitialManra) {
             runSuspendCatching { ManraApi.list(page = 1) }
                 .onSuccess { if (it.isNotEmpty()) fallbackManra = it }
+        }
+    }
+    var nekopoiSections by remember { mutableStateOf(NekopoiApi.peekRecent()?.sections.orEmpty()) }
+    LaunchedEffect(nekopoiEnabled) {
+        if (nekopoiEnabled && nekopoiSections.isEmpty()) {
+            runSuspendCatching { NekopoiApi.recent() }
+                .onSuccess { if (it.sections.isNotEmpty()) nekopoiSections = it.sections }
         }
     }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
@@ -250,6 +265,26 @@ private fun HomeContent(
                         h.popular,
                         { onMore("popular") },
                     ) { PopularBlock(h.popular, onOpen) }
+
+                HomeSection.Nekopoi ->
+                    if (nekopoiEnabled && nekopoiSections.isNotEmpty()) {
+                        nekopoiSections.forEach { catSection: NekopoiCategorySection ->
+                            item(key = "header:Nekopoi:${catSection.category}") {
+                                Box(animateItemExpressive()) {
+                                    SectionHeader(
+                                        title = catSection.category,
+                                        onMore = { onMore("nekopoi:${catSection.category}") },
+                                        icon = entry.icon,
+                                    )
+                                }
+                            }
+                            item(key = "content:Nekopoi:${catSection.category}") {
+                                Box(animateItemExpressive()) {
+                                    NekopoiRow(catSection.items, onOpenNekopoi)
+                                }
+                            }
+                        }
+                    }
             }
         }
     }

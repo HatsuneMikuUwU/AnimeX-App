@@ -418,6 +418,20 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/tv/vote/movies");
   case TV_VOTE_EPISODES:
     return OBFUSCATED_TEXT("data/tv/vote/episodes");
+  case NEKOPOI_BASE_URL:
+    return OBFUSCATED_TEXT(
+        "https://api.explorethefrontierforlimitlessimaginationanddiscov.com/"
+        "330cceade91a6a9cd30fb8042222ed56/71b8acf33b508c7543592acd9d9eb70d/");
+  case NEKOPOI_TOKEN:
+    return OBFUSCATED_TEXT(
+        "pOplm8IDEDGXN55IaYohQ8CzJFvWsfXyhGvwPRD9kWgzYSRuuvAOPfsE0AJbHVbAJyWGsG"
+        "CNUIuQLJ7HbMbuFLMWwDgHNwxOrYMH");
+  case NEKOPOI_SIGNATURE:
+    return OBFUSCATED_TEXT(
+        "XbGSFkQsJYbFC6pcUMCFL4oNHULvHU7WdDAXYgpmqYlh7p5ZCQ4QZ13GDgowiOGvAejz9X"
+        "5H6DYvEQBMrc3A17SO3qwLwVkbn6YY");
+  case NEKOPOI_BUILD_CODE:
+    return OBFUSCATED_TEXT("25301");
 
   default:
     return "";

@@ -140,6 +140,10 @@ enum EndpointOperation {
   MANRA_CAST_GIFT_SEND = 125,
   TV_VOTE_MOVIES = 126,
   TV_VOTE_EPISODES = 127,
+  NEKOPOI_BASE_URL = 128,
+  NEKOPOI_TOKEN = 129,
+  NEKOPOI_SIGNATURE = 130,
+  NEKOPOI_BUILD_CODE = 131,
 };
 
 std::string decodeSecret(const char *maskedHexText);

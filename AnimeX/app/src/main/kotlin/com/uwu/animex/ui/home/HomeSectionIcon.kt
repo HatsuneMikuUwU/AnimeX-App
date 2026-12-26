@@ -5,6 +5,7 @@ import com.uwu.animex.data.local.HomeSection
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Book2
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarDate
+import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.Fire
 import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.HourglassLine
@@ -25,4 +26,5 @@ val HomeSection.icon: ImageVector
             HomeSection.Today -> SolarIcons.LineDuotone.CalendarDate.imageVector
             HomeSection.Waiting -> SolarIcons.LineDuotone.HourglassLine.imageVector
             HomeSection.Popular -> SolarIcons.LineDuotone.Ranking.imageVector
+            HomeSection.Nekopoi -> SolarIcons.LineDuotone.ClapperboardPlay.imageVector
         }

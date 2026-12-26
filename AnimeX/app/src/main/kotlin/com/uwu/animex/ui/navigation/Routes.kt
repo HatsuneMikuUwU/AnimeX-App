@@ -121,6 +121,33 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
+    @Serializable data class NekopoiList(
+        val initialCategory: String = "",
+        val initialGenreId: Int = 0,
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class NekopoiPost(
+        val postId: Int,
+        val title: String = "",
+        val image: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class NekopoiSeries(
+        val seriesId: Int,
+        val title: String = "",
+        val image: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class NekopoiPlayer(
+        val url: String,
+        val title: String = "",
+        val mirrors: List<String> = emptyList(),
+        override val uid: String = newUid(),
+    ) : Route
+
     @Serializable data class About(
         override val uid: String = newUid(),
     ) : Route
