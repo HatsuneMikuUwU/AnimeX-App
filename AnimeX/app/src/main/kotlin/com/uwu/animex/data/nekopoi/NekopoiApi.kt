@@ -411,7 +411,7 @@ object NekopoiApi {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    throw ApiException("HTTP ${response.code}")
+                    throw ApiException.Http(response.code)
                 }
                 if (body.isBlank()) {
                     throw IOException("Empty response")
