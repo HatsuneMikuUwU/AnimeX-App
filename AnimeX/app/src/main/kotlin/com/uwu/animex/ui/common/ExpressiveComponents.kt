@@ -189,7 +189,11 @@ fun ExpressiveToggleChip(
             ),
     ) {
         if (selected) {
-            Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Icon(
+                SolarIcons.LineDuotone.CheckCircle.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }
         Text(label, fontWeight = FontWeight.Bold)

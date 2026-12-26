@@ -660,7 +660,11 @@ private fun GreetingPresetsCard(
                     enabled = enabled,
                     modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                 ) {
-                    Icon(SolarIcons.LineDuotone.Shuffle.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        SolarIcons.LineDuotone.Shuffle.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.str_random),
@@ -674,7 +678,11 @@ private fun GreetingPresetsCard(
                     enabled = enabled,
                     modifier = Modifier.weight(1.25f).heightIn(min = 44.dp),
                 ) {
-                    Icon(SolarIcons.LineDuotone.Stars.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        SolarIcons.LineDuotone.Stars.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.admin_notify_preset_browse),

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
@@ -99,8 +99,6 @@ import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Chart2 as Chart2Bold
-import io.github.wolfeleo2.solaricons.boldduotone.History as HistoryBold
 import io.github.wolfeleo2.solaricons.lineduotone.Cake
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarMark
 import io.github.wolfeleo2.solaricons.lineduotone.Chart2
@@ -124,6 +122,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.VerifiedCheck
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.min
+import io.github.wolfeleo2.solaricons.boldduotone.Chart2 as Chart2Bold
+import io.github.wolfeleo2.solaricons.boldduotone.History as HistoryBold
 
 private val LocalProfileHasBottomBar = compositionLocalOf { false }
 
@@ -186,15 +186,15 @@ internal fun ProfileScaffold(
         ) {
             CompositionLocalProvider(LocalProfileHasBottomBar provides showBar) {
                 BlurContentBox(contentPad, backdrop) {
-                if (onRefresh != null) {
-                    ExpressivePullToRefreshBox(
-                        isRefreshing = refreshing,
-                        onRefresh = onRefresh,
-                        modifier = Modifier.fillMaxSize(),
-                    ) { content() }
-                } else {
-                    content()
-                }
+                    if (onRefresh != null) {
+                        ExpressivePullToRefreshBox(
+                            isRefreshing = refreshing,
+                            onRefresh = onRefresh,
+                            modifier = Modifier.fillMaxSize(),
+                        ) { content() }
+                    } else {
+                        content()
+                    }
                 }
             }
             FloatingTopBar(
@@ -376,8 +376,16 @@ internal class ProfileTabState(
 private val profileTabs: List<ProfileTab>
     get() =
         listOf(
-            ProfileTab(AppStrings.get(R.string.str_statistics), SolarIcons.LineDuotone.Chart2.imageVector, SolarIcons.BoldDuotone.Chart2Bold.imageVector),
-            ProfileTab(AppStrings.get(R.string.str_history), SolarIcons.LineDuotone.History.imageVector, SolarIcons.BoldDuotone.HistoryBold.imageVector),
+            ProfileTab(
+                AppStrings.get(R.string.str_statistics),
+                SolarIcons.LineDuotone.Chart2.imageVector,
+                SolarIcons.BoldDuotone.Chart2Bold.imageVector,
+            ),
+            ProfileTab(
+                AppStrings.get(R.string.str_history),
+                SolarIcons.LineDuotone.History.imageVector,
+                SolarIcons.BoldDuotone.HistoryBold.imageVector,
+            ),
         )
 
 @Composable
@@ -455,10 +463,25 @@ private fun ProfileHero(user: ProfileInfo) {
                     InfoPill(SolarIcons.LineDuotone.VerifiedCheck.imageVector, badge, highlighted = true)
                 }
                 user.email?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Letter.imageVector, it) }
-                user.location?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.MapPoint.imageVector, it) }
+                user.location?.takeIf { it.isNotBlank() }?.let {
+                    InfoPill(
+                        SolarIcons.LineDuotone.MapPoint.imageVector,
+                        it,
+                    )
+                }
                 user.birthday?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Cake.imageVector, it) }
-                user.gender?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.UserRounded.imageVector, it) }
-                user.timeZone?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Earth.imageVector, it) }
+                user.gender?.takeIf { it.isNotBlank() }?.let {
+                    InfoPill(
+                        SolarIcons.LineDuotone.UserRounded.imageVector,
+                        it,
+                    )
+                }
+                user.timeZone?.takeIf { it.isNotBlank() }?.let {
+                    InfoPill(
+                        SolarIcons.LineDuotone.Earth.imageVector,
+                        it,
+                    )
+                }
                 InfoPill(
                     SolarIcons.LineDuotone.ClockCircle.imageVector,
                     if (user.joined != null) {

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,12 +43,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -55,7 +60,11 @@ import com.uwu.animex.R
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.OverlayChip
+import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.StatLine
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.rememberHomeCardScale
 import com.uwu.animex.ui.viewmodel.TrackerLink
 import com.uwu.animex.ui.viewmodel.TrackerRecommendation
 import com.uwu.animex.ui.viewmodel.TrackerRelation
@@ -66,22 +75,13 @@ import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
 import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Like
 import io.github.wolfeleo2.solaricons.lineduotone.Link
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.Structure
 import io.github.wolfeleo2.solaricons.lineduotone.Translate
 import io.github.wolfeleo2.solaricons.lineduotone.Tv
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.sp
-import com.uwu.animex.ui.common.OverlayChip
-import com.uwu.animex.ui.common.Poster
-import com.uwu.animex.ui.common.StatLine
-import com.uwu.animex.ui.common.rememberHomeCardScale
-import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
-import io.github.wolfeleo2.solaricons.lineduotone.Star
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable

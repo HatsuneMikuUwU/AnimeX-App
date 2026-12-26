@@ -1,9 +1,9 @@
 package com.uwu.animex.data.api
 
+import com.google.gson.JsonParser
 import com.uwu.animex.R
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.UrlSecurity
-import com.google.gson.JsonParser
 import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.CancellationException
 
@@ -167,9 +167,21 @@ object ApiAuthPolicy {
         if (text.isEmpty()) return null
         return runCatching {
             val root = JsonParser.parseString(text).takeIf { it.isJsonObject }?.asJsonObject ?: return@runCatching null
-            root.get("code")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
-                ?: root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-                    ?.get("code")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+            root
+                .get("code")
+                ?.takeIf { it.isJsonPrimitive }
+                ?.asString
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: root
+                    .get("data")
+                    ?.takeIf { it.isJsonObject }
+                    ?.asJsonObject
+                    ?.get("code")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asString
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
         }.getOrNull()
     }
 

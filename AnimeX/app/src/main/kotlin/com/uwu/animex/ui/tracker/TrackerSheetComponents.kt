@@ -71,12 +71,12 @@ import io.github.wolfeleo2.solaricons.lineduotone.MinusCircle
 import io.github.wolfeleo2.solaricons.lineduotone.PauseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
+import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import kotlinx.coroutines.launch
 
 internal val STATUS_ORDER: List<Pair<WatchStatus?, androidx.compose.ui.graphics.vector.ImageVector>> =
     listOf(
@@ -222,7 +222,12 @@ internal fun ProgressRow(
                 },
                 enabled = max == null || value < max,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = AppStrings.get(R.string.str_add)) }
+            ) {
+                Icon(
+                    SolarIcons.LineDuotone.AddCircle.imageVector,
+                    contentDescription = AppStrings.get(R.string.str_add),
+                )
+            }
         }
     }
 }
@@ -265,7 +270,12 @@ internal fun ValueRow(
                 },
                 enabled = plusEnabled,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = AppStrings.get(R.string.str_add)) }
+            ) {
+                Icon(
+                    SolarIcons.LineDuotone.AddCircle.imageVector,
+                    contentDescription = AppStrings.get(R.string.str_add),
+                )
+            }
         }
     }
 }

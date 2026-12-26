@@ -102,9 +102,9 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Pause
 import io.github.wolfeleo2.solaricons.lineduotone.Play
-import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 private const val HOLD_MS = 250L
 private const val BUFFER_MIN_MS = 5_000

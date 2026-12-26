@@ -503,7 +503,10 @@ private fun BrowseCategories(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 } else {
-                    Icon(SolarIcons.LineDuotone.GalleryCheck.imageVector, contentDescription = AppStrings.get(R.string.str_search_by_image))
+                    Icon(
+                        SolarIcons.LineDuotone.GalleryCheck.imageVector,
+                        contentDescription = AppStrings.get(R.string.str_search_by_image),
+                    )
                 }
             },
             text = {

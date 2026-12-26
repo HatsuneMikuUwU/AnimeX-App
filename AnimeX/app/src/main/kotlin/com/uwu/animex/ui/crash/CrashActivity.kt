@@ -96,8 +96,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.Bug
 import io.github.wolfeleo2.solaricons.lineduotone.Copy
 import io.github.wolfeleo2.solaricons.lineduotone.Refresh
 import io.github.wolfeleo2.solaricons.lineduotone.Share
-import java.io.File
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import java.io.File
 
 class CrashActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -361,7 +361,11 @@ private fun CrashScreen(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f).height(48.dp),
                     ) {
-                        Icon(SolarIcons.LineDuotone.Copy.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            SolarIcons.LineDuotone.Copy.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.crash_log_copy))
                     }
@@ -370,7 +374,11 @@ private fun CrashScreen(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.weight(1f).height(48.dp),
                     ) {
-                        Icon(SolarIcons.LineDuotone.Share.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            SolarIcons.LineDuotone.Share.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.str_share))
                     }
@@ -383,7 +391,11 @@ private fun CrashScreen(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) {
-                    Icon(SolarIcons.LineDuotone.Refresh.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        SolarIcons.LineDuotone.Refresh.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.crash_screen_restart))
                 }

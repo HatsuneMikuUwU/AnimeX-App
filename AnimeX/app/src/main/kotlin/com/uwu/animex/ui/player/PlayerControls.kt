@@ -108,10 +108,10 @@ import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
 import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
 import io.github.wolfeleo2.solaricons.lineduotone.VideoLibrary
+import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 private val PlayerTextShadow = Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 1f), blurRadius = 6f)
 
@@ -866,7 +866,10 @@ fun PlayerChrome(
                         }
                         Spacer(Modifier.weight(1f))
                         if (opVisible) {
-                            PillButton(SolarIcons.LineDuotone.RewindForward.imageVector, AppStrings.get(R.string.str_skip_op)) { skipOp() }
+                            PillButton(
+                                SolarIcons.LineDuotone.RewindForward.imageVector,
+                                AppStrings.get(R.string.str_skip_op),
+                            ) { skipOp() }
                             Spacer(Modifier.width(8.dp))
                         }
                         YouTubeAutoplayButton(
@@ -1019,7 +1022,10 @@ fun PlayerChrome(
                                 }
                             }
                             if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
-                                PillButton(SolarIcons.LineDuotone.VideoLibrary.imageVector, AppStrings.get(R.string.str_episode)) {
+                                PillButton(
+                                    SolarIcons.LineDuotone.VideoLibrary.imageVector,
+                                    AppStrings.get(R.string.str_episode),
+                                ) {
                                     visible = false
                                     onEpisodes()
                                 }

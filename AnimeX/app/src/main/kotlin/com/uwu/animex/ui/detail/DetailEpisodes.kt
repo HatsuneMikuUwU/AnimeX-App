@@ -66,11 +66,11 @@ import com.uwu.animex.ui.player.rememberExternalLauncher
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 
 internal enum class EpisodeSort(
     private val labelProvider: () -> String,

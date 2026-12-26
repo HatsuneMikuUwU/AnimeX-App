@@ -68,9 +68,9 @@ import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryRemove
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import java.text.NumberFormat
 import java.util.Locale
-import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 internal val EpisodePrefix = Regex("^Episode\\s*", RegexOption.IGNORE_CASE)
 

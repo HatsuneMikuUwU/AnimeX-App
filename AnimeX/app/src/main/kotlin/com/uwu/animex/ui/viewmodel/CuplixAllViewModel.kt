@@ -24,7 +24,12 @@ enum class CuplixAllSort(
     val icon: ImageVector,
     val cardBadge: CuplixCardBadge,
 ) {
-    Likes("scroll_likes", R.string.str_cuplix_sort_likes, SolarIcons.LineDuotone.Like.imageVector, CuplixCardBadge.Likes),
+    Likes(
+        "scroll_likes",
+        R.string.str_cuplix_sort_likes,
+        SolarIcons.LineDuotone.Like.imageVector,
+        CuplixCardBadge.Likes,
+    ),
     Newest("scroll_new", R.string.str_latest, SolarIcons.LineDuotone.RefreshSquare.imageVector, CuplixCardBadge.Views),
     Oldest("scroll_old", R.string.str_oldest, SolarIcons.LineDuotone.History.imageVector, CuplixCardBadge.Views),
     ;

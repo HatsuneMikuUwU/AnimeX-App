@@ -182,7 +182,11 @@ internal fun CategoryContent(
         }
 
         item {
-            SectionHeader(AppStrings.get(R.string.str_types), onMore = onOpenType, icon = SolarIcons.LineDuotone.Tv.imageVector)
+            SectionHeader(
+                AppStrings.get(R.string.str_types),
+                onMore = onOpenType,
+                icon = SolarIcons.LineDuotone.Tv.imageVector,
+            )
             Row(
                 Modifier
                     .horizontalScroll(rememberScrollState())

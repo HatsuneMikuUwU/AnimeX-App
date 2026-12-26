@@ -193,7 +193,10 @@ private fun ExploreListScaffold(
                     loading = { ExploreListPlaceholder(cardHeight) },
                 ) { list ->
                     if (list.isEmpty()) {
-                        AnimatedEmptyState(icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector, title = emptyMessage)
+                        AnimatedEmptyState(
+                            icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector,
+                            title = emptyMessage,
+                        )
                     } else {
                         LazyColumn(
                             Modifier.fillMaxSize(),

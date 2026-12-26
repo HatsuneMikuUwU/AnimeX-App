@@ -508,10 +508,17 @@ fun MalEditSheet(
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(SolarIcons.LineDuotone.Notes.imageVector, AppStrings.get(R.string.str_personal_notes), notes, {
-                        notes =
-                            it
-                    })
+                    TextRow(
+                        SolarIcons.LineDuotone.Notes.imageVector,
+                        AppStrings.get(
+                            R.string.str_personal_notes,
+                        ),
+                        notes,
+                        {
+                            notes =
+                                it
+                        },
+                    )
                 }
             }
 

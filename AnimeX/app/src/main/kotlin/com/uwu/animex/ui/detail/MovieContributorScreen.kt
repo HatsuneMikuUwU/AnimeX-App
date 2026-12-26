@@ -64,11 +64,11 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.MovieContributorViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.boldduotone.CrownStar
-import io.github.wolfeleo2.solaricons.boldduotone.CupStar as CupStarBold
 import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Like
+import io.github.wolfeleo2.solaricons.boldduotone.CupStar as CupStarBold
 
 private const val CONTRIBUTOR_LOAD_MORE_THRESHOLD = 4
 

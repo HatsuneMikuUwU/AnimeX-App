@@ -77,8 +77,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
 import io.github.wolfeleo2.solaricons.lineduotone.Sun2
 import io.github.wolfeleo2.solaricons.lineduotone.Translate
-import java.util.Locale
 import top.yukonga.miuix.kmp.squircle.squircleSurface
+import java.util.Locale
 
 internal val InfoCardShape = RoundedCornerShape(24.dp)
 

@@ -99,7 +99,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.ManraPlayViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
 import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundLine
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
@@ -112,6 +111,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
 
 private const val MANRA_TYPEWRITER_MS = 20L
 private const val MANRA_BGM_VOLUME = 0.45f
@@ -675,7 +675,11 @@ fun ManraPlayScreen(
                                             modifier = Modifier.fillMaxWidth().height(48.dp),
                                             shape = RoundedCornerShape(16.dp),
                                         ) {
-                                            Icon(SolarIcons.LineDuotone.SkipNext.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(
+                                                SolarIcons.LineDuotone.SkipNext.imageVector,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                            )
                                             Spacer(Modifier.width(8.dp))
                                             Text(stringResource(R.string.str_manra_next_chapter))
                                         }
@@ -688,7 +692,11 @@ fun ManraPlayScreen(
                                         modifier = Modifier.fillMaxWidth().height(48.dp),
                                         shape = RoundedCornerShape(16.dp),
                                     ) {
-                                        Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Icon(
+                                            SolarIcons.LineDuotone.Restart.imageVector,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
                                         Spacer(Modifier.width(8.dp))
                                         Text(stringResource(R.string.str_manra_read_again))
                                     }
@@ -754,7 +762,12 @@ fun ManraPlayScreen(
                                     }
                                 },
                         ) {
-                            Icon(SolarIcons.LineDuotone.SkipPrevious.imageVector, contentDescription = null, tint = cs.onSurface, modifier = Modifier.size(20.dp))
+                            Icon(
+                                SolarIcons.LineDuotone.SkipPrevious.imageVector,
+                                contentDescription = null,
+                                tint = cs.onSurface,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                         DetailActionButton(
                             enabled = true,

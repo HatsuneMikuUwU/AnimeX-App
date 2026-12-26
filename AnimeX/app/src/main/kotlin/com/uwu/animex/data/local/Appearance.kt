@@ -471,8 +471,7 @@ object Appearance {
     fun setPredictiveBackExitDirection(direction: PredictiveBackExitDirection) =
         update { it.copy(predictiveBackExitDirection = direction) }
 
-    fun setAppFontFamily(family: AppFontFamily) =
-        update { it.copy(appFontFamily = family) }
+    fun setAppFontFamily(family: AppFontFamily) = update { it.copy(appFontFamily = family) }
 
     fun setCustomFont(
         fileName: String,

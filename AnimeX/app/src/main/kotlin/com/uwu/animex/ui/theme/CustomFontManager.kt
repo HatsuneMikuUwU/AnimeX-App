@@ -214,7 +214,8 @@ object CustomFontManager {
                 // Only inspect single-font SFNT (TrueType / OpenType CFF); skip TTC collections.
                 val validSfnt =
                     sfntVersion == 0x00010000 ||
-                        sfntVersion == 0x4F54544F || // 'OTTO'
+                        sfntVersion == 0x4F54544F ||
+                        // 'OTTO'
                         sfntVersion == 0x74727565 // 'true'
                 if (!validSfnt) return false
 

@@ -123,7 +123,11 @@ fun ErrorState(
             onRetry?.let { retry ->
                 {
                     FilledTonalButton(onClick = hapticClick(block = retry), shapes = ButtonDefaults.shapes()) {
-                        Icon(SolarIcons.LineDuotone.Refresh.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            SolarIcons.LineDuotone.Refresh.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Spacer(Modifier.width(8.dp))
                         Text(AppStrings.get(R.string.str_try_again))
                     }
@@ -179,7 +183,11 @@ fun CompactErrorState(
         if (onRetry != null) {
             Spacer(Modifier.height(4.dp))
             FilledTonalButton(onClick = hapticClick(block = onRetry), shapes = ButtonDefaults.shapes()) {
-                Icon(SolarIcons.LineDuotone.Refresh.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(
+                    SolarIcons.LineDuotone.Refresh.imageVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
                 Spacer(Modifier.width(8.dp))
                 Text(AppStrings.get(R.string.str_try_again))
             }

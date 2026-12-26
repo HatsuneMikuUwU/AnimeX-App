@@ -139,11 +139,6 @@ import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Bookmark as BookmarkBold
-import io.github.wolfeleo2.solaricons.boldduotone.CalendarRange as CalendarRangeBold
-import io.github.wolfeleo2.solaricons.boldduotone.Compass as CompassBold
-import io.github.wolfeleo2.solaricons.boldduotone.Home2 as Home2Bold
-import io.github.wolfeleo2.solaricons.boldduotone.UserCircle as UserCircleBold
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
 import io.github.wolfeleo2.solaricons.lineduotone.Bell
 import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
@@ -160,6 +155,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+import io.github.wolfeleo2.solaricons.boldduotone.Bookmark as BookmarkBold
+import io.github.wolfeleo2.solaricons.boldduotone.CalendarRange as CalendarRangeBold
+import io.github.wolfeleo2.solaricons.boldduotone.Compass as CompassBold
+import io.github.wolfeleo2.solaricons.boldduotone.Home2 as Home2Bold
+import io.github.wolfeleo2.solaricons.boldduotone.UserCircle as UserCircleBold
 
 private data class NavItem(
     val label: String,
@@ -177,10 +177,26 @@ private val MAIN_FADE_EXTRA = 16.dp
 @Composable
 private fun rememberNavItems(): List<NavItem> =
     listOf(
-        NavItem(stringResource(R.string.nav_home), SolarIcons.LineDuotone.Home2.imageVector, SolarIcons.BoldDuotone.Home2Bold.imageVector),
-        NavItem(stringResource(R.string.nav_schedule), SolarIcons.LineDuotone.CalendarRange.imageVector, SolarIcons.BoldDuotone.CalendarRangeBold.imageVector),
-        NavItem(stringResource(R.string.nav_explore), SolarIcons.LineDuotone.Compass.imageVector, SolarIcons.BoldDuotone.CompassBold.imageVector),
-        NavItem(stringResource(R.string.nav_bookmark), SolarIcons.LineDuotone.Bookmark.imageVector, SolarIcons.BoldDuotone.BookmarkBold.imageVector),
+        NavItem(
+            stringResource(R.string.nav_home),
+            SolarIcons.LineDuotone.Home2.imageVector,
+            SolarIcons.BoldDuotone.Home2Bold.imageVector,
+        ),
+        NavItem(
+            stringResource(R.string.nav_schedule),
+            SolarIcons.LineDuotone.CalendarRange.imageVector,
+            SolarIcons.BoldDuotone.CalendarRangeBold.imageVector,
+        ),
+        NavItem(
+            stringResource(R.string.nav_explore),
+            SolarIcons.LineDuotone.Compass.imageVector,
+            SolarIcons.BoldDuotone.CompassBold.imageVector,
+        ),
+        NavItem(
+            stringResource(R.string.nav_bookmark),
+            SolarIcons.LineDuotone.Bookmark.imageVector,
+            SolarIcons.BoldDuotone.BookmarkBold.imageVector,
+        ),
     )
 
 private const val PRELOAD_HOME_TIMEOUT_MS = 3_000L

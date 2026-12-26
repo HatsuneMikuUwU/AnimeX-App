@@ -305,8 +305,10 @@ internal object ApiTransport {
             val explicitGuestAuthError =
                 code != 401 &&
                     allowGuest &&
-                    (initialAuthErrorCode.equals(ApiAuthPolicy.CODE_INVALID_GUEST_TOKEN, ignoreCase = true) ||
-                        initialAuthErrorCode.equals(ApiAuthPolicy.CODE_GUEST_TOKEN_REQUIRED, ignoreCase = true))
+                    (
+                        initialAuthErrorCode.equals(ApiAuthPolicy.CODE_INVALID_GUEST_TOKEN, ignoreCase = true) ||
+                            initialAuthErrorCode.equals(ApiAuthPolicy.CODE_GUEST_TOKEN_REQUIRED, ignoreCase = true)
+                    )
 
             if (allowAuth && (code == 401 || explicitAccessAuthError || explicitGuestAuthError)) {
                 val action =

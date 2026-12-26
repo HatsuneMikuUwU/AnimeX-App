@@ -67,17 +67,17 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.download.DownloadStatusButton
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Bookmark as BookmarkBold
-import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 import io.github.wolfeleo2.solaricons.lineduotone.Like
 import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Share
-import kotlin.math.min
-import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import kotlin.math.min
+import kotlin.math.roundToInt
+import io.github.wolfeleo2.solaricons.boldduotone.Bookmark as BookmarkBold
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 
 @Composable
 internal fun ClipInfo(
@@ -238,7 +238,11 @@ internal fun ClipRail(
                 onClick = onComment,
             )
         }
-        RailAction(icon = SolarIcons.LineDuotone.Share.imageVector, label = AppStrings.get(R.string.str_share), onClick = onShare)
+        RailAction(
+            icon = SolarIcons.LineDuotone.Share.imageVector,
+            label = AppStrings.get(R.string.str_share),
+            onClick = onShare,
+        )
         RailAction(
             icon = if (saved) SolarIcons.BoldDuotone.BookmarkBold.imageVector else SolarIcons.LineDuotone.Bookmark.imageVector,
             label = if (saved) AppStrings.get(R.string.str_saved) else AppStrings.get(R.string.str_save),

@@ -185,7 +185,10 @@ internal fun TrackerDistributionCard(
         ) {
             if (scoreDistribution.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CardLabel(AppStrings.get(R.string.str_score_distribution), SolarIcons.LineDuotone.Chart2.imageVector)
+                    CardLabel(
+                        AppStrings.get(R.string.str_score_distribution),
+                        SolarIcons.LineDuotone.Chart2.imageVector,
+                    )
                     val maxAmount = scoreDistribution.maxOf { it.amount }.coerceAtLeast(1)
                     Row(
                         modifier = Modifier.fillMaxWidth().height(92.dp),
@@ -235,7 +238,10 @@ internal fun TrackerDistributionCard(
             if (statusDistribution.isNotEmpty()) {
                 val total = statusDistribution.sumOf { it.amount }.coerceAtLeast(1)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CardLabel(AppStrings.get(R.string.str_status_distribution), SolarIcons.LineDuotone.Ranking.imageVector)
+                    CardLabel(
+                        AppStrings.get(R.string.str_status_distribution),
+                        SolarIcons.LineDuotone.Ranking.imageVector,
+                    )
                     Row(
                         modifier =
                             Modifier

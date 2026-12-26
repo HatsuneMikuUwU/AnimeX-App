@@ -263,7 +263,12 @@ private fun ContinueWatchingCard(
         Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
             Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
             Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
-                Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(
+                    SolarIcons.LineDuotone.Play.imageVector,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp),
+                )
             }
             if (hasTime) {
                 Text(

@@ -217,7 +217,11 @@ private fun HomeContent(
                         { onMore("history") },
                         keepSlot = true,
                     ) {
-                        ContinueWatchingRow(continueWatching, onOpen, onPlay) { movie -> movie.id?.let(History::remove) }
+                        ContinueWatchingRow(
+                            continueWatching,
+                            onOpen,
+                            onPlay,
+                        ) { movie -> movie.id?.let(History::remove) }
                     }
 
                 HomeSection.NewEpisodes ->

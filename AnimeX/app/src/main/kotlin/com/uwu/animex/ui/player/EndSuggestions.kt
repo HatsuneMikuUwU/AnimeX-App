@@ -132,7 +132,10 @@ internal fun EndSuggestions(
             modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = AppStrings.get(R.string.str_close))
+            Icon(
+                SolarIcons.LineDuotone.CloseCircle.imageVector,
+                contentDescription = AppStrings.get(R.string.str_close),
+            )
         }
     }
 }

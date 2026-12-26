@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,7 +60,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.Rss
 import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
 import io.github.wolfeleo2.solaricons.lineduotone.Tv
 import kotlinx.coroutines.flow.map
-import androidx.compose.material3.SnackbarHostState
 
 @Composable
 internal fun Header(
@@ -185,7 +185,11 @@ internal fun Header(
                         },
                     )
                 } else {
-                    Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        SolarIcons.LineDuotone.Play.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         when {
@@ -245,7 +249,10 @@ internal fun HeaderMeta(
                 .cleanInfo()
                 ?.let { AppStrings.airingStatus(it.toTitleCase()) }
                 ?.let { SolarIcons.LineDuotone.Rss.imageVector to it },
-            epCount.takeIf { it > 0 }?.let { SolarIcons.LineDuotone.Stopwatch.imageVector to AppStrings.get(R.string.fmt_episodes_count, it) },
+            epCount.takeIf { it > 0 }?.let {
+                SolarIcons.LineDuotone.Stopwatch.imageVector to
+                    AppStrings.get(R.string.fmt_episodes_count, it)
+            },
         )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         lines.forEach { (icon, text) ->
@@ -347,7 +354,11 @@ internal fun HeaderLandscape(
                             },
                         )
                     } else {
-                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            SolarIcons.LineDuotone.Play.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             when {

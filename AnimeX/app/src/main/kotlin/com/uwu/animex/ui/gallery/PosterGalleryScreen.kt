@@ -85,7 +85,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ArtworkGalleryKind
 import com.uwu.animex.ui.viewmodel.ArtworkGalleryViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 import io.github.wolfeleo2.solaricons.lineduotone.Earth
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryAdd
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryWide
@@ -93,6 +92,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Like
 import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 
 @Composable
 fun PosterGalleryScreen(

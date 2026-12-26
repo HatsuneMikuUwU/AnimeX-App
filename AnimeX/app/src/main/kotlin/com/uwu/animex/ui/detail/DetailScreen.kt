@@ -107,12 +107,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Bell as BellBold
-import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
-import io.github.wolfeleo2.solaricons.boldduotone.InfoCircle as InfoCircleBold
-import io.github.wolfeleo2.solaricons.boldduotone.Layers as LayersBold
-import io.github.wolfeleo2.solaricons.boldduotone.UsersGroupRounded as UsersGroupRoundedBold
-import io.github.wolfeleo2.solaricons.boldduotone.VideoLibrary as VideoLibraryBold
 import io.github.wolfeleo2.solaricons.lineduotone.Bell
 import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
@@ -128,6 +122,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.boldduotone.Bell as BellBold
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.boldduotone.InfoCircle as InfoCircleBold
+import io.github.wolfeleo2.solaricons.boldduotone.Layers as LayersBold
+import io.github.wolfeleo2.solaricons.boldduotone.UsersGroupRounded as UsersGroupRoundedBold
+import io.github.wolfeleo2.solaricons.boldduotone.VideoLibrary as VideoLibraryBold
 
 internal data class DetailTab(
     val label: String,
@@ -216,15 +216,30 @@ fun DetailScreen(
     val detailTabs =
         remember {
             listOf(
-                DetailTab("Info", SolarIcons.LineDuotone.InfoCircle.imageVector, SolarIcons.BoldDuotone.InfoCircleBold.imageVector, 0),
+                DetailTab(
+                    "Info",
+                    SolarIcons.LineDuotone.InfoCircle.imageVector,
+                    SolarIcons.BoldDuotone.InfoCircleBold.imageVector,
+                    0,
+                ),
                 DetailTab(
                     AppStrings.get(R.string.str_episode),
                     SolarIcons.LineDuotone.VideoLibrary.imageVector,
                     SolarIcons.BoldDuotone.VideoLibraryBold.imageVector,
                     1,
                 ),
-                DetailTab(AppStrings.get(R.string.str_season), SolarIcons.LineDuotone.Layers.imageVector, SolarIcons.BoldDuotone.LayersBold.imageVector, 2),
-                DetailTab(AppStrings.get(R.string.str_characters), SolarIcons.LineDuotone.UsersGroupRounded.imageVector, SolarIcons.BoldDuotone.UsersGroupRoundedBold.imageVector, 3),
+                DetailTab(
+                    AppStrings.get(R.string.str_season),
+                    SolarIcons.LineDuotone.Layers.imageVector,
+                    SolarIcons.BoldDuotone.LayersBold.imageVector,
+                    2,
+                ),
+                DetailTab(
+                    AppStrings.get(R.string.str_characters),
+                    SolarIcons.LineDuotone.UsersGroupRounded.imageVector,
+                    SolarIcons.BoldDuotone.UsersGroupRoundedBold.imageVector,
+                    3,
+                ),
             )
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
@@ -739,7 +754,12 @@ fun DetailScreen(
                                     label = "fab-status-icon",
                                 ) { (s, rw) ->
                                     Icon(
-                                        if (rw) SolarIcons.LineDuotone.Repeat.imageVector else s?.icon ?: SolarIcons.LineDuotone.Bookmark.imageVector,
+                                        if (rw) {
+                                            SolarIcons.LineDuotone.Repeat.imageVector
+                                        } else {
+                                            s?.icon
+                                                ?: SolarIcons.LineDuotone.Bookmark.imageVector
+                                        },
                                         contentDescription = null,
                                     )
                                 }

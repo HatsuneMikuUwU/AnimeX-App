@@ -912,7 +912,11 @@ internal fun NightModeGroup() {
             listOf(
                 Triple(stringResource(R.string.theme_dark), SolarIcons.LineDuotone.Moon.imageVector, ThemeMode.DARK),
                 Triple(stringResource(R.string.theme_light), SolarIcons.LineDuotone.Sun2.imageVector, ThemeMode.LIGHT),
-                Triple(stringResource(R.string.theme_system), SolarIcons.LineDuotone.SettingsMinimalistic.imageVector, ThemeMode.SYSTEM),
+                Triple(
+                    stringResource(R.string.theme_system),
+                    SolarIcons.LineDuotone.SettingsMinimalistic.imageVector,
+                    ThemeMode.SYSTEM,
+                ),
             )
         options.forEachIndexed { index, (label, icon, mode) ->
             NightModeItem(

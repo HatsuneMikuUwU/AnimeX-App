@@ -393,8 +393,12 @@ private fun AnimeinInboxCard(
             "chat" -> SolarIcons.LineDuotone.Dialog2.imageVector to AppStrings.get(R.string.global_chat_title)
             "comment" -> SolarIcons.LineDuotone.Dialog2.imageVector to AppStrings.get(R.string.str_notif_type_comment)
             "episode" -> SolarIcons.LineDuotone.ClapperboardPlay.imageVector to AppStrings.get(R.string.str_episode)
-            "poster" -> SolarIcons.LineDuotone.GalleryMinimalistic.imageVector to AppStrings.get(R.string.str_notif_type_poster)
-            "cover" -> SolarIcons.LineDuotone.GalleryMinimalistic.imageVector to AppStrings.get(R.string.str_notif_type_cover)
+            "poster" ->
+                SolarIcons.LineDuotone.GalleryMinimalistic.imageVector to
+                    AppStrings.get(R.string.str_notif_type_poster)
+            "cover" ->
+                SolarIcons.LineDuotone.GalleryMinimalistic.imageVector to
+                    AppStrings.get(R.string.str_notif_type_cover)
             else -> SolarIcons.LineDuotone.Megaphone.imageVector to AppStrings.get(R.string.str_notif_type_info)
         }
     val meta = listOfNotNull(typeLabel, item.date?.takeIf { it.isNotBlank() }).joinToString(" · ")

@@ -249,7 +249,11 @@ internal fun YouTubeDescriptionSheetPanel(
                                 if (translating) {
                                     AppLoadingIndicator(Modifier.size(16.dp))
                                 } else {
-                                    Icon(SolarIcons.LineDuotone.Translate.imageVector, null, modifier = Modifier.size(16.dp))
+                                    Icon(
+                                        SolarIcons.LineDuotone.Translate.imageVector,
+                                        null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
                                 }
                                 Spacer(Modifier.width(6.dp))
                                 Text(

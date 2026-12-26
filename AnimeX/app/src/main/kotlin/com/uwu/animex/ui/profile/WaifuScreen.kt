@@ -201,7 +201,10 @@ fun WaifuScreen(
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             } else {
-                                Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = stringResource(R.string.str_save))
+                                Icon(
+                                    SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                    contentDescription = stringResource(R.string.str_save),
+                                )
                             }
                         },
                         text = {

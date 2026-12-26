@@ -45,9 +45,9 @@ import io.github.wolfeleo2.solaricons.lineduotone.Rewind10SecondsForward
 import io.github.wolfeleo2.solaricons.lineduotone.RewindForward
 import io.github.wolfeleo2.solaricons.lineduotone.Sun
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
+import top.yukonga.miuix.kmp.glass.glassPress
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.glass.glassPress
 
 @Composable
 internal fun BoxScope.PlayerHudIndicators(

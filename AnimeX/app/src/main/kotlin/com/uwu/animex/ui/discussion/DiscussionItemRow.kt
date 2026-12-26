@@ -72,8 +72,6 @@ import com.uwu.animex.ui.common.rememberStableHapticAction
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.boldduotone.CrownStar
 import io.github.wolfeleo2.solaricons.boldduotone.CupStar
-import io.github.wolfeleo2.solaricons.boldduotone.Dislike as DislikeBold
-import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
 import io.github.wolfeleo2.solaricons.lineduotone.Dislike
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
@@ -81,11 +79,13 @@ import io.github.wolfeleo2.solaricons.lineduotone.Like
 import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
 import io.github.wolfeleo2.solaricons.lineduotone.Reply
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.boldduotone.Dislike as DislikeBold
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 
 @Composable
 private fun SwipeToReply(

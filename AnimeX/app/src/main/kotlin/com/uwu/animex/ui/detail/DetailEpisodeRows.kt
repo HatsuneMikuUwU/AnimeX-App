@@ -189,7 +189,12 @@ internal fun EpisodeRow(
                                 tint = Color.White,
                             )
                         } else {
-                            Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(
+                                SolarIcons.LineDuotone.Play.imageVector,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
                     if (showProgress && !done && progress > 0f) {
@@ -304,7 +309,10 @@ internal fun DownloadButton(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (item == null) {
-                Icon(SolarIcons.LineDuotone.Download.imageVector, contentDescription = AppStrings.get(R.string.str_download))
+                Icon(
+                    SolarIcons.LineDuotone.Download.imageVector,
+                    contentDescription = AppStrings.get(R.string.str_download),
+                )
             } else {
                 when (item.status) {
                     Downloads.Status.QUEUED ->
@@ -441,7 +449,11 @@ private fun OverviewWithTranslate(
             if (loading) {
                 AppLoadingIndicator(Modifier.size(18.dp))
             } else {
-                Icon(SolarIcons.LineDuotone.Translate.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(
+                    SolarIcons.LineDuotone.Translate.imageVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
             }
             Spacer(Modifier.width(8.dp))
             Text(

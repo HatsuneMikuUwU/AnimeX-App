@@ -126,7 +126,11 @@ fun DownloadStatusButton(
                         } else {
                             AppLoadingIndicator(Modifier.size(24.dp))
                         }
-                    Downloads.Status.PAUSED -> StatusIcon(SolarIcons.LineDuotone.Pause.imageVector, AppStrings.get(R.string.str_paused), iconSize = 20.dp)
+                    Downloads.Status.PAUSED -> StatusIcon(
+                        SolarIcons.LineDuotone.Pause.imageVector,
+                        AppStrings.get(R.string.str_paused),
+                        iconSize = 20.dp,
+                    )
                     Downloads.Status.COMPLETED ->
                         StatusIcon(
                             SolarIcons.LineDuotone.CheckCircle.imageVector,

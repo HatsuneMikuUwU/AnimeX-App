@@ -129,7 +129,13 @@ fun PortraitCard(
             }
             if (!starText.isNullOrBlank()) {
                 OverlayChip(
-                    if (scoreText != null) SolarIcons.LineDuotone.Star.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
+                    if (scoreText !=
+                        null
+                    ) {
+                        SolarIcons.LineDuotone.Star.imageVector
+                    } else {
+                        SolarIcons.LineDuotone.Heart.imageVector
+                    },
                     fmtNum(starText),
                     MaterialTheme.colorScheme.tertiary,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
@@ -411,7 +417,13 @@ fun WaitingRow(
                             }
                             if (!starText.isNullOrBlank()) {
                                 OverlayChip(
-                                    if (scoreText != null) SolarIcons.LineDuotone.Star.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
+                                    if (scoreText !=
+                                        null
+                                    ) {
+                                        SolarIcons.LineDuotone.Star.imageVector
+                                    } else {
+                                        SolarIcons.LineDuotone.Heart.imageVector
+                                    },
                                     fmtNum(starText),
                                     MaterialTheme.colorScheme.tertiary,
                                 )

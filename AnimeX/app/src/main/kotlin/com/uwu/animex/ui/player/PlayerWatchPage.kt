@@ -117,12 +117,12 @@ import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+import kotlin.math.roundToInt
 
 internal data class WatchChip(
     val icon: ImageVector,

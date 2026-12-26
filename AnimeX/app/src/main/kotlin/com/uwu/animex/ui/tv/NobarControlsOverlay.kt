@@ -61,7 +61,6 @@ import com.uwu.animex.ui.player.VideoEffectPanel
 import com.uwu.animex.ui.player.VideoEffectPreset
 import com.uwu.animex.ui.player.VideoEffectsSupported
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
 import io.github.wolfeleo2.solaricons.lineduotone.ChatRound
 import io.github.wolfeleo2.solaricons.lineduotone.Checklist
@@ -81,6 +80,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Stars
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
 
 @Composable
 internal fun NobarControlsOverlay(

@@ -42,9 +42,9 @@ import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.boldduotone.InfoCircle
-import kotlin.math.abs
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import kotlin.math.abs
 
 /**
  * Reusable floating glass pill bulletin with spring pop-in, horizontal swipe-to-dismiss,

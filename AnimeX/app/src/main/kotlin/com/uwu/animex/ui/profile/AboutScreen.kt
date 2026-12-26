@@ -146,7 +146,11 @@ fun AboutScreen(
     val uri = LocalUriHandler.current
     val links =
         listOf(
-            AboutLink(SolarIcons.LineDuotone.Code.imageVector, AppStrings.get(R.string.str_source_code), "HatsuneMikuUwU/AnimeX-App") {
+            AboutLink(
+                SolarIcons.LineDuotone.Code.imageVector,
+                AppStrings.get(R.string.str_source_code),
+                "HatsuneMikuUwU/AnimeX-App",
+            ) {
                 uri.openUri(REPO_URL)
             },
             AboutLink(

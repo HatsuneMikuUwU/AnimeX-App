@@ -55,11 +55,11 @@ import com.uwu.animex.ui.common.toggleHaptic
 import com.uwu.animex.ui.tracker.ProgressRow
 import com.uwu.animex.ui.tracker.SCORE_LABELS
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Star as StarBold
 import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
 import io.github.wolfeleo2.solaricons.lineduotone.MinusCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import kotlinx.coroutines.launch
+import io.github.wolfeleo2.solaricons.boldduotone.Star as StarBold
 
 @Composable
 internal fun ScoreSection(
@@ -106,7 +106,13 @@ internal fun ScoreSection(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                if (star <= current) SolarIcons.BoldDuotone.StarBold.imageVector else SolarIcons.LineDuotone.Star.imageVector,
+                                if (star <=
+                                    current
+                                ) {
+                                    SolarIcons.BoldDuotone.StarBold.imageVector
+                                } else {
+                                    SolarIcons.LineDuotone.Star.imageVector
+                                },
                                 contentDescription = "$star",
                                 tint =
                                     if (star <= current) {
@@ -224,7 +230,12 @@ internal fun DecimalScoreRow(
                 },
                 enabled = value < 10,
                 shapes = IconButtonDefaults.shapes(),
-            ) { Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = AppStrings.get(R.string.str_add)) }
+            ) {
+                Icon(
+                    SolarIcons.LineDuotone.AddCircle.imageVector,
+                    contentDescription = AppStrings.get(R.string.str_add),
+                )
+            }
         }
     }
 }

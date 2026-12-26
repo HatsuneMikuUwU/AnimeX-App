@@ -88,7 +88,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.ManraCastViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
 import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundLine
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
@@ -97,6 +96,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Gallery
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import kotlinx.coroutines.delay
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
 
 private enum class CastSheetTab {
     NONE,
@@ -411,7 +411,11 @@ fun ManraCastScreen(
                         backdrop = backdrop,
                         size = barSize,
                     ) {
-                        Icon(SolarIcons.LineDuotone.ChatRoundLine.imageVector, contentDescription = null, tint = cs.onSurface)
+                        Icon(
+                            SolarIcons.LineDuotone.ChatRoundLine.imageVector,
+                            contentDescription = null,
+                            tint = cs.onSurface,
+                        )
                     }
                 }
             }

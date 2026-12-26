@@ -87,8 +87,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Compass
 import io.github.wolfeleo2.solaricons.lineduotone.Download
 import io.github.wolfeleo2.solaricons.lineduotone.Play
-import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
 
 private data class OnboardPage(
     val icon: ImageVector,
@@ -198,7 +198,10 @@ fun OnboardingScreen(
                 },
                 SolarIcons.LineDuotone.CheckCircle.imageVector,
             )
-            else -> CtaState(AppStrings.get(R.string.str_grant_permissions), SolarIcons.LineDuotone.ArrowLeft.imageVector)
+            else -> CtaState(
+                AppStrings.get(R.string.str_grant_permissions),
+                SolarIcons.LineDuotone.ArrowLeft.imageVector,
+            )
         }
 
     BackHandler(enabled = permissionsOnly || pagerState.currentPage > 0) {

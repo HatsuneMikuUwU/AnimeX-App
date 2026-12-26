@@ -65,7 +65,13 @@ internal fun EpisodeActionSheet(
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             val actions =
                 buildList {
-                    add(Triple(SolarIcons.LineDuotone.Export.imageVector, AppStrings.get(R.string.str_play_in_browser), onBrowser))
+                    add(
+                        Triple(
+                            SolarIcons.LineDuotone.Export.imageVector,
+                            AppStrings.get(R.string.str_play_in_browser),
+                            onBrowser,
+                        ),
+                    )
                     add(
                         Triple(
                             SolarIcons.LineDuotone.SquareShareLine.imageVector,
@@ -74,7 +80,13 @@ internal fun EpisodeActionSheet(
                         ),
                     )
                     if (onDiscussion != null) {
-                        add(Triple(SolarIcons.LineDuotone.Dialog2.imageVector, AppStrings.get(R.string.str_episode_comments), onDiscussion))
+                        add(
+                            Triple(
+                                SolarIcons.LineDuotone.Dialog2.imageVector,
+                                AppStrings.get(R.string.str_episode_comments),
+                                onDiscussion,
+                            ),
+                        )
                     }
                     if (!watched) {
                         add(

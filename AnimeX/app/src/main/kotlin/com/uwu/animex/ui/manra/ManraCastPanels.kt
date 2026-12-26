@@ -74,7 +74,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraCastUi
 import com.uwu.animex.ui.viewmodel.ManraCastViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundLine
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
@@ -87,6 +86,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 
 @Composable
 internal fun ManraCastGalleryPanel(
@@ -198,7 +198,12 @@ internal fun ManraCastGalleryPanel(
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.str_manra_upload)) },
-                            leadingIcon = { Icon(SolarIcons.LineDuotone.GalleryAdd.imageVector, contentDescription = null) },
+                            leadingIcon = {
+                                Icon(
+                                    SolarIcons.LineDuotone.GalleryAdd.imageVector,
+                                    contentDescription = null,
+                                )
+                            },
                             onClick = {
                                 menuExpanded = false
                                 if (!loggedIn) {

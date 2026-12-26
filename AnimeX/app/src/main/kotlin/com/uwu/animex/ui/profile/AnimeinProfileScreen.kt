@@ -10,14 +10,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -75,7 +75,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Earth
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
-import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 import io.github.wolfeleo2.solaricons.lineduotone.Letter
 import io.github.wolfeleo2.solaricons.lineduotone.Lock
 import io.github.wolfeleo2.solaricons.lineduotone.Logout2
@@ -83,9 +82,10 @@ import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
+import kotlinx.coroutines.flow.distinctUntilChanged
 import java.text.NumberFormat
 import java.util.Locale
-import kotlinx.coroutines.flow.distinctUntilChanged
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 
 internal const val LOAD_MORE_THRESHOLD_PX = 400
 

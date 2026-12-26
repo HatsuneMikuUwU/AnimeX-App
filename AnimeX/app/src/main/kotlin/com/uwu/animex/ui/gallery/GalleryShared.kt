@@ -69,7 +69,6 @@ import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.hapticClick
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
@@ -84,6 +83,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Share
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
 
 internal enum class GallerySort(
     val apiValue: String,
@@ -440,7 +440,10 @@ internal fun ArtworkViewerDialog(
                             contentColor = Color.White,
                         ),
                 ) {
-                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = stringResource(R.string.str_close))
+                    Icon(
+                        SolarIcons.LineDuotone.CloseCircle.imageVector,
+                        contentDescription = stringResource(R.string.str_close),
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 if (artwork != null) {

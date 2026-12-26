@@ -47,7 +47,6 @@ import com.uwu.animex.R
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverride
-import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
@@ -63,9 +62,9 @@ import com.uwu.animex.ui.common.resolvedPoster
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
-import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 
 @Composable
 internal fun AnimeinMovieListSection(

@@ -355,7 +355,13 @@ class GlobalChatViewModel : ViewModel() {
                     _uiState.update { state ->
                         state.copy(
                             replyTarget = state.replyTarget ?: replyTarget,
-                            attachedImageName = if (!state.hasAttachedImage && imgBytes != null) imgName else state.attachedImageName,
+                            attachedImageName = if (!state.hasAttachedImage &&
+                                imgBytes != null
+                            ) {
+                                imgName
+                            } else {
+                                state.attachedImageName
+                            },
                             hasAttachedImage = state.hasAttachedImage || imgBytes != null,
                         )
                     }

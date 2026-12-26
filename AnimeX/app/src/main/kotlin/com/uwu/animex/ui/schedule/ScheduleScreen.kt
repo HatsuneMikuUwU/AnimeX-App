@@ -51,7 +51,6 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.Calendar as CalendarLine
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarAdd
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarCheck
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarClose
@@ -60,6 +59,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.CalendarMark
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarSearch
 import java.util.Calendar
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar as CalendarLine
 
 val DAYS = listOf("SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU")
 

@@ -172,7 +172,14 @@ fun CuplixCard(
                             }
                         }
                     CuplixCardBadge.Likes ->
-                        if (hideStats) null else cuplixCountText(clip.count_likes)?.let { SolarIcons.LineDuotone.Like.imageVector to it }
+                        if (hideStats) {
+                            null
+                        } else {
+                            cuplixCountText(clip.count_likes)?.let {
+                                SolarIcons.LineDuotone.Like.imageVector to
+                                    it
+                            }
+                        }
                     CuplixCardBadge.Episode ->
                         clip.episode
                             ?.trim()

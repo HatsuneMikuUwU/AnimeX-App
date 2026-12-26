@@ -131,9 +131,15 @@ private enum class AniStatus(
     COMPLETED("COMPLETED", {
         AppStrings.get(R.string.str_completed)
     }, SolarIcons.LineDuotone.CheckCircle.imageVector, WatchStatus.COMPLETED),
-    DROPPED("DROPPED", { AppStrings.get(R.string.str_dropped) }, SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector, WatchStatus.DROPPED),
-    PAUSED("PAUSED", { AppStrings.get(R.string.str_on_hold) }, SolarIcons.LineDuotone.PauseCircle.imageVector, WatchStatus.ON_HOLD),
-    REPEATING("REPEATING", { AppStrings.get(R.string.str_rewatching) }, SolarIcons.LineDuotone.Repeat.imageVector, WatchStatus.COMPLETED),
+    DROPPED("DROPPED", {
+        AppStrings.get(R.string.str_dropped)
+    }, SolarIcons.LineDuotone.TrashBinMinimalistic.imageVector, WatchStatus.DROPPED),
+    PAUSED("PAUSED", {
+        AppStrings.get(R.string.str_on_hold)
+    }, SolarIcons.LineDuotone.PauseCircle.imageVector, WatchStatus.ON_HOLD),
+    REPEATING("REPEATING", {
+        AppStrings.get(R.string.str_rewatching)
+    }, SolarIcons.LineDuotone.Repeat.imageVector, WatchStatus.COMPLETED),
     ;
 
     val label: String
@@ -158,7 +164,11 @@ internal val SMILEYS: List<Triple<Int, ImageVector, String>>
     get() =
         listOf(
             Triple(1, SolarIcons.LineDuotone.SadCircle.imageVector, AppStrings.get(R.string.str_decrease_2)),
-            Triple(2, SolarIcons.LineDuotone.ExpressionlessCircle.imageVector, AppStrings.get(R.string.str_smiley_okay)),
+            Triple(
+                2,
+                SolarIcons.LineDuotone.ExpressionlessCircle.imageVector,
+                AppStrings.get(R.string.str_smiley_okay),
+            ),
             Triple(3, SolarIcons.LineDuotone.SmileCircle.imageVector, AppStrings.get(R.string.str_score_good)),
         )
 
@@ -627,16 +637,31 @@ fun AniListEditSheet(
                         { hidden = it },
                         groupedItemShape(1, 3),
                     )
-                    SwitchRow(SolarIcons.LineDuotone.Lock.imageVector, AppStrings.get(R.string.str_private), isPrivate, {
-                        isPrivate = it
-                    }, groupedItemShape(2, 3))
+                    SwitchRow(
+                        SolarIcons.LineDuotone.Lock.imageVector,
+                        AppStrings.get(
+                            R.string.str_private,
+                        ),
+                        isPrivate,
+                        {
+                            isPrivate = it
+                        },
+                        groupedItemShape(2, 3),
+                    )
 
                     Spacer(Modifier.height(SheetGroupGap))
 
-                    TextRow(SolarIcons.LineDuotone.Notes.imageVector, AppStrings.get(R.string.str_personal_notes), notes, {
-                        notes =
-                            it
-                    })
+                    TextRow(
+                        SolarIcons.LineDuotone.Notes.imageVector,
+                        AppStrings.get(
+                            R.string.str_personal_notes,
+                        ),
+                        notes,
+                        {
+                            notes =
+                                it
+                        },
+                    )
 
                     if (advancedVisible) {
                         Spacer(Modifier.height(SheetGroupGap))

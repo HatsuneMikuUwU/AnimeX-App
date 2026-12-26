@@ -112,11 +112,7 @@ import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ManraDetailViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Book2 as Book2Bold
 import io.github.wolfeleo2.solaricons.boldduotone.CheckCircle
-import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
-import io.github.wolfeleo2.solaricons.boldduotone.InfoCircle as InfoCircleBold
-import io.github.wolfeleo2.solaricons.boldduotone.UsersGroupRounded as UsersGroupRoundedBold
 import io.github.wolfeleo2.solaricons.lineduotone.Book2
 import io.github.wolfeleo2.solaricons.lineduotone.BranchingPathsUp
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
@@ -131,6 +127,10 @@ import io.github.wolfeleo2.solaricons.lineduotone.Rss
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import io.github.wolfeleo2.solaricons.lineduotone.UsersGroupRounded
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import io.github.wolfeleo2.solaricons.boldduotone.Book2 as Book2Bold
+import io.github.wolfeleo2.solaricons.boldduotone.Heart as HeartBold
+import io.github.wolfeleo2.solaricons.boldduotone.InfoCircle as InfoCircleBold
+import io.github.wolfeleo2.solaricons.boldduotone.UsersGroupRounded as UsersGroupRoundedBold
 
 private data class ManraDetailTab(
     val label: String,
@@ -185,9 +185,21 @@ fun ManraDetailScreen(
     val tabs =
         remember(infoTabLabel, chapterTabLabel, castTabLabel) {
             listOf(
-                ManraDetailTab(infoTabLabel, SolarIcons.LineDuotone.InfoCircle.imageVector, SolarIcons.BoldDuotone.InfoCircleBold.imageVector),
-                ManraDetailTab(chapterTabLabel, SolarIcons.LineDuotone.Book2.imageVector, SolarIcons.BoldDuotone.Book2Bold.imageVector),
-                ManraDetailTab(castTabLabel, SolarIcons.LineDuotone.UsersGroupRounded.imageVector, SolarIcons.BoldDuotone.UsersGroupRoundedBold.imageVector),
+                ManraDetailTab(
+                    infoTabLabel,
+                    SolarIcons.LineDuotone.InfoCircle.imageVector,
+                    SolarIcons.BoldDuotone.InfoCircleBold.imageVector,
+                ),
+                ManraDetailTab(
+                    chapterTabLabel,
+                    SolarIcons.LineDuotone.Book2.imageVector,
+                    SolarIcons.BoldDuotone.Book2Bold.imageVector,
+                ),
+                ManraDetailTab(
+                    castTabLabel,
+                    SolarIcons.LineDuotone.UsersGroupRounded.imageVector,
+                    SolarIcons.BoldDuotone.UsersGroupRoundedBold.imageVector,
+                ),
             )
         }
 
@@ -538,7 +550,16 @@ private fun ManraInfoTab(
             }
     val metaLines =
         listOfNotNull(
-            (if (d.mode == ManraMode.CHOICE) SolarIcons.LineDuotone.BranchingPathsUp.imageVector else SolarIcons.LineDuotone.Book2.imageVector) to modeLabel,
+            (
+                if (d.mode ==
+                    ManraMode.CHOICE
+                ) {
+                    SolarIcons.LineDuotone.BranchingPathsUp.imageVector
+                } else {
+                    SolarIcons.LineDuotone.Book2.imageVector
+                }
+            ) to
+                modeLabel,
             statusLabel?.let { SolarIcons.LineDuotone.Rss.imageVector to it },
             d.chapters.size
                 .takeIf { it > 0 }
@@ -703,7 +724,11 @@ private fun ManraInfoTab(
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
                     ) {
-                        Icon(SolarIcons.LineDuotone.Play.imageVector, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            SolarIcons.LineDuotone.Play.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.str_manra_start_reading))
                     }

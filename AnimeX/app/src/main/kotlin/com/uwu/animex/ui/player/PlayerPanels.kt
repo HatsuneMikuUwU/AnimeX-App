@@ -66,9 +66,9 @@ import com.uwu.animex.ui.common.rememberStableHapticAction
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import top.yukonga.miuix.kmp.glass.glassPress
 import kotlin.math.PI
 import kotlin.math.sin
-import top.yukonga.miuix.kmp.glass.glassPress
 
 private val SLEEP_TIMER_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 

@@ -77,21 +77,21 @@ import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Broom
-import io.github.wolfeleo2.solaricons.lineduotone.Calendar as CalendarLine
 import io.github.wolfeleo2.solaricons.lineduotone.CalendarClose
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.Flower
 import io.github.wolfeleo2.solaricons.lineduotone.Grid2x2
-import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 import io.github.wolfeleo2.solaricons.lineduotone.Leaf
 import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
 import io.github.wolfeleo2.solaricons.lineduotone.Rows2
 import io.github.wolfeleo2.solaricons.lineduotone.Snowflake
 import io.github.wolfeleo2.solaricons.lineduotone.Sun2
-import java.util.Calendar
 import kotlinx.coroutines.delay
+import java.util.Calendar
+import io.github.wolfeleo2.solaricons.lineduotone.Calendar as CalendarLine
+import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 
 private enum class HistoryPhase { Pending, Empty, Content }
 
@@ -477,7 +477,14 @@ private fun GenreFilterButton(
                 FloatingGlassMenuItem(
                     text = { Text(g.displayName, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal) },
                     leadingIcon = {
-                        if (on) Icon(SolarIcons.LineDuotone.CheckCircle.imageVector, contentDescription = null) else Spacer(Modifier.size(20.dp))
+                        if (on) {
+                            Icon(
+                                SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                contentDescription = null,
+                            )
+                        } else {
+                            Spacer(Modifier.size(20.dp))
+                        }
                     },
                     onClick = hapticClick { onToggle(gid) },
                 )

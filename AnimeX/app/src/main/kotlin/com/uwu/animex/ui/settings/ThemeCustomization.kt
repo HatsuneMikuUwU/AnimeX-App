@@ -591,7 +591,10 @@ private fun ColorRoleRow(
             }
             if (argb != 0) {
                 IconButton(onClick = hapticClick(block = onReset), shapes = IconButtonDefaults.shapes()) {
-                    Icon(SolarIcons.LineDuotone.History2.imageVector, contentDescription = AppStrings.get(R.string.action_reset))
+                    Icon(
+                        SolarIcons.LineDuotone.History2.imageVector,
+                        contentDescription = AppStrings.get(R.string.action_reset),
+                    )
                 }
             }
             SeedPreview(if (argb != 0) Color(argb) else autoColor)

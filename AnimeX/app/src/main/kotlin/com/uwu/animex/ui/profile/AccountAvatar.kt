@@ -30,8 +30,8 @@ import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.ui.common.SteadyAsyncImage
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.UserCircle as UserCircleBold
 import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
+import io.github.wolfeleo2.solaricons.boldduotone.UserCircle as UserCircleBold
 
 @Composable
 fun AccountAvatar(

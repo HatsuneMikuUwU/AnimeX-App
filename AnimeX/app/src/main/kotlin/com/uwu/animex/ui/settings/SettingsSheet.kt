@@ -226,9 +226,21 @@ private fun LanguageGroup() {
     ) {
         val options =
             listOf(
-                Triple(stringResource(R.string.language_system), SolarIcons.LineDuotone.SettingsMinimalistic.imageVector, AppLanguage.SYSTEM),
-                Triple(stringResource(R.string.language_english), SolarIcons.LineDuotone.Global.imageVector, AppLanguage.ENGLISH),
-                Triple(stringResource(R.string.language_indonesian), SolarIcons.LineDuotone.Global.imageVector, AppLanguage.INDONESIAN),
+                Triple(
+                    stringResource(R.string.language_system),
+                    SolarIcons.LineDuotone.SettingsMinimalistic.imageVector,
+                    AppLanguage.SYSTEM,
+                ),
+                Triple(
+                    stringResource(R.string.language_english),
+                    SolarIcons.LineDuotone.Global.imageVector,
+                    AppLanguage.ENGLISH,
+                ),
+                Triple(
+                    stringResource(R.string.language_indonesian),
+                    SolarIcons.LineDuotone.Global.imageVector,
+                    AppLanguage.INDONESIAN,
+                ),
             )
         options.forEachIndexed { index, (label, icon, lang) ->
             NightModeItem(
@@ -723,7 +735,11 @@ private fun SyncSourceGroup() {
             buildList {
                 add(Triple(localLabel, SolarIcons.LineDuotone.Smartphone2.imageVector, SyncSource.LOCAL))
                 if (malLoggedIn) add(Triple("MyAnimeList", SolarIcons.LineDuotone.Cloud.imageVector, SyncSource.MAL))
-                if (aniListLoggedIn) add(Triple("AniList", SolarIcons.LineDuotone.Cloud.imageVector, SyncSource.ANILIST))
+                if (aniListLoggedIn) {
+                    add(
+                        Triple("AniList", SolarIcons.LineDuotone.Cloud.imageVector, SyncSource.ANILIST),
+                    )
+                }
             }
         options.forEachIndexed { index, (label, icon, source) ->
             NightModeItem(

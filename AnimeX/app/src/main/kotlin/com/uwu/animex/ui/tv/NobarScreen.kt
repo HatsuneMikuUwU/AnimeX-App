@@ -79,7 +79,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -158,11 +157,12 @@ import io.github.wolfeleo2.solaricons.lineduotone.Contrast
 import io.github.wolfeleo2.solaricons.lineduotone.Lock
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.lerp as lerpColor
 
 private const val LIVE_DRIFT_TOLERANCE_MS = 3_000L
 private const val MAX_VOLUME_BOOST_MB = 1_200
@@ -854,7 +854,6 @@ fun NobarScreen(
     val expandFrac = if (snapFullscreen) 1f else expandAnim.value.coerceIn(0f, 1f)
     val isMinimizedVisual = !snapFullscreen && expandFrac < 0.55f
 
-
     val st = tvState
     val onAir = st != null && st.isPlayable(clock.nowServerMs())
     val isMaintenance = st?.status.equals("maintenance", ignoreCase = true)
@@ -1123,7 +1122,11 @@ fun NobarScreen(
                                                 var dragAccumPx = 0f
                                                 detectVerticalDragGestures(
                                                     onDragStart = { offset ->
-                                                        if (locked || !gesturesEnabled) return@detectVerticalDragGestures
+                                                        if (locked ||
+                                                            !gesturesEnabled
+                                                        ) {
+                                                            return@detectVerticalDragGestures
+                                                        }
                                                         dragAccumPx = 0f
                                                         val leftSide = offset.x < size.width / 2f
                                                         val isBrightness = if (swapVolumeBrightness) !leftSide else leftSide
@@ -1133,10 +1136,18 @@ fun NobarScreen(
                                                         } else {
                                                             activeKind = GestureHudKind.VOLUME
                                                             val maxVol =
-                                                                audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                                                                audioManager
+                                                                    .getStreamMaxVolume(
+                                                                        AudioManager.STREAM_MUSIC,
+                                                                    ).coerceAtLeast(1)
                                                             val base =
-                                                                audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / maxVol
-                                                            startValue = base + (if (volumeBoostEnabled) boostExtra else 0f)
+                                                                audioManager
+                                                                    .getStreamVolume(
+                                                                        AudioManager.STREAM_MUSIC,
+                                                                    ).toFloat() /
+                                                                    maxVol
+                                                            startValue =
+                                                                base + (if (volumeBoostEnabled) boostExtra else 0f)
                                                         }
                                                         gestureHudKind = activeKind
                                                         gestureHudValue = startValue
@@ -1148,13 +1159,20 @@ fun NobarScreen(
                                                         dragAccumPx -= dragAmount
                                                         when (kind) {
                                                             GestureHudKind.BRIGHTNESS -> {
-                                                                val updated = (startValue + dragAccumPx / (h * 0.65f)).coerceIn(0.01f, 1f)
+                                                                val updated = (startValue + dragAccumPx / (h * 0.65f))
+                                                                    .coerceIn(
+                                                                        0.01f,
+                                                                        1f,
+                                                                    )
                                                                 gestureHudValue = updated
                                                                 applyBrightness(updated)
                                                             }
                                                             GestureHudKind.VOLUME -> {
                                                                 val cap = if (volumeBoostEnabled) 2f else 1f
-                                                                val updated = (startValue + dragAccumPx / (h * 0.65f) * cap).coerceIn(0f, cap)
+                                                                val updated = (
+                                                                    startValue +
+                                                                        dragAccumPx / (h * 0.65f) * cap
+                                                                ).coerceIn(0f, cap)
                                                                 gestureHudValue = updated
                                                                 applyVolume(updated)
                                                             }

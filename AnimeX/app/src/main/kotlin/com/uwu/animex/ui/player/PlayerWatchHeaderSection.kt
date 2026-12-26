@@ -57,7 +57,6 @@ import com.uwu.animex.R
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.WatchStatus
-import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.EpisodeMetaChip
@@ -67,7 +66,6 @@ import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.Bell as BellBold
 import io.github.wolfeleo2.solaricons.lineduotone.Bell
 import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
@@ -81,6 +79,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Share
 import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
 import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
 import io.github.wolfeleo2.solaricons.lineduotone.SortFromTopToBottom
+import io.github.wolfeleo2.solaricons.boldduotone.Bell as BellBold
 
 @Composable
 internal fun YouTubeWatchHeader(
@@ -386,7 +385,12 @@ internal fun YouTubeActionPillsRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(
-                if (rewatching) SolarIcons.LineDuotone.Repeat.imageVector else status?.icon ?: SolarIcons.LineDuotone.Bookmark.imageVector,
+                if (rewatching) {
+                    SolarIcons.LineDuotone.Repeat.imageVector
+                } else {
+                    status?.icon
+                        ?: SolarIcons.LineDuotone.Bookmark.imageVector
+                },
                 contentDescription = null,
                 tint = cs.onSurface,
                 modifier = Modifier.size(18.dp),
@@ -441,7 +445,12 @@ internal fun YouTubeActionPillsRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 when (currentDownload?.status) {
-                    null -> Icon(SolarIcons.LineDuotone.Download.imageVector, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
+                    null -> Icon(
+                        SolarIcons.LineDuotone.Download.imageVector,
+                        null,
+                        tint = cs.onSurface,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Downloads.Status.QUEUED -> AppLoadingIndicator(Modifier.size(16.dp))
                     Downloads.Status.DOWNLOADING ->
                         if (currentDownload.percent >= 0f) {
@@ -453,7 +462,12 @@ internal fun YouTubeActionPillsRow(
                             AppLoadingIndicator(Modifier.size(16.dp))
                         }
                     Downloads.Status.PAUSED ->
-                        Icon(SolarIcons.LineDuotone.Pause.imageVector, null, tint = cs.onSurface, modifier = Modifier.size(16.dp))
+                        Icon(
+                            SolarIcons.LineDuotone.Pause.imageVector,
+                            null,
+                            tint = cs.onSurface,
+                            modifier = Modifier.size(16.dp),
+                        )
                     Downloads.Status.COMPLETED ->
                         Icon(
                             SolarIcons.LineDuotone.CheckCircle.imageVector,
@@ -462,7 +476,12 @@ internal fun YouTubeActionPillsRow(
                             modifier = Modifier.size(18.dp),
                         )
                     Downloads.Status.FAILED ->
-                        Icon(SolarIcons.LineDuotone.DangerCircle.imageVector, null, tint = cs.error, modifier = Modifier.size(18.dp))
+                        Icon(
+                            SolarIcons.LineDuotone.DangerCircle.imageVector,
+                            null,
+                            tint = cs.error,
+                            modifier = Modifier.size(18.dp),
+                        )
                 }
                 Text(
                     dlLabel,

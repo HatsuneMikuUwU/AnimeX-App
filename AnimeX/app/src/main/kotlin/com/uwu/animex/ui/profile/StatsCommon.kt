@@ -51,7 +51,6 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.CompactErrorState
 import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
-import io.github.wolfeleo2.solaricons.SolarIcons
 import java.util.Locale
 import kotlin.math.roundToLong
 

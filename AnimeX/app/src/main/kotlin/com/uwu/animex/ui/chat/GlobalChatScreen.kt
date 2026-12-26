@@ -220,7 +220,7 @@ fun GlobalChatScreen(
                         val _ =
                             runCatching {
                                 if (event.animate) {
-                                listState.animateScrollToItem(event.index)
+                                    listState.animateScrollToItem(event.index)
                                 } else {
                                     listState.scrollToItem(event.index)
                                 }

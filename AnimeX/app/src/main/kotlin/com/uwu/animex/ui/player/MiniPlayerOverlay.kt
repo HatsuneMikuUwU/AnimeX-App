@@ -57,9 +57,9 @@ import io.github.wolfeleo2.solaricons.lineduotone.Play
 import io.github.wolfeleo2.solaricons.lineduotone.Restart
 import io.github.wolfeleo2.solaricons.lineduotone.Rows2
 import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
-import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 @Composable
 internal fun MiniPlayerOverlay(
@@ -574,7 +574,11 @@ private fun MiniPlayerControlRow(
                 shapes = IconButtonDefaults.shapes(),
                 colors = tonalColors,
             ) {
-                Icon(SolarIcons.LineDuotone.SkipNext.imageVector, contentDescription = null, modifier = Modifier.size(nextIconSize))
+                Icon(
+                    SolarIcons.LineDuotone.SkipNext.imageVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(nextIconSize),
+                )
             }
         }
 
