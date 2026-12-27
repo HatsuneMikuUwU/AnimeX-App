@@ -371,7 +371,8 @@ fun PlayerScreen(
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val inPip by PipHelper.inPip.collectAsStateWithLifecycle()
-    val fullscreen = expanded && (isDirectMode || isLandscape || inPip)
+    val fullscreen = expanded && (isLandscape || inPip)
+    val awaitingDirectLandscape = isDirectMode && expanded && !isLandscape && !inPip
     val orientationPref by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val miniFloating by PlayerPrefs.miniPlayerFloating.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
@@ -383,19 +384,32 @@ fun PlayerScreen(
         }
     }
 
+    DisposableEffect(activity, expanded, isDirectMode, orientationPref, inPip) {
+        if (isDirectMode) {
+            if (expanded && !inPip) {
+                val target =
+                    if (orientationPref == PlayerOrientation.ReverseLandscape) {
+                        ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
+                    } else {
+                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    }
+                manualLock = target
+                activity?.requestedOrientation = target
+                setFullscreen(activity, PlayerPrefs.playerFullscreen.value)
+            } else {
+                manualLock = null
+                applyPlayerOrientation(activity, false)
+                setFullscreen(activity, false)
+            }
+        }
+        onDispose {}
+    }
+
     LaunchedEffect(orientationPref, manualLock, expanded, isDirectMode) {
+        if (isDirectMode) return@LaunchedEffect
         if (!expanded) {
             manualLock = null
             applyPlayerOrientation(activity, false)
-        } else if (isDirectMode) {
-            val target =
-                if (orientationPref == PlayerOrientation.ReverseLandscape) {
-                    ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
-                } else {
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                }
-            manualLock = target
-            activity?.requestedOrientation = target
         } else if (manualLock == null) {
             applyPlayerOrientation(activity, true)
         }
@@ -835,15 +849,19 @@ fun PlayerScreen(
         }
 
     val expandAnim = remember { Animatable(if (expanded) 1f else 0f) }
-    LaunchedEffect(expanded) {
-        expandAnim.animateTo(
-            targetValue = if (expanded) 1f else 0f,
-            animationSpec =
-                spring(
-                    dampingRatio = 0.88f,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-        )
+    LaunchedEffect(expanded, isDirectMode) {
+        if (expanded && isDirectMode) {
+            expandAnim.snapTo(1f)
+        } else {
+            expandAnim.animateTo(
+                targetValue = if (expanded) 1f else 0f,
+                animationSpec =
+                    spring(
+                        dampingRatio = 0.88f,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+            )
+        }
     }
     val expandFrac = if (fullscreen) 1f else expandAnim.value.coerceIn(0f, 1f)
     val isMinimizedVisual = expandFrac < 0.55f
@@ -1163,7 +1181,7 @@ fun PlayerScreen(
                 1f
             }
 
-        if (expandFrac > 0.02f && !fullscreen) {
+        if (expandFrac > 0.02f && !fullscreen && !awaitingDirectLandscape) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -1214,7 +1232,7 @@ fun PlayerScreen(
                         } else {
                             Modifier
                         },
-                    ).graphicsLayer { alpha = dismissFade },
+                    ).graphicsLayer { alpha = if (awaitingDirectLandscape) 0f else dismissFade },
         ) {
             Box(Modifier.fillMaxSize()) {
                 if (!fullscreen && expandFrac > 0.01f) {

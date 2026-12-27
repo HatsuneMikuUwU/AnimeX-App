@@ -1235,6 +1235,26 @@ fun PlayerChrome(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
+                                } else if (directMediaMode && title.contains(" - ")) {
+                                    val themeHeading = title.substringAfterLast(" - ", title)
+                                    val themeAnime = title.substringBeforeLast(" - ", "")
+                                    Text(
+                                        text = themeHeading,
+                                        style = MaterialTheme.typography.titleLarge.copy(shadow = PlayerTextShadow),
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (themeAnime.isNotBlank()) {
+                                        Text(
+                                            text = themeAnime,
+                                            style = MaterialTheme.typography.bodyMedium.copy(shadow = PlayerTextShadow),
+                                            color = Color.White.copy(alpha = 0.9f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 } else {
                                     Text(
                                         text = animeName,
