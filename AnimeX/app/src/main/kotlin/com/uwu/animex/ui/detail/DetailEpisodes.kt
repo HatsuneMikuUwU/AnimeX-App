@@ -156,6 +156,8 @@ internal fun EpisodeListContent(
     val charactersLoading = sideUi.charactersLoading
     val trailers = sideUi.trailers.ifEmpty { initialTrailers }
     val trailersLoading = sideUi.trailersLoading
+    val themes = sideUi.themes
+    val themesLoading = sideUi.themesLoading
     val oldest = episodeSort == EpisodeSort.Oldest
     val synced = rememberSyncedWatched(id, movie?.id)
     val source = synced.source
@@ -632,7 +634,10 @@ internal fun EpisodeListContent(
     }
 
     LaunchedEffect(movie?.id, movie?.title) {
-        if (movie != null) viewModel.loadCharacters(movie)
+        if (movie != null) {
+            viewModel.loadCharacters(movie)
+            viewModel.loadThemes(movie)
+        }
     }
 
     val episodeFallbackImage =
@@ -680,6 +685,13 @@ internal fun EpisodeListContent(
                     }
                     item(key = "trailers", contentType = "trailers") {
                         TrailerRow(trailers = trailers, loading = trailersLoading)
+                    }
+                    item(key = "themes", contentType = "themes") {
+                        DetailThemesSection(
+                            movie = movie,
+                            themes = themes,
+                            loading = themesLoading,
+                        )
                     }
                     item(key = "header-spacer") {
                         val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()

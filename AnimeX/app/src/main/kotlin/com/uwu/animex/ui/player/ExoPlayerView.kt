@@ -124,6 +124,7 @@ internal fun ExoView(
     epIndex: String?,
     initialPositionMs: Long?,
     resize: PlayerResize,
+    saveHistory: Boolean = true,
     isFinished: () -> Boolean,
     onEnded: () -> Unit,
     onProgressSaved: (crossedDone: Boolean) -> Unit = {},
@@ -217,7 +218,8 @@ internal fun ExoView(
         val start =
             if (!appliedResume) {
                 appliedResume = true
-                initialPositionMs?.coerceAtLeast(0L) ?: Progress.resumePosition(epId)
+                initialPositionMs?.coerceAtLeast(0L)
+                    ?: if (saveHistory) Progress.resumePosition(epId) else 0L
             } else {
                 0L
             }
@@ -254,7 +256,8 @@ internal fun ExoView(
             }
         }
     }
-    LaunchedEffect(player) {
+    LaunchedEffect(player, saveHistory) {
+        if (!saveHistory) return@LaunchedEffect
         while (true) {
             delay(5_000)
             if (player.isPlaying && !latestIsFinished()) {
@@ -271,6 +274,7 @@ internal fun ExoView(
         val listener =
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (!saveHistory) return
                     if (isPlaying) {
                         History.commit(epId, movieId)
                     } else if (player.playbackState == Player.STATE_READY && !player.playWhenReady) {
@@ -320,7 +324,7 @@ internal fun ExoView(
             retryJob?.cancel()
             retryJob = null
             player.removeListener(listener)
-            if (PlaybackSessions.current?.player === player && !latestIsFinished()) {
+            if (saveHistory && PlaybackSessions.current?.player === player && !latestIsFinished()) {
                 val crossed = Progress.save(epId, player.currentPosition, player.duration)
                 latestOnProgressSaved(crossed)
                 Progress.flush()

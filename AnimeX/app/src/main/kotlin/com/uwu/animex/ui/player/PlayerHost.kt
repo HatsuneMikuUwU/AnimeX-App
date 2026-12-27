@@ -89,6 +89,9 @@ internal class ExoTarget(
 )
 
 internal fun Server.label(): String {
+    if (domain == "animethemes") {
+        return name?.takeIf { it.isNotBlank() } ?: quality.orEmpty()
+    }
     val source = "AnimeX"
     return listOfNotNull(source, quality).joinToString(" ") + if (isDirect) "" else " · Embed"
 }
@@ -123,6 +126,8 @@ fun PlayerHost(
                 movieId = req.movieId,
                 epIndex = req.epIndex,
                 startAtMs = req.startAtMs,
+                directServers = req.directServers,
+                initialServerIndex = req.initialServerIndex,
                 requestNonce = req.nonce,
                 expanded = expanded,
                 miniBottomClearance = bottomClearance,

@@ -3,6 +3,7 @@ package com.uwu.animex.ui.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.tv.NobarMiniController
@@ -13,6 +14,8 @@ data class PlayerSessionRequest(
     val movieId: String? = null,
     val epIndex: String? = null,
     val startAtMs: Long? = null,
+    val directServers: List<Server> = emptyList(),
+    val initialServerIndex: Int = 0,
     val nonce: Long = System.nanoTime(),
 )
 
@@ -86,6 +89,40 @@ object MiniPlayerController {
                 movieId = cleanMovieId,
                 epIndex = normalizedIndex,
                 startAtMs = startAtMs?.takeIf { it >= 0L },
+            )
+        expanded = true
+    }
+
+    fun openDirect(
+        mediaId: String,
+        title: String,
+        subtitle: String,
+        animeTitle: String,
+        servers: List<Server>,
+        initialServerIndex: Int = 0,
+        movieId: String? = null,
+        poster: String? = null,
+    ) {
+        val cleanId = mediaId.trim()
+        if (cleanId.isEmpty() || servers.isEmpty()) return
+        NobarMiniController.close()
+        val cleanMovieId = movieId?.trim()?.takeIf { it.isNotEmpty() }
+        val safeIdx = initialServerIndex.coerceIn(0, servers.lastIndex)
+
+        currentEpId = cleanId
+        currentAnimeTitle = animeTitle.trim().ifBlank { title }
+        currentEpisodeTitle = subtitle.trim().ifBlank { title }
+        currentEpIndex = null
+        currentPoster = poster?.trim()?.takeIf { it.isNotEmpty() }
+        request =
+            PlayerSessionRequest(
+                epId = cleanId,
+                title = title,
+                movieId = cleanMovieId,
+                epIndex = null,
+                startAtMs = 0L,
+                directServers = servers,
+                initialServerIndex = safeIdx,
             )
         expanded = true
     }

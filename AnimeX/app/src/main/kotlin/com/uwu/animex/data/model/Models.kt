@@ -133,7 +133,9 @@ data class Server(
                 type.equals("hls", true) ||
                 type.equals("mp4", true) ||
                 ".mp4" in l ||
-                ".m3u8" in l
+                ".m3u8" in l ||
+                ".webm" in l ||
+                ".ogg" in l
         }
     val qualityValue: Int get() = quality.orEmpty().filter(Char::isDigit).toIntOrNull() ?: 0
 }

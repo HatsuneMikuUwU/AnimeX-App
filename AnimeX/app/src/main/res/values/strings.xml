@@ -1526,4 +1526,10 @@
     <string name="str_font_remove_custom">Remove custom font</string>
     <string name="fmt_font_import_success">Applied custom font: %1$s</string>
     <string name="str_font_import_failed">Invalid font file. Please choose a valid .ttf or .otf file.</string>
+    <string name="str_themes_title">Opening &amp; Ending</string>
+    <string name="str_theme_play_video">Play video</string>
+    <string name="str_theme_play_audio">Audio only</string>
+    <string name="str_theme_audio_only">Audio Only</string>
+    <string name="str_theme_video_label">Video</string>
+    <string name="fmt_theme_episodes">Ep %1$s</string>
 </resources>

@@ -108,6 +108,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
 import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
 import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
+import io.github.wolfeleo2.solaricons.lineduotone.HeadphonesRound
 import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
 import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
@@ -125,6 +126,8 @@ fun PlayerScreen(
     movieId: String? = null,
     epIndex: String? = null,
     startAtMs: Long? = null,
+    directServers: List<Server> = emptyList(),
+    initialServerIndex: Int = 0,
     onBack: () -> Unit,
     onOpenAnime: (String) -> Unit = {},
     onNeedLogin: () -> Unit = {},
@@ -332,12 +335,20 @@ fun PlayerScreen(
 
     val activeEpId = curEpId
     val activeTitle = curTitle
-    LaunchedEffect(activeEpId) {
-        viewModel.loadServers(activeEpId, force = false)
+    val isDirectMode = directServers.isNotEmpty() && activeEpId == epId
+    LaunchedEffect(activeEpId, isDirectMode) {
+        if (!isDirectMode) {
+            viewModel.loadServers(activeEpId, force = false)
+        }
     }
     val rawState by viewModel.servers.collectAsStateWithLifecycle()
     val serversEpId by viewModel.serversEpId.collectAsStateWithLifecycle()
-    val state: UiState<List<Server>> = if (serversEpId == activeEpId) rawState else UiState.Loading
+    val state: UiState<List<Server>> =
+        when {
+            isDirectMode -> UiState.Ready(directServers)
+            serversEpId == activeEpId -> rawState
+            else -> UiState.Loading
+        }
     val servers: List<Server> =
         when (val s = state) {
             is UiState.Ready -> s.value
@@ -476,7 +487,11 @@ fun PlayerScreen(
         setFullscreen(activity, fullscreen && PlayerPrefs.playerFullscreen.value)
     }
 
-    var sel by rememberSaveable(requestNonce, activeEpId) { mutableIntStateOf(-1) }
+    var sel by rememberSaveable(requestNonce, activeEpId) {
+        mutableIntStateOf(
+            if (isDirectMode) initialServerIndex.coerceIn(0, (directServers.size - 1).coerceAtLeast(0)) else -1,
+        )
+    }
     var failedSel by remember(requestNonce, activeEpId) { mutableStateOf(setOf<Int>()) }
     var streamError by remember(requestNonce, activeEpId) { mutableStateOf<String?>(null) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
@@ -560,7 +575,7 @@ fun PlayerScreen(
     PlayerServerUsageReportEffect(
         playerRef = playerRef,
         activeEpId = activeEpId,
-        activeServerId = activeServerId,
+        activeServerId = if (isDirectMode) null else activeServerId,
     )
 
     fun toggleMiniPlayback() {
@@ -596,6 +611,7 @@ fun PlayerScreen(
 
     fun resolveSel(servers: List<Server>): Int {
         if (sel >= 0) return sel.coerceIn(0, servers.lastIndex)
+        if (isDirectMode) return initialServerIndex.coerceIn(0, servers.lastIndex)
 
         val activeUrl = if (PlaybackSessions.episodeId == activeEpId) PlaybackSessions.streamUrl else null
         val activeIdx = activeUrl?.let { u -> servers.indexOfFirst { it.link == u } }?.takeIf { it >= 0 }
@@ -665,9 +681,11 @@ fun PlayerScreen(
         streamError = null
         failedSel = failedSel - index
         sel = index
-        servers.getOrNull(index)?.let { picked ->
-            if (picked.isDirect && picked.qualityValue > 0) {
-                PlayerPrefs.setQuality(picked.qualityValue)
+        if (!isDirectMode) {
+            servers.getOrNull(index)?.let { picked ->
+                if (picked.isDirect && picked.qualityValue > 0) {
+                    PlayerPrefs.setQuality(picked.qualityValue)
+                }
             }
         }
         showDialog = false
@@ -832,8 +850,10 @@ fun PlayerScreen(
             epIndex = curIndex,
             initialPositionMs = initialPositionMs,
             resize = if (isMinimizedVisual) PlayerResize.Zoom else resize,
-            isFinished = { activeEpId in finishedEps.value },
+            saveHistory = !isDirectMode,
+            isFinished = { isDirectMode || activeEpId in finishedEps.value },
             onEnded = {
+                if (isDirectMode) return@ExoView
                 Progress.markDone(activeEpId)
                 applyResume(true)
 
@@ -866,6 +886,50 @@ fun PlayerScreen(
             DisposableEffect(player) {
                 onDispose { if (playerRef === player) playerRef = null }
             }
+            val resolvedPoster =
+                artworkOverride?.poster?.takeIf { it.isNotBlank() }
+                    ?: MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() }
+                    ?: artworkOverride?.cover?.takeIf { it.isNotBlank() }
+            if (isDirectMode && servers.getOrNull(fromIdx)?.id == "animethemes-audio") {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (!resolvedPoster.isNullOrBlank()) {
+                        Poster(
+                            url = resolvedPoster,
+                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.28f },
+                            radius = 0.dp,
+                        )
+                    }
+                    if (!isMinimizedVisual) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color.Black.copy(alpha = 0.55f),
+                        ) {
+                            androidx.compose.foundation.layout.Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = SolarIcons.LineDuotone.HeadphonesRound.imageVector,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = AppStrings.get(R.string.str_theme_audio_only),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             PlayerChrome(
                 player = player,
                 title = activeTitle,
@@ -893,7 +957,7 @@ fun PlayerScreen(
                 onEpisodes = { showEpisodes = true },
                 onBack = topBarBackOrMinimize,
                 epId = activeEpId,
-                onComment = if (animeinAccountEnabled) openComment else null,
+                onComment = if (!isDirectMode && animeinAccountEnabled) openComment else null,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
                 onOpenVideoEffect = { showVideoEffect = true },
@@ -938,7 +1002,7 @@ fun PlayerScreen(
                     if (crossedDone) applyResume(true)
                 },
                 loadStamps = { durMs ->
-                    if (!PlayerPrefs.aniSkipEnabled.value) {
+                    if (isDirectMode || !PlayerPrefs.aniSkipEnabled.value) {
                         emptyList()
                     } else {
                         val malId = Mal.malIdFor(curMovieId) ?: MalIdLookup.find(curMovieId)

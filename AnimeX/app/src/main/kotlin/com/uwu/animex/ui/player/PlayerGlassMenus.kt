@@ -28,6 +28,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Flask
 import io.github.wolfeleo2.solaricons.lineduotone.FlipHorizontal
 import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.Grid2x2
+import io.github.wolfeleo2.solaricons.lineduotone.HeadphonesRound
 import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
 import io.github.wolfeleo2.solaricons.lineduotone.MagicWand
 import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
@@ -167,7 +168,11 @@ internal fun QualityGlassMenu(
         options =
             servers.map { server ->
                 PlayerMenuOption(
-                    if (server.isDirect) SolarIcons.LineDuotone.HighQuality.imageVector else SolarIcons.LineDuotone.Earth.imageVector,
+                    when {
+                        server.id == "animethemes-audio" -> SolarIcons.LineDuotone.HeadphonesRound.imageVector
+                        server.isDirect -> SolarIcons.LineDuotone.HighQuality.imageVector
+                        else -> SolarIcons.LineDuotone.Earth.imageVector
+                    },
                     server.label(),
                 )
             },

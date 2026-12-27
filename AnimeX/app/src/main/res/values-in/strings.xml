@@ -1525,4 +1525,10 @@
     <string name="str_font_remove_custom">Hapus font kustom</string>
     <string name="fmt_font_import_success">Font kustom diterapkan: %1$s</string>
     <string name="str_font_import_failed">File font tidak valid. Pilih file .ttf atau .otf yang valid.</string>
+    <string name="str_themes_title">Opening &amp; Ending</string>
+    <string name="str_theme_play_video">Putar video</string>
+    <string name="str_theme_play_audio">Audio saja</string>
+    <string name="str_theme_audio_only">Audio Saja</string>
+    <string name="str_theme_video_label">Video</string>
+    <string name="fmt_theme_episodes">Ep %1$s</string>
 </resources>

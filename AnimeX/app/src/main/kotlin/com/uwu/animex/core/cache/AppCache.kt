@@ -6,6 +6,7 @@ import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.api.AnimeThemesApi
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -52,6 +53,7 @@ object AppCache {
         AnimeinProfileCache.init(app)
         UserDiskCache.init(app)
         Translator.init(app)
+        AnimeThemesApi.init(app)
     }
 
     fun trimMemory(
@@ -95,6 +97,7 @@ object AppCache {
             val _ = runCatching { FreshnessStore.trim() }
             val _ = runCatching { MalIdLookup.trim() }
             val _ = runCatching { Translator.trim() }
+            val _ = runCatching { AnimeThemesApi.trim() }
             val _ = runCatching { ClipMediaCache.trim(app) }
             val _ = runCatching { trimAniListPublicCache() }
             val _ = runCatching { trimStaleUpdates(app) }
@@ -123,6 +126,7 @@ object AppCache {
             clearAniListPublicCache()
             FreshnessStore.forgetAll()
             Translator.clearCache()
+            AnimeThemesApi.clearCache()
             SimilarRepo.clearCache()
             AnimeScoreCache.clearCache()
             TenraiApi.clearCache()

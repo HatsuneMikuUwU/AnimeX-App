@@ -16,6 +16,8 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.AnimeCharacter
+import com.uwu.animex.data.api.AnimeThemeEntry
+import com.uwu.animex.data.api.AnimeThemesApi
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -292,6 +294,8 @@ data class SideContentUi(
     val charactersLoading: Boolean = false,
     val trailers: List<Trailer> = emptyList(),
     val trailersLoading: Boolean = false,
+    val themes: List<AnimeThemeEntry> = emptyList(),
+    val themesLoading: Boolean = false,
 )
 
 class DetailViewModel(
@@ -386,7 +390,13 @@ class DetailViewModel(
     private val _episodeList = MutableStateFlow(EpisodeListUi())
     val episodeList: StateFlow<EpisodeListUi> = _episodeList.asStateFlow()
 
-    private val _side = MutableStateFlow(SideContentUi(trailers = Api.peekTrailers(animeId).orEmpty()))
+    private val _side =
+        MutableStateFlow(
+            SideContentUi(
+                trailers = Api.peekTrailers(animeId).orEmpty(),
+                themes = AnimeThemesApi.peek(animeId).orEmpty(),
+            ),
+        )
     val side: StateFlow<SideContentUi> = _side.asStateFlow()
 
     private val _aniZip = MutableStateFlow<AniZipInfo?>(null)
@@ -421,6 +431,8 @@ class DetailViewModel(
     private var mergeJob: Job? = null
     private var charactersJob: Job? = null
     private var trailersJob: Job? = null
+    private var themesJob: Job? = null
+    private var themesLoadedId: String? = null
     private var scoresJob: Job? = null
     private var scoresLoadedKey: String? = null
     private var lastScoresSource: SyncSource? = null
@@ -462,7 +474,10 @@ class DetailViewModel(
             val freshIds = initial.mapNotNull { it.id }.toHashSet()
             val merged = initial + cur.episodes.filter { it.id == null || it.id !in freshIds }
             _episodeList.update { it.copy(episodes = merged, latestNow = latestNow) }
-            payload.movie?.let { loadCharacters(it) }
+            payload.movie?.let {
+                loadCharacters(it)
+                loadThemes(it)
+            }
             return
         }
         val cached =
@@ -676,6 +691,35 @@ class DetailViewModel(
         episodeFlagsJob =
             viewModelScope.launch {
                 _episodeFlags.value = fetchTenraiEpisodeFlags(movieId)
+            }
+    }
+
+    fun loadThemes(
+        movie: Movie,
+        force: Boolean = false,
+    ) {
+        val targetId = movie.id?.trim()?.takeIf { it.isNotEmpty() } ?: movie.title?.trim().orEmpty()
+        if (targetId.isEmpty()) return
+        if (!force && themesLoadedId == targetId) return
+        themesLoadedId = targetId
+        themesJob?.cancel()
+        val cached = if (force) null else AnimeThemesApi.peek(movie.id)
+        if (cached != null) {
+            _side.update { it.copy(themes = cached, themesLoading = false) }
+            return
+        }
+        themesJob =
+            viewModelScope.launch {
+                _side.update { it.copy(themesLoading = true) }
+                val list =
+                    try {
+                        AnimeThemesApi.load(movie, force = force)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                _side.update { it.copy(themes = list, themesLoading = false) }
             }
     }
 
