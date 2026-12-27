@@ -247,7 +247,7 @@ private fun ThemeEntryRow(
         ) {
             if (hasVideo) {
                 FilledTonalIconButton(
-                    onClick = hapticClick(onPlayVideo),
+                    onClick = hapticClick { onPlayVideo() },
                     modifier = Modifier.size(36.dp),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
@@ -264,7 +264,7 @@ private fun ThemeEntryRow(
             }
             if (hasAudio) {
                 FilledTonalIconButton(
-                    onClick = hapticClick(onPlayAudio),
+                    onClick = hapticClick { onPlayAudio() },
                     modifier = Modifier.size(36.dp),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
