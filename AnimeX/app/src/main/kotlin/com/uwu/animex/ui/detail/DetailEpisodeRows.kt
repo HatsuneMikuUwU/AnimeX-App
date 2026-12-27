@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
@@ -232,8 +231,6 @@ internal fun EpisodeRow(
                         title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
                     )
                     val metaChips = extraInfo.ifEmpty { listOfNotNull(ep.key_time?.takeIf { it.isNotBlank() }) }
                     if (isFiller || isRecap || metaChips.isNotEmpty()) {

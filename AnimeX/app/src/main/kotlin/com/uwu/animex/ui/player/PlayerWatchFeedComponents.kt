@@ -525,8 +525,6 @@ private fun YouTubeEpisodeListItem(
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = if (current) cs.onPrimaryContainer else cs.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
             if (isFiller || isRecap || metaChips.isNotEmpty()) {
                 FlowRow(
