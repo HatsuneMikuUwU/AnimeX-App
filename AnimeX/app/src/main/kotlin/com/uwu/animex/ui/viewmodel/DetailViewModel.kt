@@ -494,7 +494,10 @@ class DetailViewModel(
                 oldestHasMore = cached?.hasMore ?: true,
                 latestNow = latestNow,
             )
-        payload.movie?.let { loadCharacters(it) }
+        payload.movie?.let {
+            loadCharacters(it)
+            loadThemes(it)
+        }
     }
 
     fun loadMoreEpisodes() {

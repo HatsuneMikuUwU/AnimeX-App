@@ -47,7 +47,7 @@
 <details>
 <summary><strong>📖 Detail Anime, Galeri & Komunitas</strong></summary>
 
-- **Info & Episode Lengkap**: Sinopsis + terjemahan cepat, trailer, skor/ranking AniList, season terkait, daftar karakter & *seiyuu*, serta penanda episode filler/recap (**AniZip** & **Tenrai**).
+- **Info & Episode Lengkap**: Sinopsis & judul episode dengan terjemahan cepat atau **Auto Translate**, trailer, **Opening & Ending creditless (AnimeThemes)**, skor/ranking AniList, season terkait, daftar karakter & *seiyuu*, serta penanda episode filler/recap (**AniZip** & **Tenrai**).
 - **Kontribusi & Galeri**: Lihat & vote galeri **Poster/Cover** (bisa ikut upload), cek daftar **kontributor**, dan kirim usulan **edit info anime**.
 - **Nobar & Chat**: **Nobar (Live TV)** lengkap dengan chat overlay & **reaksi emote live**, **Global Chat** (reply & lampiran kartu anime), plus diskusi anime dan komentar/balasan episode.
 
@@ -56,7 +56,7 @@
 <details>
 <summary><strong>▶️ Video Player & Download Offline</strong></summary>
 
-- **Streaming & Kontrol**: HLS multi-server dengan auto-fallback, pilih kualitas, kecepatan putar, sleep timer, efek shader video, dan **AniSkip** (auto-skip OP/ED/recap) + auto-next episode.
+- **Streaming & Kontrol**: HLS multi-server dengan auto-fallback, putar **OP/ED AnimeThemes** (video WebM & mode *Audio Only* OGG) langsung di player utama, pilih kualitas, kecepatan putar, sleep timer, efek shader video, dan **AniSkip** (auto-skip OP/ED/recap) + auto-next episode.
 - **Gestur & Multitasking**: Double-tap ±10 detik, tahan buat 2x speed, geser untuk seek/brightness/volume, **PiP**, **mini-player**, background play, kunci layar, atau lempar ke player eksternal (VLC/MX Player).
 - **Download Offline**: Jalan di background dengan progres notifikasi, kontrol **Pause / Resume / Retry / Cancel**, dan folder rapi per judul anime.
 
@@ -75,7 +75,7 @@
 <summary><strong>🎨 Tampilan, Bahasa & Sistem</strong></summary>
 
 - **Tema & Efek**: Terang/Gelap/Sistem, AMOLED, **Night Mode terjadwal**, Material You, palet M3/Expressive, override warna per role, kontras, **Blur / Progressive Blur / Liquid Glass**, background animasi, dan tema musiman.
-- **Layar & Bahasa**: Atur **refresh rate layar**, skala UI/font/poster, haptik, kurangi animasi, dan pilihan **multi-bahasa** langsung di Settings.
+- **Layar & Bahasa**: Atur **refresh rate layar**, skala UI/font/poster, haptik, kurangi animasi, pilihan **multi-bahasa**, dan **Auto Translate** langsung di Settings.
 - **Data, Jaringan & Diagnostik**: **Backup & Restore**, **DNS over HTTPS (DoH)**, domain failover otomatis, manajemen cache, serta **Crash Reporter & Crash Logs** buat bantu lapor bug.
 
 </details>
@@ -109,7 +109,7 @@
 | **Cache & DB** | 2-Tier Cache terpusat (`AppCache`, `ResponseCache`, `UserDiskCache`) · Room · SecureStore |
 | **Media & Network** | Media3 ExoPlayer (HLS/Transformer) · OkHttp 5 · WebSocket · DoH · Coil 3 · Gson |
 | **Background & Native** | WorkManager · FCM · AlarmManager · C++ / JNI (CMake / NDK) |
-| **Integrasi** | MyAnimeList · AniList · AniSkip · AniZip · Tenrai · trace.moe · Discord RPC |
+| **Integrasi** | MyAnimeList · AniList · AniSkip · AniZip · Tenrai · AnimeThemes · trace.moe · Discord RPC |
 
 ---
 

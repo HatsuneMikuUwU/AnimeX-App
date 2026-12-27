@@ -223,6 +223,11 @@ apollo {
         mapScalar("CountryCode", "kotlin.String", "com.apollographql.apollo.api.StringAdapter")
         mapScalar("FuzzyDateInt", "kotlin.Int", "com.apollographql.apollo.api.IntAdapter")
     }
+    service("animethemes") {
+        packageName.set("com.uwu.animex.graphql.animethemes")
+        srcDir("src/main/graphql-animethemes")
+        generateKotlinModels.set(true)
+    }
 }
 
 dependencies {

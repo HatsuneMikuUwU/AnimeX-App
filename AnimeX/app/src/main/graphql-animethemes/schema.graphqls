@@ -1,0 +1,103 @@
+schema {
+  query: Query
+}
+
+type Query {
+  findAnimeByExternalSite(site: ResourceSite!, id: [Int!]): [Anime]
+  animePagination(search: String, first: Int): AnimePagination
+}
+
+enum ResourceSite {
+  MAL
+  ANILIST
+}
+
+enum ThemeType {
+  OP
+  ED
+  IN
+}
+
+enum VideoSource {
+  WEB
+  RAW
+  BD
+  DVD
+  VHS
+  LD
+}
+
+type AnimePagination {
+  data: [Anime]
+}
+
+type Anime {
+  id: Int
+  slug: String
+  title: AnimeTitle
+  animethemes: [AnimeTheme]
+}
+
+type AnimeTitle {
+  romaji: String
+  english: String
+  native: String
+}
+
+type AnimeTheme {
+  id: Int
+  type: ThemeType
+  sequence: Int
+  slug: String
+  song: Song
+  animethemeentries: [AnimeThemeEntry]
+}
+
+type Song {
+  id: Int
+  title: SongTitle
+  performances: [Performance]
+}
+
+type SongTitle {
+  romaji: String
+  native: String
+}
+
+type Performance {
+  alias: String
+  artist: Artist
+}
+
+type Artist {
+  name: ArtistName
+}
+
+type ArtistName {
+  main: String
+  native: String
+}
+
+type AnimeThemeEntry {
+  version: Int
+  episodes: String
+  spoiler: Boolean
+  videos: AnimeThemeEntryVideoConnection
+}
+
+type AnimeThemeEntryVideoConnection {
+  nodes: [Video]
+}
+
+type Video {
+  id: Int
+  resolution: Int
+  nc: Boolean
+  source: VideoSource
+  link: String
+  audio: Audio
+}
+
+type Audio {
+  link: String
+}

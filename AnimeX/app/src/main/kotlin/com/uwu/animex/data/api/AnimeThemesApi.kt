@@ -3,8 +3,10 @@ package com.uwu.animex.data.api
 import android.content.Context
 import androidx.annotation.Keep
 import androidx.compose.runtime.Immutable
+import com.apollographql.apollo.ApolloClient
+import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.network.okHttpClient
 import com.google.gson.Gson
-import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
@@ -14,12 +16,16 @@ import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.RetryInterceptor
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.graphql.animethemes.FindAnimeThemesBySiteQuery
+import com.uwu.animex.graphql.animethemes.SearchAnimeThemesQuery
+import com.uwu.animex.graphql.animethemes.fragment.AnimeThemeFields
+import com.uwu.animex.graphql.animethemes.type.ResourceSite
+import com.uwu.animex.graphql.animethemes.type.ThemeType
+import com.uwu.animex.graphql.animethemes.type.VideoSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.Request
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -40,63 +46,8 @@ data class AnimeThemeEntry(
 )
 
 object AnimeThemesApi {
-    private const val BASE_URL = "https://api.animethemes.moe/anime"
-    private const val INCLUDE_PARAM =
-        "animethemes.animethemeentries.videos.audio,animethemes.song.artists"
+    private const val GRAPHQL_URL = "https://graphql.animethemes.moe/"
     private const val USER_AGENT = "AnimeX/Android"
-
-    private data class ResponsePayload(
-        val anime: List<AnimeNode>? = null,
-    )
-
-    private data class AnimeNode(
-        val id: Int? = null,
-        val name: String? = null,
-        val slug: String? = null,
-        val animethemes: List<ThemeNode>? = null,
-    )
-
-    private data class ThemeNode(
-        val id: Int? = null,
-        val type: String? = null,
-        val sequence: Int? = null,
-        val slug: String? = null,
-        val song: SongNode? = null,
-        val animethemeentries: List<EntryNode>? = null,
-    )
-
-    private data class SongNode(
-        val title: String? = null,
-        val artists: List<ArtistNode>? = null,
-    )
-
-    private data class ArtistNode(
-        val name: String? = null,
-    )
-
-    private data class EntryNode(
-        val version: Int? = null,
-        val episodes: String? = null,
-        val nsfw: Boolean? = null,
-        val spoiler: Boolean? = null,
-        val videos: List<VideoNode>? = null,
-    )
-
-    private data class VideoNode(
-        val id: Int? = null,
-        val resolution: Int? = null,
-        val nc: Boolean? = null,
-        val subbed: Boolean? = null,
-        val lyrics: Boolean? = null,
-        val source: String? = null,
-        val link: String? = null,
-        val audio: AudioNode? = null,
-        @SerializedName("tags") val tags: String? = null,
-    )
-
-    private data class AudioNode(
-        val link: String? = null,
-    )
 
     private val gson = Gson()
     private val listType = object : TypeToken<List<AnimeThemeEntry>>() {}.type
@@ -105,16 +56,26 @@ object AnimeThemesApi {
             maxEntries = 128,
             ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) },
         )
-    private val disk = JsonDiskCache(dirName = "animethemes", maxFiles = 256, gson = gson)
+    private val disk = JsonDiskCache(dirName = "animethemes_gql", maxFiles = 256, gson = gson)
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<List<AnimeThemeEntry>>>()
 
-    private val http =
+    private val okHttp by lazy {
         NetworkModule.client
             .newBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .apply { interceptors().removeAll { it is RetryInterceptor } }
             .build()
+    }
+
+    private val apollo by lazy {
+        ApolloClient
+            .Builder()
+            .serverUrl(GRAPHQL_URL)
+            .okHttpClient(okHttp)
+            .addHttpHeader("User-Agent", USER_AGENT)
+            .build()
+    }
 
     fun init(context: Context) {
         disk.init(context)
@@ -160,8 +121,8 @@ object AnimeThemesApi {
 
         return try {
             val resolved = fetchThemes(movie)
-            ram.put(key, resolved)
             if (resolved.isNotEmpty()) {
+                ram.put(key, resolved)
                 disk.write(key, resolved)
             }
             fresh.complete(resolved)
@@ -169,7 +130,7 @@ object AnimeThemesApi {
         } catch (e: CancellationException) {
             fresh.cancel(e)
             throw e
-        } catch (t: Throwable) {
+        } catch (_: Throwable) {
             fresh.complete(emptyList())
             emptyList()
         } finally {
@@ -179,16 +140,23 @@ object AnimeThemesApi {
 
     private suspend fun fetchThemes(movie: Movie): List<AnimeThemeEntry> {
         val movieId = movie.id?.trim()?.takeIf { it.isNotEmpty() }
+        val cachedIds = movieId?.let { MalIdLookup.cachedIds(it) }
         val malId =
             movieId?.let { id ->
                 Mal.malIdFor(id)
-                    ?: MalIdLookup.cachedIds(id)?.malId
+                    ?: cachedIds?.malId
                     ?: MalIdLookup.find(id)
             }
 
         if (malId != null && malId > 0) {
-            val byMal = fetchByMalId(malId)
+            val byMal = fetchByExternalSite(ResourceSite.MAL, malId)
             if (byMal.isNotEmpty()) return byMal
+        }
+
+        val aniId = cachedIds?.aniId ?: movieId?.let { MalIdLookup.cachedIds(it)?.aniId }
+        if (aniId != null && aniId > 0) {
+            val byAni = fetchByExternalSite(ResourceSite.ANILIST, aniId)
+            if (byAni.isNotEmpty()) return byAni
         }
 
         val queryTitle =
@@ -201,92 +169,107 @@ object AnimeThemesApi {
         return fetchByTitle(queryTitle)
     }
 
-    private suspend fun fetchByMalId(malId: Int): List<AnimeThemeEntry> =
+    private suspend fun fetchByExternalSite(
+        site: ResourceSite,
+        externalId: Int,
+    ): List<AnimeThemeEntry> =
         withContext(Dispatchers.IO) {
-            val url =
-                BASE_URL
-                    .toHttpUrl()
-                    .newBuilder()
-                    .addQueryParameter("filter[has]", "resources")
-                    .addQueryParameter("filter[site]", "MyAnimeList")
-                    .addQueryParameter("filter[external_id]", malId.toString())
-                    .addQueryParameter("include", INCLUDE_PARAM)
-                    .build()
-            val node = executeQuery(url)?.firstOrNull() ?: return@withContext emptyList()
+            val response =
+                runCatching {
+                    apollo
+                        .query(
+                            FindAnimeThemesBySiteQuery(
+                                site = site,
+                                ids = Optional.present(listOf(externalId)),
+                            ),
+                        ).execute()
+                }.getOrNull() ?: return@withContext emptyList()
+            val node =
+                response.data
+                    ?.findAnimeByExternalSite
+                    ?.firstOrNull()
+                    ?.animeThemeFields
+                    ?: return@withContext emptyList()
             mapThemes(node)
         }
 
     private suspend fun fetchByTitle(title: String): List<AnimeThemeEntry> =
         withContext(Dispatchers.IO) {
-            val url =
-                BASE_URL
-                    .toHttpUrl()
-                    .newBuilder()
-                    .addQueryParameter("q", title)
-                    .addQueryParameter("page[size]", "5")
-                    .addQueryParameter("include", INCLUDE_PARAM)
-                    .build()
-            val candidates = executeQuery(url).orEmpty()
+            val response =
+                runCatching {
+                    apollo.query(SearchAnimeThemesQuery(q = title)).execute()
+                }.getOrNull() ?: return@withContext emptyList()
+            val candidates =
+                response.data
+                    ?.animePagination
+                    ?.data
+                    .orEmpty()
+                    .mapNotNull { it?.animeThemeFields }
             if (candidates.isEmpty()) return@withContext emptyList()
 
             val normTarget = normalize(title)
             val best =
-                candidates.firstOrNull { normalize(it.name.orEmpty()) == normTarget }
-                    ?: candidates.firstOrNull {
-                        val n = normalize(it.name.orEmpty())
+                candidates.firstOrNull { node ->
+                    val titles = listOfNotNull(node.title?.romaji, node.title?.english)
+                    titles.any { normalize(it) == normTarget }
+                } ?: candidates.firstOrNull { node ->
+                    val titles = listOfNotNull(node.title?.romaji, node.title?.english)
+                    titles.any {
+                        val n = normalize(it)
                         n.isNotEmpty() && (n.contains(normTarget) || normTarget.contains(n))
                     }
-                    ?: candidates.first()
+                } ?: candidates.first()
             mapThemes(best)
         }
 
-    private fun executeQuery(url: okhttp3.HttpUrl): List<AnimeNode>? {
-        val req =
-            Request
-                .Builder()
-                .url(url)
-                .header("Accept", "application/json")
-                .header("User-Agent", USER_AGENT)
-                .get()
-                .build()
-        return runCatching {
-            http.newCall(req).execute().use { res ->
-                if (!res.isSuccessful) return@use null
-                gson.fromJson(res.body.string(), ResponsePayload::class.java)?.anime
-            }
-        }.getOrNull()
-    }
-
-    private fun mapThemes(anime: AnimeNode): List<AnimeThemeEntry> {
-        val themes = anime.animethemes.orEmpty()
+    private fun mapThemes(anime: AnimeThemeFields): List<AnimeThemeEntry> {
+        val themes = anime.animethemes.orEmpty().filterNotNull()
         if (themes.isEmpty()) return emptyList()
 
         val mapped =
             themes.mapNotNull { theme ->
-                val type = theme.type?.trim()?.uppercase()?.takeIf { it == "OP" || it == "ED" } ?: return@mapNotNull null
+                val type =
+                    when (theme.type) {
+                        ThemeType.OP -> "OP"
+                        ThemeType.ED -> "ED"
+                        else -> return@mapNotNull null
+                    }
                 val seq = (theme.sequence ?: 1).coerceAtLeast(1)
                 val slug = theme.slug?.trim()?.takeIf { it.isNotEmpty() } ?: "$type$seq"
-                val entries = theme.animethemeentries.orEmpty()
+                val entries = theme.animethemeentries.orEmpty().filterNotNull()
                 val bestEntry = selectBestEntry(entries)
-                val bestVideo = selectBestVideo(bestEntry?.videos.orEmpty())
-                val videoUrl = bestVideo?.link?.trim()?.takeIf { it.startsWith("http") }
-                val audioUrl = bestVideo?.audio?.link?.trim()?.takeIf { it.startsWith("http") }
+                val bestVideo =
+                    selectBestVideo(bestEntry?.videos?.nodes.orEmpty().filterNotNull())
+                        ?: return@mapNotNull null
+                val videoUrl = bestVideo.link?.trim()?.takeIf { it.startsWith("http") }
+                val audioUrl = bestVideo.audio?.link?.trim()?.takeIf { it.startsWith("http") }
                 if (videoUrl == null && audioUrl == null) return@mapNotNull null
 
-                val songTitle = theme.song?.title?.trim()?.takeIf { it.isNotEmpty() } ?: slug
+                val songTitle =
+                    theme.song?.title?.romaji?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: theme.song?.title?.native?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: slug
                 val artists =
                     theme.song
-                        ?.artists
+                        ?.performances
                         .orEmpty()
-                        .mapNotNull { it.name?.trim()?.takeIf { name -> name.isNotEmpty() } }
-                        .distinct()
+                        .filterNotNull()
+                        .mapNotNull { perf ->
+                            perf.alias?.trim()?.takeIf { it.isNotEmpty() }
+                                ?: perf.artist?.name?.main?.trim()?.takeIf { it.isNotEmpty() }
+                        }.distinct()
                         .joinToString(", ")
                 val episodes = bestEntry?.episodes?.trim().orEmpty()
                 val resolution = bestVideo.resolution ?: 0
+                val sourceLabel =
+                    when (bestVideo.source) {
+                        null, VideoSource.UNKNOWN__ -> null
+                        else -> bestVideo.source.rawValue
+                    }
                 val tagParts =
                     buildList {
                         if (bestVideo.nc == true) add("NC")
-                        bestVideo.source?.trim()?.takeIf { it.isNotEmpty() }?.let { add(it) }
+                        sourceLabel?.takeIf { it.isNotEmpty() }?.let { add(it) }
                         if (resolution > 0) add("${resolution}p")
                     }
 
@@ -314,11 +297,12 @@ object AnimeThemesApi {
         )
     }
 
-    private fun selectBestEntry(entries: List<EntryNode>): EntryNode? {
+    private fun selectBestEntry(entries: List<AnimeThemeFields.Animethemeentry>): AnimeThemeFields.Animethemeentry? {
         if (entries.isEmpty()) return null
         return entries.maxByOrNull { entry ->
-            val hasPlayable = entry.videos.orEmpty().any { !it.link.isNullOrBlank() || !it.audio?.link.isNullOrBlank() }
-            val hasNc = entry.videos.orEmpty().any { it.nc == true }
+            val vids = entry.videos?.nodes.orEmpty().filterNotNull()
+            val hasPlayable = vids.any { !it.link.isNullOrBlank() || !it.audio?.link.isNullOrBlank() }
+            val hasNc = vids.any { it.nc == true }
             val notSpoiler = entry.spoiler != true
             val ver = entry.version ?: 1
             (if (hasPlayable) 10_000 else 0) +
@@ -328,14 +312,14 @@ object AnimeThemesApi {
         }
     }
 
-    private fun selectBestVideo(videos: List<VideoNode>): VideoNode? {
+    private fun selectBestVideo(videos: List<AnimeThemeFields.Node>): AnimeThemeFields.Node? {
         if (videos.isEmpty()) return null
         return videos.maxByOrNull { video ->
             val hasLink = !video.link.isNullOrBlank()
             val hasAudio = !video.audio?.link.isNullOrBlank()
             val isNc = video.nc == true
-            val isBd = video.source.equals("BD", ignoreCase = true)
-            val isWeb = video.source.equals("WEB", ignoreCase = true)
+            val isBd = video.source == VideoSource.BD
+            val isWeb = video.source == VideoSource.WEB
             val res = (video.resolution ?: 0).coerceIn(0, 2160)
             (if (hasLink) 100_000 else 0) +
                 (if (hasAudio) 20_000 else 0) +

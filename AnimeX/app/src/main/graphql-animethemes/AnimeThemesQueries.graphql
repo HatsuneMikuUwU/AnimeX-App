@@ -1,0 +1,59 @@
+fragment AnimeThemeFields on Anime {
+  id
+  slug
+  title {
+    romaji
+    english
+  }
+  animethemes {
+    id
+    type
+    sequence
+    slug
+    song {
+      title {
+        romaji
+        native
+      }
+      performances {
+        alias
+        artist {
+          name {
+            main
+          }
+        }
+      }
+    }
+    animethemeentries {
+      version
+      episodes
+      spoiler
+      videos {
+        nodes {
+          id
+          resolution
+          nc
+          source
+          link
+          audio {
+            link
+          }
+        }
+      }
+    }
+  }
+}
+
+query FindAnimeThemesBySite($site: ResourceSite!, $ids: [Int!]) {
+  findAnimeByExternalSite(site: $site, id: $ids) {
+    ...AnimeThemeFields
+  }
+}
+
+query SearchAnimeThemes($q: String!) {
+  animePagination(search: $q, first: 5) {
+    data {
+      ...AnimeThemeFields
+    }
+  }
+}
