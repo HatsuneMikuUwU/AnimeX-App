@@ -107,6 +107,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
 import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
 import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import io.github.wolfeleo2.solaricons.lineduotone.MusicNote
 import io.github.wolfeleo2.solaricons.lineduotone.VideoLibrary
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -1024,8 +1025,16 @@ fun PlayerChrome(
                             }
                             if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
                                 PillButton(
-                                    SolarIcons.LineDuotone.VideoLibrary.imageVector,
-                                    AppStrings.get(R.string.str_episode),
+                                    if (directMediaMode) {
+                                        SolarIcons.LineDuotone.MusicNote.imageVector
+                                    } else {
+                                        SolarIcons.LineDuotone.VideoLibrary.imageVector
+                                    },
+                                    if (directMediaMode) {
+                                        AppStrings.get(R.string.str_themes_title)
+                                    } else {
+                                        AppStrings.get(R.string.str_episode)
+                                    },
                                 ) {
                                     visible = false
                                     onEpisodes()
@@ -1331,7 +1340,7 @@ fun PlayerChrome(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (!directMediaMode) {
+                            if (!directMediaMode || hasPrev || hasNext) {
                                 OverlayButton(
                                     onClick = {
                                         onPrev()
@@ -1395,7 +1404,7 @@ fun PlayerChrome(
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
-                            if (!directMediaMode) {
+                            if (!directMediaMode || hasPrev || hasNext) {
                                 OverlayButton(
                                     onClick = {
                                         onNext()

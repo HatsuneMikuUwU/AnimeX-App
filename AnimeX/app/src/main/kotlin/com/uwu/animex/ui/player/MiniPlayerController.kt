@@ -3,10 +3,20 @@ package com.uwu.animex.ui.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.tv.NobarMiniController
+
+data class DirectMediaItem(
+    val id: String,
+    val title: String,
+    val label: String,
+    val badge: String,
+    val servers: List<Server>,
+    val initialServerIndex: Int = 0,
+)
 
 data class PlayerSessionRequest(
     val epId: String,
@@ -16,6 +26,8 @@ data class PlayerSessionRequest(
     val startAtMs: Long? = null,
     val directServers: List<Server> = emptyList(),
     val initialServerIndex: Int = 0,
+    val directPlaylist: List<DirectMediaItem> = emptyList(),
+    val directPlaylistIndex: Int = 0,
     val nonce: Long = System.nanoTime(),
 )
 
@@ -103,12 +115,16 @@ object MiniPlayerController {
         movieId: String? = null,
         poster: String? = null,
         startExpanded: Boolean = true,
+        playlist: List<DirectMediaItem> = emptyList(),
+        playlistIndex: Int = 0,
     ) {
         val cleanId = mediaId.trim()
         if (cleanId.isEmpty() || servers.isEmpty()) return
         NobarMiniController.close()
         val cleanMovieId = movieId?.trim()?.takeIf { it.isNotEmpty() }
         val safeIdx = initialServerIndex.coerceIn(0, servers.lastIndex)
+        val safePlaylistIdx =
+            if (playlist.isNotEmpty()) playlistIndex.coerceIn(0, playlist.lastIndex) else 0
 
         currentEpId = cleanId
         currentAnimeTitle = animeTitle.trim().ifBlank { title }
@@ -124,8 +140,50 @@ object MiniPlayerController {
                 startAtMs = 0L,
                 directServers = servers,
                 initialServerIndex = safeIdx,
+                directPlaylist = playlist,
+                directPlaylistIndex = safePlaylistIdx,
             )
         expanded = startExpanded
+    }
+
+    fun selectDirectPlaylistIndex(
+        index: Int,
+        preferredServerId: String? = null,
+    ) {
+        val active = request ?: return
+        val list = active.directPlaylist
+        if (index !in list.indices) return
+        val item = list[index]
+        if (item.servers.isEmpty()) return
+        val effectivePref =
+            when {
+                preferredServerId == "animethemes-audio" ||
+                    preferredServerId == "animethemes-video" ->
+                    if (PlayerPrefs.themeAudioOnly.value) "animethemes-audio" else "animethemes-video"
+                preferredServerId != null -> preferredServerId
+                PlayerPrefs.themeAudioOnly.value -> "animethemes-audio"
+                else -> null
+            }
+        val resolvedIdx =
+            effectivePref
+                ?.let { pref -> item.servers.indexOfFirst { it.id == pref }.takeIf { it >= 0 } }
+                ?: item.initialServerIndex.coerceIn(0, item.servers.lastIndex)
+
+        currentEpId = item.id
+        currentEpisodeTitle = item.badge
+        currentEpIndex = null
+        request =
+            PlayerSessionRequest(
+                epId = item.id,
+                title = item.title,
+                movieId = active.movieId,
+                epIndex = null,
+                startAtMs = 0L,
+                directServers = item.servers,
+                initialServerIndex = resolvedIdx,
+                directPlaylist = list,
+                directPlaylistIndex = index,
+            )
     }
 
     fun syncMetadata(

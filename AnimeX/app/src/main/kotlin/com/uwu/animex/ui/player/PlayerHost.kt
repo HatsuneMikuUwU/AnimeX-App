@@ -128,6 +128,8 @@ fun PlayerHost(
                 startAtMs = req.startAtMs,
                 directServers = req.directServers,
                 initialServerIndex = req.initialServerIndex,
+                directPlaylist = req.directPlaylist,
+                directPlaylistIndex = req.directPlaylistIndex,
                 requestNonce = req.nonce,
                 expanded = expanded,
                 miniBottomClearance = bottomClearance,

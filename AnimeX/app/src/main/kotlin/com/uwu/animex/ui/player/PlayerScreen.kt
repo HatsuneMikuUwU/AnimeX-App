@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -110,6 +111,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
 import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
 import io.github.wolfeleo2.solaricons.lineduotone.HeadphonesRound
 import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
+import io.github.wolfeleo2.solaricons.lineduotone.MusicNote
 import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
 import kotlinx.coroutines.delay
@@ -128,6 +130,8 @@ fun PlayerScreen(
     startAtMs: Long? = null,
     directServers: List<Server> = emptyList(),
     initialServerIndex: Int = 0,
+    directPlaylist: List<DirectMediaItem> = emptyList(),
+    directPlaylistIndex: Int = 0,
     onBack: () -> Unit,
     onOpenAnime: (String) -> Unit = {},
     onNeedLogin: () -> Unit = {},
@@ -336,6 +340,9 @@ fun PlayerScreen(
     val activeEpId = curEpId
     val activeTitle = curTitle
     val isDirectMode = directServers.isNotEmpty() && activeEpId == epId
+    val hasDirectPrev = isDirectMode && directPlaylistIndex > 0
+    val hasDirectNext = isDirectMode && directPlaylistIndex in 0 until directPlaylist.lastIndex
+    val nextDirectItem = if (hasDirectNext) directPlaylist[directPlaylistIndex + 1] else null
     LaunchedEffect(activeEpId, isDirectMode) {
         if (!isDirectMode) {
             viewModel.loadServers(activeEpId, force = false)
@@ -709,7 +716,12 @@ fun PlayerScreen(
         streamError = null
         failedSel = failedSel - index
         sel = index
-        if (!isDirectMode) {
+        if (isDirectMode) {
+            when (servers.getOrNull(index)?.id) {
+                "animethemes-audio" -> PlayerPrefs.setThemeAudioOnly(true)
+                "animethemes-video" -> PlayerPrefs.setThemeAudioOnly(false)
+            }
+        } else {
             servers.getOrNull(index)?.let { picked ->
                 if (picked.isDirect && picked.qualityValue > 0) {
                     PlayerPrefs.setQuality(picked.qualityValue)
@@ -959,6 +971,18 @@ fun PlayerScreen(
                                 )
                             }
                         }
+                    } else {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.55f),
+                        ) {
+                            Icon(
+                                imageVector = SolarIcons.LineDuotone.MusicNote.imageVector,
+                                contentDescription = AppStrings.get(R.string.str_theme_audio_only),
+                                tint = Color.White,
+                                modifier = Modifier.padding(7.dp).size(18.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -979,13 +1003,35 @@ fun PlayerScreen(
                     sleepAfterEpisode = afterEp
                 },
                 onSleepExpired = { autoNext = null },
-                hasNext = !isDirectMode && nextEp != null,
-                onNext = goNext,
-                hasPrev = !isDirectMode && prevEp != null,
-                onPrev = goPrev,
+                hasNext = if (isDirectMode) hasDirectNext else nextEp != null,
+                onNext = {
+                    if (isDirectMode) {
+                        if (hasDirectNext) {
+                            MiniPlayerController.selectDirectPlaylistIndex(
+                                directPlaylistIndex + 1,
+                                currentServer?.id,
+                            )
+                        }
+                    } else {
+                        goNext()
+                    }
+                },
+                hasPrev = if (isDirectMode) hasDirectPrev else prevEp != null,
+                onPrev = {
+                    if (isDirectMode) {
+                        if (hasDirectPrev) {
+                            MiniPlayerController.selectDirectPlaylistIndex(
+                                directPlaylistIndex - 1,
+                                currentServer?.id,
+                            )
+                        }
+                    } else {
+                        goPrev()
+                    }
+                },
                 hasSources = servers.size > 1,
                 onSources = { showDialog = true },
-                hasEpisodes = !isDirectMode && curMovieId != null,
+                hasEpisodes = if (isDirectMode) directPlaylist.isNotEmpty() else curMovieId != null,
                 onEpisodes = { showEpisodes = true },
                 onBack = topBarBackOrMinimize,
                 epId = activeEpId,
@@ -1062,7 +1108,9 @@ fun PlayerScreen(
                 epIndex = curIndex,
                 epTitle = translatedCurEpTitle,
                 nextEpLabel =
-                    if (isDirectMode) null else nextEp?.let { nxt ->
+                    if (isDirectMode) {
+                        nextDirectItem?.let { AppStrings.get(R.string.nobar_next_up) + " · " + it.label }
+                    } else nextEp?.let { nxt ->
                         val epLbl = nxt.index?.takeIf { it.isNotBlank() }?.let {
                             AppStrings.get(R.string.nobar_episode_label, it)
                         }
@@ -1535,7 +1583,7 @@ fun PlayerScreen(
                         miniBuffering = miniSnapshot.buffering,
                         miniEnded = miniSnapshot.ended,
                         miniPlayWhenReady = miniSnapshot.playWhenReady,
-                        showNext = showNext,
+                        showNext = if (isDirectMode) hasDirectNext else showNext,
                         miniTonalBtnContainer = miniTonalBtnContainer,
                         collapseDistPx = collapseDistPx,
                         screenWPx = screenWPx,
@@ -1553,7 +1601,18 @@ fun PlayerScreen(
                         animScope = animScope,
                         onExpand = onExpand,
                         onTogglePlayback = { toggleMiniPlayback() },
-                        onNext = { goNext() },
+                        onNext = {
+                            if (isDirectMode) {
+                                if (hasDirectNext) {
+                                    MiniPlayerController.selectDirectPlaylistIndex(
+                                        directPlaylistIndex + 1,
+                                        currentServer?.id,
+                                    )
+                                }
+                            } else {
+                                goNext()
+                            }
+                        },
                         onClose = { closeCompletely() },
                     )
                 }
@@ -1575,6 +1634,12 @@ fun PlayerScreen(
             onPickEpisode = {
                 showEpisodes = false
                 switchTo(it, false)
+            },
+            directPlaylist = if (isDirectMode) directPlaylist else emptyList(),
+            directPlaylistIndex = directPlaylistIndex,
+            onPickDirectIndex = { idx ->
+                showEpisodes = false
+                MiniPlayerController.selectDirectPlaylistIndex(idx, currentServer?.id)
             },
             showComments = showComments,
             onDismissComments = { showComments = false },

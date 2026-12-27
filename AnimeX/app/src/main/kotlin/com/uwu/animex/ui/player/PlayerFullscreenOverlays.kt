@@ -125,6 +125,9 @@ internal fun BoxScope.PlayerFullscreenOverlays(
     showEpisodes: Boolean,
     onDismissEpisodes: () -> Unit,
     onPickEpisode: (Episode) -> Unit,
+    directPlaylist: List<DirectMediaItem> = emptyList(),
+    directPlaylistIndex: Int = 0,
+    onPickDirectIndex: (Int) -> Unit = {},
     showComments: Boolean,
     onDismissComments: () -> Unit,
     onOpenProfile: (String, String?, String?) -> Unit,
@@ -154,11 +157,19 @@ internal fun BoxScope.PlayerFullscreenOverlays(
     snackbar: SnackbarHostState,
 ) {
     AnimatedVisibility(
-        visible = showEpisodes && curMovieId != null && fullscreen,
+        visible = showEpisodes && (directPlaylist.isNotEmpty() || curMovieId != null) && fullscreen,
         enter = AppMotion.slideInEnd(),
         exit = AppMotion.slideOutEnd(),
     ) {
-        if (curMovieId != null) {
+        if (directPlaylist.isNotEmpty()) {
+            PlayerOptionPanel(
+                title = AppStrings.get(R.string.str_themes_title),
+                options = directPlaylist.map { it.label },
+                selected = directPlaylistIndex.coerceIn(0, directPlaylist.lastIndex),
+                onDismiss = onDismissEpisodes,
+                onSelect = onPickDirectIndex,
+            )
+        } else if (curMovieId != null) {
             EpisodePanel(
                 movieId = curMovieId,
                 currentEpId = curEpId,

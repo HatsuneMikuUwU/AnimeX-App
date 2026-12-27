@@ -214,6 +214,9 @@ object PlayerPrefs {
     private val _playbackBufferSize = MutableStateFlow(PlaybackBufferSize.DEFAULT)
     val playbackBufferSize: StateFlow<PlaybackBufferSize> = _playbackBufferSize.asStateFlow()
 
+    private val _themeAudioOnly = MutableStateFlow(false)
+    val themeAudioOnly: StateFlow<Boolean> = _themeAudioOnly.asStateFlow()
+
     @Synchronized
     fun init(context: Context) {
         if (appContext != null) return
@@ -280,6 +283,7 @@ object PlayerPrefs {
         val bufName = sp.getString(PrefKeys.Player.PLAYBACK_BUFFER_SIZE, PlaybackBufferSize.DEFAULT.name)
         _playbackBufferSize.value =
             PlaybackBufferSize.entries.firstOrNull { it.name == bufName } ?: PlaybackBufferSize.DEFAULT
+        _themeAudioOnly.value = sp.getBoolean(PrefKeys.Player.THEME_AUDIO_ONLY, false)
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -480,6 +484,11 @@ object PlayerPrefs {
         edit { putString(PrefKeys.Player.PLAYBACK_BUFFER_SIZE, value.name) }
     }
 
+    fun setThemeAudioOnly(value: Boolean) {
+        _themeAudioOnly.value = value
+        edit { putBoolean(PrefKeys.Player.THEME_AUDIO_ONLY, value) }
+    }
+
     fun exportJson(): JSONObject =
         JSONObject()
             .put("quality", quality)
@@ -515,6 +524,7 @@ object PlayerPrefs {
             .put("skipFiller", _skipFiller.value)
             .put("videoEffect", _videoEffect.value)
             .put("playbackBufferSize", _playbackBufferSize.value.name)
+            .put("themeAudioOnly", _themeAudioOnly.value)
 
     fun restoreJson(o: JSONObject) {
         if (o.has("quality")) setQuality(o.optInt("quality", quality).coerceAtLeast(0))
@@ -566,5 +576,6 @@ object PlayerPrefs {
                     "playbackBufferSize",
                 )
             }?.let(::setPlaybackBufferSize)
+        if (o.has("themeAudioOnly")) setThemeAudioOnly(o.optBoolean("themeAudioOnly"))
     }
 }

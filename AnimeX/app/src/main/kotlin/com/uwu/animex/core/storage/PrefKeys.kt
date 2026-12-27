@@ -226,6 +226,7 @@ object PrefKeys {
         const val MINI_PLAYER_FLOAT_Y_FRACTION = "mini_player_float_y_fraction"
         const val VIDEO_EFFECT = "video_effect"
         const val PLAYBACK_BUFFER_SIZE = "playback_buffer_size"
+        const val THEME_AUDIO_ONLY = "theme_audio_only"
     }
 
     object Discord {
