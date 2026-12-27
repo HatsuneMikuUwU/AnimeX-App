@@ -1531,4 +1531,5 @@
     <string name="str_theme_audio_only">Audio Saja</string>
     <string name="str_theme_video_label">Video</string>
     <string name="fmt_theme_episodes">Ep %1$s</string>
+    <string name="str_theme_tap_to_play">Ketuk untuk putar</string>
 </resources>

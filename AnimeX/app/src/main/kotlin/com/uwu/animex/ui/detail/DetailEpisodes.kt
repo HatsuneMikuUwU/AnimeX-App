@@ -683,15 +683,15 @@ internal fun EpisodeListContent(
                             snackbar = snackbar,
                         )
                     }
-                    item(key = "trailers", contentType = "trailers") {
-                        TrailerRow(trailers = trailers, loading = trailersLoading)
-                    }
                     item(key = "themes", contentType = "themes") {
                         DetailThemesSection(
                             movie = movie,
                             themes = themes,
                             loading = themesLoading,
                         )
+                    }
+                    item(key = "trailers", contentType = "trailers") {
+                        TrailerRow(trailers = trailers, loading = trailersLoading)
                     }
                     item(key = "header-spacer") {
                         val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()

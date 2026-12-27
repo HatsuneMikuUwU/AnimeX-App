@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.detail
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,12 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,7 +37,6 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.player.MiniPlayerController
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.HeadphonesRound
 import io.github.wolfeleo2.solaricons.lineduotone.MusicNote
 import io.github.wolfeleo2.solaricons.lineduotone.Play
 
@@ -78,80 +76,76 @@ internal fun DetailThemesSection(
                     label = AppStrings.get(R.string.str_themes_title),
                     icon = SolarIcons.LineDuotone.MusicNote.imageVector,
                 )
-                if (themes.isNotEmpty()) {
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = cs.surfaceContainerHighest,
-                    ) {
-                        Text(
-                            text = "${themes.size}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cs.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
-                    }
-                }
+                Text(
+                    text = AppStrings.get(R.string.str_theme_tap_to_play),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = cs.onSurfaceVariant,
+                )
             }
 
             if (loading && themes.isEmpty()) {
-                repeat(2) { idx ->
-                    if (idx > 0) {
-                        HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.4f))
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Box(
-                            Modifier
-                                .size(width = 44.dp, height = 26.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .defaultPlaceholder(),
-                        )
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(2) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = cs.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth(0.65f)
-                                    .height(14.dp)
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .defaultPlaceholder(),
-                            )
-                            Box(
-                                Modifier
-                                    .fillMaxWidth(0.45f)
-                                    .height(11.dp)
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .defaultPlaceholder(),
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Box(
+                                    Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .defaultPlaceholder(),
+                                )
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(0.6f)
+                                            .height(14.dp)
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .defaultPlaceholder(),
+                                    )
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(0.45f)
+                                            .height(11.dp)
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .defaultPlaceholder(),
+                                    )
+                                }
+                                Box(
+                                    Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .defaultPlaceholder(),
+                                )
+                            }
                         }
                     }
                 }
             } else {
-                themes.forEachIndexed { index, theme ->
-                    if (index > 0) {
-                        HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.35f))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    themes.forEach { theme ->
+                        ThemeEntryCard(
+                            theme = theme,
+                            onPlay = {
+                                val hasVideo = !theme.videoUrl.isNullOrBlank()
+                                playThemeInMainPlayer(
+                                    movie = movie,
+                                    theme = theme,
+                                    preferAudio = !hasVideo,
+                                )
+                            },
+                        )
                     }
-                    ThemeEntryRow(
-                        theme = theme,
-                        onPlayVideo = {
-                            playThemeInMainPlayer(
-                                movie = movie,
-                                theme = theme,
-                                preferAudio = false,
-                            )
-                        },
-                        onPlayAudio = {
-                            playThemeInMainPlayer(
-                                movie = movie,
-                                theme = theme,
-                                preferAudio = true,
-                            )
-                        },
-                    )
                 }
             }
         }
@@ -159,122 +153,116 @@ internal fun DetailThemesSection(
 }
 
 @Composable
-private fun ThemeEntryRow(
+private fun ThemeEntryCard(
     theme: AnimeThemeEntry,
-    onPlayVideo: () -> Unit,
-    onPlayAudio: () -> Unit,
+    onPlay: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val isOp = theme.type == "OP"
     val badgeBg = if (isOp) cs.primaryContainer else cs.tertiaryContainer
     val badgeFg = if (isOp) cs.onPrimaryContainer else cs.onTertiaryContainer
-    val hasVideo = !theme.videoUrl.isNullOrBlank()
-    val hasAudio = !theme.audioUrl.isNullOrBlank()
 
-    val metaLine =
+    val subLine =
         buildList {
+            theme.artists.takeIf { it.isNotBlank() }?.let { add(it) }
             theme.episodes.takeIf { it.isNotBlank() }?.let {
                 add(AppStrings.get(R.string.fmt_theme_episodes, it))
             }
-            theme.tags.takeIf { it.isNotBlank() }?.let { add(it) }
         }.joinToString(" · ")
 
-    Row(
+    val cardShape = RoundedCornerShape(18.dp)
+    Surface(
+        shape = cardShape,
+        color = cs.surfaceContainerHigh,
+        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.25f)),
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable(
-                    onClick =
-                        hapticClick {
-                            if (hasVideo) onPlayVideo() else if (hasAudio) onPlayAudio()
-                        },
-                ).padding(vertical = 6.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+                .clip(cardShape)
+                .clickable(onClick = hapticClick { onPlay() }),
     ) {
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = badgeBg,
-        ) {
-            Text(
-                text = theme.slug,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = badgeFg,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-            )
-        }
-
-        Spacer(Modifier.width(10.dp))
-
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = theme.songTitle,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = cs.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (theme.artists.isNotBlank()) {
-                Text(
-                    text = theme.artists,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (metaLine.isNotBlank()) {
-                Text(
-                    text = metaLine,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant.copy(alpha = 0.85f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-
-        Spacer(Modifier.width(8.dp))
-
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (hasVideo) {
-                FilledTonalIconButton(
-                    onClick = hapticClick { onPlayVideo() },
-                    modifier = Modifier.size(36.dp),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = cs.primaryContainer,
-                            contentColor = cs.onPrimaryContainer,
-                        ),
-                ) {
-                    Icon(
-                        imageVector = SolarIcons.LineDuotone.Play.imageVector,
-                        contentDescription = AppStrings.get(R.string.str_theme_play_video),
-                        modifier = Modifier.size(18.dp),
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = badgeBg,
+                modifier = Modifier.size(44.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
+                    Text(
+                        text = theme.slug,
+                        style =
+                            if (theme.slug.length > 4) {
+                                MaterialTheme.typography.labelSmall
+                            } else {
+                                MaterialTheme.typography.labelMedium
+                            },
+                        fontWeight = FontWeight.Bold,
+                        color = badgeFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            if (hasAudio) {
-                FilledTonalIconButton(
-                    onClick = hapticClick { onPlayAudio() },
-                    modifier = Modifier.size(36.dp),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = cs.secondaryContainer,
-                            contentColor = cs.onSecondaryContainer,
-                        ),
-                ) {
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = theme.songTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subLine.isNotBlank()) {
+                    Text(
+                        text = subLine,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (theme.tags.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Surface(
+                        shape = CircleShape,
+                        color = cs.surface,
+                        border = BorderStroke(1.dp, cs.primary.copy(alpha = 0.28f)),
+                    ) {
+                        Text(
+                            text = theme.tags,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Surface(
+                shape = CircleShape,
+                color = cs.primary,
+                contentColor = cs.onPrimary,
+                shadowElevation = 2.dp,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = SolarIcons.LineDuotone.HeadphonesRound.imageVector,
-                        contentDescription = AppStrings.get(R.string.str_theme_play_audio),
+                        imageVector = SolarIcons.LineDuotone.Play.imageVector,
+                        contentDescription = AppStrings.get(R.string.str_theme_play_video),
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -291,7 +279,8 @@ private fun playThemeInMainPlayer(
     val servers =
         buildList {
             theme.videoUrl?.takeIf { it.isNotBlank() }?.let { url ->
-                val resLabel = if (theme.resolution > 0) "${theme.resolution}p" else AppStrings.get(R.string.str_theme_video_label)
+                val resLabel =
+                    if (theme.resolution > 0) "${theme.resolution}p" else AppStrings.get(R.string.str_theme_video_label)
                 val fullLabel =
                     if (theme.tags.isNotBlank()) {
                         "${AppStrings.get(R.string.str_theme_video_label)} · ${theme.tags}"
