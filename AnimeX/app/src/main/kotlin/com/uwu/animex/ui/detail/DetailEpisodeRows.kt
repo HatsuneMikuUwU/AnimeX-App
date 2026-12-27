@@ -156,7 +156,6 @@ internal fun EpisodeRow(
     }
 
     val shownTitle = if (effectiveShowTranslated) translatedTitle ?: originalTitle else originalTitle
-    val showTranslateRow = canTranslate && !autoTranslate
     val title =
         if (shownTitle.isNullOrBlank()) {
             "Episode ${ep.index.orEmpty()}"
@@ -277,17 +276,17 @@ internal fun EpisodeRow(
                         }
                     }
                 }
-                if (!showTranslateRow && onDownload != null) {
+                if (!canTranslate && onDownload != null) {
                     Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
                         DownloadButton(download, onStart = onDownload)
                     }
                 }
             }
-            val shownOverview = overview?.let { if (effectiveShowTranslated) translatedOverview ?: it else it }
-            if (showTranslateRow) {
+            if (canTranslate) {
                 OverviewWithTranslate(
-                    text = shownOverview,
+                    text = overview?.let { if (effectiveShowTranslated) translatedOverview ?: it else it },
                     showTranslated = showTranslated,
+                    showTranslateButton = !autoTranslate,
                     loading = translating,
                     failed = translateFailed,
                     onToggle = { showTranslated = !showTranslated },
@@ -295,13 +294,6 @@ internal fun EpisodeRow(
                         onDownload?.let { start ->
                             @Composable { DownloadButton(download, onStart = start) }
                         },
-                )
-            } else if (!shownOverview.isNullOrBlank()) {
-                Text(
-                    shownOverview,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 )
             }
         }
@@ -440,53 +432,64 @@ internal fun DownloadButton(
 private fun OverviewWithTranslate(
     text: String?,
     showTranslated: Boolean,
+    showTranslateButton: Boolean,
     loading: Boolean,
     failed: Boolean,
     onToggle: () -> Unit,
     trailing: (@Composable () -> Unit)?,
 ) {
+    val showBottomRow = showTranslateButton || trailing != null
     if (!text.isNullOrBlank()) {
         Text(
             text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp),
+            modifier =
+                Modifier.padding(
+                    start = 12.dp,
+                    end = 12.dp,
+                    bottom = if (showBottomRow) 0.dp else 12.dp,
+                ),
         )
     }
-    Row(
-        Modifier.fillMaxWidth().padding(end = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TextButton(
-            onClick =
-                hapticClick {
-                    if (loading) return@hapticClick
-                    onToggle()
-                },
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+    if (showBottomRow) {
+        Row(
+            Modifier.fillMaxWidth().padding(end = 8.dp),
+            horizontalArrangement = if (showTranslateButton) Arrangement.SpaceBetween else Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (loading) {
-                AppLoadingIndicator(Modifier.size(18.dp))
-            } else {
-                Icon(
-                    SolarIcons.LineDuotone.Translate.imageVector,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
+            if (showTranslateButton) {
+                TextButton(
+                    onClick =
+                        hapticClick {
+                            if (loading) return@hapticClick
+                            onToggle()
+                        },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+                ) {
+                    if (loading) {
+                        AppLoadingIndicator(Modifier.size(18.dp))
+                    } else {
+                        Icon(
+                            SolarIcons.LineDuotone.Translate.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        when {
+                            loading -> AppStrings.get(R.string.str_translating)
+                            failed -> AppStrings.get(R.string.str_failed_try_again)
+                            showTranslated -> AppStrings.get(R.string.str_show_original_text)
+                            else -> AppStrings.get(R.string.str_translate)
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                when {
-                    loading -> AppStrings.get(R.string.str_translating)
-                    failed -> AppStrings.get(R.string.str_failed_try_again)
-                    showTranslated -> AppStrings.get(R.string.str_show_original_text)
-                    else -> AppStrings.get(R.string.str_translate)
-                },
-                style = MaterialTheme.typography.labelLarge,
-            )
+            trailing?.invoke()
         }
-        trailing?.invoke()
     }
 }
