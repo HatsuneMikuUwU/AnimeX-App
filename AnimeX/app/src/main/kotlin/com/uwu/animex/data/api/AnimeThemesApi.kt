@@ -282,11 +282,11 @@ object AnimeThemesApi {
                         .distinct()
                         .joinToString(", ")
                 val episodes = bestEntry?.episodes?.trim().orEmpty()
-                val resolution = bestVideo?.resolution ?: 0
+                val resolution = bestVideo.resolution ?: 0
                 val tagParts =
                     buildList {
-                        if (bestVideo?.nc == true) add("NC")
-                        bestVideo?.source?.trim()?.takeIf { it.isNotEmpty() }?.let { add(it) }
+                        if (bestVideo.nc == true) add("NC")
+                        bestVideo.source?.trim()?.takeIf { it.isNotEmpty() }?.let { add(it) }
                         if (resolution > 0) add("${resolution}p")
                     }
 
