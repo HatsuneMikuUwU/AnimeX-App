@@ -287,6 +287,7 @@ private fun DockedMiniPlayerOverlay(
             MiniPlayerTitleRow(
                 animeSub = animeSub,
                 epBadge = epBadge,
+            epBadge = epBadge,
             )
             MiniPlayerControlRow(
                 modeIcon = SolarIcons.LineDuotone.PanelBottom.imageVector,
@@ -395,6 +396,7 @@ private fun FloatingMiniPlayerOverlay(
             MiniPlayerTitleRow(
                 animeSub = animeSub,
                 epBadge = epBadge,
+            epBadge = epBadge,
                 modifier = Modifier.clickable(onClick = hapticClick { onExpand?.invoke() }),
             )
             MiniPlayerControlRow(

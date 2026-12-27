@@ -371,7 +371,7 @@ fun PlayerScreen(
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val inPip by PipHelper.inPip.collectAsStateWithLifecycle()
-    val fullscreen = expanded && (isLandscape || inPip)
+    val fullscreen = expanded && (isDirectMode || isLandscape || inPip)
     val orientationPref by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val miniFloating by PlayerPrefs.miniPlayerFloating.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
@@ -383,10 +383,19 @@ fun PlayerScreen(
         }
     }
 
-    LaunchedEffect(orientationPref, manualLock, expanded) {
+    LaunchedEffect(orientationPref, manualLock, expanded, isDirectMode) {
         if (!expanded) {
             manualLock = null
             applyPlayerOrientation(activity, false)
+        } else if (isDirectMode) {
+            val target =
+                if (orientationPref == PlayerOrientation.ReverseLandscape) {
+                    ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                }
+            manualLock = target
+            activity?.requestedOrientation = target
         } else if (manualLock == null) {
             applyPlayerOrientation(activity, true)
         }
@@ -660,7 +669,11 @@ fun PlayerScreen(
         }
     }
     val topBarBackOrMinimize: () -> Unit = {
-        if (fullscreen) exitFullscreen() else minimizeOrClose()
+        when {
+            isDirectMode -> closeCompletely()
+            fullscreen -> exitFullscreen()
+            else -> minimizeOrClose()
+        }
     }
 
     BackHandler(enabled = expanded) {
@@ -672,6 +685,7 @@ fun PlayerScreen(
             showEpisodes -> showEpisodes = false
             showComments -> showComments = false
             showDescription -> showDescription = false
+            isDirectMode -> closeCompletely()
             fullscreen -> exitFullscreen()
             else -> minimizeOrClose()
         }
@@ -947,13 +961,13 @@ fun PlayerScreen(
                     sleepAfterEpisode = afterEp
                 },
                 onSleepExpired = { autoNext = null },
-                hasNext = nextEp != null,
+                hasNext = !isDirectMode && nextEp != null,
                 onNext = goNext,
-                hasPrev = prevEp != null,
+                hasPrev = !isDirectMode && prevEp != null,
                 onPrev = goPrev,
                 hasSources = servers.size > 1,
                 onSources = { showDialog = true },
-                hasEpisodes = curMovieId != null,
+                hasEpisodes = !isDirectMode && curMovieId != null,
                 onEpisodes = { showEpisodes = true },
                 onBack = topBarBackOrMinimize,
                 epId = activeEpId,
@@ -1030,7 +1044,7 @@ fun PlayerScreen(
                 epIndex = curIndex,
                 epTitle = translatedCurEpTitle,
                 nextEpLabel =
-                    nextEp?.let { nxt ->
+                    if (isDirectMode) null else nextEp?.let { nxt ->
                         val epLbl = nxt.index?.takeIf { it.isNotBlank() }?.let {
                             AppStrings.get(R.string.nobar_episode_label, it)
                         }
@@ -1048,6 +1062,7 @@ fun PlayerScreen(
                         }
                     },
                 qualityLabel = qualityChipLabel,
+                directMediaMode = isDirectMode,
             )
         }
     }

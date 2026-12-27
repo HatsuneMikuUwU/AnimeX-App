@@ -229,6 +229,7 @@ fun PlayerChrome(
     epTitle: String? = null,
     nextEpLabel: String? = null,
     qualityLabel: String? = null,
+    directMediaMode: Boolean = false,
 ) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
@@ -943,7 +944,7 @@ fun PlayerChrome(
                                     )
                                 }
                             }
-                            if (PlayerButton.ROTATE !in hiddenButtons) {
+                            if (!directMediaMode && PlayerButton.ROTATE !in hiddenButtons) {
                                 OverlayButton({ onToggleFullscreen() }, size = 38.dp) {
                                     Icon(
                                         SolarIcons.LineDuotone.QuitFullScreen.imageVector,
@@ -953,7 +954,7 @@ fun PlayerChrome(
                                     )
                                 }
                             }
-                            if (PlayerButton.SLEEP !in hiddenButtons) {
+                            if (!directMediaMode && PlayerButton.SLEEP !in hiddenButtons) {
                                 PillButton(
                                     icon = SolarIcons.LineDuotone.MoonSleep.imageVector,
                                     label = sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode),
@@ -1310,20 +1311,22 @@ fun PlayerChrome(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            OverlayButton(
-                                onClick = {
-                                    onPrev()
-                                    poke++
-                                },
-                                size = 38.dp,
-                                enabled = hasPrev,
-                            ) {
-                                Icon(
-                                    SolarIcons.LineDuotone.SkipPrevious.imageVector,
-                                    contentDescription = null,
-                                    tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
-                                    modifier = Modifier.size(17.dp),
-                                )
+                            if (!directMediaMode) {
+                                OverlayButton(
+                                    onClick = {
+                                        onPrev()
+                                        poke++
+                                    },
+                                    size = 38.dp,
+                                    enabled = hasPrev,
+                                ) {
+                                    Icon(
+                                        SolarIcons.LineDuotone.SkipPrevious.imageVector,
+                                        contentDescription = null,
+                                        tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
                             }
                             OverlayButton(
                                 onClick = {
@@ -1372,23 +1375,25 @@ fun PlayerChrome(
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
-                            OverlayButton(
-                                onClick = {
-                                    onNext()
-                                    poke++
-                                },
-                                size = 38.dp,
-                                enabled = hasNext,
-                            ) {
-                                Icon(
-                                    SolarIcons.LineDuotone.SkipNext.imageVector,
-                                    contentDescription = AppStrings.get(R.string.str_next_episode),
-                                    tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
-                                    modifier = Modifier.size(17.dp),
-                                )
+                            if (!directMediaMode) {
+                                OverlayButton(
+                                    onClick = {
+                                        onNext()
+                                        poke++
+                                    },
+                                    size = 38.dp,
+                                    enabled = hasNext,
+                                ) {
+                                    Icon(
+                                        SolarIcons.LineDuotone.SkipNext.imageVector,
+                                        contentDescription = AppStrings.get(R.string.str_next_episode),
+                                        tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
                             }
                             Spacer(Modifier.weight(1f))
-                            if (opVisible) {
+                            if (!directMediaMode && opVisible) {
                                 PillButton(
                                     SolarIcons.LineDuotone.RewindForward.imageVector,
                                     AppStrings.get(R.string.str_skip_op),

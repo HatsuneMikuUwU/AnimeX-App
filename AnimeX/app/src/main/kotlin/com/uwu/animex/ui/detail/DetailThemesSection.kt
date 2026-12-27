@@ -321,17 +321,12 @@ private fun playThemeInMainPlayer(
             0
         }
     val animeTitle = movie?.title?.trim().orEmpty()
-    val themeSubtitle =
-        if (theme.artists.isNotBlank()) {
-            "${theme.slug} · ${theme.songTitle} — ${theme.artists}"
-        } else {
-            "${theme.slug} · ${theme.songTitle}"
-        }
+    val themeBadge = theme.slug.ifBlank { theme.type }
     val displayTitle =
         if (animeTitle.isNotBlank()) {
-            "$animeTitle - ${theme.slug} · ${theme.songTitle}"
+            "$animeTitle - $themeBadge · ${theme.songTitle}"
         } else {
-            themeSubtitle
+            "$themeBadge · ${theme.songTitle}"
         }
     val poster =
         movie?.image_poster?.takeIf { it.isNotBlank() }
@@ -340,7 +335,7 @@ private fun playThemeInMainPlayer(
     MiniPlayerController.openDirect(
         mediaId = theme.id,
         title = displayTitle,
-        subtitle = themeSubtitle,
+        subtitle = themeBadge,
         animeTitle = animeTitle.ifBlank { theme.songTitle },
         servers = servers,
         initialServerIndex = initialIdx,
