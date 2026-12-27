@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.detail
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,28 +66,17 @@ internal fun DetailThemesSection(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                CardLabel(
-                    label = AppStrings.get(R.string.str_themes_title),
-                    icon = SolarIcons.LineDuotone.MusicNote.imageVector,
-                )
-                Text(
-                    text = AppStrings.get(R.string.str_theme_tap_to_play),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant,
-                )
-            }
+            CardLabel(
+                label = AppStrings.get(R.string.str_themes_title),
+                icon = SolarIcons.LineDuotone.MusicNote.imageVector,
+            )
 
             if (loading && themes.isEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     repeat(2) {
                         Surface(
                             shape = RoundedCornerShape(18.dp),
-                            color = cs.surfaceContainerHigh,
+                            color = cs.surfaceContainerHighest,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
@@ -134,14 +122,23 @@ internal fun DetailThemesSection(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     themes.forEach { theme ->
+                        val hasVideo = !theme.videoUrl.isNullOrBlank()
                         ThemeEntryCard(
                             theme = theme,
-                            onPlay = {
-                                val hasVideo = !theme.videoUrl.isNullOrBlank()
+                            onPlayFullscreen = {
                                 playThemeInMainPlayer(
                                     movie = movie,
                                     theme = theme,
                                     preferAudio = !hasVideo,
+                                    startExpanded = true,
+                                )
+                            },
+                            onPlayMini = {
+                                playThemeInMainPlayer(
+                                    movie = movie,
+                                    theme = theme,
+                                    preferAudio = !hasVideo,
+                                    startExpanded = false,
                                 )
                             },
                         )
@@ -155,7 +152,8 @@ internal fun DetailThemesSection(
 @Composable
 private fun ThemeEntryCard(
     theme: AnimeThemeEntry,
-    onPlay: () -> Unit,
+    onPlayFullscreen: () -> Unit,
+    onPlayMini: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val isOp = theme.type == "OP"
@@ -173,13 +171,12 @@ private fun ThemeEntryCard(
     val cardShape = RoundedCornerShape(18.dp)
     Surface(
         shape = cardShape,
-        color = cs.surfaceContainerHigh,
-        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.25f)),
+        color = cs.surfaceContainerHighest,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clip(cardShape)
-                .clickable(onClick = hapticClick { onPlay() }),
+                .clickable(onClick = hapticClick { onPlayFullscreen() }),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -235,7 +232,6 @@ private fun ThemeEntryCard(
                     Surface(
                         shape = CircleShape,
                         color = cs.surface,
-                        border = BorderStroke(1.dp, cs.primary.copy(alpha = 0.28f)),
                     ) {
                         Text(
                             text = theme.tags,
@@ -256,8 +252,11 @@ private fun ThemeEntryCard(
                 shape = CircleShape,
                 color = cs.primary,
                 contentColor = cs.onPrimary,
-                shadowElevation = 2.dp,
-                modifier = Modifier.size(36.dp),
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = hapticClick { onPlayMini() }),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -275,6 +274,7 @@ private fun playThemeInMainPlayer(
     movie: Movie?,
     theme: AnimeThemeEntry,
     preferAudio: Boolean,
+    startExpanded: Boolean = true,
 ) {
     val servers =
         buildList {
@@ -341,5 +341,6 @@ private fun playThemeInMainPlayer(
         initialServerIndex = initialIdx,
         movieId = movie?.id,
         poster = poster,
+        startExpanded = startExpanded,
     )
 }

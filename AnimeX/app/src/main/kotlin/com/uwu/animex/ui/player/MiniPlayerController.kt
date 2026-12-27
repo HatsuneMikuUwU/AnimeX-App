@@ -102,6 +102,7 @@ object MiniPlayerController {
         initialServerIndex: Int = 0,
         movieId: String? = null,
         poster: String? = null,
+        startExpanded: Boolean = true,
     ) {
         val cleanId = mediaId.trim()
         if (cleanId.isEmpty() || servers.isEmpty()) return
@@ -124,7 +125,7 @@ object MiniPlayerController {
                 directServers = servers,
                 initialServerIndex = safeIdx,
             )
-        expanded = true
+        expanded = startExpanded
     }
 
     fun syncMetadata(
