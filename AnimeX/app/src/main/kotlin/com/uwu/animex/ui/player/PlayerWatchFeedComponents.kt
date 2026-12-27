@@ -408,8 +408,9 @@ private fun YouTubeEpisodeListItem(
             )
     val done = Progress.isDoneWatch(watch) || doneInMal
     val rawTitle = meta?.title?.takeIf { it.isNotBlank() } ?: ep.title?.takeIf { it.isNotBlank() }
+    val shownTitle = rememberAutoTranslatedText(rawTitle, debounceMs = 250L)
     val displayTitle =
-        if (rawTitle == null) "Episode ${ep.index.orEmpty()}" else "${ep.index.orEmpty()}. $rawTitle"
+        if (shownTitle == null) "Episode ${ep.index.orEmpty()}" else "${ep.index.orEmpty()}. $shownTitle"
     val metaChips =
         listOfNotNull(
             meta?.rating?.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.fmt_score, it.replace('.', ',')) },

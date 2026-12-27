@@ -72,6 +72,7 @@ object DataBackup {
                     .put("format", FORMAT)
                     .put("createdAt", System.currentTimeMillis())
                     .put("language", AppLanguagePrefs.language.value.name)
+                    .put("autoTranslate", AppLanguagePrefs.autoTranslate.value)
                     .put(
                         "appearance",
                         JSONObject()
@@ -241,6 +242,9 @@ object DataBackup {
             if (sync != null) {
                 runCatching { SyncSource.valueOf(sync.optString("source")) }.getOrNull()?.let(SyncSourcePref::set)
                 if (sync.has("mirror")) SyncSourcePref.setMirror(sync.optBoolean("mirror"))
+            }
+            if (root.has("autoTranslate")) {
+                AppLanguagePrefs.setAutoTranslate(app, root.optBoolean("autoTranslate"))
             }
             val restoredLang = root.str("language")?.takeIf { it.isNotBlank() }?.let(AppLanguage::fromName)
 

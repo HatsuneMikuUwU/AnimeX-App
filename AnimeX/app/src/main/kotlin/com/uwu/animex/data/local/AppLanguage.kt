@@ -52,8 +52,12 @@ object AppLanguagePrefs {
     private val _language = MutableStateFlow(AppLanguage.SYSTEM)
     val language: StateFlow<AppLanguage> = _language.asStateFlow()
 
+    private val _autoTranslate = MutableStateFlow(false)
+    val autoTranslate: StateFlow<Boolean> = _autoTranslate.asStateFlow()
+
     fun init(context: Context) {
         appContext = context.applicationContext ?: context
+        _autoTranslate.value = readAutoTranslate(context)
         syncFromSystem(context)
     }
 
@@ -124,6 +128,26 @@ object AppLanguagePrefs {
                 }
             }
         }
+    }
+
+    fun setAutoTranslate(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        if (_autoTranslate.value == enabled) return
+        _autoTranslate.value = enabled
+        (context.applicationContext ?: context)
+            .getSharedPreferences(PrefKeys.Language.FILE, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(PrefKeys.Language.AUTO_TRANSLATE, enabled)
+            .apply()
+    }
+
+    private fun readAutoTranslate(context: Context): Boolean {
+        val prefs =
+            (context.applicationContext ?: context)
+                .getSharedPreferences(PrefKeys.Language.FILE, Context.MODE_PRIVATE)
+        return prefs.getBoolean(PrefKeys.Language.AUTO_TRANSLATE, false)
     }
 
     private fun readPref(context: Context): AppLanguage {

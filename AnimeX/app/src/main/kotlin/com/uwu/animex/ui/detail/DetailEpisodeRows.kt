@@ -50,6 +50,7 @@ import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Episode
@@ -68,6 +69,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Download
 import io.github.wolfeleo2.solaricons.lineduotone.Pause
 import io.github.wolfeleo2.solaricons.lineduotone.Play
 import io.github.wolfeleo2.solaricons.lineduotone.Translate
+import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
@@ -98,35 +100,46 @@ internal fun EpisodeRow(
                     ?.let { it <= malWatched } ?: false
             )
     val done = Progress.isDoneWatch(watch) || doneInMal
+    val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
     val originalTitle = meta?.title ?: ep.title
     val overview = meta?.overview?.trim()?.takeIf { it.isNotEmpty() }
     val canTranslate = overview != null || !meta?.title.isNullOrBlank()
     val epKey = ep.id ?: "${ep.index}-${ep.title}"
 
     var showTranslated by rememberSaveable(epKey) { mutableStateOf(false) }
+    val effectiveShowTranslated = autoTranslate || showTranslated
     var translatedOverview by remember(overview) { mutableStateOf(overview?.let { Translator.cached(it) }) }
     var translatedTitle by remember(
         originalTitle,
-    ) { mutableStateOf(originalTitle?.let { Translator.cached(it.trim()) }) }
+    ) { mutableStateOf(originalTitle?.let { Translator.cached(it) }) }
     var translating by remember(overview, originalTitle) { mutableStateOf(false) }
     var translateFailed by remember(overview, originalTitle) { mutableStateOf(false) }
 
-    LaunchedEffect(showTranslated, overview, originalTitle, canTranslate) {
-        if (!showTranslated || !canTranslate) return@LaunchedEffect
+    LaunchedEffect(effectiveShowTranslated, autoTranslate, overview, originalTitle, canTranslate) {
+        if (!effectiveShowTranslated || !canTranslate) return@LaunchedEffect
+        val cachedTitle = originalTitle?.let { Translator.cached(it) }
+        val cachedOverview = overview?.let { Translator.cached(it) }
+        if (cachedTitle != null) translatedTitle = cachedTitle
+        if (cachedOverview != null) translatedOverview = cachedOverview
         val needTitle = !originalTitle.isNullOrBlank() && translatedTitle == null
         val needOverview = overview != null && translatedOverview == null
         if (!needTitle && !needOverview) {
             return@LaunchedEffect
+        }
+        if (autoTranslate) {
+            delay(250L)
         }
         translating = true
         translateFailed = false
 
         val results =
             Translator.toIndonesian(
-                listOfNotNull(
-                    originalTitle?.takeIf { needTitle },
-                    overview?.takeIf { needOverview },
-                ),
+                texts =
+                    listOfNotNull(
+                        originalTitle?.takeIf { needTitle },
+                        overview?.takeIf { needOverview },
+                    ),
+                skipRecentlyFailed = autoTranslate,
             )
         var next = 0
         val trTitle = if (needTitle) results.getOrNull(next++) else translatedTitle
@@ -136,12 +149,15 @@ internal fun EpisodeRow(
         val failed = if (overview != null) trOverview == null else trTitle == null
         if (failed) {
             translateFailed = true
-            showTranslated = false
+            if (!autoTranslate) {
+                showTranslated = false
+            }
         }
         translating = false
     }
 
-    val shownTitle = if (showTranslated) translatedTitle ?: originalTitle else originalTitle
+    val shownTitle = if (effectiveShowTranslated) translatedTitle ?: originalTitle else originalTitle
+    val showTranslateRow = canTranslate && !autoTranslate
     val title =
         if (shownTitle.isNullOrBlank()) {
             "Episode ${ep.index.orEmpty()}"
@@ -264,15 +280,16 @@ internal fun EpisodeRow(
                         }
                     }
                 }
-                if (!canTranslate && onDownload != null) {
+                if (!showTranslateRow && onDownload != null) {
                     Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
                         DownloadButton(download, onStart = onDownload)
                     }
                 }
             }
-            if (canTranslate) {
+            val shownOverview = overview?.let { if (effectiveShowTranslated) translatedOverview ?: it else it }
+            if (showTranslateRow) {
                 OverviewWithTranslate(
-                    text = overview?.let { if (showTranslated) translatedOverview ?: it else it },
+                    text = shownOverview,
                     showTranslated = showTranslated,
                     loading = translating,
                     failed = translateFailed,
@@ -281,6 +298,13 @@ internal fun EpisodeRow(
                         onDownload?.let { start ->
                             @Composable { DownloadButton(download, onStart = start) }
                         },
+                )
+            } else if (!shownOverview.isNullOrBlank()) {
+                Text(
+                    shownOverview,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 )
             }
         }

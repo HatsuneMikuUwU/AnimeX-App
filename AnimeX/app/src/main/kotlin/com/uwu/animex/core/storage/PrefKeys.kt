@@ -143,6 +143,7 @@ object PrefKeys {
     object Language {
         const val FILE = "language"
         const val CODE = "code"
+        const val AUTO_TRANSLATE = "auto_translate"
     }
 
     object Mal {

@@ -156,6 +156,28 @@ fun PlayerScreen(
     var nextCanonEp by remember(curEpId) { mutableStateOf<Episode?>(null) }
     var skipFillerDismissed by remember(curEpId) { mutableStateOf(false) }
     val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
+    val rawCurEpTitle =
+        curIndex?.trim()?.toIntOrNull()?.let { epNum ->
+            aniZip
+                ?.episodes
+                ?.get(epNum)
+                ?.title
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+        }
+    val translatedCurEpTitle = rememberAutoTranslatedText(rawCurEpTitle, debounceMs = 0L)
+    val rawNextEpTitle =
+        nextEp?.let { nxt ->
+            nxt.index?.trim()?.toIntOrNull()?.let { epNum ->
+                aniZip
+                    ?.episodes
+                    ?.get(epNum)
+                    ?.title
+                    ?.trim()
+                    ?.takeIf { it.isNotBlank() }
+            } ?: nxt.title?.trim()?.takeIf { it.isNotBlank() }
+        }
+    val translatedNextEpTitle = rememberAutoTranslatedText(rawNextEpTitle, debounceMs = 150L)
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     val artworkOverride = curMovieId?.trim()?.takeIf { it.isNotEmpty() }?.let { artworkOverrides[it] }
     LaunchedEffect(curMovieId) {
@@ -942,29 +964,13 @@ fun PlayerScreen(
                         ?: MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() }
                         ?: artworkOverride?.cover?.takeIf { it.isNotBlank() },
                 epIndex = curIndex,
-                epTitle =
-                    curIndex?.trim()?.toIntOrNull()?.let { epNum ->
-                        aniZip
-                            ?.episodes
-                            ?.get(epNum)
-                            ?.title
-                            ?.trim()
-                            ?.takeIf { it.isNotBlank() }
-                    },
+                epTitle = translatedCurEpTitle,
                 nextEpLabel =
                     nextEp?.let { nxt ->
                         val epLbl = nxt.index?.takeIf { it.isNotBlank() }?.let {
                             AppStrings.get(R.string.nobar_episode_label, it)
                         }
-                        val nxtTitle =
-                            nxt.index?.trim()?.toIntOrNull()?.let { epNum ->
-                                aniZip
-                                    ?.episodes
-                                    ?.get(epNum)
-                                    ?.title
-                                    ?.trim()
-                                    ?.takeIf { it.isNotBlank() }
-                            } ?: nxt.title?.trim()?.takeIf { it.isNotBlank() }
+                        val nxtTitle = translatedNextEpTitle
                         buildString {
                             append(AppStrings.get(R.string.nobar_next_up))
                             epLbl?.let {

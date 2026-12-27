@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Translator
+import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
@@ -74,6 +75,7 @@ import com.uwu.animex.ui.common.resolvedPoster
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Translate
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -93,17 +95,28 @@ internal fun YouTubeDescriptionSheetPanel(
     var dragY by remember { mutableFloatStateOf(0f) }
     val dismissPx = with(LocalDensity.current) { 96.dp.toPx() }
 
+    val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
     val overview = epMeta?.overview?.trim()?.takeIf { it.isNotBlank() }
     var showTranslated by rememberSaveable(headerTitle) { mutableStateOf(false) }
+    val effectiveShowTranslated = autoTranslate || showTranslated
     var translatedOverview by remember(overview) { mutableStateOf(overview?.let { Translator.cached(it) }) }
     var translating by remember(overview) { mutableStateOf(false) }
 
-    LaunchedEffect(showTranslated, overview) {
-        if (!showTranslated || overview == null || translatedOverview != null) return@LaunchedEffect
+    LaunchedEffect(effectiveShowTranslated, autoTranslate, overview) {
+        if (!effectiveShowTranslated || overview == null) return@LaunchedEffect
+        val cached = Translator.cached(overview)
+        if (cached != null) {
+            translatedOverview = cached
+            return@LaunchedEffect
+        }
+        if (translatedOverview != null) return@LaunchedEffect
+        if (autoTranslate) {
+            delay(250L)
+        }
         translating = true
-        val res = Translator.toIndonesian(listOf(overview))
+        val res = Translator.toIndonesian(listOf(overview), skipRecentlyFailed = autoTranslate)
         translatedOverview = res.firstOrNull()
-        if (translatedOverview == null) showTranslated = false
+        if (translatedOverview == null && !autoTranslate) showTranslated = false
         translating = false
     }
 
@@ -233,39 +246,41 @@ internal fun YouTubeDescriptionSheetPanel(
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            if (showTranslated) translatedOverview ?: overview else overview,
+                            if (effectiveShowTranslated) translatedOverview ?: overview else overview,
                             style = MaterialTheme.typography.bodyMedium,
                             color = cs.onSurfaceVariant,
                         )
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            TextButton(
-                                onClick = hapticClick { if (!translating) showTranslated = !showTranslated },
-                                shapes = ButtonDefaults.shapes(),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        if (!autoTranslate) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
                             ) {
-                                if (translating) {
-                                    AppLoadingIndicator(Modifier.size(16.dp))
-                                } else {
-                                    Icon(
-                                        SolarIcons.LineDuotone.Translate.imageVector,
-                                        null,
-                                        modifier = Modifier.size(16.dp),
+                                TextButton(
+                                    onClick = hapticClick { if (!translating) showTranslated = !showTranslated },
+                                    shapes = ButtonDefaults.shapes(),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                ) {
+                                    if (translating) {
+                                        AppLoadingIndicator(Modifier.size(16.dp))
+                                    } else {
+                                        Icon(
+                                            SolarIcons.LineDuotone.Translate.imageVector,
+                                            null,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        if (showTranslated) {
+                                            AppStrings.get(
+                                                R.string.str_original_text,
+                                            )
+                                        } else {
+                                            AppStrings.get(R.string.str_translate)
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
                                     )
                                 }
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    if (showTranslated) {
-                                        AppStrings.get(
-                                            R.string.str_original_text,
-                                        )
-                                    } else {
-                                        AppStrings.get(R.string.str_translate)
-                                    },
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
                             }
                         }
                     }

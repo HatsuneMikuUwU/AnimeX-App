@@ -53,11 +53,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.uwu.animex.R
 import com.uwu.animex.data.api.Translator
+import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.OverlayChip
@@ -82,6 +84,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Structure
 import io.github.wolfeleo2.solaricons.lineduotone.Translate
 import io.github.wolfeleo2.solaricons.lineduotone.Tv
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
+import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
@@ -442,27 +445,40 @@ internal fun TrackerBackgroundCard(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
     var expanded by rememberSaveable(text) { mutableStateOf(false) }
     var showTranslated by rememberSaveable(text) { mutableStateOf(false) }
+    val effectiveShowTranslated = autoTranslate || showTranslated
     var translated by remember(text) { mutableStateOf(Translator.cached(text)) }
     var translating by remember(text) { mutableStateOf(false) }
     var translateFailed by remember(text) { mutableStateOf(false) }
 
-    LaunchedEffect(showTranslated, text) {
-        if (!showTranslated || translated != null) return@LaunchedEffect
+    LaunchedEffect(effectiveShowTranslated, autoTranslate, text) {
+        if (!effectiveShowTranslated) return@LaunchedEffect
+        val cached = Translator.cached(text)
+        if (cached != null) {
+            translated = cached
+            return@LaunchedEffect
+        }
+        if (translated != null) return@LaunchedEffect
+        if (autoTranslate) {
+            delay(250L)
+        }
         translating = true
         translateFailed = false
-        val result = Translator.toIndonesian(listOf(text)).firstOrNull()
+        val result = Translator.toIndonesian(listOf(text), skipRecentlyFailed = autoTranslate).firstOrNull()
         if (result != null) {
             translated = result
         } else {
             translateFailed = true
-            showTranslated = false
+            if (!autoTranslate) {
+                showTranslated = false
+            }
         }
         translating = false
     }
 
-    val shownText = if (showTranslated) translated ?: text else text
+    val shownText = if (effectiveShowTranslated) translated ?: text else text
     var overflowing by remember(shownText) { mutableStateOf(false) }
     Surface(
         shape = InfoCardShape,
@@ -480,7 +496,7 @@ internal fun TrackerBackgroundCard(
                 onTextLayout = { if (!expanded && it.hasVisualOverflow) overflowing = true },
                 modifier = Modifier.padding(top = 8.dp),
             )
-            val showTranslateButton = expanded || !overflowing
+            val showTranslateButton = !autoTranslate && (expanded || !overflowing)
             val showExpandButton = overflowing || expanded
             if (showTranslateButton || showExpandButton) {
                 Row(

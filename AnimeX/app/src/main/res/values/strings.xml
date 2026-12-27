@@ -41,6 +41,8 @@
     <string name="language_system">Follow system</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
+    <string name="settings_auto_translate">Auto translate</string>
+    <string name="settings_auto_translate_subtitle">Automatically translate episode titles, descriptions, and background info, and hide the translate button</string>
 
     <!-- Settings group titles -->
     <string name="settings_accounts">Accounts</string>

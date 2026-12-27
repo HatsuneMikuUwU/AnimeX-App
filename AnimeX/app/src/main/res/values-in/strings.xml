@@ -37,6 +37,8 @@
     <!-- Language settings -->
     <string name="settings_language">Bahasa</string>
     <string name="language_system">Ikuti sistem</string>
+    <string name="settings_auto_translate">Terjemahkan otomatis</string>
+    <string name="settings_auto_translate_subtitle">Otomatis terjemahin judul episode, ringkasan, dan info latar serta sembunyiin tombol terjemahkan</string>
 
     <!-- Settings group titles -->
     <string name="settings_accounts">Akun</string>

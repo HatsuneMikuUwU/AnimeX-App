@@ -13,8 +13,10 @@ import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,10 +32,12 @@ object Translator {
     private const val TARGET = "id"
     private const val CACHE_FILE = "translations/$TARGET.json"
     private const val REQUEST_CHARS = 4000
-    private const val MAX_CACHE = 1000
+    private const val MAX_CACHE = 2500
+    private const val BATCH_WINDOW_MS = 150L
     private val MAX_DISK_AGE_MS = TimeUnit.DAYS.toMillis(14)
     private val SAVE_DELAY_MS = 2_000L
     private val ENDPOINT_REST_MS = TimeUnit.MINUTES.toMillis(30)
+    private val FAILURE_COOLDOWN_MS = TimeUnit.MINUTES.toMillis(5)
 
     private enum class Endpoint(
         val url: String,
@@ -53,6 +57,13 @@ object Translator {
 
     private val gson = Gson()
     private val restingUntil = ConcurrentHashMap<Endpoint, Long>()
+    private val failedUntil = ConcurrentHashMap<String, Long>()
+    private val inFlight = ConcurrentHashMap<String, CompletableDeferred<String?>>()
+
+    private val pendingLock = Any()
+    private val pendingTexts = LinkedHashSet<String>()
+    private var flushImmediate = false
+    private var flushJob: Job? = null
 
     private val cache =
         object : LinkedHashMap<String, String>(64, 0.75f, true) {
@@ -63,32 +74,51 @@ object Translator {
     private var saving: Job? = null
     private var cacheGeneration = 0L
 
+    @Volatile
+    private var cacheLoaded: CompletableDeferred<Unit>? = null
+
     fun init(context: Context) {
-        val (f, generation) =
+        val (f, generation, loaded) =
             synchronized(cache) {
                 if (file != null) return
                 val newFile = File(context.applicationContext.cacheDir, CACHE_FILE)
                 file = newFile
-                newFile to cacheGeneration
+                val deferred = CompletableDeferred<Unit>()
+                cacheLoaded = deferred
+                Triple(newFile, cacheGeneration, deferred)
             }
-        AppScope.io.launch {
-            val saved =
-                runCatching {
-                    gson.fromJson<Map<String, String>>(
-                        f.readText(),
-                        object : TypeToken<Map<String, String>>() {}.type,
-                    )
-                }.getOrNull() ?: return@launch
-            synchronized(cache) {
-                if (generation == cacheGeneration) saved.forEach { (k, v) -> cache.putIfAbsent(k, v) }
+        val _ =
+            AppScope.io.launch {
+                try {
+                    val saved =
+                        runCatching {
+                            gson.fromJson<Map<String, String>>(
+                                f.readText(),
+                                object : TypeToken<Map<String, String>>() {}.type,
+                            )
+                        }.getOrNull() ?: return@launch
+                    synchronized(cache) {
+                        if (generation == cacheGeneration) {
+                            saved.forEach { (k, v) ->
+                                val key = k.trim()
+                                if (key.isNotEmpty()) {
+                                    val _ = cache.putIfAbsent(key, v)
+                                }
+                            }
+                        }
+                    }
+                } finally {
+                    val _ = loaded.complete(Unit)
+                }
             }
-        }
     }
 
     fun trim() {
         val f = synchronized(cache) { file } ?: return
         f.parentFile?.listFiles()?.forEach {
-            if (it.isFile && it.name.endsWith(".tmp")) it.delete()
+            if (it.isFile && it.name.endsWith(".tmp")) {
+                val _ = it.delete()
+            }
         }
         val now = System.currentTimeMillis()
         if (f.isFile && now - f.lastModified() > MAX_DISK_AGE_MS) {
@@ -114,33 +144,170 @@ object Translator {
     fun clearCache() {
         saving?.cancel()
         saving = null
+        failedUntil.clear()
         synchronized(cache) {
             cacheGeneration++
             cache.clear()
-            file?.parentFile?.deleteRecursively()
+            val _ = file?.parentFile?.deleteRecursively()
         }
     }
 
-    fun cached(text: String): String? = synchronized(cache) { cache[text] }
+    fun cached(text: String): String? {
+        val key = text.trim()
+        if (key.isEmpty()) return null
+        return synchronized(cache) { cache[key] }
+    }
 
-    suspend fun toIndonesian(text: String): String? = toIndonesian(listOf(text)).first()
+    suspend fun toIndonesian(
+        text: String,
+        skipRecentlyFailed: Boolean = false,
+    ): String? = toIndonesian(listOf(text), skipRecentlyFailed = skipRecentlyFailed).first()
 
-    suspend fun toIndonesian(texts: List<String>): List<String?> {
+    suspend fun toIndonesian(
+        texts: List<String>,
+        skipRecentlyFailed: Boolean = false,
+    ): List<String?> {
+        cacheLoaded?.await()
         val sources = texts.map { it.trim() }
-        val missing = sources.filter { it.isNotEmpty() && cached(it) == null }.distinct()
+        val now = SystemClock.elapsedRealtime()
+        val missing =
+            sources
+                .asSequence()
+                .filter { it.isNotEmpty() && cached(it) == null }
+                .distinct()
+                .toList()
+
         if (missing.isNotEmpty()) {
-            val results =
-                runSuspendCatching { withContext(Dispatchers.IO) { translate(missing) } }
-                    .onFailure { Log.w("Translator", "Translate failed", it) }
-                    .getOrNull()
-            if (results != null) {
-                synchronized(cache) {
-                    missing.forEachIndexed { i, src -> results[i]?.let { cache[src] = it } }
+            val toRequest = mutableListOf<String>()
+            var cachedNonLetter = false
+            for (src in missing) {
+                if (!src.any(Char::isLetter)) {
+                    synchronized(cache) { cache[src] = src }
+                    cachedNonLetter = true
+                    continue
                 }
-                scheduleSave()
+                if (skipRecentlyFailed) {
+                    if (allEndpointsResting(now) || isCoolingDown(src, now)) continue
+                } else {
+                    val _ = failedUntil.remove(src)
+                }
+                toRequest += src
+            }
+            if (cachedNonLetter) scheduleSave()
+
+            if (toRequest.isNotEmpty()) {
+                val deferreds = ArrayList<CompletableDeferred<String?>>(toRequest.size)
+                val newlyQueued = ArrayList<String>()
+                for (src in toRequest) {
+                    val created = CompletableDeferred<String?>()
+                    val existing = inFlight.putIfAbsent(src, created)
+                    if (existing == null) {
+                        deferreds += created
+                        newlyQueued += src
+                    } else {
+                        deferreds += existing
+                    }
+                }
+                if (newlyQueued.isNotEmpty()) {
+                    enqueueBatch(newlyQueued, immediate = !skipRecentlyFailed)
+                }
+                val _ = deferreds.awaitAll()
             }
         }
         return sources.map { if (it.isEmpty()) null else cached(it) }
+    }
+
+    private fun isCoolingDown(
+        text: String,
+        now: Long,
+    ): Boolean = (failedUntil[text] ?: 0L) > now
+
+    private fun allEndpointsResting(now: Long): Boolean =
+        Endpoint.entries.all { (restingUntil[it] ?: 0L) > now }
+
+    private fun enqueueBatch(
+        items: List<String>,
+        immediate: Boolean,
+    ) {
+        synchronized(pendingLock) {
+            val _ = pendingTexts.addAll(items)
+            if (immediate) flushImmediate = true
+            if (flushJob?.isActive != true) {
+                flushJob = AppScope.io.launch { drainPendingBatches() }
+            }
+        }
+    }
+
+    private suspend fun drainPendingBatches() {
+        var activeBatch: List<String> = emptyList()
+        try {
+            while (true) {
+                val waitForCoalesce = synchronized(pendingLock) { !flushImmediate }
+                if (waitForCoalesce) {
+                    delay(BATCH_WINDOW_MS)
+                }
+                val batch =
+                    synchronized(pendingLock) {
+                        if (pendingTexts.isEmpty()) {
+                            flushImmediate = false
+                            flushJob = null
+                            return
+                        }
+                        val drained = pendingTexts.toList()
+                        pendingTexts.clear()
+                        flushImmediate = false
+                        drained
+                    }
+                activeBatch = batch
+
+                val generation = synchronized(cache) { cacheGeneration }
+                val results =
+                    runSuspendCatching { withContext(Dispatchers.IO) { translate(batch) } }
+                        .onFailure { Log.w("Translator", "Translate failed", it) }
+                        .getOrNull()
+
+                val now = SystemClock.elapsedRealtime()
+                val cooldownMs = if (allEndpointsResting(now)) ENDPOINT_REST_MS else FAILURE_COOLDOWN_MS
+                var savedAny = false
+
+                if (results != null) {
+                    synchronized(cache) {
+                        if (generation == cacheGeneration) {
+                            batch.forEachIndexed { i, src ->
+                                val translated = results.getOrNull(i)
+                                if (translated != null) {
+                                    cache[src] = translated
+                                    val _ = failedUntil.remove(src)
+                                    savedAny = true
+                                } else {
+                                    failedUntil[src] = now + cooldownMs
+                                }
+                            }
+                        }
+                    }
+                    if (savedAny) scheduleSave()
+                    batch.forEachIndexed { i, src ->
+                        val _ = inFlight.remove(src)?.complete(results.getOrNull(i))
+                    }
+                } else {
+                    batch.forEach { src ->
+                        failedUntil[src] = now + cooldownMs
+                        val _ = inFlight.remove(src)?.complete(null)
+                    }
+                }
+                activeBatch = emptyList()
+            }
+        } finally {
+            activeBatch.forEach { src ->
+                val _ = inFlight.remove(src)?.complete(null)
+            }
+            synchronized(pendingLock) {
+                if (pendingTexts.isEmpty()) {
+                    flushImmediate = false
+                    flushJob = null
+                }
+            }
+        }
     }
 
     private fun translate(texts: List<String>): List<String?> {
@@ -297,16 +464,17 @@ object Translator {
                     synchronized(cache) {
                         if (generation == cacheGeneration) cache.toMap() else null
                     } ?: return@launch
-                runCatching {
-                    synchronized(cache) {
-                        if (generation == cacheGeneration) {
-                            f.parentFile?.mkdirs()
-                            val tmp = File(f.path + ".tmp")
-                            tmp.writeText(gson.toJson(snapshot))
-                            if (!tmp.renameTo(f)) throw IOException("Could not replace $f")
+                val _ =
+                    runCatching {
+                        synchronized(cache) {
+                            if (generation == cacheGeneration) {
+                                val _ = f.parentFile?.mkdirs()
+                                val tmp = File(f.path + ".tmp")
+                                tmp.writeText(gson.toJson(snapshot))
+                                if (!tmp.renameTo(f)) throw IOException("Could not replace $f")
+                            }
                         }
-                    }
-                }.onFailure { Log.w("Translator", "Failed to save translations", it) }
+                    }.onFailure { Log.w("Translator", "Failed to save translations", it) }
             }
     }
 }

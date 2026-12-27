@@ -76,7 +76,7 @@ import com.uwu.animex.ui.theme.toUiScalePercent
 import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.util.RefreshRateType
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.boldduotone.RecordCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Circle
 import io.github.wolfeleo2.solaricons.lineduotone.Confetti
 import io.github.wolfeleo2.solaricons.lineduotone.Contrast
@@ -951,7 +951,7 @@ internal fun NightModeItem(
         badgeTint = if (selected) cs.secondaryContainer else cs.onPrimary,
         end = {
             Icon(
-                if (selected) SolarIcons.BoldDuotone.RecordCircle.imageVector else SolarIcons.LineDuotone.Circle.imageVector,
+                if (selected) SolarIcons.LineDuotone.CheckCircle.imageVector else SolarIcons.LineDuotone.Circle.imageVector,
                 contentDescription = null,
                 modifier = Modifier.padding(end = 8.dp),
             )
