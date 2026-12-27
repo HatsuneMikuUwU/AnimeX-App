@@ -902,8 +902,13 @@ fun NobarScreen(
             (screenHPx - with(density) { miniBottomClearance.toPx() } - floatHPx)
                 .coerceAtLeast(minFloatY)
 
-        val floatXAnim = remember { Animatable(0f) }
-        val floatYAnim = remember { Animatable(0f) }
+        val initRightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
+        val initFloatX = if (PlayerPrefs.miniPlayerFloatSnapRight.value) initRightX else marginPx
+        val initFloatY =
+            minFloatY + (maxFloatY - minFloatY).coerceAtLeast(0f) *
+                PlayerPrefs.miniPlayerFloatYFraction.value.coerceIn(0f, 1f)
+        val floatXAnim = remember { Animatable(initFloatX) }
+        val floatYAnim = remember { Animatable(initFloatY) }
 
         LaunchedEffect(screenWPx, minFloatY, maxFloatY, miniFloating) {
             if (screenWPx > 0f) {
