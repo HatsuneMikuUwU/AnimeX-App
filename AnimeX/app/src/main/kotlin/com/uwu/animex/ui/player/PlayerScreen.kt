@@ -670,7 +670,7 @@ fun PlayerScreen(
     }
     val topBarBackOrMinimize: () -> Unit = {
         when {
-            isDirectMode -> closeCompletely()
+            isDirectMode -> minimizeOrClose()
             fullscreen -> exitFullscreen()
             else -> minimizeOrClose()
         }
@@ -685,7 +685,7 @@ fun PlayerScreen(
             showEpisodes -> showEpisodes = false
             showComments -> showComments = false
             showDescription -> showDescription = false
-            isDirectMode -> closeCompletely()
+            isDirectMode -> minimizeOrClose()
             fullscreen -> exitFullscreen()
             else -> minimizeOrClose()
         }
@@ -1226,7 +1226,7 @@ fun PlayerScreen(
                     )
                 }
 
-                if (!fullscreen && expandFrac > 0.1f) {
+                if (!isDirectMode && !fullscreen && expandFrac > 0.1f) {
                     val watchTop = videoExpandedY + videoExpandedH
                     val watchHeight = (screenH - watchTop).coerceAtLeast(0.dp)
                     val watchAlpha = ((expandFrac - 0.25f) / 0.75f).coerceIn(0f, 1f)
