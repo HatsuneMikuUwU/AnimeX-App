@@ -55,7 +55,6 @@ import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.Play
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinMinimalistic
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -261,14 +260,6 @@ private fun ContinueWatchingCard(
     ) {
         Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
             Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
-            Box(Modifier.size(32.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
-                Icon(
-                    SolarIcons.LineDuotone.Play.imageVector,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
             if (hasTime) {
                 OverlayChip(
                     text = "Ep ${m.episode_index ?: "1"}",
