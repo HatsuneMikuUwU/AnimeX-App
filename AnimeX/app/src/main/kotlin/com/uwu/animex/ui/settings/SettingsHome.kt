@@ -29,12 +29,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.HomeSection
@@ -66,14 +68,17 @@ import io.github.wolfeleo2.solaricons.lineduotone.Layers
 import io.github.wolfeleo2.solaricons.lineduotone.PostsCarouselHorizontal
 import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Rows2
+import io.github.wolfeleo2.solaricons.lineduotone.Translate
 import io.github.wolfeleo2.solaricons.lineduotone.Widget5
 
 @Composable
 internal fun HomeGroup() {
     val cs = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var showHideDialog by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
@@ -85,7 +90,7 @@ internal fun HomeGroup() {
         remember(layout.hidden, availableSections) {
             availableSections.filter { it in layout.hidden }
         }
-    val itemCount = 6
+    val itemCount = 7
 
     SettingGroup(
         icon = SolarIcons.LineDuotone.Widget5.imageVector,
@@ -159,10 +164,19 @@ internal fun HomeGroup() {
             onClick = { showHideDialog = true },
         )
         SwitchItem(
+            icon = SolarIcons.LineDuotone.Translate.imageVector,
+            title = stringResource(R.string.settings_auto_translate),
+            subtitle = stringResource(R.string.settings_auto_translate_subtitle),
+            shape = itemShape(5, itemCount),
+            checked = autoTranslate,
+            enabled = true,
+            onChange = { AppLanguagePrefs.setAutoTranslate(ctx, it) },
+        )
+        SwitchItem(
             icon = SolarIcons.LineDuotone.ChatRoundOff.imageVector,
             title = stringResource(R.string.settings_disable_animein_account),
             subtitle = stringResource(R.string.settings_disable_animein_account_subtitle),
-            shape = itemShape(5, itemCount),
+            shape = itemShape(6, itemCount),
             checked = !animeinAccountEnabled,
             enabled = true,
             onChange = { AnimeinAccountPrefs.setEnabled(!it) },

@@ -219,7 +219,6 @@ fun SettingsSheet(
 private fun LanguageGroup() {
     val ctx = LocalContext.current
     val selected by AppLanguagePrefs.language.collectAsStateWithLifecycle()
-    val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
     SettingGroup(
         icon = SolarIcons.LineDuotone.Translate.imageVector,
         title = stringResource(R.string.settings_language),
@@ -243,25 +242,15 @@ private fun LanguageGroup() {
                     AppLanguage.INDONESIAN,
                 ),
             )
-        val totalItems = options.size + 1
         options.forEachIndexed { index, (label, icon, lang) ->
             NightModeItem(
                 title = label,
                 icon = icon,
                 selected = selected == lang,
-                shape = itemShape(index, totalItems),
+                shape = itemShape(index, options.size),
                 onClick = { AppLanguagePrefs.set(ctx, lang) },
             )
         }
-        SwitchItem(
-            icon = SolarIcons.LineDuotone.Translate.imageVector,
-            title = stringResource(R.string.settings_auto_translate),
-            subtitle = stringResource(R.string.settings_auto_translate_subtitle),
-            shape = itemShape(options.size, totalItems),
-            checked = autoTranslate,
-            enabled = true,
-            onChange = { AppLanguagePrefs.setAutoTranslate(ctx, it) },
-        )
     }
 }
 
