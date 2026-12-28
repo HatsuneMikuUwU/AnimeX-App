@@ -196,6 +196,7 @@ fun CuplixCard(
                     badgeText,
                     MaterialTheme.colorScheme.onPrimary,
                     Modifier.align(Alignment.TopStart).padding(8.dp),
+                    compact = true,
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 8.dp,

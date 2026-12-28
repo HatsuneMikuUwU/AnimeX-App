@@ -176,7 +176,7 @@ internal fun GalleryMineCard(
             "ACTIVE" -> Triple(
                 stringResource(R.string.gallery_status_active),
                 cs.primaryContainer,
-                cs.onPrimary,
+                cs.onPrimaryContainer,
             )
             "WAITING" -> Triple(
                 stringResource(R.string.gallery_status_waiting),
@@ -423,7 +423,7 @@ internal fun ArtworkViewerDialog(
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -627,7 +627,7 @@ internal fun ArtworkViewerDialog(
                         colors =
                             IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                     ) {
                         if (saving) {

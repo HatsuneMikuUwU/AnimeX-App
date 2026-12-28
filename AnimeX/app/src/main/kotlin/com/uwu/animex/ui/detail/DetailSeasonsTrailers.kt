@@ -173,6 +173,7 @@ internal fun SeasonCard(
                 OverlayChip(
                     text = seasonLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                    compact = true,
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
                     cornerRadius = 6.dp,
@@ -182,6 +183,7 @@ internal fun SeasonCard(
                 OverlayChip(
                     text = AppStrings.get(R.string.str_currently_open),
                     modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    compact = true,
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
                     cornerRadius = 6.dp,
@@ -193,6 +195,7 @@ internal fun SeasonCard(
                     text = scoreLabel,
                     iconTint = cs.tertiary,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    compact = true,
                     containerColor = cs.surface.copy(alpha = 0.85f),
                     contentColor = cs.onSurface,
                     cornerRadius = 6.dp,

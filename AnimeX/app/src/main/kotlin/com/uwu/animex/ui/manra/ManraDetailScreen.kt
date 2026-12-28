@@ -573,7 +573,7 @@ private fun ManraInfoTab(
                     value = fmtNum(viewsDigits),
                     icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
                     container = cs.primaryContainer,
-                    content = cs.onPrimary,
+                    content = cs.onPrimaryContainer,
                 )
             } else {
                 null

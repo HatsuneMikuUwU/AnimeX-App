@@ -296,6 +296,7 @@ private fun TrackerPortraitCard(
                 OverlayChip(
                     text = topChip,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                    compact = true,
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,

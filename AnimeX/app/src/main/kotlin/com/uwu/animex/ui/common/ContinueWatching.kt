@@ -261,18 +261,19 @@ private fun ContinueWatchingCard(
     ) {
         Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
             Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
-            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
                 Icon(
                     SolarIcons.LineDuotone.Play.imageVector,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
             if (hasTime) {
                 OverlayChip(
                     text = "Ep ${m.episode_index ?: "1"}",
                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
+                    compact = true,
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,

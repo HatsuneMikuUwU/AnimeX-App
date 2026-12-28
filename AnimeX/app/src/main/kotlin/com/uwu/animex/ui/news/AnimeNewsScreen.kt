@@ -168,13 +168,14 @@ private fun NewsHomeCard(
                     Icon(
                         imageVector = SolarIcons.LineDuotone.DocumentText.imageVector,
                         contentDescription = null,
-                        tint = cs.onPrimary.copy(alpha = 0.65f),
+                        tint = cs.onPrimaryContainer.copy(alpha = 0.65f),
                         modifier = Modifier.align(Alignment.Center).size(32.dp),
                     )
                 }
                 OverlayChip(
                     text = article.sourceName,
                     modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
+                    compact = true,
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
                     cornerRadius = 12.dp,
@@ -452,7 +453,7 @@ private fun NewsHeroCard(
                     Icon(
                         imageVector = SolarIcons.LineDuotone.DocumentText.imageVector,
                         contentDescription = null,
-                        tint = cs.onPrimary.copy(alpha = 0.65f),
+                        tint = cs.onPrimaryContainer.copy(alpha = 0.65f),
                         modifier = Modifier.align(Alignment.Center).size(42.dp),
                     )
                 }
@@ -673,7 +674,7 @@ fun AnimeNewsDetailSheet(
                         text = article.sourceName,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = cs.onPrimary,
+                        color = cs.onPrimaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
