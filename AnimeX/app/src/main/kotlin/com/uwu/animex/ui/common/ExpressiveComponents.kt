@@ -66,8 +66,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.core.cache.RevisitCooldown
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun AppLoadingIndicator(
@@ -134,6 +137,7 @@ fun ExpressivePullToRefreshBox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     errors: kotlinx.coroutines.flow.Flow<String>? = null,
+    cooldown: Duration = 5.seconds,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -146,11 +150,25 @@ fun ExpressivePullToRefreshBox(
             }
         }
     }
+    val pullCooldown = remember(cooldown) { RevisitCooldown(cooldown) }
+    var wasRefreshing by remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(isRefreshing) {
+        if (wasRefreshing && !isRefreshing) {
+            pullCooldown.fetched()
+        }
+        wasRefreshing = isRefreshing
+    }
     val state = rememberPullToRefreshState()
     val hapticOnRefresh = hapticClick(block = onRefresh)
+    val throttledOnRefresh: () -> Unit = {
+        if (!cooldown.isPositive() || pullCooldown.due()) {
+            pullCooldown.fetched()
+            hapticOnRefresh()
+        }
+    }
     PullToRefreshBox(
         isRefreshing = isRefreshing,
-        onRefresh = hapticOnRefresh,
+        onRefresh = throttledOnRefresh,
         modifier = modifier,
         enabled = enabled,
         state = state,
