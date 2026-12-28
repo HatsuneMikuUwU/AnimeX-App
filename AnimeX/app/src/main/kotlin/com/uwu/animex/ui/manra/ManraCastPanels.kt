@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -256,34 +255,7 @@ internal fun ManraCastGalleryPanel(
                             userScrollEnabled = false,
                         ) {
                             items(3) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(0.66f)
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .defaultPlaceholder(),
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                    ) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxWidth(0.5f)
-                                                .height(14.dp)
-                                                .clip(CircleShape)
-                                                .defaultPlaceholder(),
-                                        )
-                                        Box(
-                                            Modifier
-                                                .size(width = 48.dp, height = 24.dp)
-                                                .clip(CircleShape)
-                                                .defaultPlaceholder(),
-                                        )
-                                    }
-                                }
+                                ManraCastGalleryPlaceholderItem()
                             }
                         }
                     }
@@ -388,13 +360,12 @@ internal fun ManraCastGalleryPanel(
                                 }
                             }
                             if (loadingMore) {
-                                item(key = "gallery-loading-more") {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        ContainedLoadingIndicator(Modifier.size(36.dp))
-                                    }
+                                items(
+                                    count = 2,
+                                    key = { "gallery-load-more-placeholder-$it" },
+                                    contentType = { "gallery-placeholder" },
+                                ) {
+                                    ManraCastGalleryPlaceholderItem()
                                 }
                             }
                         }
@@ -676,13 +647,12 @@ internal fun ManraCastCommentsPanel(
                                 }
                             }
                             if (loadingMore) {
-                                item(key = "loading-more") {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        ContainedLoadingIndicator(Modifier.size(36.dp))
-                                    }
+                                items(
+                                    count = 2,
+                                    key = { "comment-load-more-placeholder-$it" },
+                                    contentType = { "comment-placeholder" },
+                                ) { idx ->
+                                    ManraCastCommentPlaceholderItem(idx)
                                 }
                             }
                         }
@@ -694,36 +664,73 @@ internal fun ManraCastCommentsPanel(
 }
 
 @Composable
-internal fun ManraCastCommentsPlaceholder() {
+private fun ManraCastGalleryPlaceholderItem() {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(0.66f)
+                .clip(RoundedCornerShape(18.dp))
+                .defaultPlaceholder(),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(0.5f)
+                    .height(14.dp)
+                    .clip(CircleShape)
+                    .defaultPlaceholder(),
+            )
+            Box(
+                Modifier
+                    .size(width = 48.dp, height = 24.dp)
+                    .clip(CircleShape)
+                    .defaultPlaceholder(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ManraCastCommentPlaceholderItem(idx: Int) {
     val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = cs.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.fillMaxWidth(0.45f).height(12.dp).defaultPlaceholder())
+                Box(Modifier.size(width = 32.dp, height = 10.dp).defaultPlaceholder())
+            }
+            Box(Modifier.fillMaxWidth(if (idx % 2 == 0) 0.92f else 0.78f).height(13.dp).defaultPlaceholder())
+            if (idx % 2 == 0) {
+                Box(Modifier.fillMaxWidth(0.55f).height(13.dp).defaultPlaceholder())
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ManraCastCommentsPlaceholder() {
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         repeat(5) { idx ->
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = cs.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.fillMaxWidth(0.45f).height(12.dp).defaultPlaceholder())
-                        Box(Modifier.size(width = 32.dp, height = 10.dp).defaultPlaceholder())
-                    }
-                    Box(Modifier.fillMaxWidth(if (idx % 2 == 0) 0.92f else 0.78f).height(13.dp).defaultPlaceholder())
-                    if (idx % 2 == 0) {
-                        Box(Modifier.fillMaxWidth(0.55f).height(13.dp).defaultPlaceholder())
-                    }
-                }
-            }
+            ManraCastCommentPlaceholderItem(idx)
         }
     }
 }

@@ -18,7 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -78,8 +80,7 @@ data class AnimeNewsArticle(
 
 object AnimeNewsApi {
     private const val CACHE_KEY = "all_news_v1"
-    private const val MAX_ITEMS_PER_SOURCE = 20
-    private const val MAX_TOTAL_ITEMS = 80
+    private const val PAGE_SIZE = 20
     private const val MAX_HEAD_CHARS = 48_000
     private const val MAX_ARTICLE_CHARS = 160_000
     private const val SHORT_SUMMARY_THRESHOLD = 180
@@ -128,6 +129,19 @@ object AnimeNewsApi {
         )
     private val disk = JsonDiskCache(dirName = "anime_news", maxFiles = 8, gson = gson)
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<List<AnimeNewsArticle>>>()
+    private val pageLock = Mutex()
+
+    @Volatile
+    private var rawPool: List<AnimeNewsArticle> = emptyList()
+
+    @Volatile
+    private var servedCount: Int = 0
+
+    @Volatile
+    private var animeCornerPage: Int = 1
+
+    @Volatile
+    private var animeCornerExhausted: Boolean = false
 
     private val okHttp by lazy {
         NetworkModule.client
@@ -150,6 +164,8 @@ object AnimeNewsApi {
         return cached
     }
 
+    fun hasMore(): Boolean = servedCount < rawPool.size || !animeCornerExhausted
+
     fun trim() {
         disk.trim(CachePolicy.ttlMs(CacheKind.HOME))
     }
@@ -157,6 +173,10 @@ object AnimeNewsApi {
     fun clearCache() {
         ram.clear()
         disk.clear()
+        rawPool = emptyList()
+        servedCount = 0
+        animeCornerPage = 1
+        animeCornerExhausted = false
     }
 
     suspend fun load(force: Boolean = false): List<AnimeNewsArticle> {
@@ -174,7 +194,7 @@ object AnimeNewsApi {
         if (existing != null) return existing.await()
 
         return try {
-            val articles = fetchAllSources()
+            val articles = fetchInitialPage()
             if (articles.isNotEmpty()) {
                 ram.put(CACHE_KEY, articles)
                 disk.write(CACHE_KEY, articles)
@@ -193,35 +213,95 @@ object AnimeNewsApi {
         }
     }
 
-    private suspend fun fetchAllSources(): List<AnimeNewsArticle> =
-        withContext(Dispatchers.IO) {
-            val raw =
-                coroutineScope {
-                    AnimeNewsSource.entries
-                        .map { src -> async { fetchRss(src) } }
-                        .awaitAll()
-                        .flatten()
-                }
-            val merged =
-                raw
-                    .distinctBy { it.url }
-                    .sortedByDescending { it.publishedAtMs }
-                    .take(MAX_TOTAL_ITEMS)
+    suspend fun loadMore(existing: List<AnimeNewsArticle>): Pair<List<AnimeNewsArticle>, Boolean> =
+        pageLock.withLock {
+            withContext(Dispatchers.IO) {
+                val seenUrls = existing.mapTo(HashSet(existing.size)) { it.url }
 
-            val sem = Semaphore(6)
-            coroutineScope {
-                merged.map { article ->
-                    async {
-                        val needsImage = article.imageUrl.isNullOrBlank()
-                        val needsSummary = article.summary.length < SHORT_SUMMARY_THRESHOLD
-                        if (!needsImage && !needsSummary) return@async article
-                        withTimeoutOrNull(ENRICH_TIMEOUT_MS) {
-                            sem.withPermit { enrichArticle(article, needsImage, needsSummary) }
-                        } ?: article
+                if (rawPool.isEmpty()) {
+                    val freshPool = fetchAllRssPool()
+                    rawPool = freshPool
+                    servedCount = 0
+                    animeCornerPage = 1
+                    animeCornerExhausted = false
+                }
+
+                val fromPool = ArrayList<AnimeNewsArticle>(PAGE_SIZE)
+                var idx = servedCount
+                while (idx < rawPool.size && fromPool.size < PAGE_SIZE) {
+                    val candidate = rawPool[idx++]
+                    if (seenUrls.add(candidate.url)) {
+                        fromPool.add(candidate)
                     }
-                }.awaitAll()
+                }
+                servedCount = idx
+
+                val rawBatch =
+                    if (fromPool.isNotEmpty()) {
+                        fromPool
+                    } else if (!animeCornerExhausted) {
+                        val nextPage = animeCornerPage + 1
+                        val pagedUrl = "${AnimeNewsSource.ANIME_CORNER.feedUrl}?paged=$nextPage"
+                        val fetched = fetchRss(AnimeNewsSource.ANIME_CORNER, pagedUrl)
+                        val unique = fetched.filter { seenUrls.add(it.url) }
+                        if (unique.isEmpty()) {
+                            animeCornerExhausted = true
+                            emptyList()
+                        } else {
+                            animeCornerPage = nextPage
+                            unique
+                        }
+                    } else {
+                        emptyList()
+                    }
+
+                if (rawBatch.isEmpty()) {
+                    return@withContext emptyList<AnimeNewsArticle>() to hasMore()
+                }
+
+                val enriched = enrichBatch(rawBatch)
+                val combined = existing + enriched
+                ram.put(CACHE_KEY, combined)
+                enriched to hasMore()
             }
         }
+
+    private suspend fun fetchInitialPage(): List<AnimeNewsArticle> =
+        withContext(Dispatchers.IO) {
+            val pool = fetchAllRssPool()
+            rawPool = pool
+            animeCornerPage = 1
+            animeCornerExhausted = false
+            val firstSlice = pool.take(PAGE_SIZE)
+            servedCount = firstSlice.size
+            enrichBatch(firstSlice)
+        }
+
+    private suspend fun fetchAllRssPool(): List<AnimeNewsArticle> =
+        coroutineScope {
+            AnimeNewsSource.entries
+                .map { src -> async { fetchRss(src, src.feedUrl) } }
+                .awaitAll()
+                .flatten()
+                .distinctBy { it.url }
+                .sortedByDescending { it.publishedAtMs }
+        }
+
+    private suspend fun enrichBatch(batch: List<AnimeNewsArticle>): List<AnimeNewsArticle> {
+        val sem = Semaphore(6)
+        return coroutineScope {
+            batch.map { article ->
+                async {
+                    val needsImage = article.imageUrl.isNullOrBlank()
+                    val needsSummary = article.summary.length < SHORT_SUMMARY_THRESHOLD
+                    if (!needsImage && !needsSummary) return@async article
+                    withTimeoutOrNull(ENRICH_TIMEOUT_MS) {
+                        sem.withPermit { enrichArticle(article, needsImage, needsSummary) }
+                    } ?: article
+                }
+            }.awaitAll()
+        }
+    }
 
     private fun enrichArticle(
         article: AnimeNewsArticle,
@@ -238,7 +318,7 @@ object AnimeNewsApi {
                     .build()
             okHttp.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) return article
-                val reader = res.body?.charStream() ?: return article
+                val reader = res.body.charStream()
                 val maxChars = if (needsSummary) MAX_ARTICLE_CHARS else MAX_HEAD_CHARS
                 val buf = CharArray(4096)
                 val sb = StringBuilder(if (needsSummary) 16384 else 8192)
@@ -293,18 +373,21 @@ object AnimeNewsApi {
         return truncateSummary(parts.joinToString(" "), SUMMARY_MAX_CHARS)
     }
 
-    private fun fetchRss(source: AnimeNewsSource): List<AnimeNewsArticle> =
+    private fun fetchRss(
+        source: AnimeNewsSource,
+        url: String,
+    ): List<AnimeNewsArticle> =
         runCatching {
             val req =
                 Request
                     .Builder()
-                    .url(source.feedUrl)
+                    .url(url)
                     .header("User-Agent", USER_AGENT)
                     .header("Accept", "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
                     .build()
             okHttp.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) return emptyList()
-                val xml = res.body?.string()?.trim().orEmpty()
+                val xml = res.body.string().trim()
                 if (xml.isEmpty()) return emptyList()
                 parseRss(xml, source)
             }
@@ -356,7 +439,7 @@ object AnimeNewsApi {
         val parser = factory.newPullParser()
         parser.setInput(StringReader(xml))
 
-        val out = ArrayList<AnimeNewsArticle>(MAX_ITEMS_PER_SOURCE)
+        val out = ArrayList<AnimeNewsArticle>()
         var inItem = false
         var title = ""
         var link = ""
@@ -367,7 +450,7 @@ object AnimeNewsApi {
         var imageUrl: String? = null
 
         var event = parser.eventType
-        while (event != XmlPullParser.END_DOCUMENT && out.size < MAX_ITEMS_PER_SOURCE) {
+        while (event != XmlPullParser.END_DOCUMENT) {
             when (event) {
                 XmlPullParser.START_TAG -> {
                     val tag = parser.name.orEmpty().lowercase(Locale.ROOT)

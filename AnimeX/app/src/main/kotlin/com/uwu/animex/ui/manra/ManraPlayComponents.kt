@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +67,7 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
+import com.uwu.animex.ui.common.DiscussionRowPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.animateItemExpressive
@@ -351,13 +351,12 @@ internal fun ManraChapterCommentsSheet(
                                 )
                             }
                             if (loadingMore) {
-                                item(key = "loading-more") {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        ContainedLoadingIndicator(Modifier.size(36.dp))
-                                    }
+                                items(
+                                    count = 2,
+                                    key = { "load-more-placeholder-$it" },
+                                    contentType = { "comment-placeholder" },
+                                ) { index ->
+                                    DiscussionRowPlaceholder(fraction = listOf(0.7f, 0.5f)[index % 2])
                                 }
                             }
                         }

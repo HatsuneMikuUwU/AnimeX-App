@@ -19,6 +19,8 @@ data class AnimeNewsUiState(
     val selectedSourceId: String? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
+    val loadingMore: Boolean = false,
+    val hasMore: Boolean = true,
     val error: String? = null,
 ) {
     val filtered: List<AnimeNewsArticle>
@@ -34,7 +36,11 @@ class AnimeNewsViewModel : ViewModel() {
     private val _ui =
         MutableStateFlow(
             AnimeNewsApi.peek()?.takeIf { it.isNotEmpty() }?.let { cached ->
-                AnimeNewsUiState(items = cached, loading = false)
+                AnimeNewsUiState(
+                    items = cached,
+                    loading = false,
+                    hasMore = AnimeNewsApi.hasMore(),
+                )
             } ?: AnimeNewsUiState(),
         )
     val ui: StateFlow<AnimeNewsUiState> = _ui.asStateFlow()
@@ -51,12 +57,36 @@ class AnimeNewsViewModel : ViewModel() {
         load(force = true)
     }
 
+    fun loadMore() {
+        val current = _ui.value
+        if (current.loading || current.refreshing || current.loadingMore || !current.hasMore) return
+        viewModelScope.launch {
+            _ui.update { it.copy(loadingMore = true) }
+            val result = runCatching { AnimeNewsApi.loadMore(current.items) }.getOrNull()
+            if (result != null) {
+                val (more, hasMore) = result
+                _ui.update { state ->
+                    val existingIds = state.items.mapTo(HashSet(state.items.size)) { it.id }
+                    val unique = more.filter { existingIds.add(it.id) }
+                    state.copy(
+                        items = state.items + unique,
+                        loadingMore = false,
+                        hasMore = hasMore,
+                    )
+                }
+            } else {
+                _ui.update { it.copy(loadingMore = false) }
+            }
+        }
+    }
+
     private fun load(force: Boolean) {
         viewModelScope.launch {
             _ui.update {
                 it.copy(
                     loading = it.items.isEmpty(),
                     refreshing = force && it.items.isNotEmpty(),
+                    loadingMore = false,
                     error = null,
                 )
             }
@@ -67,6 +97,7 @@ class AnimeNewsViewModel : ViewModel() {
                         items = result,
                         loading = false,
                         refreshing = false,
+                        hasMore = AnimeNewsApi.hasMore(),
                         error = null,
                     )
                 }

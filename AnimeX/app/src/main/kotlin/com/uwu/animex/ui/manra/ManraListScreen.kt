@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
@@ -41,6 +39,7 @@ import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.GridPlaceholder
+import com.uwu.animex.ui.common.PosterCardPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.contentTopPadding
@@ -143,13 +142,12 @@ fun ManraListScreen(
                                 }
                             }
                             if (ui.loadingMore) {
-                                item(span = { GridItemSpan(maxLineSpan) }, key = "loading-more") {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        ContainedLoadingIndicator(Modifier.size(36.dp))
-                                    }
+                                items(
+                                    count = 6,
+                                    key = { "load-more-placeholder-$it" },
+                                    contentType = { "manra-placeholder" },
+                                ) {
+                                    PosterCardPlaceholder(Modifier.fillMaxWidth())
                                 }
                             }
                         }

@@ -45,6 +45,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -233,6 +234,17 @@ fun AnimeNewsScreen(
     var activeArticle by remember { mutableStateOf<AnimeNewsArticle?>(null) }
     var filterMenuOpen by remember { mutableStateOf(false) }
 
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val total = listState.layoutInfo.totalItemsCount
+            total > 0 && lastVisible >= total - 4 && ui.hasMore && !ui.loading && !ui.loadingMore
+        }
+    }
+    LaunchedEffect(shouldLoadMore, ui.selectedSourceId) {
+        if (shouldLoadMore) viewModel.loadMore()
+    }
+
     Scaffold(
         containerColor = screenContainerColor(),
         topBar = {
@@ -367,6 +379,15 @@ fun AnimeNewsScreen(
                                                 onClick = { activeArticle = article },
                                             )
                                         }
+                                    }
+                                }
+                                if (ui.loadingMore) {
+                                    items(
+                                        count = 3,
+                                        key = { "load-more-placeholder-$it" },
+                                        contentType = { "news-row-placeholder" },
+                                    ) {
+                                        NewsListCardPlaceholder(Modifier.padding(horizontal = 16.dp))
                                     }
                                 }
                             }
@@ -803,15 +824,20 @@ private fun AnimeNewsPlaceholder() {
                 .defaultPlaceholder(),
         )
         repeat(4) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(98.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .defaultPlaceholder(),
-            )
+            NewsListCardPlaceholder()
         }
     }
+}
+
+@Composable
+private fun NewsListCardPlaceholder(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(98.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .defaultPlaceholder(),
+    )
 }
 
 @Composable

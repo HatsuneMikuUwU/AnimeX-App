@@ -77,6 +77,7 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
@@ -382,10 +383,18 @@ internal fun EpisodePanel(
                                     }
                                 }
                             } else if (state.loadingMore) {
-                                item(key = "more-loading") {
-                                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                                        AppLoadingIndicator(color = Color.White)
-                                    }
+                                items(
+                                    count = 2,
+                                    key = { "more-loading-placeholder-$it" },
+                                    contentType = { "episode-placeholder" },
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(54.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .defaultPlaceholder(),
+                                    )
                                 }
                             }
                         }

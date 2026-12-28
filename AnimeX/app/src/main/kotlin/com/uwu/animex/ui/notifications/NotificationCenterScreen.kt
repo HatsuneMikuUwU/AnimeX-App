@@ -60,6 +60,7 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -380,23 +381,32 @@ fun NotificationCenterScreen(
                                                     },
                                                 )
                                             }
-                                            if (inbox.hasMore) {
+                                            if (inbox.loadingMore) {
+                                                items(
+                                                    count = 2,
+                                                    key = { "inbox-load-more-placeholder-$it" },
+                                                    contentType = { "inbox-placeholder" },
+                                                ) {
+                                                    Box(
+                                                        Modifier
+                                                            .fillMaxWidth()
+                                                            .height(72.dp)
+                                                            .clip(RoundedCornerShape(24.dp))
+                                                            .defaultPlaceholder(),
+                                                    )
+                                                }
+                                            } else if (inbox.hasMore) {
                                                 item(key = "inbox-load-more") {
                                                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                         TextButton(
                                                             onClick = hapticClick { viewModel.loadMoreInbox(loggedIn) },
-                                                            enabled = !inbox.loadingMore,
                                                             shapes = ButtonDefaults.shapes(),
                                                         ) {
-                                                            if (inbox.loadingMore) {
-                                                                AppLoadingIndicator(Modifier.size(18.dp))
-                                                            } else {
-                                                                Text(
-                                                                    AppStrings.get(
-                                                                        R.string.str_load_more,
-                                                                    ),
-                                                                )
-                                                            }
+                                                            Text(
+                                                                AppStrings.get(
+                                                                    R.string.str_load_more,
+                                                                ),
+                                                            )
                                                         }
                                                     }
                                                 }

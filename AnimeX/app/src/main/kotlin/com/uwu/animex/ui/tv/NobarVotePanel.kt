@@ -69,6 +69,7 @@ import com.uwu.animex.data.tv.TvVoteCandidate
 import com.uwu.animex.data.tv.TvVoteCatalogEpisode
 import com.uwu.animex.data.tv.TvVoteCatalogMovie
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.player.PlayerGlassPanelFill
@@ -661,14 +662,26 @@ private fun VoteMovieSearchContent(
         }
 
         if (!voteState.moviesCursor.isNullOrBlank()) {
-            item(key = "load_more_movies", contentType = "footer") {
-                Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    contentAlignment = Alignment.Center,
+            if (voteState.catalogLoading) {
+                items(
+                    count = 2,
+                    key = { "load_more_movies_placeholder_$it" },
+                    contentType = { "movie-placeholder" },
                 ) {
-                    if (voteState.catalogLoading) {
-                        AppLoadingIndicator(modifier = Modifier.size(28.dp))
-                    } else {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(72.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .defaultPlaceholder(),
+                    )
+                }
+            } else {
+                item(key = "load_more_movies", contentType = "footer") {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         FilledTonalButton(
                             onClick = hapticClick(block = onLoadMore),
                             shapes = ButtonDefaults.shapes(),
@@ -776,14 +789,26 @@ private fun VoteEpisodePickerContent(
                 }
 
                 if (!voteState.episodesCursor.isNullOrBlank()) {
-                    item(key = "load_more_episodes", contentType = "footer") {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
+                    if (voteState.catalogLoading) {
+                        items(
+                            count = 2,
+                            key = { "load_more_episodes_placeholder_$it" },
+                            contentType = { "episode-placeholder" },
                         ) {
-                            if (voteState.catalogLoading) {
-                                AppLoadingIndicator(modifier = Modifier.size(28.dp))
-                            } else {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(46.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .defaultPlaceholder(),
+                            )
+                        }
+                    } else {
+                        item(key = "load_more_episodes", contentType = "footer") {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 FilledTonalButton(
                                     onClick = hapticClick(block = onLoadMore),
                                     shapes = ButtonDefaults.shapes(),
