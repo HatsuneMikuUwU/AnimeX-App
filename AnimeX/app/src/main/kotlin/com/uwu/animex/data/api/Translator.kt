@@ -222,8 +222,7 @@ object Translator {
         now: Long,
     ): Boolean = (failedUntil[text] ?: 0L) > now
 
-    private fun allEndpointsResting(now: Long): Boolean =
-        Endpoint.entries.all { (restingUntil[it] ?: 0L) > now }
+    private fun allEndpointsResting(now: Long): Boolean = Endpoint.entries.all { (restingUntil[it] ?: 0L) > now }
 
     private fun enqueueBatch(
         items: List<String>,

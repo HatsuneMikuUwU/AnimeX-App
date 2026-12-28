@@ -94,6 +94,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Lock
 import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
 import io.github.wolfeleo2.solaricons.lineduotone.MaximizeSquare2
 import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
+import io.github.wolfeleo2.solaricons.lineduotone.MusicNote
 import io.github.wolfeleo2.solaricons.lineduotone.Pause
 import io.github.wolfeleo2.solaricons.lineduotone.PauseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Play
@@ -107,7 +108,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
 import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
 import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
-import io.github.wolfeleo2.solaricons.lineduotone.MusicNote
 import io.github.wolfeleo2.solaricons.lineduotone.VideoLibrary
 import kotlinx.coroutines.delay
 import java.util.Locale

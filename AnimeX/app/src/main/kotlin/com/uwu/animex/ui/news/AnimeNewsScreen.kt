@@ -41,8 +41,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -90,8 +90,8 @@ import com.uwu.animex.ui.viewmodel.AnimeNewsViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
-import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
+import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.Share
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
 import kotlinx.coroutines.delay
@@ -236,7 +236,9 @@ fun AnimeNewsScreen(
 
     val shouldLoadMore by remember {
         derivedStateOf {
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val lastVisible = listState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
             val total = listState.layoutInfo.totalItemsCount
             total > 0 && lastVisible >= total - 4 && ui.hasMore && !ui.loading && !ui.loadingMore
         }
@@ -351,7 +353,10 @@ fun AnimeNewsScreen(
                             if (articles.isEmpty()) {
                                 item(key = "empty") {
                                     Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 24.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(
+                                            vertical = 48.dp,
+                                            horizontal = 24.dp,
+                                        ),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         AnimatedEmptyState(
@@ -789,7 +794,8 @@ fun AnimeNewsDetailSheet(
                                 }
                             val _ = runCatching {
                                 ctx.startActivity(
-                                    Intent.createChooser(shareIntent, AppStrings.get(R.string.str_share))
+                                    Intent
+                                        .createChooser(shareIntent, AppStrings.get(R.string.str_share))
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                                 )
                             }

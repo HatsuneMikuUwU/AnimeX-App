@@ -105,7 +105,18 @@ fun HomeScreen(
             },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(data, layout, scheduleState, listState, newsRefreshTick, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
+            HomeContent(
+                data,
+                layout,
+                scheduleState,
+                listState,
+                newsRefreshTick,
+                onOpen,
+                onMore,
+                onPlay,
+                onPlayCuplix,
+                onOpenManra,
+            )
         }
     }
 }

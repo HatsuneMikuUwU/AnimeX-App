@@ -41,9 +41,9 @@ import com.uwu.animex.ui.mal.MalProfileScreen
 import com.uwu.animex.ui.manra.ManraCastScreen
 import com.uwu.animex.ui.manra.ManraDetailScreen
 import com.uwu.animex.ui.manra.ManraListScreen
-import com.uwu.animex.ui.news.AnimeNewsScreen
 import com.uwu.animex.ui.manra.ManraPlayScreen
 import com.uwu.animex.ui.navigation.predictiveback.appNavTransition
+import com.uwu.animex.ui.news.AnimeNewsScreen
 import com.uwu.animex.ui.notifications.AdminNotifyScreen
 import com.uwu.animex.ui.notifications.NotificationCenterScreen
 import com.uwu.animex.ui.onboarding.OnboardingScreen

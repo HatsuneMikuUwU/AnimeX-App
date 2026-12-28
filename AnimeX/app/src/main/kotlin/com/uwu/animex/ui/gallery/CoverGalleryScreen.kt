@@ -146,7 +146,13 @@ fun CoverGalleryScreen(
     val customCoverUrl = artworkOverrides[movieId]?.cover
     val activeCoverUrl = customCoverUrl ?: currentCoverUrl
 
-    val isMovieType = remember(movieId) { Api.peekDetail(movieId)?.movie?.type.equals("Movie", ignoreCase = true) }
+    val isMovieType = remember(movieId) {
+        Api
+            .peekDetail(movieId)
+            ?.movie
+            ?.type
+            .equals("Movie", ignoreCase = true)
+    }
     var clearLogoUrl by remember(movieId) {
         mutableStateOf(
             ArtworkOverrides.logoModeFor(movieId).takeIf { it.isEnabled }?.let { mode ->

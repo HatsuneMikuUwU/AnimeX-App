@@ -239,15 +239,32 @@ object AnimeThemesApi {
                 val entries = theme.animethemeentries.orEmpty().filterNotNull()
                 val bestEntry = selectBestEntry(entries)
                 val bestVideo =
-                    selectBestVideo(bestEntry?.videos?.nodes.orEmpty().filterNotNull())
+                    selectBestVideo(
+                        bestEntry
+                            ?.videos
+                            ?.nodes
+                            .orEmpty()
+                            .filterNotNull(),
+                    )
                         ?: return@mapNotNull null
                 val videoUrl = bestVideo.link?.trim()?.takeIf { it.startsWith("http") }
-                val audioUrl = bestVideo.audio?.link?.trim()?.takeIf { it.startsWith("http") }
+                val audioUrl = bestVideo.audio
+                    ?.link
+                    ?.trim()
+                    ?.takeIf { it.startsWith("http") }
                 if (videoUrl == null && audioUrl == null) return@mapNotNull null
 
                 val songTitle =
-                    theme.song?.title?.romaji?.trim()?.takeIf { it.isNotEmpty() }
-                        ?: theme.song?.title?.native?.trim()?.takeIf { it.isNotEmpty() }
+                    theme.song
+                        ?.title
+                        ?.romaji
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                        ?: theme.song
+                            ?.title
+                            ?.native
+                            ?.trim()
+                            ?.takeIf { it.isNotEmpty() }
                         ?: slug
                 val artists =
                     theme.song
@@ -256,7 +273,11 @@ object AnimeThemesApi {
                         .filterNotNull()
                         .mapNotNull { perf ->
                             perf.alias?.trim()?.takeIf { it.isNotEmpty() }
-                                ?: perf.artist?.name?.main?.trim()?.takeIf { it.isNotEmpty() }
+                                ?: perf.artist
+                                    ?.name
+                                    ?.main
+                                    ?.trim()
+                                    ?.takeIf { it.isNotEmpty() }
                         }.distinct()
                         .joinToString(", ")
                 val episodes = bestEntry?.episodes?.trim().orEmpty()
@@ -300,7 +321,10 @@ object AnimeThemesApi {
     private fun selectBestEntry(entries: List<AnimeThemeFields.Animethemeentry>): AnimeThemeFields.Animethemeentry? {
         if (entries.isEmpty()) return null
         return entries.maxByOrNull { entry ->
-            val vids = entry.videos?.nodes.orEmpty().filterNotNull()
+            val vids = entry.videos
+                ?.nodes
+                .orEmpty()
+                .filterNotNull()
             val hasPlayable = vids.any { !it.link.isNullOrBlank() || !it.audio?.link.isNullOrBlank() }
             val hasNc = vids.any { it.nc == true }
             val notSpoiler = entry.spoiler != true
@@ -324,7 +348,15 @@ object AnimeThemesApi {
             (if (hasLink) 100_000 else 0) +
                 (if (hasAudio) 20_000 else 0) +
                 (if (isNc) 10_000 else 0) +
-                (if (isBd) 5_000 else if (isWeb) 2_500 else 0) +
+                (
+                    if (isBd) {
+                        5_000
+                    } else if (isWeb) {
+                        2_500
+                    } else {
+                        0
+                    }
+                ) +
                 res
         }
     }

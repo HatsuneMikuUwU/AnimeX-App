@@ -40,12 +40,12 @@ import com.uwu.animex.data.anilist.AniListTracker
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.Bookmarks
+import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
-import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.mal.MalTracker

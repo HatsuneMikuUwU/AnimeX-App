@@ -138,7 +138,12 @@ object TmdbLogoApi {
         if (logos.size() == 0) return null
 
         fun path(o: JsonObject): String =
-            o.get("file_path")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+            o
+                .get("file_path")
+                ?.takeIf { !it.isJsonNull }
+                ?.asString
+                ?.trim()
+                .orEmpty()
 
         fun isSvg(p: String): Boolean = p.endsWith(".svg", ignoreCase = true)
 
@@ -151,7 +156,10 @@ object TmdbLogoApi {
             val p = path(logo)
             if (p.isEmpty()) continue
             val l =
-                logo.get("iso_639_1")?.takeIf { !it.isJsonNull }?.asString
+                logo
+                    .get("iso_639_1")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
                     ?.trim()
                     ?.lowercase(Locale.ROOT)
                     .orEmpty()
@@ -202,7 +210,10 @@ object TmdbLogoApi {
             val p = path(logo)
             if (p.isEmpty()) continue
             val l =
-                logo.get("iso_639_1")?.takeIf { !it.isJsonNull }?.asString
+                logo
+                    .get("iso_639_1")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
                     ?.trim()
                     ?.lowercase(Locale.ROOT)
                     .orEmpty()

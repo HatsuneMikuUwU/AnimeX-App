@@ -290,16 +290,17 @@ object AnimeNewsApi {
     private suspend fun enrichBatch(batch: List<AnimeNewsArticle>): List<AnimeNewsArticle> {
         val sem = Semaphore(6)
         return coroutineScope {
-            batch.map { article ->
-                async {
-                    val needsImage = article.imageUrl.isNullOrBlank()
-                    val needsSummary = article.summary.length < SHORT_SUMMARY_THRESHOLD
-                    if (!needsImage && !needsSummary) return@async article
-                    withTimeoutOrNull(ENRICH_TIMEOUT_MS) {
-                        sem.withPermit { enrichArticle(article, needsImage, needsSummary) }
-                    } ?: article
-                }
-            }.awaitAll()
+            batch
+                .map { article ->
+                    async {
+                        val needsImage = article.imageUrl.isNullOrBlank()
+                        val needsSummary = article.summary.length < SHORT_SUMMARY_THRESHOLD
+                        if (!needsImage && !needsSummary) return@async article
+                        withTimeoutOrNull(ENRICH_TIMEOUT_MS) {
+                            sem.withPermit { enrichArticle(article, needsImage, needsSummary) }
+                        } ?: article
+                    }
+                }.awaitAll()
         }
     }
 
@@ -401,12 +402,24 @@ object AnimeNewsApi {
         var fallback: String? = null
         for (match in metaTagRegex.findAll(htmlHead)) {
             val tag = match.value
-            val key = metaKeyRegex.find(tag)?.groupValues?.getOrNull(1)?.lowercase(Locale.ROOT) ?: continue
-            if (key != "og:image" && key != "og:image:secure_url" && key != "twitter:image" && key != "twitter:image:src") {
+            val key = metaKeyRegex
+                .find(tag)
+                ?.groupValues
+                ?.getOrNull(1)
+                ?.lowercase(Locale.ROOT) ?: continue
+            if (key != "og:image" &&
+                key != "og:image:secure_url" &&
+                key != "twitter:image" &&
+                key != "twitter:image:src"
+            ) {
                 continue
             }
             val rawContent =
-                metaContentRegex.find(tag)?.groupValues?.getOrNull(1)?.trim()
+                metaContentRegex
+                    .find(tag)
+                    ?.groupValues
+                    ?.getOrNull(1)
+                    ?.trim()
                     ?.replace("&amp;", "&")
                     .orEmpty()
             val resolved = resolveUrl(rawContent, baseUrl) ?: continue
@@ -503,12 +516,23 @@ object AnimeNewsApi {
                                 "media:content", "enclosure" -> {
                                     val url = parser.getAttributeValue(null, "url")?.trim()
                                     val type = parser.getAttributeValue(null, "type").orEmpty().lowercase(Locale.ROOT)
-                                    val medium = parser.getAttributeValue(null, "medium").orEmpty().lowercase(Locale.ROOT)
+                                    val medium = parser
+                                        .getAttributeValue(
+                                            null,
+                                            "medium",
+                                        ).orEmpty()
+                                        .lowercase(Locale.ROOT)
                                     val looksImage =
                                         type.startsWith("image/") ||
                                             medium == "image" ||
-                                            url.orEmpty().matches(Regex(""".*\.(jpg|jpeg|png|webp)(\?.*)?$""", RegexOption.IGNORE_CASE))
-                                    if (imageUrl == null && !url.isNullOrBlank() && url.startsWith("http") && looksImage) {
+                                            url.orEmpty().matches(
+                                                Regex(""".*\.(jpg|jpeg|png|webp)(\?.*)?$""", RegexOption.IGNORE_CASE),
+                                            )
+                                    if (imageUrl == null &&
+                                        !url.isNullOrBlank() &&
+                                        url.startsWith("http") &&
+                                        looksImage
+                                    ) {
                                         imageUrl = url
                                     }
                                 }
@@ -579,7 +603,10 @@ object AnimeNewsApi {
     private fun extractFirstImage(html: String): String? {
         if (html.isBlank()) return null
         val match = imgSrcRegex.find(html) ?: return null
-        val candidate = match.groupValues.getOrNull(1)?.trim().orEmpty()
+        val candidate = match.groupValues
+            .getOrNull(1)
+            ?.trim()
+            .orEmpty()
         if (!candidate.startsWith("http")) return null
         if (candidate.contains("pixel", ignoreCase = true) || candidate.contains("1x1")) return null
         return candidate
@@ -620,10 +647,12 @@ object AnimeNewsApi {
         for (pattern in dateFormats) {
             val parsed =
                 runCatching {
-                    SimpleDateFormat(pattern, Locale.ENGLISH).apply {
-                        isLenient = true
-                        timeZone = TimeZone.getTimeZone("UTC")
-                    }.parse(trimmed)?.time
+                    SimpleDateFormat(pattern, Locale.ENGLISH)
+                        .apply {
+                            isLenient = true
+                            timeZone = TimeZone.getTimeZone("UTC")
+                        }.parse(trimmed)
+                        ?.time
                 }.getOrNull()
             if (parsed != null && parsed > 0L) return parsed
         }

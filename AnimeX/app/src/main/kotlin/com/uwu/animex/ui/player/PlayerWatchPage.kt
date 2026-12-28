@@ -85,9 +85,9 @@ import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ArtworkOverrides
+import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
-import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie

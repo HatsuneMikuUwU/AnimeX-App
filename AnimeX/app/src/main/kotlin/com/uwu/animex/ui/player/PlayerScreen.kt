@@ -107,9 +107,9 @@ import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
+import io.github.wolfeleo2.solaricons.lineduotone.HeadphonesRound
 import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
 import io.github.wolfeleo2.solaricons.lineduotone.MagicWand3
-import io.github.wolfeleo2.solaricons.lineduotone.HeadphonesRound
 import io.github.wolfeleo2.solaricons.lineduotone.MoonSleep
 import io.github.wolfeleo2.solaricons.lineduotone.MusicNote
 import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
@@ -977,7 +977,8 @@ fun PlayerScreen(
                             androidx.compose.foundation.layout.Row(
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement
+                                    .spacedBy(8.dp),
                             ) {
                                 Icon(
                                     imageVector = SolarIcons.LineDuotone.HeadphonesRound.imageVector,
@@ -1131,20 +1132,22 @@ fun PlayerScreen(
                 nextEpLabel =
                     if (isDirectMode) {
                         nextDirectItem?.let { AppStrings.get(R.string.nobar_next_up) + " · " + it.label }
-                    } else nextEp?.let { nxt ->
-                        val epLbl = nxt.index?.takeIf { it.isNotBlank() }?.let {
-                            AppStrings.get(R.string.nobar_episode_label, it)
-                        }
-                        val nxtTitle = translatedNextEpTitle
-                        buildString {
-                            append(AppStrings.get(R.string.nobar_next_up))
-                            epLbl?.let {
-                                append(" · ")
-                                append(it)
+                    } else {
+                        nextEp?.let { nxt ->
+                            val epLbl = nxt.index?.takeIf { it.isNotBlank() }?.let {
+                                AppStrings.get(R.string.nobar_episode_label, it)
                             }
-                            nxtTitle?.takeIf { !it.equals(epLbl, ignoreCase = true) }?.let {
-                                append(" · ")
-                                append(it)
+                            val nxtTitle = translatedNextEpTitle
+                            buildString {
+                                append(AppStrings.get(R.string.nobar_next_up))
+                                epLbl?.let {
+                                    append(" · ")
+                                    append(it)
+                                }
+                                nxtTitle?.takeIf { !it.equals(epLbl, ignoreCase = true) }?.let {
+                                    append(" · ")
+                                    append(it)
+                                }
                             }
                         }
                     },

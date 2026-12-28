@@ -97,9 +97,11 @@ object HomeSectionPrefs {
         val order = o.optJSONArray("order")?.let { arr ->
             parse((0 until arr.length()).joinToString(",") { arr.optString(it) })
         }
-        val hidden = o.optJSONArray("hidden")?.let { arr ->
-            parse((0 until arr.length()).joinToString(",") { arr.optString(it) }).toSet()
-        }.orEmpty()
+        val hidden = o
+            .optJSONArray("hidden")
+            ?.let { arr ->
+                parse((0 until arr.length()).joinToString(",") { arr.optString(it) }).toSet()
+            }.orEmpty()
         _layout.value = build(order.orEmpty(), hidden)
         persist()
     }

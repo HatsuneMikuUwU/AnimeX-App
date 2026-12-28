@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class ClearLogoMode(val code: String) {
+enum class ClearLogoMode(
+    val code: String,
+) {
     OFF("off"),
     JA("ja"),
     EN("en"),

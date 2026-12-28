@@ -3,7 +3,6 @@
 package com.uwu.animex.ui.manra
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,8 +38,8 @@ import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.GridPlaceholder
-import com.uwu.animex.ui.common.PosterCardPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
+import com.uwu.animex.ui.common.PosterCardPlaceholder
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.theme.rememberBlurBackdrop

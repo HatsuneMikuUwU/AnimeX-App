@@ -69,8 +69,8 @@ import com.uwu.animex.data.tv.TvVoteCandidate
 import com.uwu.animex.data.tv.TvVoteCatalogEpisode
 import com.uwu.animex.data.tv.TvVoteCatalogMovie
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.player.PlayerGlassPanelFill
 import com.uwu.animex.ui.viewmodel.NobarVoteTab

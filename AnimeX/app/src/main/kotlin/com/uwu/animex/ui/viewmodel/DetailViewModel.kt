@@ -24,9 +24,8 @@ import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.api.TmdbLogoApi
-import com.uwu.animex.data.local.ArtworkOverrides
-import com.uwu.animex.data.local.ClearLogoMode
 import com.uwu.animex.data.api.mergeWithTenrai
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
@@ -457,7 +456,11 @@ class DetailViewModel(
             ArtworkOverrides.logoModeFor(animeId).takeIf { it.isEnabled }?.let { mode ->
                 TmdbLogoApi.peek(
                     AniZip.peek(animeId)?.mappings?.tmdbId,
-                    Api.peekDetail(animeId)?.movie?.type.equals("Movie", ignoreCase = true),
+                    Api
+                        .peekDetail(animeId)
+                        ?.movie
+                        ?.type
+                        .equals("Movie", ignoreCase = true),
                     mode.code,
                 )
             },
@@ -764,7 +767,11 @@ class DetailViewModel(
         info: AniZipInfo?,
         movieType: String?,
     ) {
-        val targetId = (state.value as? UiState.Ready)?.value?.movie?.id?.takeIf { it.isNotBlank() } ?: animeId
+        val targetId = (state.value as? UiState.Ready)
+            ?.value
+            ?.movie
+            ?.id
+            ?.takeIf { it.isNotBlank() } ?: animeId
         val logoMode = ArtworkOverrides.logoModeFor(targetId)
         if (!logoMode.isEnabled) {
             clearLogoJob?.cancel()
