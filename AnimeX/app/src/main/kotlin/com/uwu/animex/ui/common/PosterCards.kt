@@ -402,7 +402,9 @@ fun WaitingRow(
                                 OverlayChip(
                                     SolarIcons.LineDuotone.Calendar.imageVector,
                                     releaseLabel,
-                                    MaterialTheme.colorScheme.secondary,
+                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
                             }
                             if (!starText.isNullOrBlank()) {
