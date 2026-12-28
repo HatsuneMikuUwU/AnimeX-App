@@ -313,9 +313,9 @@ internal fun ArtworkBadgesOverlay(
             OverlayChip(
                 icon = SolarIcons.LineDuotone.Star.imageVector,
                 text = stringResource(R.string.gallery_admin_choice),
-                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f),
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
     }

@@ -458,12 +458,16 @@ private fun NewsHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    OverlayChip(text = article.sourceName)
+                    OverlayChip(
+                        text = article.sourceName,
+                        containerColor = cs.primaryContainer.copy(alpha = 0.85f),
+                        contentColor = cs.onPrimaryContainer,
+                    )
                     if (article.category.isNotBlank()) {
                         OverlayChip(
                             text = article.category,
-                            containerColor = cs.primaryContainer.copy(alpha = 0.85f),
-                            contentColor = cs.onPrimaryContainer,
+                            containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
+                            contentColor = cs.onSecondaryContainer,
                         )
                     }
                 }

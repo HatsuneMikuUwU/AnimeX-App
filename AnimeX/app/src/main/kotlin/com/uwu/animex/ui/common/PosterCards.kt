@@ -127,9 +127,11 @@ fun PortraitCard(
                         SolarIcons.LineDuotone.Heart.imageVector
                     },
                     fmtNum(starText),
-                    MaterialTheme.colorScheme.tertiary,
+                    MaterialTheme.colorScheme.onSecondaryContainer,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
                     compact = true,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
         }
@@ -402,9 +404,9 @@ fun WaitingRow(
                                 OverlayChip(
                                     SolarIcons.LineDuotone.Calendar.imageVector,
                                     releaseLabel,
-                                    MaterialTheme.colorScheme.onSecondaryContainer,
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    MaterialTheme.colorScheme.onPrimaryContainer,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             }
                             if (!starText.isNullOrBlank()) {
@@ -417,7 +419,9 @@ fun WaitingRow(
                                         SolarIcons.LineDuotone.Heart.imageVector
                                     },
                                     fmtNum(starText),
-                                    MaterialTheme.colorScheme.tertiary,
+                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
                             }
                         }
@@ -507,11 +511,13 @@ fun ProgressPosterCard(
                 OverlayChip(
                     SolarIcons.LineDuotone.Star.imageVector,
                     "$rating",
-                    MaterialTheme.colorScheme.tertiary,
+                    MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier =
                         Modifier
                             .align(Alignment.BottomEnd)
                             .padding(8.dp),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
         }

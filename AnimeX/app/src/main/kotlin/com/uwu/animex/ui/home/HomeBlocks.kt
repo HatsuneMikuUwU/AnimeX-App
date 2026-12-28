@@ -126,17 +126,19 @@ fun HotBlock(
                     OverlayChip(
                         SolarIcons.LineDuotone.Fire.imageVector,
                         "#${index + 1}",
-                        MaterialTheme.colorScheme.onTertiaryContainer,
+                        MaterialTheme.colorScheme.onPrimaryContainer,
                         Modifier.align(Alignment.TopStart).padding(8.dp),
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f),
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     if (!hideStats) {
                         OverlayChip(
                             SolarIcons.LineDuotone.Heart.imageVector,
                             fmtNum(m.favorites),
-                            MaterialTheme.colorScheme.tertiary,
+                            MaterialTheme.colorScheme.onSecondaryContainer,
                             Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     }
                 }

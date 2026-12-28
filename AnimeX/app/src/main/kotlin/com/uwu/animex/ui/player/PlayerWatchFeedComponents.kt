@@ -214,16 +214,18 @@ private fun YouTubeRecommendationCard(
                 OverlayChip(
                     text = matchLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                    containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
-                    contentColor = cs.onSecondaryContainer,
+                    containerColor = cs.primaryContainer.copy(alpha = 0.85f),
+                    contentColor = cs.onPrimaryContainer,
                 )
             }
             if (scoreLabel != null) {
                 OverlayChip(
                     icon = SolarIcons.LineDuotone.Star.imageVector,
                     text = scoreLabel.removePrefix("★").trim(),
-                    iconTint = cs.tertiary,
+                    iconTint = cs.onSecondaryContainer,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
+                    contentColor = cs.onSecondaryContainer,
                 )
             }
         }

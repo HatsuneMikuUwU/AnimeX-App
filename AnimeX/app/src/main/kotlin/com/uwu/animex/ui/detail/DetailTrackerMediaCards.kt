@@ -304,9 +304,11 @@ private fun TrackerPortraitCard(
                 OverlayChip(
                     SolarIcons.LineDuotone.Star.imageVector,
                     scoreLabel,
-                    MaterialTheme.colorScheme.tertiary,
+                    MaterialTheme.colorScheme.onSecondaryContainer,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
                     compact = true,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
         }
