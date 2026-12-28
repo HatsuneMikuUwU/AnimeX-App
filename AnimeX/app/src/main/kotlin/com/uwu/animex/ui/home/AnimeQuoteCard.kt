@@ -68,6 +68,7 @@ fun AnimeQuoteCard(
 ) {
     val cs = MaterialTheme.colorScheme
     val displayQuote = rememberQuoteText(quote.content)
+    var hasOverflow by remember(displayQuote) { mutableStateOf(false) }
 
     Box(
         modifier =
@@ -99,15 +100,35 @@ fun AnimeQuoteCard(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = cs.onSurface,
-                )
-                Text(
-                    text = quote.anime,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 5,
                     overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { result -> hasOverflow = result.hasVisualOverflow },
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = quote.anime,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (hasOverflow) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = AppStrings.get(R.string.str_ellipsis_more),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.primary,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
         }
 

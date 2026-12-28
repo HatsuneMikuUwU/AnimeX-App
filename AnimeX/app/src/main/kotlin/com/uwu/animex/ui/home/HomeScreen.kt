@@ -143,6 +143,7 @@ private fun HomeContent(
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val manraVisible = animeinAccountEnabled && layout.isVisible(HomeSection.Manra)
     val newsVisible = layout.isVisible(HomeSection.News)
+    val quoteVisible = layout.isVisible(HomeSection.Quote)
     val cuplixSeeded = cuplixFeed.baseToken == h.cuplixToken
     val cuplixView =
         if (cuplixSeeded || cuplixFeed.clips.isNotEmpty()) {
@@ -179,7 +180,8 @@ private fun HomeContent(
     val liveQuote by AnimeChanApi.quote.collectAsStateWithLifecycle()
     val animeQuote = liveQuote ?: remember { AnimeChanApi.peek() }
     var activeQuote by remember { mutableStateOf<Pair<AnimeQuote, String>?>(null) }
-    LaunchedEffect(newsRefreshTick) {
+    LaunchedEffect(quoteVisible, newsRefreshTick) {
+        if (!quoteVisible) return@LaunchedEffect
         val _ = runSuspendCatching { AnimeChanApi.load(force = newsRefreshTick > 0) }
     }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
@@ -201,8 +203,9 @@ private fun HomeContent(
                 RandomPreviewPager(previewList, onOpen, onPlay)
             }
         }
-        animeQuote?.let { quote ->
-            item(key = "anime_quote") {
+        if (quoteVisible) {
+            animeQuote?.let { quote ->
+                item(key = "anime_quote") {
                 Box(animateItemExpressive()) {
                     AnimeQuoteCard(
                         quote = quote,
@@ -210,9 +213,12 @@ private fun HomeContent(
                     )
                 }
             }
+            }
         }
         layout.order.filter(layout::isVisible).forEach { entry ->
             when (entry) {
+                HomeSection.Quote -> Unit
+
                 HomeSection.Cuplix ->
                     if (cuplixEnabled &&
                         (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)

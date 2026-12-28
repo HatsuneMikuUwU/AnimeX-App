@@ -249,7 +249,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
     val sections =
         remember(layout.order, layout.hidden, animeinAccountEnabled) {
             layout.order.filter {
-                layout.isVisible(it) && (it != HomeSection.Manra || animeinAccountEnabled)
+                it != HomeSection.Quote && layout.isVisible(it) && (it != HomeSection.Manra || animeinAccountEnabled)
             }
         }
     val sheetState =

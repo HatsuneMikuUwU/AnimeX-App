@@ -495,6 +495,7 @@ fun HomePlaceholder() {
         HeroBannerPlaceholder()
         layout.order.filter(layout::isVisible).forEach { section ->
             when (section) {
+                HomeSection.Quote -> Unit
                 HomeSection.Cuplix -> {
                     SectionHeaderPlaceholder()
                     CuplixRowPlaceholder(scale)

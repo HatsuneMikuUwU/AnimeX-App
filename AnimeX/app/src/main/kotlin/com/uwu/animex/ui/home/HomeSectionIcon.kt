@@ -17,6 +17,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Stars
 val HomeSection.icon: ImageVector
     get() =
         when (this) {
+            HomeSection.Quote -> SolarIcons.LineDuotone.StarShine.imageVector
             HomeSection.Cuplix -> SolarIcons.LineDuotone.PlayCircle.imageVector
             HomeSection.Manra -> SolarIcons.LineDuotone.Book2.imageVector
             HomeSection.ContinueWatching -> SolarIcons.LineDuotone.History.imageVector

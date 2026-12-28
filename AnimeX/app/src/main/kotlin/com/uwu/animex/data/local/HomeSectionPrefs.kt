@@ -14,6 +14,7 @@ enum class HomeSection(
     val key: String,
     private val titleProvider: () -> String,
 ) {
+    Quote("quote", { AppStrings.get(R.string.str_anime_quote) }),
     Cuplix("cuplix", { "Cuplix" }),
     ContinueWatching("history", { AppStrings.get(R.string.str_continue_watching) }),
     NewEpisodes("update", { AppStrings.get(R.string.str_new_episodes) }),
