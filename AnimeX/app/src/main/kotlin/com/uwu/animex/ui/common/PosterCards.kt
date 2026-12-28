@@ -518,7 +518,8 @@ fun ProgressPosterCard(
                     modifier =
                         Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(8.dp),
+                            .padding(6.dp),
+                    compact = true,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     cornerRadius = 6.dp,
