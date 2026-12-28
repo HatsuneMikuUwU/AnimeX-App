@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
 import io.github.wolfeleo2.solaricons.lineduotone.Calendar
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
@@ -414,4 +416,33 @@ fun EpisodeMetaChip(
                 .background(containerColor)
                 .padding(horizontal = 7.dp, vertical = 2.dp),
     )
+}
+
+@Composable
+internal fun PlayOverlayBadge(
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    iconSize: Dp = 20.dp,
+    completed: Boolean = false,
+) {
+    Box(
+        modifier =
+            modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.6f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector =
+                if (completed) {
+                    SolarIcons.LineDuotone.CheckCircle.imageVector
+                } else {
+                    SolarIcons.LineDuotone.Play.imageVector
+                },
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(iconSize),
+        )
+    }
 }

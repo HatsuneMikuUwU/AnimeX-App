@@ -666,7 +666,7 @@ fun AnimeNewsDetailSheet(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
-                    shape = RoundedCornerShape(999.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = cs.primaryContainer,
                 ) {
                     Text(
@@ -681,13 +681,13 @@ fun AnimeNewsDetailSheet(
                 }
                 if (article.category.isNotBlank()) {
                     Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = cs.surfaceContainerHighest,
+                        shape = RoundedCornerShape(8.dp),
+                        color = cs.secondaryContainer,
                     ) {
                         Text(
                             text = article.category,
                             style = MaterialTheme.typography.labelMedium,
-                            color = cs.onSurfaceVariant,
+                            color = cs.onSecondaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),

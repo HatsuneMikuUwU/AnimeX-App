@@ -57,6 +57,7 @@ import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
+import com.uwu.animex.ui.common.PlayOverlayBadge
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
@@ -195,22 +196,7 @@ internal fun EpisodeRow(
                         10.dp,
                         keepPrevious = true,
                     )
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
-                        if (done) {
-                            Icon(
-                                SolarIcons.LineDuotone.CheckCircle.imageVector,
-                                contentDescription = null,
-                                tint = Color.White,
-                            )
-                        } else {
-                            Icon(
-                                SolarIcons.LineDuotone.Play.imageVector,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    }
+                    PlayOverlayBadge(completed = done)
                     if (showProgress && !done && progress > 0f) {
                         WavyLinearProgress(
                             progress = { progress },

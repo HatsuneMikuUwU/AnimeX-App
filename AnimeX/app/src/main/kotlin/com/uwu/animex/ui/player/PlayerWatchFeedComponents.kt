@@ -86,6 +86,7 @@ import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.OverlayChip
+import com.uwu.animex.ui.common.PlayOverlayBadge
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
@@ -108,7 +109,6 @@ import com.uwu.animex.ui.discussion.DiscussionThreadController
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ChevronsUpDown
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
@@ -467,28 +467,7 @@ private fun YouTubeEpisodeListItem(
                     }
                 }
             } else {
-                Box(
-                    Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x99000000)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (done) {
-                        Icon(
-                            SolarIcons.LineDuotone.CheckCircle.imageVector,
-                            contentDescription = null,
-                            tint = Color.White,
-                        )
-                    } else {
-                        Icon(
-                            SolarIcons.LineDuotone.Play.imageVector,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
+                PlayOverlayBadge(completed = done)
                 if (!done && progress > 0f) {
                     WavyLinearProgress(
                         progress = { progress },
