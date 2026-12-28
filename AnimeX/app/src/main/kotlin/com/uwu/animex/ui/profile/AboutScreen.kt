@@ -38,6 +38,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +54,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.BuildConfig
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AppIconManager
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.BlurContentBox
@@ -245,19 +249,22 @@ fun AboutScreen(
 @Composable
 private fun AboutHero() {
     val cs = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val appIcon by AppIconManager.selected.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { AppIconManager.syncFromSystem(context) }
     Column(
         Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         RotatingCookieFrame {
             Image(
-                painterResource(R.mipmap.ic_launcher_background),
+                painterResource(appIcon.backgroundRes),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
             Image(
-                painterResource(R.mipmap.ic_launcher_foreground),
+                painterResource(appIcon.foregroundRes),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,

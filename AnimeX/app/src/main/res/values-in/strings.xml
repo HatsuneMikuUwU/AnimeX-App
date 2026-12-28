@@ -1538,4 +1538,7 @@
     <string name="gallery_cover_clear_logo_off">Tanpa logo</string>
     <string name="gallery_cover_clear_logo_ja">Logo Jepang</string>
     <string name="gallery_cover_clear_logo_en">Logo Inggris</string>
+    <string name="str_app_icon">Ikon Aplikasi</string>
+    <string name="str_app_icon_sheet_desc">Pilih ikon launcher kustom. Layar utama mungkin butuh beberapa detik untuk berubah.</string>
+    <string name="fmt_app_icon_changed">Ikon aplikasi diganti ke %1$s</string>
 </resources>
