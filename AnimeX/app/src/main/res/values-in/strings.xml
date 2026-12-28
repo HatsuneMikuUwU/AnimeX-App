@@ -1531,4 +1531,11 @@
     <string name="str_theme_audio_only">Audio Saja</string>
     <string name="str_theme_video_label">Video</string>
     <string name="fmt_theme_episodes">Ep %1$s</string>
+    <string name="str_anime_news">Berita Anime</string>
+    <string name="str_news_all_sources">Semua</string>
+    <string name="str_news_read_full">Baca Artikel Lengkap</string>
+    <string name="str_news_empty_title">Belum ada berita</string>
+    <string name="str_news_empty_subtitle">Tarik ke bawah untuk memuat berita anime terbaru.</string>
+    <string name="str_news_load_failed">Gagal memuat berita anime</string>
+    <string name="str_news_just_now">Baru saja</string>
 </resources>

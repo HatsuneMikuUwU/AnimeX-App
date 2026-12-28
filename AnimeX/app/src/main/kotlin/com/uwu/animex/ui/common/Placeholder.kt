@@ -472,6 +472,22 @@ private fun WaitingRowPlaceholder(scale: Float = 1f) {
 }
 
 @Composable
+private fun NewsRowPlaceholder(scale: Float = 1f) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        userScrollEnabled = false,
+    ) {
+        items(2) {
+            Ph(
+                Modifier.size(width = 264.dp * scale, height = 216.dp * scale),
+                RoundedCornerShape(22.dp),
+            )
+        }
+    }
+}
+
+@Composable
 fun HomePlaceholder() {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
@@ -516,6 +532,10 @@ fun HomePlaceholder() {
                 HomeSection.Waiting -> {
                     SectionHeaderPlaceholder()
                     WaitingRowPlaceholder(scale)
+                }
+                HomeSection.News -> {
+                    SectionHeaderPlaceholder()
+                    NewsRowPlaceholder(scale)
                 }
             }
         }

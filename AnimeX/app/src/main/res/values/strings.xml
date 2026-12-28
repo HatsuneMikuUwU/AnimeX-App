@@ -1532,4 +1532,11 @@
     <string name="str_theme_audio_only">Audio Only</string>
     <string name="str_theme_video_label">Video</string>
     <string name="fmt_theme_episodes">Ep %1$s</string>
+    <string name="str_anime_news">Anime News</string>
+    <string name="str_news_all_sources">All</string>
+    <string name="str_news_read_full">Read Full Article</string>
+    <string name="str_news_empty_title">No news yet</string>
+    <string name="str_news_empty_subtitle">Pull down to refresh the latest anime news.</string>
+    <string name="str_news_load_failed">Failed to load anime news</string>
+    <string name="str_news_just_now">Just now</string>
 </resources>

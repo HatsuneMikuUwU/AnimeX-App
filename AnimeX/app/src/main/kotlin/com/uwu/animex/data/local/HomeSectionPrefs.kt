@@ -22,6 +22,7 @@ enum class HomeSection(
     Today("today", { AppStrings.get(R.string.str_today_s_schedule) }),
     Waiting("waiting", { AppStrings.get(R.string.str_most_anticipated) }),
     Popular("popular", { AppStrings.get(R.string.str_popular) }),
+    News("news", { AppStrings.get(R.string.str_anime_news) }),
     Manra("manra", { AppStrings.get(R.string.str_manra) }),
 
     ;

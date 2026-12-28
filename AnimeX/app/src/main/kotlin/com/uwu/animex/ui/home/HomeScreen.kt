@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.api.AnimeNewsApi
+import com.uwu.animex.data.api.AnimeNewsArticle
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
@@ -54,6 +56,8 @@ import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.rememberContinueWatching
 import com.uwu.animex.ui.manra.ManraRow
+import com.uwu.animex.ui.news.AnimeNewsDetailSheet
+import com.uwu.animex.ui.news.AnimeNewsHomeRow
 import com.uwu.animex.ui.schedule.DAYS
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
@@ -81,11 +85,13 @@ fun HomeScreen(
             state
         }
     val listState = rememberLazyListState()
+    var newsRefreshTick by remember { mutableStateOf(0) }
     ExpressivePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = {
             previewCache = null
             CuplixHomeFeed.markStale()
+            newsRefreshTick++
             viewModel.refresh()
             if (needsTodaySchedule) scheduleViewModel.refresh()
         },
@@ -100,7 +106,7 @@ fun HomeScreen(
             },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
+            HomeContent(data, layout, scheduleState, listState, newsRefreshTick, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
         }
     }
 }
@@ -111,6 +117,7 @@ private fun HomeContent(
     layout: HomeSectionLayout,
     scheduleState: UiState<List<Movie>>,
     listState: LazyListState,
+    newsRefreshTick: Int,
     onOpen: (String) -> Unit,
     onMore: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
@@ -147,6 +154,12 @@ private fun HomeContent(
             runSuspendCatching { ManraApi.list(page = 1) }
                 .onSuccess { if (it.isNotEmpty()) fallbackManra = it }
         }
+    }
+    var newsArticles by remember { mutableStateOf(AnimeNewsApi.peek().orEmpty()) }
+    var activeNewsArticle by remember { mutableStateOf<AnimeNewsArticle?>(null) }
+    LaunchedEffect(newsRefreshTick) {
+        val loaded = runSuspendCatching { AnimeNewsApi.load(force = newsRefreshTick > 0) }.getOrNull()
+        if (!loaded.isNullOrEmpty()) newsArticles = loaded
     }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
     val today =
@@ -250,8 +263,32 @@ private fun HomeContent(
                         h.popular,
                         { onMore("popular") },
                     ) { PopularBlock(h.popular, onOpen) }
+
+                HomeSection.News ->
+                    if (newsArticles.isNotEmpty()) {
+                        item(key = "header:News") {
+                            Box(animateItemExpressive()) {
+                                SectionHeader(entry.title, { onMore("news") }, icon = entry.icon)
+                            }
+                        }
+                        item(key = "content:News") {
+                            Box(animateItemExpressive()) {
+                                AnimeNewsHomeRow(
+                                    articles = newsArticles,
+                                    onOpenArticle = { activeNewsArticle = it },
+                                )
+                            }
+                        }
+                    }
             }
         }
+    }
+
+    activeNewsArticle?.let { article ->
+        AnimeNewsDetailSheet(
+            article = article,
+            onDismiss = { activeNewsArticle = null },
+        )
     }
 }
 

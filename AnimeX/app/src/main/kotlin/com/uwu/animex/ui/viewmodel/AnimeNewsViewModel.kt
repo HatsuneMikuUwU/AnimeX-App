@@ -1,0 +1,84 @@
+package com.uwu.animex.ui.viewmodel
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.uwu.animex.R
+import com.uwu.animex.data.api.AnimeNewsApi
+import com.uwu.animex.data.api.AnimeNewsArticle
+import com.uwu.animex.data.local.AppStrings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@Immutable
+data class AnimeNewsUiState(
+    val items: List<AnimeNewsArticle> = emptyList(),
+    val selectedSourceId: String? = null,
+    val loading: Boolean = true,
+    val refreshing: Boolean = false,
+    val error: String? = null,
+) {
+    val filtered: List<AnimeNewsArticle>
+        get() =
+            if (selectedSourceId == null) {
+                items
+            } else {
+                items.filter { it.sourceId == selectedSourceId }
+            }
+}
+
+class AnimeNewsViewModel : ViewModel() {
+    private val _ui =
+        MutableStateFlow(
+            AnimeNewsApi.peek()?.takeIf { it.isNotEmpty() }?.let { cached ->
+                AnimeNewsUiState(items = cached, loading = false)
+            } ?: AnimeNewsUiState(),
+        )
+    val ui: StateFlow<AnimeNewsUiState> = _ui.asStateFlow()
+
+    init {
+        load(force = false)
+    }
+
+    fun selectSource(sourceId: String?) {
+        _ui.update { it.copy(selectedSourceId = sourceId) }
+    }
+
+    fun refresh() {
+        load(force = true)
+    }
+
+    private fun load(force: Boolean) {
+        viewModelScope.launch {
+            _ui.update {
+                it.copy(
+                    loading = it.items.isEmpty(),
+                    refreshing = force && it.items.isNotEmpty(),
+                    error = null,
+                )
+            }
+            val result = runCatching { AnimeNewsApi.load(force = force) }.getOrNull()
+            if (result != null && result.isNotEmpty()) {
+                _ui.update {
+                    it.copy(
+                        items = result,
+                        loading = false,
+                        refreshing = false,
+                        error = null,
+                    )
+                }
+            } else {
+                _ui.update {
+                    it.copy(
+                        loading = false,
+                        refreshing = false,
+                        error = if (it.items.isEmpty()) AppStrings.get(R.string.str_news_load_failed) else null,
+                    )
+                }
+            }
+        }
+    }
+}

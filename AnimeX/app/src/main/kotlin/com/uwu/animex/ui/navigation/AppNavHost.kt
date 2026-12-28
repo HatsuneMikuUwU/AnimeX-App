@@ -41,6 +41,7 @@ import com.uwu.animex.ui.mal.MalProfileScreen
 import com.uwu.animex.ui.manra.ManraCastScreen
 import com.uwu.animex.ui.manra.ManraDetailScreen
 import com.uwu.animex.ui.manra.ManraListScreen
+import com.uwu.animex.ui.news.AnimeNewsScreen
 import com.uwu.animex.ui.manra.ManraPlayScreen
 import com.uwu.animex.ui.navigation.predictiveback.appNavTransition
 import com.uwu.animex.ui.notifications.AdminNotifyScreen
@@ -148,6 +149,7 @@ internal fun AppNavHost(
                             when (section) {
                                 "cuplix" -> nav.push(Route.Clips())
                                 "manra" -> nav.push(Route.ManraList())
+                                "news" -> nav.push(Route.AnimeNews())
                                 else -> nav.push(Route.Listing(section))
                             }
                         },
@@ -375,6 +377,13 @@ internal fun AppNavHost(
                     ManraListScreen(
                         onBack = state::pop,
                         onOpenDetail = { nav.push(Route.ManraDetail(it)) },
+                    )
+                }
+            }
+            entry<Route.AnimeNews>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    AnimeNewsScreen(
+                        onBack = state::pop,
                     )
                 }
             }
