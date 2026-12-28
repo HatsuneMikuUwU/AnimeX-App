@@ -76,8 +76,9 @@
     <string name="settings_home_reorder">Arrange home sections</string>
     <string name="settings_home_reorder_default">Reorder the lists shown on the home screen</string>
     <string name="settings_home_reorder_custom">Section order has been customized</string>
-    <string name="settings_home_disable_cuplix">Disable Cuplix</string>
-    <string name="settings_home_disable_cuplix_subtitle">Hide Cuplix from home and turn off short clip playback</string>
+    <string name="settings_home_hide_sections">Hide home sections</string>
+    <string name="settings_home_hide_sections_none">All sections are shown on home</string>
+    <string name="settings_home_hide_sections_some">Hidden: %1$s</string>
     <string name="settings_home_reset_default">Reset to default</string>
 
     <!-- Notifications settings -->

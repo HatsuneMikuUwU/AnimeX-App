@@ -102,7 +102,6 @@ object PrefKeys {
 
     object Cuplix {
         const val FILE = "cuplix"
-        const val ENABLED = "enabled"
         const val MUTED = "muted"
     }
 
@@ -138,6 +137,7 @@ object PrefKeys {
     object HomeSection {
         const val FILE = "home_sections"
         const val ORDER = "order"
+        const val HIDDEN = "hidden"
     }
 
     object Language {

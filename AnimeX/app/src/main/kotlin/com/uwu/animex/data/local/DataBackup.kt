@@ -141,7 +141,6 @@ object DataBackup {
                     ).put(
                         "cuplix",
                         JSONObject()
-                            .put("enabled", CuplixPrefs.enabled.value)
                             .put("muted", CuplixPrefs.muted.value),
                     ).put(
                         "sync",
@@ -236,8 +235,10 @@ object DataBackup {
                 AnimeinAccountPrefs.setEnabled(animeinAccount.optBoolean("enabled"))
             }
             if (cuplix != null) {
-                if (cuplix.has("enabled")) CuplixPrefs.setEnabled(cuplix.optBoolean("enabled"))
                 if (cuplix.has("muted")) CuplixPrefs.setMuted(cuplix.optBoolean("muted"))
+                if (cuplix.has("enabled") && !cuplix.optBoolean("enabled", true)) {
+                    HomeSectionPrefs.setHidden(HomeSectionPrefs.layout.value.hidden + HomeSection.Cuplix)
+                }
             }
             if (sync != null) {
                 runCatching { SyncSource.valueOf(sync.optString("source")) }.getOrNull()?.let(SyncSourcePref::set)

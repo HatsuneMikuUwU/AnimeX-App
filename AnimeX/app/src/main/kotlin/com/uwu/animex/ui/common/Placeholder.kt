@@ -41,7 +41,6 @@ import com.eygraber.compose.placeholder.PlaceholderHighlight
 import com.eygraber.compose.placeholder.material3.fade
 import com.eygraber.compose.placeholder.material3.placeholder
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
 
@@ -490,14 +489,13 @@ private fun NewsRowPlaceholder(scale: Float = 1f) {
 @Composable
 fun HomePlaceholder() {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
-    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val scale = rememberHomeCardScale()
     Column(Modifier.fillMaxSize().clipToBounds().padding(top = 16.dp + LocalTopInset.current)) {
         HeroBannerPlaceholder()
-        layout.order.forEach { section ->
+        layout.order.filter(layout::isVisible).forEach { section ->
             when (section) {
-                HomeSection.Cuplix -> if (cuplixEnabled) {
+                HomeSection.Cuplix -> {
                     SectionHeaderPlaceholder()
                     CuplixRowPlaceholder(scale)
                 }
@@ -683,7 +681,8 @@ private fun DetailLandscapePlaceholder(cuplixEnabled: Boolean) {
 
 @Composable
 fun DetailPlaceholder() {
-    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    val homeLayout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
+    val cuplixEnabled = homeLayout.isVisible(HomeSection.Cuplix)
     if (isLandscape()) {
         DetailLandscapePlaceholder(cuplixEnabled)
         return

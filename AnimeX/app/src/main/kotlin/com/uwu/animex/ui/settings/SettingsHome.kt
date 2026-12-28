@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,10 +37,13 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionPrefs
+import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogCheckRow
+import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.SheetOptionItem
@@ -56,7 +62,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.AltArrowUp
 import io.github.wolfeleo2.solaricons.lineduotone.ChatRoundOff
 import io.github.wolfeleo2.solaricons.lineduotone.EyeClosed
 import io.github.wolfeleo2.solaricons.lineduotone.Hashtag
-import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Layers
 import io.github.wolfeleo2.solaricons.lineduotone.PostsCarouselHorizontal
 import io.github.wolfeleo2.solaricons.lineduotone.RestartCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Rows2
@@ -67,10 +73,18 @@ internal fun HomeGroup() {
     val cs = MaterialTheme.colorScheme
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
-    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
+    var showHideDialog by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
+    val availableSections =
+        remember(animeinAccountEnabled) {
+            HomeSection.entries.filter { it != HomeSection.Manra || animeinAccountEnabled }
+        }
+    val hiddenInAvailable =
+        remember(layout.hidden, availableSections) {
+            availableSections.filter { it in layout.hidden }
+        }
     val itemCount = 6
 
     SettingGroup(
@@ -83,7 +97,7 @@ internal fun HomeGroup() {
             title = stringResource(R.string.settings_home_reorder),
             subtitle =
                 stringResource(
-                    if (layout.isDefault) {
+                    if (layout.isOrderDefault) {
                         R.string.settings_home_reorder_default
                     } else {
                         R.string.settings_home_reorder_custom
@@ -125,14 +139,24 @@ internal fun HomeGroup() {
             enabled = true,
             onChange = Appearance::setHideStats,
         )
-        SwitchItem(
-            icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
-            title = stringResource(R.string.settings_home_disable_cuplix),
-            subtitle = stringResource(R.string.settings_home_disable_cuplix_subtitle),
+        PrefItem(
+            icon = SolarIcons.LineDuotone.Layers.imageVector,
+            title = stringResource(R.string.settings_home_hide_sections),
+            subtitle =
+                if (hiddenInAvailable.isEmpty()) {
+                    stringResource(R.string.settings_home_hide_sections_none)
+                } else {
+                    stringResource(
+                        R.string.settings_home_hide_sections_some,
+                        hiddenInAvailable.joinToString { it.title },
+                    )
+                },
             shape = itemShape(4, itemCount),
-            checked = !cuplixEnabled,
-            enabled = true,
-            onChange = { CuplixPrefs.setEnabled(!it) },
+            container = itemContainer(),
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showHideDialog = true },
         )
         SwitchItem(
             icon = SolarIcons.LineDuotone.ChatRoundOff.imageVector,
@@ -147,6 +171,43 @@ internal fun HomeGroup() {
 
     if (showSheet) {
         HomeSectionSheet(onDismiss = { showSheet = false })
+    }
+
+    if (showHideDialog) {
+        var draft by remember(layout.hidden) { mutableStateOf(layout.hidden) }
+        AppDialog(
+            icon = SolarIcons.LineDuotone.EyeClosed.imageVector,
+            title = stringResource(R.string.settings_home_hide_sections),
+            onDismiss = { showHideDialog = false },
+            confirmButton = {
+                DialogConfirmButton(label = "OK") {
+                    HomeSectionPrefs.setHidden(draft)
+                    showHideDialog = false
+                }
+            },
+            dismissButton = {
+                DialogCancelButton(
+                    label = AppStrings.get(R.string.str_cancel),
+                    onClick = { showHideDialog = false },
+                )
+            },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    availableSections.forEach { section ->
+                        DialogCheckRow(
+                            label = section.title,
+                            checked = section in draft,
+                            onClick = {
+                                draft = if (section in draft) draft - section else draft + section
+                            },
+                        )
+                    }
+                }
+            },
+        )
     }
 
     if (showCardScaleDialog) {
@@ -170,13 +231,11 @@ internal fun HomeGroup() {
 @Composable
 private fun HomeSectionSheet(onDismiss: () -> Unit) {
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
-    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val sections =
-        remember(layout.order, cuplixEnabled, animeinAccountEnabled) {
+        remember(layout.order, layout.hidden, animeinAccountEnabled) {
             layout.order.filter {
-                (it != HomeSection.Cuplix || cuplixEnabled) &&
-                    (it != HomeSection.Manra || animeinAccountEnabled)
+                layout.isVisible(it) && (it != HomeSection.Manra || animeinAccountEnabled)
             }
         }
     val sheetState =
@@ -204,7 +263,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
                     modifier = animateItemExpressive(),
                 )
             }
-            if (!layout.isDefault) {
+            if (!layout.isOrderDefault) {
                 item(key = "reset") {
                     Column(animateItemExpressive().padding(top = 12.dp)) {
                         SheetOptionItem(
@@ -213,7 +272,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
                             icon = SolarIcons.LineDuotone.RestartCircle.imageVector,
                             label = stringResource(R.string.settings_home_reset_default),
                             selected = false,
-                            onClick = HomeSectionPrefs::reset,
+                            onClick = HomeSectionPrefs::resetOrder,
                         )
                     }
                 }

@@ -30,7 +30,6 @@ import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionLayout
@@ -77,7 +76,7 @@ fun HomeScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val scheduleState by scheduleViewModel.state.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
-    val needsTodaySchedule = HomeSection.Today in layout.order
+    val needsTodaySchedule = layout.isVisible(HomeSection.Today)
     val displayState =
         if (state is UiState.Ready && needsTodaySchedule && scheduleState is UiState.Loading) {
             UiState.Loading
@@ -127,8 +126,10 @@ private fun HomeContent(
     val localHistory by History.items.collectAsStateWithLifecycle()
     val continueWatching = rememberContinueWatching(localHistory)
     val cuplixFeed by CuplixHomeFeed.state.collectAsStateWithLifecycle()
-    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    val cuplixEnabled = layout.isVisible(HomeSection.Cuplix)
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val manraVisible = animeinAccountEnabled && layout.isVisible(HomeSection.Manra)
+    val newsVisible = layout.isVisible(HomeSection.News)
     val cuplixSeeded = cuplixFeed.baseToken == h.cuplixToken
     val cuplixView =
         if (cuplixSeeded || cuplixFeed.clips.isNotEmpty()) {
@@ -148,7 +149,7 @@ private fun HomeContent(
     }
     var fallbackManra by remember { mutableStateOf<List<ManraSummary>>(emptyList()) }
     val manraItems = h.manra.ifEmpty { fallbackManra }
-    val needsInitialManra = animeinAccountEnabled && manraItems.isEmpty()
+    val needsInitialManra = manraVisible && manraItems.isEmpty()
     LaunchedEffect(needsInitialManra) {
         if (needsInitialManra) {
             runSuspendCatching { ManraApi.list(page = 1) }
@@ -157,7 +158,8 @@ private fun HomeContent(
     }
     var newsArticles by remember { mutableStateOf(AnimeNewsApi.peek().orEmpty()) }
     var activeNewsArticle by remember { mutableStateOf<AnimeNewsArticle?>(null) }
-    LaunchedEffect(newsRefreshTick) {
+    LaunchedEffect(newsVisible, newsRefreshTick) {
+        if (!newsVisible) return@LaunchedEffect
         val loaded = runSuspendCatching { AnimeNewsApi.load(force = newsRefreshTick > 0) }.getOrNull()
         if (!loaded.isNullOrEmpty()) newsArticles = loaded
     }
@@ -182,7 +184,7 @@ private fun HomeContent(
                 RandomPreviewPager(previewList, onOpen, onPlay)
             }
         }
-        layout.order.forEach { entry ->
+        layout.order.filter(layout::isVisible).forEach { entry ->
             when (entry) {
                 HomeSection.Cuplix ->
                     if (cuplixEnabled &&
@@ -209,7 +211,7 @@ private fun HomeContent(
                     }
 
                 HomeSection.Manra ->
-                    if (animeinAccountEnabled && manraItems.isNotEmpty()) {
+                    if (manraVisible && manraItems.isNotEmpty()) {
                         item(key = "header:Manra") {
                             Box(animateItemExpressive()) {
                                 SectionHeader(entry.title, { onMore("manra") }, icon = entry.icon)

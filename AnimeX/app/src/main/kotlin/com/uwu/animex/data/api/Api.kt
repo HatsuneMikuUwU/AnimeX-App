@@ -14,7 +14,8 @@ import com.uwu.animex.core.network.UrlSecurity
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.CuplixPrefs
+import com.uwu.animex.data.local.HomeSection
+import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.manra.ManraSummary
 import com.uwu.animex.data.model.Cuplix
@@ -275,7 +276,7 @@ object Api {
     }
 
     private suspend fun fetchHomeCuplix(force: Boolean): HomeCuplixPage? {
-        if (!CuplixPrefs.enabled.value) return null
+        if (!HomeSectionPrefs.isVisible(HomeSection.Cuplix)) return null
         return withTimeoutOrNull(HOME_CUPLIX_TIMEOUT_MS) {
             val scroll = runSuspendCatching { cuplixScroll(sort = HOME_CUPLIX_SORT, force = force) }.getOrNull()
             if (scroll != null && scroll.clips.isNotEmpty()) {
@@ -287,7 +288,7 @@ object Api {
     }
 
     private suspend fun fetchHomeManra(force: Boolean): List<ManraSummary> {
-        if (!AnimeinAccountPrefs.enabled.value) return emptyList()
+        if (!AnimeinAccountPrefs.enabled.value || !HomeSectionPrefs.isVisible(HomeSection.Manra)) return emptyList()
         return withTimeoutOrNull(HOME_CUPLIX_TIMEOUT_MS) {
             runSuspendCatching { ManraApi.list(page = 1, force = force) }.getOrNull()
         }.orEmpty()

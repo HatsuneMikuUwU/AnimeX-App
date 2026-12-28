@@ -33,8 +33,11 @@ enum class HomeSection(
 
 data class HomeSectionLayout(
     val order: List<HomeSection> = HomeSection.entries,
+    val hidden: Set<HomeSection> = emptySet(),
 ) {
-    val isDefault: Boolean get() = order == HomeSection.entries
+    val isOrderDefault: Boolean get() = order == HomeSection.entries
+
+    fun isVisible(section: HomeSection): Boolean = section !in hidden
 }
 
 object HomeSectionPrefs {
@@ -47,7 +50,16 @@ object HomeSectionPrefs {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(PrefKeys.HomeSection.FILE, Context.MODE_PRIVATE)
-        _layout.value = build(parse(prefs.getString(PrefKeys.HomeSection.ORDER, null)))
+        val order = parse(prefs.getString(PrefKeys.HomeSection.ORDER, null))
+        val hidden = parse(prefs.getString(PrefKeys.HomeSection.HIDDEN, null)).toSet()
+        _layout.value = build(order, hidden)
+    }
+
+    fun isVisible(section: HomeSection): Boolean = _layout.value.isVisible(section)
+
+    fun setHidden(hidden: Set<HomeSection>) {
+        _layout.update { it.copy(hidden = hidden) }
+        persist()
     }
 
     fun move(
@@ -71,20 +83,24 @@ object HomeSectionPrefs {
         persist()
     }
 
-    fun reset() {
-        _layout.value = HomeSectionLayout()
+    fun resetOrder() {
+        _layout.update { it.copy(order = HomeSection.entries) }
         persist()
     }
 
     fun exportJson(): JSONObject =
         JSONObject()
             .put("order", JSONArray(_layout.value.order.map { it.key }))
+            .put("hidden", JSONArray(_layout.value.hidden.map { it.key }))
 
     fun restoreJson(o: JSONObject) {
         val order = o.optJSONArray("order")?.let { arr ->
             parse((0 until arr.length()).joinToString(",") { arr.optString(it) })
         }
-        _layout.value = build(order.orEmpty())
+        val hidden = o.optJSONArray("hidden")?.let { arr ->
+            parse((0 until arr.length()).joinToString(",") { arr.optString(it) }).toSet()
+        }.orEmpty()
+        _layout.value = build(order.orEmpty(), hidden)
         persist()
     }
 
@@ -95,8 +111,14 @@ object HomeSectionPrefs {
             .mapNotNull { key -> HomeSection.entries.firstOrNull { it.key == key } }
             .distinct()
 
-    private fun build(order: List<HomeSection>): HomeSectionLayout =
-        HomeSectionLayout(order + HomeSection.entries.filterNot { it in order })
+    private fun build(
+        order: List<HomeSection>,
+        hidden: Set<HomeSection>,
+    ): HomeSectionLayout =
+        HomeSectionLayout(
+            order = order + HomeSection.entries.filterNot { it in order },
+            hidden = hidden,
+        )
 
     private fun persist() {
         if (!::appContext.isInitialized) return
@@ -105,6 +127,7 @@ object HomeSectionPrefs {
             .getSharedPreferences(PrefKeys.HomeSection.FILE, Context.MODE_PRIVATE)
             .edit()
             .putString(PrefKeys.HomeSection.ORDER, value.order.joinToString(",") { it.key })
+            .putString(PrefKeys.HomeSection.HIDDEN, value.hidden.joinToString(",") { it.key })
             .apply()
     }
 }

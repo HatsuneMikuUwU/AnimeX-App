@@ -85,7 +85,8 @@ import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ArtworkOverrides
-import com.uwu.animex.data.local.CuplixPrefs
+import com.uwu.animex.data.local.HomeSection
+import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
@@ -188,7 +189,8 @@ internal fun PlayerWatchPage(
     var reportEpisodeReasonIndex by remember { mutableIntStateOf(0) }
     var reportEpisodeCustomReason by remember { mutableStateOf("") }
     var reportEpisodeBusy by remember { mutableStateOf(false) }
-    val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
+    val homeLayout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
+    val cuplixEnabled = homeLayout.isVisible(HomeSection.Cuplix)
     var cuplixDialog by remember { mutableStateOf(false) }
     var cuplixStartText by remember { mutableStateOf("00:00") }
     var cuplixEndText by remember { mutableStateOf("00:15") }

@@ -72,8 +72,9 @@
     <string name="settings_home_reorder">Atur daftar beranda</string>
     <string name="settings_home_reorder_default">Pindahkan urutan daftar di beranda</string>
     <string name="settings_home_reorder_custom">Urutan daftar sudah diubah</string>
-    <string name="settings_home_disable_cuplix">Nonaktifkan Cuplix</string>
-    <string name="settings_home_disable_cuplix_subtitle">Sembunyikan Cuplix dari beranda dan matikan putar klip pendeknya</string>
+    <string name="settings_home_hide_sections">Sembunyikan daftar beranda</string>
+    <string name="settings_home_hide_sections_none">Semua daftar ditampilkan di beranda</string>
+    <string name="settings_home_hide_sections_some">Disembunyikan: %1$s</string>
     <string name="settings_home_reset_default">Atur ulang ke bawaan</string>
 
     <!-- Notifications settings -->
