@@ -176,7 +176,7 @@ internal fun GalleryMineCard(
             "ACTIVE" -> Triple(
                 stringResource(R.string.gallery_status_active),
                 cs.primaryContainer,
-                cs.onPrimaryContainer,
+                cs.onPrimary,
             )
             "WAITING" -> Triple(
                 stringResource(R.string.gallery_status_waiting),
@@ -304,9 +304,9 @@ internal fun ArtworkBadgesOverlay(
             OverlayChip(
                 icon = SolarIcons.LineDuotone.CheckCircle.imageVector,
                 text = stringResource(R.string.gallery_active_badge),
-                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                iconTint = MaterialTheme.colorScheme.onPrimary,
+                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         }
         if (item.isAdminChoice) {
@@ -423,7 +423,7 @@ internal fun ArtworkViewerDialog(
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -544,7 +544,7 @@ internal fun ArtworkViewerDialog(
                                 },
                             contentColor =
                                 if (artwork.isLiked) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                    MaterialTheme.colorScheme.onPrimary
                                 } else {
                                     Color.White
                                 },
@@ -627,13 +627,13 @@ internal fun ArtworkViewerDialog(
                         colors =
                             IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                     ) {
                         if (saving) {
                             AppLoadingIndicator(
                                 Modifier.size(18.dp),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = MaterialTheme.colorScheme.onPrimary,
                             )
                         } else {
                             Icon(

@@ -214,8 +214,8 @@ private fun YouTubeRecommendationCard(
                 OverlayChip(
                     text = matchLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                    containerColor = cs.primaryContainer.copy(alpha = 0.85f),
-                    contentColor = cs.onPrimaryContainer,
+                    containerColor = cs.primary.copy(alpha = 0.85f),
+                    contentColor = cs.onPrimary,
                     cornerRadius = 6.dp,
                 )
             }
@@ -410,8 +410,8 @@ private fun YouTubeEpisodeListItem(
             AniZip.formatDate(meta?.airDate) ?: ep.key_time?.takeIf { it.isNotBlank() },
             ep.views?.takeIf { it.isNotBlank() && !hideStats }?.let { AppStrings.get(R.string.fmt_views, fmtNum(it)) },
         )
-    val chipContainer = if (current) cs.onPrimaryContainer.copy(alpha = 0.12f) else cs.surfaceContainerHighest
-    val chipContent = if (current) cs.onPrimaryContainer else cs.onSurfaceVariant
+    val chipContainer = if (current) cs.onPrimary.copy(alpha = 0.12f) else cs.surfaceContainerHighest
+    val chipContent = if (current) cs.onPrimary else cs.onSurfaceVariant
 
     Row(
         Modifier
@@ -516,7 +516,7 @@ private fun YouTubeEpisodeListItem(
                 displayTitle,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = if (current) cs.onPrimaryContainer else cs.onSurface,
+                color = if (current) cs.onPrimary else cs.onSurface,
             )
             if (isFiller || isRecap || metaChips.isNotEmpty()) {
                 FlowRow(

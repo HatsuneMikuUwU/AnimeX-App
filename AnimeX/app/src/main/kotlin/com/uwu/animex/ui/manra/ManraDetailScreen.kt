@@ -561,7 +561,7 @@ private fun ManraInfoTab(
     val likesDigits = d.likes.filter { it.isDigit() }.ifBlank { d.likes }
     val stripPalette =
         listOf(
-            cs.primaryContainer to cs.onPrimaryContainer,
+            cs.primaryContainer to cs.onPrimary,
             cs.secondaryContainer to cs.onSecondaryContainer,
             cs.tertiaryContainer to cs.onTertiaryContainer,
         )
@@ -573,7 +573,7 @@ private fun ManraInfoTab(
                     value = fmtNum(viewsDigits),
                     icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
                     container = cs.primaryContainer,
-                    content = cs.onPrimaryContainer,
+                    content = cs.onPrimary,
                 )
             } else {
                 null
@@ -880,8 +880,8 @@ private fun ManraChapterRow(
                     text = chapter.indexLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
                     compact = true,
-                    containerColor = cs.primaryContainer.copy(alpha = 0.85f),
-                    contentColor = cs.onPrimaryContainer,
+                    containerColor = cs.primary.copy(alpha = 0.85f),
+                    contentColor = cs.onPrimary,
                     cornerRadius = 9.dp,
                 )
                 if (chapter.locked) {
@@ -1012,8 +1012,8 @@ private fun ManraCastCard(
                 text = cast.role,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                 compact = true,
-                containerColor = cs.primaryContainer.copy(alpha = 0.85f),
-                contentColor = cs.onPrimaryContainer,
+                containerColor = cs.primary.copy(alpha = 0.85f),
+                contentColor = cs.onPrimary,
                 cornerRadius = 6.dp,
             )
             if (cast.locked) {

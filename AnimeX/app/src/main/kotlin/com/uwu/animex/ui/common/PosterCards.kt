@@ -113,8 +113,8 @@ fun PortraitCard(
                 OverlayChip(
                     text = chipText,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,
                 )
             }
@@ -406,9 +406,9 @@ fun WaitingRow(
                                 OverlayChip(
                                     SolarIcons.LineDuotone.Calendar.imageVector,
                                     releaseLabel,
-                                    MaterialTheme.colorScheme.onPrimaryContainer,
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    MaterialTheme.colorScheme.onPrimary,
+                                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
                             if (!starText.isNullOrBlank()) {
@@ -491,11 +491,11 @@ fun ProgressPosterCard(
                 OverlayChip(
                     SolarIcons.LineDuotone.Repeat.imageVector,
                     "${rewatchCount}x",
-                    MaterialTheme.colorScheme.onPrimaryContainer,
+                    MaterialTheme.colorScheme.onPrimary,
                     Modifier.align(Alignment.TopStart).padding(6.dp),
                     compact = true,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,
                 )
             }

@@ -168,15 +168,15 @@ private fun NewsHomeCard(
                     Icon(
                         imageVector = SolarIcons.LineDuotone.DocumentText.imageVector,
                         contentDescription = null,
-                        tint = cs.onPrimaryContainer.copy(alpha = 0.65f),
+                        tint = cs.onPrimary.copy(alpha = 0.65f),
                         modifier = Modifier.align(Alignment.Center).size(32.dp),
                     )
                 }
                 OverlayChip(
                     text = article.sourceName,
                     modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
-                    containerColor = cs.primaryContainer.copy(alpha = 0.85f),
-                    contentColor = cs.onPrimaryContainer,
+                    containerColor = cs.primary.copy(alpha = 0.85f),
+                    contentColor = cs.onPrimary,
                 )
             }
             Column(
@@ -451,7 +451,7 @@ private fun NewsHeroCard(
                     Icon(
                         imageVector = SolarIcons.LineDuotone.DocumentText.imageVector,
                         contentDescription = null,
-                        tint = cs.onPrimaryContainer.copy(alpha = 0.65f),
+                        tint = cs.onPrimary.copy(alpha = 0.65f),
                         modifier = Modifier.align(Alignment.Center).size(42.dp),
                     )
                 }
@@ -462,8 +462,8 @@ private fun NewsHeroCard(
                 ) {
                     OverlayChip(
                         text = article.sourceName,
-                        containerColor = cs.primaryContainer.copy(alpha = 0.85f),
-                        contentColor = cs.onPrimaryContainer,
+                        containerColor = cs.primary.copy(alpha = 0.85f),
+                        contentColor = cs.onPrimary,
                     )
                     if (article.category.isNotBlank()) {
                         OverlayChip(
@@ -670,7 +670,7 @@ fun AnimeNewsDetailSheet(
                         text = article.sourceName,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = cs.onPrimaryContainer,
+                        color = cs.onPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),

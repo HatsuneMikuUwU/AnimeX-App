@@ -173,8 +173,8 @@ internal fun SeasonCard(
                 OverlayChip(
                     text = seasonLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                    containerColor = cs.primaryContainer.copy(alpha = 0.85f),
-                    contentColor = cs.onPrimaryContainer,
+                    containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
+                    contentColor = cs.onSecondaryContainer,
                     cornerRadius = 6.dp,
                 )
             }
@@ -191,10 +191,10 @@ internal fun SeasonCard(
                 OverlayChip(
                     icon = SolarIcons.LineDuotone.Star.imageVector,
                     text = scoreLabel,
-                    iconTint = cs.onSecondaryContainer,
+                    iconTint = cs.tertiary,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                    containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
-                    contentColor = cs.onSecondaryContainer,
+                    containerColor = cs.surface.copy(alpha = 0.85f),
+                    contentColor = cs.onSurface,
                     cornerRadius = 6.dp,
                 )
             }

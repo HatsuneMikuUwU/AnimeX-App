@@ -126,10 +126,10 @@ fun HotBlock(
                     OverlayChip(
                         SolarIcons.LineDuotone.Fire.imageVector,
                         "#${index + 1}",
-                        MaterialTheme.colorScheme.onPrimaryContainer,
+                        MaterialTheme.colorScheme.onPrimary,
                         Modifier.align(Alignment.TopStart).padding(8.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                         cornerRadius = 8.dp,
                     )
                     if (!hideStats) {
@@ -385,18 +385,23 @@ fun RandomPreviewPager(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                metaChips.forEach { label ->
-                                    Text(
-                                        label,
-                                        modifier =
-                                            Modifier
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                                                .padding(horizontal = 9.dp, vertical = 4.dp),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
+                                metaChips.forEachIndexed { chipIdx, label ->
+                                    val isFirst = chipIdx == 0
+                                    OverlayChip(
+                                        text = label,
+                                        containerColor =
+                                            (if (isFirst) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.secondaryContainer
+                                            }).copy(alpha = 0.85f),
+                                        contentColor =
+                                            if (isFirst) {
+                                                MaterialTheme.colorScheme.onPrimary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSecondaryContainer
+                                            },
+                                        cornerRadius = 10.dp,
                                     )
                                 }
                             }

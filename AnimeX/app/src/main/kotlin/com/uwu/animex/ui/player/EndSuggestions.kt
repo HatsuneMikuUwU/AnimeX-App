@@ -104,8 +104,8 @@ internal fun EndSuggestions(
                                 text = if (sm.percent >= 100) AppStrings.get(R.string.str_suggestions) else "${sm.percent}%",
                                 modifier = Modifier.align(Alignment.BottomStart).padding(6.dp),
                                 compact = true,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                                 cornerRadius = 6.dp,
                             )
                         }
