@@ -47,14 +47,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.uwu.animex.BuildConfig
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.BuildConfig
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppIconManager
 import com.uwu.animex.data.local.AppStrings
