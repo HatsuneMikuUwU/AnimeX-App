@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -271,19 +270,9 @@ private fun ContinueWatchingCard(
                 )
             }
             if (hasTime) {
-                Text(
-                    "Ep ${m.episode_index ?: "1"}",
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(4.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                OverlayChip(
+                    text = "Ep ${m.episode_index ?: "1"}",
+                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
                 )
                 WavyLinearProgress(
                     progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },

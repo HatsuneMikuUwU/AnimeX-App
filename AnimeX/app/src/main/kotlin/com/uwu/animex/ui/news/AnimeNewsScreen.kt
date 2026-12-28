@@ -462,7 +462,7 @@ private fun NewsHeroCard(
                     if (article.category.isNotBlank()) {
                         OverlayChip(
                             text = article.category,
-                            containerColor = cs.primaryContainer.copy(alpha = 0.92f),
+                            containerColor = cs.primaryContainer.copy(alpha = 0.85f),
                             contentColor = cs.onPrimaryContainer,
                         )
                     }

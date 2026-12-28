@@ -65,6 +65,7 @@ import com.uwu.animex.data.model.MovieArtworkMine
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.hapticClick
@@ -300,52 +301,18 @@ internal fun ArtworkBadgesOverlay(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isActive) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        SolarIcons.LineDuotone.CheckCircle.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.gallery_active_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-            }
+            OverlayChip(
+                icon = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                text = stringResource(R.string.gallery_active_badge),
+                iconTint = MaterialTheme.colorScheme.primary,
+            )
         }
         if (item.isAdminChoice) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.94f),
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        SolarIcons.LineDuotone.Star.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.gallery_admin_choice),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-            }
+            OverlayChip(
+                icon = SolarIcons.LineDuotone.Star.imageVector,
+                text = stringResource(R.string.gallery_admin_choice),
+                iconTint = MaterialTheme.colorScheme.tertiary,
+            )
         }
     }
 }

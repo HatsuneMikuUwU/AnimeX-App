@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -42,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -89,6 +87,7 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTabBarOverlay
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.ManraDetailPlaceholder
@@ -877,19 +876,11 @@ private fun ManraChapterRow(
                         tint = cs.onSurfaceVariant.copy(alpha = 0.5f),
                     )
                 }
-                Surface(
+                OverlayChip(
+                    text = chapter.indexLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color.Black.copy(alpha = 0.65f),
-                ) {
-                    Text(
-                        text = chapter.indexLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
+                    compact = true,
+                )
                 if (chapter.locked) {
                     Box(
                         modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
@@ -1014,20 +1005,11 @@ private fun ManraCastCard(
                     modifier = Modifier.size(32.dp),
                 )
             }
-            Surface(
+            OverlayChip(
+                text = cast.role,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                shape = CircleShape,
-                color = cs.secondaryContainer.copy(alpha = 0.92f),
-            ) {
-                Text(
-                    text = cast.role,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSecondaryContainer,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    maxLines = 1,
-                )
-            }
+                compact = true,
+            )
             if (cast.locked) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),

@@ -85,6 +85,7 @@ import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
+import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
@@ -113,6 +114,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 import io.github.wolfeleo2.solaricons.lineduotone.MenuDotsVertical
 import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Star
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 internal fun LazyListScope.watchSimilarFeedItems(
@@ -165,7 +167,7 @@ private fun YouTubeRecommendationCard(
             similar.percent > 0 -> "${similar.percent}%"
             else -> null
         }
-    val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" }
+    val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.replace('.', ',')
     val metaChips =
         listOfNotNull(
             movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
@@ -209,33 +211,17 @@ private fun YouTubeRecommendationCard(
                 keepPrevious = true,
             )
             if (matchLabel != null) {
-                Text(
+                OverlayChip(
                     text = matchLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onSecondaryContainer,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(cs.secondaryContainer.copy(alpha = 0.94f))
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                 )
             }
             if (scoreLabel != null) {
-                Text(
-                    text = scoreLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(8.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xB8000000))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                OverlayChip(
+                    icon = SolarIcons.LineDuotone.Star.imageVector,
+                    text = scoreLabel.removePrefix("★").trim(),
+                    iconTint = cs.tertiary,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
                 )
             }
         }

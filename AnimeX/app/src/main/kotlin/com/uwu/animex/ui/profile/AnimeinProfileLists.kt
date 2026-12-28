@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -291,15 +290,15 @@ internal fun AnimeinHistoryListSection(
                                                     Modifier
                                                         .align(Alignment.BottomStart)
                                                         .padding(3.dp)
-                                                        .clip(RoundedCornerShape(6.dp))
-                                                        .background(Color.Black.copy(alpha = 0.72f))
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
                                                         .padding(horizontal = 5.dp, vertical = 1.dp),
                                             ) {
                                                 Text(
                                                     text = "Ep $epIdx",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = Color.White,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onSurface,
                                                     maxLines = 1,
                                                 )
                                             }

@@ -191,30 +191,12 @@ fun CuplixCard(
                 }
             if (badgeContent != null) {
                 val (badgeIcon, badgeText) = badgeContent
-                Row(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.tertiaryContainer)
-                        .padding(start = 7.dp, end = 9.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        badgeIcon,
-                        null,
-                        Modifier.size(12.dp),
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                    Text(
-                        badgeText,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
+                OverlayChip(
+                    badgeIcon,
+                    badgeText,
+                    MaterialTheme.colorScheme.tertiary,
+                    Modifier.align(Alignment.TopStart).padding(8.dp),
+                )
             }
             Text(
                 clip.caption?.takeIf { it.isNotBlank() } ?: clip.anime.orEmpty(),

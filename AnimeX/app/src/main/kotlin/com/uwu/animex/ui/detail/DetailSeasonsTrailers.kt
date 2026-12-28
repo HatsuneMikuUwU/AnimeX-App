@@ -51,6 +51,7 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -63,6 +64,7 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Layers
 import io.github.wolfeleo2.solaricons.lineduotone.Play
+import io.github.wolfeleo2.solaricons.lineduotone.Star
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
@@ -129,7 +131,7 @@ internal fun SeasonCard(
         movie.season?.takeIf { it.isNotBlank() }?.let(AppStrings::animeSeason)
             ?: movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType)
     val titleText = movie.title?.takeIf { it.isNotBlank() } ?: seasonLabel ?: "—"
-    val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.let { "★ ${it.replace('.', ',')}" }
+    val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.replace('.', ',')
     val metaChips =
         listOfNotNull(
             movie.type
@@ -168,45 +170,25 @@ internal fun SeasonCard(
         ) {
             Poster(cover, Modifier.fillMaxSize(), radius = 14.dp, keepPrevious = true)
             if (seasonLabel != null) {
-                Text(
+                OverlayChip(
                     text = seasonLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onSecondaryContainer,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp)
-                            .squircleSurface(color = cs.secondaryContainer.copy(alpha = 0.94f), cornerRadius = 10.dp)
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                 )
             }
             if (isCurrent) {
-                Text(
+                OverlayChip(
                     text = AppStrings.get(R.string.str_currently_open),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onPrimary,
-                    fontWeight = FontWeight.Bold,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp)
-                            .squircleSurface(color = cs.primary, cornerRadius = 10.dp)
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    containerColor = cs.primary.copy(alpha = 0.85f),
+                    contentColor = cs.onPrimary,
                 )
             }
             if (scoreLabel != null) {
-                Text(
+                OverlayChip(
+                    icon = SolarIcons.LineDuotone.Star.imageVector,
                     text = scoreLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(8.dp)
-                            .squircleSurface(color = Color(0xB8000000), cornerRadius = 10.dp)
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    iconTint = cs.tertiary,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
                 )
             }
         }

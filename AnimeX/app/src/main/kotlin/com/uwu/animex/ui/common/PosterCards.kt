@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -111,20 +110,9 @@ fun PortraitCard(
             }
             val chipText = time ?: chipFromGenre ?: chipLabel.takeIf { !showTime }
             if (chipText != null) {
-                Text(
-                    chipText,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(6.dp)
-                            .squircleClip(10.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                OverlayChip(
+                    text = chipText,
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                 )
             }
             if (!starText.isNullOrBlank()) {
@@ -490,31 +478,13 @@ fun ProgressPosterCard(
         Box(Modifier.squircleClip(12.dp)) {
             Poster(posterUrl, Modifier.fillMaxWidth().height(150.dp), radius = 12.dp)
             if (rewatchCount > 0) {
-                Row(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(6.dp)
-                            .squircleClip(10.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(start = 7.dp, end = 9.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        SolarIcons.LineDuotone.Repeat.imageVector,
-                        null,
-                        Modifier.size(12.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                    Text(
-                        "${rewatchCount}x",
-                        modifier = Modifier.padding(start = 3.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                    )
-                }
+                OverlayChip(
+                    SolarIcons.LineDuotone.Repeat.imageVector,
+                    "${rewatchCount}x",
+                    MaterialTheme.colorScheme.primary,
+                    Modifier.align(Alignment.TopStart).padding(6.dp),
+                    compact = true,
+                )
             }
             if (rating != null) {
                 Box(

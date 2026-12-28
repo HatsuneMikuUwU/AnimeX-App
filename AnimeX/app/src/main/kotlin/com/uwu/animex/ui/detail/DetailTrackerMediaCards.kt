@@ -293,20 +293,9 @@ private fun TrackerPortraitCard(
                 )
             }
             if (!topChip.isNullOrBlank()) {
-                Text(
+                OverlayChip(
                     text = topChip,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(6.dp)
-                            .squircleClip(10.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                 )
             }
             if (!scoreLabel.isNullOrBlank()) {
@@ -408,19 +397,11 @@ internal fun TrackerStreamingEpisodesCard(
                                     )
                                 }
                                 ep.site?.let { site ->
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f),
+                                    OverlayChip(
+                                        text = site,
                                         modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                                    ) {
-                                        Text(
-                                            text = site,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        )
-                                    }
+                                        compact = true,
+                                    )
                                 }
                             }
                             Text(
