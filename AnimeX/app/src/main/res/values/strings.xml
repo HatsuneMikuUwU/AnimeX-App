@@ -1544,4 +1544,6 @@
     <string name="gallery_cover_clear_logo_off">No logo</string>
     <string name="gallery_cover_clear_logo_ja">Japanese logo</string>
     <string name="gallery_cover_clear_logo_en">English logo</string>
+    <string name="str_quote_copy">Copy quote</string>
+    <string name="str_quote_copied">Quote copied</string>
 </resources>

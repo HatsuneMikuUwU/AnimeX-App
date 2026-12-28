@@ -6,6 +6,7 @@ import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.api.AnimeChanApi
 import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.api.AnimeThemesApi
 import com.uwu.animex.data.api.Api
@@ -56,6 +57,7 @@ object AppCache {
         UserDiskCache.init(app)
         Translator.init(app)
         AnimeThemesApi.init(app)
+        AnimeChanApi.init(app)
         AnimeNewsApi.init(app)
         TmdbLogoApi.init(app)
     }
@@ -102,6 +104,7 @@ object AppCache {
             val _ = runCatching { MalIdLookup.trim() }
             val _ = runCatching { Translator.trim() }
             val _ = runCatching { AnimeThemesApi.trim() }
+            val _ = runCatching { AnimeChanApi.trim() }
             val _ = runCatching { AnimeNewsApi.trim() }
             val _ = runCatching { TmdbLogoApi.trim() }
             val _ = runCatching { ClipMediaCache.trim(app) }
@@ -133,6 +136,7 @@ object AppCache {
             FreshnessStore.forgetAll()
             Translator.clearCache()
             AnimeThemesApi.clearCache()
+            AnimeChanApi.clearCache()
             AnimeNewsApi.clearCache()
             TmdbLogoApi.clearCache()
             SimilarRepo.clearCache()

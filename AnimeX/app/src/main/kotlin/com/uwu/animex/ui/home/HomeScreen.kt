@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.api.AnimeChanApi
 import com.uwu.animex.data.api.AnimeNewsApi
+import com.uwu.animex.data.api.AnimeQuote
 import com.uwu.animex.data.api.AnimeNewsArticle
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
@@ -174,6 +176,12 @@ private fun HomeContent(
         if (!newsVisible) return@LaunchedEffect
         val _ = runSuspendCatching { AnimeNewsApi.load(force = newsRefreshTick > 0) }
     }
+    val liveQuote by AnimeChanApi.quote.collectAsStateWithLifecycle()
+    val animeQuote = liveQuote ?: remember { AnimeChanApi.peek() }
+    var activeQuote by remember { mutableStateOf<Pair<AnimeQuote, String>?>(null) }
+    LaunchedEffect(newsRefreshTick) {
+        val _ = runSuspendCatching { AnimeChanApi.load(force = newsRefreshTick > 0) }
+    }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
     val today =
         (scheduleState as? UiState.Ready)
@@ -193,6 +201,16 @@ private fun HomeContent(
             item(key = "preview") {
                 val previewList = remember(previewSource) { cachedPreviewList(previewSource) }
                 RandomPreviewPager(previewList, onOpen, onPlay)
+            }
+        }
+        animeQuote?.let { quote ->
+            item(key = "anime_quote") {
+                Box(animateItemExpressive()) {
+                    AnimeQuoteCard(
+                        quote = quote,
+                        onClick = { displayQuote -> activeQuote = quote to displayQuote },
+                    )
+                }
             }
         }
         layout.order.filter(layout::isVisible).forEach { entry ->
@@ -301,6 +319,14 @@ private fun HomeContent(
         AnimeNewsDetailSheet(
             article = article,
             onDismiss = { activeNewsArticle = null },
+        )
+    }
+
+    activeQuote?.let { (quote, displayQuote) ->
+        AnimeQuoteSheet(
+            quote = quote,
+            displayQuote = displayQuote,
+            onDismiss = { activeQuote = null },
         )
     }
 }
