@@ -21,6 +21,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Request
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
@@ -71,7 +72,9 @@ object AnimeNewsApi {
     private const val MAX_TOTAL_ITEMS = 40
     private const val MAX_HEAD_CHARS = 48_000
     private const val MAX_ARTICLE_CHARS = 160_000
+    private const val SHORT_SUMMARY_THRESHOLD = 180
     private const val DETAIL_SUMMARY_MAX_CHARS = 520
+    private const val ENRICH_TIMEOUT_MS = 4_500L
     private const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
@@ -113,11 +116,6 @@ object AnimeNewsApi {
         )
     private val disk = JsonDiskCache(dirName = "anime_news", maxFiles = 8, gson = gson)
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<List<AnimeNewsArticle>>>()
-    private val imageCache = ConcurrentHashMap<String, String>()
-    private val inFlightImages = ConcurrentHashMap<String, CompletableDeferred<String?>>()
-    private val summaryCache = ConcurrentHashMap<String, String>()
-    private val inFlightSummaries = ConcurrentHashMap<String, CompletableDeferred<String?>>()
-    private val imageSemaphore = Semaphore(4)
 
     private val okHttp by lazy {
         NetworkModule.client
@@ -140,68 +138,6 @@ object AnimeNewsApi {
         return cached
     }
 
-    fun peekImage(articleUrl: String): String? =
-        imageCache[articleUrl]?.takeIf { it.isNotEmpty() }
-
-    fun peekDetailSummary(articleUrl: String): String? =
-        summaryCache[articleUrl]?.takeIf { it.isNotEmpty() }
-
-    suspend fun resolveDetailSummary(articleUrl: String): String? {
-        if (!articleUrl.startsWith("http")) return null
-        summaryCache[articleUrl]?.let { cached -> return cached.takeIf { it.isNotEmpty() } }
-
-        val fresh = CompletableDeferred<String?>()
-        val existing = inFlightSummaries.putIfAbsent(articleUrl, fresh)
-        if (existing != null) return existing.await()
-
-        return try {
-            val resolved =
-                withContext(Dispatchers.IO) {
-                    imageSemaphore.withPermit { fetchArticleSummary(articleUrl) }
-                }
-            summaryCache[articleUrl] = resolved.orEmpty()
-            fresh.complete(resolved)
-            resolved
-        } catch (e: CancellationException) {
-            fresh.cancel(e)
-            throw e
-        } catch (_: Throwable) {
-            summaryCache[articleUrl] = ""
-            fresh.complete(null)
-            null
-        } finally {
-            val _ = inFlightSummaries.remove(articleUrl, fresh)
-        }
-    }
-
-    suspend fun resolveImage(articleUrl: String): String? {
-        if (!articleUrl.startsWith("http")) return null
-        imageCache[articleUrl]?.let { cached -> return cached.takeIf { it.isNotEmpty() } }
-
-        val fresh = CompletableDeferred<String?>()
-        val existing = inFlightImages.putIfAbsent(articleUrl, fresh)
-        if (existing != null) return existing.await()
-
-        return try {
-            val resolved =
-                withContext(Dispatchers.IO) {
-                    imageSemaphore.withPermit { fetchMetaImage(articleUrl) }
-                }
-            imageCache[articleUrl] = resolved.orEmpty()
-            fresh.complete(resolved)
-            resolved
-        } catch (e: CancellationException) {
-            fresh.cancel(e)
-            throw e
-        } catch (_: Throwable) {
-            imageCache[articleUrl] = ""
-            fresh.complete(null)
-            null
-        } finally {
-            val _ = inFlightImages.remove(articleUrl, fresh)
-        }
-    }
-
     fun trim() {
         disk.trim(CachePolicy.ttlMs(CacheKind.HOME))
     }
@@ -209,8 +145,6 @@ object AnimeNewsApi {
     fun clearCache() {
         ram.clear()
         disk.clear()
-        imageCache.clear()
-        summaryCache.clear()
     }
 
     suspend fun load(force: Boolean = false): List<AnimeNewsArticle> {
@@ -249,66 +183,77 @@ object AnimeNewsApi {
 
     private suspend fun fetchAllSources(): List<AnimeNewsArticle> =
         withContext(Dispatchers.IO) {
-            val merged =
+            val raw =
                 coroutineScope {
                     AnimeNewsSource.entries
                         .map { src -> async { fetchRss(src) } }
                         .awaitAll()
                         .flatten()
                 }
-            merged
-                .distinctBy { it.url }
-                .sortedByDescending { it.publishedAtMs }
-                .take(MAX_TOTAL_ITEMS)
+            val merged =
+                raw
+                    .distinctBy { it.url }
+                    .sortedByDescending { it.publishedAtMs }
+                    .take(MAX_TOTAL_ITEMS)
+
+            val sem = Semaphore(6)
+            coroutineScope {
+                merged.map { article ->
+                    async {
+                        val needsImage = article.imageUrl.isNullOrBlank()
+                        val needsSummary = article.summary.length < SHORT_SUMMARY_THRESHOLD
+                        if (!needsImage && !needsSummary) return@async article
+                        withTimeoutOrNull(ENRICH_TIMEOUT_MS) {
+                            sem.withPermit { enrichArticle(article, needsImage, needsSummary) }
+                        } ?: article
+                    }
+                }.awaitAll()
+            }
         }
 
-    private fun fetchRss(source: AnimeNewsSource): List<AnimeNewsArticle> =
+    private fun enrichArticle(
+        article: AnimeNewsArticle,
+        needsImage: Boolean,
+        needsSummary: Boolean,
+    ): AnimeNewsArticle =
         runCatching {
             val req =
                 Request
                     .Builder()
-                    .url(source.feedUrl)
-                    .header("User-Agent", USER_AGENT)
-                    .header("Accept", "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
-                    .build()
-            okHttp.newCall(req).execute().use { res ->
-                if (!res.isSuccessful) return emptyList()
-                val xml = res.body?.string()?.trim().orEmpty()
-                if (xml.isEmpty()) return emptyList()
-                parseRss(xml, source)
-            }
-        }.getOrDefault(emptyList())
-
-    private fun fetchArticleSummary(articleUrl: String): String? =
-        runCatching {
-            val req =
-                Request
-                    .Builder()
-                    .url(articleUrl)
+                    .url(article.url)
                     .header("User-Agent", USER_AGENT)
                     .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
                     .build()
             okHttp.newCall(req).execute().use { res ->
-                if (!res.isSuccessful) return null
-                val reader = res.body?.charStream() ?: return null
+                if (!res.isSuccessful) return article
+                val reader = res.body?.charStream() ?: return article
+                val maxChars = if (needsSummary) MAX_ARTICLE_CHARS else MAX_HEAD_CHARS
                 val buf = CharArray(4096)
-                val sb = StringBuilder(16384)
+                val sb = StringBuilder(if (needsSummary) 16384 else 8192)
                 var total = 0
-                while (total < MAX_ARTICLE_CHARS) {
+                while (total < maxChars) {
                     val read = reader.read(buf)
                     if (read <= 0) break
                     sb.append(buf, 0, read)
                     total += read
+                    if (!needsSummary && sb.indexOf("</head>", ignoreCase = true) >= 0) break
                 }
                 val html = sb.toString()
-                if (!imageCache.containsKey(articleUrl)) {
-                    extractMetaImage(html.take(MAX_HEAD_CHARS), articleUrl)?.let { img ->
-                        imageCache[articleUrl] = img
+                val newImage =
+                    if (needsImage) {
+                        extractMetaImage(html.take(MAX_HEAD_CHARS), article.url) ?: article.imageUrl
+                    } else {
+                        article.imageUrl
                     }
-                }
-                extractArticleLead(html)
+                val newSummary =
+                    if (needsSummary) {
+                        extractArticleLead(html)?.takeIf { it.length > article.summary.length } ?: article.summary
+                    } else {
+                        article.summary
+                    }
+                article.copy(imageUrl = newImage, summary = newSummary)
             }
-        }.getOrNull()
+        }.getOrDefault(article)
 
     private fun extractArticleLead(html: String): String? {
         val cleaned = html.replace(scriptStyleRegex, " ")
@@ -336,31 +281,22 @@ object AnimeNewsApi {
         return truncateSummary(parts.joinToString(" "), DETAIL_SUMMARY_MAX_CHARS)
     }
 
-    private fun fetchMetaImage(articleUrl: String): String? =
+    private fun fetchRss(source: AnimeNewsSource): List<AnimeNewsArticle> =
         runCatching {
             val req =
                 Request
                     .Builder()
-                    .url(articleUrl)
+                    .url(source.feedUrl)
                     .header("User-Agent", USER_AGENT)
-                    .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+                    .header("Accept", "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
                     .build()
             okHttp.newCall(req).execute().use { res ->
-                if (!res.isSuccessful) return null
-                val reader = res.body?.charStream() ?: return null
-                val buf = CharArray(4096)
-                val sb = StringBuilder(8192)
-                var total = 0
-                while (total < MAX_HEAD_CHARS) {
-                    val read = reader.read(buf)
-                    if (read <= 0) break
-                    sb.append(buf, 0, read)
-                    total += read
-                    if (sb.indexOf("</head>", ignoreCase = true) >= 0) break
-                }
-                extractMetaImage(sb.toString(), articleUrl)
+                if (!res.isSuccessful) return emptyList()
+                val xml = res.body?.string()?.trim().orEmpty()
+                if (xml.isEmpty()) return emptyList()
+                parseRss(xml, source)
             }
-        }.getOrNull()
+        }.getOrDefault(emptyList())
 
     private fun extractMetaImage(
         htmlHead: String,

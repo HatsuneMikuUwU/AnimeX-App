@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -63,7 +64,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
-import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.api.AnimeNewsArticle
 import com.uwu.animex.data.api.AnimeNewsSource
 import com.uwu.animex.data.api.Translator
@@ -123,7 +123,6 @@ private fun NewsHomeCard(
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
     val displayTitle = rememberNewsText(article.title)
-    val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     Surface(
@@ -147,9 +146,9 @@ private fun NewsHomeCard(
                             ),
                         ),
             ) {
-                if (!imageUrl.isNullOrBlank()) {
+                if (!article.imageUrl.isNullOrBlank()) {
                     AsyncImage(
-                        model = imageUrl,
+                        model = article.imageUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
@@ -395,7 +394,6 @@ private fun NewsHeroCard(
     val shape = RoundedCornerShape(24.dp)
     val displayTitle = rememberNewsText(article.title)
     val displaySummary = rememberNewsText(article.summary, debounceMs = 300L)
-    val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     Surface(
@@ -419,9 +417,9 @@ private fun NewsHeroCard(
                             ),
                         ),
             ) {
-                if (!imageUrl.isNullOrBlank()) {
+                if (!article.imageUrl.isNullOrBlank()) {
                     AsyncImage(
-                        model = imageUrl,
+                        model = article.imageUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
@@ -519,7 +517,6 @@ private fun NewsListCard(
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
     val displayTitle = rememberNewsText(article.title)
-    val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     Surface(
@@ -576,9 +573,9 @@ private fun NewsListCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (!imageUrl.isNullOrBlank()) {
+            if (!article.imageUrl.isNullOrBlank()) {
                 AsyncImage(
-                    model = imageUrl,
+                    model = article.imageUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier =
@@ -620,13 +617,12 @@ fun AnimeNewsDetailSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-    val rawSummary = rememberNewsDetailSummary(article)
     val displayTitle = rememberNewsText(article.title, debounceMs = 0L)
-    val displaySummary = rememberNewsText(rawSummary, debounceMs = 100L)
-    val imageUrl = rememberNewsImage(article)
+    val displaySummary = rememberNewsText(article.summary, debounceMs = 100L)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     AppModalBottomSheet(
+        modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
@@ -639,9 +635,9 @@ fun AnimeNewsDetailSheet(
                     .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!imageUrl.isNullOrBlank()) {
+            if (!article.imageUrl.isNullOrBlank()) {
                 AsyncImage(
-                    model = imageUrl,
+                    model = article.imageUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier =
@@ -816,34 +812,6 @@ private fun AnimeNewsPlaceholder() {
             )
         }
     }
-}
-
-@Composable
-private fun rememberNewsDetailSummary(article: AnimeNewsArticle): String {
-    val needsExpand = article.summary.length < 180
-    var expanded by remember(article.url, article.summary) {
-        mutableStateOf(if (needsExpand) AnimeNewsApi.peekDetailSummary(article.url) else null)
-    }
-    LaunchedEffect(article.url, needsExpand) {
-        if (!needsExpand || expanded != null) return@LaunchedEffect
-        val fetched = AnimeNewsApi.resolveDetailSummary(article.url)
-        if (!fetched.isNullOrBlank() && fetched.length > article.summary.length) {
-            expanded = fetched
-        }
-    }
-    return expanded ?: article.summary
-}
-
-@Composable
-private fun rememberNewsImage(article: AnimeNewsArticle): String? {
-    val direct = article.imageUrl?.takeIf { it.isNotBlank() }
-    var resolved by remember(article.url, direct) { mutableStateOf(direct ?: AnimeNewsApi.peekImage(article.url)) }
-    LaunchedEffect(article.url, direct) {
-        if (resolved != null) return@LaunchedEffect
-        val fetched = AnimeNewsApi.resolveImage(article.url)
-        if (!fetched.isNullOrBlank()) resolved = fetched
-    }
-    return resolved
 }
 
 @Composable
