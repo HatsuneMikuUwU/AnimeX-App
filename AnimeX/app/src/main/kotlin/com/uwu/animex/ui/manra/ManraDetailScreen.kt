@@ -879,7 +879,6 @@ private fun ManraChapterRow(
                 OverlayChip(
                     text = chapter.indexLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
-                    compact = true,
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
                     cornerRadius = 9.dp,
@@ -1011,7 +1010,6 @@ private fun ManraCastCard(
             OverlayChip(
                 text = cast.role,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                compact = true,
                 containerColor = cs.primary.copy(alpha = 0.85f),
                 contentColor = cs.onPrimary,
                 cornerRadius = 6.dp,

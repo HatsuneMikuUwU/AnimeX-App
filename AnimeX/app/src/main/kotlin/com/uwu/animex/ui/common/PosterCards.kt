@@ -113,7 +113,6 @@ fun PortraitCard(
                 OverlayChip(
                     text = chipText,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                    compact = true,
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,
@@ -131,7 +130,6 @@ fun PortraitCard(
                     fmtNum(starText),
                     MaterialTheme.colorScheme.onSecondaryContainer,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                    compact = true,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     cornerRadius = 6.dp,
@@ -494,7 +492,6 @@ fun ProgressPosterCard(
                     "${rewatchCount}x",
                     MaterialTheme.colorScheme.onPrimary,
                     Modifier.align(Alignment.TopStart).padding(6.dp),
-                    compact = true,
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,
@@ -520,7 +517,6 @@ fun ProgressPosterCard(
                         Modifier
                             .align(Alignment.BottomEnd)
                             .padding(6.dp),
-                    compact = true,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     cornerRadius = 6.dp,

@@ -264,7 +264,6 @@ private fun ContinueWatchingCard(
                 OverlayChip(
                     text = "Ep ${m.episode_index ?: "1"}",
                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
-                    compact = true,
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,

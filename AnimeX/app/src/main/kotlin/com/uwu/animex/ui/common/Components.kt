@@ -224,7 +224,6 @@ internal fun OverlayChip(
     text: String,
     iconTint: Color,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     cornerRadius: Dp = 10.dp,
@@ -233,12 +232,7 @@ internal fun OverlayChip(
         modifier
             .clip(RoundedCornerShape(cornerRadius))
             .background(containerColor)
-            .padding(
-                start = if (compact) 6.dp else 7.dp,
-                end = if (compact) 8.dp else 9.dp,
-                top = 4.dp,
-                bottom = 4.dp,
-            ),
+            .padding(start = 6.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(12.dp), tint = iconTint)
@@ -247,8 +241,9 @@ internal fun OverlayChip(
             modifier = Modifier.padding(start = 4.dp),
             color = contentColor,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
+            softWrap = false,
         )
     }
 }
@@ -257,7 +252,6 @@ internal fun OverlayChip(
 internal fun OverlayChip(
     text: String,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     cornerRadius: Dp = 10.dp,
@@ -266,18 +260,16 @@ internal fun OverlayChip(
         modifier
             .clip(RoundedCornerShape(cornerRadius))
             .background(containerColor)
-            .padding(
-                horizontal = if (compact) 8.dp else 9.dp,
-                vertical = 4.dp,
-            ),
+            .padding(horizontal = 7.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = text,
             color = contentColor,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
     }

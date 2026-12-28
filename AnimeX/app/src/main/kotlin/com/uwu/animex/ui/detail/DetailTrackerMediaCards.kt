@@ -296,7 +296,6 @@ private fun TrackerPortraitCard(
                 OverlayChip(
                     text = topChip,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                    compact = true,
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 6.dp,
@@ -308,7 +307,6 @@ private fun TrackerPortraitCard(
                     scoreLabel,
                     MaterialTheme.colorScheme.onSecondaryContainer,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                    compact = true,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     cornerRadius = 6.dp,
@@ -407,7 +405,6 @@ internal fun TrackerStreamingEpisodesCard(
                                     OverlayChip(
                                         text = site,
                                         modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                                        compact = true,
                                         containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         cornerRadius = 8.dp,
