@@ -316,16 +316,6 @@ fun PlayerScreen(
             applyResume(true)
         }
     }
-    var autoNext by remember(curEpId) { mutableStateOf<Int?>(null) }
-    val counting = autoNext != null
-    LaunchedEffect(counting, curEpId) {
-        if (!counting) return@LaunchedEffect
-        repeat(AUTO_NEXT_SECONDS) {
-            delay(1_000)
-            autoNext = AUTO_NEXT_SECONDS - it - 1
-        }
-        goNext()
-    }
     var showEndSuggestions by remember(curEpId) { mutableStateOf(false) }
     var similar by remember(curMovieId) { mutableStateOf<List<SimilarMovie>>(emptyList()) }
     var similarLoading by remember(curMovieId) { mutableStateOf(false) }
@@ -343,6 +333,27 @@ fun PlayerScreen(
     val hasDirectPrev = isDirectMode && directPlaylistIndex > 0
     val hasDirectNext = isDirectMode && directPlaylistIndex in 0 until directPlaylist.lastIndex
     val nextDirectItem = if (hasDirectNext) directPlaylist[directPlaylistIndex + 1] else null
+
+    var autoNext by remember(curEpId) { mutableStateOf<Int?>(null) }
+    val counting = autoNext != null
+    LaunchedEffect(counting, curEpId) {
+        if (!counting) return@LaunchedEffect
+        repeat(AUTO_NEXT_SECONDS) {
+            delay(1_000)
+            autoNext = AUTO_NEXT_SECONDS - it - 1
+        }
+        autoNext = null
+        if (isDirectMode) {
+            if (hasDirectNext) {
+                MiniPlayerController.selectDirectPlaylistIndex(
+                    directPlaylistIndex + 1,
+                    if (PlayerPrefs.themeAudioOnly.value) "animethemes-audio" else "animethemes-video",
+                )
+            }
+        } else {
+            goNext()
+        }
+    }
     LaunchedEffect(activeEpId, isDirectMode) {
         if (!isDirectMode) {
             viewModel.loadServers(activeEpId, force = false)
@@ -897,7 +908,17 @@ fun PlayerScreen(
             saveHistory = !isDirectMode,
             isFinished = { isDirectMode || activeEpId in finishedEps.value },
             onEnded = {
-                if (isDirectMode) return@ExoView
+                if (isDirectMode) {
+                    if (sleepAfterEpisode) {
+                        sleepAfterEpisode = false
+                    } else if (hasDirectNext &&
+                        autoNext == null &&
+                        PlayerPrefs.autoplayEnabled.value
+                    ) {
+                        autoNext = AUTO_NEXT_SECONDS
+                    }
+                    return@ExoView
+                }
                 Progress.markDone(activeEpId)
                 applyResume(true)
 
@@ -1552,7 +1573,19 @@ fun PlayerScreen(
                                 }
                             },
                             onDismissSkipFiller = { skipFillerDismissed = true },
-                            onPlayAutoNext = { goNext() },
+                            onPlayAutoNext = {
+                                autoNext = null
+                                if (isDirectMode) {
+                                    if (hasDirectNext) {
+                                        MiniPlayerController.selectDirectPlaylistIndex(
+                                            directPlaylistIndex + 1,
+                                            currentServer?.id,
+                                        )
+                                    }
+                                } else {
+                                    goNext()
+                                }
+                            },
                             onCancelAutoNext = { autoNext = null },
                         )
                     }
