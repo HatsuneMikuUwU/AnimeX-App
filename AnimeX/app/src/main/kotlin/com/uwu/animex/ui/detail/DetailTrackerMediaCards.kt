@@ -405,6 +405,8 @@ internal fun TrackerStreamingEpisodesCard(
                                         text = site,
                                         modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
                                         compact = true,
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
                                 }
                             }

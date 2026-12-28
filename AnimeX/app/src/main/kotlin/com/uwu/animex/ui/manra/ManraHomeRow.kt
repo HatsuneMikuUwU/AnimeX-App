@@ -120,9 +120,11 @@ fun ManraPosterCard(
                 OverlayChip(
                     SolarIcons.LineDuotone.Heart.imageVector,
                     fmtNum(item.likes),
-                    cs.tertiary,
+                    cs.onSecondaryContainer,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
                     compact = true,
+                    containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
+                    contentColor = cs.onSecondaryContainer,
                 )
             }
         }

@@ -175,6 +175,8 @@ private fun NewsHomeCard(
                 OverlayChip(
                     text = article.sourceName,
                     modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
+                    containerColor = cs.primaryContainer.copy(alpha = 0.85f),
+                    contentColor = cs.onPrimaryContainer,
                 )
             }
             Column(
