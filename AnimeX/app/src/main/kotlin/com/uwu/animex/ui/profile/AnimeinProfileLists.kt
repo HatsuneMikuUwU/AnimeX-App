@@ -290,15 +290,15 @@ internal fun AnimeinHistoryListSection(
                                                     Modifier
                                                         .align(Alignment.BottomStart)
                                                         .padding(3.dp)
-                                                        .clip(RoundedCornerShape(8.dp))
-                                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                                                        .clip(RoundedCornerShape(7.dp))
+                                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f))
                                                         .padding(horizontal = 5.dp, vertical = 1.dp),
                                             ) {
                                                 Text(
                                                     text = "Ep $epIdx",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    color = MaterialTheme.colorScheme.onPrimary,
                                                     maxLines = 1,
                                                 )
                                             }

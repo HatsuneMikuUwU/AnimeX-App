@@ -275,6 +275,7 @@ private fun ContinueWatchingCard(
                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
+                    cornerRadius = 6.dp,
                 )
                 WavyLinearProgress(
                     progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },

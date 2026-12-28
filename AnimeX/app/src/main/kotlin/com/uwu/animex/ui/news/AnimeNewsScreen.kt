@@ -177,6 +177,7 @@ private fun NewsHomeCard(
                     modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
+                    cornerRadius = 12.dp,
                 )
             }
             Column(
@@ -464,12 +465,14 @@ private fun NewsHeroCard(
                         text = article.sourceName,
                         containerColor = cs.primary.copy(alpha = 0.85f),
                         contentColor = cs.onPrimary,
+                        cornerRadius = 12.dp,
                     )
                     if (article.category.isNotBlank()) {
                         OverlayChip(
                             text = article.category,
                             containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                             contentColor = cs.onSecondaryContainer,
+                            cornerRadius = 12.dp,
                         )
                     }
                 }

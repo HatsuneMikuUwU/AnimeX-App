@@ -409,6 +409,7 @@ internal fun TrackerStreamingEpisodesCard(
                                         compact = true,
                                         containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        cornerRadius = 8.dp,
                                     )
                                 }
                             }
