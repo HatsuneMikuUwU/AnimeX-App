@@ -70,6 +70,8 @@ object AnimeNewsApi {
     private const val MAX_ITEMS_PER_SOURCE = 20
     private const val MAX_TOTAL_ITEMS = 40
     private const val MAX_HEAD_CHARS = 48_000
+    private const val MAX_ARTICLE_CHARS = 160_000
+    private const val DETAIL_SUMMARY_MAX_CHARS = 520
     private const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
@@ -81,6 +83,12 @@ object AnimeNewsApi {
         Regex("""\b(?:property|name)\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val metaContentRegex =
         Regex("""\bcontent\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val meatContainerRegex =
+        Regex("""<div\b[^>]*class\s*=\s*["'][^"']*\bmeat\b[^"']*["'][^>]*>""", RegexOption.IGNORE_CASE)
+    private val articleTagRegex = Regex("""<article\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val paragraphRegex = Regex("""<p\b[^>]*>([\s\S]*?)</p>""", RegexOption.IGNORE_CASE)
+    private val scriptStyleRegex =
+        Regex("""<(script|style|noscript)\b[^>]*>[\s\S]*?</\1>""", RegexOption.IGNORE_CASE)
     private val whitespaceRegex = Regex("""\s+""")
 
     private val dateFormats =
@@ -107,6 +115,8 @@ object AnimeNewsApi {
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<List<AnimeNewsArticle>>>()
     private val imageCache = ConcurrentHashMap<String, String>()
     private val inFlightImages = ConcurrentHashMap<String, CompletableDeferred<String?>>()
+    private val summaryCache = ConcurrentHashMap<String, String>()
+    private val inFlightSummaries = ConcurrentHashMap<String, CompletableDeferred<String?>>()
     private val imageSemaphore = Semaphore(4)
 
     private val okHttp by lazy {
@@ -132,6 +142,37 @@ object AnimeNewsApi {
 
     fun peekImage(articleUrl: String): String? =
         imageCache[articleUrl]?.takeIf { it.isNotEmpty() }
+
+    fun peekDetailSummary(articleUrl: String): String? =
+        summaryCache[articleUrl]?.takeIf { it.isNotEmpty() }
+
+    suspend fun resolveDetailSummary(articleUrl: String): String? {
+        if (!articleUrl.startsWith("http")) return null
+        summaryCache[articleUrl]?.let { cached -> return cached.takeIf { it.isNotEmpty() } }
+
+        val fresh = CompletableDeferred<String?>()
+        val existing = inFlightSummaries.putIfAbsent(articleUrl, fresh)
+        if (existing != null) return existing.await()
+
+        return try {
+            val resolved =
+                withContext(Dispatchers.IO) {
+                    imageSemaphore.withPermit { fetchArticleSummary(articleUrl) }
+                }
+            summaryCache[articleUrl] = resolved.orEmpty()
+            fresh.complete(resolved)
+            resolved
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            summaryCache[articleUrl] = ""
+            fresh.complete(null)
+            null
+        } finally {
+            val _ = inFlightSummaries.remove(articleUrl, fresh)
+        }
+    }
 
     suspend fun resolveImage(articleUrl: String): String? {
         if (!articleUrl.startsWith("http")) return null
@@ -169,6 +210,7 @@ object AnimeNewsApi {
         ram.clear()
         disk.clear()
         imageCache.clear()
+        summaryCache.clear()
     }
 
     suspend fun load(force: Boolean = false): List<AnimeNewsArticle> {
@@ -236,6 +278,63 @@ object AnimeNewsApi {
                 parseRss(xml, source)
             }
         }.getOrDefault(emptyList())
+
+    private fun fetchArticleSummary(articleUrl: String): String? =
+        runCatching {
+            val req =
+                Request
+                    .Builder()
+                    .url(articleUrl)
+                    .header("User-Agent", USER_AGENT)
+                    .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+                    .build()
+            okHttp.newCall(req).execute().use { res ->
+                if (!res.isSuccessful) return null
+                val reader = res.body?.charStream() ?: return null
+                val buf = CharArray(4096)
+                val sb = StringBuilder(16384)
+                var total = 0
+                while (total < MAX_ARTICLE_CHARS) {
+                    val read = reader.read(buf)
+                    if (read <= 0) break
+                    sb.append(buf, 0, read)
+                    total += read
+                }
+                val html = sb.toString()
+                if (!imageCache.containsKey(articleUrl)) {
+                    extractMetaImage(html.take(MAX_HEAD_CHARS), articleUrl)?.let { img ->
+                        imageCache[articleUrl] = img
+                    }
+                }
+                extractArticleLead(html)
+            }
+        }.getOrNull()
+
+    private fun extractArticleLead(html: String): String? {
+        val cleaned = html.replace(scriptStyleRegex, " ")
+        val scope =
+            meatContainerRegex.find(cleaned)?.let { cleaned.substring(it.range.last + 1) }
+                ?: articleTagRegex.find(cleaned)?.let { cleaned.substring(it.range.last + 1) }
+                ?: cleaned
+        val parts = ArrayList<String>(4)
+        var totalLen = 0
+        for (match in paragraphRegex.findAll(scope)) {
+            val text = cleanHtml(match.groupValues[1])
+            if (text.length < 40) continue
+            if (text.startsWith("Source:", ignoreCase = true) ||
+                text.startsWith("Sources:", ignoreCase = true) ||
+                text.startsWith("Image via", ignoreCase = true) ||
+                text.startsWith("©")
+            ) {
+                continue
+            }
+            parts.add(text)
+            totalLen += text.length
+            if (parts.size >= 3 || totalLen >= DETAIL_SUMMARY_MAX_CHARS) break
+        }
+        if (parts.isEmpty()) return null
+        return truncateSummary(parts.joinToString(" "), DETAIL_SUMMARY_MAX_CHARS)
+    }
 
     private fun fetchMetaImage(articleUrl: String): String? =
         runCatching {

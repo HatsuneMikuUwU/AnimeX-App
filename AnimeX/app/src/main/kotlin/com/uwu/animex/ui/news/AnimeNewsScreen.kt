@@ -620,8 +620,9 @@ fun AnimeNewsDetailSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
+    val rawSummary = rememberNewsDetailSummary(article)
     val displayTitle = rememberNewsText(article.title, debounceMs = 0L)
-    val displaySummary = rememberNewsText(article.summary, debounceMs = 100L)
+    val displaySummary = rememberNewsText(rawSummary, debounceMs = 100L)
     val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
@@ -815,6 +816,22 @@ private fun AnimeNewsPlaceholder() {
             )
         }
     }
+}
+
+@Composable
+private fun rememberNewsDetailSummary(article: AnimeNewsArticle): String {
+    val needsExpand = article.summary.length < 180
+    var expanded by remember(article.url, article.summary) {
+        mutableStateOf(if (needsExpand) AnimeNewsApi.peekDetailSummary(article.url) else null)
+    }
+    LaunchedEffect(article.url, needsExpand) {
+        if (!needsExpand || expanded != null) return@LaunchedEffect
+        val fetched = AnimeNewsApi.resolveDetailSummary(article.url)
+        if (!fetched.isNullOrBlank() && fetched.length > article.summary.length) {
+            expanded = fetched
+        }
+    }
+    return expanded ?: article.summary
 }
 
 @Composable
