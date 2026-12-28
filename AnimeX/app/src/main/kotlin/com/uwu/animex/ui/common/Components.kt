@@ -250,6 +250,35 @@ internal fun OverlayChip(
     }
 }
 
+@Composable
+internal fun OverlayChip(
+    text: String,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(containerColor)
+            .padding(
+                horizontal = if (compact) 8.dp else 9.dp,
+                vertical = 4.dp,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            color = contentColor,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 internal fun List<Movie>.distinctById(): List<Movie> = distinctBy { it.id ?: Any() }
 
 internal fun Movie.listKey(): Any = id ?: System.identityHashCode(this)

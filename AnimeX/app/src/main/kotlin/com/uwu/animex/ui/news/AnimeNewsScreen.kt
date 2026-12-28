@@ -79,6 +79,7 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -171,21 +172,10 @@ private fun NewsHomeCard(
                         modifier = Modifier.align(Alignment.Center).size(32.dp),
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = Color.Black.copy(alpha = 0.58f),
+                OverlayChip(
+                    text = article.sourceName,
                     modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
-                ) {
-                    Text(
-                        text = article.sourceName,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                    )
-                }
+                )
             }
             Column(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -468,33 +458,13 @@ private fun NewsHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = Color.Black.copy(alpha = 0.62f),
-                    ) {
-                        Text(
-                            text = article.sourceName,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        )
-                    }
+                    OverlayChip(text = article.sourceName)
                     if (article.category.isNotBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = cs.primaryContainer.copy(alpha = 0.92f),
-                        ) {
-                            Text(
-                                text = article.category,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = cs.onPrimaryContainer,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            )
-                        }
+                        OverlayChip(
+                            text = article.category,
+                            containerColor = cs.primaryContainer.copy(alpha = 0.92f),
+                            contentColor = cs.onPrimaryContainer,
+                        )
                     }
                 }
             }
