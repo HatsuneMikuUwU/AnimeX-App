@@ -6,9 +6,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,8 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,10 +46,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,19 +57,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.api.AniZip
+import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.TmdbLogoApi
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -127,13 +134,44 @@ fun CoverGalleryScreen(
     }
 
     var showSortSheet by remember { mutableStateOf(false) }
+    var logoMenuOpen by remember { mutableStateOf(false) }
     val fabExpanded = isListScrollingUp(listState)
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     val clearLogoEnabled by ArtworkOverrides.clearLogoEnabled.collectAsStateWithLifecycle()
     val clearLogoEnglish by ArtworkOverrides.clearLogoEnglish.collectAsStateWithLifecycle()
+    val clearLogoLang = if (clearLogoEnglish) "en" else "ja"
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val customCoverUrl = artworkOverrides[movieId]?.cover
     val activeCoverUrl = customCoverUrl ?: currentCoverUrl
+
+    val isMovieType = remember(movieId) { Api.peekDetail(movieId)?.movie?.type.equals("Movie", ignoreCase = true) }
+    var clearLogoUrl by remember(movieId) {
+        mutableStateOf(
+            if (ArtworkOverrides.clearLogoEnabled.value) {
+                TmdbLogoApi.peek(
+                    AniZip.peek(movieId)?.mappings?.tmdbId,
+                    isMovieType,
+                    ArtworkOverrides.clearLogoLangCode,
+                )
+            } else {
+                null
+            },
+        )
+    }
+    LaunchedEffect(movieId, clearLogoEnabled, clearLogoLang) {
+        if (!clearLogoEnabled) return@LaunchedEffect
+        val info = AniZip.peek(movieId) ?: runCatching { AniZip.load(movieId) }.getOrNull()
+        val tmdbId = info?.mappings?.tmdbId?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        val cached = TmdbLogoApi.peek(tmdbId, isMovieType, clearLogoLang)
+        if (!cached.isNullOrBlank()) {
+            clearLogoUrl = cached
+            return@LaunchedEffect
+        }
+        val loaded = runCatching { TmdbLogoApi.load(tmdbId, isMovieType, clearLogoLang) }.getOrNull()
+        if (!loaded.isNullOrBlank()) {
+            clearLogoUrl = loaded
+        }
+    }
 
     var viewerItem by remember { mutableStateOf<Pair<String, MovieArtwork?>?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -237,6 +275,101 @@ fun CoverGalleryScreen(
                     )
                 },
                 actions = {
+                    val cs = MaterialTheme.colorScheme
+                    Box {
+                        IconButton(
+                            onClick = hapticClick { logoMenuOpen = true },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                SolarIcons.LineDuotone.Gallery.imageVector,
+                                contentDescription = stringResource(R.string.gallery_cover_clear_logo_title),
+                                tint = if (clearLogoEnabled) cs.primary else cs.onSurface,
+                            )
+                        }
+                        AppDropdownMenu(
+                            expanded = logoMenuOpen,
+                            onDismissRequest = { logoMenuOpen = false },
+                        ) {
+                            FloatingGlassMenuItem(
+                                text = { Text(stringResource(R.string.gallery_cover_clear_logo_off)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.CloseCircle.imageVector,
+                                        contentDescription = null,
+                                    )
+                                },
+                                trailingIcon =
+                                    if (!clearLogoEnabled) {
+                                        {
+                                            Icon(
+                                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                contentDescription = null,
+                                                tint = cs.primary,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                onClick = {
+                                    logoMenuOpen = false
+                                    ArtworkOverrides.setClearLogoEnabled(false)
+                                },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(stringResource(R.string.gallery_cover_clear_logo_ja)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.Gallery.imageVector,
+                                        contentDescription = null,
+                                    )
+                                },
+                                trailingIcon =
+                                    if (clearLogoEnabled && !clearLogoEnglish) {
+                                        {
+                                            Icon(
+                                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                contentDescription = null,
+                                                tint = cs.primary,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                onClick = {
+                                    logoMenuOpen = false
+                                    ArtworkOverrides.setClearLogoEnglish(false)
+                                    ArtworkOverrides.setClearLogoEnabled(true)
+                                },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(stringResource(R.string.gallery_cover_clear_logo_en)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.Earth.imageVector,
+                                        contentDescription = null,
+                                    )
+                                },
+                                trailingIcon =
+                                    if (clearLogoEnabled && clearLogoEnglish) {
+                                        {
+                                            Icon(
+                                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                contentDescription = null,
+                                                tint = cs.primary,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                onClick = {
+                                    logoMenuOpen = false
+                                    ArtworkOverrides.setClearLogoEnglish(true)
+                                    ArtworkOverrides.setClearLogoEnabled(true)
+                                },
+                            )
+                        }
+                    }
                     if (customCoverUrl != null) {
                         IconButton(
                             onClick =
@@ -302,15 +435,6 @@ fun CoverGalleryScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item(key = "clear-logo-toggle", contentType = "toggle") {
-                        CoverClearLogoControls(
-                            enabled = clearLogoEnabled,
-                            english = clearLogoEnglish,
-                            onToggleEnabled = { ArtworkOverrides.setClearLogoEnabled(!clearLogoEnabled) },
-                            onToggleEnglish = { ArtworkOverrides.setClearLogoEnglish(!clearLogoEnglish) },
-                        )
-                    }
-
                     ui.mine?.let { m ->
                         item(key = "mine") {
                             GalleryMineCard(
@@ -346,17 +470,28 @@ fun CoverGalleryScreen(
                                         message = ui.errorMsg ?: stringResource(R.string.gallery_cover_empty_desc),
                                     )
                                     if (!activeCoverUrl.isNullOrBlank()) {
-                                        Poster(
-                                            url = activeCoverUrl,
+                                        Box(
                                             modifier =
                                                 Modifier
                                                     .fillMaxWidth()
                                                     .aspectRatio(16f / 9f)
+                                                    .squircleClip(24.dp)
                                                     .hapticClick {
                                                         viewerItem = activeCoverUrl to null
-                                                    }.squircleClip(24.dp),
-                                            radius = 24.dp,
-                                        )
+                                                    },
+                                        ) {
+                                            Poster(
+                                                url = activeCoverUrl,
+                                                modifier = Modifier.fillMaxSize(),
+                                                radius = 24.dp,
+                                            )
+                                            if (clearLogoEnabled && !clearLogoUrl.isNullOrBlank()) {
+                                                CoverClearLogoOverlay(
+                                                    clearLogoUrl = clearLogoUrl!!,
+                                                    contentDescription = movieTitle.orEmpty(),
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -371,6 +506,8 @@ fun CoverGalleryScreen(
                                 CoverArtworkCard(
                                     artwork = artwork,
                                     isActive = sameArtworkUrl(artwork.image, activeCoverUrl),
+                                    clearLogoUrl = if (clearLogoEnabled) clearLogoUrl else null,
+                                    movieTitle = movieTitle.orEmpty(),
                                     onClick = {
                                         artwork.image?.takeIf { it.isNotBlank() }?.let { url ->
                                             viewerItem = url to artwork
@@ -479,116 +616,48 @@ fun CoverGalleryScreen(
 }
 
 @Composable
-private fun CoverClearLogoControls(
-    enabled: Boolean,
-    english: Boolean,
-    onToggleEnabled: () -> Unit,
-    onToggleEnglish: () -> Unit,
+private fun BoxScope.CoverClearLogoOverlay(
+    clearLogoUrl: String,
+    contentDescription: String,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        CoverToggleRow(
-            icon = SolarIcons.LineDuotone.Gallery.imageVector,
-            title = stringResource(R.string.gallery_cover_clear_logo_title),
-            subtitle = stringResource(R.string.gallery_cover_clear_logo_desc),
-            shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 6.dp),
-            checked = enabled,
-            enabled = true,
-            onToggle = onToggleEnabled,
-        )
-        CoverToggleRow(
-            icon = SolarIcons.LineDuotone.Earth.imageVector,
-            title = stringResource(R.string.gallery_cover_clear_logo_english_title),
-            subtitle = stringResource(R.string.gallery_cover_clear_logo_english_desc),
-            shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 22.dp, bottomEnd = 22.dp),
-            checked = english,
-            enabled = enabled,
-            onToggle = onToggleEnglish,
-        )
-    }
-}
-
-@Composable
-private fun CoverToggleRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    shape: Shape,
-    checked: Boolean,
-    enabled: Boolean,
-    onToggle: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    Surface(
-        shape = shape,
-        color = cs.surfaceContainer,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .clickable(enabled = enabled, onClick = hapticClick(block = onToggle))
-                .alpha(if (enabled) 1f else 0.5f),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    val ctx = LocalContext.current
+    val logoReq =
+        remember(clearLogoUrl, ctx) {
+            ImageRequest
+                .Builder(ctx)
+                .data(clearLogoUrl)
+                .crossfade(false)
+                .build()
+        }
+    var logoLoaded by remember(clearLogoUrl) { mutableStateOf(false) }
+    var logoFailed by remember(clearLogoUrl) { mutableStateOf(false) }
+    if (!logoFailed) {
+        if (logoLoaded) {
             Box(
-                modifier =
-                    Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(cs.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = cs.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                enabled = enabled,
-                thumbContent = {
-                    Icon(
-                        imageVector =
-                            if (checked) {
-                                SolarIcons.LineDuotone.CheckCircle.imageVector
-                            } else {
-                                SolarIcons.LineDuotone.CloseCircle.imageVector
-                            },
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                },
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.35f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = 0.62f),
+                        ),
+                    ),
             )
         }
+        AsyncImage(
+            model = logoReq,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.BottomCenter,
+            onSuccess = { logoLoaded = true },
+            onError = { logoFailed = true },
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .fillMaxWidth(0.68f)
+                    .heightIn(max = 68.dp),
+        )
     }
 }
 
@@ -596,6 +665,8 @@ private fun CoverToggleRow(
 private fun CoverArtworkCard(
     artwork: MovieArtwork,
     isActive: Boolean,
+    clearLogoUrl: String? = null,
+    movieTitle: String = "",
     onClick: () -> Unit,
     onVote: ((String) -> Unit)?,
     onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
@@ -614,13 +685,20 @@ private fun CoverArtworkCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .aspectRatio(16f / 9f),
+                        .aspectRatio(16f / 9f)
+                        .squircleClip(24.dp),
             ) {
                 Poster(
                     url = artwork.image,
                     modifier = Modifier.fillMaxSize(),
                     radius = 24.dp,
                 )
+                if (!clearLogoUrl.isNullOrBlank()) {
+                    CoverClearLogoOverlay(
+                        clearLogoUrl = clearLogoUrl,
+                        contentDescription = movieTitle,
+                    )
+                }
                 ArtworkBadgesOverlay(
                     item = artwork,
                     isActive = isActive,

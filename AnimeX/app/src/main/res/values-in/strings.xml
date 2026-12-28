@@ -1539,8 +1539,8 @@
     <string name="str_news_empty_subtitle">Tarik ke bawah untuk memuat berita anime terbaru.</string>
     <string name="str_news_load_failed">Gagal memuat berita anime</string>
     <string name="str_news_just_now">Baru saja</string>
-    <string name="gallery_cover_clear_logo_title">Tampilkan clear logo</string>
-    <string name="gallery_cover_clear_logo_desc">Tampilkan logo judul anime di atas banner cover detail</string>
-    <string name="gallery_cover_clear_logo_english_title">Logo bahasa Inggris</string>
-    <string name="gallery_cover_clear_logo_english_desc">Gunakan logo judul bahasa Inggris (default Jepang)</string>
+    <string name="gallery_cover_clear_logo_title">Clear logo</string>
+    <string name="gallery_cover_clear_logo_off">Tanpa logo</string>
+    <string name="gallery_cover_clear_logo_ja">Logo Jepang</string>
+    <string name="gallery_cover_clear_logo_en">Logo Inggris</string>
 </resources>
