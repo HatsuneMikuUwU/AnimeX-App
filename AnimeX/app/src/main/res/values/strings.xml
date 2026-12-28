@@ -1540,4 +1540,8 @@
     <string name="str_news_empty_subtitle">Pull down to refresh the latest anime news.</string>
     <string name="str_news_load_failed">Failed to load anime news</string>
     <string name="str_news_just_now">Just now</string>
+    <string name="gallery_cover_clear_logo_title">Show clear logo</string>
+    <string name="gallery_cover_clear_logo_desc">Display the anime title logo over the detail cover banner</string>
+    <string name="gallery_cover_clear_logo_english_title">English logo</string>
+    <string name="gallery_cover_clear_logo_english_desc">Use English title logo instead of Japanese</string>
 </resources>

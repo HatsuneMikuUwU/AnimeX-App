@@ -63,7 +63,7 @@ object TmdbLogoApi {
     fun peek(
         tmdbId: String?,
         isMovie: Boolean,
-        appLangCode: String = "en",
+        appLangCode: String = "ja",
     ): String? {
         val numericId = tmdbId?.trim()?.toIntOrNull() ?: return null
         val key = cacheKey(numericId, isMovie, appLangCode)
@@ -77,7 +77,7 @@ object TmdbLogoApi {
     suspend fun load(
         tmdbId: String?,
         isMovie: Boolean,
-        appLangCode: String = "en",
+        appLangCode: String = "ja",
     ): String? {
         val numericId = tmdbId?.trim()?.toIntOrNull() ?: return null
         val lang = appLangCode.trim().lowercase(Locale.ROOT)
@@ -192,6 +192,25 @@ object TmdbLogoApi {
             }
         }
 
-        return (bestPath ?: bestSvgPath)?.let(::urlOf)
+        (bestPath ?: bestSvgPath)?.let { return urlOf(it) }
+
+        // 3. Secondary language fallback (for unvoted logos)
+        val fallbackLang = if (lang == "ja") "en" else "ja"
+        var fallbackSvgPath: String? = null
+        for (elem in logos) {
+            val logo = elem.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+            val p = path(logo)
+            if (p.isEmpty()) continue
+            val l =
+                logo.get("iso_639_1")?.takeIf { !it.isJsonNull }?.asString
+                    ?.trim()
+                    ?.lowercase(Locale.ROOT)
+                    .orEmpty()
+            if (l == fallbackLang) {
+                if (!isSvg(p)) return urlOf(p)
+                if (fallbackSvgPath == null) fallbackSvgPath = p
+            }
+        }
+        return fallbackSvgPath?.let(::urlOf)
     }
 }

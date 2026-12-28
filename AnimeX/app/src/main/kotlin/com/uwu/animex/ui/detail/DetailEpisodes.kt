@@ -40,6 +40,7 @@ import com.uwu.animex.data.anilist.AniListTracker
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.HomeSection
@@ -145,7 +146,12 @@ internal fun EpisodeListContent(
         viewModel.loadAniZip(movie?.id)
         viewModel.loadEpisodeFlags(movie?.id)
     }
+    val clearLogoEnabled by ArtworkOverrides.clearLogoEnabled.collectAsStateWithLifecycle()
+    val clearLogoEnglish by ArtworkOverrides.clearLogoEnglish.collectAsStateWithLifecycle()
     val clearLogoUrl by viewModel.clearLogoUrl.collectAsStateWithLifecycle()
+    LaunchedEffect(clearLogoEnabled, clearLogoEnglish) {
+        if (clearLogoEnabled) viewModel.ensureClearLogo()
+    }
     val homeLayout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled = homeLayout.isVisible(HomeSection.Cuplix)
     val episodes = episodeUi.episodes.ifEmpty { initialEpisodes }

@@ -34,6 +34,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +47,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +89,8 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.ArtworkGalleryKind
 import com.uwu.animex.ui.viewmodel.ArtworkGalleryViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Earth
 import io.github.wolfeleo2.solaricons.lineduotone.Gallery
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryAdd
@@ -122,6 +129,8 @@ fun CoverGalleryScreen(
     var showSortSheet by remember { mutableStateOf(false) }
     val fabExpanded = isListScrollingUp(listState)
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val clearLogoEnabled by ArtworkOverrides.clearLogoEnabled.collectAsStateWithLifecycle()
+    val clearLogoEnglish by ArtworkOverrides.clearLogoEnglish.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val customCoverUrl = artworkOverrides[movieId]?.cover
     val activeCoverUrl = customCoverUrl ?: currentCoverUrl
@@ -293,6 +302,15 @@ fun CoverGalleryScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    item(key = "clear-logo-toggle", contentType = "toggle") {
+                        CoverClearLogoControls(
+                            enabled = clearLogoEnabled,
+                            english = clearLogoEnglish,
+                            onToggleEnabled = { ArtworkOverrides.setClearLogoEnabled(!clearLogoEnabled) },
+                            onToggleEnglish = { ArtworkOverrides.setClearLogoEnglish(!clearLogoEnglish) },
+                        )
+                    }
+
                     ui.mine?.let { m ->
                         item(key = "mine") {
                             GalleryMineCard(
@@ -457,6 +475,120 @@ fun CoverGalleryScreen(
                     null
                 },
         )
+    }
+}
+
+@Composable
+private fun CoverClearLogoControls(
+    enabled: Boolean,
+    english: Boolean,
+    onToggleEnabled: () -> Unit,
+    onToggleEnglish: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        CoverToggleRow(
+            icon = SolarIcons.LineDuotone.Gallery.imageVector,
+            title = stringResource(R.string.gallery_cover_clear_logo_title),
+            subtitle = stringResource(R.string.gallery_cover_clear_logo_desc),
+            shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 6.dp),
+            checked = enabled,
+            enabled = true,
+            onToggle = onToggleEnabled,
+        )
+        CoverToggleRow(
+            icon = SolarIcons.LineDuotone.Earth.imageVector,
+            title = stringResource(R.string.gallery_cover_clear_logo_english_title),
+            subtitle = stringResource(R.string.gallery_cover_clear_logo_english_desc),
+            shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 22.dp, bottomEnd = 22.dp),
+            checked = english,
+            enabled = enabled,
+            onToggle = onToggleEnglish,
+        )
+    }
+}
+
+@Composable
+private fun CoverToggleRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    shape: Shape,
+    checked: Boolean,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = shape,
+        color = cs.surfaceContainer,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .clickable(enabled = enabled, onClick = hapticClick(block = onToggle))
+                .alpha(if (enabled) 1f else 0.5f),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(cs.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = cs.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = null,
+                enabled = enabled,
+                thumbContent = {
+                    Icon(
+                        imageVector =
+                            if (checked) {
+                                SolarIcons.LineDuotone.CheckCircle.imageVector
+                            } else {
+                                SolarIcons.LineDuotone.CloseCircle.imageVector
+                            },
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                },
+            )
+        }
     }
 }
 

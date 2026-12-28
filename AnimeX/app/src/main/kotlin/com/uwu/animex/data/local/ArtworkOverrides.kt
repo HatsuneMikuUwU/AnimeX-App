@@ -22,12 +22,37 @@ object ArtworkOverrides {
     private val _overrides = MutableStateFlow<Map<String, ArtworkOverride>>(emptyMap())
     val overrides: StateFlow<Map<String, ArtworkOverride>> = _overrides.asStateFlow()
 
+    private val _clearLogoEnabled = MutableStateFlow(false)
+    val clearLogoEnabled: StateFlow<Boolean> = _clearLogoEnabled.asStateFlow()
+
+    private val _clearLogoEnglish = MutableStateFlow(false)
+    val clearLogoEnglish: StateFlow<Boolean> = _clearLogoEnglish.asStateFlow()
+
+    val clearLogoLangCode: String
+        get() = if (_clearLogoEnglish.value) "en" else "ja"
+
     @Synchronized
     fun init(context: Context) {
         if (prefs != null) return
         val sp = context.applicationContext.getSharedPreferences(PrefKeys.Artwork.FILE, Context.MODE_PRIVATE)
         prefs = sp
         _overrides.value = decode(sp.getString(PrefKeys.Artwork.ITEMS, null))
+        _clearLogoEnabled.value = sp.getBoolean(PrefKeys.Artwork.CLEAR_LOGO, false)
+        _clearLogoEnglish.value = sp.getBoolean(PrefKeys.Artwork.CLEAR_LOGO_ENGLISH, false)
+    }
+
+    fun setClearLogoEnabled(enabled: Boolean) {
+        synchronized(lock) {
+            _clearLogoEnabled.value = enabled
+            prefs?.edit { putBoolean(PrefKeys.Artwork.CLEAR_LOGO, enabled) }
+        }
+    }
+
+    fun setClearLogoEnglish(enabled: Boolean) {
+        synchronized(lock) {
+            _clearLogoEnglish.value = enabled
+            prefs?.edit { putBoolean(PrefKeys.Artwork.CLEAR_LOGO_ENGLISH, enabled) }
+        }
     }
 
     fun posterFor(movieId: String?): String? {

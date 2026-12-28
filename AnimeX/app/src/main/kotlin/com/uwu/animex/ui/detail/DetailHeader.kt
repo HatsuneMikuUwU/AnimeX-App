@@ -124,6 +124,7 @@ internal fun Header(
         return
     }
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val clearLogoEnabled by ArtworkOverrides.clearLogoEnabled.collectAsStateWithLifecycle()
     Column(modifier) {
         Box(
             Modifier
@@ -138,7 +139,7 @@ internal fun Header(
                 28.dp,
                 keepPrevious = true,
             )
-            if (!clearLogoUrl.isNullOrBlank()) {
+            if (clearLogoEnabled && !clearLogoUrl.isNullOrBlank()) {
                 val ctx = LocalContext.current
                 val logoReq =
                     remember(clearLogoUrl, ctx) {

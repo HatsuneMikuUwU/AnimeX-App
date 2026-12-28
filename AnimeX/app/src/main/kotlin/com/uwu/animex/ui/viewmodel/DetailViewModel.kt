@@ -24,6 +24,7 @@ import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.api.TmdbLogoApi
+import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.api.mergeWithTenrai
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
@@ -380,11 +381,12 @@ class DetailViewModel(
                     }
                 val isMovieType = detail.movie?.type.equals("Movie", ignoreCase = true)
                 val tmdbId = aniZipInfo?.mappings?.tmdbId
+                val logoLang = ArtworkOverrides.clearLogoLangCode
                 val clearLogo =
-                    if (!tmdbId.isNullOrBlank()) {
-                        TmdbLogoApi.peek(tmdbId, isMovieType)
+                    if (ArtworkOverrides.clearLogoEnabled.value && !tmdbId.isNullOrBlank()) {
+                        TmdbLogoApi.peek(tmdbId, isMovieType, logoLang)
                             ?: withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
-                                runCatching { TmdbLogoApi.load(tmdbId, isMovieType) }.getOrNull()
+                                runCatching { TmdbLogoApi.load(tmdbId, isMovieType, logoLang) }.getOrNull()
                             }
                     } else {
                         null
@@ -407,7 +409,16 @@ class DetailViewModel(
                 val movieId = full.movie?.id?.takeIf { it.isNotBlank() } ?: animeId
                 val cachedAniZip = AniZip.peek(movieId) ?: AniZip.peek(animeId)
                 val isMovieType = full.movie?.type.equals("Movie", ignoreCase = true)
-                val cachedLogo = TmdbLogoApi.peek(cachedAniZip?.mappings?.tmdbId, isMovieType)
+                val cachedLogo =
+                    if (ArtworkOverrides.clearLogoEnabled.value) {
+                        TmdbLogoApi.peek(
+                            cachedAniZip?.mappings?.tmdbId,
+                            isMovieType,
+                            ArtworkOverrides.clearLogoLangCode,
+                        )
+                    } else {
+                        null
+                    }
                 buildPayload(
                     full = full,
                     episodes = episodes,
@@ -441,10 +452,15 @@ class DetailViewModel(
 
     private val _clearLogoUrl =
         MutableStateFlow(
-            TmdbLogoApi.peek(
-                AniZip.peek(animeId)?.mappings?.tmdbId,
-                Api.peekDetail(animeId)?.movie?.type.equals("Movie", ignoreCase = true),
-            ),
+            if (ArtworkOverrides.clearLogoEnabled.value) {
+                TmdbLogoApi.peek(
+                    AniZip.peek(animeId)?.mappings?.tmdbId,
+                    Api.peekDetail(animeId)?.movie?.type.equals("Movie", ignoreCase = true),
+                    ArtworkOverrides.clearLogoLangCode,
+                )
+            } else {
+                null
+            },
         )
     val clearLogoUrl: StateFlow<String?> = _clearLogoUrl.asStateFlow()
 
@@ -470,6 +486,8 @@ class DetailViewModel(
 
     private var aniZipJob: Job? = null
     private var clearLogoJob: Job? = null
+    private var clearLogoLoadedLang: String? =
+        if (_clearLogoUrl.value != null) ArtworkOverrides.clearLogoLangCode else null
     private var episodeFlagsJob: Job? = null
     private var aniZipLoadedId: String? = null
     private var flagsLoadedId: String? = null
@@ -513,6 +531,7 @@ class DetailViewModel(
         val latestNow =
             initial.mapNotNull { it.index?.toIntOrNull() }.maxOrNull() ?: initial.size
         if (!payload.clearLogoUrl.isNullOrBlank()) {
+            clearLogoLoadedLang = ArtworkOverrides.clearLogoLangCode
             _clearLogoUrl.value = payload.clearLogoUrl
         }
         applyExtraMetadata(payload)
@@ -735,21 +754,30 @@ class DetailViewModel(
             }
     }
 
+    fun ensureClearLogo() {
+        val movieType = (state.value as? UiState.Ready)?.value?.movie?.type
+        resolveClearLogo(_aniZip.value, movieType)
+    }
+
     private fun resolveClearLogo(
         info: AniZipInfo?,
         movieType: String?,
     ) {
+        if (!ArtworkOverrides.clearLogoEnabled.value) return
         val tmdbId = info?.mappings?.tmdbId?.takeIf { it.isNotBlank() } ?: return
         val isMovie = movieType.equals("Movie", ignoreCase = true)
-        TmdbLogoApi.peek(tmdbId, isMovie)?.let {
+        val lang = ArtworkOverrides.clearLogoLangCode
+        TmdbLogoApi.peek(tmdbId, isMovie, lang)?.let {
+            clearLogoLoadedLang = lang
             _clearLogoUrl.value = it
             return
         }
-        if (!_clearLogoUrl.value.isNullOrBlank()) return
+        if (clearLogoLoadedLang == lang && !_clearLogoUrl.value.isNullOrBlank()) return
         clearLogoJob?.cancel()
         clearLogoJob =
             viewModelScope.launch {
-                val url = runCatching { TmdbLogoApi.load(tmdbId, isMovie) }.getOrNull()
+                val url = runCatching { TmdbLogoApi.load(tmdbId, isMovie, lang) }.getOrNull()
+                clearLogoLoadedLang = lang
                 if (!url.isNullOrBlank()) {
                     _clearLogoUrl.value = url
                 }

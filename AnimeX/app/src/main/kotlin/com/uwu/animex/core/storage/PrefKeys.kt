@@ -82,6 +82,8 @@ object PrefKeys {
     object Artwork {
         const val FILE = "artwork_overrides"
         const val ITEMS = "items"
+        const val CLEAR_LOGO = "clear_logo"
+        const val CLEAR_LOGO_ENGLISH = "clear_logo_english"
     }
 
     object BatteryOptimization {
