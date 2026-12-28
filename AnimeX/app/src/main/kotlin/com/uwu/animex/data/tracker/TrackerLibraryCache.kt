@@ -96,7 +96,10 @@ internal class TrackerLibraryCache(
         }
     }
 
-    suspend fun refresh(force: Boolean) {
+    suspend fun refresh(
+        force: Boolean,
+        silent: Boolean = false,
+    ) {
         val repo = source.repo
         if (repo.authUser() == null) return
         val database = db ?: return
@@ -109,7 +112,7 @@ internal class TrackerLibraryCache(
         if (!force && lastRefresh > 0L && !ConnectivityMonitor.isOnline()) return
         if (!refreshLock.tryLock()) return
         try {
-            _refreshing.value = true
+            if (!silent) _refreshing.value = true
             _error.value = null
             var attempt = 0
             while (true) {
@@ -154,7 +157,7 @@ internal class TrackerLibraryCache(
         } catch (e: Exception) {
             _error.value = e.toUserMessage()
         } finally {
-            _refreshing.value = false
+            if (!silent) _refreshing.value = false
             refreshLock.unlock()
         }
     }

@@ -167,12 +167,12 @@ private fun HomeContent(
                 .onSuccess { if (it.isNotEmpty()) fallbackManra = it }
         }
     }
-    var newsArticles by remember { mutableStateOf(AnimeNewsApi.peek().orEmpty()) }
+    val liveNewsArticles by AnimeNewsApi.articles.collectAsStateWithLifecycle()
+    val newsArticles = liveNewsArticles.ifEmpty { remember { AnimeNewsApi.peek().orEmpty() } }
     var activeNewsArticle by remember { mutableStateOf<AnimeNewsArticle?>(null) }
     LaunchedEffect(newsVisible, newsRefreshTick) {
         if (!newsVisible) return@LaunchedEffect
-        val loaded = runSuspendCatching { AnimeNewsApi.load(force = newsRefreshTick > 0) }.getOrNull()
-        if (!loaded.isNullOrEmpty()) newsArticles = loaded
+        val _ = runSuspendCatching { AnimeNewsApi.load(force = newsRefreshTick > 0) }
     }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
     val today =

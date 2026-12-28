@@ -12,12 +12,16 @@ import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.RetryInterceptor
+import com.uwu.animex.core.network.runSuspendCatching
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -143,6 +147,12 @@ object AnimeNewsApi {
     @Volatile
     private var animeCornerExhausted: Boolean = false
 
+    @Volatile
+    private var fetchedThisSession: Boolean = false
+
+    private val _articles = MutableStateFlow<List<AnimeNewsArticle>>(emptyList())
+    val articles: StateFlow<List<AnimeNewsArticle>> = _articles.asStateFlow()
+
     private val okHttp by lazy {
         NetworkModule.client
             .newBuilder()
@@ -157,10 +167,14 @@ object AnimeNewsApi {
     }
 
     fun peek(): List<AnimeNewsArticle>? {
-        ram.get(CACHE_KEY)?.let { return it }
+        ram.get(CACHE_KEY)?.let {
+            if (_articles.value.isEmpty() && it.isNotEmpty()) _articles.value = it
+            return it
+        }
         val ttl = CachePolicy.ttlMs(CacheKind.HOME)
         val cached = disk.peek<List<AnimeNewsArticle>>(CACHE_KEY, listType, ttl) ?: return null
         ram.put(CACHE_KEY, cached)
+        if (_articles.value.isEmpty() && cached.isNotEmpty()) _articles.value = cached
         return cached
     }
 
@@ -177,14 +191,25 @@ object AnimeNewsApi {
         servedCount = 0
         animeCornerPage = 1
         animeCornerExhausted = false
+        fetchedThisSession = false
+        _articles.value = emptyList()
+    }
+
+    suspend fun revalidate() {
+        if (fetchedThisSession) return
+        val _ = runSuspendCatching { load(force = true) }
     }
 
     suspend fun load(force: Boolean = false): List<AnimeNewsArticle> {
         val ttl = CachePolicy.ttlMs(CacheKind.HOME)
         if (!force) {
-            ram.get(CACHE_KEY)?.let { return it }
+            ram.get(CACHE_KEY)?.let {
+                if (_articles.value.isEmpty() && it.isNotEmpty()) _articles.value = it
+                return it
+            }
             disk.read<List<AnimeNewsArticle>>(CACHE_KEY, listType, ttl)?.let { cached ->
                 ram.put(CACHE_KEY, cached)
+                if (_articles.value.isEmpty() && cached.isNotEmpty()) _articles.value = cached
                 return cached
             }
         }
@@ -196,8 +221,10 @@ object AnimeNewsApi {
         return try {
             val articles = fetchInitialPage()
             if (articles.isNotEmpty()) {
+                fetchedThisSession = true
                 ram.put(CACHE_KEY, articles)
                 disk.write(CACHE_KEY, articles)
+                _articles.value = articles
             }
             fresh.complete(articles)
             articles

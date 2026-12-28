@@ -90,6 +90,7 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.mal.Mal
+import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.tracker.SyncSource
@@ -152,6 +153,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Settings
 import io.github.wolfeleo2.solaricons.lineduotone.Tv
 import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -242,6 +244,7 @@ private fun PreloadTabData(syncSource: SyncSource): Int {
             scheduleVm.revalidate()
             exploreVm.revalidate()
             bookmarkVm.revalidate()
+            launch { AnimeNewsApi.revalidate() }
         }
     }
     return newReleases
@@ -280,7 +283,7 @@ fun MainScreen(
         .collectAsStateWithLifecycle()
         .value.size
     LaunchedEffect(malLoggedIn) {
-        if (malLoggedIn) MalLibrary.refresh()
+        if (malLoggedIn) MalLibrary.refresh(silent = MalLibrary.items.value.isNotEmpty())
     }
 
     val textFieldState = rememberTextFieldState()

@@ -74,7 +74,10 @@ object MalLibrary {
 
     fun clear() = cache.clear()
 
-    suspend fun refresh(force: Boolean = false) = cache.refresh(force)
+    suspend fun refresh(
+        force: Boolean = false,
+        silent: Boolean = false,
+    ) = cache.refresh(force, silent)
 
     suspend fun patch(
         malId: Int,

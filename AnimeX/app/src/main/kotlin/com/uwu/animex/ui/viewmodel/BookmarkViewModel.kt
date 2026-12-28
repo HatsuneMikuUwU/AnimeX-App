@@ -56,10 +56,10 @@ class BookmarkViewModel : ViewModel() {
     fun revalidate() {
         viewModelScope.launch {
             when (currentSource()) {
-                SyncSource.MAL -> MalLibrary.refresh(force = true)
+                SyncSource.MAL -> MalLibrary.refresh(force = true, silent = true)
                 SyncSource.ANILIST ->
                     coroutineScope {
-                        launch { AniListLibrary.refresh(force = true) }
+                        launch { AniListLibrary.refresh(force = true, silent = true) }
                         launch { val _ = runCatching { AniList.refreshFavorites() } }
                     }
                 SyncSource.LOCAL -> Unit
@@ -70,10 +70,10 @@ class BookmarkViewModel : ViewModel() {
     fun refresh() {
         viewModelScope.launch {
             when (currentSource()) {
-                SyncSource.MAL -> MalLibrary.refresh()
+                SyncSource.MAL -> MalLibrary.refresh(silent = MalLibrary.items.value.isNotEmpty())
                 SyncSource.ANILIST ->
                     coroutineScope {
-                        launch { AniListLibrary.refresh() }
+                        launch { AniListLibrary.refresh(silent = AniListLibrary.items.value.isNotEmpty()) }
                         launch { val _ = runCatching { AniList.refreshFavorites() } }
                     }
                 SyncSource.LOCAL -> Unit
