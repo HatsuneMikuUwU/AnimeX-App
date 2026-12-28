@@ -195,8 +195,6 @@ private fun HomeContent(
         contentPadding = PaddingValues(top = 16.dp + LocalTopInset.current, bottom = 8.dp + LocalBottomInset.current),
     ) {
         val previewSource = h.random
-            .ifEmpty { h.hot }
-            .ifEmpty { h.new }
         if (previewSource.isNotEmpty()) {
             item(key = "preview") {
                 val previewList = remember(previewSource) { cachedPreviewList(previewSource) }
@@ -350,7 +348,8 @@ private fun LazyListScope.section(
     item(key = "content:$title") { Box(animateItemExpressive()) { content() } }
 }
 
+private const val RANDOM_PREVIEW_LIMIT = 5
 private var previewCache: List<Movie>? = null
 
 private fun cachedPreviewList(source: List<Movie>): List<Movie> =
-    previewCache ?: source.shuffled().also { previewCache = it }
+    previewCache ?: source.distinctBy { it.id ?: it }.shuffled().take(RANDOM_PREVIEW_LIMIT).also { previewCache = it }
