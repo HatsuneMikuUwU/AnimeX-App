@@ -361,6 +361,7 @@ object AnimeNewsApi {
             if (text.startsWith("Source:", ignoreCase = true) ||
                 text.startsWith("Sources:", ignoreCase = true) ||
                 text.startsWith("Image via", ignoreCase = true) ||
+                text.startsWith("Related:", ignoreCase = true) ||
                 text.startsWith("©")
             ) {
                 continue
@@ -522,16 +523,22 @@ object AnimeNewsApi {
                         val cleanTitle = cleanHtml(title)
                         val cleanUrl = link.trim()
                         if (cleanTitle.isNotEmpty() && cleanUrl.startsWith("http")) {
-                            val rawBody = description.ifBlank { contentEncoded }
                             val resolvedImg =
                                 imageUrl
                                     ?: extractFirstImage(contentEncoded)
                                     ?: extractFirstImage(description)
-                            val summary =
-                                truncateSummary(
-                                    cleanHtml(rawBody).replace(yoastFooterRegex, ""),
-                                    SUMMARY_MAX_CHARS,
-                                )
+                            val cleanDesc = cleanHtml(description).replace(yoastFooterRegex, "").trim()
+                            val cleanContent =
+                                if (contentEncoded.isNotBlank()) {
+                                    extractArticleLead(contentEncoded)
+                                        ?: cleanHtml(contentEncoded.replace(scriptStyleRegex, " "))
+                                            .replace(yoastFooterRegex, "")
+                                            .trim()
+                                } else {
+                                    ""
+                                }
+                            val bestBody = if (cleanContent.length > cleanDesc.length) cleanContent else cleanDesc
+                            val summary = truncateSummary(bestBody, SUMMARY_MAX_CHARS)
                             val publishedMs = parseDateMs(pubDate)
                             out.add(
                                 AnimeNewsArticle(
