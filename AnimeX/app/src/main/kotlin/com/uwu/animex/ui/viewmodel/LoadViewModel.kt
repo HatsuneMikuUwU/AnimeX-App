@@ -103,11 +103,6 @@ open class LoadViewModel<T>(
         }
     }
 
-    fun refreshOnRevisit() {
-        if (_state.value is UiState.Ready && cooldown.due()) {
-            refresh(force = true, showIndicator = false)
-        }
-    }
 
     fun refresh(
         force: Boolean = true,

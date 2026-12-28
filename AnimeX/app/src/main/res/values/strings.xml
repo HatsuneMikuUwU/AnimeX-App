@@ -551,7 +551,6 @@
     <string name="str_lock">Lock</string>
     <string name="str_lock_primary_secondary_tertiary_and_other">Lock primary, secondary, tertiary, and other roles</string>
     <string name="str_log_in">Log in</string>
-    <string name="str_log_in_first_to_comment">Log in first to comment</string>
     <string name="str_log_in_to_account">Log in to account</string>
     <string name="str_log_in_to_join_discussions">Log in to join discussions</string>
     <string name="str_log_in_with_anilist">Log in with AniList</string>
@@ -1285,12 +1284,10 @@
     <string name="nobar_vote_empty">No anime has been voted yet. Search to nominate one.</string>
     <string name="nobar_vote_no_results">No eligible anime found.</string>
     <string name="nobar_vote_no_episodes">No eligible episodes available.</string>
-    <string name="nobar_vote_pick_anime_hint">Choose an anime to view its episodes.</string>
     <string name="nobar_vote_pick_episode_hint">Choose an episode, then confirm your vote.</string>
     <string name="nobar_vote_open_prompt">Open the vote list to pick what plays next.</string>
     <string name="nobar_vote_active_rule">1 account, 1 active vote while watching Nobar.</string>
     <string name="nobar_vote_loading">Loading vote list…</string>
-    <string name="nobar_vote_searching">Searching anime…</string>
     <string name="nobar_vote_waiting_connect">Waiting for broadcast connection…</string>
     <string name="nobar_vote_waiting_confirm">Waiting for vote confirmation…</string>
     <string name="nobar_vote_not_ready">Voting connection is not ready. Please try again.</string>
@@ -1467,7 +1464,6 @@
     <string name="str_char_explore_title">Explore Characters</string>
     <string name="str_char_explore_subtitle">Browse all Animein characters &amp; Character Talk</string>
     <string name="str_char_talk_start_failed">Failed to start character chat</string>
-    <string name="str_char_talk_load_failed">Failed to load character chat</string>
     <string name="str_char_talk_send_failed">Failed to send message</string>
     <string name="str_char_talk_login_title">Sign in to Animein to Talk</string>
     <string name="str_char_talk_login_desc">Sign in with your Animein account to chat and raise character Heart Level.</string>
@@ -1529,7 +1525,6 @@
     <string name="str_font_import_failed">Invalid font. Choose a .ttf or .otf file.</string>
     <string name="str_themes_title">Opening &amp; Ending</string>
     <string name="str_theme_play_video">Play video</string>
-    <string name="str_theme_play_audio">Audio only</string>
     <string name="str_theme_audio_only">Audio Only</string>
     <string name="str_theme_video_label">Video</string>
     <string name="fmt_theme_episodes">Ep %1$s</string>

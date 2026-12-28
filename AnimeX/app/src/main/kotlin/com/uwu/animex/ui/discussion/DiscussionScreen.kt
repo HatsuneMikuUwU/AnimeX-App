@@ -132,7 +132,6 @@ internal val ReplyAvatarSize = 28.dp
 
 internal val ThreadIndent = AvatarSize + 8.dp
 
-internal val SwipeTrigger = 64.dp
 
 internal val BubbleShape = RoundedCornerShape(20.dp)
 

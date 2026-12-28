@@ -544,7 +544,6 @@
     <string name="str_lock">Kunci</string>
     <string name="str_lock_primary_secondary_tertiary_and_other">Kunci warna primary, secondary, tertiary, dll.</string>
     <string name="str_log_in">Masuk</string>
-    <string name="str_log_in_first_to_comment">Masuk dulu buat komentar</string>
     <string name="str_log_in_to_account">Masuk ke akun</string>
     <string name="str_log_in_to_join_discussions">Masuk buat ikut diskusi</string>
     <string name="str_log_in_with_anilist">Masuk pakai AniList</string>
@@ -1268,12 +1267,10 @@
     <string name="nobar_vote_empty">Belum ada anime yang di-vote. Cari anime untuk mengusulkan.</string>
     <string name="nobar_vote_no_results">Animenya nggak ketemu.</string>
     <string name="nobar_vote_no_episodes">Belum ada episode yang bisa divote.</string>
-    <string name="nobar_vote_pick_anime_hint">Pilih judul anime untuk melihat episodenya.</string>
     <string name="nobar_vote_pick_episode_hint">Pilih episode, lalu konfirmasi vote.</string>
     <string name="nobar_vote_open_prompt">Buka daftar vote untuk memilih tayangan.</string>
     <string name="nobar_vote_active_rule">1 akun, 1 vote aktif selama berada di TV.</string>
     <string name="nobar_vote_loading">Memuat daftar vote…</string>
-    <string name="nobar_vote_searching">Mencari anime…</string>
     <string name="nobar_vote_waiting_connect">Menunggu siaran tersambung…</string>
     <string name="nobar_vote_waiting_confirm">Menunggu konfirmasi vote…</string>
     <string name="nobar_vote_not_ready">Koneksi voting belum siap. Coba lagi.</string>
@@ -1467,7 +1464,6 @@
     <string name="str_char_explore_title">Jelajahi Karakter</string>
     <string name="str_char_explore_subtitle">Lihat semua karakter Animein &amp; Character Talk</string>
     <string name="str_char_talk_start_failed">Gagal memulai obrolan karakter</string>
-    <string name="str_char_talk_load_failed">Gagal memuat obrolan karakter</string>
     <string name="str_char_talk_send_failed">Gagal mengirim pesan</string>
     <string name="str_char_talk_login_title">Login Animein untuk Talk</string>
     <string name="str_char_talk_login_desc">Masuk dengan akun Animein untuk mengobrol dan menaikkan Heart Level karakter.</string>
@@ -1528,7 +1524,6 @@
     <string name="str_font_import_failed">Font nggak valid. Pilih file .ttf atau .otf.</string>
     <string name="str_themes_title">Opening &amp; Ending</string>
     <string name="str_theme_play_video">Putar video</string>
-    <string name="str_theme_play_audio">Audio saja</string>
     <string name="str_theme_audio_only">Audio Saja</string>
     <string name="str_theme_video_label">Video</string>
     <string name="fmt_theme_episodes">Ep %1$s</string>

@@ -66,13 +66,12 @@ import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.api.AnimeNewsArticle
 import com.uwu.animex.data.api.AnimeNewsSource
-import com.uwu.animex.data.api.Translator
-import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppModalBottomSheet
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -95,7 +94,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
 import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.Share
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
-import kotlinx.coroutines.delay
 
 @Composable
 fun AnimeNewsHomeRow(
@@ -834,26 +832,7 @@ private fun NewsListCardPlaceholder(modifier: Modifier = Modifier) {
 private fun rememberNewsText(
     raw: String,
     debounceMs: Long = 200L,
-): String {
-    val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
-    val normalized = raw.trim()
-    if (normalized.isEmpty()) return normalized
-    var translated by remember(normalized) { mutableStateOf(Translator.cached(normalized)) }
-
-    LaunchedEffect(autoTranslate, normalized) {
-        if (!autoTranslate || translated != null) return@LaunchedEffect
-        val cached = Translator.cached(normalized)
-        if (cached != null) {
-            translated = cached
-            return@LaunchedEffect
-        }
-        if (debounceMs > 0L) delay(debounceMs)
-        val result = Translator.toIndonesian(normalized, skipRecentlyFailed = true)
-        if (result != null) translated = result
-    }
-
-    return if (autoTranslate) translated ?: normalized else normalized
-}
+): String = rememberAutoTranslatedText(raw, debounceMs = debounceMs).orEmpty()
 
 internal fun formatNewsRelativeTime(publishedAtMs: Long): String {
     if (publishedAtMs <= 0L) return AppStrings.get(R.string.str_news_just_now)

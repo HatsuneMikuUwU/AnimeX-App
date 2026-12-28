@@ -45,19 +45,6 @@ fun Modifier.glassStroke(
         }
     }
 
-fun DrawScope.drawGlassStroke(
-    topColor: Color,
-    bottomColor: Color,
-    radius: Float,
-    strokePx: Float,
-) {
-    if (size.width <= 0f || size.height <= 0f || strokePx <= 0f) return
-    val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(radius))) }
-    clipPath(outline) {
-        if (topColor.alpha > 0f) drawEdgeStroke(topColor, radius, strokePx, isTop = true)
-        if (bottomColor.alpha > 0f) drawEdgeStroke(bottomColor, radius, strokePx * 2f / 3f, isTop = false)
-    }
-}
 
 private fun DrawScope.drawEdgeStroke(
     color: Color,

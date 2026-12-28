@@ -9,15 +9,6 @@ internal class LibraryRefreshVersion {
 
     fun isCurrent(captured: Int): Boolean = value.get() == captured
 
-    @Synchronized
-    fun commitIfCurrent(
-        captured: Int,
-        commit: () -> Unit,
-    ): Boolean {
-        if (!isCurrent(captured)) return false
-        commit()
-        return true
-    }
 
     @Synchronized
     fun invalidate() {

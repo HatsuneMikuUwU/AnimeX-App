@@ -44,18 +44,6 @@ class TtlCache<K : Any, V : Any>(
         map.remove(key)
     }
 
-    @Synchronized
-    fun purgeExpired(): Int {
-        val iter = map.entries.iterator()
-        var removed = 0
-        while (iter.hasNext()) {
-            if (expired(iter.next().value)) {
-                iter.remove()
-                removed++
-            }
-        }
-        return removed
-    }
 
     @get:Synchronized
     val size: Int get() = map.size

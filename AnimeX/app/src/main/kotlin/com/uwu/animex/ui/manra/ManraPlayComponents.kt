@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.manra
 
+import com.uwu.animex.ui.common.NarrationCard
+
 import android.view.ViewGroup
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -42,11 +44,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,48 +85,7 @@ internal fun ManraNarrationCard(
     text: String,
     fullText: String,
     isAtmospheric: Boolean,
-) {
-    val cs = MaterialTheme.colorScheme
-    val containerColor =
-        if (isAtmospheric) {
-            Color.Black.copy(alpha = 0.64f)
-        } else {
-            cs.surfaceContainerHigh.copy(alpha = 0.92f)
-        }
-    val borderColor =
-        if (isAtmospheric) {
-            Color.White.copy(alpha = 0.16f)
-        } else {
-            cs.primary.copy(alpha = 0.42f)
-        }
-    val textColor = if (isAtmospheric) Color.White else cs.onSurface
-    val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 23.sp)
-    val fontStyle = if (isAtmospheric) FontStyle.Italic else FontStyle.Normal
-
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(26.dp),
-        border = BorderStroke(1.2.dp, borderColor),
-        shadowElevation = if (isAtmospheric) 4.dp else 8.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Box(modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
-            Text(
-                text = fullText,
-                style = textStyle,
-                fontStyle = fontStyle,
-                color = textColor,
-                modifier = Modifier.alpha(0f),
-            )
-            Text(
-                text = text,
-                style = textStyle,
-                fontStyle = fontStyle,
-                color = textColor,
-            )
-        }
-    }
-}
+) = NarrationCard(text = text, fullText = fullText, isAtmospheric = isAtmospheric)
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable

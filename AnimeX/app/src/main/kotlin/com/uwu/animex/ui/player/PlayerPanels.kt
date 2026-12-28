@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -219,14 +218,6 @@ internal val PlayerGlassPanelFill = Color(0xCC0A0A0D)
 internal val PlayerGlassHudFill = Color(0xB8000000)
 internal val PlayerGlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
 
-@Composable
-internal fun overlayButtonColors() =
-    IconButtonDefaults.filledIconButtonColors(
-        containerColor = PlayerGlassFill,
-        contentColor = Color.White,
-        disabledContainerColor = PlayerGlassFill,
-        disabledContentColor = Color.White.copy(alpha = 0.35f),
-    )
 
 @Composable
 internal fun PillButton(

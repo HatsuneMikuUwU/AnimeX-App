@@ -6,6 +6,8 @@
 
 package com.uwu.animex.ui.player
 
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -78,10 +80,8 @@ import com.uwu.animex.core.notification.needsNotificationSetup
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
-import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ArtworkOverrides
@@ -122,7 +122,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -954,31 +953,3 @@ private suspend fun loadCuplixThumbnailBytes(url: String?): ByteArray =
         }.getOrDefault(fallbackPng)
     }
 
-@Composable
-internal fun rememberAutoTranslatedText(
-    text: String?,
-    debounceMs: Long = 250L,
-): String? {
-    val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
-    val normalized = text?.trim()?.takeIf { it.isNotEmpty() }
-    var translated by remember(normalized) { mutableStateOf(normalized?.let { Translator.cached(it) }) }
-
-    LaunchedEffect(autoTranslate, normalized) {
-        if (!autoTranslate || normalized == null) return@LaunchedEffect
-        val cached = Translator.cached(normalized)
-        if (cached != null) {
-            translated = cached
-            return@LaunchedEffect
-        }
-        if (translated != null) return@LaunchedEffect
-        if (debounceMs > 0L) {
-            delay(debounceMs)
-        }
-        val result = Translator.toIndonesian(normalized, skipRecentlyFailed = true)
-        if (result != null) {
-            translated = result
-        }
-    }
-
-    return if (autoTranslate) translated ?: normalized else normalized
-}

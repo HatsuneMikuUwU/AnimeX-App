@@ -2,7 +2,6 @@ package com.uwu.animex.core.network
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ThreadContextElement
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -55,5 +54,3 @@ suspend fun <T> withRequestPriority(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(AmbientRequestPriority(priority), block)
 
-suspend fun resolveRequestPriority(): RequestPriority =
-    currentCoroutineContext()[AmbientRequestPriority]?.priority ?: RequestPriority.Interactive

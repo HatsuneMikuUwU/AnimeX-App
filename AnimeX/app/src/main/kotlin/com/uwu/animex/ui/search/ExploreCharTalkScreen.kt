@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.search
 
+import com.uwu.animex.ui.common.NarrationCard
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -353,7 +355,7 @@ fun ExploreCharTalkScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = 20.dp),
                         ) {
-                            NarrationBox(
+                            NarrationCard(
                                 text = shownText,
                                 fullText = currentLine.text,
                                 isAtmospheric = currentLine.type == "ATMOSPHERIC",
@@ -592,53 +594,6 @@ fun ExploreCharTalkScreen(
     }
 }
 
-@Composable
-private fun NarrationBox(
-    text: String,
-    fullText: String,
-    isAtmospheric: Boolean,
-) {
-    val cs = MaterialTheme.colorScheme
-    val containerColor =
-        if (isAtmospheric) {
-            Color.Black.copy(alpha = 0.64f)
-        } else {
-            cs.surfaceContainerHigh.copy(alpha = 0.92f)
-        }
-    val borderColor =
-        if (isAtmospheric) {
-            Color.White.copy(alpha = 0.16f)
-        } else {
-            cs.primary.copy(alpha = 0.42f)
-        }
-    val textColor = if (isAtmospheric) Color.White else cs.onSurface
-    val textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 23.sp)
-    val fontStyle = if (isAtmospheric) FontStyle.Italic else FontStyle.Normal
-
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(26.dp),
-        border = BorderStroke(1.2.dp, borderColor),
-        shadowElevation = if (isAtmospheric) 4.dp else 8.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Box(modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
-            Text(
-                text = fullText,
-                style = textStyle,
-                fontStyle = fontStyle,
-                color = textColor,
-                modifier = Modifier.alpha(0f),
-            )
-            Text(
-                text = text,
-                style = textStyle,
-                fontStyle = fontStyle,
-                color = textColor,
-            )
-        }
-    }
-}
 
 @Composable
 private fun ChoiceCard(

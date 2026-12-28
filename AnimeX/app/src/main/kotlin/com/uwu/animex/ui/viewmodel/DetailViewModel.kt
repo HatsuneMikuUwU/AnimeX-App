@@ -498,7 +498,6 @@ class DetailViewModel(
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
     private var charactersJob: Job? = null
-    private var trailersJob: Job? = null
     private var themesJob: Job? = null
     private var themesLoadedId: String? = null
     private var scoresJob: Job? = null
@@ -927,29 +926,6 @@ class DetailViewModel(
         loadEpisodeFlags(movieId, force = true)
     }
 
-    fun loadTrailers(
-        movieId: String?,
-        force: Boolean = false,
-    ) {
-        if (movieId.isNullOrBlank()) {
-            _side.update { it.copy(trailers = emptyList(), trailersLoading = false) }
-            return
-        }
-        trailersJob?.cancel()
-        trailersJob =
-            viewModelScope.launch {
-                _side.update { it.copy(trailers = emptyList(), trailersLoading = true) }
-                val list =
-                    try {
-                        Api.trailers(movieId, force)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        emptyList()
-                    }
-                _side.update { it.copy(trailers = list, trailersLoading = false) }
-            }
-    }
 
     fun appendEpisodeIfMissing(ep: Episode) {
         val eid = ep.id ?: return

@@ -1,7 +1,5 @@
 package com.uwu.animex.ui.theme
 
-import android.content.Context
-import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
@@ -31,16 +29,6 @@ val LocalWindowLayoutInfo =
         error("WindowLayoutInfo not provided")
     }
 
-val Context.isPhoneDevice: Boolean
-    get() = resources.configuration.smallestScreenWidthDp < 600
-
-val Configuration.windowLayoutType: WindowLayoutType
-    get() =
-        when {
-            screenWidthDp >= 840 -> WindowLayoutType.EXPANDED
-            screenWidthDp >= 600 -> WindowLayoutType.MEDIUM
-            else -> WindowLayoutType.COMPACT
-        }
 
 @Composable
 fun rememberWindowLayoutInfo(): WindowLayoutInfo {

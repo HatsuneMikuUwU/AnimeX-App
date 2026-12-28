@@ -6,6 +6,8 @@
 
 package com.uwu.animex.ui.player
 
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize

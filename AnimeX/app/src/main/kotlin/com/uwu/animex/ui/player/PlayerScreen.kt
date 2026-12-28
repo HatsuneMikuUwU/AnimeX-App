@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.player
 
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
+
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.SystemClock
