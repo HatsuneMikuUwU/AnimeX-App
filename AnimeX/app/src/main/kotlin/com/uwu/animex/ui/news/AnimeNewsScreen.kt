@@ -35,6 +35,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
@@ -70,10 +71,12 @@ import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.animateItemExpressive
@@ -84,7 +87,9 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.AnimeNewsViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
 import io.github.wolfeleo2.solaricons.lineduotone.Share
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
@@ -227,6 +232,7 @@ fun AnimeNewsScreen(
     val backdrop = rememberBlurBackdrop()
     val listState = rememberLazyListState()
     var activeArticle by remember { mutableStateOf<AnimeNewsArticle?>(null) }
+    var filterMenuOpen by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = screenContainerColor(),
@@ -241,6 +247,64 @@ fun AnimeNewsScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                },
+                actions = {
+                    val cs = MaterialTheme.colorScheme
+                    Box {
+                        IconButton(onClick = hapticClick { filterMenuOpen = true }) {
+                            Icon(
+                                imageVector = SolarIcons.LineDuotone.Filter.imageVector,
+                                contentDescription = "Filter",
+                                tint = if (ui.selectedSourceId != null) cs.primary else cs.onSurface,
+                            )
+                        }
+                        AppDropdownMenu(
+                            expanded = filterMenuOpen,
+                            onDismissRequest = { filterMenuOpen = false },
+                        ) {
+                            FloatingGlassMenuItem(
+                                text = { Text(stringResource(R.string.str_news_all_sources)) },
+                                trailingIcon =
+                                    if (ui.selectedSourceId == null) {
+                                        {
+                                            Icon(
+                                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                contentDescription = null,
+                                                tint = cs.primary,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                onClick = {
+                                    filterMenuOpen = false
+                                    viewModel.selectSource(null)
+                                },
+                            )
+                            AnimeNewsSource.entries.forEach { source ->
+                                val selected = ui.selectedSourceId == source.id
+                                FloatingGlassMenuItem(
+                                    text = { Text(source.label) },
+                                    trailingIcon =
+                                        if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                    contentDescription = null,
+                                                    tint = cs.primary,
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                    onClick = {
+                                        filterMenuOpen = false
+                                        viewModel.selectSource(source.id)
+                                    },
+                                )
+                            }
+                        }
+                    }
                 },
             )
         },
@@ -273,13 +337,6 @@ fun AnimeNewsScreen(
                                 ),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            item(key = "source-chips", contentType = "chips") {
-                                NewsSourceFilterRow(
-                                    selectedSourceId = ui.selectedSourceId,
-                                    onSelect = viewModel::selectSource,
-                                )
-                            }
-
                             if (articles.isEmpty()) {
                                 item(key = "empty") {
                                     Box(
@@ -326,57 +383,6 @@ fun AnimeNewsScreen(
             article = article,
             onDismiss = { activeArticle = null },
         )
-    }
-}
-
-@Composable
-private fun NewsSourceFilterRow(
-    selectedSourceId: String?,
-    onSelect: (String?) -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item(key = "src:all") {
-            val selected = selectedSourceId == null
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = if (selected) cs.primaryContainer else cs.surfaceContainerHigh,
-                modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = hapticClick { onSelect(null) }),
-            ) {
-                Text(
-                    text = stringResource(R.string.str_news_all_sources),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (selected) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
-        }
-        items(AnimeNewsSource.entries, key = { "src:${it.id}" }) { source ->
-            val selected = selectedSourceId == source.id
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = if (selected) cs.primaryContainer else cs.surfaceContainerHigh,
-                modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = hapticClick { onSelect(source.id) }),
-            ) {
-                Text(
-                    text = source.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (selected) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
-        }
     }
 }
 
@@ -792,16 +798,6 @@ private fun AnimeNewsPlaceholder() {
                 .padding(top = contentTopPadding(), start = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(3) {
-                Box(
-                    Modifier
-                        .size(width = 82.dp, height = 34.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .defaultPlaceholder(),
-                )
-            }
-        }
         Box(
             Modifier
                 .fillMaxWidth()

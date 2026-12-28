@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -59,11 +58,12 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
-import com.uwu.animex.ui.common.ExpressiveToggleChip
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -76,9 +76,11 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Bell
 import io.github.wolfeleo2.solaricons.lineduotone.BellOff
 import io.github.wolfeleo2.solaricons.lineduotone.Broom
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
+import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.Inbox
@@ -114,6 +116,7 @@ fun NotificationCenterScreen(
     val loggedIn = animeinAccountEnabled && session?.isAuthenticated == true
 
     var tab by rememberSaveable { mutableStateOf(CenterTab.History.name) }
+    var filterMenuOpen by remember { mutableStateOf(false) }
     val current =
         CenterTab.valueOf(tab).let {
             if (!animeinAccountEnabled && it == CenterTab.Inbox) CenterTab.History else it
@@ -162,6 +165,54 @@ fun NotificationCenterScreen(
                     },
                 trailingDescription = AppStrings.get(R.string.str_clear_all_history),
                 onTrailingClick = { viewModel.clearHistory() },
+                actions = {
+                    val cs = MaterialTheme.colorScheme
+                    Box {
+                        IconButton(onClick = hapticClick { filterMenuOpen = true }) {
+                            Icon(
+                                imageVector = SolarIcons.LineDuotone.Filter.imageVector,
+                                contentDescription = "Filter",
+                                tint = if (current != CenterTab.History) cs.primary else cs.onSurface,
+                            )
+                        }
+                        AppDropdownMenu(
+                            expanded = filterMenuOpen,
+                            onDismissRequest = { filterMenuOpen = false },
+                        ) {
+                            availableTabs.forEach { t ->
+                                val selected = t == current
+                                val count = counts.getValue(t)
+                                FloatingGlassMenuItem(
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = t.icon,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    text = {
+                                        Text(if (count > 0) "${t.label} ($count)" else t.label)
+                                    },
+                                    trailingIcon =
+                                        if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                    contentDescription = null,
+                                                    tint = cs.primary,
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                    onClick = {
+                                        filterMenuOpen = false
+                                        tab = t.name
+                                    },
+                                )
+                            }
+                        }
+                    }
+                },
             )
         },
         containerColor = screenContainerColor(),
@@ -172,31 +223,11 @@ fun NotificationCenterScreen(
                     .widthIn(max = 640.dp)
                     .fillMaxSize(),
             ) {
-                LazyRow(
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp + LocalTopInset.current,
-                            bottom = 8.dp,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(availableTabs, key = { it.name }, contentType = { "tab" }) { t ->
-                        ExpressiveToggleChip(
-                            selected = t == current,
-                            onClick = { tab = t.name },
-                            label = t.label,
-                            count = counts.getValue(t),
-                        )
-                    }
-                }
-
                 val contentPadding =
                     PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
-                        top = 4.dp,
+                        top = 16.dp + LocalTopInset.current,
                         bottom = 16.dp + LocalBottomInset.current,
                     )
                 when (current) {
