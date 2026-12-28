@@ -115,6 +115,7 @@ fun PortraitCard(
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    cornerRadius = 6.dp,
                 )
             }
             if (!starText.isNullOrBlank()) {
@@ -132,6 +133,7 @@ fun PortraitCard(
                     compact = true,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    cornerRadius = 6.dp,
                 )
             }
         }
@@ -494,6 +496,7 @@ fun ProgressPosterCard(
                     compact = true,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    cornerRadius = 6.dp,
                 )
             }
             if (rating != null) {
@@ -518,6 +521,7 @@ fun ProgressPosterCard(
                             .padding(8.dp),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    cornerRadius = 6.dp,
                 )
             }
         }

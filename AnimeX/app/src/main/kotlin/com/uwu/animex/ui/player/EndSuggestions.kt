@@ -106,6 +106,7 @@ internal fun EndSuggestions(
                                 compact = true,
                                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                cornerRadius = 6.dp,
                             )
                         }
                         Text(

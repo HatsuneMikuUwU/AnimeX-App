@@ -130,6 +130,7 @@ fun HotBlock(
                         Modifier.align(Alignment.TopStart).padding(8.dp),
                         containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        cornerRadius = 8.dp,
                     )
                     if (!hideStats) {
                         OverlayChip(
@@ -139,6 +140,7 @@ fun HotBlock(
                             Modifier.align(Alignment.BottomEnd).padding(8.dp),
                             containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            cornerRadius = 8.dp,
                         )
                     }
                 }

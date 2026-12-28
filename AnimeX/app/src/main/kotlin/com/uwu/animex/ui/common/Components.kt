@@ -227,10 +227,11 @@ internal fun OverlayChip(
     compact: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    cornerRadius: Dp = 10.dp,
 ) {
     Row(
         modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(cornerRadius))
             .background(containerColor)
             .padding(
                 start = if (compact) 6.dp else 7.dp,
@@ -259,10 +260,11 @@ internal fun OverlayChip(
     compact: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    cornerRadius: Dp = 10.dp,
 ) {
     Row(
         modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(cornerRadius))
             .background(containerColor)
             .padding(
                 horizontal = if (compact) 8.dp else 9.dp,
