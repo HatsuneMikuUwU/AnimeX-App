@@ -23,6 +23,7 @@ import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TenraiApi
 import com.uwu.animex.data.api.TenraiEpisodeFlags
+import com.uwu.animex.data.api.TmdbLogoApi
 import com.uwu.animex.data.api.mergeWithTenrai
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
@@ -271,6 +272,7 @@ data class DetailPayload(
     val trailers: List<Trailer> = emptyList(),
     val aniZip: AniZipInfo? = null,
     val aniZipResolved: Boolean = false,
+    val clearLogoUrl: String? = null,
     val episodeFlags: TenraiEpisodeFlags = TenraiEpisodeFlags(),
     val episodeFlagsResolved: Boolean = false,
 )
@@ -312,6 +314,12 @@ class DetailViewModel(
                 val cachedInitialScores = AnimeScoreCache.peek(animeId) ?: AnimeScoreInfo()
                 val m = async { Api.detailFull(animeId, force) }
                 val e = async { Api.episodes(animeId, force = force) }
+                val az =
+                    async {
+                        withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
+                            runCatching { AniZip.load(animeId) }.getOrNull()
+                        } ?: AniZip.peek(animeId)
+                    }
                 val t =
                     async {
                         withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
@@ -361,11 +369,34 @@ class DetailViewModel(
                             )
                         } ?: fb
                     }
+                val aniZipInfo =
+                    if (movieId == animeId) {
+                        az.await()
+                    } else {
+                        az.cancel()
+                        withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
+                            runCatching { AniZip.load(movieId) }.getOrNull()
+                        } ?: AniZip.peek(movieId)
+                    }
+                val isMovieType = detail.movie?.type.equals("Movie", ignoreCase = true)
+                val tmdbId = aniZipInfo?.mappings?.tmdbId
+                val clearLogo =
+                    if (!tmdbId.isNullOrBlank()) {
+                        TmdbLogoApi.peek(tmdbId, isMovieType)
+                            ?: withTimeoutOrNull(INFO_EXTRA_TIMEOUT_MS) {
+                                runCatching { TmdbLogoApi.load(tmdbId, isMovieType) }.getOrNull()
+                            }
+                    } else {
+                        null
+                    }
                 buildPayload(
                     full = detail,
                     episodes = episodes,
                     scores = scores,
                     trailers = trailers,
+                    aniZip = aniZipInfo,
+                    aniZipResolved = aniZipInfo != null,
+                    clearLogoUrl = clearLogo,
                 )
             }
         },
@@ -374,11 +405,17 @@ class DetailViewModel(
             val episodes = Api.peekEpisodes(animeId)
             if (full != null && episodes != null) {
                 val movieId = full.movie?.id?.takeIf { it.isNotBlank() } ?: animeId
+                val cachedAniZip = AniZip.peek(movieId) ?: AniZip.peek(animeId)
+                val isMovieType = full.movie?.type.equals("Movie", ignoreCase = true)
+                val cachedLogo = TmdbLogoApi.peek(cachedAniZip?.mappings?.tmdbId, isMovieType)
                 buildPayload(
                     full = full,
                     episodes = episodes,
                     scores = AnimeScoreCache.peek(movieId, animeId) ?: AnimeScoreInfo(),
                     trailers = Api.peekTrailers(movieId) ?: Api.peekTrailers(animeId).orEmpty(),
+                    aniZip = cachedAniZip,
+                    aniZipResolved = cachedAniZip != null,
+                    clearLogoUrl = cachedLogo,
                 )
             } else {
                 null
@@ -399,8 +436,17 @@ class DetailViewModel(
         )
     val side: StateFlow<SideContentUi> = _side.asStateFlow()
 
-    private val _aniZip = MutableStateFlow<AniZipInfo?>(null)
+    private val _aniZip = MutableStateFlow(AniZip.peek(animeId))
     val aniZip: StateFlow<AniZipInfo?> = _aniZip.asStateFlow()
+
+    private val _clearLogoUrl =
+        MutableStateFlow(
+            TmdbLogoApi.peek(
+                AniZip.peek(animeId)?.mappings?.tmdbId,
+                Api.peekDetail(animeId)?.movie?.type.equals("Movie", ignoreCase = true),
+            ),
+        )
+    val clearLogoUrl: StateFlow<String?> = _clearLogoUrl.asStateFlow()
 
     private val _episodeFlags = MutableStateFlow(TenraiEpisodeFlags())
     val episodeFlags: StateFlow<TenraiEpisodeFlags> = _episodeFlags.asStateFlow()
@@ -423,6 +469,7 @@ class DetailViewModel(
     }
 
     private var aniZipJob: Job? = null
+    private var clearLogoJob: Job? = null
     private var episodeFlagsJob: Job? = null
     private var aniZipLoadedId: String? = null
     private var flagsLoadedId: String? = null
@@ -465,7 +512,11 @@ class DetailViewModel(
         seeded = true
         val latestNow =
             initial.mapNotNull { it.index?.toIntOrNull() }.maxOrNull() ?: initial.size
+        if (!payload.clearLogoUrl.isNullOrBlank()) {
+            _clearLogoUrl.value = payload.clearLogoUrl
+        }
         applyExtraMetadata(payload)
+        resolveClearLogo(payload.aniZip ?: _aniZip.value, payload.movie?.type)
         if (payload.scores.malLoaded || payload.scores.aniListLoaded) {
             _scores.value = payload.scores
         }
@@ -674,7 +725,34 @@ class DetailViewModel(
         aniZipJob?.cancel()
         aniZipJob =
             viewModelScope.launch {
-                loadAniZipWithTenrai(movieId, force = force) { _aniZip.value = it }
+                loadAniZipWithTenrai(movieId, force = force) { info ->
+                    if (info != null || _aniZip.value == null) {
+                        _aniZip.value = info
+                    }
+                    val movieType = (state.value as? UiState.Ready)?.value?.movie?.type
+                    resolveClearLogo(info, movieType)
+                }
+            }
+    }
+
+    private fun resolveClearLogo(
+        info: AniZipInfo?,
+        movieType: String?,
+    ) {
+        val tmdbId = info?.mappings?.tmdbId?.takeIf { it.isNotBlank() } ?: return
+        val isMovie = movieType.equals("Movie", ignoreCase = true)
+        TmdbLogoApi.peek(tmdbId, isMovie)?.let {
+            _clearLogoUrl.value = it
+            return
+        }
+        if (!_clearLogoUrl.value.isNullOrBlank()) return
+        clearLogoJob?.cancel()
+        clearLogoJob =
+            viewModelScope.launch {
+                val url = runCatching { TmdbLogoApi.load(tmdbId, isMovie) }.getOrNull()
+                if (!url.isNullOrBlank()) {
+                    _clearLogoUrl.value = url
+                }
             }
     }
 
@@ -1062,6 +1140,7 @@ class DetailViewModel(
             trailers: List<Trailer> = emptyList(),
             aniZip: AniZipInfo? = null,
             aniZipResolved: Boolean = false,
+            clearLogoUrl: String? = null,
             episodeFlags: TenraiEpisodeFlags = TenraiEpisodeFlags(),
             episodeFlagsResolved: Boolean = false,
         ): DetailPayload {
@@ -1084,6 +1163,7 @@ class DetailViewModel(
                 trailers = trailers,
                 aniZip = aniZip,
                 aniZipResolved = aniZipResolved,
+                clearLogoUrl = clearLogoUrl,
                 episodeFlags = episodeFlags,
                 episodeFlagsResolved = episodeFlagsResolved,
             )

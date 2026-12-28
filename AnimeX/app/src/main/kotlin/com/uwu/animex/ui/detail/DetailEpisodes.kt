@@ -145,6 +145,7 @@ internal fun EpisodeListContent(
         viewModel.loadAniZip(movie?.id)
         viewModel.loadEpisodeFlags(movie?.id)
     }
+    val clearLogoUrl by viewModel.clearLogoUrl.collectAsStateWithLifecycle()
     val homeLayout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled = homeLayout.isVisible(HomeSection.Cuplix)
     val episodes = episodeUi.episodes.ifEmpty { initialEpisodes }
@@ -681,7 +682,7 @@ internal fun EpisodeListContent(
                             onOpenMovieContributors = onOpenMovieContributors,
                             scores = scores,
                             syncSource = source,
-                            clearLogoUrl = aniZip?.clearLogos?.firstOrNull()?.url,
+                            clearLogoUrl = clearLogoUrl,
                             onOpen = onOpen,
                             snackbar = snackbar,
                         )

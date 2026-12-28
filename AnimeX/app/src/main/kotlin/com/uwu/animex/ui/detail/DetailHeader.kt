@@ -36,16 +36,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
@@ -136,6 +139,15 @@ internal fun Header(
                 keepPrevious = true,
             )
             if (!clearLogoUrl.isNullOrBlank()) {
+                val ctx = LocalContext.current
+                val logoReq =
+                    remember(clearLogoUrl, ctx) {
+                        ImageRequest
+                            .Builder(ctx)
+                            .data(clearLogoUrl)
+                            .crossfade(false)
+                            .build()
+                    }
                 var logoLoaded by remember(clearLogoUrl) { mutableStateOf(false) }
                 var logoFailed by remember(clearLogoUrl) { mutableStateOf(false) }
                 if (!logoFailed) {
@@ -152,15 +164,15 @@ internal fun Header(
                         )
                     }
                     AsyncImage(
-                        model = clearLogoUrl,
+                        model = logoReq,
                         contentDescription = m.title.orEmpty(),
                         contentScale = ContentScale.Fit,
-                        alignment = Alignment.BottomStart,
+                        alignment = Alignment.BottomCenter,
                         onSuccess = { logoLoaded = true },
                         onError = { logoFailed = true },
                         modifier =
                             Modifier
-                                .align(Alignment.BottomStart)
+                                .align(Alignment.BottomCenter)
                                 .padding(horizontal = 16.dp, vertical = 14.dp)
                                 .fillMaxWidth(0.68f)
                                 .heightIn(max = 68.dp),

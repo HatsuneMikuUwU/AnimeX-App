@@ -10,6 +10,7 @@ import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.allowHardware
 import coil3.request.crossfade
+import coil3.svg.SvgDecoder
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.ui.common.AppMotion
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ object AnimeXImageLoader {
                 } else {
                     add(GifDecoder.Factory())
                 }
+                add(SvgDecoder.Factory())
             }.allowHardware(true)
             .memoryCache {
                 MemoryCache

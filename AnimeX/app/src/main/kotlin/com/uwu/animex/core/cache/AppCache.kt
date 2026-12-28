@@ -13,6 +13,7 @@ import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarRepo
 import com.uwu.animex.data.api.TenraiApi
+import com.uwu.animex.data.api.TmdbLogoApi
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
 import com.uwu.animex.data.manra.ManraApi
@@ -56,6 +57,7 @@ object AppCache {
         Translator.init(app)
         AnimeThemesApi.init(app)
         AnimeNewsApi.init(app)
+        TmdbLogoApi.init(app)
     }
 
     fun trimMemory(
@@ -101,6 +103,7 @@ object AppCache {
             val _ = runCatching { Translator.trim() }
             val _ = runCatching { AnimeThemesApi.trim() }
             val _ = runCatching { AnimeNewsApi.trim() }
+            val _ = runCatching { TmdbLogoApi.trim() }
             val _ = runCatching { ClipMediaCache.trim(app) }
             val _ = runCatching { trimAniListPublicCache() }
             val _ = runCatching { trimStaleUpdates(app) }
@@ -131,6 +134,7 @@ object AppCache {
             Translator.clearCache()
             AnimeThemesApi.clearCache()
             AnimeNewsApi.clearCache()
+            TmdbLogoApi.clearCache()
             SimilarRepo.clearCache()
             AnimeScoreCache.clearCache()
             TenraiApi.clearCache()

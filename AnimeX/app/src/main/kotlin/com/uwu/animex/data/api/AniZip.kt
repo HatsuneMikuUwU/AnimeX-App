@@ -69,13 +69,6 @@ data class AniZipInfo(
             val banner = images.filter { it.coverType.equals("Banner", ignoreCase = true) }
             return fanart + banner
         }
-
-    val clearLogos: List<AniZipImage>
-        get() =
-            images.filter {
-                it.coverType.equals("Clearlogo", ignoreCase = true) ||
-                    it.coverType.equals("Logo", ignoreCase = true)
-            }
 }
 
 object AniZip {
@@ -577,6 +570,15 @@ object AniZip {
             )
         }
         return Download(info, failed, lookupMissed)
+    }
+
+    fun peek(movieId: String?): AniZipInfo? {
+        if (movieId.isNullOrBlank()) return null
+        cached(movieId)?.let { return it.value }
+        val f = fileFor(movieId)?.takeIf { it.isFile } ?: return null
+        val decoded = runCatching { decode(f.readText()) }.getOrNull() ?: return null
+        cachePut(movieId, decoded, HIT_TTL_MS)
+        return decoded
     }
 
     suspend fun load(movieId: String?): AniZipInfo? {
