@@ -214,7 +214,6 @@ private fun YouTubeRecommendationCard(
                 OverlayChip(
                     text = matchLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                    compact = true,
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
                     cornerRadius = 6.dp,
@@ -226,7 +225,6 @@ private fun YouTubeRecommendationCard(
                     text = scoreLabel.removePrefix("★").trim(),
                     iconTint = cs.onSecondaryContainer,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                    compact = true,
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
                     cornerRadius = 6.dp,

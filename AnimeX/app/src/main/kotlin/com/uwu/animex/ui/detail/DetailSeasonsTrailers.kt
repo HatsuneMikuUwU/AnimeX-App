@@ -64,7 +64,6 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Layers
 import io.github.wolfeleo2.solaricons.lineduotone.Play
-import io.github.wolfeleo2.solaricons.lineduotone.Star
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
@@ -131,7 +130,6 @@ internal fun SeasonCard(
         movie.season?.takeIf { it.isNotBlank() }?.let(AppStrings::animeSeason)
             ?: movie.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType)
     val titleText = movie.title?.takeIf { it.isNotBlank() } ?: seasonLabel ?: "—"
-    val scoreLabel = movie.score?.takeIf { it.isNotBlank() }?.replace('.', ',')
     val metaChips =
         listOfNotNull(
             movie.type
@@ -173,7 +171,6 @@ internal fun SeasonCard(
                 OverlayChip(
                     text = seasonLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                    compact = true,
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
                     cornerRadius = 6.dp,
@@ -183,21 +180,8 @@ internal fun SeasonCard(
                 OverlayChip(
                     text = AppStrings.get(R.string.str_currently_open),
                     modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                    compact = true,
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
-                    cornerRadius = 6.dp,
-                )
-            }
-            if (scoreLabel != null) {
-                OverlayChip(
-                    icon = SolarIcons.LineDuotone.Star.imageVector,
-                    text = scoreLabel,
-                    iconTint = cs.tertiary,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                    compact = true,
-                    containerColor = cs.surface.copy(alpha = 0.85f),
-                    contentColor = cs.onSurface,
                     cornerRadius = 6.dp,
                 )
             }
