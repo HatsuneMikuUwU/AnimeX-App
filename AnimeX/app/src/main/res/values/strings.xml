@@ -105,7 +105,7 @@
     <string name="settings_restore">Restore data</string>
     <string name="settings_restore_subtitle">Restore from backup, merged with current data</string>
     <string name="settings_restore_dialog_title">Restore from backup?</string>
-    <string name="settings_restore_dialog_body">Backup data (bookmarks, history, progress, settings) merges with current data. Matching IDs are overwritten. MAL login &amp; offline downloads aren't included.</string>
+    <string name="settings_restore_dialog_body">Backup data (bookmarks, history, progress, settings) merges with current data. Matching IDs are overwritten. MAL login &amp; offline downloads aren\'t included.</string>
     <string name="settings_restore_done">Restore complete, %1$d items restored</string>
     <string name="settings_restore_failed">Failed to restore: %1$s</string>
     <string name="settings_clear_cache">Clear cache</string>
@@ -1383,7 +1383,7 @@
     <string name="str_discord_rpc_episode_title">Show episode title</string>
     <string name="str_discord_rpc_episode_title_desc">Include episode title</string>
     <string name="str_discord_rpc_login_title">Connect Discord</string>
-    <string name="str_discord_rpc_login_desc">Link Discord to show what you're watching.</string>
+    <string name="str_discord_rpc_login_desc">Link Discord to show what you\'re watching.</string>
     <string name="str_discord_rpc_login_oauth">Sign in with Discord</string>
     <string name="fmt_discord_rpc_connected">Connected as %1$s</string>
     <string name="str_discord_rpc_login_failed">Discord sign-in failed</string>
