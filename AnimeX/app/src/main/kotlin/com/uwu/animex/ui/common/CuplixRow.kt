@@ -46,7 +46,6 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Like
 import io.github.wolfeleo2.solaricons.lineduotone.ListOrdered
-import io.github.wolfeleo2.solaricons.lineduotone.Play
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
@@ -144,21 +143,11 @@ fun CuplixCard(
                         ),
                     ),
             )
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.48f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    SolarIcons.LineDuotone.Play.imageVector,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            PlayOverlayBadge(
+                modifier = Modifier.align(Alignment.Center),
+                size = 44.dp,
+                iconSize = 22.dp,
+            )
             val hideStats = rememberHideStats()
             val badgeContent: Pair<ImageVector, String>? =
                 when (badge) {
