@@ -561,7 +561,7 @@ private fun ManraInfoTab(
     val likesDigits = d.likes.filter { it.isDigit() }.ifBlank { d.likes }
     val stripPalette =
         listOf(
-            cs.primaryContainer to cs.onPrimary,
+            cs.primaryContainer to cs.onPrimaryContainer,
             cs.secondaryContainer to cs.onSecondaryContainer,
             cs.tertiaryContainer to cs.onTertiaryContainer,
         )

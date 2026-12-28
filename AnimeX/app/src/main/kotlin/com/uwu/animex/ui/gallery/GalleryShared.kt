@@ -544,7 +544,7 @@ internal fun ArtworkViewerDialog(
                                 },
                             contentColor =
                                 if (artwork.isLiked) {
-                                    MaterialTheme.colorScheme.onPrimary
+                                    MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
                                     Color.White
                                 },
@@ -633,7 +633,7 @@ internal fun ArtworkViewerDialog(
                         if (saving) {
                             AppLoadingIndicator(
                                 Modifier.size(18.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         } else {
                             Icon(
