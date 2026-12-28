@@ -14,59 +14,70 @@ enum class AppIcon(
     private val labelProvider: () -> String,
     @param:AnyRes val backgroundRes: Int,
     @param:AnyRes val foregroundRes: Int,
+    @param:AnyRes val launcherIconRes: Int,
 ) {
     DEFAULT(
-        aliasName = ".LauncherDefault",
+        aliasName = "com.uwu.animex.MainActivity_Default",
         labelProvider = { AppStrings.get(R.string.str_default) },
         backgroundRes = R.mipmap.ic_launcher_background,
         foregroundRes = R.mipmap.ic_launcher_foreground,
+        launcherIconRes = R.mipmap.ic_launcher,
     ),
     MIDNIGHT(
-        aliasName = ".LauncherMidnight",
+        aliasName = "com.uwu.animex.MainActivity_Midnight",
         labelProvider = { "Midnight" },
         backgroundRes = R.mipmap.ic_launcher_midnight_background,
         foregroundRes = R.mipmap.ic_launcher_midnight_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_midnight,
     ),
     SAKURA(
-        aliasName = ".LauncherSakura",
+        aliasName = "com.uwu.animex.MainActivity_Sakura",
         labelProvider = { "Sakura" },
         backgroundRes = R.mipmap.ic_launcher_sakura_background,
         foregroundRes = R.mipmap.ic_launcher_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_sakura,
     ),
     MIKU(
-        aliasName = ".LauncherMiku",
+        aliasName = "com.uwu.animex.MainActivity_Miku",
         labelProvider = { "Miku" },
         backgroundRes = R.mipmap.ic_launcher_miku_background,
         foregroundRes = R.mipmap.ic_launcher_miku_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_miku,
     ),
     CYBERPUNK(
-        aliasName = ".LauncherCyberpunk",
+        aliasName = "com.uwu.animex.MainActivity_Cyberpunk",
         labelProvider = { "Cyberpunk" },
         backgroundRes = R.mipmap.ic_launcher_cyberpunk_background,
         foregroundRes = R.mipmap.ic_launcher_cyberpunk_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_cyberpunk,
     ),
     SUNSET(
-        aliasName = ".LauncherSunset",
+        aliasName = "com.uwu.animex.MainActivity_Sunset",
         labelProvider = { "Sunset" },
         backgroundRes = R.mipmap.ic_launcher_sunset_background,
         foregroundRes = R.mipmap.ic_launcher_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_sunset,
     ),
     CRIMSON(
-        aliasName = ".LauncherCrimson",
+        aliasName = "com.uwu.animex.MainActivity_Crimson",
         labelProvider = { "Crimson" },
         backgroundRes = R.mipmap.ic_launcher_crimson_background,
         foregroundRes = R.mipmap.ic_launcher_crimson_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_crimson,
     ),
-    MONOCHROME(
-        aliasName = ".LauncherMonochrome",
-        labelProvider = { "Monochrome" },
-        backgroundRes = R.mipmap.ic_launcher_monochrome_background,
-        foregroundRes = R.mipmap.ic_launcher_monochrome_foreground,
+    MINIMAL(
+        aliasName = "com.uwu.animex.MainActivity_Minimal",
+        labelProvider = { "Minimal" },
+        backgroundRes = R.mipmap.ic_launcher_minimal_background,
+        foregroundRes = R.mipmap.ic_launcher_minimal_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_minimal,
     ),
     ;
 
     val label: String
         get() = labelProvider()
+
+    fun componentName(context: Context): ComponentName = ComponentName(context.packageName, aliasName)
 }
 
 object AppIconManager {
@@ -74,45 +85,35 @@ object AppIconManager {
     val selected: StateFlow<AppIcon> = _selected.asStateFlow()
 
     fun syncFromSystem(context: Context): AppIcon {
-        val detected = detectActiveIcon(context)
+        val detected = getCurrentIcon(context)
         _selected.value = detected
         return detected
     }
 
-    fun apply(context: Context, target: AppIcon): Boolean {
+    fun getCurrentIcon(context: Context): AppIcon {
         val pm = context.packageManager
-        val pkg = context.packageName
-        if (detectActiveIcon(context) == target) {
-            _selected.value = target
-            return false
-        }
-        // Enable the target alias first so there is never a moment with zero launcher entries.
-        pm.setComponentEnabledSetting(
-            ComponentName(pkg, pkg + target.aliasName),
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP,
-        )
-        for (icon in AppIcon.entries) {
-            if (icon == target) continue
+        return AppIcon.entries.firstOrNull { icon ->
+            pm.getComponentEnabledSetting(icon.componentName(context)) ==
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } ?: AppIcon.DEFAULT
+    }
+
+    fun setIcon(context: Context, icon: AppIcon) {
+        val pm = context.packageManager
+        // Disable all aliases first without killing, then enable the selected alias with flag 0
+        // so the launcher immediately refreshes the icon (matches Morphe Manager).
+        AppIcon.entries.forEach { otherIcon ->
             pm.setComponentEnabledSetting(
-                ComponentName(pkg, pkg + icon.aliasName),
+                otherIcon.componentName(context),
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP,
             )
         }
-        _selected.value = target
-        return true
-    }
-
-    private fun detectActiveIcon(context: Context): AppIcon {
-        val pm = context.packageManager
-        val pkg = context.packageName
-        for (icon in AppIcon.entries) {
-            val state = pm.getComponentEnabledSetting(ComponentName(pkg, pkg + icon.aliasName))
-            if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
-                return icon
-            }
-        }
-        return AppIcon.DEFAULT
+        pm.setComponentEnabledSetting(
+            icon.componentName(context),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            0,
+        )
+        _selected.value = icon
     }
 }

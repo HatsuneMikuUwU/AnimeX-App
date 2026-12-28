@@ -1540,6 +1540,7 @@
     <string name="gallery_cover_clear_logo_ja">Japanese logo</string>
     <string name="gallery_cover_clear_logo_en">English logo</string>
     <string name="str_app_icon">App Icon</string>
-    <string name="str_app_icon_sheet_desc">Choose a custom launcher icon. Your home screen may take a moment to update.</string>
-    <string name="fmt_app_icon_changed">App icon changed to %1$s</string>
+    <string name="str_app_icon_change_title">Change app icon?</string>
+    <string name="fmt_app_icon_change_desc">Switch app icon to %1$s. The app will restart briefly to apply the change.</string>
+    <string name="str_app_icon_change_confirm">Change</string>
 </resources>
