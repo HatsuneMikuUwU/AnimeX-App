@@ -42,7 +42,7 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
     <string name="settings_auto_translate">Auto translate</string>
-    <string name="settings_auto_translate_subtitle">Automatically translate episode titles, descriptions, background info, and anime news, and hide the translate button</string>
+    <string name="settings_auto_translate_subtitle">Auto-translate titles, synopses, info &amp; news</string>
 
     <!-- Settings group titles -->
     <string name="settings_accounts">Accounts</string>
@@ -63,13 +63,13 @@
     <string name="settings_loading_wait">Hang on a second…</string>
     <string name="settings_mal_login">Log in to MAL</string>
     <string name="settings_mal_profile_subtitle">Tap to view your MAL profile</string>
-    <string name="settings_mal_connect_subtitle">Sync your watch progress with your MAL list</string>
+    <string name="settings_mal_connect_subtitle">Sync watch progress with MAL</string>
     <string name="settings_anilist_login">Log in to AniList</string>
     <string name="settings_anilist_profile_subtitle">Tap to view your AniList profile</string>
     <string name="settings_animein_connect_subtitle">Sync favorites &amp; community</string>
     <string name="settings_animein_login">Log in to Animein</string>
     <string name="settings_animein_profile_subtitle">Tap to view your Animein profile</string>
-    <string name="settings_anilist_connect_subtitle">Sync your watch progress with your AniList</string>
+    <string name="settings_anilist_connect_subtitle">Sync watch progress with AniList</string>
     <string name="settings_sync_local">Local</string>
 
     <!-- Home settings -->
@@ -82,30 +82,30 @@
     <string name="settings_home_reset_default">Reset to default</string>
 
     <!-- Notifications settings -->
-    <string name="settings_notif_permission_denied">Notification permission denied. Please enable it in system settings</string>
+    <string name="settings_notif_permission_denied">Notification permission denied. Enable it in system settings.</string>
     <string name="settings_notif_background">Background notifications</string>
-    <string name="settings_notif_system_disabled">AnimeX notifications are currently turned off in system settings</string>
-    <string name="settings_notif_fcm_subtitle">App updates via Google Push, new episodes alerted at airtime</string>
-    <string name="settings_notif_no_fcm_subtitle">New episodes alerted at airtime. App update alerts require Google Play Services</string>
+    <string name="settings_notif_system_disabled">Notifications disabled in system settings</string>
+    <string name="settings_notif_fcm_subtitle">Updates via Google Push, episodes at airtime</string>
+    <string name="settings_notif_no_fcm_subtitle">Episode alerts at airtime; app updates need Play Services</string>
     <string name="settings_notif_prereleases">Include beta versions</string>
-    <string name="settings_notif_prereleases_subtitle">Get notified about beta releases, not just stable builds</string>
-    <string name="settings_notif_new_episodes_subtitle">Alerts when your selected anime episodes air on schedule</string>
-    <string name="settings_notif_discussions_subtitle">Alerts for new comments in followed discussions and replies to your comments</string>
+    <string name="settings_notif_prereleases_subtitle">Include beta release alerts</string>
+    <string name="settings_notif_new_episodes_subtitle">Alerts when followed anime episodes air</string>
+    <string name="settings_notif_discussions_subtitle">Alerts for new comments &amp; replies in discussions</string>
     <string name="settings_notif_system_settings">System notification settings</string>
-    <string name="settings_notif_system_settings_subtitle">Manage sound, vibration, and notification channels</string>
+    <string name="settings_notif_system_settings_subtitle">Manage sound, vibration &amp; channels</string>
 
     <!-- Storage & backup -->
-    <string name="settings_downloads_subtitle">Episodes downloaded for offline viewing</string>
+    <string name="settings_downloads_subtitle">Watch downloaded episodes offline</string>
     <string name="settings_backup">Backup data</string>
     <string name="settings_backup_processing">Processing…</string>
-    <string name="settings_backup_subtitle">Save bookmarks, history, watch progress, and settings to a single file</string>
+    <string name="settings_backup_subtitle">Save bookmarks, history, progress &amp; settings to 1 file</string>
     <string name="settings_backup_done">Backup complete, %1$d items saved</string>
     <string name="settings_backup_failed">Failed to create backup: %1$s</string>
     <string name="settings_unknown_error">unknown error</string>
     <string name="settings_restore">Restore data</string>
-    <string name="settings_restore_subtitle">Restore from a backup file and merge with your existing data</string>
+    <string name="settings_restore_subtitle">Restore from backup, merged with current data</string>
     <string name="settings_restore_dialog_title">Restore from backup?</string>
-    <string name="settings_restore_dialog_body">Bookmarks, history, watch progress, episode alerts, appearance settings, and player settings from the backup will be merged with your current data. Items with the same ID will be overwritten by the backup. MAL login and offline downloads are not included.</string>
+    <string name="settings_restore_dialog_body">Backup data (bookmarks, history, progress, settings) merges with current data. Matching IDs are overwritten. MAL login &amp; offline downloads aren't included.</string>
     <string name="settings_restore_done">Restore complete, %1$d items restored</string>
     <string name="settings_restore_failed">Failed to restore: %1$s</string>
     <string name="settings_clear_cache">Clear cache</string>
@@ -113,16 +113,16 @@
     <string name="settings_clear_cache_size_subtitle">Posters and API data · %1$s</string>
     <string name="settings_clear_cache_subtitle">Posters and API data</string>
     <string name="settings_clear_cache_dialog_title">Clear all cache?</string>
-    <string name="settings_clear_cache_dialog_body">Cached posters and API data will be deleted and re-downloaded when needed. Bookmarks, watch history, and MAL login remain safe.</string>
+    <string name="settings_clear_cache_dialog_body">Cached posters and API data will be deleted. Bookmarks, watch history, and MAL login stay safe.</string>
     <string name="settings_clear_cache_done">Cache cleared, %1$s freed</string>
     <string name="settings_clear_cache_failed">Failed to clear cache</string>
 
     <!-- About -->
     <string name="settings_about_animex">About AnimeX</string>
-    <string name="settings_about_animex_subtitle">Version %1$s, source code, release notes, and issue reporting</string>
+    <string name="settings_about_animex_subtitle">Version %1$s, source code &amp; release notes</string>
     <string name="settings_telegram_subtitle">Tap to join the Telegram channel</string>
     <string name="settings_support_dev">Support developer</string>
-    <string name="settings_support_dev_subtitle">Tap to support AnimeX development via Telegram</string>
+    <string name="settings_support_dev_subtitle">Support AnimeX development on Telegram</string>
 
     <!-- Extracted app strings -->
     <string name="fmt_ago">%1$s %2$s ago</string>
@@ -149,7 +149,7 @@
     <string name="fmt_favorites">%1$s favorites</string>
     <string name="fmt_for_tab_bar_toolbar_and_search">%1$s for tab bar, toolbar, and search bar</string>
     <string name="fmt_is_not_in_the_catalog_yet">\"%1$s\" is not in the catalog yet</string>
-    <string name="fmt_it_s_season_special_background_active">It\'s %1$s season, special background active until %2$s</string>
+    <string name="fmt_it_s_season_special_background_active">%1$s season, special background until %2$s</string>
     <string name="fmt_items">%1$s items</string>
     <string name="fmt_joined_since">Joined since %1$s</string>
     <string name="fmt_last_known_episode">Last known episode: %1$s</string>
@@ -239,10 +239,10 @@
     <string name="str_add">Add</string>
     <string name="str_add_a_comment">Add a comment...</string>
     <string name="str_add_to_favorites">Add to favorites</string>
-    <string name="str_adjust_card_width_in_home_rows">"Adjust card width in home rows (Continue Watching, New Episodes, Trending, etc.). "</string>
+    <string name="str_adjust_card_width_in_home_rows">"Adjust card width on the home screen. "</string>
     <string name="str_adjust_image">Adjust image</string>
-    <string name="str_adjust_ui_size_to_match_your">Adjust UI size to match your device screen width</string>
-    <string name="str_adjusts_text_size_only_on_top">"Adjusts text size only, on top of display scale and system font size. "</string>
+    <string name="str_adjust_ui_size_to_match_your">Match UI size to screen width</string>
+    <string name="str_adjusts_text_size_only_on_top">"Adjusts text size on top of system scale. "</string>
     <string name="str_airing_period">Airing period</string>
     <string name="str_airing_start">Airing start</string>
     <string name="str_all_anime_in_continue_watching_will">All anime in Continue Watching will be removed from the list.</string>
@@ -272,7 +272,7 @@
     <string name="str_api_domain_is_not_ready_yet">API domain is not ready yet</string>
     <string name="str_api_domain_must_not_contain_a">API domain must not contain a query or fragment</string>
     <string name="str_app_configuration_is_incomplete">App configuration is incomplete.</string>
-    <string name="str_app_theme_will_be_based_on">App theme will be based on the chosen color</string>
+    <string name="str_app_theme_will_be_based_on">Theme follows your chosen color</string>
     <string name="str_apply">Apply</string>
     <string name="str_april" translatable="false">April</string>
     <string name="str_audio_focus">Audio focus</string>
@@ -284,11 +284,11 @@
     <string name="str_auto_skip_recap">Auto-skip recap</string>
     <string name="str_auto_sync">Auto sync</string>
     <string name="str_automatic_from_base_color">Automatic from base color</string>
-    <string name="str_automatically_pause_video_when_another_app">Automatically pause video when another app (music, call) plays audio</string>
-    <string name="str_automatically_skip_endings_when_aniskip_markers">Automatically skip endings when AniSkip markers are detected</string>
-    <string name="str_automatically_skip_openings_when_aniskip_markers">Automatically skip openings when AniSkip markers are detected</string>
-    <string name="str_automatically_skip_recaps_when_aniskip_markers">Automatically skip recaps when AniSkip markers are detected</string>
-    <string name="str_automatically_try_another_quality_if_video">Automatically try another quality if video fails</string>
+    <string name="str_automatically_pause_video_when_another_app">Auto-pause when another app plays audio</string>
+    <string name="str_automatically_skip_endings_when_aniskip_markers">Auto-skip endings (AniSkip)</string>
+    <string name="str_automatically_skip_openings_when_aniskip_markers">Auto-skip openings (AniSkip)</string>
+    <string name="str_automatically_skip_recaps_when_aniskip_markers">Auto-skip recaps (AniSkip)</string>
+    <string name="str_automatically_try_another_quality_if_video">Auto-try another quality on error</string>
     <string name="str_autoplay_next_episode">Autoplay next episode</string>
     <string name="str_autoplay_off">Autoplay off</string>
     <string name="str_autoplay_on">Autoplay on</string>
@@ -297,7 +297,7 @@
     <string name="str_background_changes_automatically_on_schedule">Background changes automatically on schedule</string>
     <string name="str_background_parallax">Background parallax</string>
     <string name="str_background_playback">Background playback</string>
-    <string name="str_background_shifts_smoothly_as_you_tilt">Background shifts smoothly as you tilt your phone</string>
+    <string name="str_background_shifts_smoothly_as_you_tilt">Background shifts as you tilt phone</string>
     <string name="str_bar_effect">Bar effect</string>
     <string name="str_base_color">Base color</string>
     <string name="str_battery_saver_may_interrupt_animex_downloads">"Battery saver may interrupt AnimeX downloads when the screen is off or the app is in the background. "</string>
@@ -317,7 +317,7 @@
     <string name="str_cannot_write_to_download_folder">Cannot write to download folder</string>
     <string name="str_categories">Categories</string>
     <string name="str_change_random_background">Change random background</string>
-    <string name="str_changes_preview_live_as_you_drag">Changes preview live as you drag the slider. Posters inside cards adjust too.</string>
+    <string name="str_changes_preview_live_as_you_drag">Changes preview live as you drag.</string>
     <string name="str_character_not_found">Character not found</string>
     <string name="str_characters">Characters</string>
     <string name="str_check_for_updates">Check for updates</string>
@@ -379,7 +379,7 @@
     <string name="str_continue_watching">Continue Watching</string>
     <string name="str_contrast">Contrast</string>
     <string name="str_copyrighted_materials_belong_to_third_party">copyrighted materials belong to third-party services and their respective owners.</string>
-    <string name="str_count_down_and_auto_play_the">Count down and auto-play the next episode when finished</string>
+    <string name="str_count_down_and_auto_play_the">Count down and play the next episode</string>
     <string name="str_create_new_account">Create new account</string>
     <string name="str_cuplix_history">Cuplix history</string>
     <string name="str_cuplix_history_cleared">Cuplix history cleared</string>
@@ -414,7 +414,7 @@
     <string name="str_display_scale">Display scale</string>
     <string name="str_doh_resolver_has_no_endpoint">DoH resolver has no endpoint</string>
     <string name="str_dots_breathing_in_a_wave">Dots breathing in a wave</string>
-    <string name="str_double_tap_hold_for_2x_swipe">Double tap, hold for 2x, swipe to seek / brightness / volume</string>
+    <string name="str_double_tap_hold_for_2x_swipe">Double-tap, hold 2x, swipe seek/volume/brightness</string>
     <string name="str_download">Download</string>
     <string name="str_download_complete">Download complete</string>
     <string name="str_download_episodes_from_the_detail_page">Download episodes from the detail page to watch offline.</string>
@@ -481,7 +481,7 @@
     <string name="str_failed_to_remove_from_anilist">Failed to remove from AniList</string>
     <string name="str_failed_to_remove_from_myanimelist">Failed to remove from MyAnimeList</string>
     <string name="str_failed_try_again">Failed, try again</string>
-    <string name="str_faster_or_minimal_player_control_animations">Faster or minimal player control animations</string>
+    <string name="str_faster_or_minimal_player_control_animations">Faster or minimal control animations</string>
     <string name="str_favorite_external_player">Favorite external player</string>
     <string name="str_favorites">Favorites</string>
     <string name="str_february">February</string>
@@ -509,8 +509,8 @@
     <string name="str_hide_from_status_lists">Hide from status lists</string>
     <string name="str_hide_password">Hide password</string>
     <string name="str_hide_replies">Hide replies</string>
-    <string name="str_hide_status_navigation_bars_while_watching">Hide status &amp; navigation bars while watching</string>
-    <string name="str_hide_view_and_favorite_counts_on">Hide view and favorite counts on cards and detail pages</string>
+    <string name="str_hide_status_navigation_bars_while_watching">Hide status &amp; nav bars while watching</string>
+    <string name="str_hide_view_and_favorite_counts_on">Hide view &amp; favorite counts</string>
     <string name="str_hide_views_favorites">Hide views &amp; favorites</string>
     <string name="str_high">High</string>
     <string name="str_highest_score">Highest score</string>
@@ -529,7 +529,7 @@
     <string name="str_january">January</string>
     <string name="str_july">July</string>
     <string name="str_june">June</string>
-    <string name="str_keep_audio_playing_when_the_screen">Keep audio playing when the screen is off or app is closed, with notification controls</string>
+    <string name="str_keep_audio_playing_when_the_screen">Keep playing audio with screen off or app closed</string>
     <string name="str_keep_downloads_running_smoothly">Keep downloads running smoothly</string>
     <string name="str_know_right_when_a_new_episode">Know right when a new episode airs</string>
     <string name="str_last_month">Last month</string>
@@ -537,8 +537,8 @@
     <string name="str_later">Later</string>
     <string name="str_latest">Latest</string>
     <string name="str_lava_blobs_rising_falling_and_merging">Lava blobs rising, falling, and merging</string>
-    <string name="str_left_remaining_time_right_current_position">Left = remaining time, right = current position</string>
-    <string name="str_left_volume_right_brightness_default_is">Left = volume, right = brightness (default is opposite)</string>
+    <string name="str_left_remaining_time_right_current_position">Left = remaining, right = current</string>
+    <string name="str_left_volume_right_brightness_default_is">Left = volume, right = brightness</string>
     <string name="str_let_s_watch">Let\'s watch</string>
     <string name="str_let_the_system_choose">Let the system choose</string>
     <string name="str_light_blue">Light Blue</string>
@@ -549,7 +549,7 @@
     <string name="str_loading_comments">Loading comments...</string>
     <string name="str_loading_replies">Loading replies...</string>
     <string name="str_lock">Lock</string>
-    <string name="str_lock_primary_secondary_tertiary_and_other">Lock primary, secondary, tertiary, and other palette roles to specific colors</string>
+    <string name="str_lock_primary_secondary_tertiary_and_other">Lock primary, secondary, tertiary, and other roles</string>
     <string name="str_log_in">Log in</string>
     <string name="str_log_in_first_to_comment">Log in first to comment</string>
     <string name="str_log_in_to_account">Log in to account</string>
@@ -638,7 +638,7 @@
     <string name="str_open">Open</string>
     <string name="str_open_anime">Open anime</string>
     <string name="str_open_anime_detail_page">Open anime detail page</string>
-    <string name="str_open_direct_streams_immediately_in_vlc">Open direct streams immediately in VLC/MX/etc. instead of here</string>
+    <string name="str_open_direct_streams_immediately_in_vlc">Open direct streams in external player (VLC/MX)</string>
     <string name="str_open_episode_list">Open episode list</string>
     <string name="str_open_with">Open with</string>
     <string name="str_opening_external_player">Opening external player…</string>
@@ -651,7 +651,7 @@
     <string name="str_personal_notes">Personal notes</string>
     <string name="str_pick_color_from_image">Pick color from image</string>
     <string name="str_pick_the_best_match">Pick the best match</string>
-    <string name="str_pick_your_own_color_or_extract">Pick your own color or extract from an image</string>
+    <string name="str_pick_your_own_color_or_extract">Pick a color or extract from image</string>
     <string name="str_plain_background_without_animation">Plain background without animation</string>
     <string name="str_play">Play</string>
     <string name="str_play_in_browser">Play in browser</string>
@@ -659,10 +659,10 @@
     <string name="str_player_gestures">Player gestures</string>
     <string name="str_popular">Popular</string>
     <string name="str_poster_size">Poster size</string>
-    <string name="str_prevent_audio_from_suddenly_playing_through">Prevent audio from suddenly playing through the speaker</string>
+    <string name="str_prevent_audio_from_suddenly_playing_through">Prevent sudden speaker playback</string>
     <string name="str_prevent_system_from_stopping_app">Prevent system from stopping app</string>
     <string name="str_profile_not_found">Profile not found</string>
-    <string name="str_pure_black_background_in_dark_mode">Pure black background in dark mode, saves battery on OLED screens</string>
+    <string name="str_pure_black_background_in_dark_mode">Pure black OLED background in dark mode</string>
     <string name="str_purple">Purple</string>
     <string name="str_quality">Quality</string>
     <string name="str_queued">Queued…</string>
@@ -718,7 +718,7 @@
     <string name="str_requires_android_13_or_higher">Requires Android 13 or higher</string>
     <string name="str_requires_android_14_or_higher">Requires Android 14 or higher</string>
     <string name="str_reset_all">Reset all</string>
-    <string name="str_restore_previous_brightness_and_volume_when">Restore previous brightness and volume when opening the player</string>
+    <string name="str_restore_previous_brightness_and_volume_when">Restore last brightness &amp; volume</string>
     <string name="str_resume">Resume</string>
     <string name="str_retry_cancelled">Retry cancelled</string>
     <string name="str_reverse_landscape">Reverse landscape</string>
@@ -735,7 +735,7 @@
     <string name="str_saved">Saved</string>
     <string name="str_saved_cuplix_2">Saved Cuplix</string>
     <string name="str_saved_cuplix_will_not_be_deleted">Saved Cuplix will not be deleted.</string>
-    <string name="str_scales_the_entire_app_ui_elements">"Scales the entire app UI (elements and text) on top of system display zoom. "</string>
+    <string name="str_scales_the_entire_app_ui_elements">"Scales app UI on top of system zoom. "</string>
     <string name="str_schedule_is_empty">Schedule is empty</string>
     <string name="str_score">Score</string>
     <string name="str_screen_orientation">Screen orientation</string>
@@ -757,15 +757,15 @@
     <string name="str_share_cuplix">Share Cuplix</string>
     <string name="str_share_episode">Share episode</string>
     <string name="str_shared_account_is_not_available_yet">Shared account is not available yet</string>
-    <string name="str_shorten_view_and_favorite_counts_e">Shorten view and favorite counts, e.g. 15,571 as 15.5k</string>
+    <string name="str_shorten_view_and_favorite_counts_e">Shorten view &amp; favorite counts (e.g. 15.5k)</string>
     <string name="str_show_center_loading_spinner">Show center loading spinner</string>
     <string name="str_show_less">Show less</string>
     <string name="str_show_loading_spinner_while_buffering">Show loading spinner while buffering</string>
     <string name="str_show_original_text">Show original text</string>
     <string name="str_show_password">Show password</string>
-    <string name="str_show_skip_opening_ending_and_recap">Show skip opening, ending, and recap buttons from AniSkip</string>
+    <string name="str_show_skip_opening_ending_and_recap">Show skip OP, ED &amp; recap buttons (AniSkip)</string>
     <string name="str_show_volume_brightness_as_percentage">Show volume &amp; brightness as percentage</string>
-    <string name="str_show_volume_brightness_indicators_on_opposite">Show volume &amp; brightness indicators on opposite sides of the screen</string>
+    <string name="str_show_volume_brightness_indicators_on_opposite">Show volume &amp; brightness on opposite sides</string>
     <string name="str_size">Size</string>
     <string name="str_skip_ending">Skip ending</string>
     <string name="str_skip_op">Skip OP</string>
@@ -773,7 +773,7 @@
     <string name="str_skip_recap">Skip recap</string>
     <string name="str_skip_this_version">Skip this version</string>
     <string name="str_sleep_timer">Sleep timer</string>
-    <string name="str_smoothly_animate_app_colors_when_changing">Smoothly animate app colors when changing scheme, mode, or palette style</string>
+    <string name="str_smoothly_animate_app_colors_when_changing">Animate color transitions on theme change</string>
     <string name="str_snow">Snow</string>
     <string name="str_snowflakes_drifting_in_the_wind">Snowflakes drifting in the wind</string>
     <string name="str_so_alerts_arrive_right_when_episodes">So alerts arrive right when episodes release, without delay.</string>
@@ -785,7 +785,7 @@
     <string name="str_source_code">Source code</string>
     <string name="str_source_not_ready_yet">Source not ready yet</string>
     <string name="str_space">Space</string>
-    <string name="str_special_backgrounds_for_halloween_christmas_and">Special backgrounds for Halloween, Christmas, and New Year</string>
+    <string name="str_special_backgrounds_for_halloween_christmas_and">Special backgrounds for Halloween, Christmas &amp; New Year</string>
     <string name="str_speed">Speed</string>
     <string name="str_video_effects">Video effects</string>
     <string name="str_standard">Standard</string>
@@ -797,12 +797,12 @@
     <string name="str_stop_watching">Stop watching</string>
     <string name="str_stretch">Stretch</string>
     <string name="str_studios">Studios</string>
-    <string name="str_subtle_vibration_when_tapping_buttons_cards">Subtle vibration when tapping buttons, cards, switches, sliders, menus, etc.</string>
+    <string name="str_subtle_vibration_when_tapping_buttons_cards">Subtle vibration on taps, switches &amp; menus</string>
     <string name="str_sunday">SUNDAY</string>
     <string name="str_swap_indicator_positions">Swap indicator positions</string>
     <string name="str_swap_volume_brightness_swipes">Swap volume &amp; brightness swipes</string>
     <string name="str_swipe_up">Swipe up</string>
-    <string name="str_swipe_volume_past_100_to_boost" formatted="false">Swipe volume past 100% to boost up to 200%. Lower it if audio distorts</string>
+    <string name="str_swipe_volume_past_100_to_boost" formatted="false">Swipe past 100% to boost volume to 200%</string>
     <string name="str_switch_quality_on_load_failure">Switch quality on load failure</string>
     <string name="str_sync_trackers">MAL &amp; AniList sync</string>
     <string name="str_synopsis">Synopsis</string>
@@ -836,8 +836,8 @@
     <string name="str_try_again">Try again</string>
     <string name="str_try_using_different_keywords">Try using different keywords.</string>
     <string name="str_tuesday">TUESDAY</string>
-    <string name="str_turn_off_dynamic_color_first_to">Turn off dynamic color first to change the color scheme</string>
-    <string name="str_turn_off_dynamic_color_first_to_2">Turn off dynamic color first to use a custom color</string>
+    <string name="str_turn_off_dynamic_color_first_to">Turn off dynamic color first</string>
+    <string name="str_turn_off_dynamic_color_first_to_2">Turn off dynamic color first</string>
     <string name="str_turn_off_new_episode_alerts">Turn off new episode alerts</string>
     <string name="str_turn_off_notifications">Turn off notifications</string>
     <string name="str_type_your_favorite_title_or_browse">Type your favorite title, or browse by category, studio, year, and type.</string>
@@ -862,7 +862,7 @@
     <string name="str_view_replies">View replies</string>
     <string name="str_voice_actors">Voice actors</string>
     <string name="str_volume_boost">Volume boost</string>
-    <string name="str_volume_or_brightness_swipe_shows_0">Volume or brightness swipe shows 0–100%</string>
+    <string name="str_volume_or_brightness_swipe_shows_0">Show 0–100% readout when swiping</string>
     <string name="str_want_to_join_the_comments">Want to join the comments?</string>
     <string name="str_watch_progress_and_anime_status_will">Watch progress and anime status will automatically sync to your MAL list.</string>
     <string name="str_watch_progress_status_and_ratings_will">"Watch progress, status, and ratings will automatically sync to your AniList. If "</string>
@@ -878,7 +878,7 @@
     <string name="str_wednesday">WEDNESDAY</string>
     <string name="str_what_s_new">What\'s new</string>
     <string name="str_when_an_episode_counts_as_watched">When an episode counts as watched</string>
-    <string name="str_when_enabled_app_colors_follow_your">When enabled, app colors follow your wallpaper (Material You)</string>
+    <string name="str_when_enabled_app_colors_follow_your">Follow wallpaper colors (Material You)</string>
     <string name="str_which_quality_do_you_prefer">Which quality do you prefer?</string>
     <string name="str_winter_holidays">Winter Holidays</string>
     <string name="str_write_comment">Write comment</string>
@@ -906,7 +906,7 @@
     <string name="str_custom_list">Custom list</string>
     <string name="str_password">Password</string>
     <string name="settings_disable_animein_account">Disable Animein account features</string>
-    <string name="settings_disable_animein_account_subtitle">Hide Animein profile, comments, discussions, server favorites &amp; history, Cuplix likes, and gallery uploads/votes</string>
+    <string name="settings_disable_animein_account_subtitle">Hide Animein profile, comments, discussions, favorites &amp; uploads</string>
     <string name="str_views">Views</string>
     <string name="str_duration">Duration</string>
     <string name="str_alternative_titles">Alternative titles</string>
@@ -1037,7 +1037,7 @@
     <string name="str_enable_animate_color_first">Enable animate color changes first</string>
     <string name="str_select_random_bg_first">Select Random animated background first</string>
     <string name="str_animein_account_disabled_reason">Animein account features are disabled</string>
-    <string name="str_login_for_discussion_notif">Log in first to enable discussion notifications</string>
+    <string name="str_login_for_discussion_notif">Log in first for discussion alerts</string>
     <string name="str_enable_bg_notif_first">Enable background notifications first</string>
     <string name="str_enable_app_updates_first">Enable app updates first</string>
     <string name="str_enable_gestures_first">Enable player gestures first</string>
@@ -1045,12 +1045,12 @@
     <string name="str_episode_filler" translatable="false">Filler</string>
     <string name="str_episode_recap" translatable="false">Recap</string>
     <string name="str_auto_skip_filler">Auto-skip filler episodes</string>
-    <string name="str_automatically_skip_filler_episodes_when_playing_next">Jump past filler episodes when going to the next episode</string>
+    <string name="str_automatically_skip_filler_episodes_when_playing_next">Skip filler episodes automatically</string>
     <string name="fmt_skip_filler_to_ep">Skip filler → Ep %1$s</string>
     <string name="str_progressive_blur" translatable="false">Progressive blur</string>
-    <string name="str_progressive_blur_desc">Gradually blur top and bottom bar edges as content scrolls underneath</string>
+    <string name="str_progressive_blur_desc">Gradual blur at top &amp; bottom edges on scroll</string>
     <string name="str_progressive_blur_radius">Progressive blur radius</string>
-    <string name="str_progressive_blur_radius_desc">Adjust blur intensity at full strength (0–60 dp). Changes preview live as you drag.</string>
+    <string name="str_progressive_blur_radius_desc">Adjust blur strength (0–60 dp). Previews live.</string>
     <string name="str_enable_progressive_blur_first">Enable progressive blur first</string>
     <string name="str_refresh_rate" translatable="false">Refresh rate</string>
     <string name="str_refresh_rate_auto">Automatic (system default)</string>
@@ -1129,7 +1129,7 @@
     <string name="gallery_poster_reset">Poster reset to default</string>
     <string name="gallery_cover_reset">Cover reset to default</string>
     <string name="settings_developer">Developer</string>
-    <string name="settings_admin_notify_subtitle">Locked · Enter admin code to send FCM push</string>
+    <string name="settings_admin_notify_subtitle">Locked · Enter admin code</string>
     <string name="settings_admin_notify_ready_subtitle">Unlocked · Tap to send notifications</string>
     <string name="admin_notify_title">Admin Notification</string>
     <string name="admin_notify_section_target">Type &amp; Target Topic</string>
@@ -1371,19 +1371,19 @@
     <string name="str_buffer_maximum">Maximum (8x, up to 128 MB)</string>
     <string name="str_discord_rpc">Discord Rich Presence</string>
     <string name="str_discord_rpc_enable">Enable Discord Rich Presence</string>
-    <string name="str_discord_rpc_enable_desc">Show your currently watching anime on your Discord profile</string>
+    <string name="str_discord_rpc_enable_desc">Show currently watching anime on Discord</string>
     <string name="str_discord_rpc_login_required">Connect a Discord account first</string>
     <string name="str_discord_rpc_account">Discord account</string>
     <string name="str_discord_rpc_connected">Connected</string>
     <string name="str_discord_rpc_not_connected">Not connected — tap to sign in</string>
     <string name="str_discord_rpc_timestamps">Show timestamps</string>
-    <string name="str_discord_rpc_timestamps_desc">Display elapsed and remaining episode time</string>
+    <string name="str_discord_rpc_timestamps_desc">Show elapsed &amp; remaining time</string>
     <string name="str_discord_rpc_artwork">Show anime poster</string>
     <string name="str_discord_rpc_artwork_desc">Display the anime poster artwork on Discord</string>
     <string name="str_discord_rpc_episode_title">Show episode title</string>
-    <string name="str_discord_rpc_episode_title_desc">Include the episode title alongside the episode number</string>
+    <string name="str_discord_rpc_episode_title_desc">Include episode title</string>
     <string name="str_discord_rpc_login_title">Connect Discord</string>
-    <string name="str_discord_rpc_login_desc">Authorize AnimeX via your Discord account to display what you are watching.</string>
+    <string name="str_discord_rpc_login_desc">Link Discord to show what you're watching.</string>
     <string name="str_discord_rpc_login_oauth">Sign in with Discord</string>
     <string name="fmt_discord_rpc_connected">Connected as %1$s</string>
     <string name="str_discord_rpc_login_failed">Discord sign-in failed</string>
@@ -1391,7 +1391,7 @@
     <string name="str_discord_rpc_connecting">Connecting…</string>
     <string name="str_discord_rpc_logout_title">Disconnect Discord?</string>
     <string name="str_discord_rpc_logout">Disconnect</string>
-    <string name="fmt_discord_rpc_logout_desc">Disconnect %1$s from Discord Rich Presence?</string>
+    <string name="fmt_discord_rpc_logout_desc">Disconnect %1$s from Discord?</string>
     <string name="str_producers">Producers</string>
     <string name="str_hashtag">Hashtag</string>
     <string name="str_adult_content">Adult (18+)</string>
@@ -1526,7 +1526,7 @@
     <string name="str_font_replace_from_storage">Replace Font</string>
     <string name="str_font_remove_custom">Remove custom font</string>
     <string name="fmt_font_import_success">Applied custom font: %1$s</string>
-    <string name="str_font_import_failed">Invalid font file. Please choose a valid .ttf or .otf file.</string>
+    <string name="str_font_import_failed">Invalid font. Choose a .ttf or .otf file.</string>
     <string name="str_themes_title">Opening &amp; Ending</string>
     <string name="str_theme_play_video">Play video</string>
     <string name="str_theme_play_audio">Audio only</string>
