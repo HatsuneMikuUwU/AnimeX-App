@@ -84,7 +84,7 @@ data class AnimeNewsArticle(
 
 object AnimeNewsApi {
     private const val CACHE_KEY = "all_news_v1"
-    private const val PAGE_SIZE = 20
+    private const val PAGE_SIZE = 30
     private const val MAX_HEAD_CHARS = 48_000
     private const val MAX_ARTICLE_CHARS = 160_000
     private const val SHORT_SUMMARY_THRESHOLD = 180
