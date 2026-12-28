@@ -69,6 +69,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.TmdbLogoApi
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.ArtworkOverrides
+import com.uwu.animex.data.local.ClearLogoMode
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
@@ -138,9 +139,9 @@ fun CoverGalleryScreen(
     var logoMenuOpen by remember { mutableStateOf(false) }
     val fabExpanded = isListScrollingUp(listState)
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
-    val clearLogoEnabled by ArtworkOverrides.clearLogoEnabled.collectAsStateWithLifecycle()
-    val clearLogoEnglish by ArtworkOverrides.clearLogoEnglish.collectAsStateWithLifecycle()
-    val clearLogoLang = if (clearLogoEnglish) "en" else "ja"
+    val logoMode = artworkOverrides[movieId]?.clearLogoMode ?: ClearLogoMode.OFF
+    val clearLogoEnabled = logoMode.isEnabled
+    val clearLogoLang = logoMode.code
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val customCoverUrl = artworkOverrides[movieId]?.cover
     val activeCoverUrl = customCoverUrl ?: currentCoverUrl
@@ -148,19 +149,20 @@ fun CoverGalleryScreen(
     val isMovieType = remember(movieId) { Api.peekDetail(movieId)?.movie?.type.equals("Movie", ignoreCase = true) }
     var clearLogoUrl by remember(movieId) {
         mutableStateOf(
-            if (ArtworkOverrides.clearLogoEnabled.value) {
+            ArtworkOverrides.logoModeFor(movieId).takeIf { it.isEnabled }?.let { mode ->
                 TmdbLogoApi.peek(
                     AniZip.peek(movieId)?.mappings?.tmdbId,
                     isMovieType,
-                    ArtworkOverrides.clearLogoLangCode,
+                    mode.code,
                 )
-            } else {
-                null
             },
         )
     }
     LaunchedEffect(movieId, clearLogoEnabled, clearLogoLang) {
-        if (!clearLogoEnabled) return@LaunchedEffect
+        if (!clearLogoEnabled) {
+            clearLogoUrl = null
+            return@LaunchedEffect
+        }
         val info = AniZip.peek(movieId) ?: runCatching { AniZip.load(movieId) }.getOrNull()
         val tmdbId = info?.mappings?.tmdbId?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
         val cached = TmdbLogoApi.peek(tmdbId, isMovieType, clearLogoLang)
@@ -301,7 +303,7 @@ fun CoverGalleryScreen(
                                     )
                                 },
                                 trailingIcon =
-                                    if (!clearLogoEnabled) {
+                                    if (logoMode == ClearLogoMode.OFF) {
                                         {
                                             Icon(
                                                 imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
@@ -314,7 +316,7 @@ fun CoverGalleryScreen(
                                     },
                                 onClick = {
                                     logoMenuOpen = false
-                                    ArtworkOverrides.setClearLogoEnabled(false)
+                                    ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.OFF)
                                 },
                             )
                             FloatingGlassMenuItem(
@@ -326,7 +328,7 @@ fun CoverGalleryScreen(
                                     )
                                 },
                                 trailingIcon =
-                                    if (clearLogoEnabled && !clearLogoEnglish) {
+                                    if (logoMode == ClearLogoMode.JA) {
                                         {
                                             Icon(
                                                 imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
@@ -339,8 +341,7 @@ fun CoverGalleryScreen(
                                     },
                                 onClick = {
                                     logoMenuOpen = false
-                                    ArtworkOverrides.setClearLogoEnglish(false)
-                                    ArtworkOverrides.setClearLogoEnabled(true)
+                                    ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.JA)
                                 },
                             )
                             FloatingGlassMenuItem(
@@ -352,7 +353,7 @@ fun CoverGalleryScreen(
                                     )
                                 },
                                 trailingIcon =
-                                    if (clearLogoEnabled && clearLogoEnglish) {
+                                    if (logoMode == ClearLogoMode.EN) {
                                         {
                                             Icon(
                                                 imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
@@ -365,8 +366,7 @@ fun CoverGalleryScreen(
                                     },
                                 onClick = {
                                     logoMenuOpen = false
-                                    ArtworkOverrides.setClearLogoEnglish(true)
-                                    ArtworkOverrides.setClearLogoEnabled(true)
+                                    ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.EN)
                                 },
                             )
                         }

@@ -124,7 +124,7 @@ internal fun Header(
         return
     }
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
-    val clearLogoEnabled by ArtworkOverrides.clearLogoEnabled.collectAsStateWithLifecycle()
+    val clearLogoEnabled = artworkOverrides[m.id]?.clearLogoMode?.isEnabled == true
     Column(modifier) {
         Box(
             Modifier

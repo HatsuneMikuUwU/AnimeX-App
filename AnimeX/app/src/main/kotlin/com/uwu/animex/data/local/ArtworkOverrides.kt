@@ -10,10 +10,32 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class ClearLogoMode(val code: String) {
+    OFF("off"),
+    JA("ja"),
+    EN("en"),
+    ;
+
+    val isEnabled: Boolean get() = this != OFF
+
+    companion object {
+        fun fromCode(code: String?): ClearLogoMode =
+            when (code?.trim()?.lowercase()) {
+                JA.code -> JA
+                EN.code -> EN
+                else -> OFF
+            }
+    }
+}
+
 data class ArtworkOverride(
     val poster: String? = null,
     val cover: String? = null,
-)
+    val logoMode: String? = null,
+) {
+    val clearLogoMode: ClearLogoMode
+        get() = ClearLogoMode.fromCode(logoMode)
+}
 
 object ArtworkOverrides {
     private var prefs: SharedPreferences? = null
@@ -22,37 +44,26 @@ object ArtworkOverrides {
     private val _overrides = MutableStateFlow<Map<String, ArtworkOverride>>(emptyMap())
     val overrides: StateFlow<Map<String, ArtworkOverride>> = _overrides.asStateFlow()
 
-    private val _clearLogoEnabled = MutableStateFlow(false)
-    val clearLogoEnabled: StateFlow<Boolean> = _clearLogoEnabled.asStateFlow()
-
-    private val _clearLogoEnglish = MutableStateFlow(false)
-    val clearLogoEnglish: StateFlow<Boolean> = _clearLogoEnglish.asStateFlow()
-
-    val clearLogoLangCode: String
-        get() = if (_clearLogoEnglish.value) "en" else "ja"
-
     @Synchronized
     fun init(context: Context) {
         if (prefs != null) return
         val sp = context.applicationContext.getSharedPreferences(PrefKeys.Artwork.FILE, Context.MODE_PRIVATE)
         prefs = sp
         _overrides.value = decode(sp.getString(PrefKeys.Artwork.ITEMS, null))
-        _clearLogoEnabled.value = sp.getBoolean(PrefKeys.Artwork.CLEAR_LOGO, false)
-        _clearLogoEnglish.value = sp.getBoolean(PrefKeys.Artwork.CLEAR_LOGO_ENGLISH, false)
     }
 
-    fun setClearLogoEnabled(enabled: Boolean) {
-        synchronized(lock) {
-            _clearLogoEnabled.value = enabled
-            prefs?.edit { putBoolean(PrefKeys.Artwork.CLEAR_LOGO, enabled) }
-        }
+    fun logoModeFor(movieId: String?): ClearLogoMode {
+        val id = movieId?.trim()?.takeIf { it.isNotEmpty() } ?: return ClearLogoMode.OFF
+        return _overrides.value[id]?.clearLogoMode ?: ClearLogoMode.OFF
     }
 
-    fun setClearLogoEnglish(enabled: Boolean) {
-        synchronized(lock) {
-            _clearLogoEnglish.value = enabled
-            prefs?.edit { putBoolean(PrefKeys.Artwork.CLEAR_LOGO_ENGLISH, enabled) }
-        }
+    fun setLogoMode(
+        movieId: String,
+        mode: ClearLogoMode,
+    ) {
+        val id = movieId.trim().takeIf { it.isNotEmpty() } ?: return
+        val stored = mode.code.takeIf { mode != ClearLogoMode.OFF }
+        update(id) { prev -> prev.copy(logoMode = stored) }
     }
 
     fun posterFor(movieId: String?): String? {
@@ -89,7 +100,7 @@ object ArtworkOverrides {
         synchronized(lock) {
             val next = LinkedHashMap(_overrides.value)
             val updated = transform(next[movieId] ?: ArtworkOverride())
-            if (updated.poster.isNullOrBlank() && updated.cover.isNullOrBlank()) {
+            if (updated.poster.isNullOrBlank() && updated.cover.isNullOrBlank() && updated.logoMode.isNullOrBlank()) {
                 next.remove(movieId)
             } else {
                 next[movieId] = updated
@@ -118,6 +129,7 @@ object ArtworkOverrides {
             val obj = JsonObject()
             entry.poster?.takeIf { it.isNotBlank() }?.let { obj.addProperty("poster", it) }
             entry.cover?.takeIf { it.isNotBlank() }?.let { obj.addProperty("cover", it) }
+            entry.logoMode?.takeIf { it.isNotBlank() }?.let { obj.addProperty("logo_mode", it) }
             if (obj.size() > 0) root.add(id, obj)
         }
         return if (root.size() == 0) null else root.toString()
@@ -148,8 +160,15 @@ object ArtworkOverrides {
                     ?.asString
                     ?.trim()
                     ?.takeIf { it.isNotEmpty() }
-            if (poster != null || cover != null) {
-                out[id] = ArtworkOverride(poster = poster, cover = cover)
+            val logoMode =
+                obj
+                    .get("logo_mode")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asString
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+            if (poster != null || cover != null || logoMode != null) {
+                out[id] = ArtworkOverride(poster = poster, cover = cover, logoMode = logoMode)
             }
         }
         return out

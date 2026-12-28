@@ -146,11 +146,11 @@ internal fun EpisodeListContent(
         viewModel.loadAniZip(movie?.id)
         viewModel.loadEpisodeFlags(movie?.id)
     }
-    val clearLogoEnabled by ArtworkOverrides.clearLogoEnabled.collectAsStateWithLifecycle()
-    val clearLogoEnglish by ArtworkOverrides.clearLogoEnglish.collectAsStateWithLifecycle()
+    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
+    val logoMode = artworkOverrides[movie?.id]?.clearLogoMode ?: com.uwu.animex.data.local.ClearLogoMode.OFF
     val clearLogoUrl by viewModel.clearLogoUrl.collectAsStateWithLifecycle()
-    LaunchedEffect(clearLogoEnabled, clearLogoEnglish) {
-        if (clearLogoEnabled) viewModel.ensureClearLogo()
+    LaunchedEffect(movie?.id, logoMode) {
+        viewModel.ensureClearLogo()
     }
     val homeLayout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
     val cuplixEnabled = homeLayout.isVisible(HomeSection.Cuplix)
