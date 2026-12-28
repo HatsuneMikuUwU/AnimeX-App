@@ -681,6 +681,7 @@ internal fun EpisodeListContent(
                             onOpenMovieContributors = onOpenMovieContributors,
                             scores = scores,
                             syncSource = source,
+                            clearLogoUrl = aniZip?.clearLogos?.firstOrNull()?.url,
                             onOpen = onOpen,
                             snackbar = snackbar,
                         )

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,9 +48,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
@@ -349,6 +353,13 @@ fun RandomPreviewPager(
             val statusLongClick = rememberStatusLongClick(m)
             val scope = rememberCoroutineScope()
             var resolving by remember { mutableStateOf(false) }
+            var clearLogoUrl by remember(m.id) { mutableStateOf<String?>(null) }
+            var clearLogoLoaded by remember(clearLogoUrl) { mutableStateOf(false) }
+            var clearLogoFailed by remember(clearLogoUrl) { mutableStateOf(false) }
+            LaunchedEffect(m.id) {
+                val movieId = m.id ?: return@LaunchedEffect
+                clearLogoUrl = runSuspendCatching { AniZip.load(movieId) }.getOrNull()?.clearLogos?.firstOrNull()?.url
+            }
             val away = ((pager.currentPage - i) + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
             Box(
                 Modifier
@@ -414,14 +425,31 @@ fun RandomPreviewPager(
                             }
                             Spacer(Modifier.height(8.dp))
                         }
-                        Text(
-                            m.title.orEmpty(),
-                            color = Color.White,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        val logoUrl = clearLogoUrl
+                        if (!logoUrl.isNullOrBlank() && !clearLogoFailed) {
+                            AsyncImage(
+                                model = logoUrl,
+                                contentDescription = m.title.orEmpty(),
+                                contentScale = ContentScale.Fit,
+                                alignment = Alignment.BottomStart,
+                                onSuccess = { clearLogoLoaded = true },
+                                onError = { clearLogoFailed = true },
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth(0.75f)
+                                        .heightIn(max = if (clearLogoLoaded) 56.dp else 1.dp),
+                            )
+                        }
+                        if (logoUrl.isNullOrBlank() || !clearLogoLoaded || clearLogoFailed) {
+                            Text(
+                                m.title.orEmpty(),
+                                color = Color.White,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         val genres =
                             m.genre
                                 .orEmpty()

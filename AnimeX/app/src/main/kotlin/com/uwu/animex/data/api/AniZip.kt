@@ -69,6 +69,13 @@ data class AniZipInfo(
             val banner = images.filter { it.coverType.equals("Banner", ignoreCase = true) }
             return fanart + banner
         }
+
+    val clearLogos: List<AniZipImage>
+        get() =
+            images.filter {
+                it.coverType.equals("Clearlogo", ignoreCase = true) ||
+                    it.coverType.equals("Logo", ignoreCase = true)
+            }
 }
 
 object AniZip {

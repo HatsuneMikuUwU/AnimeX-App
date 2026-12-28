@@ -3,13 +3,16 @@
 package com.uwu.animex.ui.detail
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -27,14 +30,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.ArtworkOverrides
@@ -80,6 +91,7 @@ internal fun Header(
     onOpenMovieContributors: () -> Unit = {},
     scores: AnimeScoreInfo = AnimeScoreInfo(),
     syncSource: SyncSource = SyncSource.LOCAL,
+    clearLogoUrl: String? = null,
     onOpen: (String) -> Unit = {},
     snackbar: SnackbarHostState? = null,
     modifier: Modifier = Modifier,
@@ -110,15 +122,52 @@ internal fun Header(
     }
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     Column(modifier) {
-        Poster(
-            m.coverOrPoster(artworkOverrides),
+        Box(
             Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                .aspectRatio(16f / 9f),
-            28.dp,
-            keepPrevious = true,
-        )
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(28.dp)),
+        ) {
+            Poster(
+                m.coverOrPoster(artworkOverrides),
+                Modifier.fillMaxSize(),
+                28.dp,
+                keepPrevious = true,
+            )
+            if (!clearLogoUrl.isNullOrBlank()) {
+                var logoLoaded by remember(clearLogoUrl) { mutableStateOf(false) }
+                var logoFailed by remember(clearLogoUrl) { mutableStateOf(false) }
+                if (!logoFailed) {
+                    if (logoLoaded) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        0.35f to Color.Transparent,
+                                        1f to Color.Black.copy(alpha = 0.62f),
+                                    ),
+                                ),
+                        )
+                    }
+                    AsyncImage(
+                        model = clearLogoUrl,
+                        contentDescription = m.title.orEmpty(),
+                        contentScale = ContentScale.Fit,
+                        alignment = Alignment.BottomStart,
+                        onSuccess = { logoLoaded = true },
+                        onError = { logoFailed = true },
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(horizontal = 16.dp, vertical = 14.dp)
+                                .fillMaxWidth(0.68f)
+                                .heightIn(max = 68.dp),
+                    )
+                }
+            }
+        }
         Row(Modifier.padding(16.dp)) {
             Poster(
                 m.resolvedPoster(artworkOverrides),
