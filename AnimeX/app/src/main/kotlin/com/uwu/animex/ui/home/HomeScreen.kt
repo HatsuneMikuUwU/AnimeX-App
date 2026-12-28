@@ -24,9 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.data.api.AnimeChanApi
 import com.uwu.animex.data.api.AnimeNewsApi
-import com.uwu.animex.data.api.AnimeQuote
 import com.uwu.animex.data.api.AnimeNewsArticle
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
@@ -143,7 +141,6 @@ private fun HomeContent(
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val manraVisible = animeinAccountEnabled && layout.isVisible(HomeSection.Manra)
     val newsVisible = layout.isVisible(HomeSection.News)
-    val quoteVisible = layout.isVisible(HomeSection.Quote)
     val cuplixSeeded = cuplixFeed.baseToken == h.cuplixToken
     val cuplixView =
         if (cuplixSeeded || cuplixFeed.clips.isNotEmpty()) {
@@ -177,13 +174,6 @@ private fun HomeContent(
         if (!newsVisible) return@LaunchedEffect
         val _ = runSuspendCatching { AnimeNewsApi.load(force = newsRefreshTick > 0) }
     }
-    val liveQuote by AnimeChanApi.quote.collectAsStateWithLifecycle()
-    val animeQuote = liveQuote ?: remember { AnimeChanApi.peek() }
-    var activeQuote by remember { mutableStateOf<Pair<AnimeQuote, String>?>(null) }
-    LaunchedEffect(quoteVisible, newsRefreshTick) {
-        if (!quoteVisible) return@LaunchedEffect
-        val _ = runSuspendCatching { AnimeChanApi.load(force = newsRefreshTick > 0) }
-    }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
     val today =
         (scheduleState as? UiState.Ready)
@@ -203,22 +193,8 @@ private fun HomeContent(
                 RandomPreviewPager(previewList, onOpen, onPlay)
             }
         }
-        if (quoteVisible) {
-            animeQuote?.let { quote ->
-                item(key = "anime_quote") {
-                Box(animateItemExpressive()) {
-                    AnimeQuoteCard(
-                        quote = quote,
-                        onClick = { displayQuote -> activeQuote = quote to displayQuote },
-                    )
-                }
-            }
-            }
-        }
         layout.order.filter(layout::isVisible).forEach { entry ->
             when (entry) {
-                HomeSection.Quote -> Unit
-
                 HomeSection.Cuplix ->
                     if (cuplixEnabled &&
                         (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)
@@ -326,13 +302,6 @@ private fun HomeContent(
         )
     }
 
-    activeQuote?.let { (quote, displayQuote) ->
-        AnimeQuoteSheet(
-            quote = quote,
-            displayQuote = displayQuote,
-            onDismiss = { activeQuote = null },
-        )
-    }
 }
 
 private fun LazyListScope.section(
@@ -354,7 +323,7 @@ private fun LazyListScope.section(
     item(key = "content:$title") { Box(animateItemExpressive()) { content() } }
 }
 
-private const val RANDOM_PREVIEW_LIMIT = 5
+private const val RANDOM_PREVIEW_LIMIT = 10
 private var previewCache: List<Movie>? = null
 
 private fun cachedPreviewList(source: List<Movie>): List<Movie> =
