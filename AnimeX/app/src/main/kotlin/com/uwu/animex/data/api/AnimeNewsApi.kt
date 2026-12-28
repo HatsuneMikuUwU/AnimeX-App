@@ -73,7 +73,7 @@ object AnimeNewsApi {
     private const val MAX_HEAD_CHARS = 48_000
     private const val MAX_ARTICLE_CHARS = 160_000
     private const val SHORT_SUMMARY_THRESHOLD = 180
-    private const val DETAIL_SUMMARY_MAX_CHARS = 520
+    private const val SUMMARY_MAX_CHARS = 420
     private const val ENRICH_TIMEOUT_MS = 4_500L
     private const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
@@ -275,10 +275,10 @@ object AnimeNewsApi {
             }
             parts.add(text)
             totalLen += text.length
-            if (parts.size >= 3 || totalLen >= DETAIL_SUMMARY_MAX_CHARS) break
+            if (parts.size >= 3 || totalLen >= SUMMARY_MAX_CHARS) break
         }
         if (parts.isEmpty()) return null
-        return truncateSummary(parts.joinToString(" "), DETAIL_SUMMARY_MAX_CHARS)
+        return truncateSummary(parts.joinToString(" "), SUMMARY_MAX_CHARS)
     }
 
     private fun fetchRss(source: AnimeNewsSource): List<AnimeNewsArticle> =
@@ -432,7 +432,7 @@ object AnimeNewsApi {
                                 imageUrl
                                     ?: extractFirstImage(contentEncoded)
                                     ?: extractFirstImage(description)
-                            val summary = truncateSummary(cleanHtml(rawBody), 360)
+                            val summary = truncateSummary(cleanHtml(rawBody), SUMMARY_MAX_CHARS)
                             val publishedMs = parseDateMs(pubDate)
                             out.add(
                                 AnimeNewsArticle(
