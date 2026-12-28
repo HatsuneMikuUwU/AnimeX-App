@@ -50,6 +50,16 @@ enum class AnimeNewsSource(
         label = "Anime News Network",
         feedUrl = "https://www.animenewsnetwork.com/news/rss.xml?ann-edition=us",
     ),
+    CRUNCHYROLL(
+        id = "crunchyroll",
+        label = "Crunchyroll News",
+        feedUrl = "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss",
+    ),
+    ANIME_CORNER(
+        id = "animecorner",
+        label = "Anime Corner",
+        feedUrl = "https://animecorner.me/feed/",
+    ),
 }
 
 @Keep
@@ -69,7 +79,7 @@ data class AnimeNewsArticle(
 object AnimeNewsApi {
     private const val CACHE_KEY = "all_news_v1"
     private const val MAX_ITEMS_PER_SOURCE = 20
-    private const val MAX_TOTAL_ITEMS = 40
+    private const val MAX_TOTAL_ITEMS = 80
     private const val MAX_HEAD_CHARS = 48_000
     private const val MAX_ARTICLE_CHARS = 160_000
     private const val SHORT_SUMMARY_THRESHOLD = 180
@@ -92,6 +102,8 @@ object AnimeNewsApi {
     private val paragraphRegex = Regex("""<p\b[^>]*>([\s\S]*?)</p>""", RegexOption.IGNORE_CASE)
     private val scriptStyleRegex =
         Regex("""<(script|style|noscript)\b[^>]*>[\s\S]*?</\1>""", RegexOption.IGNORE_CASE)
+    private val yoastFooterRegex =
+        Regex("""\s*The post\b.+?appeared first on\b.*$""", RegexOption.IGNORE_CASE)
     private val whitespaceRegex = Regex("""\s+""")
 
     private val dateFormats =
@@ -432,7 +444,11 @@ object AnimeNewsApi {
                                 imageUrl
                                     ?: extractFirstImage(contentEncoded)
                                     ?: extractFirstImage(description)
-                            val summary = truncateSummary(cleanHtml(rawBody), SUMMARY_MAX_CHARS)
+                            val summary =
+                                truncateSummary(
+                                    cleanHtml(rawBody).replace(yoastFooterRegex, ""),
+                                    SUMMARY_MAX_CHARS,
+                                )
                             val publishedMs = parseDateMs(pubDate)
                             out.add(
                                 AnimeNewsArticle(
