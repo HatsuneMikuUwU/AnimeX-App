@@ -126,8 +126,10 @@ fun HotBlock(
                     OverlayChip(
                         SolarIcons.LineDuotone.Fire.imageVector,
                         "#${index + 1}",
-                        MaterialTheme.colorScheme.tertiary,
+                        MaterialTheme.colorScheme.onTertiaryContainer,
                         Modifier.align(Alignment.TopStart).padding(8.dp),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f),
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                     if (!hideStats) {
                         OverlayChip(

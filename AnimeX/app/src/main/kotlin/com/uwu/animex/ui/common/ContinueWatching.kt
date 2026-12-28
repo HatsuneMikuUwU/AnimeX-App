@@ -273,6 +273,8 @@ private fun ContinueWatchingCard(
                 OverlayChip(
                     text = "Ep ${m.episode_index ?: "1"}",
                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 WavyLinearProgress(
                     progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },

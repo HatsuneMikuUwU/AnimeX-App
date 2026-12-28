@@ -225,11 +225,13 @@ internal fun OverlayChip(
     iconTint: Color,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Row(
         modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+            .background(containerColor)
             .padding(
                 start = if (compact) 6.dp else 7.dp,
                 end = if (compact) 8.dp else 9.dp,
@@ -242,7 +244,7 @@ internal fun OverlayChip(
         Text(
             text,
             modifier = Modifier.padding(start = 4.dp),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = contentColor,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 1,

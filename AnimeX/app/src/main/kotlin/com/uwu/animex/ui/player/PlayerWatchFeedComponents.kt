@@ -214,6 +214,8 @@ private fun YouTubeRecommendationCard(
                 OverlayChip(
                     text = matchLabel,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                    containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
+                    contentColor = cs.onSecondaryContainer,
                 )
             }
             if (scoreLabel != null) {

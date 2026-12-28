@@ -113,6 +113,8 @@ fun PortraitCard(
                 OverlayChip(
                     text = chipText,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             if (!starText.isNullOrBlank()) {
@@ -481,9 +483,11 @@ fun ProgressPosterCard(
                 OverlayChip(
                     SolarIcons.LineDuotone.Repeat.imageVector,
                     "${rewatchCount}x",
-                    MaterialTheme.colorScheme.primary,
+                    MaterialTheme.colorScheme.onPrimaryContainer,
                     Modifier.align(Alignment.TopStart).padding(6.dp),
                     compact = true,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             if (rating != null) {

@@ -194,8 +194,10 @@ fun CuplixCard(
                 OverlayChip(
                     badgeIcon,
                     badgeText,
-                    MaterialTheme.colorScheme.tertiary,
+                    MaterialTheme.colorScheme.onTertiaryContainer,
                     Modifier.align(Alignment.TopStart).padding(8.dp),
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             }
             Text(

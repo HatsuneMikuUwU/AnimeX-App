@@ -304,14 +304,18 @@ internal fun ArtworkBadgesOverlay(
             OverlayChip(
                 icon = SolarIcons.LineDuotone.CheckCircle.imageVector,
                 text = stringResource(R.string.gallery_active_badge),
-                iconTint = MaterialTheme.colorScheme.primary,
+                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         if (item.isAdminChoice) {
             OverlayChip(
                 icon = SolarIcons.LineDuotone.Star.imageVector,
                 text = stringResource(R.string.gallery_admin_choice),
-                iconTint = MaterialTheme.colorScheme.tertiary,
+                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f),
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
     }

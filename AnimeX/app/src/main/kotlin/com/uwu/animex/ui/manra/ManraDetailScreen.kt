@@ -1009,6 +1009,8 @@ private fun ManraCastCard(
                 text = cast.role,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                 compact = true,
+                containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
+                contentColor = cs.onSecondaryContainer,
             )
             if (cast.locked) {
                 Box(
