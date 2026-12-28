@@ -59,13 +59,10 @@ class EpisodeCheckWorker(
                         manager.cancelUniqueWork(UNIQUE_NAME)
                         NotificationCadence.setScheduledMinutes(app, UNIQUE_NAME, 0L)
                     }
-                    NotificationCadence.Action.KEEP -> enqueue(app, manager, target!!, ExistingPeriodicWorkPolicy.KEEP)
-                    NotificationCadence.Action.UPDATE -> enqueue(
-                        app,
-                        manager,
-                        target!!,
-                        ExistingPeriodicWorkPolicy.UPDATE,
-                    )
+                    NotificationCadence.Action.KEEP ->
+                        target?.let { enqueue(app, manager, it, ExistingPeriodicWorkPolicy.KEEP) }
+                    NotificationCadence.Action.UPDATE ->
+                        target?.let { enqueue(app, manager, it, ExistingPeriodicWorkPolicy.UPDATE) }
                 }
             }
         }

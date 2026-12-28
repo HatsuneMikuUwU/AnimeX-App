@@ -9,6 +9,7 @@ import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -155,6 +156,9 @@ object TenraiApi {
         AppScope.io.launch {
             try {
                 fresh.complete(fetchRecommendations(malId))
+            } catch (e: CancellationException) {
+                fresh.cancel(e)
+                throw e
             } catch (_: Throwable) {
                 fresh.complete(emptyList())
             } finally {
@@ -186,6 +190,9 @@ object TenraiApi {
         AppScope.io.launch {
             try {
                 fresh.complete(fetchEpisodeFlags(malId))
+            } catch (e: CancellationException) {
+                fresh.cancel(e)
+                throw e
             } catch (_: Throwable) {
                 fresh.complete(TenraiEpisodeFlags())
             } finally {
@@ -222,6 +229,9 @@ object TenraiApi {
         AppScope.io.launch {
             try {
                 fresh.complete(fetchEpisodes(malId))
+            } catch (e: CancellationException) {
+                fresh.cancel(e)
+                throw e
             } catch (_: Throwable) {
                 fresh.complete(TenraiEpisodes())
             } finally {
@@ -420,6 +430,9 @@ object TenraiApi {
         AppScope.io.launch {
             try {
                 fresh.complete(fetchPictures(malId))
+            } catch (e: CancellationException) {
+                fresh.cancel(e)
+                throw e
             } catch (_: Throwable) {
                 fresh.complete(emptyList())
             } finally {

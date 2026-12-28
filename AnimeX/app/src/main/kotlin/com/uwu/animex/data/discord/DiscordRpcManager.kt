@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.uwu.animex.R
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.runSuspendCatching
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,7 +24,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
@@ -86,6 +86,7 @@ object DiscordRpcManager {
     private const val REFRESH_BEFORE_EXPIRY_MS = 24L * 60L * 60L * 1000L
     private const val RECONNECT_MIN_DELAY_MS = 1_500L
     private const val RECONNECT_MAX_DELAY_MS = 60_000L
+    private const val MAX_EXTERNAL_ASSET_CACHE = 128
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val idleLock = Any()
@@ -106,9 +107,12 @@ object DiscordRpcManager {
     private val random = SecureRandom()
 
     private val gatewayClient by lazy {
-        OkHttpClient
-            .Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
+        NetworkModule.client
+            .newBuilder()
+            .apply {
+                interceptors().clear()
+                networkInterceptors().clear()
+            }.connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
             .pingInterval(25, TimeUnit.SECONDS)
@@ -197,7 +201,7 @@ object DiscordRpcManager {
         _isLoggingIn.value = true
         scope.launch {
             val result =
-                runCatching {
+                runSuspendCatching {
                     val (expectedState, verifier) =
                         DiscordRpcPrefs.consumeLoginChallenge()
                             ?: throw IOException("Login state missing")
@@ -849,6 +853,9 @@ object DiscordRpcManager {
                 }
                 if (path.isNotBlank()) {
                     val key = if (path.startsWith("mp:")) path else "mp:$path"
+                    if (externalAssetCache.size >= MAX_EXTERNAL_ASSET_CACHE) {
+                        externalAssetCache.clear()
+                    }
                     externalAssetCache[cleanUrl] = key
                     key
                 } else {

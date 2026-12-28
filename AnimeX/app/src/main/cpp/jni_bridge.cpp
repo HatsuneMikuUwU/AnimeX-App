@@ -58,10 +58,21 @@ stdStringListToJavaArray(JNIEnv *environment,
 
   for (std::size_t index = 0; index < stringList.size(); ++index) {
     jstring javaString = stdStringToJavaString(environment, stringList[index]);
-    if (javaString != nullptr) {
-      environment->SetObjectArrayElement(javaArray, static_cast<jsize>(index),
-                                         javaString);
-      environment->DeleteLocalRef(javaString);
+    if (javaString == nullptr || environment->ExceptionCheck()) {
+      if (javaString != nullptr) {
+        environment->DeleteLocalRef(javaString);
+      }
+      environment->DeleteLocalRef(javaArray);
+      environment->DeleteLocalRef(stringClass);
+      return nullptr;
+    }
+    environment->SetObjectArrayElement(javaArray, static_cast<jsize>(index),
+                                       javaString);
+    environment->DeleteLocalRef(javaString);
+    if (environment->ExceptionCheck()) {
+      environment->DeleteLocalRef(javaArray);
+      environment->DeleteLocalRef(stringClass);
+      return nullptr;
     }
   }
 

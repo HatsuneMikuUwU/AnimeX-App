@@ -13,6 +13,7 @@ import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.RetryInterceptor
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Movie
@@ -175,7 +176,7 @@ object AnimeThemesApi {
     ): List<AnimeThemeEntry> =
         withContext(Dispatchers.IO) {
             val response =
-                runCatching {
+                runSuspendCatching {
                     apollo
                         .query(
                             FindAnimeThemesBySiteQuery(
@@ -196,7 +197,7 @@ object AnimeThemesApi {
     private suspend fun fetchByTitle(title: String): List<AnimeThemeEntry> =
         withContext(Dispatchers.IO) {
             val response =
-                runCatching {
+                runSuspendCatching {
                     apollo.query(SearchAnimeThemesQuery(q = title)).execute()
                 }.getOrNull() ?: return@withContext emptyList()
             val candidates =

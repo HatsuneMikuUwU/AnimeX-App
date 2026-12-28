@@ -5,6 +5,7 @@ import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.FetchPolicy
 import com.google.gson.Gson
 import com.uwu.animex.R
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.Secrets
 import com.uwu.animex.data.anilist.AniFavorite
 import com.uwu.animex.data.anilist.AniListUser
@@ -360,7 +361,7 @@ class AniListApi : SyncAPI() {
         return coroutineScope {
             val rankingsJob =
                 async {
-                    runCatching {
+                    runSuspendCatching {
                         AniListApolloClient
                             .query(GetViewerRankingsQuery(), token = token)
                             .Viewer
@@ -373,7 +374,7 @@ class AniListApi : SyncAPI() {
                     .query(GetViewerOverviewQuery(), token = token)
                     .Viewer
                     ?: throw IllegalStateException(AppStrings.get(R.string.str_empty_anilist_response))
-            val rewatchJob = async { runCatching { totalAnimeRewatches(viewer.id, token) }.getOrNull() }
+            val rewatchJob = async { runSuspendCatching { totalAnimeRewatches(viewer.id, token) }.getOrNull() }
             val anime = viewer.statistics?.anime
             val rankings = rankingsJob.await()
             val totalRewatches = rewatchJob.await() ?: previous?.totalRewatches
@@ -862,7 +863,7 @@ class AniListApi : SyncAPI() {
         val cached = entryIds[mediaId]
         if (cached != null) {
             val done =
-                runCatching {
+                runSuspendCatching {
                     AniListApolloClient
                         .mutate(DeleteMediaListEntryMutation(id = Optional.present(cached)), token = token)
                         .DeleteMediaListEntry

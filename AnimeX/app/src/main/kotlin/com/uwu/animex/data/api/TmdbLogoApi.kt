@@ -95,10 +95,21 @@ object TmdbLogoApi {
         if (existing != null) return existing.await()
 
         return try {
-            val resolved = withContext(Dispatchers.IO) { fetchLogoUrl(numericId, isMovie, lang) }
-            val stored = resolved ?: MISS_SENTINEL
-            ram.put(key, stored)
-            disk.write(key, stored)
+            val fetched = withContext(Dispatchers.IO) { fetchLogoUrl(numericId, isMovie, lang) }
+            val resolved =
+                when (fetched) {
+                    is FetchResult.Hit -> {
+                        ram.put(key, fetched.url)
+                        disk.write(key, fetched.url)
+                        fetched.url
+                    }
+                    FetchResult.Empty -> {
+                        ram.put(key, MISS_SENTINEL)
+                        disk.write(key, MISS_SENTINEL)
+                        null
+                    }
+                    FetchResult.Error -> null
+                }
             fresh.complete(resolved)
             resolved
         } catch (e: CancellationException) {
@@ -112,11 +123,21 @@ object TmdbLogoApi {
         }
     }
 
+    private sealed interface FetchResult {
+        data class Hit(
+            val url: String,
+        ) : FetchResult
+
+        data object Empty : FetchResult
+
+        data object Error : FetchResult
+    }
+
     private fun fetchLogoUrl(
         tmdbId: Int,
         isMovie: Boolean,
         lang: String,
-    ): String? {
+    ): FetchResult {
         val media = if (isMovie) "movie" else "tv"
         val url = "$TMDB_API/$media/$tmdbId/images?api_key=$TMDB_API_KEY"
         val req =
@@ -128,14 +149,15 @@ object TmdbLogoApi {
         val body =
             runCatching {
                 okHttp.newCall(req).execute().use { res ->
-                    if (!res.isSuccessful) return null
+                    if (res.code == 404) return FetchResult.Empty
+                    if (!res.isSuccessful) return FetchResult.Error
                     res.body.string()
                 }
-            }.getOrNull() ?: return null
+            }.getOrNull() ?: return FetchResult.Error
 
-        val root = runCatching { JsonParser.parseString(body).asJsonObject }.getOrNull() ?: return null
-        val logos = root.getAsJsonArray("logos") ?: return null
-        if (logos.size() == 0) return null
+        val root = runCatching { JsonParser.parseString(body).asJsonObject }.getOrNull() ?: return FetchResult.Error
+        val logos = root.getAsJsonArray("logos") ?: return FetchResult.Empty
+        if (logos.size() == 0) return FetchResult.Empty
 
         fun path(o: JsonObject): String =
             o
@@ -164,11 +186,11 @@ object TmdbLogoApi {
                     ?.lowercase(Locale.ROOT)
                     .orEmpty()
             if (l == lang) {
-                if (!isSvg(p)) return urlOf(p)
+                if (!isSvg(p)) return FetchResult.Hit(urlOf(p))
                 if (svgFallbackPath == null) svgFallbackPath = p
             }
         }
-        svgFallbackPath?.let { return urlOf(it) }
+        svgFallbackPath?.let { return FetchResult.Hit(urlOf(it)) }
 
         // 2. Fallback: highest-voted logo (non-SVG preferred over SVG)
         var bestPath: String? = null
@@ -200,7 +222,7 @@ object TmdbLogoApi {
             }
         }
 
-        (bestPath ?: bestSvgPath)?.let { return urlOf(it) }
+        (bestPath ?: bestSvgPath)?.let { return FetchResult.Hit(urlOf(it)) }
 
         // 3. Secondary language fallback (for unvoted logos)
         val fallbackLang = if (lang == "ja") "en" else "ja"
@@ -218,10 +240,10 @@ object TmdbLogoApi {
                     ?.lowercase(Locale.ROOT)
                     .orEmpty()
             if (l == fallbackLang) {
-                if (!isSvg(p)) return urlOf(p)
+                if (!isSvg(p)) return FetchResult.Hit(urlOf(p))
                 if (fallbackSvgPath == null) fallbackSvgPath = p
             }
         }
-        return fallbackSvgPath?.let(::urlOf)
+        return fallbackSvgPath?.let { FetchResult.Hit(urlOf(it)) } ?: FetchResult.Empty
     }
 }

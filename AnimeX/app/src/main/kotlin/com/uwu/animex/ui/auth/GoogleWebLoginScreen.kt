@@ -228,6 +228,8 @@ fun GoogleWebLoginScreen(
                         wv.settings.apply {
                             javaScriptEnabled = true
                             domStorageEnabled = true
+                            allowFileAccess = false
+                            allowContentAccess = false
                             javaScriptCanOpenWindowsAutomatically = true
                             setSupportMultipleWindows(true)
                             userAgentString = CHROME_MOBILE_UA
@@ -274,7 +276,10 @@ fun GoogleWebLoginScreen(
                                     override fun shouldOverrideUrlLoading(
                                         view: WebView?,
                                         request: WebResourceRequest?,
-                                    ): Boolean = false
+                                    ): Boolean {
+                                        val scheme = request?.url?.scheme?.lowercase()
+                                        return scheme != "https" && scheme != "http"
+                                    }
                                 }
                             webChromeClient =
                                 object : WebChromeClient() {

@@ -131,7 +131,8 @@ fun CrashLogsScreen(onBack: () -> Unit) {
 
     var crashLogs by remember { mutableStateOf(CrashLogManager.listLogs(ctx)) }
     var selectedCrash by remember { mutableStateOf<CrashLogEntry?>(null) }
-    val dateFormat = remember { SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault()) }
+    val locale = Locale.getDefault()
+    val dateFormat = remember(locale) { SimpleDateFormat("dd MMM yyyy, HH:mm:ss", locale) }
 
     BackHandler(enabled = selectedCrash != null) { selectedCrash = null }
 

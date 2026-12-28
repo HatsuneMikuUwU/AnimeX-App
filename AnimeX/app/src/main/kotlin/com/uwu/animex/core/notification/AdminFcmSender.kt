@@ -6,6 +6,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.uwu.animex.BuildConfig
 import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.network.runSuspendCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
@@ -196,7 +197,7 @@ object AdminFcmSender {
         projectIdOverride: String = "",
     ): Result<String> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            runSuspendCatching {
                 val cfg = loadConfig(context)
                 if (cfg.serviceAccountJson.isBlank()) {
                     throw IllegalStateException("Akses admin masih terkunci")

@@ -17,6 +17,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.common.show
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -87,11 +88,22 @@ internal suspend fun saveArtworkToGallery(
                 val resolver = context.contentResolver
                 val uri =
                     resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@withContext false
-                resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return@withContext false
-                values.clear()
-                values.put(MediaStore.Images.Media.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-                true
+                try {
+                    val out = resolver.openOutputStream(uri)
+                    if (out == null) {
+                        val _ = runCatching { resolver.delete(uri, null, null) }
+                        return@withContext false
+                    }
+                    out.use { it.write(bytes) }
+                    values.clear()
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                    true
+                } catch (e: Throwable) {
+                    val _ = runCatching { resolver.delete(uri, null, null) }
+                    if (e is CancellationException) throw e
+                    false
+                }
             } else {
                 @Suppress("DEPRECATION")
                 val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "AnimeX")
@@ -100,6 +112,8 @@ internal suspend fun saveArtworkToGallery(
                 FileOutputStream(outFile).use { it.write(bytes) }
                 true
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Throwable) {
             false
         }
@@ -131,6 +145,8 @@ internal suspend fun readArtworkUploadBytes(
                 }
             val fileName = name?.takeIf { it.isNotBlank() } ?: "${fallbackPrefix}_${System.currentTimeMillis()}.$ext"
             fileName to bytes
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Throwable) {
             null
         }

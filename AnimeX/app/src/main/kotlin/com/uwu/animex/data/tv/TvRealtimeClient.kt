@@ -6,6 +6,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.uwu.animex.core.network.DohDns
+import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
@@ -21,13 +22,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.ConnectionSpec
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 enum class TvConnectionState {
     IDLE,
@@ -98,9 +99,12 @@ class TvRealtimeClient(
 ) {
     private val gson = Gson()
     private val wsClient by lazy {
-        OkHttpClient
-            .Builder()
-            .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
+        NetworkModule.client
+            .newBuilder()
+            .apply {
+                interceptors().clear()
+                networkInterceptors().clear()
+            }.connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
             .dns(DohDns)
             .retryOnConnectionFailure(false)
             .followRedirects(false)
@@ -146,7 +150,7 @@ class TvRealtimeClient(
     @Volatile
     private var authRecoveryUsed = false
 
-    private var reconnectAttempt = 0
+    private val reconnectAttempt = AtomicInteger(0)
     private var reconnectJob: Job? = null
     private var timeSyncJob: Job? = null
     private var authJob: Job? = null
@@ -291,7 +295,7 @@ class TvRealtimeClient(
         authPending = false
         authRecoveryUsed = false
         _connectionState.value =
-            if (reconnectAttempt == 0) TvConnectionState.CONNECTING else TvConnectionState.RECONNECTING
+            if (reconnectAttempt.get() == 0) TvConnectionState.CONNECTING else TvConnectionState.RECONNECTING
 
         val url = NativeCore.path(NativeCore.TV_REALTIME_URL).ifBlank { "wss://alpha-realtime.animein.net/" }
         val request =
@@ -314,7 +318,7 @@ class TvRealtimeClient(
                             webSocket.close(1000, "closed")
                             return
                         }
-                        reconnectAttempt = 0
+                        reconnectAttempt.set(0)
                         sentAccessToken = null
                         authPending = false
                         authRecoveryUsed = false
@@ -629,8 +633,8 @@ class TvRealtimeClient(
         reconnectJob?.cancel()
         reconnectJob =
             scope.launch {
-                reconnectAttempt++
-                val backoffMs = (1_500L shl (reconnectAttempt - 1).coerceAtMost(3)).coerceAtMost(15_000L)
+                val attempt = reconnectAttempt.incrementAndGet()
+                val backoffMs = (1_500L shl (attempt - 1).coerceAtMost(3)).coerceAtMost(15_000L)
                 _connectionState.value = TvConnectionState.RECONNECTING
                 delay(backoffMs)
                 if (!closedByUser) openSocket()
