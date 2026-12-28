@@ -83,7 +83,6 @@ import com.uwu.animex.ui.common.AnimatedNavIcon
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
-import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressiveChip
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -399,24 +398,17 @@ fun ManraDetailScreen(
                 )
             }
 
+            val active = detail
+            val liked = active?.liked == true
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = onBack,
                 modifier = Modifier.align(Alignment.TopCenter),
-                actions = {
-                    val active = detail
-                    val liked = active?.liked == true
-                    DetailActionButton(
-                        enabled = active != null && !likeBusy,
-                        onClick = hapticClick { toggleLike() },
-                    ) {
-                        Icon(
-                            imageVector = if (liked) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
-                            contentDescription = stringResource(R.string.str_like),
-                            tint = if (liked) cs.error else cs.onSurface,
-                        )
-                    }
-                },
+                trailingIcon = if (liked) SolarIcons.BoldDuotone.HeartBold.imageVector else SolarIcons.LineDuotone.Heart.imageVector,
+                trailingDescription = stringResource(R.string.str_like),
+                trailingTint = if (liked) cs.error else cs.onSurface,
+                trailingEnabled = active != null && !likeBusy,
+                onTrailingClick = { toggleLike() },
             )
 
             FloatingBulletinHost(

@@ -36,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
@@ -78,6 +77,7 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
+import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.animateItemExpressive
@@ -261,13 +261,18 @@ fun AnimeNewsScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                actions = {
+                trailingButton = {
                     val cs = MaterialTheme.colorScheme
                     Box {
-                        IconButton(onClick = hapticClick { filterMenuOpen = true }) {
+                        FloatingGlassButton(
+                            contentDescription = "Filter",
+                            onClick = hapticClick { filterMenuOpen = true },
+                            backdrop = backdrop,
+                            size = 56.dp,
+                        ) {
                             Icon(
                                 imageVector = SolarIcons.LineDuotone.Filter.imageVector,
-                                contentDescription = "Filter",
+                                contentDescription = null,
                                 tint = if (ui.selectedSourceId != null) cs.primary else cs.onSurface,
                             )
                         }

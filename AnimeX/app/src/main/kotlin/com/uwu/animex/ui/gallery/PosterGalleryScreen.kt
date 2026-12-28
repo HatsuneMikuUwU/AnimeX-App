@@ -67,6 +67,7 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
+import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -218,6 +219,9 @@ fun PosterGalleryScreen(
         contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
         topBar = {
+            val hasReset = customPosterUrl != null
+            val hasUpload = animeinAccountEnabled
+            val hasMultipleActions = hasReset && hasUpload
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = onBack,
@@ -228,39 +232,74 @@ fun PosterGalleryScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                actions = {
-                    if (customPosterUrl != null) {
-                        IconButton(
-                            onClick =
-                                hapticClick {
-                                    ArtworkOverrides.clearPoster(movieId)
-                                    snackbar.show(scope, ctx.getString(R.string.gallery_poster_reset))
-                                },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                SolarIcons.LineDuotone.RestartCircle.imageVector,
-                                contentDescription = stringResource(R.string.settings_home_reset_default),
-                            )
-                        }
-                    }
-                    if (animeinAccountEnabled) {
-                        IconButton(
-                            onClick = hapticClick { handleUploadClick() },
-                            enabled = !uploading,
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            if (uploading) {
-                                AppLoadingIndicator(Modifier.size(20.dp))
-                            } else {
-                                Icon(
-                                    SolarIcons.LineDuotone.GalleryAdd.imageVector,
-                                    contentDescription = null,
-                                )
+                trailingIcon =
+                    if (hasReset && !hasUpload) {
+                        SolarIcons.LineDuotone.RestartCircle.imageVector
+                    } else {
+                        null
+                    },
+                trailingDescription = stringResource(R.string.settings_home_reset_default),
+                onTrailingClick = {
+                    ArtworkOverrides.clearPoster(movieId)
+                    snackbar.show(scope, ctx.getString(R.string.gallery_poster_reset))
+                },
+                trailingButton =
+                    if (hasUpload && !hasReset) {
+                        {
+                            FloatingGlassButton(
+                                contentDescription = null,
+                                onClick = hapticClick { handleUploadClick() },
+                                backdrop = backdrop,
+                                size = 56.dp,
+                                enabled = !uploading,
+                            ) {
+                                if (uploading) {
+                                    AppLoadingIndicator(Modifier.size(20.dp))
+                                } else {
+                                    Icon(
+                                        SolarIcons.LineDuotone.GalleryAdd.imageVector,
+                                        contentDescription = null,
+                                    )
+                                }
                             }
                         }
-                    }
-                },
+                    } else {
+                        null
+                    },
+                actions =
+                    if (hasMultipleActions) {
+                        {
+                            IconButton(
+                                onClick =
+                                    hapticClick {
+                                        ArtworkOverrides.clearPoster(movieId)
+                                        snackbar.show(scope, ctx.getString(R.string.gallery_poster_reset))
+                                    },
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    SolarIcons.LineDuotone.RestartCircle.imageVector,
+                                    contentDescription = stringResource(R.string.settings_home_reset_default),
+                                )
+                            }
+                            IconButton(
+                                onClick = hapticClick { handleUploadClick() },
+                                enabled = !uploading,
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                if (uploading) {
+                                    AppLoadingIndicator(Modifier.size(20.dp))
+                                } else {
+                                    Icon(
+                                        SolarIcons.LineDuotone.GalleryAdd.imageVector,
+                                        contentDescription = null,
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        null
+                    },
             )
         },
         floatingActionButton = {

@@ -133,7 +133,9 @@ fun FloatingTopBar(
     trailingIcon: ImageVector? = null,
     trailingDescription: String = "",
     trailingTint: Color = Color.Unspecified,
+    trailingEnabled: Boolean = true,
     onTrailingClick: () -> Unit = {},
+    trailingButton: (@Composable () -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val brush = remember(cs.background) { topScrim(cs.background) }
@@ -199,6 +201,7 @@ fun FloatingTopBar(
                     onClick = hapticClick(block = onTrailingClick),
                     backdrop = backdrop,
                     size = BarHeight,
+                    enabled = trailingEnabled,
                 ) {
                     Icon(
                         trailingIcon,
@@ -206,6 +209,12 @@ fun FloatingTopBar(
                         tint = if (trailingTint.isSpecified) trailingTint else cs.onSurface,
                     )
                 }
+            }
+            if (trailingButton != null) {
+                CompositionLocalProvider(
+                    LocalContentColor provides cs.onSurface,
+                    LocalBlurBackdrop provides backdrop,
+                ) { trailingButton() }
             }
             if (actions != null) {
                 Row(

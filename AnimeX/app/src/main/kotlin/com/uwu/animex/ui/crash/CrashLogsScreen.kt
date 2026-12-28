@@ -144,6 +144,8 @@ fun CrashLogsScreen(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
+            val singleClearLive = currentCrash == null && activeTab == 0 && filteredLive.isEmpty() && liveEntries.isNotEmpty()
+            val singleClearCrash = currentCrash == null && activeTab != 0 && crashLogs.isNotEmpty()
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = {
@@ -151,6 +153,22 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                         selectedCrash = null
                     } else {
                         onBack()
+                    }
+                },
+                trailingIcon =
+                    if (singleClearLive || singleClearCrash) {
+                        SolarIcons.LineDuotone.Broom.imageVector
+                    } else {
+                        null
+                    },
+                trailingDescription = stringResource(R.string.str_clear_all),
+                trailingTint = cs.error,
+                onTrailingClick = {
+                    if (singleClearLive) {
+                        AppLogManager.clear()
+                    } else if (singleClearCrash) {
+                        CrashLogManager.clearAll(ctx)
+                        crashLogs = emptyList()
                     }
                 },
                 actions =
@@ -207,48 +225,46 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                             }
                         }
 
-                        activeTab == 0 && (filteredLive.isNotEmpty() || liveEntries.isNotEmpty()) -> {
+                        activeTab == 0 && filteredLive.isNotEmpty() -> {
                             {
-                                if (filteredLive.isNotEmpty()) {
-                                    IconButton(
-                                        onClick =
-                                            hapticClick {
-                                                CrashLogManager.copyToClipboard(
+                                IconButton(
+                                    onClick =
+                                        hapticClick {
+                                            CrashLogManager.copyToClipboard(
+                                                ctx,
+                                                AppLogManager.exportText(filteredLive),
+                                            )
+                                            snackbar.show(snackScope, ctx.getString(R.string.live_log_copied))
+                                        },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        SolarIcons.LineDuotone.Copy.imageVector,
+                                        contentDescription = stringResource(R.string.crash_log_copy),
+                                    )
+                                }
+                                IconButton(
+                                    onClick =
+                                        hapticClick {
+                                            val share =
+                                                CrashLogManager.createShareIntent(
                                                     ctx,
+                                                    null,
                                                     AppLogManager.exportText(filteredLive),
                                                 )
-                                                snackbar.show(snackScope, ctx.getString(R.string.live_log_copied))
-                                            },
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(
-                                            SolarIcons.LineDuotone.Copy.imageVector,
-                                            contentDescription = stringResource(R.string.crash_log_copy),
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick =
-                                            hapticClick {
-                                                val share =
-                                                    CrashLogManager.createShareIntent(
-                                                        ctx,
-                                                        null,
-                                                        AppLogManager.exportText(filteredLive),
-                                                    )
-                                                ctx.startActivity(
-                                                    Intent.createChooser(
-                                                        share,
-                                                        ctx.getString(R.string.str_share),
-                                                    ),
-                                                )
-                                            },
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(
-                                            SolarIcons.LineDuotone.Share.imageVector,
-                                            contentDescription = stringResource(R.string.str_share),
-                                        )
-                                    }
+                                            ctx.startActivity(
+                                                Intent.createChooser(
+                                                    share,
+                                                    ctx.getString(R.string.str_share),
+                                                ),
+                                            )
+                                        },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        SolarIcons.LineDuotone.Share.imageVector,
+                                        contentDescription = stringResource(R.string.str_share),
+                                    )
                                 }
                                 if (liveEntries.isNotEmpty()) {
                                     IconButton(
@@ -264,25 +280,6 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                             tint = cs.error,
                                         )
                                     }
-                                }
-                            }
-                        }
-
-                        crashLogs.isNotEmpty() -> {
-                            {
-                                IconButton(
-                                    onClick =
-                                        hapticClick {
-                                            CrashLogManager.clearAll(ctx)
-                                            crashLogs = emptyList()
-                                        },
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        SolarIcons.LineDuotone.Broom.imageVector,
-                                        contentDescription = stringResource(R.string.str_clear_all),
-                                        tint = cs.error,
-                                    )
                                 }
                             }
                         }

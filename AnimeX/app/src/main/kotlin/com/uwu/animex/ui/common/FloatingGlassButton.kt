@@ -32,6 +32,7 @@ fun FloatingGlassButton(
     backdrop: LayerBackdrop?,
     modifier: Modifier = Modifier,
     size: Dp = FloatingTabBarHeight,
+    enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
@@ -41,7 +42,7 @@ fun FloatingGlassButton(
         modifier =
             modifier
                 .size(size)
-                .glassPress(interactionSource = interactionSource)
+                .glassPress(interactionSource = interactionSource, enabled = enabled)
                 .barGlass(glassStyle, backdrop, CircleShape, MaterialTheme.colorScheme.surfaceContainer)
                 .clip(CircleShape)
                 .then(
@@ -53,6 +54,7 @@ fun FloatingGlassButton(
                 ).clickable(
                     interactionSource = interactionSource,
                     indication = null,
+                    enabled = enabled,
                     role = Role.Button,
                     onClick = onClick,
                 ),

@@ -80,6 +80,7 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
+import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -273,19 +274,24 @@ fun CoverGalleryScreen(
         contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
         topBar = {
-            FloatingTopBar(
-                backdrop = backdrop,
-                onBack = onBack,
-                title = {
-                    Text(
-                        text = movieTitle?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_cover_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                actions = {
-                    val cs = MaterialTheme.colorScheme
-                    Box {
+            val hasMultipleActions = customCoverUrl != null || animeinAccountEnabled
+            val renderLogoMenu: @Composable (Boolean) -> Unit = { standalone ->
+                val cs = MaterialTheme.colorScheme
+                Box {
+                    if (standalone) {
+                        FloatingGlassButton(
+                            contentDescription = stringResource(R.string.gallery_cover_clear_logo_title),
+                            onClick = hapticClick { logoMenuOpen = true },
+                            backdrop = backdrop,
+                            size = 56.dp,
+                        ) {
+                            Icon(
+                                SolarIcons.LineDuotone.Gallery.imageVector,
+                                contentDescription = null,
+                                tint = if (clearLogoEnabled) cs.primary else cs.onSurface,
+                            )
+                        }
+                    } else {
                         IconButton(
                             onClick = hapticClick { logoMenuOpen = true },
                             shapes = IconButtonDefaults.shapes(),
@@ -296,119 +302,139 @@ fun CoverGalleryScreen(
                                 tint = if (clearLogoEnabled) cs.primary else cs.onSurface,
                             )
                         }
-                        AppDropdownMenu(
-                            expanded = logoMenuOpen,
-                            onDismissRequest = { logoMenuOpen = false },
-                        ) {
-                            FloatingGlassMenuItem(
-                                text = { Text(stringResource(R.string.gallery_cover_clear_logo_off)) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = SolarIcons.LineDuotone.CloseCircle.imageVector,
-                                        contentDescription = null,
-                                    )
-                                },
-                                trailingIcon =
-                                    if (logoMode == ClearLogoMode.OFF) {
-                                        {
-                                            Icon(
-                                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
-                                                contentDescription = null,
-                                                tint = cs.primary,
-                                            )
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                onClick = {
-                                    logoMenuOpen = false
-                                    ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.OFF)
-                                },
-                            )
-                            FloatingGlassMenuItem(
-                                text = { Text(stringResource(R.string.gallery_cover_clear_logo_ja)) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = SolarIcons.LineDuotone.Gallery.imageVector,
-                                        contentDescription = null,
-                                    )
-                                },
-                                trailingIcon =
-                                    if (logoMode == ClearLogoMode.JA) {
-                                        {
-                                            Icon(
-                                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
-                                                contentDescription = null,
-                                                tint = cs.primary,
-                                            )
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                onClick = {
-                                    logoMenuOpen = false
-                                    ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.JA)
-                                },
-                            )
-                            FloatingGlassMenuItem(
-                                text = { Text(stringResource(R.string.gallery_cover_clear_logo_en)) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = SolarIcons.LineDuotone.Earth.imageVector,
-                                        contentDescription = null,
-                                    )
-                                },
-                                trailingIcon =
-                                    if (logoMode == ClearLogoMode.EN) {
-                                        {
-                                            Icon(
-                                                imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
-                                                contentDescription = null,
-                                                tint = cs.primary,
-                                            )
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                onClick = {
-                                    logoMenuOpen = false
-                                    ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.EN)
-                                },
-                            )
-                        }
                     }
-                    if (customCoverUrl != null) {
-                        IconButton(
-                            onClick =
-                                hapticClick {
-                                    ArtworkOverrides.clearCover(movieId)
-                                    snackbar.show(scope, ctx.getString(R.string.gallery_cover_reset))
-                                },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                SolarIcons.LineDuotone.RestartCircle.imageVector,
-                                contentDescription = stringResource(R.string.settings_home_reset_default),
-                            )
-                        }
-                    }
-                    if (animeinAccountEnabled) {
-                        IconButton(
-                            onClick = hapticClick { handleUploadClick() },
-                            enabled = !uploading,
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            if (uploading) {
-                                AppLoadingIndicator(Modifier.size(20.dp))
-                            } else {
+                    AppDropdownMenu(
+                        expanded = logoMenuOpen,
+                        onDismissRequest = { logoMenuOpen = false },
+                    ) {
+                        FloatingGlassMenuItem(
+                            text = { Text(stringResource(R.string.gallery_cover_clear_logo_off)) },
+                            leadingIcon = {
                                 Icon(
-                                    SolarIcons.LineDuotone.GalleryAdd.imageVector,
+                                    imageVector = SolarIcons.LineDuotone.CloseCircle.imageVector,
                                     contentDescription = null,
                                 )
+                            },
+                            trailingIcon =
+                                if (logoMode == ClearLogoMode.OFF) {
+                                    {
+                                        Icon(
+                                            imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                            contentDescription = null,
+                                            tint = cs.primary,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                            onClick = {
+                                logoMenuOpen = false
+                                ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.OFF)
+                            },
+                        )
+                        FloatingGlassMenuItem(
+                            text = { Text(stringResource(R.string.gallery_cover_clear_logo_ja)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = SolarIcons.LineDuotone.Gallery.imageVector,
+                                    contentDescription = null,
+                                )
+                            },
+                            trailingIcon =
+                                if (logoMode == ClearLogoMode.JA) {
+                                    {
+                                        Icon(
+                                            imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                            contentDescription = null,
+                                            tint = cs.primary,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                            onClick = {
+                                logoMenuOpen = false
+                                ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.JA)
+                            },
+                        )
+                        FloatingGlassMenuItem(
+                            text = { Text(stringResource(R.string.gallery_cover_clear_logo_en)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = SolarIcons.LineDuotone.Earth.imageVector,
+                                    contentDescription = null,
+                                )
+                            },
+                            trailingIcon =
+                                if (logoMode == ClearLogoMode.EN) {
+                                    {
+                                        Icon(
+                                            imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                            contentDescription = null,
+                                            tint = cs.primary,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                            onClick = {
+                                logoMenuOpen = false
+                                ArtworkOverrides.setLogoMode(movieId, ClearLogoMode.EN)
+                            },
+                        )
+                    }
+                }
+            }
+            FloatingTopBar(
+                backdrop = backdrop,
+                onBack = onBack,
+                title = {
+                    Text(
+                        text = movieTitle?.takeIf { it.isNotBlank() } ?: stringResource(R.string.gallery_cover_title),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                trailingButton = if (!hasMultipleActions) ({ renderLogoMenu(true) }) else null,
+                actions =
+                    if (hasMultipleActions) {
+                        {
+                            renderLogoMenu(false)
+                            if (customCoverUrl != null) {
+                                IconButton(
+                                    onClick =
+                                        hapticClick {
+                                            ArtworkOverrides.clearCover(movieId)
+                                            snackbar.show(scope, ctx.getString(R.string.gallery_cover_reset))
+                                        },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        SolarIcons.LineDuotone.RestartCircle.imageVector,
+                                        contentDescription = stringResource(R.string.settings_home_reset_default),
+                                    )
+                                }
+                            }
+                            if (animeinAccountEnabled) {
+                                IconButton(
+                                    onClick = hapticClick { handleUploadClick() },
+                                    enabled = !uploading,
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    if (uploading) {
+                                        AppLoadingIndicator(Modifier.size(20.dp))
+                                    } else {
+                                        Icon(
+                                            SolarIcons.LineDuotone.GalleryAdd.imageVector,
+                                            contentDescription = null,
+                                        )
+                                    }
+                                }
                             }
                         }
-                    }
-                },
+                    } else {
+                        null
+                    },
             )
         },
         floatingActionButton = {

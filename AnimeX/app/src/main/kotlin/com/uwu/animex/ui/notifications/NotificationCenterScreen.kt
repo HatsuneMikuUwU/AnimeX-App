@@ -64,6 +64,7 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
+import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -166,13 +167,18 @@ fun NotificationCenterScreen(
                     },
                 trailingDescription = AppStrings.get(R.string.str_clear_all_history),
                 onTrailingClick = { viewModel.clearHistory() },
-                actions = {
+                trailingButton = {
                     val cs = MaterialTheme.colorScheme
                     Box {
-                        IconButton(onClick = hapticClick { filterMenuOpen = true }) {
+                        FloatingGlassButton(
+                            contentDescription = "Filter",
+                            onClick = hapticClick { filterMenuOpen = true },
+                            backdrop = backdrop,
+                            size = 56.dp,
+                        ) {
                             Icon(
                                 imageVector = SolarIcons.LineDuotone.Filter.imageVector,
-                                contentDescription = "Filter",
+                                contentDescription = null,
                                 tint = if (current != CenterTab.History) cs.primary else cs.onSurface,
                             )
                         }

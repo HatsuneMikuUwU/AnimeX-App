@@ -133,6 +133,11 @@ internal fun ProfileScaffold(
     onBack: () -> Unit,
     snackbar: SnackbarHostState,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    trailingIcon: ImageVector? = null,
+    trailingDescription: String = "",
+    trailingTint: Color = Color.Unspecified,
+    trailingEnabled: Boolean = true,
+    onTrailingClick: () -> Unit = {},
     tabs: ProfileTabState? = null,
     tabItems: List<ProfileTab> = profileTabs,
     refreshing: Boolean = false,
@@ -207,6 +212,11 @@ internal fun ProfileScaffold(
                             { Text(text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         },
                 actions = actions,
+                trailingIcon = trailingIcon,
+                trailingDescription = trailingDescription,
+                trailingTint = trailingTint,
+                trailingEnabled = trailingEnabled,
+                onTrailingClick = onTrailingClick,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
             if (showBar) {

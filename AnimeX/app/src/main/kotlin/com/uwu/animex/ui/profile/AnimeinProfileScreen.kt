@@ -57,7 +57,6 @@ import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.ui.common.AppDialog
-import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
@@ -208,20 +207,10 @@ fun AnimeinProfileScreen(
         title = "Animein",
         onBack = onBack,
         snackbar = snackbar,
-        actions =
-            if (loggedIn) {
-                {
-                    DetailActionButton(enabled = true, onClick = hapticClick { confirmLogout = true }) {
-                        Icon(
-                            SolarIcons.LineDuotone.Logout2.imageVector,
-                            contentDescription = AppStrings.get(R.string.str_log_out),
-                            tint = cs.error,
-                        )
-                    }
-                }
-            } else {
-                null
-            },
+        trailingIcon = if (loggedIn) SolarIcons.LineDuotone.Logout2.imageVector else null,
+        trailingDescription = AppStrings.get(R.string.str_log_out),
+        trailingTint = cs.error,
+        onTrailingClick = { confirmLogout = true },
         tabs = null,
         refreshing = ui.pullRefreshing,
         onRefresh = if (loggedIn) ({ viewModel.refresh(0) }) else null,
