@@ -52,6 +52,7 @@ import com.uwu.animex.ui.common.EpisodeMetaChip
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.OverlayChip
+import com.uwu.animex.ui.common.PlayOverlayBadge
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.coverOrPoster
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -63,7 +64,6 @@ import com.uwu.animex.ui.common.rememberStatusLongClick
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Layers
-import io.github.wolfeleo2.solaricons.lineduotone.Play
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
@@ -336,20 +336,11 @@ internal fun TrailerCard(
                         ),
                     ),
             )
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .size(56.dp)
-                    .background(Color.Black.copy(alpha = 0.45f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    SolarIcons.LineDuotone.Play.imageVector,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(26.dp),
-                )
-            }
+            PlayOverlayBadge(
+                modifier = Modifier.align(Alignment.Center),
+                size = 56.dp,
+                iconSize = 26.dp,
+            )
             Text(
                 text = trailer.title?.takeIf { it.isNotBlank() } ?: "Trailer",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),

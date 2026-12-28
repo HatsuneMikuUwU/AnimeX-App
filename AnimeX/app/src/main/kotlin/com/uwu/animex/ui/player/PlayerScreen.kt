@@ -971,7 +971,7 @@ fun PlayerScreen(
                     }
                     if (!isMinimizedVisual) {
                         Surface(
-                            shape = RoundedCornerShape(999.dp),
+                            shape = CircleShape,
                             color = Color.Black.copy(alpha = 0.55f),
                         ) {
                             androidx.compose.foundation.layout.Row(

@@ -206,7 +206,7 @@ internal fun EpisodeRow(
                                     .padding(horizontal = 6.dp, vertical = 4.dp)
                                     .fillMaxWidth(),
                             color = MaterialTheme.colorScheme.primary,
-                            trackColor = Color(0x66FFFFFF),
+                            trackColor = Color.White.copy(alpha = 0.4f),
                         )
                     }
                 }

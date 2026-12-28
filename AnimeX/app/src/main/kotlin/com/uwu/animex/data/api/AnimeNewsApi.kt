@@ -289,6 +289,7 @@ object AnimeNewsApi {
                 val enriched = enrichBatch(rawBatch)
                 val combined = existing + enriched
                 ram.put(CACHE_KEY, combined)
+                disk.write(CACHE_KEY, combined)
                 enriched to hasMore()
             }
         }
@@ -323,9 +324,11 @@ object AnimeNewsApi {
                         val needsImage = article.imageUrl.isNullOrBlank()
                         val needsSummary = article.summary.length < SHORT_SUMMARY_THRESHOLD
                         if (!needsImage && !needsSummary) return@async article
-                        withTimeoutOrNull(ENRICH_TIMEOUT_MS) {
-                            sem.withPermit { enrichArticle(article, needsImage, needsSummary) }
-                        } ?: article
+                        sem.withPermit {
+                            withTimeoutOrNull(ENRICH_TIMEOUT_MS) {
+                                enrichArticle(article, needsImage, needsSummary)
+                            } ?: article
+                        }
                     }
                 }.awaitAll()
         }

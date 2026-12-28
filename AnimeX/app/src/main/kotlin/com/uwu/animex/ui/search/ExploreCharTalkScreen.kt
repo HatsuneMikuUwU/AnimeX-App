@@ -672,7 +672,7 @@ private fun ChoiceCard(
                 Spacer(Modifier.width(10.dp))
                 Surface(
                     color = cs.primaryContainer,
-                    shape = RoundedCornerShape(999.dp),
+                    shape = RoundedCornerShape(8.dp),
                 ) {
                     Text(
                         text = "+${choice.affectionPoint}",
@@ -764,7 +764,7 @@ private fun NpcSpeechBubble(
                         )
                         Surface(
                             color = cs.tertiaryContainer,
-                            shape = RoundedCornerShape(999.dp),
+                            shape = RoundedCornerShape(8.dp),
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -794,7 +794,7 @@ private fun NpcSpeechBubble(
                     }
                     Surface(
                         color = cs.primaryContainer,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = RoundedCornerShape(8.dp),
                     ) {
                         Text(
                             text = speaker,

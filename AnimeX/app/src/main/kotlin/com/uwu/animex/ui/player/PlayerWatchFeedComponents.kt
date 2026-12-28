@@ -477,7 +477,7 @@ private fun YouTubeEpisodeListItem(
                                 .padding(horizontal = 6.dp, vertical = 4.dp)
                                 .fillMaxWidth(),
                         color = cs.primary,
-                        trackColor = Color(0x66FFFFFF),
+                        trackColor = Color.White.copy(alpha = 0.4f),
                     )
                 }
             }
