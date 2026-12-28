@@ -474,7 +474,7 @@ private fun WaitingRowPlaceholder(scale: Float = 1f) {
 private fun NewsRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
         items(2) {

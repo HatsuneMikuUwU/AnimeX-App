@@ -18,11 +18,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.StringReader
+import java.net.URI
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -35,25 +38,16 @@ enum class AnimeNewsSource(
     val id: String,
     val label: String,
     val feedUrl: String,
-    val isIndonesian: Boolean,
 ) {
-    KAORI(
-        id = "kaori",
-        label = "KAORI Nusantara",
-        feedUrl = "https://www.kaorinusantara.or.id/feed/",
-        isIndonesian = true,
-    ),
     MAL(
         id = "mal",
         label = "MyAnimeList",
         feedUrl = "https://myanimelist.net/rss/news.xml",
-        isIndonesian = false,
     ),
     ANN(
         id = "ann",
         label = "Anime News Network",
         feedUrl = "https://www.animenewsnetwork.com/news/rss.xml?ann-edition=us",
-        isIndonesian = false,
     ),
 }
 
@@ -69,19 +63,24 @@ data class AnimeNewsArticle(
     val sourceName: String,
     val category: String = "",
     val publishedAtMs: Long = 0L,
-    val isIndonesian: Boolean = false,
 )
 
 object AnimeNewsApi {
     private const val CACHE_KEY = "all_news_v1"
     private const val MAX_ITEMS_PER_SOURCE = 20
-    private const val MAX_TOTAL_ITEMS = 60
+    private const val MAX_TOTAL_ITEMS = 40
+    private const val MAX_HEAD_CHARS = 48_000
     private const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
 
     private val imgSrcRegex =
         Regex("""<img[^>]+src\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val metaTagRegex = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val metaKeyRegex =
+        Regex("""\b(?:property|name)\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val metaContentRegex =
+        Regex("""\bcontent\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val whitespaceRegex = Regex("""\s+""")
 
     private val dateFormats =
@@ -93,6 +92,7 @@ object AnimeNewsApi {
             "yyyy-MM-dd'T'HH:mm:ssXXX",
             "yyyy-MM-dd'T'HH:mm:ss'Z'",
             "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ss",
             "yyyy-MM-dd HH:mm:ss",
         )
 
@@ -105,6 +105,9 @@ object AnimeNewsApi {
         )
     private val disk = JsonDiskCache(dirName = "anime_news", maxFiles = 8, gson = gson)
     private val inFlight = ConcurrentHashMap<String, CompletableDeferred<List<AnimeNewsArticle>>>()
+    private val imageCache = ConcurrentHashMap<String, String>()
+    private val inFlightImages = ConcurrentHashMap<String, CompletableDeferred<String?>>()
+    private val imageSemaphore = Semaphore(4)
 
     private val okHttp by lazy {
         NetworkModule.client
@@ -127,6 +130,37 @@ object AnimeNewsApi {
         return cached
     }
 
+    fun peekImage(articleUrl: String): String? =
+        imageCache[articleUrl]?.takeIf { it.isNotEmpty() }
+
+    suspend fun resolveImage(articleUrl: String): String? {
+        if (!articleUrl.startsWith("http")) return null
+        imageCache[articleUrl]?.let { cached -> return cached.takeIf { it.isNotEmpty() } }
+
+        val fresh = CompletableDeferred<String?>()
+        val existing = inFlightImages.putIfAbsent(articleUrl, fresh)
+        if (existing != null) return existing.await()
+
+        return try {
+            val resolved =
+                withContext(Dispatchers.IO) {
+                    imageSemaphore.withPermit { fetchMetaImage(articleUrl) }
+                }
+            imageCache[articleUrl] = resolved.orEmpty()
+            fresh.complete(resolved)
+            resolved
+        } catch (e: CancellationException) {
+            fresh.cancel(e)
+            throw e
+        } catch (_: Throwable) {
+            imageCache[articleUrl] = ""
+            fresh.complete(null)
+            null
+        } finally {
+            val _ = inFlightImages.remove(articleUrl, fresh)
+        }
+    }
+
     fun trim() {
         disk.trim(CachePolicy.ttlMs(CacheKind.HOME))
     }
@@ -134,6 +168,7 @@ object AnimeNewsApi {
     fun clearCache() {
         ram.clear()
         disk.clear()
+        imageCache.clear()
     }
 
     suspend fun load(force: Boolean = false): List<AnimeNewsArticle> {
@@ -175,7 +210,7 @@ object AnimeNewsApi {
             val merged =
                 coroutineScope {
                     AnimeNewsSource.entries
-                        .map { src -> async { fetchSource(src) } }
+                        .map { src -> async { fetchRss(src) } }
                         .awaitAll()
                         .flatten()
                 }
@@ -185,7 +220,7 @@ object AnimeNewsApi {
                 .take(MAX_TOTAL_ITEMS)
         }
 
-    private fun fetchSource(source: AnimeNewsSource): List<AnimeNewsArticle> =
+    private fun fetchRss(source: AnimeNewsSource): List<AnimeNewsArticle> =
         runCatching {
             val req =
                 Request
@@ -201,6 +236,67 @@ object AnimeNewsApi {
                 parseRss(xml, source)
             }
         }.getOrDefault(emptyList())
+
+    private fun fetchMetaImage(articleUrl: String): String? =
+        runCatching {
+            val req =
+                Request
+                    .Builder()
+                    .url(articleUrl)
+                    .header("User-Agent", USER_AGENT)
+                    .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+                    .build()
+            okHttp.newCall(req).execute().use { res ->
+                if (!res.isSuccessful) return null
+                val reader = res.body?.charStream() ?: return null
+                val buf = CharArray(4096)
+                val sb = StringBuilder(8192)
+                var total = 0
+                while (total < MAX_HEAD_CHARS) {
+                    val read = reader.read(buf)
+                    if (read <= 0) break
+                    sb.append(buf, 0, read)
+                    total += read
+                    if (sb.indexOf("</head>", ignoreCase = true) >= 0) break
+                }
+                extractMetaImage(sb.toString(), articleUrl)
+            }
+        }.getOrNull()
+
+    private fun extractMetaImage(
+        htmlHead: String,
+        baseUrl: String,
+    ): String? {
+        var fallback: String? = null
+        for (match in metaTagRegex.findAll(htmlHead)) {
+            val tag = match.value
+            val key = metaKeyRegex.find(tag)?.groupValues?.getOrNull(1)?.lowercase(Locale.ROOT) ?: continue
+            if (key != "og:image" && key != "og:image:secure_url" && key != "twitter:image" && key != "twitter:image:src") {
+                continue
+            }
+            val rawContent =
+                metaContentRegex.find(tag)?.groupValues?.getOrNull(1)?.trim()
+                    ?.replace("&amp;", "&")
+                    .orEmpty()
+            val resolved = resolveUrl(rawContent, baseUrl) ?: continue
+            if (resolved.contains("pixel", ignoreCase = true) || resolved.contains("1x1")) continue
+            if (key == "og:image" || key == "og:image:secure_url") return resolved
+            if (fallback == null) fallback = resolved
+        }
+        return fallback
+    }
+
+    private fun resolveUrl(
+        candidate: String,
+        baseUrl: String,
+    ): String? {
+        if (candidate.isBlank()) return null
+        if (candidate.startsWith("http://") || candidate.startsWith("https://")) return candidate
+        if (candidate.startsWith("//")) return "https:$candidate"
+        return runCatching { URI(baseUrl).resolve(candidate).toString() }
+            .getOrNull()
+            ?.takeIf { it.startsWith("http") }
+    }
 
     private fun parseRss(
         xml: String,
@@ -301,20 +397,19 @@ object AnimeNewsApi {
                                 imageUrl
                                     ?: extractFirstImage(contentEncoded)
                                     ?: extractFirstImage(description)
-                            val cleanSummary = cleanHtml(rawBody).take(360)
+                            val summary = truncateSummary(cleanHtml(rawBody), 360)
                             val publishedMs = parseDateMs(pubDate)
                             out.add(
                                 AnimeNewsArticle(
                                     id = "${source.id}:${cleanUrl.hashCode()}",
                                     title = cleanTitle,
-                                    summary = cleanSummary,
+                                    summary = summary,
                                     url = cleanUrl,
                                     imageUrl = resolvedImg,
                                     sourceId = source.id,
                                     sourceName = source.label,
                                     category = cleanHtml(category).take(32),
                                     publishedAtMs = publishedMs,
-                                    isIndonesian = source.isIndonesian,
                                 ),
                             )
                         }
@@ -347,6 +442,23 @@ object AnimeNewsApi {
         if (!candidate.startsWith("http")) return null
         if (candidate.contains("pixel", ignoreCase = true) || candidate.contains("1x1")) return null
         return candidate
+    }
+
+    private fun truncateSummary(
+        text: String,
+        maxChars: Int,
+    ): String {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return ""
+        if (trimmed.length <= maxChars) {
+            val last = trimmed.last()
+            val ended = last == '.' || last == '!' || last == '?' || last == '…' || last == '"' || last == '”'
+            return if (ended) trimmed else "${trimmed.trimEnd(',', ';', ':', '-', ' ')}..."
+        }
+        val slice = trimmed.take(maxChars)
+        val cut = slice.lastIndexOf(' ').takeIf { it > maxChars / 2 } ?: slice.length
+        val head = slice.substring(0, cut).trimEnd('.', ',', ';', ':', '-', ' ')
+        return "$head..."
     }
 
     private fun cleanHtml(raw: String): String {

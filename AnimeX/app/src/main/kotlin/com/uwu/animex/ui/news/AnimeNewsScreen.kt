@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
 package com.uwu.animex.ui.news
 
@@ -9,6 +9,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.uwu.animex.R
+import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.api.AnimeNewsArticle
 import com.uwu.animex.data.api.AnimeNewsSource
 import com.uwu.animex.data.api.Translator
@@ -96,7 +99,7 @@ fun AnimeNewsHomeRow(
     LazyRow(
         modifier = modifier.fillMaxWidth().appScrollEndHaptic(),
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(articles.take(10), key = { it.id }, contentType = { "news-home-card" }) { article ->
             NewsHomeCard(
@@ -114,7 +117,8 @@ private fun NewsHomeCard(
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
-    val displayTitle = rememberNewsText(article.title, skipTranslate = article.isIndonesian)
+    val displayTitle = rememberNewsText(article.title)
+    val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     Surface(
@@ -138,9 +142,9 @@ private fun NewsHomeCard(
                             ),
                         ),
             ) {
-                if (!article.imageUrl.isNullOrBlank()) {
+                if (!imageUrl.isNullOrBlank()) {
                     AsyncImage(
-                        model = article.imageUrl,
+                        model = imageUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
@@ -267,7 +271,7 @@ fun AnimeNewsScreen(
                                     top = contentTopPadding(),
                                     bottom = 20.dp + LocalBottomInset.current,
                                 ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             item(key = "source-chips", contentType = "chips") {
                                 NewsSourceFilterRow(
@@ -383,8 +387,9 @@ private fun NewsHeroCard(
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
-    val displayTitle = rememberNewsText(article.title, skipTranslate = article.isIndonesian)
-    val displaySummary = rememberNewsText(article.summary, skipTranslate = article.isIndonesian, debounceMs = 300L)
+    val displayTitle = rememberNewsText(article.title)
+    val displaySummary = rememberNewsText(article.summary, debounceMs = 300L)
+    val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     Surface(
@@ -408,9 +413,9 @@ private fun NewsHeroCard(
                             ),
                         ),
             ) {
-                if (!article.imageUrl.isNullOrBlank()) {
+                if (!imageUrl.isNullOrBlank()) {
                     AsyncImage(
-                        model = article.imageUrl,
+                        model = imageUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
@@ -423,9 +428,10 @@ private fun NewsHeroCard(
                         modifier = Modifier.align(Alignment.Center).size(42.dp),
                     )
                 }
-                Row(
+                FlowRow(
                     modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
@@ -506,7 +512,8 @@ private fun NewsListCard(
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
-    val displayTitle = rememberNewsText(article.title, skipTranslate = article.isIndonesian)
+    val displayTitle = rememberNewsText(article.title)
+    val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     Surface(
@@ -527,9 +534,10 @@ private fun NewsListCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
@@ -550,7 +558,7 @@ private fun NewsListCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = cs.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
                     )
                 }
                 Text(
@@ -562,9 +570,9 @@ private fun NewsListCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (!article.imageUrl.isNullOrBlank()) {
+            if (!imageUrl.isNullOrBlank()) {
                 AsyncImage(
-                    model = article.imageUrl,
+                    model = imageUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier =
@@ -606,8 +614,9 @@ fun AnimeNewsDetailSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-    val displayTitle = rememberNewsText(article.title, skipTranslate = article.isIndonesian, debounceMs = 0L)
-    val displaySummary = rememberNewsText(article.summary, skipTranslate = article.isIndonesian, debounceMs = 100L)
+    val displayTitle = rememberNewsText(article.title, debounceMs = 0L)
+    val displaySummary = rememberNewsText(article.summary, debounceMs = 100L)
+    val imageUrl = rememberNewsImage(article)
     val relTime = remember(article.publishedAtMs) { formatNewsRelativeTime(article.publishedAtMs) }
 
     AppModalBottomSheet(
@@ -623,9 +632,9 @@ fun AnimeNewsDetailSheet(
                     .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!article.imageUrl.isNullOrBlank()) {
+            if (!imageUrl.isNullOrBlank()) {
                 AsyncImage(
-                    model = article.imageUrl,
+                    model = imageUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier =
@@ -637,9 +646,11 @@ fun AnimeNewsDetailSheet(
                 )
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
                     shape = RoundedCornerShape(999.dp),
@@ -650,6 +661,8 @@ fun AnimeNewsDetailSheet(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = cs.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
@@ -668,12 +681,24 @@ fun AnimeNewsDetailSheet(
                         )
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = relTime,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = SolarIcons.LineDuotone.ClockCircle.imageVector,
+                        contentDescription = null,
+                        tint = cs.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Text(
+                        text = relTime,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
 
             Text(
@@ -684,8 +709,16 @@ fun AnimeNewsDetailSheet(
             )
 
             if (displaySummary.isNotBlank()) {
+                val formattedSummary =
+                    remember(displaySummary) {
+                        val t = displaySummary.trim()
+                        val last = t.lastOrNull()
+                        val ended =
+                            last == '.' || last == '!' || last == '?' || last == '…' || last == '"' || last == '”'
+                        if (ended) t else "${t.trimEnd(',', ';', ':', '-', ' ')}..."
+                    }
                 Text(
-                    text = displaySummary,
+                    text = formattedSummary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant,
                 )
@@ -757,10 +790,10 @@ private fun AnimeNewsPlaceholder() {
             Modifier
                 .fillMaxSize()
                 .padding(top = contentTopPadding(), start = 16.dp, end = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(4) {
+            repeat(3) {
                 Box(
                     Modifier
                         .size(width = 82.dp, height = 34.dp)
@@ -789,14 +822,25 @@ private fun AnimeNewsPlaceholder() {
 }
 
 @Composable
+private fun rememberNewsImage(article: AnimeNewsArticle): String? {
+    val direct = article.imageUrl?.takeIf { it.isNotBlank() }
+    var resolved by remember(article.url, direct) { mutableStateOf(direct ?: AnimeNewsApi.peekImage(article.url)) }
+    LaunchedEffect(article.url, direct) {
+        if (resolved != null) return@LaunchedEffect
+        val fetched = AnimeNewsApi.resolveImage(article.url)
+        if (!fetched.isNullOrBlank()) resolved = fetched
+    }
+    return resolved
+}
+
+@Composable
 private fun rememberNewsText(
     raw: String,
-    skipTranslate: Boolean,
     debounceMs: Long = 200L,
 ): String {
     val autoTranslate by AppLanguagePrefs.autoTranslate.collectAsStateWithLifecycle()
     val normalized = raw.trim()
-    if (skipTranslate || normalized.isEmpty()) return normalized
+    if (normalized.isEmpty()) return normalized
     var translated by remember(normalized) { mutableStateOf(Translator.cached(normalized)) }
 
     LaunchedEffect(autoTranslate, normalized) {
