@@ -29,12 +29,13 @@ jobs:
 
       - name: Format Kotlin
         run: |
-          ktlint --format "AnimeX/**/*.kt" "AnimeX/**/*.kts" \
+          ktlint --editorconfig=.editorconfig --format "**/*.kt" "**/*.kts" "!**/build/**" \
             || echo "::warning::ktlint masih menemukan pelanggaran yang tidak bisa diperbaiki otomatis"
 
       - name: Format C++
-        working-directory: AnimeX/app/src/main/cpp
-        run: clang-format -i animex_core.h animex_core.cpp jni_bridge.cpp
+        run: |
+          find AnimeX/app/src/main/cpp -type f \( -name '*.cpp' -o -name '*.cc' -o -name '*.h' -o -name '*.hpp' \) \
+            -exec clang-format -i {} +
 
       - name: Commit changes
         run: |
