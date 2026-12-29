@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -231,7 +230,6 @@ private fun ContinueWatchingCard(
     m: Movie,
     modifier: Modifier,
     onLongClick: () -> Unit,
-    scale: Float = 1f,
     onClick: () -> Unit,
 ) {
     val watch by remember(m.episode_id) { Progress.watchFlow(m.episode_id) }
@@ -430,7 +428,6 @@ fun ContinueWatchingRow(
                 m,
                 Modifier.width(200.dp * scale).then(animateItemExpressive()),
                 onLongClick = { pendingRemove = m },
-                scale = scale,
             ) { resume(m) }
         }
     }
