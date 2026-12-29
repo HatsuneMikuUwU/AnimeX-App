@@ -363,6 +363,62 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Default_Accent"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_default_accent"
+            android:roundIcon="@mipmap/ic_launcher_default_accent"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Sakura_Accent"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sakura_accent"
+            android:roundIcon="@mipmap/ic_launcher_sakura_accent"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Sunset_Accent"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sunset_accent"
+            android:roundIcon="@mipmap/ic_launcher_sunset_accent"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Minimal_Accent"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_minimal_accent"
+            android:roundIcon="@mipmap/ic_launcher_minimal_accent"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".ui.crash.CrashActivity"
             android:excludeFromRecents="true"

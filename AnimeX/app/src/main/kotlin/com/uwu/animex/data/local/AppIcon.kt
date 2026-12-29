@@ -58,6 +58,14 @@ enum class AppIcon(
         launcherIconRes = R.mipmap.ic_launcher,
         isPrimaryVariant = true,
     ),
+    DEFAULT_ACCENT(
+        background = IconBackground.DEFAULT,
+        mark = IconMark.ACCENT,
+        aliasName = "com.uwu.animex.MainActivity_Default_Accent",
+        backgroundRes = R.mipmap.ic_launcher_background,
+        foregroundRes = R.mipmap.ic_launcher_default_accent_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_default_accent,
+    ),
     DEFAULT_DARK(
         background = IconBackground.DEFAULT,
         mark = IconMark.DARK,
@@ -99,6 +107,14 @@ enum class AppIcon(
         foregroundRes = R.mipmap.ic_launcher_foreground,
         launcherIconRes = R.mipmap.ic_launcher_sakura,
         isPrimaryVariant = true,
+    ),
+    SAKURA_ACCENT(
+        background = IconBackground.SAKURA,
+        mark = IconMark.ACCENT,
+        aliasName = "com.uwu.animex.MainActivity_Sakura_Accent",
+        backgroundRes = R.mipmap.ic_launcher_sakura_background,
+        foregroundRes = R.mipmap.ic_launcher_sakura_accent_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_sakura_accent,
     ),
     SAKURA_DARK(
         background = IconBackground.SAKURA,
@@ -167,6 +183,14 @@ enum class AppIcon(
         launcherIconRes = R.mipmap.ic_launcher_sunset,
         isPrimaryVariant = true,
     ),
+    SUNSET_ACCENT(
+        background = IconBackground.SUNSET,
+        mark = IconMark.ACCENT,
+        aliasName = "com.uwu.animex.MainActivity_Sunset_Accent",
+        backgroundRes = R.mipmap.ic_launcher_sunset_background,
+        foregroundRes = R.mipmap.ic_launcher_sunset_accent_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_sunset_accent,
+    ),
     SUNSET_DARK(
         background = IconBackground.SUNSET,
         mark = IconMark.DARK,
@@ -209,6 +233,14 @@ enum class AppIcon(
         launcherIconRes = R.mipmap.ic_launcher_minimal,
         isPrimaryVariant = true,
     ),
+    MINIMAL_ACCENT(
+        background = IconBackground.MINIMAL,
+        mark = IconMark.ACCENT,
+        aliasName = "com.uwu.animex.MainActivity_Minimal_Accent",
+        backgroundRes = R.mipmap.ic_launcher_minimal_background,
+        foregroundRes = R.mipmap.ic_launcher_minimal_accent_foreground,
+        launcherIconRes = R.mipmap.ic_launcher_minimal_accent,
+    ),
     MINIMAL_WHITE(
         background = IconBackground.MINIMAL,
         mark = IconMark.LIGHT,
@@ -225,7 +257,10 @@ enum class AppIcon(
     fun componentName(context: Context): ComponentName = ComponentName(context.packageName, aliasName)
 
     companion object {
-        fun forBackground(bg: IconBackground): List<AppIcon> = entries.filter { it.background == bg }
+        fun forBackground(bg: IconBackground): List<AppIcon> =
+            entries
+                .filter { it.background == bg }
+                .sortedBy { it.mark.ordinal }
 
         fun resolve(
             bg: IconBackground,
