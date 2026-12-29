@@ -112,7 +112,7 @@ fun PortraitCard(
             if (chipText != null) {
                 OverlayChip(
                     text = chipText,
-                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
@@ -128,7 +128,7 @@ fun PortraitCard(
                     },
                     fmtNum(starText),
                     MaterialTheme.colorScheme.onSecondaryContainer,
-                    Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    Modifier.align(Alignment.BottomEnd).padding(6.dp),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
@@ -394,7 +394,7 @@ fun WaitingRow(
                         Row(
                             Modifier
                                 .align(Alignment.BottomEnd)
-                                .padding(8.dp),
+                                .padding(6.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -488,7 +488,7 @@ fun ProgressPosterCard(
                     SolarIcons.LineDuotone.Repeat.imageVector,
                     "${rewatchCount}x",
                     MaterialTheme.colorScheme.onPrimary,
-                    Modifier.align(Alignment.TopStart).padding(8.dp),
+                    Modifier.align(Alignment.TopStart).padding(6.dp),
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
@@ -512,7 +512,7 @@ fun ProgressPosterCard(
                     modifier =
                         Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(8.dp),
+                            .padding(6.dp),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 )

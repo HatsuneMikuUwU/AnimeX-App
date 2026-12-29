@@ -127,7 +127,7 @@ fun HotBlock(
                         SolarIcons.LineDuotone.Fire.imageVector,
                         "#${index + 1}",
                         MaterialTheme.colorScheme.onPrimary,
-                        Modifier.align(Alignment.TopStart).padding(8.dp),
+                        Modifier.align(Alignment.TopStart).padding(6.dp),
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     )
@@ -136,7 +136,7 @@ fun HotBlock(
                             SolarIcons.LineDuotone.Heart.imageVector,
                             fmtNum(m.favorites),
                             MaterialTheme.colorScheme.onSecondaryContainer,
-                            Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                            Modifier.align(Alignment.BottomEnd).padding(6.dp),
                             containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         )

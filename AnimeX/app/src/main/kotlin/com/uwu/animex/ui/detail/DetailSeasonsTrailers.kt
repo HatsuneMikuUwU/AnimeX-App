@@ -170,7 +170,7 @@ internal fun SeasonCard(
             if (seasonLabel != null) {
                 OverlayChip(
                     text = seasonLabel,
-                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
                 )
@@ -178,7 +178,7 @@ internal fun SeasonCard(
             if (isCurrent) {
                 OverlayChip(
                     text = AppStrings.get(R.string.str_currently_open),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
                 )
