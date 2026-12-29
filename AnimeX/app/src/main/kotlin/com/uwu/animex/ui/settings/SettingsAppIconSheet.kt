@@ -278,7 +278,7 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                             if (isSelected) {
                                                 cs.primaryContainer.copy(alpha = 0.55f)
                                             } else {
-                                                cs.surfaceContainerHigh.copy(alpha = 0.5f)
+                                                cs.surfaceContainerHighest
                                             },
                                         )
                                         .clickable(
@@ -364,7 +364,7 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                         if (isSelectedMark) {
                                             cs.primaryContainer
                                         } else {
-                                            cs.surfaceContainerHigh
+                                            cs.surfaceContainerHighest
                                         },
                                     )
                                     .clickable(
