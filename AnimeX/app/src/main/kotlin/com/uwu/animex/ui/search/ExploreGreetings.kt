@@ -344,18 +344,18 @@ fun ExploreGreetingCard(
                 val bottomSafePad = 18.dp
                 val lineStep = 25.dp
                 val maxLines = ((cardH - textStartY - bottomSafePad) / lineStep).toInt().coerceIn(3, 8)
-                val baseClearance = if (landscape) 186.dp else 110.dp
+                val baseClearance = if (landscape) 164.dp else 92.dp
                 List(maxLines) { i ->
                     val yBottomFrac = ((textStartY + lineStep * (i + 1)) / cardH).coerceIn(0f, 1f)
-                    // Right boundary follows Miku's silhouette in upper half and the S-wave curve in lower half
-                    val mikuLeftLimit = cardW - baseClearance - (20.dp * i.coerceAtMost(2))
+                    // Right boundary matches Miku shifted right (+28dp) in upper half and S-wave curve in lower half
+                    val mikuLeftLimit = cardW - baseClearance - (10.dp * i.coerceAtMost(2))
                     val waveFraction =
                         when {
-                            yBottomFrac < 0.45f -> 0.78f
-                            yBottomFrac < 0.70f -> 0.78f - (yBottomFrac - 0.45f) * 0.92f
-                            else -> (0.55f - (yBottomFrac - 0.70f) * 1.00f).coerceAtLeast(0.25f)
+                            yBottomFrac < 0.55f -> 0.76f
+                            yBottomFrac < 0.78f -> 0.76f - (yBottomFrac - 0.55f) * 1.04f
+                            else -> (0.52f - (yBottomFrac - 0.78f) * 1.22f).coerceAtLeast(0.25f)
                         }
-                    val waveLeftLimit = cardW * waveFraction - 14.dp
+                    val waveLeftLimit = cardW * waveFraction - 12.dp
                     val safeRight = minOf(mikuLeftLimit, waveLeftLimit)
                     (safeRight - startPad).coerceAtLeast(76.dp)
                 }
