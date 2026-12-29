@@ -1542,4 +1542,19 @@
     <string name="str_app_icon_change_title">Ganti ikon aplikasi?</string>
     <string name="fmt_app_icon_change_desc">Ganti ikon ke %1$s. Aplikasi bakal restart sebentar buat nerapin perubahan.</string>
     <string name="str_app_icon_change_confirm">Ganti</string>
+    <string name="settings_storage_breakdown">Rincian cache</string>
+    <string name="settings_storage_images">Gambar</string>
+    <string name="settings_storage_api">API &amp; data</string>
+    <string name="settings_storage_clips">Klip</string>
+    <string name="settings_storage_updates">Pembaruan</string>
+    <string name="str_changelog_latest">Terbaru</string>
+    <string name="str_scroll_to_top">Kembali ke atas</string>
+    <string name="str_icon_mark_accent">Aksen</string>
+    <string name="str_icon_mark_light">Terang</string>
+    <string name="str_icon_mark_dark">Gelap</string>
+    <string name="str_icon_background_label">Latar belakang</string>
+    <string name="str_icon_mark_label">Gaya logo</string>
+    <string name="str_icon_apply">Terapkan ikon</string>
+    <string name="str_icon_applied">Ikon aktif</string>
+    <string name="str_scroll_to_bottom">Ke paling bawah</string>
 </resources>

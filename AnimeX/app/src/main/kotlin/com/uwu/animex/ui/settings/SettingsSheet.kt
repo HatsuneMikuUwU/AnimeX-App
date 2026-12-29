@@ -757,14 +757,15 @@ private fun SyncSourceGroup() {
 private fun StorageGroup(onOpenDownloads: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var sizeBytes by remember { mutableStateOf<Long?>(null) }
+    var breakdown by remember { mutableStateOf<AppCache.StorageBreakdown?>(null) }
+    val sizeBytes = breakdown?.totalBytes
     var clearing by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
 
     var working by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
 
-    LaunchedEffect(Unit) { sizeBytes = AppCache.sizeBytes(ctx) }
+    LaunchedEffect(Unit) { breakdown = AppCache.breakdown(ctx) }
 
     val backupLauncher =
         rememberLauncherForActivityResult(
@@ -798,11 +799,44 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
         title = stringResource(R.string.settings_storage),
         initiallyExpanded = false,
     ) {
+        val cs = MaterialTheme.colorScheme
+        val currentBreakdown = breakdown
+        StorageHistogram(
+            segments =
+                listOf(
+                    StorageSegment(
+                        key = "images",
+                        label = stringResource(R.string.settings_storage_images),
+                        bytes = currentBreakdown?.imageBytes ?: 0L,
+                        color = cs.primary,
+                    ),
+                    StorageSegment(
+                        key = "api",
+                        label = stringResource(R.string.settings_storage_api),
+                        bytes = currentBreakdown?.apiAndOtherBytes ?: 0L,
+                        color = cs.tertiary,
+                    ),
+                    StorageSegment(
+                        key = "clips",
+                        label = stringResource(R.string.settings_storage_clips),
+                        bytes = currentBreakdown?.clipBytes ?: 0L,
+                        color = cs.secondary,
+                    ),
+                    StorageSegment(
+                        key = "updates",
+                        label = stringResource(R.string.settings_storage_updates),
+                        bytes = currentBreakdown?.updateBytes ?: 0L,
+                        color = cs.error,
+                    ),
+                ),
+            shape = itemShape(0, 5),
+            container = itemContainer(),
+        )
         PrefItem(
             icon = SolarIcons.LineDuotone.Download.imageVector,
             title = stringResource(R.string.download_channel_name),
             subtitle = stringResource(R.string.settings_downloads_subtitle),
-            shape = itemShape(0, 4),
+            shape = itemShape(1, 5),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
             badge = MaterialTheme.colorScheme.primary,
@@ -816,7 +850,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                 stringResource(
                     if (working) R.string.settings_backup_processing else R.string.settings_backup_subtitle,
                 ),
-            shape = itemShape(1, 4),
+            shape = itemShape(2, 5),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
             badge = MaterialTheme.colorScheme.primary,
@@ -828,7 +862,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
             icon = SolarIcons.LineDuotone.History2.imageVector,
             title = stringResource(R.string.settings_restore),
             subtitle = stringResource(R.string.settings_restore_subtitle),
-            shape = itemShape(2, 4),
+            shape = itemShape(3, 5),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
             badge = MaterialTheme.colorScheme.primary,
@@ -849,7 +883,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                         )
                     else -> stringResource(R.string.settings_clear_cache_subtitle)
                 },
-            shape = itemShape(3, 4),
+            shape = itemShape(4, 5),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
             badge = MaterialTheme.colorScheme.primary,
@@ -906,7 +940,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                     scope.launch {
                         val freed = runCatching { AppCache.clearAll(ctx) }.getOrNull()
                         clearLoadCache()
-                        sizeBytes = AppCache.sizeBytes(ctx)
+                        breakdown = AppCache.breakdown(ctx)
                         clearing = false
                         Toast
                             .makeText(

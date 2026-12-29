@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.notifications
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -224,6 +225,7 @@ fun NotificationCenterScreen(
         },
         containerColor = screenContainerColor(),
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier
@@ -424,6 +426,17 @@ fun NotificationCenterScreen(
                         }
                 }
             }
+        }
+        ScrollEdgeButtons(
+            listState =
+                when (current) {
+                    CenterTab.History -> historyState
+                    CenterTab.Watching -> watchingState
+                    CenterTab.Inbox -> inboxState
+                },
+            backdrop = backdrop,
+            bottomPadding = 16.dp + LocalBottomInset.current,
+        )
         }
     }
 }

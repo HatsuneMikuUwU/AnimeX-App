@@ -77,10 +77,36 @@ object AppCache {
         ManraApi.trimMemory()
     }
 
+    data class StorageBreakdown(
+        val imageBytes: Long,
+        val clipBytes: Long,
+        val updateBytes: Long,
+        val apiAndOtherBytes: Long,
+    ) {
+        val totalBytes: Long
+            get() = imageBytes + clipBytes + updateBytes + apiAndOtherBytes
+    }
+
     suspend fun sizeBytes(context: Context): Long =
         withContext(Dispatchers.IO) {
             val app = context.applicationContext
             dirSize(app.cacheDir) + dirSize(app.externalCacheDir)
+        }
+
+    suspend fun breakdown(context: Context): StorageBreakdown =
+        withContext(Dispatchers.IO) {
+            val app = context.applicationContext
+            val imageBytes = dirSize(File(app.cacheDir, IMAGE_CACHE_DIR))
+            val clipBytes = dirSize(File(app.cacheDir, ClipMediaCache.DIR))
+            val updateBytes = dirSize(File(app.cacheDir, "updates"))
+            val total = dirSize(app.cacheDir) + dirSize(app.externalCacheDir)
+            val apiAndOther = (total - imageBytes - clipBytes - updateBytes).coerceAtLeast(0L)
+            StorageBreakdown(
+                imageBytes = imageBytes,
+                clipBytes = clipBytes,
+                updateBytes = updateBytes,
+                apiAndOtherBytes = apiAndOther,
+            )
         }
 
     suspend fun maintain(context: Context) =

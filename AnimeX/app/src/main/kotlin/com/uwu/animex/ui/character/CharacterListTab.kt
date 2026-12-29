@@ -1,5 +1,7 @@
 package com.uwu.animex.ui.character
 
+import androidx.compose.foundation.layout.Box
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -76,6 +78,7 @@ fun CharacterListTab(
                     title = AppStrings.get(R.string.str_character_not_found),
                 )
             CharacterPhase.Content ->
+                Box(Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
@@ -96,6 +99,11 @@ fun CharacterListTab(
                         CharacterListRow(item, Modifier)
                     }
                     item(key = "character-spacer") { Spacer(Modifier.height(fabClearance() - 14.dp)) }
+                }
+                ScrollEdgeButtons(
+                    listState = listState,
+                    bottomPadding = 16.dp + LocalBottomInset.current,
+                )
                 }
         }
     }

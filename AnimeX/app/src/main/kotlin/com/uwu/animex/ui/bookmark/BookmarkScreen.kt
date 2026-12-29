@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.bookmark
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -515,6 +516,10 @@ fun BookmarkScreen(
         }
 
         val showSortFab = loggedIn && filter != BookmarkFilter.FAVORITE
+        ScrollEdgeButtons(
+            gridState = gridState,
+            bottomPadding = (if (showSortFab) 140.dp else 84.dp) + fabBottomInset(),
+        )
         Column(
             Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
             horizontalAlignment = Alignment.End,

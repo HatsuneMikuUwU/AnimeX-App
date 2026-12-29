@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.download
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
+import androidx.compose.foundation.lazy.rememberLazyListState
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -258,6 +260,7 @@ fun DownloadsPage(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
 ) {
     val backdrop = rememberBlurBackdrop()
+    val listState = rememberLazyListState()
     Scaffold(
         containerColor = screenContainerColor(),
         topBar = {
@@ -275,8 +278,11 @@ fun DownloadsPage(
             )
         },
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             DownloadsScreen(onOpen, onPlay)
+        }
+        ScrollEdgeButtons(listState = listState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
         }
     }
 }
@@ -333,6 +339,7 @@ fun DownloadsScreen(
         }
     }
     LazyColumn(
+                    state = listState,
         Modifier.fillMaxSize(),
         contentPadding =
             PaddingValues(

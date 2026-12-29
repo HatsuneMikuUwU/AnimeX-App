@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.cuplix
 
+import androidx.compose.foundation.layout.Box
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -136,6 +138,7 @@ fun CuplixAllScreen(
         },
         containerColor = screenContainerColor(),
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = ui.refreshing,
@@ -191,6 +194,8 @@ fun CuplixAllScreen(
                     }
                 }
             }
+        }
+        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
         }
     }
 

@@ -6,6 +6,7 @@
 
 package com.uwu.animex.ui.profile
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -180,6 +181,7 @@ fun AboutScreen(
             ),
         )
     val backdrop = rememberBlurBackdrop()
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             FloatingTopBar(
@@ -197,12 +199,13 @@ fun AboutScreen(
         },
         containerColor = screenContainerColor(),
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier
                     .widthIn(max = 640.dp)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 16.dp),
             ) {
                 Spacer(Modifier.height(8.dp + LocalTopInset.current))
@@ -243,6 +246,8 @@ fun AboutScreen(
                 }
                 Spacer(Modifier.height(16.dp + LocalBottomInset.current))
             }
+        }
+        ScrollEdgeButtons(scrollState = scrollState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
         }
     }
 }

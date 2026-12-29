@@ -78,6 +78,7 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.animateItemExpressive
@@ -318,6 +319,7 @@ fun AnimeNewsScreen(
             )
         },
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = ui.refreshing,
@@ -396,6 +398,12 @@ fun AnimeNewsScreen(
                     }
                 }
             }
+        }
+        ScrollEdgeButtons(
+            listState = listState,
+            backdrop = backdrop,
+            bottomPadding = 20.dp + LocalBottomInset.current,
+        )
         }
     }
 

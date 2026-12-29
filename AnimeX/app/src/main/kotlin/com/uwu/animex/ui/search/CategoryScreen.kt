@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -33,6 +34,7 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExploreListPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.UiStateContent
@@ -170,6 +172,7 @@ private fun ExploreListScaffold(
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
     val backdrop = rememberBlurBackdrop()
+    val listState = rememberLazyListState()
     Scaffold(
         topBar = {
             FloatingTopBar(
@@ -180,6 +183,7 @@ private fun ExploreListScaffold(
         },
         containerColor = screenContainerColor(),
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = isRefreshing,
@@ -199,7 +203,8 @@ private fun ExploreListScaffold(
                         )
                     } else {
                         LazyColumn(
-                            Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize(),
+                            state = listState,
                             contentPadding =
                                 PaddingValues(
                                     start = 16.dp,
@@ -223,6 +228,12 @@ private fun ExploreListScaffold(
                     }
                 }
             }
+        }
+        ScrollEdgeButtons(
+            listState = listState,
+            backdrop = backdrop,
+            bottomPadding = 16.dp + LocalBottomInset.current,
+        )
         }
     }
 }

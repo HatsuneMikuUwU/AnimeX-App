@@ -1543,4 +1543,19 @@
     <string name="str_app_icon_change_title">Change app icon?</string>
     <string name="fmt_app_icon_change_desc">Switch app icon to %1$s. The app will restart briefly to apply the change.</string>
     <string name="str_app_icon_change_confirm">Change</string>
+    <string name="settings_storage_breakdown">Cache breakdown</string>
+    <string name="settings_storage_images">Images</string>
+    <string name="settings_storage_api">API &amp; data</string>
+    <string name="settings_storage_clips">Clips</string>
+    <string name="settings_storage_updates">Updates</string>
+    <string name="str_changelog_latest">Latest</string>
+    <string name="str_scroll_to_top">Scroll to top</string>
+    <string name="str_icon_mark_accent">Accent</string>
+    <string name="str_icon_mark_light">Light</string>
+    <string name="str_icon_mark_dark">Dark</string>
+    <string name="str_icon_background_label">Background</string>
+    <string name="str_icon_mark_label">Logo mark</string>
+    <string name="str_icon_apply">Apply icon</string>
+    <string name="str_icon_applied">Active icon</string>
+    <string name="str_scroll_to_bottom">Scroll to bottom</string>
 </resources>

@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.gallery
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -313,6 +314,7 @@ fun PosterGalleryScreen(
             )
         },
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = ui.refreshing,
@@ -421,6 +423,8 @@ fun PosterGalleryScreen(
                     }
                 }
             }
+        }
+        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
         }
     }
 

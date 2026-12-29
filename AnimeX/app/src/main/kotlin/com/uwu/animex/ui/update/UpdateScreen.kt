@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.update
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
+import androidx.compose.foundation.lazy.rememberLazyListState
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -21,7 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -67,7 +69,6 @@ import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
 import io.github.wolfeleo2.solaricons.lineduotone.DocumentText
 import io.github.wolfeleo2.solaricons.lineduotone.Download
 import io.github.wolfeleo2.solaricons.lineduotone.SmartphoneUpdate
@@ -246,6 +247,7 @@ fun UpdateScreen(onBack: () -> Unit) {
         }
     }
     val backdrop = rememberBlurBackdrop()
+    val listState = rememberLazyListState()
     Scaffold(
         containerColor = screenContainerColor(),
         topBar = {
@@ -282,13 +284,16 @@ fun UpdateScreen(onBack: () -> Unit) {
             return@Scaffold
         }
 
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(bottom = LocalBottomInset.current),
             ) {
+                val allReleases = listOf(release) + older
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.weight(1f),
                     contentPadding =
                         PaddingValues(
@@ -297,20 +302,17 @@ fun UpdateScreen(onBack: () -> Unit) {
                             top = 16.dp + LocalTopInset.current,
                             bottom = 8.dp,
                         ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    item {
-                        VersionCard(release = release, isLatest = true)
-                    }
-                    item {
-                        ChangelogBlock(body = release.body)
-                    }
-                    items(older, key = { it.tag }, contentType = { "release" }) { r ->
-                        Column(Modifier) {
-                            VersionCard(release = r, isLatest = false)
-                            Spacer(Modifier.height(8.dp))
-                            ChangelogBlock(body = r.body)
-                        }
+                    itemsIndexed(
+                        items = allReleases,
+                        key = { _, r -> r.tag },
+                        contentType = { _, _ -> "release" },
+                    ) { index, r ->
+                        ChangelogTimelineItem(
+                            release = r,
+                            isLatest = index == 0,
+                            isLast = index == allReleases.lastIndex,
+                        )
                     }
                 }
 
@@ -432,113 +434,10 @@ fun UpdateScreen(onBack: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun VersionCard(
-    release: AppUpdate.Release,
-    isLatest: Boolean,
-) {
-    val cs = MaterialTheme.colorScheme
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(cs.primaryContainer.copy(alpha = 0.55f))
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Box(
-            Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(cs.primary.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                SolarIcons.LineDuotone.StarShine.imageVector,
-                contentDescription = null,
-                tint = cs.primary,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-        Column {
-            Text(
-                "v${release.tag}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = cs.onSurface,
-            )
-            if (release.publishedAt.isNotBlank()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        SolarIcons.LineDuotone.ClockCircle.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = cs.primary,
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        release.publishedAt,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = cs.primary,
-                    )
-                }
-            }
-            if (release.sizeBytes > 0 && isLatest) {
-                Text(
-                    formatSize(release.sizeBytes),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant,
-                )
-            }
+        ScrollEdgeButtons(listState = listState, backdrop = backdrop, bottomPadding = 156.dp + LocalBottomInset.current)
         }
     }
 }
-
-@Composable
-private fun ChangelogBlock(body: String) {
-    val text = body.trim().ifBlank { AppStrings.get(R.string.str_no_changelog_available) }
-    Column(Modifier.fillMaxWidth()) {
-        text.lines().forEach { line ->
-            val t = line.trim()
-            if (t.isEmpty()) {
-                Spacer(Modifier.height(4.dp))
-            } else if (t.startsWith("#") || t.startsWith("##")) {
-                Text(
-                    t.trimStart('#').trim(),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                )
-            } else if (t.startsWith("•") || t.startsWith("-") || t.startsWith("*")) {
-                Text(
-                    "• ${t.drop(1).trim()}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(vertical = 2.dp),
-                )
-            } else {
-                Text(
-                    t,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 2.dp),
-                )
-            }
-        }
-    }
-}
-
-private fun formatSize(bytes: Long): String =
-    when {
-        bytes >= 1_000_000_000 -> "%.1f GB".format(bytes / 1_000_000_000.0)
-        bytes >= 1_000_000 -> "%.1f MB".format(bytes / 1_000_000.0)
-        bytes >= 1_000 -> "%.0f KB".format(bytes / 1_000.0)
-        else -> "$bytes B"
-    }
 
 @Composable
 fun UpdateCheckerHost() {

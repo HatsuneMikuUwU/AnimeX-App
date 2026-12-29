@@ -195,6 +195,174 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Default_Dark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_default_dark"
+            android:roundIcon="@mipmap/ic_launcher_default_dark"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Midnight_White"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_midnight_white"
+            android:roundIcon="@mipmap/ic_launcher_midnight_white"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Midnight_Dark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_midnight_dark"
+            android:roundIcon="@mipmap/ic_launcher_midnight_dark"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Sakura_Dark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sakura_dark"
+            android:roundIcon="@mipmap/ic_launcher_sakura_dark"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Miku_White"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_miku_white"
+            android:roundIcon="@mipmap/ic_launcher_miku_white"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Miku_Dark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_miku_dark"
+            android:roundIcon="@mipmap/ic_launcher_miku_dark"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Cyberpunk_White"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cyberpunk_white"
+            android:roundIcon="@mipmap/ic_launcher_cyberpunk_white"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Cyberpunk_Dark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cyberpunk_dark"
+            android:roundIcon="@mipmap/ic_launcher_cyberpunk_dark"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Sunset_Dark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sunset_dark"
+            android:roundIcon="@mipmap/ic_launcher_sunset_dark"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Crimson_White"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_crimson_white"
+            android:roundIcon="@mipmap/ic_launcher_crimson_white"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Crimson_Dark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_crimson_dark"
+            android:roundIcon="@mipmap/ic_launcher_crimson_dark"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.uwu.animex.MainActivity_Minimal_White"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_minimal_white"
+            android:roundIcon="@mipmap/ic_launcher_minimal_white"
+            android:label="@string/app_name"
+            android:targetActivity="com.uwu.animex.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".ui.crash.CrashActivity"
             android:excludeFromRecents="true"

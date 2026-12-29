@@ -5,6 +5,7 @@
 
 package com.uwu.animex.ui.crash
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -317,6 +318,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
         },
         containerColor = screenContainerColor(),
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
             val topInset = LocalTopInset.current
             val bottomInset = LocalBottomInset.current
@@ -562,6 +564,12 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                     }
                 }
             }
+        }
+        ScrollEdgeButtons(
+            listState = liveListState,
+            backdrop = backdrop,
+            bottomPadding = 84.dp + LocalBottomInset.current,
+        )
         }
     }
 }

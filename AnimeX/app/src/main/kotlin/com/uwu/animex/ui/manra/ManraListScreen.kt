@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.manra
 
+import androidx.compose.foundation.layout.Box
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,6 +89,7 @@ fun ManraListScreen(
             )
         },
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = ui.refreshing,
@@ -153,6 +156,8 @@ fun ManraListScreen(
                     }
                 }
             }
+        }
+        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
         }
     }
 }

@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.search
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -521,6 +522,10 @@ private fun BrowseCategories(
                 )
             },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).padding(bottom = fabBottomInset()),
+        )
+        ScrollEdgeButtons(
+            listState = listState,
+            bottomPadding = 84.dp + fabBottomInset(),
         )
 
         val shown = results

@@ -94,6 +94,7 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
@@ -470,6 +471,11 @@ fun DiscussionScreen(
                 }
             }
         }
+        ScrollEdgeButtons(
+            listState = listState,
+            backdrop = backdrop,
+            bottomPadding = barHeight + 16.dp,
+        )
         FloatingTopBar(
             backdrop = backdrop,
             onBack = onBack,

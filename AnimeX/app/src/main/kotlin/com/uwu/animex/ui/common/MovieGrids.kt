@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.common
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.rememberTransition
@@ -51,6 +52,7 @@ fun MovieGrid(
     gridState: androidx.compose.foundation.lazy.grid.LazyGridState = rememberLazyGridState(),
 ) {
     val unique = remember(list) { list.distinctById() }
+    Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
         state = gridState,
         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
@@ -95,6 +97,11 @@ fun MovieGrid(
                 ) { m.id?.let(onOpen) }
             }
         }
+    }
+    ScrollEdgeButtons(
+        gridState = gridState,
+        bottomPadding = 16.dp + LocalBottomInset.current,
+    )
     }
 }
 
@@ -191,6 +198,7 @@ fun PaginatedMovieGrid(
                     )
                 PagedPhase.Content -> {
                     val uniqueItems = remember(items) { items.distinctById() }
+                    Box(Modifier.fillMaxSize()) {
                     LazyVerticalGrid(
                         columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
                         state = gridState,
@@ -244,6 +252,11 @@ fun PaginatedMovieGrid(
                                 ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                             }
                         }
+                    }
+                    ScrollEdgeButtons(
+                        gridState = gridState,
+                        bottomPadding = 16.dp + LocalBottomInset.current,
+                    )
                     }
                 }
             }

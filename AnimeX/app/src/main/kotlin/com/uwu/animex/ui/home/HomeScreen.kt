@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.home
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -181,6 +182,7 @@ private fun HomeContent(
             ?.filter { it.day.equals(todayLabel, true) }
             .orEmpty()
 
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         Modifier.fillMaxSize().appScrollEndHaptic(),
         state = listState,
@@ -293,6 +295,11 @@ private fun HomeContent(
                     }
             }
         }
+    }
+    ScrollEdgeButtons(
+        listState = listState,
+        bottomPadding = 16.dp + LocalBottomInset.current,
+    )
     }
 
     activeNewsArticle?.let { article ->

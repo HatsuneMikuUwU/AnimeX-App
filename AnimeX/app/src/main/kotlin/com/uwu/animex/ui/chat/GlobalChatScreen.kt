@@ -6,6 +6,7 @@
 
 package com.uwu.animex.ui.chat
 
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -435,6 +436,11 @@ fun GlobalChatScreen(
                 }
             }
         }
+        ScrollEdgeButtons(
+            listState = listState,
+            backdrop = backdrop,
+            bottomPadding = barHeight + 16.dp,
+        )
         FloatingTopBar(
             backdrop = backdrop,
             onBack = onBack,

@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.detail
 
+import com.uwu.animex.ui.common.LocalBottomInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -472,6 +474,17 @@ fun DetailScreen(
                     }
                 }
             }
+        ScrollEdgeButtons(
+                listState =
+                    when (tab) {
+                        0 -> infoState
+                        1 -> episodeState
+                        2 -> seasonState
+                        else -> characterState
+                    },
+                backdrop = backdrop,
+                bottomPadding = 96.dp + LocalBottomInset.current,
+            )
             if (showBar) {
                 FloatingTabBarOverlay(
                     items = detailTabs,

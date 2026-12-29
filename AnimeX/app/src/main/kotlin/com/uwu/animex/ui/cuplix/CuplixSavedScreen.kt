@@ -2,6 +2,9 @@
 
 package com.uwu.animex.ui.cuplix
 
+import androidx.compose.foundation.layout.Box
+import com.uwu.animex.ui.common.ScrollEdgeButtons
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,6 +53,7 @@ fun CuplixSavedScreen(
     val saved by CuplixSaved.clips.collectAsStateWithLifecycle()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     val backdrop = rememberBlurBackdrop()
+    val gridState = rememberLazyGridState()
     Scaffold(
         topBar = {
             FloatingTopBar(
@@ -70,6 +74,7 @@ fun CuplixSavedScreen(
         },
         containerColor = screenContainerColor(),
     ) { pad ->
+        Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
             if (saved.isEmpty()) {
                 AnimatedEmptyState(
@@ -79,6 +84,7 @@ fun CuplixSavedScreen(
                 )
             } else {
                 LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding =
@@ -96,6 +102,8 @@ fun CuplixSavedScreen(
                     }
                 }
             }
+        }
+        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
         }
     }
 

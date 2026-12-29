@@ -33,10 +33,13 @@ object CrashLogManager {
     private const val MAX_LOGS = 15
     private const val PREF_FILE = "animex_crash_guard"
     private const val KEY_LAST_CRASH_MS = "last_crash_ms"
+    private const val KEY_LAST_EXIT_TS = "last_recorded_exit_ts"
     private const val CRASH_LOOP_WINDOW_MS = 2_500L
 
     @Volatile
     private var installed = false
+
+    private val exitRecordLock = Any()
 
     fun isCrashProcess(context: Context): Boolean {
         val processName =
@@ -54,6 +57,10 @@ object CrashLogManager {
         if (installed || isCrashProcess(context)) return
         installed = true
         val appContext = context.applicationContext
+        Thread({ runCatching { recordAbnormalExits(appContext) } }, "animex-exit-audit").apply {
+            isDaemon = true
+            start()
+        }
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
 
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
@@ -146,7 +153,66 @@ object CrashLogManager {
         return file
     }
 
+    fun recordAbnormalExits(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        synchronized(exitRecordLock) {
+            val appContext = context.applicationContext
+            val prefs = appContext.getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE)
+            val lastRecorded = prefs.getLong(KEY_LAST_EXIT_TS, 0L)
+            val abnormal =
+                appContext
+                    .processExits(limit = 10)
+                    .filter { it.isAbnormalExit && it.timestamp > lastRecorded }
+                    .sortedBy { it.timestamp }
+            if (abnormal.isEmpty()) return
+
+            val dir = crashDir(appContext).apply { mkdirs() }
+            val fmt = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+            val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z", Locale.US)
+            val abis = Build.SUPPORTED_ABIS.joinToString(", ")
+            var newest = lastRecorded
+
+            abnormal.forEach { info ->
+                val ts = info.timestamp
+                if (ts > newest) newest = ts
+                val stamp = fmt.format(Date(ts))
+                val file = File(dir, "exit_${stamp}_${info.pid}.log")
+                val summaryLine =
+                    buildString {
+                        append("Process Exit: ${info.reasonLabel()}")
+                        val desc = info.description?.trim()
+                        if (!desc.isNullOrEmpty()) append(" — $desc")
+                    }
+                val report =
+                    buildString {
+                        appendLine("=== AnimeX Process Exit Report ===")
+                        appendLine("Time      : ${dateFmt.format(Date(ts))}")
+                        appendLine(
+                            "App       : ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) [${BuildConfig.BUILD_TYPE}]",
+                        )
+                        appendLine("Package   : ${BuildConfig.APPLICATION_ID}")
+                        appendLine("Android   : ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                        appendLine("Device    : ${Build.MANUFACTURER} ${Build.MODEL} (${Build.BRAND})")
+                        appendLine("ABIs      : $abis")
+                        appendLine()
+                        appendLine("--- Stack Trace ---")
+                        appendLine(summaryLine)
+                        appendLine()
+                        appendLine("--- Process Exit Info ---")
+                        append(info.describe())
+                    }
+                runCatching {
+                    file.writeText(report, Charsets.UTF_8)
+                    file.setLastModified(ts)
+                }
+            }
+            prefs.edit().putLong(KEY_LAST_EXIT_TS, newest).apply()
+            pruneOldLogs(dir)
+        }
+    }
+
     fun listLogs(context: Context): List<CrashLogEntry> {
+        runCatching { recordAbnormalExits(context) }
         val dir = crashDir(context)
         if (!dir.isDirectory) return emptyList()
         return dir
