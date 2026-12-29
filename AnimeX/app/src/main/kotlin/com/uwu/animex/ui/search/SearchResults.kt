@@ -45,6 +45,7 @@ import com.uwu.animex.data.api.TraceMoe
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreData
+import com.uwu.animex.ui.background.SeasonalEvent
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
@@ -71,6 +72,8 @@ internal fun CategoryContent(
     onOpenType: () -> Unit,
     onOpenExploreChar: () -> Unit = {},
     onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
+    greetingMessage: String? = null,
+    seasonalEvent: SeasonalEvent? = null,
 ) {
     val types = data.typeOrDefault
     val genres = data.genre.take(PREVIEW_LIMIT)
@@ -88,6 +91,18 @@ internal fun CategoryContent(
                 bottom = fabClearance() + LocalBottomInset.current,
             ),
     ) {
+        if (!greetingMessage.isNullOrEmpty()) {
+            item(key = "explore-greeting", contentType = "greeting") {
+                ExploreGreetingCard(
+                    message = greetingMessage,
+                    seasonalEvent = seasonalEvent,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                )
+            }
+        }
         if (genres.isNotEmpty()) {
             item {
                 SectionHeader(

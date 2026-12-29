@@ -134,8 +134,8 @@ object PrefKeys {
         const val FILE = "episode_sort"
     }
 
-    object HomeGreeting {
-        const val FILE = "home_greeting"
+    object ExploreGreeting {
+        const val FILE = "explore_greeting"
         const val INDEX = "message_index"
         const val SEED = "message_seed"
     }
