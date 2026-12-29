@@ -218,7 +218,7 @@ private fun wrapTaperedLines(
     measurer: TextMeasurer,
     lineWidthsPx: List<Int>,
 ): List<String> {
-    val words = text.trim().split(Regex("\s+")).filter { it.isNotEmpty() }
+    val words = text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     if (words.isEmpty() || lineWidthsPx.isEmpty()) return emptyList()
     val result = mutableListOf<String>()
     var idx = 0
