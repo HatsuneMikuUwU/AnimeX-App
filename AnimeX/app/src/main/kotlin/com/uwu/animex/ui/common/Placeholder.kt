@@ -551,7 +551,7 @@ private fun BannerPlaceholder(
 @Composable
 fun ExplorePlaceholder() {
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize().clipToBounds().padding(top = 12.dp + LocalTopInset.current)) {
+    Column(Modifier.fillMaxSize().clipToBounds().padding(top = 16.dp + LocalTopInset.current)) {
         @Composable
         fun banners() {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

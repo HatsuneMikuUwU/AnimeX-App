@@ -284,7 +284,7 @@ fun ExploreGreetingCard(
                         .width(if (landscape) 196.dp else 166.dp)
                         .wrapContentHeight(unbounded = true, align = Alignment.Top)
                         .offset(
-                            x = if (landscape) 8.dp else 10.dp,
+                            x = if (landscape) 26.dp else 28.dp,
                             y = if (landscape) 12.dp else 10.dp,
                         ),
             )
@@ -299,7 +299,7 @@ fun ExploreGreetingCard(
                     .padding(
                         start = 22.dp,
                         top = 22.dp,
-                        end = if (landscape) 220.dp else 142.dp,
+                        end = if (landscape) 180.dp else 96.dp,
                         bottom = 22.dp,
                     ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -323,8 +323,8 @@ fun ExploreGreetingCard(
             ) { phrase ->
                 Text(
                     text = phrase,
-                    fontSize = 20.sp,
-                    lineHeight = 27.sp,
+                    fontSize = 19.sp,
+                    lineHeight = 25.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = cs.onSurface,
                     maxLines = 4,
