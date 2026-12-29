@@ -1484,7 +1484,7 @@ fun PlayerChrome(
 }
 
 @Composable
-private fun PlayerClock(modifier: Modifier = Modifier) {
+internal fun PlayerClock(modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {

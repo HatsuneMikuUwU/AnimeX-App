@@ -128,6 +128,18 @@ internal fun BoxScope.PlayerHudIndicators(
     }
 
     AnimatedVisibility(
+        visible = locked && lockIconVisible && !compact,
+        modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(12.dp),
+    ) {
+        Box(
+            modifier = Modifier.height(40.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            PlayerClock()
+        }
+    }
+
+    AnimatedVisibility(
         visible = locked && lockIconVisible,
         modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
     ) {
