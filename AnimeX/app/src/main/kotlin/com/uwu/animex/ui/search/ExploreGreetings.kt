@@ -12,8 +12,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -33,10 +35,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
@@ -203,6 +210,77 @@ private fun rememberExploreGreetingKicker(seasonalEvent: SeasonalEvent?): String
     return stringResource(kickerRes)
 }
 
+/**
+ * Automatically wraps plain single-line text into tapered lines whose per-line max width
+ * narrows downward so text never collides with Miku's artwork or the curved wave accent.
+ */
+private fun wrapTaperedLines(
+    text: String,
+    style: TextStyle,
+    measurer: TextMeasurer,
+    lineWidthsPx: List<Int>,
+): List<String> {
+    val words = text.trim().split(Regex("\s+")).filter { it.isNotEmpty() }
+    if (words.isEmpty() || lineWidthsPx.isEmpty()) return emptyList()
+    val result = mutableListOf<String>()
+    var idx = 0
+    for (lineIdx in lineWidthsPx.indices) {
+        if (idx >= words.size) break
+        val maxW = lineWidthsPx[lineIdx].coerceAtLeast(1)
+        if (lineIdx == lineWidthsPx.lastIndex) {
+            result += words.subList(idx, words.size).joinToString(" ")
+            break
+        }
+        var current = words[idx]
+        idx++
+        while (idx < words.size) {
+            val candidate = "$current ${words[idx]}"
+            val measuredW = measurer.measure(text = candidate, style = style, maxLines = 1).size.width
+            if (measuredW <= maxW) {
+                current = candidate
+                idx++
+            } else {
+                break
+            }
+        }
+        result += current
+    }
+    return result
+}
+
+@Composable
+private fun TaperedGreetingText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    lineMaxWidths: List<Dp>,
+) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val lineWidthsPx =
+        remember(lineMaxWidths, density) {
+            with(density) { lineMaxWidths.map { it.roundToPx().coerceAtLeast(1) } }
+        }
+    val lines =
+        remember(text, style, lineWidthsPx) {
+            wrapTaperedLines(text, style, measurer, lineWidthsPx)
+        }
+
+    Column {
+        lines.forEachIndexed { index, line ->
+            val maxW = lineMaxWidths.getOrElse(index) { lineMaxWidths.last() }
+            Text(
+                text = line,
+                style = style,
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.width(maxW),
+            )
+        }
+    }
+}
+
 @Composable
 fun ExploreGreetingCard(
     message: String,
@@ -214,7 +292,7 @@ fun ExploreGreetingCard(
     val kicker = rememberExploreGreetingKicker(seasonalEvent)
     val landscape = isLandscape()
 
-    // MikuRay-style clean card surface with an organic primary wave sweeping behind Miku
+    // Matches all other AnimeX cards (cs.surfaceContainer) with MikuRay's organic wave accent
     val cardSurface = cs.surfaceContainer
     val baseWaveColor = if (isDark) cs.primaryContainer else cs.primary
     val waveColor =
@@ -232,7 +310,7 @@ fun ExploreGreetingCard(
             Modifier.fillMaxWidth().aspectRatio(1.5f)
         }
 
-    Box(
+    BoxWithConstraints(
         modifier =
             modifier
                 .then(sizeModifier)
@@ -266,11 +344,44 @@ fun ExploreGreetingCard(
                     drawPath(path = wavePath, color = waveColor)
                 },
     ) {
+        val cardW = maxWidth
+        val cardH = maxHeight
+        val startPad = 22.dp
+        // Compute as many lines as physically fit in the card, tapering each line along Miku & the S-wave
+        val lineMaxWidths =
+            remember(cardW, cardH, landscape) {
+                val textStartY = 50.dp // 22dp top + ~20dp kicker + 8dp gap
+                val bottomSafePad = 18.dp
+                val lineStep = 25.dp
+                val maxLines = ((cardH - textStartY - bottomSafePad) / lineStep).toInt().coerceIn(3, 8)
+                val baseClearance = if (landscape) 186.dp else 110.dp
+                List(maxLines) { i ->
+                    val yBottomFrac = ((textStartY + lineStep * (i + 1)) / cardH).coerceIn(0f, 1f)
+                    // Right boundary follows Miku's silhouette in upper half and the S-wave curve in lower half
+                    val mikuLeftLimit = cardW - baseClearance - (20.dp * i.coerceAtMost(2))
+                    val waveFraction =
+                        when {
+                            yBottomFrac < 0.45f -> 0.78f
+                            yBottomFrac < 0.70f -> 0.78f - (yBottomFrac - 0.45f) * 0.92f
+                            else -> (0.55f - (yBottomFrac - 0.70f) * 1.00f).coerceAtLeast(0.25f)
+                        }
+                    val waveLeftLimit = cardW * waveFraction - 14.dp
+                    val safeRight = minOf(mikuLeftLimit, waveLeftLimit)
+                    (safeRight - startPad).coerceAtLeast(76.dp)
+                }
+            }
+        val headlineStyle =
+            MaterialTheme.typography.titleLarge.copy(
+                fontSize = 19.sp,
+                lineHeight = 25.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+
         // Hatsune Miku V6 layered in front of the curved wave accent on the right
         Box(
             modifier =
                 Modifier
-                    .matchParentSize()
+                    .fillMaxSize()
                     .clipToBounds(),
         ) {
             Image(
@@ -290,18 +401,12 @@ fun ExploreGreetingCard(
             )
         }
 
-        // Top-left kicker and multi-line Miku greeting kept cleanly inside the open surface
+        // Top-left kicker and automatically tapered multi-line Miku greeting
         Column(
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
-                    .fillMaxWidth()
-                    .padding(
-                        start = 22.dp,
-                        top = 22.dp,
-                        end = if (landscape) 180.dp else 96.dp,
-                        bottom = 22.dp,
-                    ),
+                    .padding(start = startPad, top = 22.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
@@ -311,6 +416,7 @@ fun ExploreGreetingCard(
                 color = cs.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.width(lineMaxWidths.first()),
             )
 
             AnimatedContent(
@@ -321,14 +427,11 @@ fun ExploreGreetingCard(
                 },
                 label = "explore-greeting-phrase",
             ) { phrase ->
-                Text(
+                TaperedGreetingText(
                     text = phrase,
-                    fontSize = 19.sp,
-                    lineHeight = 25.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = headlineStyle,
                     color = cs.onSurface,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
+                    lineMaxWidths = lineMaxWidths,
                 )
             }
         }
