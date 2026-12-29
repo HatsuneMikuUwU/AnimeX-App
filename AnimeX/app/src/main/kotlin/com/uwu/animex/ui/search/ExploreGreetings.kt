@@ -32,8 +32,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -288,20 +286,12 @@ fun ExploreGreetingCard(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    val isDark = cs.surface.luminance() < 0.5f
     val kicker = rememberExploreGreetingKicker(seasonalEvent)
     val landscape = isLandscape()
 
-    // Matches all other AnimeX cards (cs.surfaceContainer) with MikuRay's organic wave accent
+    // Matches all other AnimeX cards (cs.surfaceContainer) with MikuRay's cs.primary organic wave accent
     val cardSurface = cs.surfaceContainer
-    val baseWaveColor = if (isDark) cs.primaryContainer else cs.primary
-    val waveColor =
-        when (seasonalEvent) {
-            SeasonalEvent.HALLOWEEN -> lerp(baseWaveColor, Color(0xFFD9825B), 0.42f)
-            SeasonalEvent.WINTER_HOLIDAYS -> lerp(baseWaveColor, Color(0xFF6FB6DE), 0.42f)
-            SeasonalEvent.NEW_YEAR -> lerp(baseWaveColor, Color(0xFFC9A64E), 0.42f)
-            null -> baseWaveColor
-        }
+    val waveColor = cs.primary
 
     val sizeModifier =
         if (landscape) {
