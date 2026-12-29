@@ -281,7 +281,7 @@ internal fun AnimeinHistoryListSection(
                                         Poster(
                                             url = thumbUrl,
                                             modifier = Modifier.size(72.dp, 48.dp),
-                                            radius = 10.dp,
+                                            radius = 8.dp,
                                             keepPrevious = true,
                                         )
                                         if (epIdx != null) {
@@ -289,8 +289,8 @@ internal fun AnimeinHistoryListSection(
                                                 modifier =
                                                     Modifier
                                                         .align(Alignment.BottomStart)
-                                                        .padding(3.dp)
-                                                        .clip(RoundedCornerShape(7.dp))
+                                                        .padding(4.dp)
+                                                        .clip(RoundedCornerShape(999.dp))
                                                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f))
                                                         .padding(horizontal = 5.dp, vertical = 1.dp),
                                             ) {

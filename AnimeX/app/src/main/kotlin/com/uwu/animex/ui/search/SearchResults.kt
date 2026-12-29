@@ -312,7 +312,7 @@ private fun TopResultCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .squircleSurface(color = MaterialTheme.colorScheme.surfaceContainer, cornerRadius = 24.dp),
+                .squircleSurface(color = MaterialTheme.colorScheme.surfaceContainer, cornerRadius = 22.dp),
         ) {
             AsyncImage(
                 model = hit.image,
@@ -324,7 +324,7 @@ private fun TopResultCard(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(10.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(999.dp))
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
                     .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,

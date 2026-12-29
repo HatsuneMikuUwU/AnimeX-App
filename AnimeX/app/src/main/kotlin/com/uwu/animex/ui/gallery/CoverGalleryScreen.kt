@@ -742,7 +742,7 @@ private fun CoverArtworkCard(
                     modifier =
                         Modifier
                             .align(Alignment.TopStart)
-                            .padding(10.dp),
+                            .padding(12.dp),
                 )
             }
             Row(

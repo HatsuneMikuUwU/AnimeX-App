@@ -544,7 +544,7 @@ private fun PosterArtworkCard(
                     modifier =
                         Modifier
                             .align(Alignment.TopStart)
-                            .padding(8.dp),
+                            .padding(10.dp),
                 )
             }
             Row(
