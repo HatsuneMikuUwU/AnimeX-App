@@ -1556,7 +1556,6 @@
     <string name="str_icon_applied">Ikon aktif</string>
     <string name="str_scroll_to_bottom">Ke paling bawah</string>
     <string name="str_greeting">Sapaan</string>
-    <string name="str_refresh_greeting">Ganti sapaan</string>
     <string name="home_greeting_kicker_morning">Selamat pagi</string>
     <string name="home_greeting_kicker_afternoon">Selamat siang</string>
     <string name="home_greeting_kicker_evening">Selamat malam</string>

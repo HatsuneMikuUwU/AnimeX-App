@@ -19,9 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,7 +32,6 @@ import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionLayout
@@ -63,6 +62,7 @@ import com.uwu.animex.ui.manra.ManraRow
 import com.uwu.animex.ui.news.AnimeNewsDetailSheet
 import com.uwu.animex.ui.news.AnimeNewsHomeRow
 import com.uwu.animex.ui.schedule.DAYS
+import com.uwu.animex.ui.theme.Appearance
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import java.util.Calendar
@@ -101,11 +101,6 @@ fun HomeScreen(
         )
     }
     val greetingMessage = greetingResId?.let { stringResource(it) }
-    val refreshGreeting: () -> Unit = {
-        HomeGreetings.reset()
-        greetingResId =
-            if (greetingVisible) HomeGreetings.getMessage(ctx, seasonalEvent) else null
-    }
     val listState = rememberLazyListState()
     var newsRefreshTick by remember { mutableStateOf(0) }
     ExpressivePullToRefreshBox(
@@ -113,7 +108,9 @@ fun HomeScreen(
         onRefresh = {
             previewCache = null
             CuplixHomeFeed.markStale()
-            refreshGreeting()
+            HomeGreetings.reset()
+            greetingResId =
+                if (greetingVisible) HomeGreetings.getMessage(ctx, seasonalEvent) else null
             newsRefreshTick++
             viewModel.refresh()
             if (needsTodaySchedule) scheduleViewModel.refresh()
@@ -137,7 +134,6 @@ fun HomeScreen(
                 newsRefreshTick,
                 greetingMessage,
                 seasonalEvent,
-                refreshGreeting,
                 onOpen,
                 onMore,
                 onPlay,
@@ -157,7 +153,6 @@ private fun HomeContent(
     newsRefreshTick: Int,
     greetingMessage: String?,
     seasonalEvent: SeasonalEvent?,
-    onRefreshGreeting: () -> Unit,
     onOpen: (String) -> Unit,
     onMore: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
@@ -229,7 +224,6 @@ private fun HomeContent(
                     HomeGreetingSection(
                         message = greetingMessage,
                         seasonalEvent = seasonalEvent,
-                        onRefresh = onRefreshGreeting,
                         modifier = animateItemExpressive(),
                     )
                 }

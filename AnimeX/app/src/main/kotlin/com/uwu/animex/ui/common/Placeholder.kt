@@ -496,7 +496,7 @@ fun HomePlaceholder() {
         if (layout.isVisible(HomeSection.Greeting)) {
             BannerPlaceholder(
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp),
-                height = 70.dp,
+                height = 92.dp,
             )
         }
         layout.order.filter(layout::isVisible).forEach { section ->

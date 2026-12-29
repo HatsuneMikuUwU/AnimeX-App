@@ -1557,7 +1557,6 @@
     <string name="str_icon_applied">Active icon</string>
     <string name="str_scroll_to_bottom">Scroll to bottom</string>
     <string name="str_greeting">Greeting</string>
-    <string name="str_refresh_greeting">Refresh greeting</string>
     <string name="home_greeting_kicker_morning">Good morning</string>
     <string name="home_greeting_kicker_afternoon">Good afternoon</string>
     <string name="home_greeting_kicker_evening">Good evening</string>
