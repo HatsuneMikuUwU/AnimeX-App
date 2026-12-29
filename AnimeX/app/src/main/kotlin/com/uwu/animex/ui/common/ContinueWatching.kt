@@ -301,13 +301,7 @@ private fun ContinueWatchingCard(
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 8.dp),
-        )
-        WavyLinearProgress(
-            progress = { if (hasTime) Progress.fractionOf(w).coerceIn(0f, 1f) else 0f },
-            modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 6.dp, bottom = 2.dp).fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 2.dp),
         )
     }
 }
@@ -373,14 +367,6 @@ private fun ContinueWatchingListCard(
                 maxLines = 1,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            if (hasTime) {
-                WavyLinearProgress(
-                    progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },
-                    modifier = Modifier.padding(top = 6.dp).fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                )
-            }
         }
     }
 }
