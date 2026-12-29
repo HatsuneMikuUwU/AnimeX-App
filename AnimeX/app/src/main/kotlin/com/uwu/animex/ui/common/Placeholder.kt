@@ -573,12 +573,12 @@ fun ExplorePlaceholder() {
         Ph(
             modifier =
                 Modifier
-                    .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
+                    .padding(horizontal = 16.dp)
                     .fillMaxWidth()
                     .then(if (isLandscape()) Modifier.height(280.dp) else Modifier.aspectRatio(1.5f)),
             shape = RoundedCornerShape(32.dp),
         )
-        SectionHeaderPlaceholder(topPadding = 4.dp)
+        SectionHeaderPlaceholder()
         banners()
         SectionHeaderPlaceholder()
         pills()

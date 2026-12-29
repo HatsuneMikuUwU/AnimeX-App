@@ -99,7 +99,7 @@ internal fun CategoryContent(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                            .padding(horizontal = 16.dp),
                 )
             }
         }
@@ -108,7 +108,7 @@ internal fun CategoryContent(
                 SectionHeader(
                     AppStrings.get(R.string.str_categories),
                     onMore = onOpenCategory,
-                    topPadding = 4.dp,
+                    topPadding = if (greetingMessage.isNullOrEmpty()) 4.dp else 18.dp,
                     icon = SolarIcons.LineDuotone.Widget4.imageVector,
                 )
             }
@@ -144,7 +144,7 @@ internal fun CategoryContent(
             SectionHeader(
                 AppStrings.get(R.string.str_studios),
                 onMore = onOpenStudio,
-                topPadding = if (genres.isEmpty()) 4.dp else 18.dp,
+                topPadding = if (genres.isEmpty() && greetingMessage.isNullOrEmpty()) 4.dp else 18.dp,
                 icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
             )
             if (studios.isNotEmpty()) {
