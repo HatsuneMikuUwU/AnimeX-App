@@ -232,7 +232,7 @@ internal fun OverlayChip(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    cornerRadius: Dp = 10.dp,
+    cornerRadius: Dp = 999.dp,
 ) {
     Row(
         modifier
@@ -260,7 +260,7 @@ internal fun OverlayChip(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    cornerRadius: Dp = 10.dp,
+    cornerRadius: Dp = 999.dp,
 ) {
     Row(
         modifier
@@ -428,15 +428,13 @@ internal fun PlayOverlayBadge(
     size: Dp = 40.dp,
     iconSize: Dp = 20.dp,
     completed: Boolean = false,
-    containerColor: Color = Color.Black.copy(alpha = 0.6f),
-    iconTint: Color = Color.White,
 ) {
     Box(
         modifier =
             modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(containerColor),
+                .background(Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -447,7 +445,7 @@ internal fun PlayOverlayBadge(
                     SolarIcons.LineDuotone.Play.imageVector
                 },
             contentDescription = null,
-            tint = iconTint,
+            tint = Color.White,
             modifier = Modifier.size(iconSize),
         )
     }

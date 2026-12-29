@@ -252,25 +252,20 @@ private fun ContinueWatchingCard(
     Row(
         modifier
             .hapticClick(onLongClick = onLongClick, onClick = click)
-            .squircleClip(22.dp)
+            .squircleClip(20.dp)
             .cardBackground()
-            .padding(10.dp),
+            .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(126.dp * scale, 74.dp * scale), Alignment.Center) {
-            Poster(image, Modifier.matchParentSize(), 14.dp, keepPrevious = true)
-            PlayOverlayBadge(
-                size = 32.dp,
-                iconSize = 16.dp,
-                containerColor = MaterialTheme.colorScheme.primary,
-                iconTint = MaterialTheme.colorScheme.onPrimary,
-            )
+        Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
+            Poster(image, Modifier.matchParentSize(), 12.dp, keepPrevious = true)
+            PlayOverlayBadge(size = 32.dp, iconSize = 16.dp)
             if (hasTime) {
                 OverlayChip(
                     text = "Ep ${m.episode_index ?: "1"}",
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 999.dp,
                 )
             }

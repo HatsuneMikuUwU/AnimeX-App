@@ -82,7 +82,7 @@ fun PortraitCard(
     Column(
         modifier
             .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
-            .squircleClip(22.dp)
+            .squircleClip(20.dp)
             .cardBackground()
             .padding(8.dp),
     ) {
@@ -90,9 +90,9 @@ fun PortraitCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .squircleClip(14.dp),
+                .squircleClip(12.dp),
         ) {
-            Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 14.dp)
+            Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 12.dp)
             val scoreText = m.score?.takeIf { it.isNotBlank() }
             val starText = scoreText ?: m.favorites.takeUnless { hideStats }
             if (!starText.isNullOrBlank()) {
@@ -113,8 +113,8 @@ fun PortraitCard(
                 OverlayChip(
                     text = chipText,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     cornerRadius = 999.dp,
                 )
             }
@@ -130,7 +130,7 @@ fun PortraitCard(
                     fmtNum(starText),
                     MaterialTheme.colorScheme.onSecondaryContainer,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.9f),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     cornerRadius = 999.dp,
                 )
