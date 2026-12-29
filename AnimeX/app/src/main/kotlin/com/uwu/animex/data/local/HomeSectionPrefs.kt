@@ -14,6 +14,7 @@ enum class HomeSection(
     val key: String,
     private val titleProvider: () -> String,
 ) {
+    Greeting("greeting", { AppStrings.get(R.string.str_greeting) }),
     Cuplix("cuplix", { "Cuplix" }),
     ContinueWatching("history", { AppStrings.get(R.string.str_continue_watching) }),
     NewEpisodes("update", { AppStrings.get(R.string.str_new_episodes) }),
@@ -116,11 +117,14 @@ object HomeSectionPrefs {
     private fun build(
         order: List<HomeSection>,
         hidden: Set<HomeSection>,
-    ): HomeSectionLayout =
-        HomeSectionLayout(
-            order = order + HomeSection.entries.filterNot { it in order },
+    ): HomeSectionLayout {
+        val reorderable = order.filterNot { it == HomeSection.Greeting }
+        val missing = HomeSection.entries.filterNot { it == HomeSection.Greeting || it in reorderable }
+        return HomeSectionLayout(
+            order = listOf(HomeSection.Greeting) + reorderable + missing,
             hidden = hidden,
         )
+    }
 
     private fun persist() {
         if (!::appContext.isInitialized) return

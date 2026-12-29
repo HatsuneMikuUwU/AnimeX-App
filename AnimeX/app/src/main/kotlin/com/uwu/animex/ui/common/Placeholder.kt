@@ -493,8 +493,15 @@ fun HomePlaceholder() {
     val scale = rememberHomeCardScale()
     Column(Modifier.fillMaxSize().clipToBounds().padding(top = 16.dp + LocalTopInset.current)) {
         HeroBannerPlaceholder()
+        if (layout.isVisible(HomeSection.Greeting)) {
+            BannerPlaceholder(
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp),
+                height = 70.dp,
+            )
+        }
         layout.order.filter(layout::isVisible).forEach { section ->
             when (section) {
+                HomeSection.Greeting -> Unit
                 HomeSection.Cuplix -> {
                     SectionHeaderPlaceholder()
                     CuplixRowPlaceholder(scale)

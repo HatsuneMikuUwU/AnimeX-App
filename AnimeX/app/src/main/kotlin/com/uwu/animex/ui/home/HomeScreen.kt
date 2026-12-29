@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,6 +32,7 @@ import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionLayout
@@ -39,6 +42,7 @@ import com.uwu.animex.data.manra.ManraSummary
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.HomeData
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.ui.background.SeasonalEvent
 import com.uwu.animex.ui.common.ContinueWatchingRow
 import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -84,6 +88,24 @@ fun HomeScreen(
         } else {
             state
         }
+    val ctx = LocalContext.current
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val greetingVisible = layout.isVisible(HomeSection.Greeting)
+    val seasonalEvent =
+        remember(appearance.seasonalThemes) {
+            if (appearance.seasonalThemes) SeasonalEvent.on() else null
+        }
+    var greetingResId by remember(greetingVisible, seasonalEvent) {
+        mutableStateOf(
+            if (greetingVisible) HomeGreetings.getMessage(ctx, seasonalEvent) else null,
+        )
+    }
+    val greetingMessage = greetingResId?.let { stringResource(it) }
+    val refreshGreeting: () -> Unit = {
+        HomeGreetings.reset()
+        greetingResId =
+            if (greetingVisible) HomeGreetings.getMessage(ctx, seasonalEvent) else null
+    }
     val listState = rememberLazyListState()
     var newsRefreshTick by remember { mutableStateOf(0) }
     ExpressivePullToRefreshBox(
@@ -91,6 +113,7 @@ fun HomeScreen(
         onRefresh = {
             previewCache = null
             CuplixHomeFeed.markStale()
+            refreshGreeting()
             newsRefreshTick++
             viewModel.refresh()
             if (needsTodaySchedule) scheduleViewModel.refresh()
@@ -112,6 +135,9 @@ fun HomeScreen(
                 scheduleState,
                 listState,
                 newsRefreshTick,
+                greetingMessage,
+                seasonalEvent,
+                refreshGreeting,
                 onOpen,
                 onMore,
                 onPlay,
@@ -129,6 +155,9 @@ private fun HomeContent(
     scheduleState: UiState<List<Movie>>,
     listState: LazyListState,
     newsRefreshTick: Int,
+    greetingMessage: String?,
+    seasonalEvent: SeasonalEvent?,
+    onRefreshGreeting: () -> Unit,
     onOpen: (String) -> Unit,
     onMore: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
@@ -195,8 +224,20 @@ private fun HomeContent(
                     RandomPreviewPager(previewList, onOpen, onPlay)
                 }
             }
+            if (layout.isVisible(HomeSection.Greeting) && !greetingMessage.isNullOrEmpty()) {
+                item(key = "greeting") {
+                    HomeGreetingSection(
+                        message = greetingMessage,
+                        seasonalEvent = seasonalEvent,
+                        onRefresh = onRefreshGreeting,
+                        modifier = animateItemExpressive(),
+                    )
+                }
+            }
             layout.order.filter(layout::isVisible).forEach { entry ->
                 when (entry) {
+                    HomeSection.Greeting -> Unit
+
                     HomeSection.Cuplix ->
                         if (cuplixEnabled &&
                             (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)
