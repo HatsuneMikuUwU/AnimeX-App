@@ -161,7 +161,6 @@
     <string name="fmt_marked_as_watched_up_to">Marked as watched up to %1$s</string>
     <string name="fmt_minutes">%1$s minutes</string>
     <string name="fmt_ms_default">%1$s ms (default)</string>
-    <string name="fmt_n_nopen_in_animex">\n\nOpen in AnimeX: %1$s</string>
     <string name="fmt_new_comments_in">%1$s new comments in %2$s</string>
     <string name="fmt_new_comments_in_2">New comments in %1$s</string>
     <string name="fmt_new_replies_in">%1$s new replies in %2$s</string>
@@ -213,7 +212,6 @@
     <string name="fmt_was_not_found_on_animex_source_2">\"%1$s\" was not found on AnimeX source, open to pick the best match</string>
     <string name="fmt_watch_clip_on_animex">Watch clip \"%1$s\" on AnimeX</string>
     <string name="fmt_watch_on_animex">Watch \"%1$s\" on AnimeX</string>
-    <string name="fmt_watch_on_animex_n_nopen_this">Watch \"%1$s\" on AnimeX\n\nOpen this episode: %2$s\n\n%3$s</string>
     <string name="fmt_watch_progress_for_will_be_deleted">Watch progress for \"%1$s\" will be deleted.</string>
     <string name="fmt_yesterday">Yesterday, %1$s</string>
     <string name="fmt_you_are_on_v">You are on v%1$s</string>

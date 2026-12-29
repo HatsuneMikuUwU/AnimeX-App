@@ -157,7 +157,6 @@
     <string name="fmt_marked_as_watched_up_to">Ditandai udah ditonton sampai %1$s</string>
     <string name="fmt_minutes">%1$s menit</string>
     <string name="fmt_ms_default">%1$s ms (bawaan)</string>
-    <string name="fmt_n_nopen_in_animex">\n\nBuka di AnimeX: %1$s</string>
     <string name="fmt_new_comments_in">%1$s komentar baru di %2$s</string>
     <string name="fmt_new_comments_in_2">Komentar baru di %1$s</string>
     <string name="fmt_new_replies_in">%1$s balasan baru di %2$s</string>
@@ -208,7 +207,6 @@
     <string name="fmt_was_not_found_on_animex_source_2">\"%1$s\" belum ketemu di sumber AnimeX, buka dulu buat milih yang pas</string>
     <string name="fmt_watch_clip_on_animex">Nonton cuplikan \"%1$s\" di AnimeX</string>
     <string name="fmt_watch_on_animex">Nonton \"%1$s\" di AnimeX</string>
-    <string name="fmt_watch_on_animex_n_nopen_this">Nonton \"%1$s\" di AnimeX\n\nBuka episode ini: %2$s\n\n%3$s</string>
     <string name="fmt_watch_progress_for_will_be_deleted">Progres nonton \"%1$s\" bakal dihapus.</string>
     <string name="fmt_yesterday">Kemarin, %1$s</string>
     <string name="fmt_you_are_on_v">Kamu lagi di v%1$s</string>
