@@ -105,7 +105,6 @@ internal fun EndSuggestions(
                                 modifier = Modifier.align(Alignment.BottomStart).padding(6.dp),
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                                cornerRadius = 6.dp,
                             )
                         }
                         Text(

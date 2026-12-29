@@ -881,7 +881,6 @@ private fun ManraChapterRow(
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
-                    cornerRadius = 9.dp,
                 )
                 if (chapter.locked) {
                     Box(
@@ -1012,7 +1011,6 @@ private fun ManraCastCard(
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                 containerColor = cs.primary.copy(alpha = 0.85f),
                 contentColor = cs.onPrimary,
-                cornerRadius = 6.dp,
             )
             if (cast.locked) {
                 Box(

@@ -173,7 +173,6 @@ internal fun SeasonCard(
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
-                    cornerRadius = 6.dp,
                 )
             }
             if (isCurrent) {
@@ -182,7 +181,6 @@ internal fun SeasonCard(
                     modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
-                    cornerRadius = 6.dp,
                 )
             }
         }

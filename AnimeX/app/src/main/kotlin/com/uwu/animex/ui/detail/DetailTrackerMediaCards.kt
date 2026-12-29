@@ -298,7 +298,6 @@ private fun TrackerPortraitCard(
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
-                    cornerRadius = 6.dp,
                 )
             }
             if (!scoreLabel.isNullOrBlank()) {
@@ -309,7 +308,6 @@ private fun TrackerPortraitCard(
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    cornerRadius = 6.dp,
                 )
             }
         }
@@ -407,7 +405,6 @@ internal fun TrackerStreamingEpisodesCard(
                                         modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
                                         containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        cornerRadius = 8.dp,
                                     )
                                 }
                             }

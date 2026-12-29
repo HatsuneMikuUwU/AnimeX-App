@@ -130,7 +130,6 @@ fun HotBlock(
                         Modifier.align(Alignment.TopStart).padding(8.dp),
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                         contentColor = MaterialTheme.colorScheme.onPrimary,
-                        cornerRadius = 999.dp,
                     )
                     if (!hideStats) {
                         OverlayChip(
@@ -140,7 +139,6 @@ fun HotBlock(
                             Modifier.align(Alignment.BottomEnd).padding(8.dp),
                             containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            cornerRadius = 999.dp,
                         )
                     }
                 }
@@ -400,7 +398,6 @@ fun RandomPreviewPager(
                                             } else {
                                                 MaterialTheme.colorScheme.onSecondaryContainer
                                             },
-                                        cornerRadius = 999.dp,
                                     )
                                 }
                             }

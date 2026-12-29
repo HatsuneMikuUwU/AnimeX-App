@@ -124,7 +124,6 @@ fun ManraPosterCard(
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
-                    cornerRadius = 6.dp,
                 )
             }
         }

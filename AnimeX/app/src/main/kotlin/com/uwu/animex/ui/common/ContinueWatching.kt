@@ -266,7 +266,6 @@ private fun ContinueWatchingCard(
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
-                    cornerRadius = 999.dp,
                 )
             }
         }
