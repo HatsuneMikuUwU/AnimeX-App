@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.cuplix
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,6 +49,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.OptionSelectionSheet
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.SortFloatingActionButton
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
@@ -126,82 +126,87 @@ fun MovieCuplixScreen(
         containerColor = screenContainerColor(),
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = ui.refreshing,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                val topInset = LocalTopInset.current
-                val bottomInset = LocalBottomInset.current
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    state = gridState,
-                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp + topInset,
-                            bottom = bottomInset + fabClearance() + 8.dp,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = ui.refreshing,
+                    onRefresh = { viewModel.refresh() },
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    if (ui.loading && ui.clips.isEmpty()) {
-                        items(6) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
-                    } else if (ui.clips.isEmpty() && !ui.loadFailed) {
-                        item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().padding(top = 64.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                AnimatedEmptyState(
-                                    icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
-                                    title = stringResource(R.string.str_cuplix_anime_empty_title),
-                                    message = stringResource(R.string.str_cuplix_anime_empty_desc),
+                    val topInset = LocalTopInset.current
+                    val bottomInset = LocalBottomInset.current
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        state = gridState,
+                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp + topInset,
+                                bottom = bottomInset + fabClearance() + 8.dp,
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (ui.loading && ui.clips.isEmpty()) {
+                            items(6) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
+                        } else if (ui.clips.isEmpty() && !ui.loadFailed) {
+                            item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 64.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    AnimatedEmptyState(
+                                        icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
+                                        title = stringResource(R.string.str_cuplix_anime_empty_title),
+                                        message = stringResource(R.string.str_cuplix_anime_empty_desc),
+                                    )
+                                }
+                            }
+                        } else {
+                            items(ui.clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
+                                CuplixCard(
+                                    clip = clip,
+                                    onPlay = onPlay,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    showUploader = true,
+                                    onOpenProfile = onOpenProfile,
+                                    badge = ui.sort.cardBadge,
                                 )
                             }
+                            if (ui.loadingMore && !ui.loadFailed) {
+                                items(2) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
+                            }
                         }
-                    } else {
-                        items(ui.clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
-                            CuplixCard(
-                                clip = clip,
-                                onPlay = onPlay,
-                                modifier = Modifier.fillMaxWidth(),
-                                showUploader = true,
-                                onOpenProfile = onOpenProfile,
-                                badge = ui.sort.cardBadge,
-                            )
-                        }
-                        if (ui.loadingMore && !ui.loadFailed) {
-                            items(2) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
-                        }
-                    }
 
-                    if (ui.loadFailed) {
-                        item(key = "retry", span = { GridItemSpan(maxLineSpan) }) {
-                            if (ui.clips.isEmpty()) {
-                                ErrorState(
-                                    message =
-                                        ui.loadError?.takeIf { it.isNotBlank() }
-                                            ?: AppStrings.get(R.string.str_failed_to_load_cuplix),
-                                    onRetry = { viewModel.retry() },
-                                )
-                            } else {
-                                TextButton(
-                                    onClick = { viewModel.retry() },
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text(AppStrings.get(R.string.str_failed_to_load_more_try_again))
+                        if (ui.loadFailed) {
+                            item(key = "retry", span = { GridItemSpan(maxLineSpan) }) {
+                                if (ui.clips.isEmpty()) {
+                                    ErrorState(
+                                        message =
+                                            ui.loadError?.takeIf { it.isNotBlank() }
+                                                ?: AppStrings.get(R.string.str_failed_to_load_cuplix),
+                                        onRetry = { viewModel.retry() },
+                                    )
+                                } else {
+                                    TextButton(
+                                        onClick = { viewModel.retry() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(AppStrings.get(R.string.str_failed_to_load_more_try_again))
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                gridState = gridState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 

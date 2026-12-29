@@ -403,7 +403,9 @@ internal fun TrackerStreamingEpisodesCard(
                                     OverlayChip(
                                         text = site,
                                         modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(
+                                            alpha = 0.85f,
+                                        ),
                                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
                                 }

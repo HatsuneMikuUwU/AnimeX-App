@@ -291,8 +291,9 @@ internal fun AnimeinHistoryListSection(
                                                         .align(Alignment.BottomStart)
                                                         .padding(4.dp)
                                                         .clip(RoundedCornerShape(999.dp))
-                                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f))
-                                                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                                                        .background(
+                                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                                        ).padding(horizontal = 5.dp, vertical = 1.dp),
                                             ) {
                                                 Text(
                                                     text = "Ep $epIdx",

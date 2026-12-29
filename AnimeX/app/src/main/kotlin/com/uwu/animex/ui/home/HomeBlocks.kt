@@ -386,11 +386,13 @@ fun RandomPreviewPager(
                                     OverlayChip(
                                         text = label,
                                         containerColor =
-                                            (if (isFirst) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.secondaryContainer
-                                            }).copy(alpha = 0.85f),
+                                            (
+                                                if (isFirst) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.secondaryContainer
+                                                }
+                                            ).copy(alpha = 0.85f),
                                         contentColor =
                                             if (isFirst) {
                                                 MaterialTheme.colorScheme.onPrimary

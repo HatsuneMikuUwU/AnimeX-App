@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.bookmark
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,6 +80,7 @@ import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.ProgressPosterCard
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.SheetOptionItem
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabBottomInset

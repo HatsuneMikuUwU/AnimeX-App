@@ -103,7 +103,6 @@ open class LoadViewModel<T>(
         }
     }
 
-
     fun refresh(
         force: Boolean = true,
         showIndicator: Boolean = force,

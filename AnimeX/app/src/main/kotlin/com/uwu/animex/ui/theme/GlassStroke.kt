@@ -45,7 +45,6 @@ fun Modifier.glassStroke(
         }
     }
 
-
 private fun DrawScope.drawEdgeStroke(
     color: Color,
     radius: Float,

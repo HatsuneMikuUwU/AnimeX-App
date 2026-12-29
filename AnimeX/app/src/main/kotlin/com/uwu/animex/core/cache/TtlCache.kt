@@ -44,7 +44,6 @@ class TtlCache<K : Any, V : Any>(
         map.remove(key)
     }
 
-
     @get:Synchronized
     val size: Int get() = map.size
 

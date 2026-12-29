@@ -2,8 +2,6 @@
 
 package com.uwu.animex.ui.detail
 
-import com.uwu.animex.ui.common.LocalBottomInset
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -89,8 +87,10 @@ import com.uwu.animex.ui.common.FloatingTabBarHeight
 import com.uwu.animex.ui.common.FloatingTabBarMargin
 import com.uwu.animex.ui.common.FloatingTabBarOverlay
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalMiniPlayerInset
 import com.uwu.animex.ui.common.OptionSelectionSheet
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.floatingTabBarSpace
@@ -474,7 +474,7 @@ fun DetailScreen(
                     }
                 }
             }
-        ScrollEdgeButtons(
+            ScrollEdgeButtons(
                 listState =
                     when (tab) {
                         0 -> infoState

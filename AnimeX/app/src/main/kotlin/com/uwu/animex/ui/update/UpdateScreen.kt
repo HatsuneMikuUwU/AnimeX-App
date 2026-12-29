@@ -2,8 +2,6 @@
 
 package com.uwu.animex.ui.update
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
-import androidx.compose.foundation.lazy.rememberLazyListState
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -24,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -65,6 +64,7 @@ import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.WavyLinearProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -285,156 +285,161 @@ fun UpdateScreen(onBack: () -> Unit) {
         }
 
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(bottom = LocalBottomInset.current),
-            ) {
-                val allReleases = listOf(release) + older
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.weight(1f),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp + LocalTopInset.current,
-                            bottom = 8.dp,
-                        ),
-                ) {
-                    itemsIndexed(
-                        items = allReleases,
-                        key = { _, r -> r.tag },
-                        contentType = { _, _ -> "release" },
-                    ) { index, r ->
-                        ChangelogTimelineItem(
-                            release = r,
-                            isLatest = index == 0,
-                            isLast = index == allReleases.lastIndex,
-                        )
-                    }
-                }
-
+            BlurContentBox(pad, backdrop) {
                 Column(
                     Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .fillMaxSize()
+                        .padding(bottom = LocalBottomInset.current),
                 ) {
-                    when (val s = state) {
-                        is AppUpdate.State.Downloading -> {
-                            WavyLinearProgress(
-                                progress = { s.progress },
-                                modifier = Modifier.fillMaxWidth().height(8.dp),
-                            )
-                            Text(
-                                AppStrings.get(R.string.fmt_downloading_percent, (s.progress * 100).toInt()),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                    val allReleases = listOf(release) + older
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.weight(1f),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp + LocalTopInset.current,
+                                bottom = 8.dp,
+                            ),
+                    ) {
+                        itemsIndexed(
+                            items = allReleases,
+                            key = { _, r -> r.tag },
+                            contentType = { _, _ -> "release" },
+                        ) { index, r ->
+                            ChangelogTimelineItem(
+                                release = r,
+                                isLatest = index == 0,
+                                isLast = index == allReleases.lastIndex,
                             )
                         }
-                        is AppUpdate.State.Ready -> {
-                            Button(
-                                onClick = hapticClick {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                                        !AppUpdate.canRequestInstall(ctx)
-                                    ) {
-                                        val intent =
-                                            Intent(
-                                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                                Uri.parse("package:${ctx.packageName}"),
-                                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        val _ = runCatching { ctx.startActivity(intent) }
-                                    } else {
-                                        AppUpdate.install(ctx, s.file)
-                                    }
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                                modifier = Modifier.fillMaxWidth().height(56.dp),
-                            ) {
-                                Icon(
-                                    SolarIcons.LineDuotone.SmartphoneUpdate.imageVector,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                    }
+
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        when (val s = state) {
+                            is AppUpdate.State.Downloading -> {
+                                WavyLinearProgress(
+                                    progress = { s.progress },
+                                    modifier = Modifier.fillMaxWidth().height(8.dp),
                                 )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                                 Text(
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                                        !AppUpdate.canRequestInstall(ctx)
-                                    ) {
-                                        AppStrings.get(R.string.str_allow_install)
-                                    } else {
-                                        AppStrings.get(R.string.str_install)
+                                    AppStrings.get(R.string.fmt_downloading_percent, (s.progress * 100).toInt()),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                )
+                            }
+                            is AppUpdate.State.Ready -> {
+                                Button(
+                                    onClick = hapticClick {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                            !AppUpdate.canRequestInstall(ctx)
+                                        ) {
+                                            val intent =
+                                                Intent(
+                                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                    Uri.parse("package:${ctx.packageName}"),
+                                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            val _ = runCatching { ctx.startActivity(intent) }
+                                        } else {
+                                            AppUpdate.install(ctx, s.file)
+                                        }
                                     },
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
-                        else -> {
-                            Button(
-                                onClick = hapticClick {
-                                    scope.launch {
-                                        AppUpdate.download(ctx, release, older)
-                                    }
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                                modifier = Modifier.fillMaxWidth().height(56.dp),
-                            ) {
-                                Icon(
-                                    SolarIcons.LineDuotone.Download.imageVector,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                                )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text(AppStrings.get(R.string.str_download), fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = hapticClick {
-                            val url =
-                                release.htmlUrl.ifBlank {
-                                    "https://github.com/HatsuneMikuUwU/AnimeX-App/releases"
+                                    shapes = ButtonDefaults.shapes(),
+                                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                                ) {
+                                    Icon(
+                                        SolarIcons.LineDuotone.SmartphoneUpdate.imageVector,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                                    )
+                                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                    Text(
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                            !AppUpdate.canRequestInstall(ctx)
+                                        ) {
+                                            AppStrings.get(R.string.str_allow_install)
+                                        } else {
+                                            AppStrings.get(R.string.str_install)
+                                        },
+                                        fontWeight = FontWeight.Bold,
+                                    )
                                 }
-                            val _ = runCatching {
-                                ctx.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                )
                             }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                    ) {
-                        Icon(
-                            SolarIcons.LineDuotone.DocumentText.imageVector,
-                            contentDescription = null,
-                            modifier = Modifier.size(ButtonDefaults.IconSize),
-                        )
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text(AppStrings.get(R.string.str_view_changelog))
-                    }
+                            else -> {
+                                Button(
+                                    onClick = hapticClick {
+                                        scope.launch {
+                                            AppUpdate.download(ctx, release, older)
+                                        }
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                                ) {
+                                    Icon(
+                                        SolarIcons.LineDuotone.Download.imageVector,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                                    )
+                                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                    Text(AppStrings.get(R.string.str_download), fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
 
-                    TextButton(
-                        onClick = hapticClick {
-                            AppUpdate.skipThisVersion(release.tag)
-                            onBack()
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    ) {
-                        Text(
-                            AppStrings.get(R.string.str_skip_this_version),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        OutlinedButton(
+                            onClick = hapticClick {
+                                val url =
+                                    release.htmlUrl.ifBlank {
+                                        "https://github.com/HatsuneMikuUwU/AnimeX-App/releases"
+                                    }
+                                val _ = runCatching {
+                                    ctx.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                        ) {
+                            Icon(
+                                SolarIcons.LineDuotone.DocumentText.imageVector,
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(AppStrings.get(R.string.str_view_changelog))
+                        }
+
+                        TextButton(
+                            onClick = hapticClick {
+                                AppUpdate.skipThisVersion(release.tag)
+                                onBack()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                        ) {
+                            Text(
+                                AppStrings.get(R.string.str_skip_this_version),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(listState = listState, backdrop = backdrop, bottomPadding = 156.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                listState = listState,
+                backdrop = backdrop,
+                bottomPadding =
+                    156.dp + LocalBottomInset.current,
+            )
         }
     }
 }

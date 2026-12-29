@@ -71,21 +71,21 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppModalBottomSheet
-import com.uwu.animex.ui.common.rememberAutoTranslatedText
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
-import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
-import com.uwu.animex.ui.common.ScrollEdgeButtons
-import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.LocalBottomInset
+import com.uwu.animex.ui.common.OverlayChip
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.AnimeNewsViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
@@ -319,77 +319,78 @@ fun AnimeNewsScreen(
         },
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = ui.refreshing,
-                onRefresh = viewModel::refresh,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                when {
-                    ui.loading && ui.items.isEmpty() -> {
-                        AnimeNewsPlaceholder()
-                    }
-                    ui.error != null && ui.items.isEmpty() -> {
-                        ErrorState(
-                            message = ui.error ?: stringResource(R.string.str_news_load_failed),
-                            onRetry = viewModel::refresh,
-                        )
-                    }
-                    else -> {
-                        val articles = ui.filtered
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                            contentPadding =
-                                PaddingValues(
-                                    top = contentTopPadding(),
-                                    bottom = 20.dp + LocalBottomInset.current,
-                                ),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (articles.isEmpty()) {
-                                item(key = "empty") {
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(
-                                            vertical = 48.dp,
-                                            horizontal = 24.dp,
-                                        ),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        AnimatedEmptyState(
-                                            icon = SolarIcons.LineDuotone.DocumentText.imageVector,
-                                            title = stringResource(R.string.str_news_empty_title),
-                                            message = stringResource(R.string.str_news_empty_subtitle),
-                                        )
-                                    }
-                                }
-                            } else {
-                                itemsIndexed(
-                                    items = articles,
-                                    key = { _, item -> item.id },
-                                    contentType = { idx, _ -> if (idx == 0) "news-hero" else "news-row" },
-                                ) { idx, article ->
-                                    Box(animateItemExpressive().padding(horizontal = 16.dp)) {
-                                        if (idx == 0) {
-                                            NewsHeroCard(
-                                                article = article,
-                                                onClick = { activeArticle = article },
-                                            )
-                                        } else {
-                                            NewsListCard(
-                                                article = article,
-                                                onClick = { activeArticle = article },
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = ui.refreshing,
+                    onRefresh = viewModel::refresh,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    when {
+                        ui.loading && ui.items.isEmpty() -> {
+                            AnimeNewsPlaceholder()
+                        }
+                        ui.error != null && ui.items.isEmpty() -> {
+                            ErrorState(
+                                message = ui.error ?: stringResource(R.string.str_news_load_failed),
+                                onRetry = viewModel::refresh,
+                            )
+                        }
+                        else -> {
+                            val articles = ui.filtered
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                                contentPadding =
+                                    PaddingValues(
+                                        top = contentTopPadding(),
+                                        bottom = 20.dp + LocalBottomInset.current,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (articles.isEmpty()) {
+                                    item(key = "empty") {
+                                        Box(
+                                            modifier = Modifier.fillMaxWidth().padding(
+                                                vertical = 48.dp,
+                                                horizontal = 24.dp,
+                                            ),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            AnimatedEmptyState(
+                                                icon = SolarIcons.LineDuotone.DocumentText.imageVector,
+                                                title = stringResource(R.string.str_news_empty_title),
+                                                message = stringResource(R.string.str_news_empty_subtitle),
                                             )
                                         }
                                     }
-                                }
-                                if (ui.loadingMore) {
-                                    items(
-                                        count = 3,
-                                        key = { "load-more-placeholder-$it" },
-                                        contentType = { "news-row-placeholder" },
-                                    ) {
-                                        NewsListCardPlaceholder(Modifier.padding(horizontal = 16.dp))
+                                } else {
+                                    itemsIndexed(
+                                        items = articles,
+                                        key = { _, item -> item.id },
+                                        contentType = { idx, _ -> if (idx == 0) "news-hero" else "news-row" },
+                                    ) { idx, article ->
+                                        Box(animateItemExpressive().padding(horizontal = 16.dp)) {
+                                            if (idx == 0) {
+                                                NewsHeroCard(
+                                                    article = article,
+                                                    onClick = { activeArticle = article },
+                                                )
+                                            } else {
+                                                NewsListCard(
+                                                    article = article,
+                                                    onClick = { activeArticle = article },
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (ui.loadingMore) {
+                                        items(
+                                            count = 3,
+                                            key = { "load-more-placeholder-$it" },
+                                            contentType = { "news-row-placeholder" },
+                                        ) {
+                                            NewsListCardPlaceholder(Modifier.padding(horizontal = 16.dp))
+                                        }
                                     }
                                 }
                             }
@@ -397,12 +398,11 @@ fun AnimeNewsScreen(
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(
-            listState = listState,
-            backdrop = backdrop,
-            bottomPadding = 20.dp + LocalBottomInset.current,
-        )
+            ScrollEdgeButtons(
+                listState = listState,
+                backdrop = backdrop,
+                bottomPadding = 20.dp + LocalBottomInset.current,
+            )
         }
     }
 

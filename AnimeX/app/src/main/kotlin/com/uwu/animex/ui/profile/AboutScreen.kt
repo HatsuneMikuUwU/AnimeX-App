@@ -6,7 +6,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -66,6 +65,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.RotatingCookieFrame
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -200,54 +200,59 @@ fun AboutScreen(
         containerColor = screenContainerColor(),
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 16.dp),
-            ) {
-                Spacer(Modifier.height(8.dp + LocalTopInset.current))
-                AboutHero()
-                Spacer(Modifier.height(28.dp))
-                HighlightGrid()
-                Spacer(Modifier.height(28.dp))
-                SectionTitle(AppStrings.get(R.string.str_links))
-                LinkGroup(links)
-                Spacer(Modifier.height(28.dp))
-                SectionTitle(AppStrings.get(R.string.str_built_with))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
+                Column(
+                    Modifier
+                        .widthIn(max = 640.dp)
+                        .fillMaxWidth()
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = 16.dp),
                 ) {
-                    STACK.forEach { StackPill(it) }
+                    Spacer(Modifier.height(8.dp + LocalTopInset.current))
+                    AboutHero()
+                    Spacer(Modifier.height(28.dp))
+                    HighlightGrid()
+                    Spacer(Modifier.height(28.dp))
+                    SectionTitle(AppStrings.get(R.string.str_links))
+                    LinkGroup(links)
+                    Spacer(Modifier.height(28.dp))
+                    SectionTitle(AppStrings.get(R.string.str_built_with))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        STACK.forEach { StackPill(it) }
+                    }
+                    Spacer(Modifier.height(28.dp))
+                    DisclaimerCard()
+                    Spacer(Modifier.height(24.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            SolarIcons.LineDuotone.Heart.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            AppStrings.get(R.string.str_made_for_anime_community),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp + LocalBottomInset.current))
                 }
-                Spacer(Modifier.height(28.dp))
-                DisclaimerCard()
-                Spacer(Modifier.height(24.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        SolarIcons.LineDuotone.Heart.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        AppStrings.get(R.string.str_made_for_anime_community),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.height(16.dp + LocalBottomInset.current))
             }
-        }
-        ScrollEdgeButtons(scrollState = scrollState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                scrollState = scrollState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 }

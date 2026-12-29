@@ -72,7 +72,6 @@ class RetryInterceptor(
 
     private fun Response.shouldRetry(): Boolean = code == 429 || code in TRANSIENT_SERVER
 
-
     companion object {
         private val TRANSIENT_SERVER = setOf(408, 502, 503, 504)
     }

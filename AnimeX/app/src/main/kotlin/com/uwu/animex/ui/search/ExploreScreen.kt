@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.search
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -81,6 +80,7 @@ import com.uwu.animex.ui.common.ExplorePlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.LocalBottomInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.appScrollEndHaptic

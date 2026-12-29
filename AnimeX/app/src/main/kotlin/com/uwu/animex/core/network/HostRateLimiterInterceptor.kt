@@ -216,7 +216,6 @@ class HostRateLimiterInterceptor : Interceptor {
         }
     }
 
-
     companion object {
         internal const val MAX_QUEUE_WAIT_MS = 20_000L
         private const val LOW_BUDGET_THRESHOLD = 8

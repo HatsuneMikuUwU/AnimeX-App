@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.gallery
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -74,6 +73,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.OptionSelectionSheet
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.SortFloatingActionButton
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -315,116 +315,121 @@ fun PosterGalleryScreen(
         },
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = ui.refreshing,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                val topInset = LocalTopInset.current
-                val bottomInset = LocalBottomInset.current
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 156.dp),
-                    state = gridState,
-                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = topInset + 16.dp,
-                            bottom = bottomInset + fabClearance() + if (isLandscape()) 0.dp else 8.dp,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = ui.refreshing,
+                    onRefresh = { viewModel.refresh() },
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    ui.mine?.let { m ->
-                        item(key = "mine", span = { GridItemSpan(maxLineSpan) }) {
-                            GalleryMineCard(
-                                mine = m,
-                                isPortrait = true,
-                                onView = { url -> viewerItem = url to null },
-                                onDelete = { id -> handleDelete(id) },
-                            )
-                        }
-                    }
-
-                    when {
-                        ui.loading && !ui.refreshing -> {
-                            items(
-                                count = 6,
-                                key = { "poster-ph-$it" },
-                                contentType = { "placeholder" },
-                            ) {
-                                PosterArtworkCardPlaceholder()
-                            }
-                        }
-
-                        ui.displayItems.isEmpty() -> {
-                            item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                                ) {
-                                    AnimatedEmptyState(
-                                        icon = SolarIcons.LineDuotone.GalleryWide.imageVector,
-                                        title = stringResource(R.string.gallery_poster_empty_title),
-                                        message = ui.errorMsg ?: stringResource(R.string.gallery_poster_empty_desc),
-                                    )
-                                    if (!activePosterUrl.isNullOrBlank()) {
-                                        Poster(
-                                            url = activePosterUrl,
-                                            modifier =
-                                                Modifier
-                                                    .size(160.dp, 240.dp)
-                                                    .hapticClick {
-                                                        viewerItem = activePosterUrl to null
-                                                    }.squircleClip(20.dp),
-                                            radius = 20.dp,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        else -> {
-                            itemsIndexed(
-                                items = ui.displayItems,
-                                key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
-                                contentType = { _, _ -> "poster" },
-                            ) { _, artwork ->
-                                PosterArtworkCard(
-                                    artwork = artwork,
-                                    isActive = sameArtworkUrl(artwork.image, activePosterUrl),
-                                    onClick = {
-                                        artwork.image?.takeIf { it.isNotBlank() }?.let { url ->
-                                            viewerItem = url to artwork
-                                        }
-                                    },
-                                    onOpenProfile = onOpenProfile,
-                                    onVote = if (animeinAccountEnabled) {
-                                        { handleVote(artwork, "Y") }
-                                    } else {
-                                        null
-                                    },
+                    val topInset = LocalTopInset.current
+                    val bottomInset = LocalBottomInset.current
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 156.dp),
+                        state = gridState,
+                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = topInset + 16.dp,
+                                bottom = bottomInset + fabClearance() + if (isLandscape()) 0.dp else 8.dp,
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ui.mine?.let { m ->
+                            item(key = "mine", span = { GridItemSpan(maxLineSpan) }) {
+                                GalleryMineCard(
+                                    mine = m,
+                                    isPortrait = true,
+                                    onView = { url -> viewerItem = url to null },
+                                    onDelete = { id -> handleDelete(id) },
                                 )
                             }
+                        }
 
-                            if (ui.loadingMore) {
+                        when {
+                            ui.loading && !ui.refreshing -> {
                                 items(
-                                    count = 2,
-                                    key = { "poster-more-ph-$it" },
+                                    count = 6,
+                                    key = { "poster-ph-$it" },
                                     contentType = { "placeholder" },
                                 ) {
                                     PosterArtworkCardPlaceholder()
+                                }
+                            }
+
+                            ui.displayItems.isEmpty() -> {
+                                item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                                    ) {
+                                        AnimatedEmptyState(
+                                            icon = SolarIcons.LineDuotone.GalleryWide.imageVector,
+                                            title = stringResource(R.string.gallery_poster_empty_title),
+                                            message = ui.errorMsg ?: stringResource(R.string.gallery_poster_empty_desc),
+                                        )
+                                        if (!activePosterUrl.isNullOrBlank()) {
+                                            Poster(
+                                                url = activePosterUrl,
+                                                modifier =
+                                                    Modifier
+                                                        .size(160.dp, 240.dp)
+                                                        .hapticClick {
+                                                            viewerItem = activePosterUrl to null
+                                                        }.squircleClip(20.dp),
+                                                radius = 20.dp,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            else -> {
+                                itemsIndexed(
+                                    items = ui.displayItems,
+                                    key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
+                                    contentType = { _, _ -> "poster" },
+                                ) { _, artwork ->
+                                    PosterArtworkCard(
+                                        artwork = artwork,
+                                        isActive = sameArtworkUrl(artwork.image, activePosterUrl),
+                                        onClick = {
+                                            artwork.image?.takeIf { it.isNotBlank() }?.let { url ->
+                                                viewerItem = url to artwork
+                                            }
+                                        },
+                                        onOpenProfile = onOpenProfile,
+                                        onVote = if (animeinAccountEnabled) {
+                                            { handleVote(artwork, "Y") }
+                                        } else {
+                                            null
+                                        },
+                                    )
+                                }
+
+                                if (ui.loadingMore) {
+                                    items(
+                                        count = 2,
+                                        key = { "poster-more-ph-$it" },
+                                        contentType = { "placeholder" },
+                                    ) {
+                                        PosterArtworkCardPlaceholder()
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                gridState = gridState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 

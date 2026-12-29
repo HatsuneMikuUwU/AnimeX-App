@@ -6,7 +6,6 @@
 
 package com.uwu.animex.ui.chat
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -99,6 +98,7 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.floatingTopBarSpace
@@ -123,7 +123,6 @@ internal val InputBarHeight = 56.dp
 internal val InputBarFade = 24.dp
 
 internal val AvatarSize = 36.dp
-
 
 internal val BubbleShape = RoundedCornerShape(20.dp)
 

@@ -29,7 +29,6 @@ val LocalWindowLayoutInfo =
         error("WindowLayoutInfo not provided")
     }
 
-
 @Composable
 fun rememberWindowLayoutInfo(): WindowLayoutInfo {
     val containerSize = LocalWindowInfo.current.containerSize

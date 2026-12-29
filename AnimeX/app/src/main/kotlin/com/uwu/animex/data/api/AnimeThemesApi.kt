@@ -13,8 +13,8 @@ import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.RetryInterceptor
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.graphql.animethemes.FindAnimeThemesBySiteQuery

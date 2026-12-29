@@ -2,17 +2,16 @@
 
 package com.uwu.animex.ui.cuplix
 
-import androidx.compose.foundation.layout.Box
-import com.uwu.animex.ui.common.ScrollEdgeButtons
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -39,6 +38,7 @@ import com.uwu.animex.ui.common.CuplixCard
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Broom
@@ -76,35 +76,40 @@ fun CuplixHistoryScreen(
         containerColor = screenContainerColor(),
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            if (history.isEmpty()) {
-                AnimatedEmptyState(
-                    icon = SolarIcons.LineDuotone.History.imageVector,
-                    title = AppStrings.get(R.string.str_no_cuplix_history_yet),
-                    message = AppStrings.get(R.string.str_cuplix_you_watch_will_appear_here),
-                )
-            } else {
-                LazyVerticalGrid(
-                    state = gridState,
-                    columns = GridCells.Fixed(2),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp + LocalTopInset.current,
-                            bottom = 16.dp + LocalBottomInset.current,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(history, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
-                        CuplixCard(clip = clip, onPlay = onPlay, modifier = Modifier.fillMaxWidth())
+            BlurContentBox(pad, backdrop) {
+                if (history.isEmpty()) {
+                    AnimatedEmptyState(
+                        icon = SolarIcons.LineDuotone.History.imageVector,
+                        title = AppStrings.get(R.string.str_no_cuplix_history_yet),
+                        message = AppStrings.get(R.string.str_cuplix_you_watch_will_appear_here),
+                    )
+                } else {
+                    LazyVerticalGrid(
+                        state = gridState,
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp + LocalTopInset.current,
+                                bottom = 16.dp + LocalBottomInset.current,
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(history, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
+                            CuplixCard(clip = clip, onPlay = onPlay, modifier = Modifier.fillMaxWidth())
+                        }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                gridState = gridState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 

@@ -218,7 +218,6 @@ internal val PlayerGlassPanelFill = Color(0xCC0A0A0D)
 internal val PlayerGlassHudFill = Color(0xB8000000)
 internal val PlayerGlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
 
-
 @Composable
 internal fun PillButton(
     icon: ImageVector,

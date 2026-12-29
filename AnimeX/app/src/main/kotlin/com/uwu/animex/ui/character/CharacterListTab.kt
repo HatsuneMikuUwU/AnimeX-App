@@ -1,10 +1,9 @@
 package com.uwu.animex.ui.character
 
-import androidx.compose.foundation.layout.Box
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -40,6 +39,7 @@ import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.CharacterListPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
 import io.github.wolfeleo2.solaricons.SolarIcons
@@ -79,31 +79,31 @@ fun CharacterListTab(
                 )
             CharacterPhase.Content ->
                 Box(Modifier.fillMaxSize()) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 12.dp,
-                            end = 12.dp,
-                            top = 6.dp + LocalTopInset.current,
-                            bottom = LocalBottomInset.current,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    itemsIndexed(
-                        characters,
-                        key = { idx, item -> item.id ?: "${item.character.name}-$idx" },
-                        contentType = { _, _ -> "character" },
-                    ) { _, item ->
-                        CharacterListRow(item, Modifier)
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 12.dp,
+                                end = 12.dp,
+                                top = 6.dp + LocalTopInset.current,
+                                bottom = LocalBottomInset.current,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        itemsIndexed(
+                            characters,
+                            key = { idx, item -> item.id ?: "${item.character.name}-$idx" },
+                            contentType = { _, _ -> "character" },
+                        ) { _, item ->
+                            CharacterListRow(item, Modifier)
+                        }
+                        item(key = "character-spacer") { Spacer(Modifier.height(fabClearance() - 14.dp)) }
                     }
-                    item(key = "character-spacer") { Spacer(Modifier.height(fabClearance() - 14.dp)) }
-                }
-                ScrollEdgeButtons(
-                    listState = listState,
-                    bottomPadding = 16.dp + LocalBottomInset.current,
-                )
+                    ScrollEdgeButtons(
+                        listState = listState,
+                        bottomPadding = 16.dp + LocalBottomInset.current,
+                    )
                 }
         }
     }

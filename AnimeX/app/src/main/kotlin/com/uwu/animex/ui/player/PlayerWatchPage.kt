@@ -6,8 +6,6 @@
 
 package com.uwu.animex.ui.player
 
-import com.uwu.animex.ui.common.rememberAutoTranslatedText
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -107,6 +105,7 @@ import com.uwu.animex.ui.common.LocalBlurBackdrop
 import com.uwu.animex.ui.common.LocalOpenStatusSheet
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.icon
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.show
@@ -952,4 +951,3 @@ private suspend fun loadCuplixThumbnailBytes(url: String?): ByteArray =
             out.toByteArray().takeIf { it.isNotEmpty() } ?: fallbackPng
         }.getOrDefault(fallbackPng)
     }
-

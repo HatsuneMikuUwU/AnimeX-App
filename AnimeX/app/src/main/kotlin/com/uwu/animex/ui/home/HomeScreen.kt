@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.home
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -45,15 +44,16 @@ import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.HomePlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
-import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.common.NewTitleRow
 import com.uwu.animex.ui.common.PortraitRow
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.SectionHeader
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.WaitingRow
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
+import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.common.rememberContinueWatching
 import com.uwu.animex.ui.manra.ManraRow
 import com.uwu.animex.ui.news.AnimeNewsDetailSheet
@@ -183,123 +183,128 @@ private fun HomeContent(
             .orEmpty()
 
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(
-        Modifier.fillMaxSize().appScrollEndHaptic(),
-        state = listState,
-        contentPadding = PaddingValues(top = contentTopPadding(), bottom = 16.dp + LocalBottomInset.current),
-    ) {
-        val previewSource = h.random
-        if (previewSource.isNotEmpty()) {
-            item(key = "preview") {
-                val previewList = remember(previewSource) { cachedPreviewList(previewSource) }
-                RandomPreviewPager(previewList, onOpen, onPlay)
+        LazyColumn(
+            Modifier.fillMaxSize().appScrollEndHaptic(),
+            state = listState,
+            contentPadding = PaddingValues(top = contentTopPadding(), bottom = 16.dp + LocalBottomInset.current),
+        ) {
+            val previewSource = h.random
+            if (previewSource.isNotEmpty()) {
+                item(key = "preview") {
+                    val previewList = remember(previewSource) { cachedPreviewList(previewSource) }
+                    RandomPreviewPager(previewList, onOpen, onPlay)
+                }
             }
-        }
-        layout.order.filter(layout::isVisible).forEach { entry ->
-            when (entry) {
-                HomeSection.Cuplix ->
-                    if (cuplixEnabled &&
-                        (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)
-                    ) {
-                        item(key = "header:Cuplix") {
-                            Box(animateItemExpressive()) {
-                                SectionHeader("Cuplix", { onMore("cuplix") }, icon = entry.icon)
+            layout.order.filter(layout::isVisible).forEach { entry ->
+                when (entry) {
+                    HomeSection.Cuplix ->
+                        if (cuplixEnabled &&
+                            (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)
+                        ) {
+                            item(key = "header:Cuplix") {
+                                Box(animateItemExpressive()) {
+                                    SectionHeader("Cuplix", { onMore("cuplix") }, icon = entry.icon)
+                                }
+                            }
+                            item(key = "content:Cuplix") {
+                                Box(animateItemExpressive()) {
+                                    CuplixRow(
+                                        clips = cuplixClips,
+                                        onPlay = onPlayCuplix,
+                                        hasMore = cuplixView.hasMore,
+                                        loadingMore = cuplixView.loadingMore,
+                                        loadMoreFailed = cuplixView.loadMoreFailed,
+                                        onLoadMore = CuplixHomeFeed::loadMore,
+                                        onRetryLoadMore = CuplixHomeFeed::retryLoadMore,
+                                    )
+                                }
                             }
                         }
-                        item(key = "content:Cuplix") {
-                            Box(animateItemExpressive()) {
-                                CuplixRow(
-                                    clips = cuplixClips,
-                                    onPlay = onPlayCuplix,
-                                    hasMore = cuplixView.hasMore,
-                                    loadingMore = cuplixView.loadingMore,
-                                    loadMoreFailed = cuplixView.loadMoreFailed,
-                                    onLoadMore = CuplixHomeFeed::loadMore,
-                                    onRetryLoadMore = CuplixHomeFeed::retryLoadMore,
-                                )
-                            }
-                        }
-                    }
 
-                HomeSection.Manra ->
-                    if (manraVisible && manraItems.isNotEmpty()) {
-                        item(key = "header:Manra") {
-                            Box(animateItemExpressive()) {
-                                SectionHeader(entry.title, { onMore("manra") }, icon = entry.icon)
+                    HomeSection.Manra ->
+                        if (manraVisible && manraItems.isNotEmpty()) {
+                            item(key = "header:Manra") {
+                                Box(animateItemExpressive()) {
+                                    SectionHeader(entry.title, { onMore("manra") }, icon = entry.icon)
+                                }
+                            }
+                            item(key = "content:Manra") {
+                                Box(animateItemExpressive()) {
+                                    ManraRow(manraItems, onOpenManra)
+                                }
                             }
                         }
-                        item(key = "content:Manra") {
-                            Box(animateItemExpressive()) {
-                                ManraRow(manraItems, onOpenManra)
-                            }
-                        }
-                    }
 
-                HomeSection.ContinueWatching ->
-                    section(
-                        entry.title,
-                        entry.icon,
-                        continueWatching,
-                        { onMore("history") },
-                        keepSlot = true,
-                    ) {
-                        ContinueWatchingRow(
+                    HomeSection.ContinueWatching ->
+                        section(
+                            entry.title,
+                            entry.icon,
                             continueWatching,
-                            onOpen,
-                            onPlay,
-                        ) { movie -> movie.id?.let(History::remove) }
-                    }
+                            { onMore("history") },
+                            keepSlot = true,
+                        ) {
+                            ContinueWatchingRow(
+                                continueWatching,
+                                onOpen,
+                                onPlay,
+                            ) { movie -> movie.id?.let(History::remove) }
+                        }
 
-                HomeSection.NewEpisodes ->
-                    section(entry.title, entry.icon, h.update, { onMore("update") }) {
-                        PortraitRow(h.update, onOpen, genreAsChip = true)
-                    }
+                    HomeSection.NewEpisodes ->
+                        section(entry.title, entry.icon, h.update, { onMore("update") }) {
+                            PortraitRow(h.update, onOpen, genreAsChip = true)
+                        }
 
-                HomeSection.Hot ->
-                    section(entry.title, entry.icon, h.hot, { onMore("hot") }) { HotBlock(h.hot, onOpen) }
+                    HomeSection.Hot ->
+                        section(entry.title, entry.icon, h.hot, { onMore("hot") }) { HotBlock(h.hot, onOpen) }
 
-                HomeSection.NewTitles ->
-                    section(entry.title, entry.icon, h.new, { onMore("new") }) { NewTitleRow(h.new, onOpen) }
+                    HomeSection.NewTitles ->
+                        section(entry.title, entry.icon, h.new, { onMore("new") }) { NewTitleRow(h.new, onOpen) }
 
-                HomeSection.Today ->
-                    section(entry.title, entry.icon, today, { onMore("today") }, keepSlot = true) {
-                        PortraitRow(today, onOpen, showTime = true)
-                    }
+                    HomeSection.Today ->
+                        section(entry.title, entry.icon, today, { onMore("today") }, keepSlot = true) {
+                            PortraitRow(today, onOpen, showTime = true)
+                        }
 
-                HomeSection.Waiting ->
-                    section(entry.title, entry.icon, h.waiting, { onMore("waiting") }) { WaitingRow(h.waiting, onOpen) }
+                    HomeSection.Waiting ->
+                        section(
+                            entry.title,
+                            entry.icon,
+                            h.waiting,
+                            { onMore("waiting") },
+                        ) { WaitingRow(h.waiting, onOpen) }
 
-                HomeSection.Popular ->
-                    section(
-                        entry.title,
-                        entry.icon,
-                        h.popular,
-                        { onMore("popular") },
-                    ) { PopularBlock(h.popular, onOpen) }
+                    HomeSection.Popular ->
+                        section(
+                            entry.title,
+                            entry.icon,
+                            h.popular,
+                            { onMore("popular") },
+                        ) { PopularBlock(h.popular, onOpen) }
 
-                HomeSection.News ->
-                    if (newsArticles.isNotEmpty()) {
-                        item(key = "header:News") {
-                            Box(animateItemExpressive()) {
-                                SectionHeader(entry.title, { onMore("news") }, icon = entry.icon)
+                    HomeSection.News ->
+                        if (newsArticles.isNotEmpty()) {
+                            item(key = "header:News") {
+                                Box(animateItemExpressive()) {
+                                    SectionHeader(entry.title, { onMore("news") }, icon = entry.icon)
+                                }
+                            }
+                            item(key = "content:News") {
+                                Box(animateItemExpressive()) {
+                                    AnimeNewsHomeRow(
+                                        articles = newsArticles,
+                                        onOpenArticle = { activeNewsArticle = it },
+                                    )
+                                }
                             }
                         }
-                        item(key = "content:News") {
-                            Box(animateItemExpressive()) {
-                                AnimeNewsHomeRow(
-                                    articles = newsArticles,
-                                    onOpenArticle = { activeNewsArticle = it },
-                                )
-                            }
-                        }
-                    }
+                }
             }
         }
-    }
-    ScrollEdgeButtons(
-        listState = listState,
-        bottomPadding = 16.dp + LocalBottomInset.current,
-    )
+        ScrollEdgeButtons(
+            listState = listState,
+            bottomPadding = 16.dp + LocalBottomInset.current,
+        )
     }
 
     activeNewsArticle?.let { article ->
@@ -308,7 +313,6 @@ private fun HomeContent(
             onDismiss = { activeNewsArticle = null },
         )
     }
-
 }
 
 private fun LazyListScope.section(
@@ -334,4 +338,8 @@ private const val RANDOM_PREVIEW_LIMIT = 10
 private var previewCache: List<Movie>? = null
 
 private fun cachedPreviewList(source: List<Movie>): List<Movie> =
-    previewCache ?: source.distinctBy { it.id ?: it }.shuffled().take(RANDOM_PREVIEW_LIMIT).also { previewCache = it }
+    previewCache ?: source
+        .distinctBy { it.id ?: it }
+        .shuffled()
+        .take(RANDOM_PREVIEW_LIMIT)
+        .also { previewCache = it }

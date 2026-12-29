@@ -6,8 +6,6 @@
 
 package com.uwu.animex.ui.player
 
-import com.uwu.animex.ui.common.rememberAutoTranslatedText
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -101,6 +99,7 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.resolvedPoster

@@ -94,8 +94,8 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingTopBar
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.animateItemExpressive
@@ -132,7 +132,6 @@ internal val AvatarSize = 36.dp
 internal val ReplyAvatarSize = 28.dp
 
 internal val ThreadIndent = AvatarSize + 8.dp
-
 
 internal val BubbleShape = RoundedCornerShape(20.dp)
 

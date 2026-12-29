@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.notifications
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -64,12 +63,13 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
-import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
@@ -226,195 +226,203 @@ fun NotificationCenterScreen(
         containerColor = screenContainerColor(),
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier
-                    .widthIn(max = 640.dp)
-                    .fillMaxSize(),
-            ) {
-                val contentPadding =
-                    PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 16.dp + LocalTopInset.current,
-                        bottom = 16.dp + LocalBottomInset.current,
-                    )
-                when (current) {
-                    CenterTab.History ->
-                        if (history.isEmpty()) {
-                            AnimatedEmptyState(
-                                icon = CenterTab.History.icon,
-                                title = AppStrings.get(R.string.str_no_new_episode_alerts_yet),
-                                message = AppStrings.get(R.string.str_mark_an_anime_as_watching_or),
-                            )
-                        } else {
-                            LazyColumn(
-                                state = historyState,
-                                contentPadding = contentPadding,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                            ) {
-                                items(
-                                    history,
-                                    key = { "${it.mediaId}-${it.time}" },
-                                    contentType = { "history" },
-                                ) { item ->
-                                    val relativeTime =
-                                        remember(item.time) {
-                                            DateUtils
-                                                .getRelativeTimeSpanString(
-                                                    item.time,
-                                                    System.currentTimeMillis(),
-                                                    DateUtils.MINUTE_IN_MILLIS,
-                                                ).toString()
-                                        }
-                                    NotificationCard(
-                                        imageUrl =
-                                            artworkOverrides[item.mediaId.trim()]
-                                                ?.poster
-                                                ?.takeIf { it.isNotBlank() }
-                                                ?: item.image,
-                                        label = relativeTime,
-                                        title = item.title,
-                                        body = item.content,
-                                        actionIcon = SolarIcons.LineDuotone.CloseCircle.imageVector,
-                                        actionDescription = AppStrings.get(R.string.str_remove_from_history),
-                                        onClick = { onOpen(item.mediaId) },
-                                        onAction = { viewModel.removeHistory(item) },
-                                    )
+            BlurContentBox(pad, backdrop, contentAlignment = Alignment.TopCenter) {
+                Column(
+                    Modifier
+                        .widthIn(max = 640.dp)
+                        .fillMaxSize(),
+                ) {
+                    val contentPadding =
+                        PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 16.dp + LocalTopInset.current,
+                            bottom = 16.dp + LocalBottomInset.current,
+                        )
+                    when (current) {
+                        CenterTab.History ->
+                            if (history.isEmpty()) {
+                                AnimatedEmptyState(
+                                    icon = CenterTab.History.icon,
+                                    title = AppStrings.get(R.string.str_no_new_episode_alerts_yet),
+                                    message = AppStrings.get(R.string.str_mark_an_anime_as_watching_or),
+                                )
+                            } else {
+                                LazyColumn(
+                                    state = historyState,
+                                    contentPadding = contentPadding,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                                ) {
+                                    items(
+                                        history,
+                                        key = { "${it.mediaId}-${it.time}" },
+                                        contentType = { "history" },
+                                    ) { item ->
+                                        val relativeTime =
+                                            remember(item.time) {
+                                                DateUtils
+                                                    .getRelativeTimeSpanString(
+                                                        item.time,
+                                                        System.currentTimeMillis(),
+                                                        DateUtils.MINUTE_IN_MILLIS,
+                                                    ).toString()
+                                            }
+                                        NotificationCard(
+                                            imageUrl =
+                                                artworkOverrides[item.mediaId.trim()]
+                                                    ?.poster
+                                                    ?.takeIf { it.isNotBlank() }
+                                                    ?: item.image,
+                                            label = relativeTime,
+                                            title = item.title,
+                                            body = item.content,
+                                            actionIcon = SolarIcons.LineDuotone.CloseCircle.imageVector,
+                                            actionDescription = AppStrings.get(R.string.str_remove_from_history),
+                                            onClick = { onOpen(item.mediaId) },
+                                            onAction = { viewModel.removeHistory(item) },
+                                        )
+                                    }
                                 }
                             }
-                        }
 
-                    CenterTab.Watching ->
-                        if (watching.isEmpty()) {
-                            AnimatedEmptyState(
-                                icon = CenterTab.Watching.icon,
-                                title = AppStrings.get(R.string.str_no_watched_anime_yet),
-                                message = AppStrings.get(R.string.str_tap_the_bell_icon_on_an),
-                            )
-                        } else {
-                            LazyColumn(
-                                state = watchingState,
-                                contentPadding = contentPadding,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                            ) {
-                                items(watching, key = { it.movieId }, contentType = { "watching" }) { item ->
-                                    NotificationCard(
-                                        imageUrl =
-                                            artworkOverrides[item.movieId.trim()]
-                                                ?.poster
-                                                ?.takeIf { it.isNotBlank() }
-                                                ?: item.imagePoster,
-                                        label = AppStrings.get(R.string.str_watched),
-                                        title = item.title ?: "Anime",
-                                        body =
-                                            if (item.lastEpisode > 0) {
-                                                AppStrings.get(R.string.fmt_last_known_episode, item.lastEpisode)
-                                            } else {
-                                                AppStrings.get(R.string.str_no_episode_data_yet)
-                                            },
-                                        actionIcon = SolarIcons.LineDuotone.BellOff.imageVector,
-                                        actionDescription = AppStrings.get(R.string.str_stop_watching),
-                                        onClick = { onOpen(item.movieId) },
-                                        onAction = { viewModel.disableAlert(item.movieId) },
-                                    )
-                                }
-                            }
-                        }
-
-                    CenterTab.Inbox ->
-                        if (!loggedIn) {
-                            AnimatedEmptyState(
-                                icon = CenterTab.Inbox.icon,
-                                title = AppStrings.get(R.string.str_animein_inbox),
-                                message = AppStrings.get(R.string.str_animein_inbox_login),
-                            )
-                        } else {
-                            ExpressivePullToRefreshBox(
-                                isRefreshing = inbox.refreshing,
-                                onRefresh = { viewModel.refreshInbox(loggedIn) },
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                            ) {
-                                when {
-                                    inbox.loading && inbox.items.isEmpty() -> {
-                                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                            AppLoadingIndicator()
-                                        }
-                                    }
-                                    inbox.error != null && inbox.items.isEmpty() -> {
-                                        Box(
-                                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            ErrorState(
-                                                message = inbox.error.orEmpty(),
-                                                onRetry = { viewModel.refreshInbox(loggedIn) },
-                                            )
-                                        }
-                                    }
-                                    inbox.items.isEmpty() -> {
-                                        Box(
-                                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            AnimatedEmptyState(
-                                                icon = CenterTab.Inbox.icon,
-                                                title = AppStrings.get(R.string.str_animein_inbox_empty),
-                                                message = AppStrings.get(R.string.str_animein_inbox_empty_desc),
-                                            )
-                                        }
-                                    }
-                                    else -> {
-                                        LazyColumn(
-                                            state = inboxState,
-                                            contentPadding = contentPadding,
-                                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            itemsIndexed(
-                                                inbox.items,
-                                                key = { idx, item ->
-                                                    item.id
-                                                        ?: "${item.code}-${item.date}-${item.message.hashCode()}-$idx"
+                        CenterTab.Watching ->
+                            if (watching.isEmpty()) {
+                                AnimatedEmptyState(
+                                    icon = CenterTab.Watching.icon,
+                                    title = AppStrings.get(R.string.str_no_watched_anime_yet),
+                                    message = AppStrings.get(R.string.str_tap_the_bell_icon_on_an),
+                                )
+                            } else {
+                                LazyColumn(
+                                    state = watchingState,
+                                    contentPadding = contentPadding,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                                ) {
+                                    items(watching, key = { it.movieId }, contentType = { "watching" }) { item ->
+                                        NotificationCard(
+                                            imageUrl =
+                                                artworkOverrides[item.movieId.trim()]
+                                                    ?.poster
+                                                    ?.takeIf { it.isNotBlank() }
+                                                    ?: item.imagePoster,
+                                            label = AppStrings.get(R.string.str_watched),
+                                            title = item.title ?: "Anime",
+                                            body =
+                                                if (item.lastEpisode > 0) {
+                                                    AppStrings.get(R.string.fmt_last_known_episode, item.lastEpisode)
+                                                } else {
+                                                    AppStrings.get(R.string.str_no_episode_data_yet)
                                                 },
-                                                contentType = { _, _ -> "inbox" },
-                                            ) { _, item ->
-                                                AnimeinInboxCard(
-                                                    item = item,
-                                                    onClick = {
-                                                        if (item.code.equals("chat", true)) {
-                                                            onOpenGlobalChat()
-                                                        }
-                                                    },
+                                            actionIcon = SolarIcons.LineDuotone.BellOff.imageVector,
+                                            actionDescription = AppStrings.get(R.string.str_stop_watching),
+                                            onClick = { onOpen(item.movieId) },
+                                            onAction = { viewModel.disableAlert(item.movieId) },
+                                        )
+                                    }
+                                }
+                            }
+
+                        CenterTab.Inbox ->
+                            if (!loggedIn) {
+                                AnimatedEmptyState(
+                                    icon = CenterTab.Inbox.icon,
+                                    title = AppStrings.get(R.string.str_animein_inbox),
+                                    message = AppStrings.get(R.string.str_animein_inbox_login),
+                                )
+                            } else {
+                                ExpressivePullToRefreshBox(
+                                    isRefreshing = inbox.refreshing,
+                                    onRefresh = { viewModel.refreshInbox(loggedIn) },
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                                ) {
+                                    when {
+                                        inbox.loading && inbox.items.isEmpty() -> {
+                                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                                AppLoadingIndicator()
+                                            }
+                                        }
+                                        inbox.error != null && inbox.items.isEmpty() -> {
+                                            Box(
+                                                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                ErrorState(
+                                                    message = inbox.error.orEmpty(),
+                                                    onRetry = { viewModel.refreshInbox(loggedIn) },
                                                 )
                                             }
-                                            if (inbox.loadingMore) {
-                                                items(
-                                                    count = 2,
-                                                    key = { "inbox-load-more-placeholder-$it" },
-                                                    contentType = { "inbox-placeholder" },
-                                                ) {
-                                                    Box(
-                                                        Modifier
-                                                            .fillMaxWidth()
-                                                            .height(72.dp)
-                                                            .clip(RoundedCornerShape(24.dp))
-                                                            .defaultPlaceholder(),
+                                        }
+                                        inbox.items.isEmpty() -> {
+                                            Box(
+                                                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                AnimatedEmptyState(
+                                                    icon = CenterTab.Inbox.icon,
+                                                    title = AppStrings.get(R.string.str_animein_inbox_empty),
+                                                    message = AppStrings.get(R.string.str_animein_inbox_empty_desc),
+                                                )
+                                            }
+                                        }
+                                        else -> {
+                                            LazyColumn(
+                                                state = inboxState,
+                                                contentPadding = contentPadding,
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                itemsIndexed(
+                                                    inbox.items,
+                                                    key = { idx, item ->
+                                                        item.id
+                                                            ?: "${item.code}-${item.date}-${item.message.hashCode()}-$idx"
+                                                    },
+                                                    contentType = { _, _ -> "inbox" },
+                                                ) { _, item ->
+                                                    AnimeinInboxCard(
+                                                        item = item,
+                                                        onClick = {
+                                                            if (item.code.equals("chat", true)) {
+                                                                onOpenGlobalChat()
+                                                            }
+                                                        },
                                                     )
                                                 }
-                                            } else if (inbox.hasMore) {
-                                                item(key = "inbox-load-more") {
-                                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                                        TextButton(
-                                                            onClick = hapticClick { viewModel.loadMoreInbox(loggedIn) },
-                                                            shapes = ButtonDefaults.shapes(),
+                                                if (inbox.loadingMore) {
+                                                    items(
+                                                        count = 2,
+                                                        key = { "inbox-load-more-placeholder-$it" },
+                                                        contentType = { "inbox-placeholder" },
+                                                    ) {
+                                                        Box(
+                                                            Modifier
+                                                                .fillMaxWidth()
+                                                                .height(72.dp)
+                                                                .clip(RoundedCornerShape(24.dp))
+                                                                .defaultPlaceholder(),
+                                                        )
+                                                    }
+                                                } else if (inbox.hasMore) {
+                                                    item(key = "inbox-load-more") {
+                                                        Box(
+                                                            Modifier.fillMaxWidth(),
+                                                            contentAlignment = Alignment.Center,
                                                         ) {
-                                                            Text(
-                                                                AppStrings.get(
-                                                                    R.string.str_load_more,
-                                                                ),
-                                                            )
+                                                            TextButton(
+                                                                onClick = hapticClick {
+                                                                    viewModel.loadMoreInbox(
+                                                                        loggedIn,
+                                                                    )
+                                                                },
+                                                                shapes = ButtonDefaults.shapes(),
+                                                            ) {
+                                                                Text(
+                                                                    AppStrings.get(
+                                                                        R.string.str_load_more,
+                                                                    ),
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -423,20 +431,19 @@ fun NotificationCenterScreen(
                                     }
                                 }
                             }
-                        }
+                    }
                 }
             }
-        }
-        ScrollEdgeButtons(
-            listState =
-                when (current) {
-                    CenterTab.History -> historyState
-                    CenterTab.Watching -> watchingState
-                    CenterTab.Inbox -> inboxState
-                },
-            backdrop = backdrop,
-            bottomPadding = 16.dp + LocalBottomInset.current,
-        )
+            ScrollEdgeButtons(
+                listState =
+                    when (current) {
+                        CenterTab.History -> historyState
+                        CenterTab.Watching -> watchingState
+                        CenterTab.Inbox -> inboxState
+                    },
+                backdrop = backdrop,
+                bottomPadding = 16.dp + LocalBottomInset.current,
+            )
         }
     }
 }

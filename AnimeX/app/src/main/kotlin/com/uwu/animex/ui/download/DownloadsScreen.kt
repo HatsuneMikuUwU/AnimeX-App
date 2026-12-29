@@ -2,8 +2,6 @@
 
 package com.uwu.animex.ui.download
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
-import androidx.compose.foundation.lazy.rememberLazyListState
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -66,6 +65,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.ShadowIcon
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
@@ -280,10 +280,15 @@ fun DownloadsPage(
         },
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            DownloadsScreen(onOpen, onPlay, listState)
-        }
-        ScrollEdgeButtons(listState = listState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            BlurContentBox(pad, backdrop) {
+                DownloadsScreen(onOpen, onPlay, listState)
+            }
+            ScrollEdgeButtons(
+                listState = listState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 }

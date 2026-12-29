@@ -2,9 +2,8 @@
 
 package com.uwu.animex.ui.manra
 
-import androidx.compose.foundation.layout.Box
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +41,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.GridPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.PosterCardPlaceholder
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -90,74 +90,79 @@ fun ManraListScreen(
         },
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = ui.refreshing,
-                onRefresh = { viewModel.load(reset = true, force = true) },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                when {
-                    ui.loading && ui.items.isEmpty() -> {
-                        GridPlaceholder()
-                    }
-                    ui.error != null && ui.items.isEmpty() -> {
-                        ErrorState(
-                            message = ui.error ?: stringResource(R.string.str_manra_load_failed),
-                            onRetry = { viewModel.load(reset = true, force = true) },
-                        )
-                    }
-                    else -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Adaptive(100.dp),
-                            state = gridState,
-                            modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                            contentPadding =
-                                PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = contentTopPadding(),
-                                    bottom = 16.dp + LocalBottomInset.current,
-                                ),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (ui.items.isEmpty()) {
-                                item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        AnimatedEmptyState(
-                                            icon = SolarIcons.LineDuotone.Book2.imageVector,
-                                            title = stringResource(R.string.str_manra_empty_title),
-                                            message = stringResource(R.string.str_manra_empty_subtitle),
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = ui.refreshing,
+                    onRefresh = { viewModel.load(reset = true, force = true) },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    when {
+                        ui.loading && ui.items.isEmpty() -> {
+                            GridPlaceholder()
+                        }
+                        ui.error != null && ui.items.isEmpty() -> {
+                            ErrorState(
+                                message = ui.error ?: stringResource(R.string.str_manra_load_failed),
+                                onRetry = { viewModel.load(reset = true, force = true) },
+                            )
+                        }
+                        else -> {
+                            LazyVerticalGrid(
+                                columns = GridCells.Adaptive(100.dp),
+                                state = gridState,
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = contentTopPadding(),
+                                        bottom = 16.dp + LocalBottomInset.current,
+                                    ),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (ui.items.isEmpty()) {
+                                    item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            AnimatedEmptyState(
+                                                icon = SolarIcons.LineDuotone.Book2.imageVector,
+                                                title = stringResource(R.string.str_manra_empty_title),
+                                                message = stringResource(R.string.str_manra_empty_subtitle),
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    items(ui.items, key = { it.id }, contentType = { "manra-portrait" }) { item ->
+                                        ManraPosterCard(
+                                            item = item,
+                                            onClick = { onOpenDetail(item.id) },
+                                            modifier = Modifier.fillMaxWidth(),
                                         )
                                     }
                                 }
-                            } else {
-                                items(ui.items, key = { it.id }, contentType = { "manra-portrait" }) { item ->
-                                    ManraPosterCard(
-                                        item = item,
-                                        onClick = { onOpenDetail(item.id) },
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                }
-                            }
-                            if (ui.loadingMore) {
-                                items(
-                                    count = 6,
-                                    key = { "load-more-placeholder-$it" },
-                                    contentType = { "manra-placeholder" },
-                                ) {
-                                    PosterCardPlaceholder(Modifier.fillMaxWidth())
+                                if (ui.loadingMore) {
+                                    items(
+                                        count = 6,
+                                        key = { "load-more-placeholder-$it" },
+                                        contentType = { "manra-placeholder" },
+                                    ) {
+                                        PosterCardPlaceholder(Modifier.fillMaxWidth())
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                gridState = gridState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 }

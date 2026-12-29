@@ -2,8 +2,6 @@
 
 package com.uwu.animex.ui.player
 
-import com.uwu.animex.ui.common.rememberAutoTranslatedText
-
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.SystemClock
@@ -96,6 +94,7 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UiState
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.rememberAutoTranslatedText
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.player.PipHelper

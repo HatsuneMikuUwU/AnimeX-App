@@ -300,13 +300,24 @@ private fun parseChangelogSections(body: String): List<ChangeSection> {
 private fun inferCategory(text: String): ChangeCategory {
     val lower = text.lowercase()
     return when {
-        lower.contains("fix") || lower.contains("bug") || lower.contains("perbaik") ||
-            lower.contains("crash") || lower.contains("patch") -> ChangeCategory.FIX
-        lower.contains("ui") || lower.contains("ux") || lower.contains("design") ||
-            lower.contains("tampilan") || lower.contains("tema") || lower.contains("theme") ||
+        lower.contains("fix") ||
+            lower.contains("bug") ||
+            lower.contains("perbaik") ||
+            lower.contains("crash") ||
+            lower.contains("patch") -> ChangeCategory.FIX
+        lower.contains("ui") ||
+            lower.contains("ux") ||
+            lower.contains("design") ||
+            lower.contains("tampilan") ||
+            lower.contains("tema") ||
+            lower.contains("theme") ||
             lower.contains("anim") -> ChangeCategory.UI
-        lower.contains("feat") || lower.contains("new") || lower.contains("add") ||
-            lower.contains("baru") || lower.contains("fitur") || lower.contains("tambah") -> ChangeCategory.NEW
+        lower.contains("feat") ||
+            lower.contains("new") ||
+            lower.contains("add") ||
+            lower.contains("baru") ||
+            lower.contains("fitur") ||
+            lower.contains("tambah") -> ChangeCategory.NEW
         else -> ChangeCategory.OTHER
     }
 }

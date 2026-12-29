@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.gallery
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -80,13 +79,14 @@ import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
-import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.OptionSelectionSheet
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.SortFloatingActionButton
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
@@ -450,124 +450,129 @@ fun CoverGalleryScreen(
         },
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = ui.refreshing,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                val topInset = LocalTopInset.current
-                val bottomInset = LocalBottomInset.current
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = topInset + 16.dp,
-                            bottom = bottomInset + fabClearance() + if (isLandscape()) 0.dp else 8.dp,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = ui.refreshing,
+                    onRefresh = { viewModel.refresh() },
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    ui.mine?.let { m ->
-                        item(key = "mine") {
-                            GalleryMineCard(
-                                mine = m,
-                                isPortrait = false,
-                                onView = { url -> viewerItem = url to null },
-                                onDelete = { id -> handleDelete(id) },
-                            )
-                        }
-                    }
-
-                    when {
-                        ui.loading && !ui.refreshing -> {
-                            items(
-                                count = 4,
-                                key = { "cover-ph-$it" },
-                                contentType = { "placeholder" },
-                            ) {
-                                CoverArtworkCardPlaceholder()
+                    val topInset = LocalTopInset.current
+                    val bottomInset = LocalBottomInset.current
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = topInset + 16.dp,
+                                bottom = bottomInset + fabClearance() + if (isLandscape()) 0.dp else 8.dp,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ui.mine?.let { m ->
+                            item(key = "mine") {
+                                GalleryMineCard(
+                                    mine = m,
+                                    isPortrait = false,
+                                    onView = { url -> viewerItem = url to null },
+                                    onDelete = { id -> handleDelete(id) },
+                                )
                             }
                         }
 
-                        ui.displayItems.isEmpty() -> {
-                            item(key = "empty") {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                        when {
+                            ui.loading && !ui.refreshing -> {
+                                items(
+                                    count = 4,
+                                    key = { "cover-ph-$it" },
+                                    contentType = { "placeholder" },
                                 ) {
-                                    AnimatedEmptyState(
-                                        icon = SolarIcons.LineDuotone.Gallery.imageVector,
-                                        title = stringResource(R.string.gallery_cover_empty_title),
-                                        message = ui.errorMsg ?: stringResource(R.string.gallery_cover_empty_desc),
-                                    )
-                                    if (!activeCoverUrl.isNullOrBlank()) {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .fillMaxWidth()
-                                                    .aspectRatio(16f / 9f)
-                                                    .squircleClip(24.dp)
-                                                    .hapticClick {
-                                                        viewerItem = activeCoverUrl to null
-                                                    },
-                                        ) {
-                                            Poster(
-                                                url = activeCoverUrl,
-                                                modifier = Modifier.fillMaxSize(),
-                                                radius = 24.dp,
-                                            )
-                                            if (clearLogoEnabled && !clearLogoUrl.isNullOrBlank()) {
-                                                CoverClearLogoOverlay(
-                                                    clearLogoUrl = clearLogoUrl!!,
-                                                    contentDescription = movieTitle.orEmpty(),
+                                    CoverArtworkCardPlaceholder()
+                                }
+                            }
+
+                            ui.displayItems.isEmpty() -> {
+                                item(key = "empty") {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                                    ) {
+                                        AnimatedEmptyState(
+                                            icon = SolarIcons.LineDuotone.Gallery.imageVector,
+                                            title = stringResource(R.string.gallery_cover_empty_title),
+                                            message = ui.errorMsg ?: stringResource(R.string.gallery_cover_empty_desc),
+                                        )
+                                        if (!activeCoverUrl.isNullOrBlank()) {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .aspectRatio(16f / 9f)
+                                                        .squircleClip(24.dp)
+                                                        .hapticClick {
+                                                            viewerItem = activeCoverUrl to null
+                                                        },
+                                            ) {
+                                                Poster(
+                                                    url = activeCoverUrl,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    radius = 24.dp,
                                                 )
+                                                if (clearLogoEnabled && !clearLogoUrl.isNullOrBlank()) {
+                                                    CoverClearLogoOverlay(
+                                                        clearLogoUrl = clearLogoUrl!!,
+                                                        contentDescription = movieTitle.orEmpty(),
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
-                        }
 
-                        else -> {
-                            itemsIndexed(
-                                items = ui.displayItems,
-                                key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
-                                contentType = { _, _ -> "cover" },
-                            ) { _, artwork ->
-                                CoverArtworkCard(
-                                    artwork = artwork,
-                                    isActive = sameArtworkUrl(artwork.image, activeCoverUrl),
-                                    clearLogoUrl = if (clearLogoEnabled) clearLogoUrl else null,
-                                    movieTitle = movieTitle.orEmpty(),
-                                    onClick = {
-                                        artwork.image?.takeIf { it.isNotBlank() }?.let { url ->
-                                            viewerItem = url to artwork
-                                        }
-                                    },
-                                    onOpenProfile = onOpenProfile,
-                                    onVote = if (animeinAccountEnabled) {
-                                        { target -> handleVote(artwork, target) }
-                                    } else {
-                                        null
-                                    },
-                                )
-                            }
+                            else -> {
+                                itemsIndexed(
+                                    items = ui.displayItems,
+                                    key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
+                                    contentType = { _, _ -> "cover" },
+                                ) { _, artwork ->
+                                    CoverArtworkCard(
+                                        artwork = artwork,
+                                        isActive = sameArtworkUrl(artwork.image, activeCoverUrl),
+                                        clearLogoUrl = if (clearLogoEnabled) clearLogoUrl else null,
+                                        movieTitle = movieTitle.orEmpty(),
+                                        onClick = {
+                                            artwork.image?.takeIf { it.isNotBlank() }?.let { url ->
+                                                viewerItem = url to artwork
+                                            }
+                                        },
+                                        onOpenProfile = onOpenProfile,
+                                        onVote = if (animeinAccountEnabled) {
+                                            { target -> handleVote(artwork, target) }
+                                        } else {
+                                            null
+                                        },
+                                    )
+                                }
 
-                            if (ui.loadingMore) {
-                                item(key = "cover-more-ph") {
-                                    CoverArtworkCardPlaceholder()
+                                if (ui.loadingMore) {
+                                    item(key = "cover-more-ph") {
+                                        CoverArtworkCardPlaceholder()
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(listState = listState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                listState = listState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 

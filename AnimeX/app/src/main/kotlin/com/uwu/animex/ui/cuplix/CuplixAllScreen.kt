@@ -2,9 +2,8 @@
 
 package com.uwu.animex.ui.cuplix
 
-import androidx.compose.foundation.layout.Box
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +49,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.OptionSelectionSheet
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.SortFloatingActionButton
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabClearance
@@ -139,63 +139,68 @@ fun CuplixAllScreen(
         containerColor = screenContainerColor(),
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = ui.refreshing,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    state = gridState,
-                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp + LocalTopInset.current,
-                            bottom = LocalBottomInset.current + fabClearance() + 8.dp,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = ui.refreshing,
+                    onRefresh = { viewModel.refresh() },
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
-                        CuplixCard(
-                            clip = clip,
-                            onPlay = onPlay,
-                            modifier = Modifier.fillMaxWidth(),
-                            badge = ui.sort.cardBadge,
-                        )
-                    }
-                    if (clips.isEmpty() && !feed.loadMoreFailed && (feed.clips.isEmpty() || feed.hasMore)) {
-                        items(6) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
-                    }
-                    if (clips.isNotEmpty() && feed.loadingMore && !feed.loadMoreFailed) {
-                        items(2) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
-                    }
-                    if (feed.loadMoreFailed) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            if (clips.isEmpty()) {
-                                ErrorState(
-                                    message =
-                                        feed.loadMoreError?.takeIf { it.isNotBlank() }
-                                            ?: AppStrings.get(R.string.str_failed_to_load_cuplix),
-                                    onRetry = { viewModel.retryLoadMore() },
-                                )
-                            } else {
-                                TextButton(
-                                    onClick = { viewModel.retryLoadMore() },
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text(AppStrings.get(R.string.str_failed_to_load_more_try_again))
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        state = gridState,
+                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp + LocalTopInset.current,
+                                bottom = LocalBottomInset.current + fabClearance() + 8.dp,
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(clips, key = { cuplixKey(it) }, contentType = { "cuplix-card" }) { clip ->
+                            CuplixCard(
+                                clip = clip,
+                                onPlay = onPlay,
+                                modifier = Modifier.fillMaxWidth(),
+                                badge = ui.sort.cardBadge,
+                            )
+                        }
+                        if (clips.isEmpty() && !feed.loadMoreFailed && (feed.clips.isEmpty() || feed.hasMore)) {
+                            items(6) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
+                        }
+                        if (clips.isNotEmpty() && feed.loadingMore && !feed.loadMoreFailed) {
+                            items(2) { CuplixCardPlaceholder(Modifier.fillMaxWidth()) }
+                        }
+                        if (feed.loadMoreFailed) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                if (clips.isEmpty()) {
+                                    ErrorState(
+                                        message =
+                                            feed.loadMoreError?.takeIf { it.isNotBlank() }
+                                                ?: AppStrings.get(R.string.str_failed_to_load_cuplix),
+                                        onRetry = { viewModel.retryLoadMore() },
+                                    )
+                                } else {
+                                    TextButton(
+                                        onClick = { viewModel.retryLoadMore() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(AppStrings.get(R.string.str_failed_to_load_more_try_again))
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(gridState = gridState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                gridState = gridState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 

@@ -926,7 +926,6 @@ class DetailViewModel(
         loadEpisodeFlags(movieId, force = true)
     }
 
-
     fun appendEpisodeIfMissing(ep: Episode) {
         val eid = ep.id ?: return
         _episodeList.update { cur ->

@@ -2,7 +2,6 @@
 
 package com.uwu.animex.ui.detail
 
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +55,7 @@ import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UploaderAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -142,77 +142,82 @@ fun MovieContributorScreen(
         containerColor = screenContainerColor(),
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = ui.refreshing,
-                onRefresh = { viewModel.refresh() },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                val topInset = LocalTopInset.current
-                val bottomInset = LocalBottomInset.current
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp + topInset,
-                            bottom = bottomInset + 16.dp,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = ui.refreshing,
+                    onRefresh = { viewModel.refresh() },
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    if (ui.loading && ui.items.isEmpty()) {
-                        items(6) { ContributorPlaceholderCard() }
-                    } else if (ui.items.isEmpty() && !ui.loadFailed) {
-                        item(key = "empty") {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().padding(top = 64.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                AnimatedEmptyState(
-                                    icon = SolarIcons.LineDuotone.CupStar.imageVector,
-                                    title = stringResource(R.string.str_contributors_empty_title),
-                                    message = stringResource(R.string.str_contributors_empty_desc),
+                    val topInset = LocalTopInset.current
+                    val bottomInset = LocalBottomInset.current
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 16.dp + topInset,
+                                bottom = bottomInset + 16.dp,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (ui.loading && ui.items.isEmpty()) {
+                            items(6) { ContributorPlaceholderCard() }
+                        } else if (ui.items.isEmpty() && !ui.loadFailed) {
+                            item(key = "empty") {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 64.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    AnimatedEmptyState(
+                                        icon = SolarIcons.LineDuotone.CupStar.imageVector,
+                                        title = stringResource(R.string.str_contributors_empty_title),
+                                        message = stringResource(R.string.str_contributors_empty_desc),
+                                    )
+                                }
+                            }
+                        } else {
+                            itemsIndexed(
+                                items = ui.items,
+                                key = { index, item -> contributorKey(item, index) },
+                                contentType = { _, _ -> "contributor-card" },
+                            ) { _, item ->
+                                ContributorCard(
+                                    contributor = item,
+                                    onOpenProfile = onOpenProfile,
                                 )
                             }
+                            if (ui.loadingMore && !ui.loadFailed) {
+                                items(2) { ContributorPlaceholderCard() }
+                            }
                         }
-                    } else {
-                        itemsIndexed(
-                            items = ui.items,
-                            key = { index, item -> contributorKey(item, index) },
-                            contentType = { _, _ -> "contributor-card" },
-                        ) { _, item ->
-                            ContributorCard(
-                                contributor = item,
-                                onOpenProfile = onOpenProfile,
-                            )
-                        }
-                        if (ui.loadingMore && !ui.loadFailed) {
-                            items(2) { ContributorPlaceholderCard() }
-                        }
-                    }
 
-                    if (ui.loadFailed) {
-                        item(key = "retry") {
-                            TextButton(
-                                onClick = { viewModel.retry() },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    if (ui.items.isEmpty()) {
-                                        AppStrings.get(R.string.str_contributors_load_failed)
-                                    } else {
-                                        AppStrings.get(R.string.str_failed_to_load_more_try_again)
-                                    },
-                                )
+                        if (ui.loadFailed) {
+                            item(key = "retry") {
+                                TextButton(
+                                    onClick = { viewModel.retry() },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        if (ui.items.isEmpty()) {
+                                            AppStrings.get(R.string.str_contributors_load_failed)
+                                        } else {
+                                            AppStrings.get(R.string.str_failed_to_load_more_try_again)
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(listState = listState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
+            ScrollEdgeButtons(
+                listState = listState,
+                backdrop = backdrop,
+                bottomPadding =
+                    16.dp + LocalBottomInset.current,
+            )
         }
     }
 }

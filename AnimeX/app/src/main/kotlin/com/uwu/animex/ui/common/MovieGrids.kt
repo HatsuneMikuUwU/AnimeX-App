@@ -2,11 +2,11 @@
 
 package com.uwu.animex.ui.common
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,55 +53,55 @@ fun MovieGrid(
 ) {
     val unique = remember(list) { list.distinctById() }
     Box(Modifier.fillMaxSize()) {
-    LazyVerticalGrid(
-        state = gridState,
-        columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
-        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-        contentPadding =
-            PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = contentTopPadding(),
-                bottom = bottomPad + LocalBottomInset.current,
-            ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(
-            unique,
-            key = { it.listKey() },
-            contentType = { if (asList) "newTitle" else "portrait" },
-        ) { m ->
-            if (asList) {
-                NewTitleCard(
-                    m,
-                    onOpen,
-                    Modifier.fillMaxWidth(),
-                    labelOverride = if (showTime || showReleaseDate) formatGenres(m.genre, maxCount = 3) else null,
-                    timeLabel = if (showTime) m.time else null,
-                    releaseLabel = if (showReleaseDate) {
-                        formatReadableDate(
-                            m,
-                        ).takeUnless { it.isNullOrBlank() } ?: "TBA"
-                    } else {
-                        null
-                    },
-                    showViews = !showReleaseDate,
-                )
-            } else {
-                PortraitCard(
-                    m,
-                    Modifier.fillMaxWidth(),
-                    showTime,
-                    showReleaseDate = showReleaseDate,
-                ) { m.id?.let(onOpen) }
+        LazyVerticalGrid(
+            state = gridState,
+            columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
+            modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+            contentPadding =
+                PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = contentTopPadding(),
+                    bottom = bottomPad + LocalBottomInset.current,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(
+                unique,
+                key = { it.listKey() },
+                contentType = { if (asList) "newTitle" else "portrait" },
+            ) { m ->
+                if (asList) {
+                    NewTitleCard(
+                        m,
+                        onOpen,
+                        Modifier.fillMaxWidth(),
+                        labelOverride = if (showTime || showReleaseDate) formatGenres(m.genre, maxCount = 3) else null,
+                        timeLabel = if (showTime) m.time else null,
+                        releaseLabel = if (showReleaseDate) {
+                            formatReadableDate(
+                                m,
+                            ).takeUnless { it.isNullOrBlank() } ?: "TBA"
+                        } else {
+                            null
+                        },
+                        showViews = !showReleaseDate,
+                    )
+                } else {
+                    PortraitCard(
+                        m,
+                        Modifier.fillMaxWidth(),
+                        showTime,
+                        showReleaseDate = showReleaseDate,
+                    ) { m.id?.let(onOpen) }
+                }
             }
         }
-    }
-    ScrollEdgeButtons(
-        gridState = gridState,
-        bottomPadding = 16.dp + LocalBottomInset.current,
-    )
+        ScrollEdgeButtons(
+            gridState = gridState,
+            bottomPadding = 16.dp + LocalBottomInset.current,
+        )
     }
 }
 
@@ -199,64 +199,64 @@ fun PaginatedMovieGrid(
                 PagedPhase.Content -> {
                     val uniqueItems = remember(items) { items.distinctById() }
                     Box(Modifier.fillMaxSize()) {
-                    LazyVerticalGrid(
-                        columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
-                        state = gridState,
-                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                        contentPadding =
-                            PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                top = contentTopPadding(),
-                                bottom =
-                                    bottomPad + LocalBottomInset.current,
-                            ),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(
-                            uniqueItems,
-                            key = { it.listKey() },
-                            contentType = { if (asList) "newTitle" else "portrait" },
-                        ) { m ->
-                            if (asList) {
-                                val label = if (genreAsChip) m.genre?.replace(EpisodePrefix, "Ep ") else null
-                                NewTitleCard(m, onOpen, Modifier.fillMaxWidth(), labelOverride = label)
-                            } else {
-                                PortraitCard(
-                                    m,
-                                    Modifier.fillMaxWidth(),
-                                    genreAsChip = genreAsChip,
-                                ) { m.id?.let(onOpen) }
-                            }
-                        }
-                        if (loadingMore && !loadMoreFailed) {
+                        LazyVerticalGrid(
+                            columns = if (asList) GridCells.Adaptive(300.dp) else GridCells.Adaptive(100.dp),
+                            state = gridState,
+                            modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                            contentPadding =
+                                PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = contentTopPadding(),
+                                    bottom =
+                                        bottomPad + LocalBottomInset.current,
+                                ),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             items(
-                                count = columns * LOAD_MORE_PLACEHOLDER_ROWS,
-                                key = { "load-more-placeholder-$it" },
-                                contentType = { if (asList) "newTitlePlaceholder" else "portraitPlaceholder" },
-                            ) {
+                                uniqueItems,
+                                key = { it.listKey() },
+                                contentType = { if (asList) "newTitle" else "portrait" },
+                            ) { m ->
                                 if (asList) {
-                                    NewTitleCardPlaceholder(Modifier.fillMaxWidth(), scale = homeCardScale)
+                                    val label = if (genreAsChip) m.genre?.replace(EpisodePrefix, "Ep ") else null
+                                    NewTitleCard(m, onOpen, Modifier.fillMaxWidth(), labelOverride = label)
                                 } else {
-                                    PosterCardPlaceholder(Modifier.fillMaxWidth())
+                                    PortraitCard(
+                                        m,
+                                        Modifier.fillMaxWidth(),
+                                        genreAsChip = genreAsChip,
+                                    ) { m.id?.let(onOpen) }
+                                }
+                            }
+                            if (loadingMore && !loadMoreFailed) {
+                                items(
+                                    count = columns * LOAD_MORE_PLACEHOLDER_ROWS,
+                                    key = { "load-more-placeholder-$it" },
+                                    contentType = { if (asList) "newTitlePlaceholder" else "portraitPlaceholder" },
+                                ) {
+                                    if (asList) {
+                                        NewTitleCardPlaceholder(Modifier.fillMaxWidth(), scale = homeCardScale)
+                                    } else {
+                                        PosterCardPlaceholder(Modifier.fillMaxWidth())
+                                    }
+                                }
+                            }
+                            if (loadMoreFailed) {
+                                item(span = { GridItemSpan(maxLineSpan) }, key = "load-more-retry") {
+                                    TextButton(
+                                        onClick = hapticClick { viewModel.retryLoadMore() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
                                 }
                             }
                         }
-                        if (loadMoreFailed) {
-                            item(span = { GridItemSpan(maxLineSpan) }, key = "load-more-retry") {
-                                TextButton(
-                                    onClick = hapticClick { viewModel.retryLoadMore() },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
-                            }
-                        }
-                    }
-                    ScrollEdgeButtons(
-                        gridState = gridState,
-                        bottomPadding = 16.dp + LocalBottomInset.current,
-                    )
+                        ScrollEdgeButtons(
+                            gridState = gridState,
+                            bottomPadding = 16.dp + LocalBottomInset.current,
+                        )
                     }
                 }
             }

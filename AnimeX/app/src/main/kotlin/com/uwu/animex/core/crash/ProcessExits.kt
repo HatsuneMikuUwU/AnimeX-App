@@ -62,7 +62,7 @@ fun ApplicationExitInfo.describe(): String {
         appendLine("Process    : $processName (pid=$pid)")
         appendLine("Exit Time  : $dateStr")
         appendLine("Importance : $importance")
-        appendLine("Memory     : PSS=${pssMb} MB, RSS=${rssMb} MB")
+        appendLine("Memory     : PSS=$pssMb MB, RSS=$rssMb MB")
         if (!description.isNullOrBlank()) {
             appendLine("Details    : $description")
         }

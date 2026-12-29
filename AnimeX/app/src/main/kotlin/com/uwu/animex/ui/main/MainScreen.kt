@@ -85,12 +85,12 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
+import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.mal.Mal
-import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.tracker.SyncSource

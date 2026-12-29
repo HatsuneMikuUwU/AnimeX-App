@@ -272,20 +272,17 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                         .graphicsLayer {
                                             scaleX = scale
                                             scaleY = scale
-                                        }
-                                        .clip(RoundedCornerShape(14.dp))
+                                        }.clip(RoundedCornerShape(14.dp))
                                         .background(
                                             if (isSelected) {
                                                 cs.primaryContainer.copy(alpha = 0.55f)
                                             } else {
                                                 cs.surfaceContainerHighest
                                             },
-                                        )
-                                        .clickable(
+                                        ).clickable(
                                             role = Role.Button,
                                             onClick = hapticClick { selectedBackground = bg },
-                                        )
-                                        .padding(vertical = 8.dp, horizontal = 2.dp),
+                                        ).padding(vertical = 8.dp, horizontal = 2.dp),
                                 ) {
                                     Box(
                                         modifier = Modifier
@@ -300,8 +297,7 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                                         cs.outlineVariant.copy(alpha = 0.45f)
                                                     },
                                                 shape = CircleShape,
-                                            )
-                                            .padding(3.dp)
+                                            ).padding(3.dp)
                                             .clip(CircleShape),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -366,12 +362,10 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                         } else {
                                             cs.surfaceContainerHighest
                                         },
-                                    )
-                                    .clickable(
+                                    ).clickable(
                                         role = Role.Button,
                                         onClick = hapticClick { selectedMark = variant.mark },
-                                    )
-                                    .padding(horizontal = 6.dp, vertical = 10.dp),
+                                    ).padding(horizontal = 6.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center,
                             ) {

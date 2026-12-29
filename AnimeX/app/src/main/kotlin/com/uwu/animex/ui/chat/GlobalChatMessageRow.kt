@@ -6,8 +6,6 @@
 
 package com.uwu.animex.ui.chat
 
-import com.uwu.animex.ui.common.SwipeToReply
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -67,9 +65,9 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.SwipeToReply
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.common.resolvedPoster
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.boldduotone.CrownStar
@@ -78,7 +76,6 @@ import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
 import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
-
 
 @Composable
 private fun ChatActionLabel(

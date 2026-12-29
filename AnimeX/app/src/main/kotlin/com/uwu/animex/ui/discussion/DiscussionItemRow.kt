@@ -2,11 +2,8 @@
 
 package com.uwu.animex.ui.discussion
 
-import com.uwu.animex.ui.common.SwipeToReply
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,9 +51,9 @@ import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
+import com.uwu.animex.ui.common.SwipeToReply
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.hapticClick
-import com.uwu.animex.ui.common.rememberStableHapticAction
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.boldduotone.CrownStar
 import io.github.wolfeleo2.solaricons.boldduotone.CupStar
@@ -71,7 +68,6 @@ import java.util.Locale
 import java.util.TimeZone
 import io.github.wolfeleo2.solaricons.boldduotone.Dislike as DislikeBold
 import io.github.wolfeleo2.solaricons.boldduotone.Like as LikeBold
-
 
 @Composable
 private fun ActionLabel(

@@ -101,7 +101,13 @@ internal fun EndSuggestions(
                         Box {
                             Poster(m.image_poster, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = 12.dp)
                             OverlayChip(
-                                text = if (sm.percent >= 100) AppStrings.get(R.string.str_suggestions) else "${sm.percent}%",
+                                text = if (sm.percent >=
+                                    100
+                                ) {
+                                    AppStrings.get(R.string.str_suggestions)
+                                } else {
+                                    "${sm.percent}%"
+                                },
                                 modifier = Modifier.align(Alignment.BottomStart).padding(4.dp),
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                                 contentColor = MaterialTheme.colorScheme.onPrimary,

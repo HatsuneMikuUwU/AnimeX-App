@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
@@ -34,9 +34,9 @@ import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExploreListPlaceholder
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
-import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.CharactersViewModel
@@ -184,56 +184,56 @@ private fun ExploreListScaffold(
         containerColor = screenContainerColor(),
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
-        BlurContentBox(pad, backdrop) {
-            ExpressivePullToRefreshBox(
-                isRefreshing = isRefreshing,
-                onRefresh = { viewModel.refresh() },
-                errors = viewModel.refreshError,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                UiStateContent(
-                    state = state,
-                    onRetry = { viewModel.refresh() },
-                    loading = { ExploreListPlaceholder(cardHeight) },
-                ) { list ->
-                    if (list.isEmpty()) {
-                        AnimatedEmptyState(
-                            icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector,
-                            title = emptyMessage,
-                        )
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            state = listState,
-                            contentPadding =
-                                PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = 12.dp + LocalTopInset.current,
-                                    bottom = 12.dp + LocalBottomInset.current,
-                                ),
-                        ) {
-                            val unique = list.distinctBy { it.id ?: it.displayName }
-                            items(
-                                unique,
-                                key = { it.id ?: it.displayName },
-                                contentType = { "category-item" },
-                            ) { item ->
-                                Box(Modifier.padding(vertical = 4.dp)) {
-                                    itemContent(item)
+            BlurContentBox(pad, backdrop) {
+                ExpressivePullToRefreshBox(
+                    isRefreshing = isRefreshing,
+                    onRefresh = { viewModel.refresh() },
+                    errors = viewModel.refreshError,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    UiStateContent(
+                        state = state,
+                        onRetry = { viewModel.refresh() },
+                        loading = { ExploreListPlaceholder(cardHeight) },
+                    ) { list ->
+                        if (list.isEmpty()) {
+                            AnimatedEmptyState(
+                                icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector,
+                                title = emptyMessage,
+                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                state = listState,
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = 12.dp + LocalTopInset.current,
+                                        bottom = 12.dp + LocalBottomInset.current,
+                                    ),
+                            ) {
+                                val unique = list.distinctBy { it.id ?: it.displayName }
+                                items(
+                                    unique,
+                                    key = { it.id ?: it.displayName },
+                                    contentType = { "category-item" },
+                                ) { item ->
+                                    Box(Modifier.padding(vertical = 4.dp)) {
+                                        itemContent(item)
+                                    }
                                 }
+                                item { Spacer(Modifier.height(16.dp)) }
                             }
-                            item { Spacer(Modifier.height(16.dp)) }
                         }
                     }
                 }
             }
-        }
-        ScrollEdgeButtons(
-            listState = listState,
-            backdrop = backdrop,
-            bottomPadding = 16.dp + LocalBottomInset.current,
-        )
+            ScrollEdgeButtons(
+                listState = listState,
+                backdrop = backdrop,
+                bottomPadding = 16.dp + LocalBottomInset.current,
+            )
         }
     }
 }

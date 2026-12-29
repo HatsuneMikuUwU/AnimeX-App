@@ -9,7 +9,6 @@ internal class LibraryRefreshVersion {
 
     fun isCurrent(captured: Int): Boolean = value.get() == captured
 
-
     @Synchronized
     fun invalidate() {
         value.incrementAndGet()
