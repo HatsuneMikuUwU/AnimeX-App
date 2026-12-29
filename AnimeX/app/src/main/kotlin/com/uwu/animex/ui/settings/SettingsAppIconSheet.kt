@@ -43,7 +43,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -76,6 +75,7 @@ import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
+import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import io.github.wolfeleo2.solaricons.SolarIcons
@@ -152,20 +152,17 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             // 1. Live layered icon preview card (no title/summary above bottom sheet)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
+            SheetItemSurface(
                 shape = groupedItemShape(0, 3),
-                color = cs.surfaceContainer,
+                container = cs.surfaceContainer,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 18.dp, horizontal = 16.dp),
+                        .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
@@ -235,15 +232,14 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
             }
 
             // 2. Static 2x4 grid of all 8 backgrounds (no horizontal scrolling)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
+            SheetItemSurface(
                 shape = groupedItemShape(1, 3),
-                color = cs.surfaceContainer,
+                container = cs.surfaceContainer,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
@@ -289,7 +285,7 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                             role = Role.Button,
                                             onClick = hapticClick { selectedBackground = bg },
                                         )
-                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                        .padding(vertical = 8.dp, horizontal = 2.dp),
                                 ) {
                                     Box(
                                         modifier = Modifier
@@ -337,15 +333,14 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
             }
 
             // 3. Logo mark selector card
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
+            SheetItemSurface(
                 shape = groupedItemShape(2, 3),
-                color = cs.surfaceContainer,
+                container = cs.surfaceContainer,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
@@ -376,16 +371,16 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                         role = Role.Button,
                                         onClick = hapticClick { selectedMark = variant.mark },
                                     )
-                                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                                    .padding(horizontal = 6.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center,
                             ) {
                                 AppIconPreview(
                                     icon = variant,
-                                    size = 26.dp,
-                                    cornerRadius = 7.dp,
+                                    size = 24.dp,
+                                    cornerRadius = 6.dp,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(6.dp))
                                 Text(
                                     text = variant.mark.label,
                                     style = MaterialTheme.typography.labelMedium,
@@ -400,7 +395,7 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
 
             val isAlreadyApplied = previewIcon == appliedIcon
             Button(
@@ -415,6 +410,7 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                 shape = RoundedCornerShape(50),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
                     .height(52.dp),
             ) {
                 Icon(
