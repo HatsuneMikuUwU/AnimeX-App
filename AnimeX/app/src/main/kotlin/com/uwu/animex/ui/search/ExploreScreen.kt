@@ -468,6 +468,7 @@ private fun BrowseCategories(
             isRefreshing = exploreRefreshing,
             onRefresh = {
                 ExploreGreetings.reset()
+                TypeCardPalette.reshuffle()
                 greetingResId = ExploreGreetings.getMessage(context, seasonalEvent)
                 exploreVm.refresh()
             },
