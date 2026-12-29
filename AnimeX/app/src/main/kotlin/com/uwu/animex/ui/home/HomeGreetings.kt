@@ -11,10 +11,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -220,7 +221,7 @@ fun HomeGreetingSection(
             modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp)
-                .defaultMinSize(minHeight = 92.dp)
+                .height(92.dp)
                 .squircleSurface(color = cardColor, cornerRadius = 26.dp),
     ) {
         // Right-aligned Miku V6 bust artwork clipped cleanly inside the squircle banner
@@ -287,12 +288,20 @@ fun HomeGreetingSection(
             ) { phrase ->
                 Text(
                     text = phrase,
-                    fontSize = 15.sp,
-                    lineHeight = 19.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .basicMarquee(
+                                iterations = Int.MAX_VALUE,
+                                repeatDelayMillis = 2_000,
+                                initialDelayMillis = 1_200,
+                            ),
                 )
             }
         }
