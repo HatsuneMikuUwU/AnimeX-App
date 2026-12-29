@@ -204,18 +204,18 @@ private fun YouTubeRecommendationCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 14.dp),
+                .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 12.dp),
         ) {
             Poster(
                 movie.coverOrPoster(),
                 Modifier.fillMaxSize(),
-                radius = 14.dp,
+                radius = 12.dp,
                 keepPrevious = true,
             )
             if (matchLabel != null) {
                 OverlayChip(
                     text = matchLabel,
-                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
                 )
@@ -225,7 +225,7 @@ private fun YouTubeRecommendationCard(
                     icon = SolarIcons.LineDuotone.Star.imageVector,
                     text = scoreLabel.removePrefix("★").trim(),
                     iconTint = cs.onSecondaryContainer,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
                 )

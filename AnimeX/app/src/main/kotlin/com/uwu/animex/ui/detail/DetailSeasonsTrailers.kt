@@ -164,13 +164,13 @@ internal fun SeasonCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 14.dp),
+                .squircleSurface(color = cs.surfaceContainerHigh, cornerRadius = 12.dp),
         ) {
-            Poster(cover, Modifier.fillMaxSize(), radius = 14.dp, keepPrevious = true)
+            Poster(cover, Modifier.fillMaxSize(), radius = 12.dp, keepPrevious = true)
             if (seasonLabel != null) {
                 OverlayChip(
                     text = seasonLabel,
-                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
                 )
@@ -178,7 +178,7 @@ internal fun SeasonCard(
             if (isCurrent) {
                 OverlayChip(
                     text = AppStrings.get(R.string.str_currently_open),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
                     containerColor = cs.primary.copy(alpha = 0.85f),
                     contentColor = cs.onPrimary,
                 )

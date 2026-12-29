@@ -295,7 +295,7 @@ private fun TrackerPortraitCard(
             if (!topChip.isNullOrBlank()) {
                 OverlayChip(
                     text = topChip,
-                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
@@ -305,7 +305,7 @@ private fun TrackerPortraitCard(
                     SolarIcons.LineDuotone.Star.imageVector,
                     scoreLabel,
                     MaterialTheme.colorScheme.onSecondaryContainer,
-                    Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                    Modifier.align(Alignment.BottomEnd).padding(4.dp),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 )

@@ -121,7 +121,7 @@ fun ManraPosterCard(
                     SolarIcons.LineDuotone.Heart.imageVector,
                     fmtNum(item.likes),
                     cs.onSecondaryContainer,
-                    Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                    Modifier.align(Alignment.BottomEnd).padding(4.dp),
                     containerColor = cs.secondaryContainer.copy(alpha = 0.85f),
                     contentColor = cs.onSecondaryContainer,
                 )

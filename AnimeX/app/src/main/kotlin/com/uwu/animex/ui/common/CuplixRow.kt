@@ -130,9 +130,9 @@ fun CuplixCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(CUPLIX_POSTER_RATIO)
-                .squircleClip(16.dp),
+                .squircleClip(14.dp),
         ) {
-            Poster(clip.url_thumbnail, Modifier.fillMaxSize(), radius = 16.dp)
+            Poster(clip.url_thumbnail, Modifier.fillMaxSize(), radius = 14.dp)
             Box(
                 Modifier
                     .fillMaxSize()

@@ -1008,7 +1008,7 @@ private fun ManraCastCard(
             }
             OverlayChip(
                 text = cast.role,
-                modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
                 containerColor = cs.primary.copy(alpha = 0.85f),
                 contentColor = cs.onPrimary,
             )
