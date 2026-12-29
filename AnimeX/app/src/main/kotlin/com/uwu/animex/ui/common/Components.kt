@@ -43,19 +43,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.ArtworkOverride
@@ -286,11 +289,11 @@ internal fun Movie.listKey(): Any = id ?: System.identityHashCode(this)
 fun SectionHeader(
     title: String,
     onMore: (() -> Unit)?,
-    topPadding: Dp = 18.dp,
+    topPadding: Dp = 22.dp,
     icon: ImageVector? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = topPadding, bottom = 10.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = topPadding, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -301,7 +304,7 @@ fun SectionHeader(
                 animationSpec = infiniteRepeatable(tween(16000, easing = LinearEasing)),
                 label = "header-angle",
             )
-            Box(Modifier.size(44.dp), Alignment.Center) {
+            Box(Modifier.size(40.dp), Alignment.Center) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -312,7 +315,7 @@ fun SectionHeader(
                 Icon(
                     icon,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
@@ -320,8 +323,8 @@ fun SectionHeader(
         }
         Text(
             title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f).semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -331,7 +334,7 @@ fun SectionHeader(
             FilledTonalIconButton(onClick = hapticClick(block = onMore), shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     SolarIcons.LineDuotone.AltArrowRight.imageVector,
-                    contentDescription = null,
+                    contentDescription = AppStrings.get(R.string.str_more),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -353,7 +356,7 @@ internal fun StatLine(
         Text(
             text,
             color = color,
-            fontSize = 10.sp,
+            style = MaterialTheme.typography.labelSmall,
             lineHeight = lineHeight,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -425,13 +428,15 @@ internal fun PlayOverlayBadge(
     size: Dp = 40.dp,
     iconSize: Dp = 20.dp,
     completed: Boolean = false,
+    containerColor: Color = Color.Black.copy(alpha = 0.6f),
+    iconTint: Color = Color.White,
 ) {
     Box(
         modifier =
             modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.6f)),
+                .background(containerColor),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -442,7 +447,7 @@ internal fun PlayOverlayBadge(
                     SolarIcons.LineDuotone.Play.imageVector
                 },
             contentDescription = null,
-            tint = Color.White,
+            tint = iconTint,
             modifier = Modifier.size(iconSize),
         )
     }

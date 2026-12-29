@@ -25,11 +25,13 @@ import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,7 +56,9 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.OverlayChip
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.StarBadge
 import com.uwu.animex.ui.common.StatLine
@@ -91,18 +95,18 @@ fun HotBlock(
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
     val unique = remember(list) { list.distinctById() }
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         itemsIndexed(unique, key = { _, m -> m.listKey() }, contentType = { _, _ -> "hot" }) { index, m ->
             val statusLongClick = rememberStatusLongClick(m)
             Column(
                 Modifier
-                    .width(280.dp * scale)
+                    .width(284.dp * scale)
                     .hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
-                    ).squircleClip(24.dp)
+                    ).squircleClip(26.dp)
                     .cardBackground()
-                    .padding(8.dp),
+                    .padding(10.dp),
             ) {
                 Box(Modifier.squircleClip(16.dp)) {
                     Poster(
@@ -126,11 +130,11 @@ fun HotBlock(
                     OverlayChip(
                         SolarIcons.LineDuotone.Fire.imageVector,
                         "#${index + 1}",
-                        MaterialTheme.colorScheme.onPrimary,
+                        MaterialTheme.colorScheme.onPrimaryContainer,
                         Modifier.align(Alignment.TopStart).padding(8.dp),
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        cornerRadius = 8.dp,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        cornerRadius = 999.dp,
                     )
                     if (!hideStats) {
                         OverlayChip(
@@ -138,9 +142,9 @@ fun HotBlock(
                             fmtNum(m.favorites),
                             MaterialTheme.colorScheme.onSecondaryContainer,
                             Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.9f),
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            cornerRadius = 8.dp,
+                            cornerRadius = 999.dp,
                         )
                     }
                 }
@@ -159,11 +163,10 @@ fun HotBlock(
                         Text(
                             m.title.orEmpty(),
                             modifier = Modifier.padding(top = 2.dp),
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            lineHeight = 18.sp,
                         )
                         if (!hideStats) {
                             Spacer(Modifier.height(4.dp))
@@ -202,10 +205,10 @@ fun PopularBlock(
             Column(
                 Modifier
                     .width(308.dp * scale)
-                    .squircleClip(24.dp)
+                    .squircleClip(26.dp)
                     .cardBackground()
                     .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 page.forEachIndexed { itemIndex, m ->
                     val rank = pageIndex * 3 + itemIndex + 1
@@ -214,37 +217,46 @@ fun PopularBlock(
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .clip(groupedItemShape(itemIndex, page.size))
                             .hapticClick(
                                 onLongClick = statusLongClick,
                                 onClick = { m.id?.let(onOpen) },
-                            ).squircleClip(16.dp)
-                            .background(
+                            ).background(
                                 if (rank == 1) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f)
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
                                 },
-                            ).padding(horizontal = 6.dp, vertical = 6.dp),
+                            ).padding(horizontal = 8.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(
-                            Modifier.width(34.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
+                        Box(
+                            Modifier
+                                .size(34.dp)
+                                .then(
+                                    if (rank == 1) {
+                                        Modifier
+                                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                                            .background(MaterialTheme.colorScheme.primaryContainer)
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
                                 "$rank",
                                 color =
-                                    if (isPodium) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    when {
+                                        rank == 1 -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        isPodium -> MaterialTheme.colorScheme.primary
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                                     },
                                 style =
                                     if (isPodium) {
-                                        MaterialTheme.typography.titleLarge
-                                    } else {
                                         MaterialTheme.typography.titleMedium
+                                    } else {
+                                        MaterialTheme.typography.titleSmall
                                     },
                                 fontWeight = FontWeight.Black,
                                 maxLines = 1,
@@ -270,11 +282,10 @@ fun PopularBlock(
                             Text(
                                 m.title.orEmpty(),
                                 modifier = Modifier.padding(top = 2.dp),
-                                fontSize = 14.sp,
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                lineHeight = 18.sp,
                             )
                             if (!hideStats) {
                                 Spacer(Modifier.height(4.dp))
@@ -368,51 +379,53 @@ fun RandomPreviewPager(
                             ),
                         ),
                 )
+                val metaChips =
+                    listOfNotNull(
+                        m.type?.let(AppStrings::animeType),
+                        formatReadableDate(m),
+                    ).filter { it.isNotBlank() }
+                if (metaChips.isNotEmpty()) {
+                    Row(
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        metaChips.forEachIndexed { chipIdx, label ->
+                            val isFirst = chipIdx == 0
+                            OverlayChip(
+                                text = label,
+                                containerColor =
+                                    (if (isFirst) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        Color.Black
+                                    }).copy(alpha = if (isFirst) 0.92f else 0.56f),
+                                contentColor =
+                                    if (isFirst) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        Color.White
+                                    },
+                                cornerRadius = 999.dp,
+                            )
+                        }
+                    }
+                }
                 Row(
                     Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 18.dp),
+                        .padding(start = 18.dp, end = 14.dp, top = 16.dp, bottom = 16.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        val metaChips =
-                            listOfNotNull(
-                                m.type?.let(AppStrings::animeType),
-                                formatReadableDate(m),
-                            ).filter { it.isNotBlank() }
-                        if (metaChips.isNotEmpty()) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                metaChips.forEachIndexed { chipIdx, label ->
-                                    val isFirst = chipIdx == 0
-                                    OverlayChip(
-                                        text = label,
-                                        containerColor =
-                                            (if (isFirst) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.secondaryContainer
-                                            }).copy(alpha = 0.85f),
-                                        contentColor =
-                                            if (isFirst) {
-                                                MaterialTheme.colorScheme.onPrimary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSecondaryContainer
-                                            },
-                                        cornerRadius = 10.dp,
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(8.dp))
-                        }
                         Text(
                             m.title.orEmpty(),
                             color = Color.White,
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         val genres =
@@ -427,7 +440,7 @@ fun RandomPreviewPager(
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 genres,
-                                color = Color.White.copy(alpha = 0.8f),
+                                color = Color.White.copy(alpha = 0.82f),
                                 style = MaterialTheme.typography.labelLarge,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -435,7 +448,7 @@ fun RandomPreviewPager(
                         }
                     }
                     Spacer(Modifier.width(12.dp))
-                    FilledIconButton(
+                    Button(
                         onClick = hapticClick {
                             val movieId = m.id ?: return@hapticClick
                             if (resolving) return@hapticClick
@@ -456,45 +469,66 @@ fun RandomPreviewPager(
                                 }
                             }
                         },
-                        modifier = Modifier.size(48.dp),
-                        shapes = IconButtonDefaults.shapes(),
+                        enabled = !resolving,
+                        shapes = ButtonDefaults.shapes(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     ) {
-                        Icon(
-                            SolarIcons.LineDuotone.Play.imageVector,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
+                        if (resolving) {
+                            AppLoadingIndicator(
+                                Modifier.size(18.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        } else {
+                            Icon(
+                                SolarIcons.LineDuotone.Play.imageVector,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            AppStrings.get(R.string.str_play),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                 }
             }
         }
         if (list.size in 2..12) {
-            Row(
+            Box(
                 Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                contentAlignment = Alignment.Center,
             ) {
-                repeat(list.size) { i ->
-                    val selected = pager.currentPage == i
-                    val w by animateDpAsState(
-                        targetValue = if (selected) 24.dp else 6.dp,
-                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                        label = "dot-width",
-                    )
-                    Box(
-                        Modifier
-                            .padding(horizontal = 3.dp)
-                            .height(6.dp)
-                            .width(w)
-                            .clip(CircleShape)
-                            .background(
-                                if (selected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-                                },
-                            ),
-                    )
+                Row(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f))
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    repeat(list.size) { i ->
+                        val selected = pager.currentPage == i
+                        val w by animateDpAsState(
+                            targetValue = if (selected) 24.dp else 6.dp,
+                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                            label = "dot-width",
+                        )
+                        Box(
+                            Modifier
+                                .height(6.dp)
+                                .width(w)
+                                .clip(CircleShape)
+                                .background(
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant
+                                    },
+                                ),
+                        )
+                    }
                 }
             }
         }

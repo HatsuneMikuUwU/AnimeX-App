@@ -186,7 +186,7 @@ private fun HomeContent(
     LazyColumn(
         Modifier.fillMaxSize().appScrollEndHaptic(),
         state = listState,
-        contentPadding = PaddingValues(top = 16.dp + LocalTopInset.current, bottom = 8.dp + LocalBottomInset.current),
+        contentPadding = PaddingValues(top = 12.dp + LocalTopInset.current, bottom = 16.dp + LocalBottomInset.current),
     ) {
         val previewSource = h.random
         if (previewSource.isNotEmpty()) {

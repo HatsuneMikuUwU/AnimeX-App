@@ -82,7 +82,7 @@ fun PortraitCard(
     Column(
         modifier
             .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
-            .squircleClip(20.dp)
+            .squircleClip(22.dp)
             .cardBackground()
             .padding(8.dp),
     ) {
@@ -90,9 +90,9 @@ fun PortraitCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .squircleClip(12.dp),
+                .squircleClip(14.dp),
         ) {
-            Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 12.dp)
+            Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 14.dp)
             val scoreText = m.score?.takeIf { it.isNotBlank() }
             val starText = scoreText ?: m.favorites.takeUnless { hideStats }
             if (!starText.isNullOrBlank()) {
@@ -113,9 +113,9 @@ fun PortraitCard(
                 OverlayChip(
                     text = chipText,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    cornerRadius = 6.dp,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    cornerRadius = 999.dp,
                 )
             }
             if (!starText.isNullOrBlank()) {
@@ -130,9 +130,9 @@ fun PortraitCard(
                     fmtNum(starText),
                     MaterialTheme.colorScheme.onSecondaryContainer,
                     Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.9f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    cornerRadius = 6.dp,
+                    cornerRadius = 999.dp,
                 )
             }
         }
@@ -149,12 +149,11 @@ fun PortraitCard(
         Text(
             m.title.orEmpty(),
             modifier = Modifier.padding(top = if (chipFromGenre == null) 2.dp else 8.dp),
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             minLines = 2,
             overflow = TextOverflow.Ellipsis,
-            lineHeight = 16.sp,
         )
         if (showReleaseDate || !hideStats) Spacer(Modifier.height(4.dp))
         if (showReleaseDate || !hideStats) {
@@ -239,7 +238,7 @@ fun PortraitRow(
 ) {
     val scale = rememberHomeCardScale()
     val unique = remember(list) { list.distinctById() }
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(unique, key = { it.listKey() }, contentType = { "portrait" }) { m ->
             PortraitCard(m, Modifier.width(105.dp * scale), showTime, genreAsChip = genreAsChip) { m.id?.let(onOpen) }
         }
@@ -254,7 +253,7 @@ fun NewTitleRow(
 ) {
     val scale = rememberHomeCardScale()
     val pairs = remember(list) { list.distinctById().chunked(2) }
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(pairs, key = { it.first().listKey() }, contentType = { "newTitle" }) { pair ->
             Column(Modifier.width(280.dp * scale), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { m -> NewTitleCard(m, onOpen, Modifier.fillMaxWidth()) }
@@ -360,7 +359,7 @@ fun WaitingRow(
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
     val unique = remember(list) { list.distinctById() }
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(unique, key = { it.listKey() }, contentType = { "waiting" }) { m ->
             val click: () -> Unit = { m.id?.let(onOpen) }
             val statusLongClick = rememberStatusLongClick(m)

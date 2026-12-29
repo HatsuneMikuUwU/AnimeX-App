@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -253,31 +252,26 @@ private fun ContinueWatchingCard(
     Row(
         modifier
             .hapticClick(onLongClick = onLongClick, onClick = click)
-            .squircleClip(20.dp)
+            .squircleClip(22.dp)
             .cardBackground()
-            .padding(8.dp),
+            .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
-            Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
-            PlayOverlayBadge(size = 32.dp, iconSize = 16.dp)
+        Box(Modifier.size(126.dp * scale, 74.dp * scale), Alignment.Center) {
+            Poster(image, Modifier.matchParentSize(), 14.dp, keepPrevious = true)
+            PlayOverlayBadge(
+                size = 32.dp,
+                iconSize = 16.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                iconTint = MaterialTheme.colorScheme.onPrimary,
+            )
             if (hasTime) {
                 OverlayChip(
                     text = "Ep ${m.episode_index ?: "1"}",
-                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    cornerRadius = 6.dp,
-                )
-                WavyLinearProgress(
-                    progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(horizontal = 6.dp, vertical = 4.dp)
-                            .fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = Color.White.copy(alpha = 0.4f),
+                    modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    cornerRadius = 999.dp,
                 )
             }
         }
@@ -294,9 +288,18 @@ private fun ContinueWatchingCard(
                 label,
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            if (hasTime) {
+                WavyLinearProgress(
+                    progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },
+                    modifier = Modifier.padding(top = 6.dp).fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                )
+            }
         }
     }
 }
@@ -354,7 +357,7 @@ fun ContinueWatchingRow(
     val resume = rememberContinueResume(onOpen, onPlay)
 
     val scale = rememberHomeCardScale()
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(list, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
             ContinueWatchingCard(
                 m,
