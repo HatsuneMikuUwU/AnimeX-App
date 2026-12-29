@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,21 +18,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -212,21 +210,19 @@ fun ExploreGreetingCard(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
+    val isDark = cs.surface.luminance() < 0.5f
     val kicker = rememberExploreGreetingKicker(seasonalEvent)
     val landscape = isLandscape()
-    val cardColor =
+
+    // MikuRay-style clean card surface with an organic primary wave sweeping behind Miku
+    val cardSurface = cs.surfaceContainer
+    val baseWaveColor = if (isDark) cs.primaryContainer else cs.primary
+    val waveColor =
         when (seasonalEvent) {
-            SeasonalEvent.HALLOWEEN -> lerp(cs.primaryContainer, Color(0xFFD9825B), 0.28f)
-            SeasonalEvent.WINTER_HOLIDAYS -> lerp(cs.primaryContainer, Color(0xFF93C9E8), 0.28f)
-            SeasonalEvent.NEW_YEAR -> lerp(cs.primaryContainer, Color(0xFFD6BA73), 0.28f)
-            null -> cs.primaryContainer
-        }
-    val glowColor =
-        when (seasonalEvent) {
-            SeasonalEvent.HALLOWEEN -> Color(0xFFD9825B).copy(alpha = 0.22f)
-            SeasonalEvent.WINTER_HOLIDAYS -> Color(0xFF93C9E8).copy(alpha = 0.24f)
-            SeasonalEvent.NEW_YEAR -> Color(0xFFD6BA73).copy(alpha = 0.24f)
-            null -> cs.primary.copy(alpha = 0.16f)
+            SeasonalEvent.HALLOWEEN -> lerp(baseWaveColor, Color(0xFFD9825B), 0.42f)
+            SeasonalEvent.WINTER_HOLIDAYS -> lerp(baseWaveColor, Color(0xFF6FB6DE), 0.42f)
+            SeasonalEvent.NEW_YEAR -> lerp(baseWaveColor, Color(0xFFC9A64E), 0.42f)
+            null -> baseWaveColor
         }
 
     val sizeModifier =
@@ -240,26 +236,37 @@ fun ExploreGreetingCard(
         modifier =
             modifier
                 .then(sizeModifier)
-                .squircleSurface(color = cardColor, cornerRadius = 32.dp),
+                .squircleSurface(color = cardSurface, cornerRadius = 32.dp)
+                .drawBehind {
+                    val w = size.width
+                    val h = size.height
+                    val wavePath =
+                        Path().apply {
+                            moveTo(w * 0.78f, 0f)
+                            cubicTo(
+                                w * 0.85f,
+                                h * 0.34f,
+                                w * 0.76f,
+                                h * 0.58f,
+                                w * 0.56f,
+                                h * 0.67f,
+                            )
+                            cubicTo(
+                                w * 0.39f,
+                                h * 0.75f,
+                                w * 0.31f,
+                                h * 0.84f,
+                                w * 0.25f,
+                                h,
+                            )
+                            lineTo(w, h)
+                            lineTo(w, 0f)
+                            close()
+                        }
+                    drawPath(path = wavePath, color = waveColor)
+                },
     ) {
-        // Soft ambient glow behind Miku V6 at the bottom-right corner
-        Box(
-            modifier =
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = 24.dp, y = 24.dp)
-                    .size(196.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            0.0f to glowColor,
-                            0.65f to glowColor.copy(alpha = glowColor.alpha * 0.35f),
-                            1.0f to Color.Transparent,
-                        ),
-                    ),
-        )
-
-        // Hatsune Miku V6 tucked cleanly into the bottom-right corner, clipped by the 32dp squircle
+        // Hatsune Miku V6 layered in front of the curved wave accent on the right
         Box(
             modifier =
                 Modifier
@@ -274,16 +281,16 @@ fun ExploreGreetingCard(
                 modifier =
                     Modifier
                         .align(Alignment.TopEnd)
-                        .width(if (landscape) 210.dp else 184.dp)
+                        .width(if (landscape) 196.dp else 166.dp)
                         .wrapContentHeight(unbounded = true, align = Alignment.Top)
                         .offset(
-                            x = if (landscape) 16.dp else 20.dp,
-                            y = if (landscape) 54.dp else 56.dp,
+                            x = if (landscape) 8.dp else 10.dp,
+                            y = if (landscape) 12.dp else 10.dp,
                         ),
             )
         }
 
-        // Top-left kicker and bold multi-line headline with generous breathing room
+        // Top-left kicker and multi-line Miku greeting kept cleanly inside the open surface
         Column(
             modifier =
                 Modifier
@@ -292,7 +299,7 @@ fun ExploreGreetingCard(
                     .padding(
                         start = 22.dp,
                         top = 22.dp,
-                        end = if (landscape) 210.dp else 112.dp,
+                        end = if (landscape) 220.dp else 142.dp,
                         bottom = 22.dp,
                     ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -301,7 +308,7 @@ fun ExploreGreetingCard(
                 text = kicker,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
-                color = cs.onPrimaryContainer.copy(alpha = 0.78f),
+                color = cs.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -316,11 +323,11 @@ fun ExploreGreetingCard(
             ) { phrase ->
                 Text(
                     text = phrase,
-                    fontSize = 21.sp,
+                    fontSize = 20.sp,
                     lineHeight = 27.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onPrimaryContainer,
-                    maxLines = 3,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                    maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
