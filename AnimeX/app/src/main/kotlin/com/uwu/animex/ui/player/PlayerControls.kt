@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -109,6 +110,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
 import io.github.wolfeleo2.solaricons.lineduotone.SpeedometerMiddle
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
 import io.github.wolfeleo2.solaricons.lineduotone.VideoLibrary
+import java.util.Date
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.abs
@@ -901,6 +903,8 @@ fun PlayerChrome(
                             )
                         }
                         Spacer(Modifier.width(8.dp))
+                        PlayerClock()
+                        Spacer(Modifier.width(8.dp))
                         Row(
                             Modifier
                                 .weight(1f)
@@ -1477,4 +1481,28 @@ fun PlayerChrome(
             onUnlock = { onLockedChange(false) },
         )
     }
+}
+
+@Composable
+private fun PlayerClock(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val current = System.currentTimeMillis()
+            nowMs = current
+            val delayMs = (60_000L - (current % 60_000L)).coerceAtLeast(1_000L)
+            delay(delayMs)
+        }
+    }
+    val timeText = remember(ctx, nowMs) { DateFormat.getTimeFormat(ctx).format(Date(nowMs)) }
+    Text(
+        text = timeText,
+        color = Color.White.copy(alpha = 0.92f),
+        style = MaterialTheme.typography.titleSmall.copy(shadow = PlayerTextShadow, fontFeatureSettings = "tnum"),
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier.padding(horizontal = 4.dp),
+    )
 }
