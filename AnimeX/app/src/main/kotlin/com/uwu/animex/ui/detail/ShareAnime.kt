@@ -11,9 +11,53 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.ui.cuplix.clipStartTimeMs
 
-private const val APP_LINK = "https://github.com/HatsuneMikuUwU/AnimeX-App"
+private const val SHARE_BASE = "https://hatsunemikuuwu.github.io/AnimeX-App/"
+private val COMPACT_TOKEN_RE = Regex("^[\\w-]+$")
 
-private const val SHARE_LINK = "https://hatsunemikuuwu.github.io/AnimeX-App/anime.html?id="
+private fun buildShareLink(
+    movieId: String,
+    epId: String? = null,
+    epIndex: String? = null,
+    startMs: Long = 0L,
+): String {
+    val cleanIdx = epIndex?.trim()?.takeIf { it.isNotEmpty() }
+    val startSec = if (startMs > 0L) startMs / 1_000L else 0L
+    val canCompact =
+        COMPACT_TOKEN_RE.matches(movieId) &&
+            (epId == null || COMPACT_TOKEN_RE.matches(epId)) &&
+            (cleanIdx == null || COMPACT_TOKEN_RE.matches(cleanIdx))
+    if (canCompact) {
+        val token =
+            buildString {
+                append(movieId)
+                if (epId != null) {
+                    append('.').append(epId)
+                    if (cleanIdx != null || startSec > 0L) {
+                        append('.').append(cleanIdx.orEmpty())
+                        if (startSec > 0L) append('.').append(startSec)
+                    }
+                }
+            }
+        return "$SHARE_BASE?id=$token"
+    }
+    return buildString {
+        append(SHARE_BASE).append("?id=").append(Uri.encode(movieId))
+        if (epId != null) {
+            append("&ep=").append(Uri.encode(epId))
+            if (cleanIdx != null) append("&idx=").append(Uri.encode(cleanIdx))
+            if (startMs > 0L) append("&ms=").append(startMs)
+        }
+    }
+}
+
+private fun formatGenres(raw: String?): String? =
+    raw
+        ?.split(",")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.take(4)
+        ?.takeIf { it.isNotEmpty() }
+        ?.joinToString(", ")
 
 internal fun shareAnime(
     context: Context,
@@ -29,15 +73,14 @@ internal fun shareAnime(
                 ?.let(AppStrings::animeType),
             movie.year?.trim()?.takeIf { it.isNotEmpty() },
         ).joinToString(" • ")
-    val genres = movie.genre?.trim()?.takeIf { it.isNotEmpty() }
+    val genres = formatGenres(movie.genre)
+    val id = movie.id?.trim()?.takeIf { it.isNotEmpty() }
     val text =
         buildString {
             append(AppStrings.get(R.string.fmt_watch_on_animex, title))
             if (meta.isNotEmpty()) append("\n$meta")
             if (genres != null) append("\n$genres")
-            val id = movie.id?.trim()?.takeIf { it.isNotEmpty() }
-            if (id != null) append(AppStrings.get(R.string.fmt_n_nopen_in_animex, SHARE_LINK + Uri.encode(id)))
-            append("\n\n$APP_LINK")
+            if (id != null) append("\n\n").append(buildShareLink(id))
         }
     val send =
         Intent(Intent.ACTION_SEND).apply {
@@ -61,14 +104,12 @@ internal fun shareEpisode(
     if (title.isEmpty() || movieId.isBlank() || epId.isBlank()) return
     val idx = epIndex?.trim()?.takeIf { it.isNotEmpty() }
     val label = if (idx != null) "$title - Ep $idx" else title
-    val link =
+    val link = buildShareLink(movieId.trim(), epId.trim(), idx)
+    val text =
         buildString {
-            append(SHARE_LINK).append(Uri.encode(movieId))
-            append("&ep=").append(Uri.encode(epId))
-            if (idx != null) append("&idx=").append(Uri.encode(idx))
-            append("&t=").append(Uri.encode(title))
+            append(AppStrings.get(R.string.fmt_watch_on_animex, label))
+            append("\n\n").append(link)
         }
-    val text = AppStrings.get(R.string.fmt_watch_on_animex_n_nopen_this, label, link, APP_LINK)
     val send =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -95,14 +136,7 @@ internal fun shareCuplix(
     val idx = clip.episode.toEpisodeIndex()?.takeIf { it.isNotEmpty() }
     val startMs = clip.clipStartTimeMs()
     val label = if (idx != null) "$title - Ep $idx" else title
-    val link =
-        buildString {
-            append(SHARE_LINK).append(Uri.encode(movieId))
-            append("&ep=").append(Uri.encode(epId))
-            if (idx != null) append("&idx=").append(Uri.encode(idx))
-            append("&t=").append(Uri.encode(title))
-            if (startMs > 0L) append("&ms=").append(startMs)
-        }
+    val link = buildShareLink(movieId, epId, idx, startMs)
     val captionLine =
         clip.caption
             ?.trim()
@@ -111,7 +145,7 @@ internal fun shareCuplix(
         buildString {
             append(AppStrings.get(R.string.fmt_watch_clip_on_animex, label))
             if (captionLine != null) append("\n$captionLine")
-            append("\n\nBuka cuplikan ini: $link\n\n$APP_LINK")
+            append("\n\n").append(link)
         }
     val send =
         Intent(Intent.ACTION_SEND).apply {

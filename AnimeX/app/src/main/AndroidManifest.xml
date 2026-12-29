@@ -79,7 +79,7 @@
                 <data
                     android:scheme="https"
                     android:host="hatsunemikuuwu.github.io"
-                    android:pathPrefix="/AnimeX-App/anime.html" />
+                    android:pathPrefix="/AnimeX-App" />
             </intent-filter>
         </activity>
 

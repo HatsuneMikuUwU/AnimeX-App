@@ -88,26 +88,55 @@ object IntentRouter {
         val uri = intent.data ?: return
         val scheme = uri.scheme?.lowercase()
         val host = uri.host?.lowercase()
+        val isGithubDeepLink =
+            scheme == "https" &&
+                host == "hatsunemikuuwu.github.io" &&
+                uri.path?.startsWith("/AnimeX-App") == true
+        val rawId = if (isGithubDeepLink) uri.getQueryParameter("id")?.trim() else null
+        val explicitEp = uri.getQueryParameter("ep")?.trim()?.takeIf { it.isNotBlank() }
+        val compactParts =
+            if (isGithubDeepLink && explicitEp == null && rawId != null && rawId.contains('.')) {
+                rawId.split(".")
+            } else {
+                null
+            }
         val id =
             when {
                 scheme == "animex" && host == "anime" -> uri.lastPathSegment
-                scheme == "https" &&
-                    host == "hatsunemikuuwu.github.io" &&
-                    uri.path?.startsWith("/AnimeX-App/anime.html") == true -> uri.getQueryParameter("id")
+                compactParts != null -> compactParts.getOrNull(0)
+                isGithubDeepLink -> rawId
                 else -> null
             }?.trim()?.takeIf { it.isNotBlank() } ?: return
         intent.data = null
-        val epId = uri.getQueryParameter("ep")?.trim()?.takeIf { it.isNotBlank() }
+        val epId =
+            (compactParts?.getOrNull(1) ?: uri.getQueryParameter("ep"))
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
         if (epId != null) {
-            val idx = uri.getQueryParameter("idx")?.trim()?.takeIf { it.isNotBlank() }
+            val idx =
+                (compactParts?.getOrNull(2) ?: uri.getQueryParameter("idx"))
+                    ?.trim()
+                    ?.takeIf { it.isNotBlank() }
             val name = uri.getQueryParameter("t")?.trim().orEmpty()
             val startAtMs =
-                uri
-                    .getQueryParameter("ms")
+                compactParts
+                    ?.getOrNull(3)
                     ?.trim()
                     ?.toLongOrNull()
                     ?.takeIf { it >= 0L }
-            val title = if (idx != null && name.isNotEmpty()) "$name - Ep $idx" else name
+                    ?.times(1_000L)
+                    ?: uri
+                        .getQueryParameter("ms")
+                        ?.trim()
+                        ?.toLongOrNull()
+                        ?.takeIf { it >= 0L }
+            val title =
+                when {
+                    idx != null && name.isNotEmpty() -> "$name - Ep $idx"
+                    name.isNotEmpty() -> name
+                    idx != null -> "Episode $idx"
+                    else -> ""
+                }
             NotificationRouter.pendingEpisode.value = EpisodeLink(id, epId, idx, title, startAtMs)
             return
         }

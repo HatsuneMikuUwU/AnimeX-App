@@ -138,7 +138,7 @@
   }
 
   .media-meta {
-    margin: 4px 0 0;
+    margin: 6px 0 0;
     font-size: 0.9375rem;
     line-height: 1.45;
     font-weight: 500;
@@ -319,11 +319,24 @@
     (function () {
       var fallback = "https://github.com/HatsuneMikuUwU/AnimeX-App/releases/latest";
       var q = new URLSearchParams(location.search);
-      var id = q.get("id");
+
+      // Compact format: ?id=movieId[.epId[.idx[.sec]]]
+      // Legacy format:  ?id=...&ep=...&idx=...&t=...&ms=...
+      var rawId = q.get("id");
       var ep = q.get("ep");
       var idx = q.get("idx");
       var t = q.get("t");
       var ms = q.get("ms");
+      var id = rawId;
+      if (rawId && !ep && rawId.indexOf(".") !== -1) {
+        var parts = rawId.split(".");
+        id = parts[0] || null;
+        ep = parts[1] || null;
+        idx = parts[2] || null;
+        if (parts[3] && /^\d+$/.test(parts[3])) {
+          ms = String(Number(parts[3]) * 1000);
+        }
+      }
 
       var card = document.getElementById("card");
       var heading = document.getElementById("heading");
@@ -349,6 +362,8 @@
         mediaTitle.textContent = t;
         mediaTitle.hidden = false;
         document.title = (idx ? t + " · Ep " + idx : t) + " | AnimeX";
+      } else if (idx) {
+        document.title = "Episode " + idx + " | AnimeX";
       }
 
       var metaParts = [];
