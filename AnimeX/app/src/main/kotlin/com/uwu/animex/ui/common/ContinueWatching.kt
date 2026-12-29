@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +37,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -239,6 +241,92 @@ private fun ContinueWatchingCard(
 
     val w = watch
     val hasTime = !done && w != null && w.dur > 0
+    val epLabel =
+        when {
+            done && epNum != null -> "Ep ${epNum + 1}"
+            else -> "Ep ${m.episode_index ?: "1"}"
+        }
+    val timeLabel = if (hasTime) "${formatClock(w.pos)} / ${formatClock(w.dur)}" else null
+    val targetIndex = if (done && epNum != null) (epNum + 1).toString() else m.episode_index
+    val image = rememberContinueImage(m, targetIndex)
+    val click = onClick
+
+    Column(
+        modifier
+            .hapticClick(onLongClick = onLongClick, onClick = click)
+            .squircleClip(20.dp)
+            .cardBackground()
+            .padding(8.dp),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .squircleClip(12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Poster(image, Modifier.fillMaxSize(), 12.dp, keepPrevious = true)
+            if (timeLabel != null) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)),
+                            ),
+                        ),
+                )
+            }
+            PlayOverlayBadge(size = 32.dp, iconSize = 16.dp)
+            OverlayChip(
+                text = epLabel,
+                modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
+                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            )
+            if (timeLabel != null) {
+                OverlayChip(
+                    text = timeLabel,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
+                    containerColor = Color.Black.copy(alpha = 0.62f),
+                    contentColor = Color.White,
+                )
+            }
+        }
+        Text(
+            m.title.orEmpty(),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 8.dp),
+        )
+        WavyLinearProgress(
+            progress = { if (hasTime) Progress.fractionOf(w).coerceIn(0f, 1f) else 0f },
+            modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 6.dp, bottom = 2.dp).fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ContinueWatchingListCard(
+    m: Movie,
+    modifier: Modifier,
+    onLongClick: () -> Unit,
+    onClick: () -> Unit,
+) {
+    val watch by remember(m.episode_id) { Progress.watchFlow(m.episode_id) }
+        .collectAsStateWithLifecycle(initialValue = Progress.watchOf(m.episode_id))
+    val done = Progress.isDoneWatch(watch)
+    val epNum = m.episode_index?.toIntOrNull()
+
+    val w = watch
+    val hasTime = !done && w != null && w.dur > 0
     val label =
         when {
             hasTime -> "${formatClock(w.pos)} / ${formatClock(w.dur)}"
@@ -247,17 +335,16 @@ private fun ContinueWatchingCard(
         }
     val targetIndex = if (done && epNum != null) (epNum + 1).toString() else m.episode_index
     val image = rememberContinueImage(m, targetIndex)
-    val click = onClick
 
     Row(
         modifier
-            .hapticClick(onLongClick = onLongClick, onClick = click)
+            .hapticClick(onLongClick = onLongClick, onClick = onClick)
             .squircleClip(20.dp)
             .cardBackground()
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
+        Box(Modifier.size(126.dp, 72.dp), Alignment.Center) {
             Poster(image, Modifier.matchParentSize(), 12.dp, keepPrevious = true)
             PlayOverlayBadge(size = 32.dp, iconSize = 16.dp)
             if (hasTime) {
@@ -355,7 +442,7 @@ fun ContinueWatchingRow(
         items(list, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
             ContinueWatchingCard(
                 m,
-                Modifier.width(280.dp * scale).then(animateItemExpressive()),
+                Modifier.width(200.dp * scale).then(animateItemExpressive()),
                 onLongClick = { pendingRemove = m },
                 scale = scale,
             ) { resume(m) }
@@ -407,7 +494,7 @@ fun ContinueWatchingGrid(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(list, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
-            ContinueWatchingCard(
+            ContinueWatchingListCard(
                 m,
                 Modifier.fillMaxWidth(),
                 onLongClick = { pendingRemove = m },
