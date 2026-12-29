@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -280,7 +281,7 @@ fun DownloadsPage(
     ) { pad ->
         Box(Modifier.fillMaxSize()) {
         BlurContentBox(pad, backdrop) {
-            DownloadsScreen(onOpen, onPlay)
+            DownloadsScreen(onOpen, onPlay, listState)
         }
         ScrollEdgeButtons(listState = listState, backdrop = backdrop, bottomPadding = 16.dp + LocalBottomInset.current)
         }
@@ -291,6 +292,7 @@ fun DownloadsPage(
 fun DownloadsScreen(
     onOpen: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val downloads by Downloads.items.collectAsStateWithLifecycle()
     val groups =
@@ -339,8 +341,8 @@ fun DownloadsScreen(
         }
     }
     LazyColumn(
-                    state = listState,
-        Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
+        state = listState,
         contentPadding =
             PaddingValues(
                 top = 16.dp + LocalTopInset.current,

@@ -30,7 +30,7 @@ fun Context.processExits(
         am.getHistoricalProcessExitReasons(packageName, pid, limit)
     }.getOrDefault(emptyList())
 
-@RequiresApi(Build.VERSION_CODES.R)
+@get:RequiresApi(Build.VERSION_CODES.R)
 val ApplicationExitInfo.isAbnormalExit: Boolean
     get() = reason in ABNORMAL_EXIT_REASONS
 
