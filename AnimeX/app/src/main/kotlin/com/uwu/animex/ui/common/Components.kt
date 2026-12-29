@@ -238,7 +238,7 @@ internal fun OverlayChip(
         modifier
             .clip(RoundedCornerShape(cornerRadius))
             .background(containerColor)
-            .padding(start = 6.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(12.dp), tint = iconTint)
@@ -266,7 +266,7 @@ internal fun OverlayChip(
         modifier
             .clip(RoundedCornerShape(cornerRadius))
             .background(containerColor)
-            .padding(horizontal = 7.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
