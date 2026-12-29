@@ -57,7 +57,7 @@ object CrashLogManager {
         if (installed || isCrashProcess(context)) return
         installed = true
         val appContext = context.applicationContext
-        Thread({ runCatching { recordAbnormalExits(appContext) } }, "animex-exit-audit").apply {
+        Thread({ val _ = runCatching { recordAbnormalExits(appContext) } }, "animex-exit-audit").apply {
             isDaemon = true
             start()
         }
@@ -201,7 +201,7 @@ object CrashLogManager {
                         appendLine("--- Process Exit Info ---")
                         append(info.describe())
                     }
-                runCatching {
+                val _ = runCatching {
                     file.writeText(report, Charsets.UTF_8)
                     file.setLastModified(ts)
                 }
@@ -212,7 +212,7 @@ object CrashLogManager {
     }
 
     fun listLogs(context: Context): List<CrashLogEntry> {
-        runCatching { recordAbnormalExits(context) }
+        val _ = runCatching { recordAbnormalExits(context) }
         val dir = crashDir(context)
         if (!dir.isDirectory) return emptyList()
         return dir

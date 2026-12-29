@@ -8,6 +8,7 @@ package com.uwu.animex.ui.settings
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -22,7 +23,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,9 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PageSize
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +43,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -53,7 +51,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,7 +66,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppIcon
@@ -80,12 +76,13 @@ import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Widget2
-import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
+
+private const val BG_GRID_COLUMNS = 4
 
 @Composable
 internal fun AppIconPreview(
@@ -118,32 +115,22 @@ internal fun AppIconPreview(
 @Composable
 internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val appliedIcon by AppIconManager.selected.collectAsStateWithLifecycle()
     val backgrounds = IconBackground.entries
+    var selectedBackground by remember { mutableStateOf(appliedIcon.background) }
     var selectedMark by remember { mutableStateOf(appliedIcon.mark) }
     var pendingIcon by remember { mutableStateOf<AppIcon?>(null) }
 
-    val pagerState =
-        rememberPagerState(
-            initialPage = backgrounds.indexOf(appliedIcon.background).coerceAtLeast(0),
-            pageCount = { backgrounds.size },
-        )
-
     LaunchedEffect(Unit) {
         val synced = AppIconManager.syncFromSystem(context)
+        selectedBackground = synced.background
         selectedMark = synced.mark
-        val targetPage = backgrounds.indexOf(synced.background).coerceAtLeast(0)
-        if (pagerState.currentPage != targetPage) {
-            pagerState.scrollToPage(targetPage)
-        }
     }
 
-    val activeBackground = backgrounds[pagerState.currentPage]
-    val previewIcon = AppIcon.resolve(activeBackground, selectedMark)
-    val availableVariants = remember(activeBackground) { AppIcon.forBackground(activeBackground) }
+    val previewIcon = AppIcon.resolve(selectedBackground, selectedMark)
+    val availableVariants = remember(selectedBackground) { AppIcon.forBackground(selectedBackground) }
 
-    LaunchedEffect(activeBackground) {
+    LaunchedEffect(selectedBackground) {
         if (availableVariants.none { it.mark == selectedMark }) {
             selectedMark = previewIcon.mark
         }
@@ -165,215 +152,255 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            // Large animated layered preview (no title or summary above bottom sheet)
-            Box(
-                modifier = Modifier
-                    .padding(top = 6.dp)
-                    .size(124.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .border(
-                        width = 1.5.dp,
-                        color = cs.outlineVariant.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(30.dp),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Crossfade(
-                    targetState = previewIcon.backgroundRes,
-                    animationSpec = tween(260),
-                    label = "icon_bg_crossfade",
-                ) { bgRes ->
-                    Image(
-                        painter = painterResource(bgRes),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                AnimatedContent(
-                    targetState = previewIcon.foregroundRes,
-                    transitionSpec = {
-                        (
-                            fadeIn(tween(220)) +
-                                scaleIn(
-                                    initialScale = 0.86f,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                                )
-                        ) togetherWith (fadeOut(tween(140)) + scaleOut(targetScale = 0.92f))
-                    },
-                    label = "icon_fg_anim",
-                ) { fgRes ->
-                    Image(
-                        painter = painterResource(fgRes),
-                        contentDescription = previewIcon.label,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            AnimatedContent(
-                targetState = previewIcon.label,
-                transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(140)) },
-                label = "icon_label_anim",
-            ) { label ->
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
-
-            // Background swatch carousel
-            Text(
-                text = stringResource(R.string.str_icon_background_label),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = cs.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-            )
-            Spacer(Modifier.height(10.dp))
-
-            HorizontalPager(
-                state = pagerState,
-                pageSize = PageSize.Fixed(60.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                pageSpacing = 12.dp,
+            // 1. Live layered icon preview card (no title/summary above bottom sheet)
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-            ) { page ->
-                val bg = backgrounds[page]
-                val isCurrent = pagerState.currentPage == page
-                val pageOffset =
-                    ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
-                        .absoluteValue
-                        .coerceIn(0f, 1f)
-                val scale = lerp(0.88f, 1f, 1f - pageOffset)
-
+                shape = groupedItemShape(0, 3),
+                color = cs.surfaceContainer,
+            ) {
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                        },
+                        .fillMaxWidth()
+                        .padding(vertical = 18.dp, horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(54.dp)
-                            .clip(CircleShape)
+                            .size(108.dp)
+                            .clip(RoundedCornerShape(26.dp))
                             .border(
-                                width = if (isCurrent) 2.5.dp else 1.dp,
-                                color = if (isCurrent) cs.primary else cs.outlineVariant.copy(alpha = 0.45f),
-                                shape = CircleShape,
-                            )
-                            .padding(3.dp)
-                            .clip(CircleShape)
-                            .clickable(
-                                role = Role.Button,
-                                onClick = hapticClick {
-                                    scope.launch { pagerState.animateScrollToPage(page) }
-                                },
+                                width = 1.5.dp,
+                                color = cs.outlineVariant.copy(alpha = 0.45f),
+                                shape = RoundedCornerShape(26.dp),
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Image(
-                            painter = painterResource(bg.backgroundRes),
-                            contentDescription = bg.label,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
+                        Crossfade(
+                            targetState = previewIcon.backgroundRes,
+                            animationSpec = tween(260),
+                            label = "icon_bg_crossfade",
+                        ) { bgRes ->
+                            Image(
+                                painter = painterResource(bgRes),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
+                        AnimatedContent(
+                            targetState = previewIcon.foregroundRes,
+                            transitionSpec = {
+                                (
+                                    fadeIn(tween(220)) +
+                                        scaleIn(
+                                            initialScale = 0.86f,
+                                            animationSpec = spring(
+                                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                stiffness = Spring.StiffnessMediumLow,
+                                            ),
+                                        )
+                                ) togetherWith (fadeOut(tween(140)) + scaleOut(targetScale = 0.92f))
+                            },
+                            label = "icon_fg_anim",
+                        ) { fgRes ->
+                            Image(
+                                painter = painterResource(fgRes),
+                                contentDescription = previewIcon.label,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = bg.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isCurrent) cs.primary else cs.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
 
-            Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(10.dp))
 
-            // Logo mark selector
-            Text(
-                text = stringResource(R.string.str_icon_mark_label),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = cs.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-            )
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                availableVariants.forEach { variant ->
-                    val isSelectedMark = variant == previewIcon
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                if (isSelectedMark) {
-                                    cs.primaryContainer.copy(alpha = 0.55f)
-                                } else {
-                                    cs.surfaceContainerLow
-                                },
-                            )
-                            .border(
-                                width = if (isSelectedMark) 1.5.dp else 1.dp,
-                                color = if (isSelectedMark) cs.primary else cs.outlineVariant.copy(alpha = 0.35f),
-                                shape = RoundedCornerShape(16.dp),
-                            )
-                            .clickable(
-                                role = Role.Button,
-                                onClick = hapticClick { selectedMark = variant.mark },
-                            )
-                            .padding(horizontal = 10.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        AppIconPreview(
-                            icon = variant,
-                            size = 28.dp,
-                            cornerRadius = 8.dp,
-                        )
-                        Spacer(Modifier.width(8.dp))
+                    AnimatedContent(
+                        targetState = previewIcon.label,
+                        transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(140)) },
+                        label = "icon_label_anim",
+                    ) { label ->
                         Text(
-                            text = variant.mark.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelectedMark) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelectedMark) cs.primary else cs.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            text = label,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = cs.onSurface,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
             }
 
-            Spacer(Modifier.height(22.dp))
+            // 2. Static 2x4 grid of all 8 backgrounds (no horizontal scrolling)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = groupedItemShape(1, 3),
+                color = cs.surfaceContainer,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.str_icon_background_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSurfaceVariant,
+                    )
+
+                    backgrounds.chunked(BG_GRID_COLUMNS).forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rowItems.forEach { bg ->
+                                val isSelected = bg == selectedBackground
+                                val scale by animateFloatAsState(
+                                    targetValue = if (isSelected) 1f else 0.94f,
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessMedium,
+                                    ),
+                                    label = "swatch_scale_${bg.name}",
+                                )
+
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .graphicsLayer {
+                                            scaleX = scale
+                                            scaleY = scale
+                                        }
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(
+                                            if (isSelected) {
+                                                cs.primaryContainer.copy(alpha = 0.55f)
+                                            } else {
+                                                cs.surfaceContainerHigh.copy(alpha = 0.5f)
+                                            },
+                                        )
+                                        .clickable(
+                                            role = Role.Button,
+                                            onClick = hapticClick { selectedBackground = bg },
+                                        )
+                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(46.dp)
+                                            .clip(CircleShape)
+                                            .border(
+                                                width = if (isSelected) 2.5.dp else 1.dp,
+                                                color =
+                                                    if (isSelected) {
+                                                        cs.primary
+                                                    } else {
+                                                        cs.outlineVariant.copy(alpha = 0.45f)
+                                                    },
+                                                shape = CircleShape,
+                                            )
+                                            .padding(3.dp)
+                                            .clip(CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Image(
+                                            painter = painterResource(bg.backgroundRes),
+                                            contentDescription = bg.label,
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = ContentScale.Crop,
+                                        )
+                                    }
+                                    Spacer(Modifier.height(5.dp))
+                                    Text(
+                                        text = bg.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isSelected) cs.onPrimaryContainer else cs.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                            repeat(BG_GRID_COLUMNS - rowItems.size) {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Logo mark selector card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = groupedItemShape(2, 3),
+                color = cs.surfaceContainer,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.str_icon_mark_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSurfaceVariant,
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        availableVariants.forEach { variant ->
+                            val isSelectedMark = variant == previewIcon
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(
+                                        if (isSelectedMark) {
+                                            cs.primaryContainer
+                                        } else {
+                                            cs.surfaceContainerHigh
+                                        },
+                                    )
+                                    .clickable(
+                                        role = Role.Button,
+                                        onClick = hapticClick { selectedMark = variant.mark },
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                AppIconPreview(
+                                    icon = variant,
+                                    size = 26.dp,
+                                    cornerRadius = 7.dp,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = variant.mark.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (isSelectedMark) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelectedMark) cs.onPrimaryContainer else cs.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
 
             val isAlreadyApplied = previewIcon == appliedIcon
             Button(
@@ -385,11 +412,10 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                     }
                 },
                 enabled = !isAlreadyApplied,
-                shapes = ButtonDefaults.shapes(),
+                shape = RoundedCornerShape(50),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .height(50.dp),
+                    .height(52.dp),
             ) {
                 Icon(
                     imageVector =
@@ -411,7 +437,7 @@ internal fun AppIconSelectionSheet(onDismiss: () -> Unit) {
                                 R.string.str_icon_apply
                             },
                         ),
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                 )
             }
         }

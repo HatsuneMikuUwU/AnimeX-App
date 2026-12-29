@@ -879,7 +879,7 @@ private fun StorageGroup(onOpenDownloads: () -> Unit) {
                     sizeBytes != null ->
                         stringResource(
                             R.string.settings_clear_cache_size_subtitle,
-                            Formatter.formatShortFileSize(ctx, sizeBytes ?: 0L),
+                            Formatter.formatShortFileSize(ctx, sizeBytes),
                         )
                     else -> stringResource(R.string.settings_clear_cache_subtitle)
                 },
