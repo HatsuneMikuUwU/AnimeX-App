@@ -1,53 +1,429 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1416" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4fafb" media="(prefers-color-scheme: light)">
 <title>Buka di AnimeX</title>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141218;color:#e6e0e9;font-family:system-ui,sans-serif;text-align:center;padding:24px}
-main{max-width:420px;width:100%}
-a.b{display:block;margin:12px auto 0;max-width:280px;padding:14px;border-radius:28px;background:#d0bcff;color:#381e72;font-weight:700;text-decoration:none}
-a.s{background:#4a4458;color:#e8def8}
-p{opacity:.78;line-height:1.5}
-.sub{font-weight:600;color:#d0bcff;margin:6px 0 12px}
-</style></head><body><main>
-<h2 id="heading">Membuka AnimeX…</h2>
-<div class="sub" id="subtitle" hidden></div>
-<p id="desc">Kalau aplikasi nggak kebuka otomatis, tekan tombol di bawah.</p>
-<a class="b" id="open" href="https://github.com/HatsuneMikuUwU/AnimeX-App/releases/latest">Buka di AnimeX</a>
-<a class="b s" href="https://github.com/HatsuneMikuUwU/AnimeX-App/releases/latest">Belum punya? Unduh APK</a>
-</main>
-<script>
-(function(){
-  var q=new URLSearchParams(location.search);
-  var id=q.get("id");
-  var ep=q.get("ep"),idx=q.get("idx"),t=q.get("t"),ms=q.get("ms");
-  var sub=document.getElementById("subtitle");
-  if(t){
-    var label=idx?(t+" • Ep "+idx):t;
-    sub.textContent=label;
-    sub.hidden=false;
-    document.title=label+" — AnimeX";
+  :root {
+    --bg: #0e1416;
+    --surface: #161d20;
+    --surface-high: #20292d;
+    --on-surface: #e4edef;
+    --on-surface-variant: #9eb1b6;
+    --outline: rgba(158, 177, 182, 0.2);
+    --primary: #6fd7e5;
+    --on-primary: #00363d;
+    --primary-container: #004f58;
+    --on-primary-container: #b4f1fb;
+    --secondary-container: #26353a;
+    --on-secondary-container: #cde7ec;
+    --error-container: #4c1d24;
+    --on-error-container: #ffb4ab;
+    --glow: rgba(111, 215, 229, 0.14);
+    --shadow: 0 20px 56px rgba(0, 0, 0, 0.42);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  var extra="";
-  if(ep&&/^[\w.-]+$/.test(ep)){
-    extra="?ep="+encodeURIComponent(ep);
-    if(idx)extra+="&idx="+encodeURIComponent(idx);
-    if(t)extra+="&t="+encodeURIComponent(t);
-    if(ms&&/^\d+$/.test(ms))extra+="&ms="+encodeURIComponent(ms);
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4fafb;
+      --surface: #ffffff;
+      --surface-high: #eaf3f5;
+      --on-surface: #141d1f;
+      --on-surface-variant: #4a5e63;
+      --outline: rgba(20, 29, 31, 0.11);
+      --primary: #006874;
+      --on-primary: #ffffff;
+      --primary-container: #b4f1fb;
+      --on-primary-container: #001f24;
+      --secondary-container: #e0f1f4;
+      --on-secondary-container: #123338;
+      --error-container: #ffdad6;
+      --on-error-container: #410002;
+      --glow: rgba(0, 104, 116, 0.11);
+      --shadow: 0 18px 48px rgba(10, 35, 42, 0.09);
+    }
   }
-  var openBtn=document.getElementById("open");
-  if(id&&/^[\w.-]+$/.test(id)){
-    var fallback="https://github.com/HatsuneMikuUwU/AnimeX-App/releases/latest";
-    var isAndroid=/android/i.test(navigator.userAgent);
-    var url=isAndroid
-      ?"intent://anime/"+encodeURIComponent(id)+extra+"#Intent;scheme=animex;package=com.uwu.animex;S.browser_fallback_url="+encodeURIComponent(fallback)+";end"
-      :"animex://anime/"+encodeURIComponent(id)+extra;
-    openBtn.href=url;
-    if(isAndroid)location.replace(url);
-  }else{
-    document.getElementById("heading").textContent="Tautan AnimeX";
-    document.getElementById("desc").textContent="Tautan ini tidak memiliki ID anime yang valid. Kamu tetap bisa mengunduh aplikasi AnimeX terbaru di bawah.";
-    openBtn.style.display="none";
+
+  * {
+    box-sizing: border-box;
   }
-})();
-</script></body></html>
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(640px 420px at 50% 0%, var(--glow), transparent 72%),
+      var(--bg);
+    color: var(--on-surface);
+    font-family: "Google Sans", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: 32px;
+    padding: 36px 28px 28px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: cardIn 340ms var(--ease-spring) both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .brand-mark {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 22px;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .brand-mark svg.cookie {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--primary-container);
+    transition: fill 200ms var(--ease-spring);
+  }
+
+  .brand-mark svg.glyph {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    color: var(--on-primary-container);
+    transition: color 200ms var(--ease-spring);
+  }
+
+  .card.is-invalid .brand-mark svg.cookie {
+    fill: var(--error-container);
+  }
+
+  .card.is-invalid .brand-mark svg.glyph {
+    color: var(--on-error-container);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.24;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--on-surface);
+  }
+
+  .media-title {
+    margin: 14px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--primary);
+    word-break: break-word;
+  }
+
+  .media-meta {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .desc {
+    margin: 12px auto 0;
+    max-width: 34ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--on-surface-variant);
+  }
+
+  .actions {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--ease-spring), opacity 160ms var(--ease-spring), background-color 160ms var(--ease-spring);
+  }
+
+  .btn svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+
+  .btn:active {
+    transform: scale(0.975);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.92;
+  }
+
+  .btn-tonal {
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+  }
+
+  .btn-tonal:hover {
+    opacity: 0.9;
+  }
+
+  .footer {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--outline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.875rem;
+    color: var(--on-surface-variant);
+  }
+
+  .brand-word {
+    font-weight: 700;
+    color: var(--on-surface);
+    letter-spacing: -0.01em;
+  }
+
+  .text-action {
+    border: 0;
+    background: transparent;
+    padding: 6px 10px;
+    margin: -6px -10px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-spring);
+  }
+
+  .text-action:hover {
+    background: var(--surface-high);
+  }
+
+  .text-action:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 400px) {
+    .card {
+      padding: 30px 22px 22px;
+      border-radius: 28px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .btn,
+    .text-action,
+    .brand-mark svg {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="card" id="card">
+    <div class="brand-mark" aria-hidden="true">
+      <svg class="cookie" viewBox="0 0 100 100">
+        <path d="M50,2 C57,2 61,9 68,7 C75,5 81,11 81,18 C81,25 89,28 92,35 C95,42 90,48 93,55 C96,62 90,69 84,71 C78,73 77,82 71,86 C65,90 57,86 50,91 C43,96 35,90 29,86 C23,82 22,73 16,71 C10,69 4,62 7,55 C10,48 5,42 8,35 C11,28 19,25 19,18 C19,11 25,5 32,7 C39,9 43,2 50,2 Z"/>
+      </svg>
+      <svg class="glyph" id="brandGlyph" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8.5 5.65c0-1.18 1.29-1.9 2.3-1.29l9.28 5.6a1.5 1.5 0 0 1 0 2.58l-9.28 5.6A1.5 1.5 0 0 1 8.5 16.85V5.65Z"/>
+      </svg>
+    </div>
+
+    <h1 id="heading">Membuka AnimeX…</h1>
+    <p class="media-title" id="mediaTitle" hidden></p>
+    <p class="media-meta" id="mediaMeta" hidden></p>
+    <p class="desc" id="desc">Jika aplikasi tidak terbuka otomatis, tekan tombol di bawah untuk melanjutkan.</p>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="open" href="https://github.com/HatsuneMikuUwU/AnimeX-App/releases/latest">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8.5 5.65c0-1.18 1.29-1.9 2.3-1.29l9.28 5.6a1.5 1.5 0 0 1 0 2.58l-9.28 5.6A1.5 1.5 0 0 1 8.5 16.85V5.65Z"/>
+        </svg>
+        <span>Buka di AnimeX</span>
+      </a>
+      <a class="btn btn-tonal" id="download" href="https://github.com/HatsuneMikuUwU/AnimeX-App/releases/latest" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/>
+          <path d="m7 10 5 5 5-5"/>
+          <path d="M5 20h14"/>
+        </svg>
+        <span>Belum punya? Unduh APK</span>
+      </a>
+    </div>
+
+    <footer class="footer">
+      <span class="brand-word">AnimeX</span>
+      <button class="text-action" id="copyBtn" type="button">Salin tautan</button>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var fallback = "https://github.com/HatsuneMikuUwU/AnimeX-App/releases/latest";
+      var q = new URLSearchParams(location.search);
+      var id = q.get("id");
+      var ep = q.get("ep");
+      var idx = q.get("idx");
+      var t = q.get("t");
+      var ms = q.get("ms");
+
+      var card = document.getElementById("card");
+      var heading = document.getElementById("heading");
+      var mediaTitle = document.getElementById("mediaTitle");
+      var mediaMeta = document.getElementById("mediaMeta");
+      var desc = document.getElementById("desc");
+      var openBtn = document.getElementById("open");
+      var downloadBtn = document.getElementById("download");
+      var glyph = document.getElementById("brandGlyph");
+      var copyBtn = document.getElementById("copyBtn");
+
+      function formatMs(raw) {
+        var totalSec = Math.floor(Number(raw) / 1000);
+        if (!isFinite(totalSec) || totalSec <= 0) return "";
+        var hrs = Math.floor(totalSec / 3600);
+        var mins = Math.floor((totalSec % 3600) / 60);
+        var secs = totalSec % 60;
+        var pad = function (n) { return String(n).padStart(2, "0"); };
+        return hrs > 0 ? hrs + ":" + pad(mins) + ":" + pad(secs) : pad(mins) + ":" + pad(secs);
+      }
+
+      if (t) {
+        mediaTitle.textContent = t;
+        mediaTitle.hidden = false;
+        document.title = (idx ? t + " · Ep " + idx : t) + " | AnimeX";
+      }
+
+      var metaParts = [];
+      if (idx) metaParts.push("Episode " + idx);
+      if (ms && /^\d+$/.test(ms)) {
+        var formatted = formatMs(ms);
+        if (formatted) metaParts.push("Mulai di " + formatted);
+      }
+      if (metaParts.length > 0) {
+        mediaMeta.textContent = metaParts.join(" · ");
+        mediaMeta.hidden = false;
+      }
+
+      var extra = "";
+      if (ep && /^[\w.-]+$/.test(ep)) {
+        extra = "?ep=" + encodeURIComponent(ep);
+        if (idx) extra += "&idx=" + encodeURIComponent(idx);
+        if (t) extra += "&t=" + encodeURIComponent(t);
+        if (ms && /^\d+$/.test(ms)) extra += "&ms=" + encodeURIComponent(ms);
+      }
+
+      var hasValidId = Boolean(id && /^[\w.-]+$/.test(id));
+      if (hasValidId) {
+        var isAndroid = /android/i.test(navigator.userAgent);
+        var url = isAndroid
+          ? "intent://anime/" + encodeURIComponent(id) + extra + "#Intent;scheme=animex;package=com.uwu.animex;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end"
+          : "animex://anime/" + encodeURIComponent(id) + extra;
+        openBtn.href = url;
+        if (isAndroid) {
+          location.replace(url);
+        } else {
+          heading.textContent = "Buka di AnimeX";
+          desc.textContent = "Tautan ini dirancang untuk aplikasi AnimeX di Android. Buka di ponsel atau unduh APK terbaru di bawah.";
+        }
+      } else {
+        card.classList.add("is-invalid");
+        glyph.innerHTML = '<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 14h-2v-2h2v2Zm0-4h-2V7h2v5Z"/>';
+        heading.textContent = "Tautan tidak valid";
+        desc.textContent = "Tautan ini tidak memuat ID anime yang valid. Kamu tetap bisa mengunduh aplikasi AnimeX terbaru di bawah.";
+        openBtn.hidden = true;
+        downloadBtn.classList.remove("btn-tonal");
+        downloadBtn.classList.add("btn-primary");
+        downloadBtn.querySelector("span").textContent = "Unduh APK AnimeX";
+      }
+
+      copyBtn.addEventListener("click", function () {
+        var href = location.href;
+        var done = function () {
+          copyBtn.textContent = "Tautan disalin";
+          clearTimeout(window._copyTimer);
+          window._copyTimer = setTimeout(function () {
+            copyBtn.textContent = "Salin tautan";
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(href).then(done, function () {
+            fallbackCopy(href, done);
+          });
+        } else {
+          fallbackCopy(href, done);
+        }
+      });
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        onDone();
+      }
+    })();
+  </script>
+</body>
+</html>
