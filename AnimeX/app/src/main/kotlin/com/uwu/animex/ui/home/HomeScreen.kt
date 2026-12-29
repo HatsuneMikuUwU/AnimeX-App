@@ -32,6 +32,7 @@ import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeSectionLayout
@@ -62,7 +63,6 @@ import com.uwu.animex.ui.manra.ManraRow
 import com.uwu.animex.ui.news.AnimeNewsDetailSheet
 import com.uwu.animex.ui.news.AnimeNewsHomeRow
 import com.uwu.animex.ui.schedule.DAYS
-import com.uwu.animex.ui.theme.Appearance
 import com.uwu.animex.ui.viewmodel.HomeViewModel
 import com.uwu.animex.ui.viewmodel.ScheduleViewModel
 import java.util.Calendar
