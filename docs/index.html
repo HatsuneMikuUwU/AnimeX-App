@@ -337,11 +337,13 @@
       var id = rawId;
       if (rawId && !ep && rawId.indexOf(".") !== -1) {
         var parts = rawId.split(".");
-        id = parts[0] || null;
-        ep = parts[1] || null;
-        idx = parts[2] || null;
-        if (parts[3] && /^\d+$/.test(parts[3])) {
-          ms = String(Number(parts[3]) * 1000);
+        if (parts.length >= 2 && parts.length <= 4 && parts[0] && parts[1]) {
+          id = parts[0];
+          ep = parts[1];
+          idx = parts[2] || null;
+          if (parts[3] && /^\d{1,7}$/.test(parts[3])) {
+            ms = String(Number(parts[3]) * 1000);
+          }
         }
       }
 
@@ -365,25 +367,6 @@
         return hrs > 0 ? hrs + ":" + pad(mins) + ":" + pad(secs) : pad(mins) + ":" + pad(secs);
       }
 
-      if (t) {
-        mediaTitle.textContent = t;
-        mediaTitle.hidden = false;
-        document.title = (idx ? t + " · Ep " + idx : t) + " | AnimeX";
-      } else if (idx) {
-        document.title = "Episode " + idx + " | AnimeX";
-      }
-
-      var metaParts = [];
-      if (idx) metaParts.push("Episode " + idx);
-      if (ms && /^\d+$/.test(ms)) {
-        var formatted = formatMs(ms);
-        if (formatted) metaParts.push("Mulai di " + formatted);
-      }
-      if (metaParts.length > 0) {
-        mediaMeta.textContent = metaParts.join(" · ");
-        mediaMeta.hidden = false;
-      }
-
       var extra = "";
       if (ep && /^[\w.-]+$/.test(ep)) {
         extra = "?ep=" + encodeURIComponent(ep);
@@ -394,6 +377,24 @@
 
       var hasValidId = Boolean(id && /^[\w.-]+$/.test(id));
       if (hasValidId) {
+        if (t) {
+          mediaTitle.textContent = t;
+          mediaTitle.hidden = false;
+          document.title = (idx ? t + " · Ep " + idx : t) + " | AnimeX";
+        } else if (idx) {
+          document.title = "Episode " + idx + " | AnimeX";
+        }
+
+        var metaParts = [];
+        if (idx) metaParts.push("Episode " + idx);
+        if (ms && /^\d+$/.test(ms)) {
+          var formatted = formatMs(ms);
+          if (formatted) metaParts.push("Mulai di " + formatted);
+        }
+        if (metaParts.length > 0) {
+          mediaMeta.textContent = metaParts.join(" · ");
+          mediaMeta.hidden = false;
+        }
         var isAndroid = /android/i.test(navigator.userAgent);
         var url = isAndroid
           ? "intent://anime/" + encodeURIComponent(id) + extra + "#Intent;scheme=animex;package=com.uwu.animex;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end"

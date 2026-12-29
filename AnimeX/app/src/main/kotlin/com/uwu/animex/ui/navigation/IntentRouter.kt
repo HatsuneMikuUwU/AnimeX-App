@@ -96,7 +96,7 @@ object IntentRouter {
         val explicitEp = uri.getQueryParameter("ep")?.trim()?.takeIf { it.isNotBlank() }
         val compactParts =
             if (isGithubDeepLink && explicitEp == null && rawId != null && rawId.contains('.')) {
-                rawId.split(".")
+                rawId.split(".").takeIf { it.size in 2..4 && it[0].isNotBlank() && it[1].isNotBlank() }
             } else {
                 null
             }
@@ -123,20 +123,14 @@ object IntentRouter {
                     ?.getOrNull(3)
                     ?.trim()
                     ?.toLongOrNull()
-                    ?.takeIf { it >= 0L }
+                    ?.takeIf { it in 0L..(Long.MAX_VALUE / 1_000L) }
                     ?.times(1_000L)
                     ?: uri
                         .getQueryParameter("ms")
                         ?.trim()
                         ?.toLongOrNull()
                         ?.takeIf { it >= 0L }
-            val title =
-                when {
-                    idx != null && name.isNotEmpty() -> "$name - Ep $idx"
-                    name.isNotEmpty() -> name
-                    idx != null -> "Episode $idx"
-                    else -> ""
-                }
+            val title = if (idx != null && name.isNotEmpty()) "$name - Ep $idx" else name
             NotificationRouter.pendingEpisode.value = EpisodeLink(id, epId, idx, title, startAtMs)
             return
         }
