@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.uwu.animex",
+      "sha256_cert_fingerprints": [
+        "35:CE:6C:2D:49:6D:2F:6A:98:54:36:D5:DC:AF:FF:94:83:C7:05:A6:54:AF:4C:8D:FD:EF:29:2A:F2:21:0D:A1"
+      ]
+    }
+  }
+]
