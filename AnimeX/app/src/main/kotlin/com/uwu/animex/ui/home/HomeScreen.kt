@@ -45,7 +45,7 @@ import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.HomePlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
-import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.contentTopPadding
 import com.uwu.animex.ui.common.NewTitleRow
 import com.uwu.animex.ui.common.PortraitRow
 import com.uwu.animex.ui.common.SectionHeader
@@ -186,7 +186,7 @@ private fun HomeContent(
     LazyColumn(
         Modifier.fillMaxSize().appScrollEndHaptic(),
         state = listState,
-        contentPadding = PaddingValues(top = 12.dp + LocalTopInset.current, bottom = 16.dp + LocalBottomInset.current),
+        contentPadding = PaddingValues(top = contentTopPadding(), bottom = 16.dp + LocalBottomInset.current),
     ) {
         val previewSource = h.random
         if (previewSource.isNotEmpty()) {
