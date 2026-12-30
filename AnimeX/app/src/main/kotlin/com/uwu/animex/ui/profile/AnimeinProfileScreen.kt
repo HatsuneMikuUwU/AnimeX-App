@@ -28,7 +28,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -96,9 +98,11 @@ import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.ui.common.UserAvatar
+import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.groupedItemShape
@@ -130,6 +134,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 
 internal const val LOAD_MORE_THRESHOLD_PX = 400
@@ -1003,25 +1008,28 @@ fun ProfileGalleryScreen(
                         }
                     }
                     else -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding =
-                                PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = LocalTopInset.current + 16.dp,
-                                    bottom = LocalBottomInset.current + 16.dp,
-                                ),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            items(filtered, key = { "${it.type}:${it.id}" }) { item ->
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(if (item.type == "cover") 16f / 10f else 0.72f)
-                                        .clip(RoundedCornerShape(18.dp))
+                        val gridState = rememberLazyGridState()
+                        Box(Modifier.fillMaxSize()) {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(2),
+                                state = gridState,
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = LocalTopInset.current + 16.dp,
+                                        bottom = LocalBottomInset.current + 16.dp,
+                                    ),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                items(filtered, key = { "${it.type}:${it.id}" }) { item ->
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(if (item.type == "cover") 16f / 10f else 0.72f)
+                                            .squircleClip(18.dp)
                                         .background(cs.surfaceContainerHigh)
                                         .hapticClick {
                                             if (item.movieId.isNotBlank()) {
@@ -1066,6 +1074,11 @@ fun ProfileGalleryScreen(
                                     }
                                 }
                             }
+                        }
+                            ScrollEdgeButtons(
+                                gridState = gridState,
+                                bottomPadding = 16.dp + LocalBottomInset.current,
+                            )
                         }
                     }
                 }
@@ -1158,18 +1171,21 @@ fun ProfileMedalsScreen(
                         }
                     }
                     else -> {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding =
-                                PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = LocalTopInset.current + 16.dp,
-                                    bottom = LocalBottomInset.current + 16.dp,
-                                ),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            itemsIndexed(medals, key = { i, m -> "${m.id}:$i" }) { index, medal ->
+                        val listState = rememberLazyListState()
+                        Box(Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = LocalTopInset.current + 16.dp,
+                                        bottom = LocalBottomInset.current + 16.dp,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                itemsIndexed(medals, key = { i, m -> "${m.id}:$i" }) { index, medal ->
                                 val shape = groupedItemShape(index, medals.size)
                                 Row(
                                     Modifier
@@ -1238,6 +1254,11 @@ fun ProfileMedalsScreen(
                                     }
                                 }
                             }
+                        }
+                            ScrollEdgeButtons(
+                                listState = listState,
+                                bottomPadding = 16.dp + LocalBottomInset.current,
+                            )
                         }
                     }
                 }
@@ -1369,18 +1390,21 @@ fun ProfileLoveScreen(
                         }
                     }
                     else -> {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding =
-                                PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = LocalTopInset.current + 16.dp,
-                                    bottom = LocalBottomInset.current + 16.dp,
-                                ),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            itemsIndexed(users, key = { i, u -> "${u.userId}:$i" }) { index, user ->
+                        val listState = rememberLazyListState()
+                        Box(Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                                contentPadding =
+                                    PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = LocalTopInset.current + 16.dp,
+                                        bottom = LocalBottomInset.current + 16.dp,
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                itemsIndexed(users, key = { i, u -> "${u.userId}:$i" }) { index, user ->
                                 val shape = groupedItemShape(index, users.size)
                                 Row(
                                     Modifier
@@ -1428,6 +1452,11 @@ fun ProfileLoveScreen(
                                     }
                                 }
                             }
+                        }
+                            ScrollEdgeButtons(
+                                listState = listState,
+                                bottomPadding = 16.dp + LocalBottomInset.current,
+                            )
                         }
                     }
                 }
