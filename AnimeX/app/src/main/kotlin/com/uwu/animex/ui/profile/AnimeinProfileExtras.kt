@@ -8,16 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -25,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -57,10 +53,13 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.FloatingGlassButton
+import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -73,6 +72,8 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
+import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.Gallery
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.Star
@@ -101,6 +102,7 @@ fun ProfileGalleryScreen(
     var error by remember(resolvedTargetId) { mutableStateOf<String?>(null) }
     var items by remember(resolvedTargetId) { mutableStateOf<List<AnimeinProfileGalleryItem>>(emptyList()) }
     var filterTab by remember(resolvedTargetId) { mutableIntStateOf(0) } // 0=All, 1=Posters, 2=Covers
+    var filterMenuOpen by remember { mutableStateOf(false) }
 
     fun load(isPullRefresh: Boolean) {
         if (resolvedTargetId.isBlank()) {
@@ -131,6 +133,13 @@ fun ProfileGalleryScreen(
             }
         }
 
+    val filterOptions =
+        listOf(
+            0 to AppStrings.get(R.string.str_gallery_all),
+            1 to AppStrings.get(R.string.str_gallery_posters),
+            2 to AppStrings.get(R.string.str_gallery_covers),
+        )
+
     Scaffold(
         topBar = {
             FloatingTopBar(
@@ -143,6 +152,49 @@ fun ProfileGalleryScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                },
+                trailingButton = {
+                    Box {
+                        FloatingGlassButton(
+                            contentDescription = "Filter",
+                            onClick = hapticClick { filterMenuOpen = true },
+                            backdrop = backdrop,
+                            size = 56.dp,
+                        ) {
+                            Icon(
+                                imageVector = SolarIcons.LineDuotone.Filter.imageVector,
+                                contentDescription = null,
+                                tint = if (filterTab != 0) cs.primary else cs.onSurface,
+                            )
+                        }
+                        AppDropdownMenu(
+                            expanded = filterMenuOpen,
+                            onDismissRequest = { filterMenuOpen = false },
+                        ) {
+                            filterOptions.forEach { (index, label) ->
+                                val selected = filterTab == index
+                                FloatingGlassMenuItem(
+                                    text = { Text(label) },
+                                    trailingIcon =
+                                        if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                    contentDescription = null,
+                                                    tint = cs.primary,
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                    onClick = {
+                                        filterMenuOpen = false
+                                        filterTab = index
+                                    },
+                                )
+                            }
+                        }
+                    }
                 },
             )
         },
@@ -167,6 +219,14 @@ fun ProfileGalleryScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                    filtered.isEmpty() -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            AnimatedEmptyState(
+                                icon = SolarIcons.LineDuotone.Gallery.imageVector,
+                                title = AppStrings.get(R.string.str_profile_gallery_empty),
+                            )
+                        }
+                    }
                     else -> {
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
@@ -181,84 +241,52 @@ fun ProfileGalleryScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            item(span = { GridItemSpan(maxLineSpan) }, key = "filter-chips") {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(bottom = 4.dp),
+                            items(filtered, key = { "${it.type}:${it.id}" }) { item ->
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .aspectRatio(if (item.type == "cover") 16f / 10f else 0.72f)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .background(cs.surfaceContainerHigh)
+                                        .hapticClick {
+                                            if (item.movieId.isNotBlank()) {
+                                                onOpenDetail(item.movieId)
+                                            }
+                                        },
                                 ) {
-                                    FilterChip(
-                                        selected = filterTab == 0,
-                                        onClick = { filterTab = 0 },
-                                        label = { Text(AppStrings.get(R.string.str_gallery_all)) },
+                                    SteadyAsyncImage(
+                                        model = item.image,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
                                     )
-                                    FilterChip(
-                                        selected = filterTab == 1,
-                                        onClick = { filterTab = 1 },
-                                        label = { Text(AppStrings.get(R.string.str_gallery_posters)) },
-                                    )
-                                    FilterChip(
-                                        selected = filterTab == 2,
-                                        onClick = { filterTab = 2 },
-                                        label = { Text(AppStrings.get(R.string.str_gallery_covers)) },
-                                    )
-                                }
-                            }
-                            if (filtered.isEmpty()) {
-                                item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
-                                    AnimatedEmptyState(
-                                        icon = SolarIcons.LineDuotone.Gallery.imageVector,
-                                        title = AppStrings.get(R.string.str_profile_gallery_empty),
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                                    )
-                                }
-                            } else {
-                                items(filtered, key = { "${it.type}:${it.id}" }) { item ->
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(if (item.type == "cover") 16f / 10f else 0.72f)
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .background(cs.surfaceContainerHigh)
-                                            .hapticClick {
-                                                if (item.movieId.isNotBlank()) {
-                                                    onOpenDetail(item.movieId)
-                                                }
-                                            },
-                                    ) {
-                                        SteadyAsyncImage(
-                                            model = item.image,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
-                                        if (item.adminChoice) {
-                                            Surface(
-                                                color = cs.primary,
-                                                shape = CircleShape,
-                                                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                                            ) {
-                                                Icon(
-                                                    SolarIcons.LineDuotone.Star.imageVector,
-                                                    contentDescription = null,
-                                                    tint = cs.onPrimary,
-                                                    modifier = Modifier.padding(4.dp).size(12.dp),
-                                                )
-                                            }
+                                    if (item.adminChoice) {
+                                        Surface(
+                                            color = cs.primary,
+                                            shape = CircleShape,
+                                            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                                        ) {
+                                            Icon(
+                                                SolarIcons.LineDuotone.Star.imageVector,
+                                                contentDescription = null,
+                                                tint = cs.onPrimary,
+                                                modifier = Modifier.padding(4.dp).size(12.dp),
+                                            )
                                         }
-                                        if (item.point > 0) {
-                                            Surface(
-                                                color = cs.surface.copy(alpha = 0.82f),
-                                                shape = CircleShape,
-                                                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                                            ) {
-                                                Text(
-                                                    "${item.point} pts",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = cs.onSurface,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                                )
-                                            }
+                                    }
+                                    if (item.point > 0) {
+                                        Surface(
+                                            color = cs.surface.copy(alpha = 0.82f),
+                                            shape = CircleShape,
+                                            modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                                        ) {
+                                            Text(
+                                                "${item.point} pts",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = cs.onSurface,
+                                                fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            )
                                         }
                                     }
                                 }
@@ -452,6 +480,7 @@ fun ProfileLoveScreen(
     val backdrop = rememberBlurBackdrop()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) } // 0=lopers (who loved me), 1=loping (who I loved)
+    var filterMenuOpen by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var refreshing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -471,6 +500,12 @@ fun ProfileLoveScreen(
 
     LaunchedEffect(tab) { load(tab, isPullRefresh = false) }
 
+    val tabOptions =
+        listOf(
+            0 to AppStrings.get(R.string.str_profile_love_received),
+            1 to AppStrings.get(R.string.str_profile_love_given),
+        )
+
     Scaffold(
         topBar = {
             FloatingTopBar(
@@ -484,6 +519,49 @@ fun ProfileLoveScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                trailingButton = {
+                    Box {
+                        FloatingGlassButton(
+                            contentDescription = "Filter",
+                            onClick = hapticClick { filterMenuOpen = true },
+                            backdrop = backdrop,
+                            size = 56.dp,
+                        ) {
+                            Icon(
+                                imageVector = SolarIcons.LineDuotone.Filter.imageVector,
+                                contentDescription = null,
+                                tint = if (tab != 0) cs.primary else cs.onSurface,
+                            )
+                        }
+                        AppDropdownMenu(
+                            expanded = filterMenuOpen,
+                            onDismissRequest = { filterMenuOpen = false },
+                        ) {
+                            tabOptions.forEach { (index, label) ->
+                                val selected = tab == index
+                                FloatingGlassMenuItem(
+                                    text = { Text(label) },
+                                    trailingIcon =
+                                        if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                    contentDescription = null,
+                                                    tint = cs.primary,
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                    onClick = {
+                                        filterMenuOpen = false
+                                        tab = index
+                                    },
+                                )
+                            }
+                        }
+                    }
+                },
             )
         },
         containerColor = screenContainerColor(),
@@ -494,65 +572,39 @@ fun ProfileLoveScreen(
                 onRefresh = { load(tab, isPullRefresh = true) },
                 modifier = Modifier.fillMaxSize(),
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding =
-                        PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = LocalTopInset.current + 8.dp,
-                            bottom = LocalBottomInset.current + 16.dp,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    item(key = "love-tabs") {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(bottom = 8.dp),
-                        ) {
-                            FilterChip(
-                                selected = tab == 0,
-                                onClick = { tab = 0 },
-                                label = { Text(AppStrings.get(R.string.str_profile_love_received)) },
-                            )
-                            FilterChip(
-                                selected = tab == 1,
-                                onClick = { tab = 1 },
-                                label = { Text(AppStrings.get(R.string.str_profile_love_given)) },
+                when {
+                    loading && users.isEmpty() -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            AppLoadingIndicator()
+                        }
+                    }
+                    error != null && users.isEmpty() -> {
+                        ErrorState(
+                            message = error ?: AppStrings.get(R.string.str_server_returned_error),
+                            onRetry = { load(tab, isPullRefresh = false) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    users.isEmpty() -> {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            AnimatedEmptyState(
+                                icon = SolarIcons.LineDuotone.Heart.imageVector,
+                                title = AppStrings.get(R.string.str_profile_love_empty),
                             )
                         }
                     }
-
-                    when {
-                        loading && users.isEmpty() -> {
-                            item(key = "loading") {
-                                Box(
-                                    Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    AppLoadingIndicator()
-                                }
-                            }
-                        }
-                        error != null && users.isEmpty() -> {
-                            item(key = "error") {
-                                ErrorState(
-                                    message = error ?: AppStrings.get(R.string.str_server_returned_error),
-                                    onRetry = { load(tab, isPullRefresh = false) },
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                                )
-                            }
-                        }
-                        users.isEmpty() -> {
-                            item(key = "empty") {
-                                AnimatedEmptyState(
-                                    icon = SolarIcons.LineDuotone.Heart.imageVector,
-                                    title = AppStrings.get(R.string.str_profile_love_empty),
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                                )
-                            }
-                        }
-                        else -> {
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding =
+                                PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = LocalTopInset.current + 8.dp,
+                                    bottom = LocalBottomInset.current + 16.dp,
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
                             itemsIndexed(users, key = { i, u -> "${u.userId}:$i" }) { index, user ->
                                 val shape = groupedItemShape(index, users.size)
                                 Row(
