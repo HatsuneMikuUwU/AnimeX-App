@@ -1010,7 +1010,7 @@ fun ProfileGalleryScreen(
                                 PaddingValues(
                                     start = 16.dp,
                                     end = 16.dp,
-                                    top = LocalTopInset.current + 8.dp,
+                                    top = LocalTopInset.current + 16.dp,
                                     bottom = LocalBottomInset.current + 16.dp,
                                 ),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1164,7 +1164,7 @@ fun ProfileMedalsScreen(
                                 PaddingValues(
                                     start = 16.dp,
                                     end = 16.dp,
-                                    top = LocalTopInset.current + 8.dp,
+                                    top = LocalTopInset.current + 16.dp,
                                     bottom = LocalBottomInset.current + 16.dp,
                                 ),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1375,7 +1375,7 @@ fun ProfileLoveScreen(
                                 PaddingValues(
                                     start = 16.dp,
                                     end = 16.dp,
-                                    top = LocalTopInset.current + 8.dp,
+                                    top = LocalTopInset.current + 16.dp,
                                     bottom = LocalBottomInset.current + 16.dp,
                                 ),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
