@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -33,6 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -196,7 +198,7 @@ fun ExpressiveToggleChip(
     ToggleButton(
         checked = selected,
         onCheckedChange = { hapticOnClick() },
-        modifier = modifier,
+        modifier = modifier.height(FilterChipDefaults.Height),
         enabled = enabled,
         colors =
             ToggleButtonDefaults.colors(
@@ -205,18 +207,32 @@ fun ExpressiveToggleChip(
                 checkedContainerColor = MaterialTheme.colorScheme.primary,
                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
             ),
+        contentPadding =
+            PaddingValues(
+                start = if (selected) 8.dp else 12.dp,
+                end = if (count != null) 8.dp else 12.dp,
+                top = 0.dp,
+                bottom = 0.dp,
+            ),
     ) {
         if (selected) {
             Icon(
                 SolarIcons.LineDuotone.CheckCircle.imageVector,
                 contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize),
+                modifier = Modifier.size(FilterChipDefaults.IconSize),
             )
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Spacer(Modifier.width(6.dp))
         }
-        Text(label, fontWeight = FontWeight.Bold)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (count != null) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
             CountBadge(
                 count = count,
                 containerColor =
