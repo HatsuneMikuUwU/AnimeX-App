@@ -5,6 +5,11 @@ on:
     branches: [ main, master ]
     tags: [ 'v*' ]
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
+      - 'LICENSE*'
   workflow_dispatch:
     inputs:
       tag:
@@ -17,30 +22,35 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 45
-    permissions:
-      contents: read
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       REQUIRE_RELEASE_KEYSTORE: ${{ (startsWith(github.ref, 'refs/tags/v') || (inputs.tag != null && inputs.tag != '')) && 'true' || 'false' }}
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v6
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 9.9.4
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Write google-services.json (FCM)
         working-directory: AnimeX
@@ -58,12 +68,12 @@ jobs:
         working-directory: AnimeX
         run: echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
 
-      - name: Unit tests
+      - name: Run unit tests
         if: ${{ inputs.run_tests == true }}
         working-directory: AnimeX
         run: gradle testDebugUnitTest --stacktrace
 
-      - name: Build APK (release)
+      - name: Build release APK
         working-directory: AnimeX
         env:
           KEYSTORE_FILE: release.keystore
@@ -82,33 +92,42 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: gradle assembleRelease --stacktrace
 
-      - name: Remove keystore and Firebase config
+      - name: Clean up sensitive build files
         if: always()
         working-directory: AnimeX
         run: rm -f app/release.keystore app/google-services.json
 
-      - uses: actions/upload-artifact@v7
+      - name: Upload release APK artifact
+        uses: actions/upload-artifact@v7
         with:
           name: animex-release
           path: AnimeX/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v') || (inputs.tag != null && inputs.tag != '')
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     env:
       FCM_PROJECT_ID: ${{ secrets.FCM_PROJECT_ID }}
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout FCM script
+        if: env.FCM_PROJECT_ID != ''
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
 
-      - uses: actions/download-artifact@v8
+      - name: Download release APK artifact
+        uses: actions/download-artifact@v8
         with:
           name: animex-release
           path: dist
 
-      - name: Upload to GitHub Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
@@ -120,8 +139,9 @@ jobs:
         if: env.FCM_PROJECT_ID != ''
         run: sleep 120
 
-      - uses: actions/setup-python@v7
+      - name: Set up Python
         if: env.FCM_PROJECT_ID != ''
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -132,5 +152,5 @@ jobs:
           FCM_TYPE: app_update
           NEW_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          pip install cryptography
+          pip install --quiet --disable-pip-version-check cryptography
           python3 .github/scripts/send_fcm.py
