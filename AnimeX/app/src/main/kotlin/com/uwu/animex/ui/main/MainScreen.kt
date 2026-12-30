@@ -632,7 +632,7 @@ fun MainScreen(
                                         },
                                         onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
                                         onOpenUser = { uid, uname, avatar ->
-                                            searchOpen = false
+                                            closeSearch()
                                             onOpenUser(uid, uname, avatar)
                                         },
                                         onOpenSuggestion = { movie ->

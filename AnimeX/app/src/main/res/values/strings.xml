@@ -1573,6 +1573,9 @@
     <string name="str_profile_love_empty">No users in this list yet</string>
     <string name="str_profile_love_received">Loved You</string>
     <string name="str_profile_love_given">You Loved</string>
+    <string name="str_search_episode">Search episode</string>
+    <string name="str_search_episode_hint">Search episode number…</string>
+    <string name="str_search_episode_empty">No matching episodes</string>
     <string name="str_claim_bonus">Claim Bonus</string>
     <string name="str_claim_all_bonus">Claim All</string>
     <string name="str_bonus_claimed">Claimed</string>

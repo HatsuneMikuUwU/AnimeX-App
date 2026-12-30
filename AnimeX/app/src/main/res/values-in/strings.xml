@@ -1572,6 +1572,9 @@
     <string name="str_profile_love_empty">Belum ada pengguna di daftar ini</string>
     <string name="str_profile_love_received">Pemberi Love</string>
     <string name="str_profile_love_given">Kamu Beri Love</string>
+    <string name="str_search_episode">Cari episode</string>
+    <string name="str_search_episode_hint">Cari nomor episode…</string>
+    <string name="str_search_episode_empty">Episode tidak ditemukan</string>
     <string name="str_claim_bonus">Klaim Bonus</string>
     <string name="str_claim_all_bonus">Klaim Semua</string>
     <string name="str_bonus_claimed">Diklaim</string>

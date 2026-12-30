@@ -4,12 +4,29 @@ package com.uwu.animex.ui.detail
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -27,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +55,9 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.anilist.AniListTracker
+import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.TenraiEpisodeFlags
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
@@ -54,6 +74,9 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Trailer
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.character.CharacterListTab
+import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -68,7 +91,9 @@ import com.uwu.animex.ui.player.rememberExternalLauncher
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
 import io.github.wolfeleo2.solaricons.lineduotone.RefreshSquare
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -115,6 +140,9 @@ internal fun EpisodeListContent(
     characterState: LazyListState,
     episodeSort: EpisodeSort,
     onEpisodeSortChange: (EpisodeSort) -> Unit,
+    episodeSearchExpanded: Boolean = false,
+    episodeQuery: String = "",
+    onCloseEpisodeSearch: () -> Unit = {},
     onEpisodeCount: (Int) -> Unit,
     onUnwatchedCount: (Int) -> Unit = {},
     syncedWatched: Int? = null,
@@ -651,13 +679,24 @@ internal fun EpisodeListContent(
 
     val episodeFallbackImage =
         movie?.image_cover?.takeIf { it.isNotBlank() } ?: movie?.image_poster?.takeIf { it.isNotBlank() }
-    HorizontalPager(
-        state = pagerState,
-        userScrollEnabled = true,
-        overscrollEffect = null,
-        beyondViewportPageCount = 1,
-        modifier = modifier.fillMaxSize(),
-    ) { currentTab ->
+    Box(modifier = modifier.fillMaxSize()) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = !episodeSearchExpanded,
+            enter =
+                fadeIn(tween(220, delayMillis = 60, easing = LinearOutSlowInEasing)) +
+                    scaleIn(tween(280, easing = AppMotion.EaseOutQuint), initialScale = 0.96f),
+            exit =
+                fadeOut(tween(110, easing = FastOutLinearInEasing)) +
+                    scaleOut(tween(180, easing = FastOutLinearInEasing), targetScale = 0.96f),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                userScrollEnabled = true,
+                overscrollEffect = null,
+                beyondViewportPageCount = 1,
+                modifier = Modifier.fillMaxSize(),
+            ) { currentTab ->
         when (currentTab) {
             0 ->
                 LazyColumn(
@@ -770,6 +809,157 @@ internal fun EpisodeListContent(
                     listState = characterState,
                     modifier = Modifier.fillMaxSize(),
                 )
+        }
+    }
+
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = episodeSearchExpanded,
+            enter =
+                fadeIn(tween(220, delayMillis = 50, easing = LinearOutSlowInEasing)) +
+                    slideInVertically(tween(280, easing = AppMotion.EaseOutQuint)) { it / 16 },
+            exit =
+                fadeOut(tween(110, easing = FastOutLinearInEasing)) +
+                    slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 16 },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            val allLoadedEpisodes =
+                remember(episodes, oldestEps) {
+                    (episodes + oldestEps).distinctBy { it.id ?: "${it.index}-${it.title}" }
+                }
+            EpisodeSearchBody(
+                movieId = movie?.id ?: id,
+                query = episodeQuery,
+                episodes = allLoadedEpisodes,
+                aniZip = aniZip,
+                episodeFlags = episodeFlags,
+                episodeFallbackImage = episodeFallbackImage,
+                malWatched = malWatched,
+                onDownload = { download(it) },
+                onLongClick = { ep -> actionEp = ep },
+                onPlay = { ep ->
+                    onCloseEpisodeSearch()
+                    play(ep)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun EpisodeSearchBody(
+    movieId: String,
+    query: String,
+    episodes: List<Episode>,
+    aniZip: AniZipInfo?,
+    episodeFlags: TenraiEpisodeFlags,
+    episodeFallbackImage: String?,
+    malWatched: Int?,
+    onDownload: (Episode) -> Unit,
+    onLongClick: (Episode) -> Unit,
+    onPlay: (Episode) -> Unit,
+) {
+    var remoteMatch by remember(movieId) { mutableStateOf<Episode?>(null) }
+    var searchingRemote by remember(movieId) { mutableStateOf(false) }
+
+    val localMatches =
+        remember(episodes, query) {
+            val q = query.trim()
+            if (q.isEmpty()) {
+                episodes
+            } else {
+                val exact = mutableListOf<Episode>()
+                val partial = mutableListOf<Episode>()
+                for (ep in episodes) {
+                    val idx = ep.index?.trim().orEmpty()
+                    when {
+                        idx.equals(q, ignoreCase = true) -> exact += ep
+                        idx.contains(q, ignoreCase = true) -> partial += ep
+                    }
+                }
+                exact + partial
+            }
+        }
+
+    val hasExactLocal =
+        remember(localMatches, query) {
+            val q = query.trim()
+            q.isNotEmpty() && localMatches.any { it.index?.trim().equals(q, ignoreCase = true) }
+        }
+
+    LaunchedEffect(movieId, query, hasExactLocal) {
+        val q = query.trim()
+        remoteMatch = null
+        if (q.isBlank() || hasExactLocal || q.toDoubleOrNull() == null) {
+            searchingRemote = false
+            return@LaunchedEffect
+        }
+        searchingRemote = true
+        delay(300L)
+        remoteMatch = runSuspendCatching { Api.findEpisode(movieId, q) }.getOrNull()
+        searchingRemote = false
+    }
+
+    val results =
+        remember(localMatches, remoteMatch) {
+            val r = remoteMatch
+            if (r != null && localMatches.none { it.id == r.id }) {
+                listOf(r) + localMatches
+            } else {
+                localMatches
+            }
+        }
+
+    val bottomInset =
+        WindowInsets.navigationBars
+            .union(WindowInsets.ime)
+            .asPaddingValues()
+            .calculateBottomPadding()
+    val topInset = if (isLandscape()) 72.dp else LocalTopInset.current + 16.dp
+
+    when {
+        searchingRemote && results.isEmpty() -> {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(top = topInset, bottom = bottomInset),
+                contentAlignment = Alignment.Center,
+            ) {
+                AppLoadingIndicator()
+            }
+        }
+        results.isEmpty() -> {
+            AnimatedEmptyState(
+                icon = SolarIcons.LineDuotone.MagnifierSlash.imageVector,
+                title = AppStrings.get(R.string.str_search_episode_empty),
+                modifier = Modifier.fillMaxSize().padding(top = topInset, bottom = bottomInset),
+            )
+        }
+        else -> {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                contentPadding = PaddingValues(top = topInset, bottom = bottomInset + 16.dp),
+            ) {
+                items(
+                    results,
+                    key = { it.id ?: "${it.index}-${it.title}" },
+                    contentType = { "episode-search" },
+                ) { ep ->
+                    val epNum = ep.index?.trim()?.toIntOrNull()
+                    val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
+                        .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
+                    EpisodeRow(
+                        ep,
+                        fallbackImage = episodeFallbackImage,
+                        download = epDownload,
+                        malWatched = malWatched,
+                        onDownload = { onDownload(ep) },
+                        onLongClick = { onLongClick(ep) },
+                        meta = epNum?.let { aniZip?.episodes?.get(it) },
+                        isFiller = episodeFlags.isFiller(epNum),
+                        isRecap = episodeFlags.isRecap(epNum),
+                        modifier = Modifier,
+                    ) { onPlay(ep) }
+                }
+            }
         }
     }
 }

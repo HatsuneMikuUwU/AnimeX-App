@@ -3,9 +3,21 @@
 package com.uwu.animex.ui.detail
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,18 +26,28 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
@@ -40,12 +62,23 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -62,6 +95,7 @@ import com.uwu.animex.data.anilist.AniListLibrary
 import com.uwu.animex.data.api.TitleNoise
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Bookmarks
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.WatchStatus
@@ -99,22 +133,30 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.label
+import com.uwu.animex.ui.common.rememberHapticAction
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.common.stableNavBarBottomPadding
+import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
 import com.uwu.animex.ui.navigation.NotificationRouter
 import com.uwu.animex.ui.navigation.rememberMainPagerState
+import com.uwu.animex.ui.theme.GlassStyle
 import com.uwu.animex.ui.theme.LocalWindowLayoutInfo
+import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.tracker.TrackerEditSheet
 import com.uwu.animex.ui.viewmodel.DetailViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeft
 import io.github.wolfeleo2.solaricons.lineduotone.Bell
 import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
+import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Layers
+import io.github.wolfeleo2.solaricons.lineduotone.Magnifier
 import io.github.wolfeleo2.solaricons.lineduotone.PenNewSquare
 import io.github.wolfeleo2.solaricons.lineduotone.Repeat
 import io.github.wolfeleo2.solaricons.lineduotone.Share
@@ -274,6 +316,36 @@ fun DetailScreen(
         sortPrefs.edit().putString(id, s.name).apply()
     }
     var showSortSheet by remember(id) { mutableStateOf(false) }
+    var episodeSearchExpanded by rememberSaveable(id) { mutableStateOf(false) }
+    val episodeQueryState = rememberTextFieldState()
+    var episodeQuery by rememberSaveable(id) { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val searchExpandHaptic = rememberHapticAction()
+    val appearance by Appearance.state.collectAsStateWithLifecycle()
+    val statusBarTop = stableStatusBarTopPadding()
+
+    LaunchedEffect(episodeSearchExpanded) {
+        if (episodeSearchExpanded) {
+            searchExpandHaptic()
+        }
+    }
+    LaunchedEffect(episodeQueryState) {
+        snapshotFlow { episodeQueryState.text.toString() }.collect { episodeQuery = it }
+    }
+
+    fun closeEpisodeSearch() {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        episodeQueryState.clearText()
+        episodeQuery = ""
+        episodeSearchExpanded = false
+    }
+
+    fun clearEpisodeSearch() {
+        episodeQueryState.clearText()
+        episodeQuery = ""
+    }
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
 
     LaunchedEffect(episodeCount, alerts) {
@@ -375,9 +447,12 @@ fun DetailScreen(
     val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
     NavigationBackHandler(
         state = tabBackEventState,
-        isBackEnabled = isTopEntry && tab != 0,
+        isBackEnabled = isTopEntry && !episodeSearchExpanded && tab != 0,
         onBackCompleted = { mainPagerState.animateToPage(0) },
     )
+    BackHandler(enabled = isTopEntry && episodeSearchExpanded) {
+        closeEpisodeSearch()
+    }
 
     Row(Modifier.fillMaxSize()) {
         if (landscape && state !is UiState.Error) {
@@ -448,6 +523,9 @@ fun DetailScreen(
                             characterState = characterState,
                             episodeSort = episodeSort,
                             onEpisodeSortChange = { setSort(it) },
+                            episodeSearchExpanded = episodeSearchExpanded,
+                            episodeQuery = episodeQuery,
+                            onCloseEpisodeSearch = { closeEpisodeSearch() },
                             onEpisodeCount = { episodeCount = it },
                             onUnwatchedCount = { unwatchedCount = it },
                             syncedWatched = syncedWatched,
@@ -474,36 +552,60 @@ fun DetailScreen(
                     }
                 }
             }
-            ScrollEdgeButtons(
-                listState =
-                    when (tab) {
-                        0 -> infoState
-                        1 -> episodeState
-                        2 -> seasonState
-                        else -> characterState
-                    },
-                backdrop = backdrop,
-                bottomPadding = 96.dp + LocalBottomInset.current,
-            )
-            if (showBar) {
-                FloatingTabBarOverlay(
-                    items = detailTabs,
-                    selectedIndex = { tab },
-                    onSelected = { if (state is UiState.Ready) mainPagerState.animateToPage(it) },
+            if (!episodeSearchExpanded) {
+                ScrollEdgeButtons(
+                    listState =
+                        when (tab) {
+                            0 -> infoState
+                            1 -> episodeState
+                            2 -> seasonState
+                            else -> characterState
+                        },
                     backdrop = backdrop,
-                    label = { it.label },
-                    icon = { item, i ->
-                        TabBadge(if (i == 1) episodeBadge else 0) {
-                            AnimatedNavIcon(tab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
-                        }
-                    },
+                    bottomPadding = 96.dp + LocalBottomInset.current,
                 )
             }
+            if (showBar) {
+                AnimatedVisibility(
+                    visible = !episodeSearchExpanded,
+                    enter =
+                        fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) +
+                            slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 },
+                    exit =
+                        fadeOut(tween(120, easing = FastOutLinearInEasing)) +
+                            slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        FloatingTabBarOverlay(
+                            items = detailTabs,
+                            selectedIndex = { tab },
+                            onSelected = { if (state is UiState.Ready) mainPagerState.animateToPage(it) },
+                            backdrop = backdrop,
+                            label = { it.label },
+                            icon = { item, i ->
+                                TabBadge(if (i == 1) episodeBadge else 0) {
+                                    AnimatedNavIcon(tab == i, item.icon, item.label, selectedIcon = item.selectedIcon)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
 
+            AnimatedVisibility(
+                visible = !episodeSearchExpanded,
+                enter =
+                    fadeIn(tween(200, delayMillis = 80, easing = LinearOutSlowInEasing)) +
+                        scaleIn(tween(260, easing = AppMotion.EaseOutQuint), initialScale = 0.94f),
+                exit =
+                    fadeOut(tween(120, easing = FastOutLinearInEasing)) +
+                        scaleOut(tween(180, easing = FastOutLinearInEasing), targetScale = 0.94f),
+                modifier = Modifier.align(Alignment.TopCenter),
+            ) {
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = onBack,
-                modifier = Modifier.align(Alignment.TopCenter),
                 actions = {
                     val ready = movie != null
                     val alertKey =
@@ -695,8 +797,112 @@ fun DetailScreen(
                     }
                 },
             )
+            }
+            AnimatedVisibility(
+                visible = episodeSearchExpanded,
+                enter =
+                    fadeIn(tween(200, delayMillis = 50, easing = LinearOutSlowInEasing)) +
+                        scaleIn(tween(260, easing = AppMotion.EaseOutQuint), initialScale = 0.94f),
+                exit =
+                    fadeOut(tween(120, easing = FastOutLinearInEasing)) +
+                        scaleOut(tween(180, easing = FastOutLinearInEasing), targetScale = 0.94f),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(top = if (landscape) 8.dp else statusBarTop + 8.dp)
+                        .padding(horizontal = 16.dp),
+            ) {
+                val searchFocusRequester = remember { FocusRequester() }
+                val searchGlassStyle =
+                    if (landscape) GlassStyle.Flat else resolveGlassStyle(backdrop, appearance.barEffect)
+                val searchSubmitHaptic = rememberHapticAction()
+                LaunchedEffect(Unit) {
+                    searchFocusRequester.requestFocus()
+                    keyboardController?.show()
+                }
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .barGlass(
+                                style = searchGlassStyle,
+                                backdrop = if (landscape) null else backdrop,
+                                shape = CircleShape,
+                                container = MaterialTheme.colorScheme.surfaceContainer,
+                                drawFlatBackground = true,
+                            ).clip(CircleShape)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                            ) {
+                                searchFocusRequester.requestFocus()
+                                keyboardController?.show()
+                            }.padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = hapticClick { closeEpisodeSearch() },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            SolarIcons.LineDuotone.ArrowLeft.imageVector,
+                            contentDescription = AppStrings.get(R.string.str_back),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    BasicTextField(
+                        state = episodeQueryState,
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .padding(start = 4.dp, end = if (episodeQuery.isNotEmpty()) 4.dp else 12.dp)
+                                .focusRequester(searchFocusRequester),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                        keyboardOptions =
+                            KeyboardOptions(
+                                keyboardType = KeyboardType.Decimal,
+                                imeAction = ImeAction.Search,
+                            ),
+                        onKeyboardAction = {
+                            searchSubmitHaptic()
+                            focusManager.clearFocus(force = true)
+                            keyboardController?.hide()
+                        },
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        decorator = { innerTextField ->
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                if (episodeQueryState.text.isEmpty()) {
+                                    Text(
+                                        AppStrings.get(R.string.str_search_episode_hint),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                innerTextField()
+                            }
+                        },
+                    )
+                    if (episodeQuery.isNotEmpty()) {
+                        IconButton(
+                            onClick = hapticClick { clearEpisodeSearch() },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                SolarIcons.LineDuotone.CloseCircle.imageVector,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            }
             androidx.compose.animation.AnimatedVisibility(
-                visible = movie != null,
+                visible = movie != null && !episodeSearchExpanded && (tab == 0 || (!isWaitingStatus && tab == 1)),
                 enter = AppMotion.popEnter(),
                 exit = AppMotion.popExit(),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = navBottom + 16.dp),
@@ -755,46 +961,62 @@ fun DetailScreen(
                                 )
                             }
                         }
-                        ExtendedFloatingActionButton(
-                            onClick = hapticClick { showStatusSheet = true },
-                            expanded = fabExpanded,
-                            shape = RoundedCornerShape(16.dp),
-                            icon = {
-                                val motion = MaterialTheme.motionScheme
-                                AnimatedContent(
-                                    targetState = status to rewatching,
-                                    transitionSpec = { AppMotion.crossfade(motion) },
-                                    label = "fab-status-icon",
-                                ) { (s, rw) ->
+                        if (tab == 0) {
+                            ExtendedFloatingActionButton(
+                                onClick = hapticClick { showStatusSheet = true },
+                                expanded = fabExpanded,
+                                shape = RoundedCornerShape(16.dp),
+                                icon = {
+                                    val motion = MaterialTheme.motionScheme
+                                    AnimatedContent(
+                                        targetState = status to rewatching,
+                                        transitionSpec = { AppMotion.crossfade(motion) },
+                                        label = "fab-status-icon",
+                                    ) { (s, rw) ->
+                                        Icon(
+                                            if (rw) {
+                                                SolarIcons.LineDuotone.Repeat.imageVector
+                                            } else {
+                                                s?.icon
+                                                    ?: SolarIcons.LineDuotone.Bookmark.imageVector
+                                            },
+                                            contentDescription = null,
+                                        )
+                                    }
+                                },
+                                text = {
+                                    val motion = MaterialTheme.motionScheme
+                                    AnimatedContent(
+                                        targetState = status to rewatching,
+                                        transitionSpec = { AppMotion.crossfade(motion) },
+                                        label = "fab-status-text",
+                                    ) { (s, rw) ->
+                                        Text(
+                                            if (rw) {
+                                                AppStrings.get(R.string.str_rewatching)
+                                            } else {
+                                                s?.label
+                                                    ?: AppStrings.get(R.string.str_set_status)
+                                            },
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                        if (!isWaitingStatus && tab == 1) {
+                            ExtendedFloatingActionButton(
+                                onClick = hapticClick { episodeSearchExpanded = true },
+                                expanded = fabExpanded,
+                                shape = RoundedCornerShape(16.dp),
+                                icon = {
                                     Icon(
-                                        if (rw) {
-                                            SolarIcons.LineDuotone.Repeat.imageVector
-                                        } else {
-                                            s?.icon
-                                                ?: SolarIcons.LineDuotone.Bookmark.imageVector
-                                        },
+                                        SolarIcons.LineDuotone.Magnifier.imageVector,
                                         contentDescription = null,
                                     )
-                                }
-                            },
-                            text = {
-                                val motion = MaterialTheme.motionScheme
-                                AnimatedContent(
-                                    targetState = status to rewatching,
-                                    transitionSpec = { AppMotion.crossfade(motion) },
-                                    label = "fab-status-text",
-                                ) { (s, rw) ->
-                                    Text(
-                                        if (rw) {
-                                            AppStrings.get(R.string.str_rewatching)
-                                        } else {
-                                            s?.label
-                                                ?: AppStrings.get(R.string.str_set_status)
-                                        },
-                                    )
-                                }
-                            },
-                        )
+                                },
+                                text = { Text(AppStrings.get(R.string.str_search_episode)) },
+                            )
+                        }
                     }
                 }
             }
