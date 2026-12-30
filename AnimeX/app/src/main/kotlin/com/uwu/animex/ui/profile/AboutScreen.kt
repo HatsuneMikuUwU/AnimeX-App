@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -208,14 +209,18 @@ fun AboutScreen(
                         .verticalScroll(scrollState)
                         .padding(horizontal = 16.dp),
                 ) {
-                    Spacer(Modifier.height(8.dp + LocalTopInset.current))
-                    AboutHero()
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(16.dp + LocalTopInset.current))
+                    AboutHero(
+                        onOpenUpdate = onOpenUpdate,
+                        onOpenReleases = { uri.openUri("$REPO_URL/releases/latest") },
+                        onOpenSource = { uri.openUri(REPO_URL) },
+                    )
+                    Spacer(Modifier.height(14.dp))
                     HighlightGrid()
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(20.dp))
                     SectionTitle(AppStrings.get(R.string.str_links))
                     LinkGroup(links)
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(24.dp))
                     SectionTitle(AppStrings.get(R.string.str_built_with))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -223,7 +228,7 @@ fun AboutScreen(
                     ) {
                         STACK.forEach { StackPill(it) }
                     }
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(24.dp))
                     DisclaimerCard()
                     Spacer(Modifier.height(24.dp))
                     Row(
@@ -258,50 +263,104 @@ fun AboutScreen(
 }
 
 @Composable
-private fun AboutHero() {
+private fun AboutHero(
+    onOpenUpdate: () -> Unit,
+    onOpenReleases: () -> Unit,
+    onOpenSource: () -> Unit,
+) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val appIcon by AppIconManager.selected.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { AppIconManager.syncFromSystem(context) }
-    Column(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val heroActions =
+        listOf(
+            ProfileHeroAction(
+                label = AppStrings.get(R.string.str_check_for_updates),
+                icon = SolarIcons.LineDuotone.SmartphoneUpdate.imageVector,
+                primary = true,
+                onClick = onOpenUpdate,
+            ),
+            ProfileHeroAction(
+                label = AppStrings.get(R.string.str_releases),
+                icon = SolarIcons.LineDuotone.StarShine.imageVector,
+                onClick = onOpenReleases,
+            ),
+            ProfileHeroAction(
+                label = "GitHub",
+                icon = SolarIcons.LineDuotone.Code.imageVector,
+                onClick = onOpenSource,
+            ),
+        )
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(32.dp),
+        color = cs.surfaceContainer,
     ) {
-        RotatingCookieFrame {
-            Image(
-                painterResource(appIcon.backgroundRes),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-            Image(
-                painterResource(appIcon.foregroundRes),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        }
-        Spacer(Modifier.height(20.dp))
-        Text(
-            "AnimeX",
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            AppStrings.get(R.string.str_watching_anime_made_easy),
-            style = MaterialTheme.typography.bodyLarge,
-            color = cs.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(16.dp))
-        Surface(shape = CircleShape, color = cs.secondaryContainer, contentColor = cs.onSecondaryContainer) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to cs.primaryContainer.copy(alpha = 0.24f),
+                            0.55f to cs.surfaceContainer,
+                        ),
+                    ).padding(horizontal = 18.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(contentAlignment = Alignment.BottomEnd) {
+                RotatingCookieFrame {
+                    Image(
+                        painterResource(appIcon.backgroundRes),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                    Image(
+                        painterResource(appIcon.foregroundRes),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = cs.primary,
+                    contentColor = cs.onPrimary,
+                ) {
+                    Text(
+                        "v${BuildConfig.VERSION_NAME}",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
             Text(
-                "v${BuildConfig.VERSION_NAME}",
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.labelLarge,
+                "AnimeX",
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
+                color = cs.onSurface,
             )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                AppStrings.get(R.string.str_watching_anime_made_easy),
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(12.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                InfoPill(icon = null, text = "Material 3 Expressive", highlighted = true)
+                InfoPill(icon = null, text = "Open Source")
+                InfoPill(icon = null, text = "Android")
+            }
+            Spacer(Modifier.height(16.dp))
+            ExpressiveConnectedButtonGroup(actions = heroActions)
         }
     }
 }
@@ -309,8 +368,6 @@ private fun AboutHero() {
 @Composable
 private fun HighlightGrid() {
     val cs = MaterialTheme.colorScheme
-    val leaning = RoundedCornerShape(topStart = 36.dp, topEnd = 12.dp, bottomEnd = 36.dp, bottomStart = 12.dp)
-    val mirrored = RoundedCornerShape(topStart = 12.dp, topEnd = 36.dp, bottomEnd = 12.dp, bottomStart = 36.dp)
     val palette =
         listOf(
             cs.primaryContainer to cs.onPrimaryContainer,
@@ -318,11 +375,11 @@ private fun HighlightGrid() {
             cs.tertiaryContainer to cs.onTertiaryContainer,
             cs.surfaceContainer to cs.onSurface,
         )
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HIGHLIGHTS.chunked(2).forEachIndexed { row, pair ->
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 pair.forEachIndexed { col, item ->
                     val i = row * 2 + col
@@ -330,7 +387,7 @@ private fun HighlightGrid() {
                         item = item,
                         container = palette[i].first,
                         content = palette[i].second,
-                        shape = if (i == 0 || i == 3) leaning else mirrored,
+                        shape = BentoTileShape,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
@@ -348,23 +405,26 @@ private fun HighlightTile(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.clip(shape).background(container).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier.clip(shape).background(container).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
-            Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(content),
+            Modifier
+                .size(44.dp)
+                .clip(MaterialShapes.Cookie9Sided.toShape())
+                .background(content.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(item.icon, contentDescription = null, tint = container)
+            Icon(item.icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = content)
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 item.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = content,
             )
-            Text(item.desc, style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.8f))
+            Text(item.desc, style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.82f))
         }
     }
 }
@@ -373,7 +433,7 @@ private fun HighlightTile(
 internal fun SectionTitle(text: String) {
     Text(
         text,
-        modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
+        modifier = Modifier.padding(start = 6.dp, bottom = 8.dp),
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
@@ -384,8 +444,8 @@ internal fun groupedShape(
     index: Int,
     count: Int,
 ): Shape {
-    val outer = 28.dp
-    val inner = 4.dp
+    val outer = 24.dp
+    val inner = 6.dp
     return RoundedCornerShape(
         topStart = if (index == 0) outer else inner,
         topEnd = if (index == 0) outer else inner,
@@ -397,7 +457,7 @@ internal fun groupedShape(
 @Composable
 private fun LinkGroup(links: List<AboutLink>) {
     val cs = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         links.forEachIndexed { i, link ->
             Surface(
                 shape = groupedShape(i, links.size),
@@ -453,12 +513,25 @@ private fun DisclaimerCard() {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(26.dp))
             .background(cs.tertiaryContainer)
-            .padding(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(SolarIcons.LineDuotone.InfoCircle.imageVector, contentDescription = null, tint = cs.onTertiaryContainer)
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(MaterialShapes.Cookie9Sided.toShape())
+                .background(cs.onTertiaryContainer.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                SolarIcons.LineDuotone.InfoCircle.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = cs.onTertiaryContainer,
+            )
+        }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 AppStrings.get(R.string.str_unofficial_app),
@@ -469,8 +542,8 @@ private fun DisclaimerCard() {
             Text(
                 AppStrings.get(R.string.str_animex_does_not_host_media_files) +
                     AppStrings.get(R.string.str_copyrighted_materials_belong_to_third_party),
-                style = MaterialTheme.typography.bodyMedium,
-                color = cs.onTertiaryContainer,
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onTertiaryContainer.copy(alpha = 0.9f),
             )
         }
     }

@@ -8,12 +8,12 @@ package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,12 +40,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -57,16 +59,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,7 +120,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import io.github.wolfeleo2.solaricons.lineduotone.VerifiedCheck
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.math.min
 import io.github.wolfeleo2.solaricons.boldduotone.Chart2 as Chart2Bold
 import io.github.wolfeleo2.solaricons.boldduotone.History as HistoryBold
 
@@ -334,19 +332,85 @@ internal fun ProfileActions(
     }
 }
 
+internal data class ProfileHeroAction(
+    val label: String,
+    val icon: ImageVector? = null,
+    val primary: Boolean = false,
+    val onClick: () -> Unit,
+)
+
+@Composable
+internal fun ExpressiveConnectedButtonGroup(
+    actions: List<ProfileHeroAction>,
+    modifier: Modifier = Modifier,
+) {
+    if (actions.isEmpty()) return
+    val outer = 22.dp
+    val inner = 8.dp
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        actions.forEachIndexed { index, action ->
+            val shape =
+                RoundedCornerShape(
+                    topStart = if (index == 0) outer else inner,
+                    bottomStart = if (index == 0) outer else inner,
+                    topEnd = if (index == actions.lastIndex) outer else inner,
+                    bottomEnd = if (index == actions.lastIndex) outer else inner,
+                )
+            val content: @Composable RowScope.() -> Unit = {
+                if (action.icon != null) {
+                    Icon(
+                        imageVector = action.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    text = action.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (action.primary) {
+                Button(
+                    onClick = hapticClick(block = action.onClick),
+                    shape = shape,
+                    modifier = Modifier.weight(1f).height(42.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                    content = content,
+                )
+            } else {
+                FilledTonalButton(
+                    onClick = hapticClick(block = action.onClick),
+                    shape = shape,
+                    modifier = Modifier.weight(1f).height(42.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                    content = content,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 internal fun ProfileContent(
     info: ProfileInfo,
     tab: Int = 0,
     pagerState: PagerState? = null,
     scrollState: ScrollState = rememberScrollState(),
+    heroActions: List<ProfileHeroAction> = emptyList(),
     historyContent: (@Composable () -> Unit)? = null,
     statsContent: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
         Spacer(Modifier.height(16.dp + LocalTopInset.current))
-        ProfileHero(info)
-        Spacer(Modifier.height(if (!info.bio.isNullOrBlank()) 12.dp else 24.dp))
+        ProfileHero(info, heroActions)
+        Spacer(Modifier.height(14.dp))
         if (historyContent != null && pagerState != null) {
             HorizontalPager(
                 state = pagerState,
@@ -399,111 +463,130 @@ private val profileTabs: List<ProfileTab>
         )
 
 @Composable
-private fun ProfileHero(user: ProfileInfo) {
+private fun ProfileHero(
+    user: ProfileInfo,
+    actions: List<ProfileHeroAction> = emptyList(),
+) {
     val cs = MaterialTheme.colorScheme
-    val bg = screenContainerColor()
     val pic = user.picture
     val banner = user.banner?.takeIf { it.isNotBlank() }
     Column(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (banner != null) {
-            Box(
-                Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Box(
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            shape = RoundedCornerShape(32.dp),
+            color = cs.surfaceContainer,
+        ) {
+            Column(
+                modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .height(156.dp)
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(cs.surfaceContainer),
-                ) {
-                    SteadyAsyncImage(
-                        url = banner,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    0f to Color.Transparent,
-                                    0.45f to Color.Transparent,
-                                    1f to bg.copy(alpha = 0.6f),
-                                ),
+                        .background(
+                            Brush.verticalGradient(
+                                0f to cs.primaryContainer.copy(alpha = if (banner == null) 0.24f else 0f),
+                                0.55f to cs.surfaceContainer,
                             ),
-                    )
-                }
-                Box(
-                    Modifier.padding(top = 84.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ProfileAvatarFrame(pic)
-                }
-            }
-            Spacer(Modifier.height(14.dp))
-        } else {
-            ProfileAvatarFrame(pic)
-            Spacer(Modifier.height(20.dp))
-        }
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                user.name ?: AppStrings.get(R.string.settings_loading_wait),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = cs.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(12.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                user.badges.filter { it.isNotBlank() }.forEach { badge ->
-                    InfoPill(SolarIcons.LineDuotone.VerifiedCheck.imageVector, badge, highlighted = true)
+                if (banner != null) {
+                    Box(
+                        Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(132.dp)
+                                .background(cs.surfaceContainerHigh),
+                        ) {
+                            SteadyAsyncImage(
+                                url = banner,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            0f to Color.Transparent,
+                                            0.5f to Color.Transparent,
+                                            1f to cs.surfaceContainer,
+                                        ),
+                                    ),
+                            )
+                        }
+                        Box(
+                            Modifier.padding(top = 68.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            ProfileAvatarFrame(pic)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                } else {
+                    Spacer(Modifier.height(22.dp))
+                    ProfileAvatarFrame(pic)
+                    Spacer(Modifier.height(14.dp))
                 }
-                user.email?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Letter.imageVector, it) }
-                user.location?.takeIf { it.isNotBlank() }?.let {
-                    InfoPill(
-                        SolarIcons.LineDuotone.MapPoint.imageVector,
-                        it,
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        user.name ?: AppStrings.get(R.string.settings_loading_wait),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(Modifier.height(10.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        user.badges.filter { it.isNotBlank() }.forEach { badge ->
+                            InfoPill(SolarIcons.LineDuotone.VerifiedCheck.imageVector, badge, highlighted = true)
+                        }
+                        user.email?.takeIf { it.isNotBlank() }?.let {
+                            InfoPill(SolarIcons.LineDuotone.Letter.imageVector, it)
+                        }
+                        user.location?.takeIf { it.isNotBlank() }?.let {
+                            InfoPill(SolarIcons.LineDuotone.MapPoint.imageVector, it)
+                        }
+                        user.birthday?.takeIf { it.isNotBlank() }?.let {
+                            InfoPill(SolarIcons.LineDuotone.Cake.imageVector, it)
+                        }
+                        user.gender?.takeIf { it.isNotBlank() }?.let {
+                            InfoPill(SolarIcons.LineDuotone.UserRounded.imageVector, it)
+                        }
+                        user.timeZone?.takeIf { it.isNotBlank() }?.let {
+                            InfoPill(SolarIcons.LineDuotone.Earth.imageVector, it)
+                        }
+                        InfoPill(
+                            SolarIcons.LineDuotone.ClockCircle.imageVector,
+                            if (user.joined != null) {
+                                AppStrings.get(R.string.fmt_joined_since, user.joined)
+                            } else {
+                                AppStrings.get(R.string.settings_loading_wait)
+                            },
+                        )
+                    }
+                    if (actions.isNotEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        ExpressiveConnectedButtonGroup(actions = actions)
+                    }
+                    Spacer(Modifier.height(18.dp))
                 }
-                user.birthday?.takeIf { it.isNotBlank() }?.let { InfoPill(SolarIcons.LineDuotone.Cake.imageVector, it) }
-                user.gender?.takeIf { it.isNotBlank() }?.let {
-                    InfoPill(
-                        SolarIcons.LineDuotone.UserRounded.imageVector,
-                        it,
-                    )
-                }
-                user.timeZone?.takeIf { it.isNotBlank() }?.let {
-                    InfoPill(
-                        SolarIcons.LineDuotone.Earth.imageVector,
-                        it,
-                    )
-                }
-                InfoPill(
-                    SolarIcons.LineDuotone.ClockCircle.imageVector,
-                    if (user.joined != null) {
-                        AppStrings.get(R.string.fmt_joined_since, user.joined)
-                    } else {
-                        AppStrings.get(R.string.settings_loading_wait)
-                    },
-                )
             }
         }
         user.bio?.takeIf { it.isNotBlank() }?.let { bio ->
-            Spacer(Modifier.height(16.dp))
             ProfileBioCard(bio)
         }
     }
@@ -540,11 +623,11 @@ private fun ProfileBioCard(bio: String) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(cs.surfaceContainer)
             .animateContentSize()
             .then(if (canExpand || expanded) Modifier.hapticClick { expanded = !expanded } else Modifier)
-            .padding(20.dp),
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
@@ -553,7 +636,7 @@ private fun ProfileBioCard(bio: String) {
         ) {
             Box(
                 Modifier
-                    .size(34.dp)
+                    .size(36.dp)
                     .clip(MaterialShapes.Cookie9Sided.toShape())
                     .background(cs.primaryContainer),
                 contentAlignment = Alignment.Center,
@@ -604,27 +687,36 @@ internal fun prettyDate(
     }.getOrDefault(raw)
 
 @Composable
-private fun InfoPill(
-    icon: ImageVector,
+internal fun InfoPill(
+    icon: ImageVector?,
     text: String,
     highlighted: Boolean = false,
 ) {
     val cs = MaterialTheme.colorScheme
-    val bg = if (highlighted) cs.secondaryContainer else cs.surfaceContainer
-    val fg = if (highlighted) cs.onSecondaryContainer else cs.onSurface
-    val tint = if (highlighted) cs.onSecondaryContainer else cs.onSurfaceVariant
+    val bg = if (highlighted) cs.primaryContainer else cs.surfaceContainerHigh
+    val fg = if (highlighted) cs.onPrimaryContainer else cs.onSurface
+    val tint = if (highlighted) cs.onPrimaryContainer else cs.onSurfaceVariant
     Row(
         Modifier
             .clip(CircleShape)
             .background(bg)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 11.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)
-        Spacer(Modifier.width(6.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = fg)
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(15.dp), tint = tint)
+            Spacer(Modifier.width(5.dp))
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (highlighted) FontWeight.SemiBold else FontWeight.Medium,
+            color = fg,
+        )
     }
 }
+
+internal val BentoTileShape = RoundedCornerShape(26.dp)
 
 @Composable
 internal fun HighlightTile(
@@ -633,30 +725,42 @@ internal fun HighlightTile(
     label: String,
     container: Color,
     content: Color,
-    shape: Shape,
+    shape: Shape = BentoTileShape,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier
             .clip(shape)
             .background(container)
-            .padding(20.dp),
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
-            Modifier.size(48.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(content),
+            Modifier
+                .size(44.dp)
+                .clip(MaterialShapes.Cookie9Sided.toShape())
+                .background(content.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = container)
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = content)
         }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            value,
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = content,
-            maxLines = 1,
-        )
-        Text(label, style = MaterialTheme.typography.labelLarge, color = content.copy(alpha = 0.8f))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                value,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                color = content.copy(alpha = 0.82f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -674,45 +778,82 @@ internal fun DonutCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val total = slices.sumOf { it.value }
+    val visible = remember(slices) { slices.filter { it.value > 0 } }
+    var selectedIdx by remember(slices) { mutableStateOf<Int?>(null) }
 
     Column(
         Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(scheme.surfaceContainer)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            title,
+        Row(
             Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(8.dp))
-        DonutChart(slices) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    total.toString(),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    centerLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.onSurfaceVariant,
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            slices.forEach { sl ->
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+            )
+            Text(
+                "$total $centerLabel",
+                style = MaterialTheme.typography.labelMedium,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        if (total > 0 && visible.isNotEmpty()) {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(14.dp)
+                        .clip(CircleShape),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                slices.forEachIndexed { idx, sl ->
+                    if (sl.value > 0) {
+                        val isDim = selectedIdx != null && selectedIdx != idx
+                        Box(
+                            Modifier
+                                .weight(sl.value.toFloat())
+                                .fillMaxHeight()
+                                .alpha(if (isDim) 0.35f else 1f)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(sl.bg)
+                                .hapticClick {
+                                    selectedIdx = if (selectedIdx == idx) null else idx
+                                },
+                        )
+                    }
+                }
+            }
+        } else {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(14.dp)
+                    .clip(CircleShape)
+                    .background(scheme.surfaceContainerHighest),
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            slices.forEachIndexed { idx, sl ->
                 val percent = if (total > 0) "%.0f".format(Locale.US, sl.value * 100f / total) else "0"
-                LegendPill(sl, percent)
+                LegendPill(
+                    slice = sl,
+                    percent = percent,
+                    selected = selectedIdx == idx,
+                    onClick = { selectedIdx = if (selectedIdx == idx) null else idx },
+                )
             }
         }
     }
@@ -722,72 +863,36 @@ internal fun DonutCard(
 private fun LegendPill(
     slice: StatSlice,
     percent: String,
+    selected: Boolean,
+    onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     Row(
         Modifier
             .clip(CircleShape)
-            .background(cs.surfaceContainerHighest)
-            .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+            .background(if (selected) cs.primaryContainer.copy(alpha = 0.45f) else cs.surfaceContainerHigh)
+            .then(
+                if (selected) {
+                    Modifier.border(BorderStroke(1.dp, cs.primary), CircleShape)
+                } else {
+                    Modifier
+                },
+            ).hapticClick(block = onClick)
+            .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(slice.bg))
-        Spacer(Modifier.width(8.dp))
-        Text(slice.label, style = MaterialTheme.typography.labelLarge, color = cs.onSurface)
+        Box(Modifier.size(8.dp).clip(CircleShape).background(slice.bg))
         Spacer(Modifier.width(6.dp))
+        Text(slice.label, style = MaterialTheme.typography.labelMedium, color = cs.onSurface)
+        Spacer(Modifier.width(5.dp))
         Text(
             slice.value.toString(),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = cs.onSurface,
         )
         Spacer(Modifier.width(4.dp))
         Text("$percent%", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
-    }
-}
-
-private const val CHART_DEGREES = 340f
-
-private const val CHART_START_ANGLE = 100f
-
-@Composable
-private fun DonutChart(
-    slices: List<StatSlice>,
-    center: @Composable () -> Unit,
-) {
-    val total = slices.sumOf { it.value }
-    val visible = remember(slices) { slices.filter { it.value > 0 } }
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    BoxWithConstraints(Modifier.size(196.dp).padding(20.dp), contentAlignment = Alignment.Center) {
-        val canvasSize = min(constraints.maxWidth, constraints.maxHeight)
-        val canvasSizeDp = with(LocalDensity.current) { canvasSize.toDp() }
-        val sliceWidth = with(LocalDensity.current) { 18.dp.toPx() }
-        Canvas(Modifier.size(canvasSizeDp)) {
-            drawArc(
-                color = track,
-                startAngle = CHART_START_ANGLE,
-                sweepAngle = CHART_DEGREES,
-                useCenter = false,
-                size = Size(canvasSize.toFloat(), canvasSize.toFloat()),
-                style = Stroke(width = sliceWidth, cap = StrokeCap.Round),
-            )
-            if (total > 0) {
-                var start = CHART_START_ANGLE
-                visible.forEach { sl ->
-                    val angle = CHART_DEGREES * sl.value / total
-                    drawArc(
-                        color = sl.bg,
-                        startAngle = start,
-                        sweepAngle = angle,
-                        useCenter = false,
-                        size = Size(canvasSize.toFloat(), canvasSize.toFloat()),
-                        style = Stroke(width = sliceWidth, cap = StrokeCap.Round),
-                    )
-                    start += angle
-                }
-            }
-        }
-        center()
     }
 }
 
@@ -803,18 +908,10 @@ internal fun TrackerHighlightGrid(
     rewatches: String,
 ) {
     val cs = MaterialTheme.colorScheme
-    val big = 36.dp
-    val small = 12.dp
-    val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-    val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val midLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = big, bottomStart = small)
-    val midMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = small, bottomStart = big)
-    val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Star.imageVector,
@@ -822,7 +919,7 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_mean_score),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                topLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -831,13 +928,13 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_total_anime),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
-                topMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.PlayCircle.imageVector,
@@ -845,7 +942,7 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_episode),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
-                midLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -854,13 +951,13 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_days_watched),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                midMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.ClockCircle.imageVector,
@@ -868,7 +965,7 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_days_planned),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
-                midLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -877,13 +974,13 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_standard_deviation),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
-                midMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Star.imageVector,
@@ -891,7 +988,7 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_rated_anime),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                botLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -900,7 +997,7 @@ internal fun TrackerHighlightGrid(
                 AppStrings.get(R.string.str_rewatch),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
-                botMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }

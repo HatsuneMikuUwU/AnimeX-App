@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -321,13 +320,6 @@ private fun OtherUserStatsSection(
     hasMoreFavorites: Boolean,
 ) {
     val cs = MaterialTheme.colorScheme
-    val big = 36.dp
-    val small = 12.dp
-    val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-    val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-
     val favValue =
         when {
             profile.favoriteCount > 0 -> formatCount(profile.favoriteCount.toLong())
@@ -336,10 +328,10 @@ private fun OtherUserStatsSection(
             else -> formatCount(loadedFavorites.toLong())
         }
 
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Heart.imageVector,
@@ -347,7 +339,7 @@ private fun OtherUserStatsSection(
                 AppStrings.get(R.string.str_favorites),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                topLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -356,13 +348,13 @@ private fun OtherUserStatsSection(
                 AppStrings.get(R.string.str_profile_views),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
-                topMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.StarsMinimalistic.imageVector,
@@ -370,7 +362,7 @@ private fun OtherUserStatsSection(
                 AppStrings.get(R.string.str_profile_likes),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
-                botLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -379,7 +371,7 @@ private fun OtherUserStatsSection(
                 AppStrings.get(R.string.str_profile_contribs),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                botMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
@@ -456,22 +448,15 @@ fun AnimeinUserFavoritesScreen(
 
 @Composable
 private fun OtherUserProfilePlaceholder() {
-    val big = 36.dp
-    val small = 12.dp
-    val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-    val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-
-    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HighlightTilePlaceholder(topLeaning, Modifier.weight(1f))
-                HighlightTilePlaceholder(topMirrored, Modifier.weight(1f))
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HighlightTilePlaceholder(BentoTileShape, Modifier.weight(1f))
+                HighlightTilePlaceholder(BentoTileShape, Modifier.weight(1f))
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HighlightTilePlaceholder(botLeaning, Modifier.weight(1f))
-                HighlightTilePlaceholder(botMirrored, Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HighlightTilePlaceholder(BentoTileShape, Modifier.weight(1f))
+                HighlightTilePlaceholder(BentoTileShape, Modifier.weight(1f))
             }
         }
         Column(Modifier.padding(horizontal = 16.dp)) {

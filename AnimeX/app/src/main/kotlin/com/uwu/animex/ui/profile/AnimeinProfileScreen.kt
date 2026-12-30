@@ -289,6 +289,25 @@ fun AnimeinProfileScreen(
                     ),
                 tab = 0,
                 scrollState = scrollState,
+                heroActions =
+                    listOf(
+                        ProfileHeroAction(
+                            label = AppStrings.get(R.string.str_profile_gallery),
+                            icon = SolarIcons.LineDuotone.Gallery.imageVector,
+                            primary = true,
+                            onClick = onOpenGallery,
+                        ),
+                        ProfileHeroAction(
+                            label = AppStrings.get(R.string.str_profile_medals),
+                            icon = SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
+                            onClick = onOpenMedals,
+                        ),
+                        ProfileHeroAction(
+                            label = AppStrings.get(R.string.str_profile_love_list),
+                            icon = SolarIcons.LineDuotone.Heart.imageVector,
+                            onClick = onOpenLove,
+                        ),
+                    ),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
                     AnimeinStatsSection(
@@ -584,13 +603,6 @@ private fun AnimeinStatsSection(
     hasMoreFavorites: Boolean,
 ) {
     val cs = MaterialTheme.colorScheme
-    val big = 36.dp
-    val small = 12.dp
-    val topLeaning = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-    val topMirrored = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botLeaning = RoundedCornerShape(topStart = small, topEnd = big, bottomEnd = small, bottomStart = big)
-    val botMirrored = RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
-
     val favValue =
         when {
             favoriteCount == null -> "—"
@@ -598,10 +610,10 @@ private fun AnimeinStatsSection(
             else -> formatCount(favoriteCount.toLong())
         }
 
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.Heart.imageVector,
@@ -609,7 +621,7 @@ private fun AnimeinStatsSection(
                 AppStrings.get(R.string.str_favorites),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                topLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -618,13 +630,13 @@ private fun AnimeinStatsSection(
                 AppStrings.get(R.string.str_profile_views),
                 cs.secondaryContainer,
                 cs.onSecondaryContainer,
-                topMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HighlightTile(
                 SolarIcons.LineDuotone.StarsMinimalistic.imageVector,
@@ -632,7 +644,7 @@ private fun AnimeinStatsSection(
                 AppStrings.get(R.string.str_profile_likes),
                 cs.tertiaryContainer,
                 cs.onTertiaryContainer,
-                botLeaning,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
             HighlightTile(
@@ -641,7 +653,7 @@ private fun AnimeinStatsSection(
                 AppStrings.get(R.string.str_profile_contribs),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
-                botMirrored,
+                BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
