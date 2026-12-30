@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
+import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.user.UserSession
@@ -94,7 +95,12 @@ fun CuplixShortsScreen(
     val muted by viewModel.muted.collectAsStateWithLifecycle()
     val toggleMute = hapticClick { viewModel.toggleMute() }
 
-    DisposableEffect(Unit) { onDispose { ClipStreamPrefetch.clear() } }
+    DisposableEffect(Unit) {
+        onDispose {
+            ClipStreamPrefetch.clear()
+            DiscordRpcManager.clearActivity()
+        }
+    }
 
     LaunchedEffect(Unit) {
         val _ = runCatching { PlaybackSessions.current?.player?.pause() }

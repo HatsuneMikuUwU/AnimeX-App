@@ -69,20 +69,56 @@ internal fun PlayerDiscordRpcEffect(
     curIndex: String?,
     aniZip: AniZipInfo?,
     artworkOverride: ArtworkOverride?,
+    isDirectMode: Boolean = false,
+    directItem: DirectMediaItem? = null,
+    isAudioOnly: Boolean = false,
 ) {
-    DisposableEffect(playerRef, activeTitle, curIndex, aniZip, artworkOverride, MiniPlayerController.currentPoster) {
+    DisposableEffect(
+        playerRef,
+        activeTitle,
+        curIndex,
+        aniZip,
+        artworkOverride,
+        MiniPlayerController.currentPoster,
+        isDirectMode,
+        directItem,
+        isAudioOnly,
+    ) {
         val p = playerRef
-        val animeName = activeTitle.substringBeforeLast(" - Ep ", activeTitle)
-        val epNum = curIndex?.trim()?.toIntOrNull()
-        val epLabel = curIndex?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
+        val animeName =
+            if (isDirectMode) {
+                activeTitle.substringBefore(" - ", activeTitle)
+            } else {
+                activeTitle.substringBeforeLast(" - Ep ", activeTitle)
+            }
+        val epNum = if (isDirectMode) null else curIndex?.trim()?.toIntOrNull()
+        val epLabel =
+            if (isDirectMode) {
+                directItem?.badge?.trim()?.takeIf { it.isNotBlank() }
+                    ?: curIndex?.trim()?.takeIf { it.isNotBlank() }
+            } else {
+                curIndex?.takeIf { it.isNotBlank() }?.let { "Episode $it" }
+            }
         val epTitle =
-            epNum?.let {
-                aniZip
-                    ?.episodes
-                    ?.get(it)
-                    ?.title
+            if (isDirectMode) {
+                directItem
+                    ?.label
+                    ?.substringAfter(" · ", "")
                     ?.trim()
-                    ?.takeIf { t -> t.isNotBlank() }
+                    ?.takeIf { it.isNotBlank() }
+                    ?: activeTitle
+                        .substringAfter(" · ", "")
+                        .trim()
+                        .takeIf { it.isNotBlank() }
+            } else {
+                epNum?.let {
+                    aniZip
+                        ?.episodes
+                        ?.get(it)
+                        ?.title
+                        ?.trim()
+                        ?.takeIf { t -> t.isNotBlank() }
+                }
             }
         val posterCandidates =
             listOfNotNull(
@@ -122,6 +158,7 @@ internal fun PlayerDiscordRpcEffect(
                     positionMs = p?.currentPosition?.coerceAtLeast(0L) ?: 0L,
                     durationMs = p?.duration?.coerceAtLeast(0L) ?: 0L,
                     isLive = false,
+                    isListening = isDirectMode && isAudioOnly,
                 ),
             )
         }

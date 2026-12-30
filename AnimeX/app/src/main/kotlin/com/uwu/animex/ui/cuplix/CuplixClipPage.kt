@@ -78,6 +78,8 @@ import com.uwu.animex.R
 import com.uwu.animex.core.cache.ClipMediaCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.data.api.cuplixKey
+import com.uwu.animex.data.discord.DiscordActivitySnapshot
+import com.uwu.animex.data.discord.DiscordRpcManager
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
@@ -326,6 +328,72 @@ internal fun CuplixClipPage(
         current.setAudioAttributes(ClipAudioAttributes, !muted)
     }
     LaunchedEffect(player, shouldPlay) { player?.playWhenReady = shouldPlay }
+    DisposableEffect(active, player, clip, startMs, endMs) {
+        if (!active) return@DisposableEffect onDispose {}
+        val current = player
+        val animeName = clip.anime?.trim()?.takeIf { it.isNotBlank() } ?: "Cuplix"
+        val epLabel =
+            buildString {
+                append("Cuplix")
+                clip.episode?.trim()?.takeIf { it.isNotBlank() }?.let {
+                    append(" · Ep ")
+                    append(it)
+                }
+            }
+        val captionTitle = clip.caption?.trim()?.takeIf { it.isNotBlank() }
+        val posterCandidates =
+            listOfNotNull(
+                clip.poster?.trim()?.takeIf { it.isNotBlank() },
+                clip.episode_poster?.trim()?.takeIf { it.isNotBlank() },
+                clip.url_thumbnail?.trim()?.takeIf { it.isNotBlank() },
+            ).distinct()
+        val poster = posterCandidates.firstOrNull()
+        val fallbackPosters = posterCandidates.drop(1)
+        val clipDurationMs = (endMs - startMs).coerceAtLeast(0L)
+
+        fun syncCuplixDiscord(playing: Boolean) {
+            val pos =
+                if (current != null) {
+                    (current.currentPosition - startMs).coerceAtLeast(0L)
+                } else {
+                    0L
+                }
+            val dur =
+                if (clipDurationMs > 0L) {
+                    clipDurationMs
+                } else {
+                    current?.duration?.coerceAtLeast(0L) ?: 0L
+                }
+            DiscordRpcManager.updateActivity(
+                DiscordActivitySnapshot(
+                    animeTitle = animeName,
+                    episodeLabel = epLabel,
+                    episodeTitle = captionTitle,
+                    posterUrl = poster,
+                    fallbackPosterUrls = fallbackPosters,
+                    isPlaying = playing,
+                    positionMs = pos,
+                    durationMs = dur,
+                    isLive = false,
+                ),
+            )
+        }
+
+        syncCuplixDiscord(current?.isPlaying == true)
+        val listener =
+            if (current != null) {
+                object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        syncCuplixDiscord(isPlaying)
+                    }
+                }.also { current.addListener(it) }
+            } else {
+                null
+            }
+        onDispose {
+            if (current != null && listener != null) current.removeListener(listener)
+        }
+    }
     LaunchedEffect(player, active) {
         if (!active) {
             userPaused = false

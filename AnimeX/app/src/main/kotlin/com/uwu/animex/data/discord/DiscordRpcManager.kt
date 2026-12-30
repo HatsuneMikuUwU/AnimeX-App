@@ -50,6 +50,7 @@ data class DiscordActivitySnapshot(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val isLive: Boolean = false,
+    val isListening: Boolean = false,
 )
 
 object DiscordRpcManager {
@@ -75,6 +76,7 @@ object DiscordRpcManager {
     private const val OP_HELLO = 10
     private const val OP_HEARTBEAT_ACK = 11
 
+    private const val ACTIVITY_TYPE_LISTENING = 2
     private const val ACTIVITY_TYPE_WATCHING = 3
     private const val MAX_TEXT_LENGTH = 128
 
@@ -749,7 +751,7 @@ object DiscordRpcManager {
         val activity =
             JSONObject()
                 .put("name", "AnimeX")
-                .put("type", ACTIVITY_TYPE_WATCHING)
+                .put("type", if (snapshot.isListening) ACTIVITY_TYPE_LISTENING else ACTIVITY_TYPE_WATCHING)
                 .put("application_id", APPLICATION_ID)
 
         val details = snapshot.animeTitle.trim()

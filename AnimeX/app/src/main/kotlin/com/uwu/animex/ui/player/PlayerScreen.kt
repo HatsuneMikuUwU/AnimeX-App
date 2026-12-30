@@ -604,6 +604,9 @@ fun PlayerScreen(
         curIndex = curIndex,
         aniZip = aniZip,
         artworkOverride = artworkOverride,
+        isDirectMode = isDirectMode,
+        directItem = if (isDirectMode) directPlaylist.getOrNull(directPlaylistIndex) else null,
+        isAudioOnly = isDirectMode && servers.getOrNull(sel)?.id == "animethemes-audio",
     )
 
     val miniSnapshot = rememberMiniPlayerSnapshot(playerRef = playerRef, expanded = expanded)
