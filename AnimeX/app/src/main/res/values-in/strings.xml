@@ -1555,4 +1555,28 @@
     <string name="str_icon_apply">Terapkan ikon</string>
     <string name="str_icon_applied">Ikon aktif</string>
     <string name="str_scroll_to_bottom">Ke paling bawah</string>
+
+    <string name="str_search_users_header">Pengguna ANIMEIN</string>
+    <string name="str_profile_gallery">Galeri Kontribusi</string>
+    <string name="str_profile_gallery_subtitle">Poster &amp; cover yang diunggah</string>
+    <string name="fmt_profile_user_gallery_subtitle">Poster &amp; cover dari %1$s</string>
+    <string name="str_profile_gallery_empty">Belum ada poster atau cover yang diunggah</string>
+    <string name="str_profile_medals">Medal &amp; Lencana</string>
+    <string name="str_profile_medals_subtitle">Pencapaian dan lencana akun</string>
+    <string name="fmt_profile_user_medals_subtitle">Lencana milik %1$s</string>
+    <string name="str_profile_medals_empty">Belum ada medal yang terbuka</string>
+    <string name="str_profile_love_list">Daftar Love</string>
+    <string name="str_profile_love_list_subtitle">Pengguna yang menyukai profilmu &amp; sebaliknya</string>
+    <string name="str_profile_lopers_tab">Disukai Oleh</string>
+    <string name="str_profile_loping_tab">Menyukai</string>
+    <string name="str_profile_love_empty">Belum ada pengguna di daftar ini</string>
+    <string name="str_profile_love_received">Pemberi Love</string>
+    <string name="str_profile_love_given">Kamu Beri Love</string>
+    <string name="str_claim_bonus">Klaim Bonus</string>
+    <string name="str_claim_all_bonus">Klaim Semua</string>
+    <string name="str_bonus_claimed">Diklaim</string>
+    <string name="str_bonus_claimed_toast">Bonus berhasil diklaim</string>
+    <string name="str_gallery_posters">Poster</string>
+    <string name="str_gallery_covers">Cover</string>
+    <string name="str_gallery_all">Semua</string>
 </resources>

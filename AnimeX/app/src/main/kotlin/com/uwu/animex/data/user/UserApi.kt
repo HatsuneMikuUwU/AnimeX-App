@@ -9,7 +9,11 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.model.AnimeinLoveUser
+import com.uwu.animex.data.model.AnimeinMedal
 import com.uwu.animex.data.model.AnimeinNotification
+import com.uwu.animex.data.model.AnimeinProfileGalleryItem
+import com.uwu.animex.data.model.AnimeinSearchUser
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtworkPage
 import com.uwu.animex.data.tv.TvPlayback
@@ -883,4 +887,25 @@ object UserApi {
         flag: String,
         current: NpcTalkSession? = null,
     ): NpcTalkSession = UserApiWaifu.npcTalkChoose(npcId, eventId, flag, current)
+
+    suspend fun claimNotification(notificationId: String): String =
+        UserApiSocial.claimNotification(notificationId)
+
+    suspend fun claimAllNotifications(): String = UserApiSocial.claimAllNotifications()
+
+    suspend fun findUsers(username: String): List<AnimeinSearchUser> =
+        UserApiSocial.findUsers(username)
+
+    suspend fun profileGallery(targetUserId: String): List<AnimeinProfileGalleryItem> =
+        UserApiSocial.profileGallery(targetUserId)
+
+    suspend fun myMedals(): List<AnimeinMedal> = UserApiSocial.myMedals()
+
+    suspend fun otherProfileMedals(targetUserId: String): List<AnimeinMedal> =
+        UserApiSocial.otherProfileMedals(targetUserId)
+
+    suspend fun loveUsers(
+        loping: Boolean,
+        page: Int = 1,
+    ): List<AnimeinLoveUser> = UserApiSocial.loveUsers(loping, page)
 }

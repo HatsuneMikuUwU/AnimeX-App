@@ -4,7 +4,12 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.core.security.NativeCore
+import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.model.AnimeinLoveUser
+import com.uwu.animex.data.model.AnimeinMedal
 import com.uwu.animex.data.model.AnimeinNotification
+import com.uwu.animex.data.model.AnimeinProfileGalleryItem
+import com.uwu.animex.data.model.AnimeinSearchUser
 import com.uwu.animex.data.model.GlobalChatMessage
 import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.model.MovieArtworkMine
@@ -852,5 +857,240 @@ internal object UserApiSocial {
             authed = UserSession.isLoggedIn(),
             extraHeaders = mapOf("Cache-Control" to "no-store"),
         )
+    }
+
+    suspend fun claimNotification(notificationId: String): String {
+        val cleanId = notificationId.trim()
+        require(cleanId.isNotEmpty())
+        val root =
+            request(
+                method = "POST",
+                path = NativeCore.path(NativeCore.USER_NOTIFICATION_CLAIM),
+                form = mapOf("id_notification" to cleanId),
+                authed = true,
+            )
+        UserDiskCache.clearNotifications()
+        return UserApiCore.messageOf(root) ?: ""
+    }
+
+    suspend fun claimAllNotifications(): String {
+        val root =
+            request(
+                method = "POST",
+                path = NativeCore.path(NativeCore.USER_NOTIFICATION_CLAIM_ALL),
+                form = emptyMap(),
+                authed = true,
+            )
+        UserDiskCache.clearNotifications()
+        return UserApiCore.messageOf(root) ?: ""
+    }
+
+    suspend fun findUsers(username: String): List<AnimeinSearchUser> {
+        val q = username.trim().removePrefix("@")
+        if (q.length < 2) return emptyList()
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.USER_FIND),
+                query = mapOf("username" to q),
+                authed = UserSession.isLoggedIn(),
+            )
+        val data = dataOf(root)
+        val arr =
+            data?.get("user")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: data?.get("users")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: data?.get("data")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: root.get("data")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: return emptyList()
+        return buildList {
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val id =
+                    obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                        ?: obj.get("id_user")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                        ?: continue
+                val uname =
+                    obj.get("username")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                        ?: continue
+                val pokemon = UserApiCore.pokemonFrom(obj)
+                val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+                val proRaw = obj.get("pro")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                val isPro = proRaw == "1" || proRaw.equals("true", ignoreCase = true)
+                add(
+                    AnimeinSearchUser(
+                        id = id,
+                        username = uname,
+                        avatar = UserApiCore.avatarOf(obj, pokemon),
+                        rank = rank,
+                        isPro = isPro,
+                    ),
+                )
+            }
+        }
+    }
+
+    suspend fun profileGallery(targetUserId: String): List<AnimeinProfileGalleryItem> {
+        val target = targetUserId.trim()
+        if (target.isEmpty()) return emptyList()
+        val myId = UserSession.userId().orEmpty().ifBlank { "0" }
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.PROFILE_GALLERY),
+                query =
+                    mapOf(
+                        "id_me" to myId,
+                        "id_other" to target,
+                    ),
+                authed = UserSession.isLoggedIn(),
+            )
+        val data = dataOf(root) ?: return emptyList()
+        val result = mutableListOf<AnimeinProfileGalleryItem>()
+
+        fun collectFrom(
+            key: String,
+            defaultType: String,
+        ) {
+            val arr = data.get(key)?.takeIf { it.isJsonArray }?.asJsonArray ?: return
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val img = obj.get("image")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                if (img.isEmpty()) continue
+                val id = obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val movieId = obj.get("id_movie")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val rawType = obj.get("type")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val type = rawType.ifBlank { defaultType }.lowercase()
+                val point = obj.get("point")?.takeIf { !it.isJsonNull }?.asString?.toIntOrNull() ?: 0
+                val adminChoice = obj.get("admin_choice")?.takeIf { !it.isJsonNull }?.asString == "1"
+                result.add(
+                    AnimeinProfileGalleryItem(
+                        id = id.ifBlank { "${type}_${result.size}" },
+                        movieId = movieId,
+                        image = Api.absUrl(img) ?: img,
+                        type = type,
+                        point = point,
+                        adminChoice = adminChoice,
+                    ),
+                )
+            }
+        }
+
+        collectFrom("poster", "poster")
+        collectFrom("cover", "cover")
+        if (result.isEmpty()) {
+            collectFrom("gallery", "poster")
+            collectFrom("items", "poster")
+        }
+        return result
+    }
+
+    suspend fun myMedals(): List<AnimeinMedal> {
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.USER_PROFILE_MEDAL),
+                authed = true,
+            )
+        return parseMedals(root)
+    }
+
+    suspend fun otherProfileMedals(targetUserId: String): List<AnimeinMedal> {
+        val target = targetUserId.trim()
+        if (target.isEmpty()) return emptyList()
+        val myId = UserSession.userId().orEmpty().ifBlank { "0" }
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.PROFILE_MEDAL),
+                query =
+                    mapOf(
+                        "id_me" to myId,
+                        "id_other" to target,
+                    ),
+                authed = UserSession.isLoggedIn(),
+            )
+        return parseMedals(root)
+    }
+
+    private fun parseMedals(root: JsonObject): List<AnimeinMedal> {
+        val data = dataOf(root) ?: return emptyList()
+        val arr =
+            data.get("medal")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: data.get("medals")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: return emptyList()
+        return buildList {
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val id = obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val name = obj.get("name")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                if (name.isEmpty()) continue
+                val desc = obj.get("desc")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val rawImg = obj.get("image")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                val activeRaw = obj.get("active")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                val active = activeRaw == "1" || activeRaw.equals("true", ignoreCase = true)
+                val progress = obj.get("progress")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                add(
+                    AnimeinMedal(
+                        id = id.ifBlank { "medal_$size" },
+                        name = name,
+                        desc = desc,
+                        image = rawImg?.takeIf { it.isNotEmpty() }?.let { Api.absUrl(it) ?: it },
+                        active = active,
+                        progress = progress,
+                    ),
+                )
+            }
+        }
+    }
+
+    suspend fun loveUsers(
+        loping: Boolean,
+        page: Int = 1,
+    ): List<AnimeinLoveUser> {
+        val op = if (loping) NativeCore.USER_LOVE_LOPING else NativeCore.USER_LOVE_LOPERS
+        val root =
+            request(
+                method = "GET",
+                path = NativeCore.path(op),
+                query = mapOf("page" to page.toString()),
+                authed = true,
+            )
+        val data = dataOf(root) ?: return emptyList()
+        val arr =
+            data.get("loping")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: data.get("lopers")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: data.get("love")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: return emptyList()
+        return buildList {
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val uid =
+                    obj.get("id_user")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                        ?: obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                        ?: continue
+                val uname = obj.get("username")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                if (uname.isEmpty()) continue
+                val id = obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty().ifBlank { uid }
+                val pokemon = UserApiCore.pokemonFrom(obj)
+                val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+                val proRaw = obj.get("pro")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                val isPro = proRaw == "1" || proRaw.equals("true", ignoreCase = true)
+                val likes = obj.get("likes")?.takeIf { !it.isJsonNull }?.asString?.toLongOrNull() ?: 0L
+                val views = obj.get("views")?.takeIf { !it.isJsonNull }?.asString?.toLongOrNull() ?: 0L
+                add(
+                    AnimeinLoveUser(
+                        id = id,
+                        userId = uid,
+                        username = uname,
+                        avatar = UserApiCore.avatarOf(obj, pokemon),
+                        rank = rank,
+                        isPro = isPro,
+                        likes = likes,
+                        views = views,
+                    ),
+                )
+            }
+        }
     }
 }

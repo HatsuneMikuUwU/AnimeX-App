@@ -194,6 +194,11 @@ object UserDiskCache {
         discussionDisk.clear()
     }
 
+    fun clearNotifications() {
+        notificationMem.clear()
+        notificationDisk.clear()
+    }
+
     fun peekNotifications(
         userId: String?,
         page: Int = 1,

@@ -4,7 +4,9 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.R
 import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.EpisodeAlerts
@@ -15,7 +17,10 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.notifications.subscription.SubscriptionStore
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -30,6 +35,8 @@ data class NotificationInboxUi(
     val page: Int = 1,
     val hasMore: Boolean = true,
     val error: String? = null,
+    val claimingIds: Set<String> = emptySet(),
+    val claimingAll: Boolean = false,
 )
 
 class NotificationCenterViewModel : ViewModel() {
@@ -41,6 +48,9 @@ class NotificationCenterViewModel : ViewModel() {
 
     private val _inbox = MutableStateFlow(NotificationInboxUi())
     val inbox: StateFlow<NotificationInboxUi> = _inbox.asStateFlow()
+
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     private var inboxJob: Job? = null
 
@@ -84,6 +94,62 @@ class NotificationCenterViewModel : ViewModel() {
 
     fun disableAlert(movieId: String) {
         EpisodeAlerts.disable(movieId)
+    }
+
+    fun claimBonus(notificationId: String) {
+        val id = notificationId.trim()
+        if (id.isEmpty()) return
+        val cur = _inbox.value
+        if (id in cur.claimingIds || cur.claimingAll) return
+        _inbox.update { it.copy(claimingIds = it.claimingIds + id) }
+        viewModelScope.launch {
+            val res = runSuspendCatching { UserApi.claimNotification(id) }
+            res
+                .onSuccess { msg ->
+                    _inbox.update { state ->
+                        state.copy(
+                            claimingIds = state.claimingIds - id,
+                            items =
+                                state.items.map { item ->
+                                    if (item.id == id) item.copy(flag_claim = "1", flag_read = "1") else item
+                                },
+                        )
+                    }
+                    _messages.tryEmit(msg.ifBlank { AppStrings.get(R.string.str_bonus_claimed_toast) })
+                }.onFailure { err ->
+                    _inbox.update { it.copy(claimingIds = it.claimingIds - id) }
+                    _messages.tryEmit(err.toUserMessage())
+                }
+        }
+    }
+
+    fun claimAllBonuses() {
+        val cur = _inbox.value
+        if (cur.claimingAll || cur.items.none { it.hasClaimableBonus }) return
+        _inbox.update { it.copy(claimingAll = true) }
+        viewModelScope.launch {
+            val res = runSuspendCatching { UserApi.claimAllNotifications() }
+            res
+                .onSuccess { msg ->
+                    _inbox.update { state ->
+                        state.copy(
+                            claimingAll = false,
+                            items =
+                                state.items.map { item ->
+                                    if (item.hasClaimableBonus) {
+                                        item.copy(flag_claim = "1", flag_read = "1")
+                                    } else {
+                                        item
+                                    }
+                                },
+                        )
+                    }
+                    _messages.tryEmit(msg.ifBlank { AppStrings.get(R.string.str_bonus_claimed_toast) })
+                }.onFailure { err ->
+                    _inbox.update { it.copy(claimingAll = false) }
+                    _messages.tryEmit(err.toUserMessage())
+                }
+        }
     }
 
     private fun loadInbox(

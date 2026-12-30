@@ -68,6 +68,8 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
+import io.github.wolfeleo2.solaricons.lineduotone.Gallery
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
@@ -84,6 +86,8 @@ fun AnimeinUserProfileScreen(
     onOpenDetail: (String) -> Unit,
     onOpenFavorites: (userId: String, username: String) -> Unit = { _, _ -> },
     onOpenWaifu: (userId: String, username: String) -> Unit = { _, _ -> },
+    onOpenGallery: (userId: String, username: String) -> Unit = { _, _ -> },
+    onOpenMedals: (userId: String, username: String) -> Unit = { _, _ -> },
     onNeedLogin: () -> Unit,
     viewModel: AnimeinUserProfileViewModel =
         viewModel(
@@ -215,7 +219,7 @@ fun AnimeinUserProfileScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 AccountActionRow(
                                     index = 0,
-                                    count = 2,
+                                    count = 4,
                                     icon = SolarIcons.LineDuotone.Heart.imageVector,
                                     title = AppStrings.get(R.string.str_favorites),
                                     subtitle =
@@ -227,11 +231,27 @@ fun AnimeinUserProfileScreen(
                                 )
                                 AccountActionRow(
                                     index = 1,
-                                    count = 2,
+                                    count = 4,
                                     icon = SolarIcons.LineDuotone.SmileCircle.imageVector,
                                     title = AppStrings.get(R.string.str_waifu_collection),
                                     subtitle = AppStrings.get(R.string.fmt_profile_user_waifu_subtitle, resolvedTitle),
                                     onClick = { onOpenWaifu(userId, resolvedTitle) },
+                                )
+                                AccountActionRow(
+                                    index = 2,
+                                    count = 4,
+                                    icon = SolarIcons.LineDuotone.Gallery.imageVector,
+                                    title = AppStrings.get(R.string.str_profile_gallery),
+                                    subtitle = AppStrings.get(R.string.fmt_profile_user_gallery_subtitle, resolvedTitle),
+                                    onClick = { onOpenGallery(userId, resolvedTitle) },
+                                )
+                                AccountActionRow(
+                                    index = 3,
+                                    count = 4,
+                                    icon = SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
+                                    title = AppStrings.get(R.string.str_profile_medals),
+                                    subtitle = AppStrings.get(R.string.str_profile_medals_subtitle),
+                                    onClick = { onOpenMedals(userId, resolvedTitle) },
                                 )
                             }
                         }
@@ -291,6 +311,7 @@ fun AnimeinUserProfileScreen(
             dismissButton = { DialogCancelButton { if (!ui.reportBusy) reportDialog = false } },
         )
     }
+
 }
 
 @Composable

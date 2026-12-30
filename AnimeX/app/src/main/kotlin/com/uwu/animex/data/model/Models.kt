@@ -384,6 +384,12 @@ data class GlobalChatMessage(
     val movie: Movie? = null,
 )
 
+data class AnimeinNotificationBonus(
+    val id: String? = null,
+    val type: String? = null,
+    val value: String? = null,
+)
+
 data class AnimeinNotification(
     val id: String? = null,
     val code: String? = null,
@@ -391,4 +397,48 @@ data class AnimeinNotification(
     val message: String? = null,
     val flag_claim: String? = null,
     val flag_read: String? = null,
+    val data_bonus: List<AnimeinNotificationBonus>? = null,
+) {
+    val isClaimed: Boolean
+        get() = flag_claim == "1" || flag_claim.equals("true", ignoreCase = true)
+
+    val hasClaimableBonus: Boolean
+        get() = !isClaimed && (!data_bonus.isNullOrEmpty() || flag_claim == "0")
+}
+
+data class AnimeinSearchUser(
+    val id: String,
+    val username: String,
+    val avatar: String? = null,
+    val rank: String? = null,
+    val isPro: Boolean = false,
+)
+
+data class AnimeinMedal(
+    val id: String,
+    val name: String,
+    val desc: String = "",
+    val image: String? = null,
+    val active: Boolean = false,
+    val progress: String = "",
+)
+
+data class AnimeinLoveUser(
+    val id: String,
+    val userId: String,
+    val username: String,
+    val avatar: String? = null,
+    val rank: String? = null,
+    val isPro: Boolean = false,
+    val likes: Long = 0L,
+    val views: Long = 0L,
+)
+
+data class AnimeinProfileGalleryItem(
+    val id: String,
+    val movieId: String,
+    val image: String,
+    val type: String = "poster",
+    val point: Int = 0,
+    val adminChoice: Boolean = false,
 )

@@ -261,6 +261,7 @@ fun MainScreen(
     onOpenType: () -> Unit = {},
     onOpenExploreChar: () -> Unit = {},
     onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
+    onOpenUser: (userId: String, username: String, avatar: String) -> Unit = { _, _, _ -> },
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
     onPlayCuplix: (Cuplix) -> Unit = {},
     onOpenManra: (String) -> Unit = {},
@@ -630,6 +631,10 @@ fun MainScreen(
                                             submit(it)
                                         },
                                         onFill = { textFieldState.setTextAndPlaceCursorAtEnd(it) },
+                                        onOpenUser = { uid, uname, avatar ->
+                                            searchOpen = false
+                                            onOpenUser(uid, uname, avatar)
+                                        },
                                         onOpenSuggestion = { movie ->
                                             val id = movie.id
                                             if (id.isNullOrBlank()) {

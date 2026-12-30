@@ -73,6 +73,7 @@ import com.uwu.animex.data.api.TraceMoe
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.model.ExploreData
+import com.uwu.animex.data.model.AnimeinSearchUser
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppMotion
@@ -82,6 +83,8 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UiState
+import com.uwu.animex.ui.common.UserAvatar
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabBottomInset
@@ -96,6 +99,7 @@ import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeftUp
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryCheck
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
 import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
 import kotlinx.coroutines.CancellationException
@@ -144,6 +148,7 @@ fun SearchHistoryList(
     onPick: (String) -> Unit,
     onFill: (String) -> Unit = onPick,
     onOpenSuggestion: (Movie) -> Unit = { onPick(it.title.orEmpty()) },
+    onOpenUser: (userId: String, username: String, avatar: String) -> Unit = { _, _, _ -> },
     topContentPadding: Dp = 4.dp,
     searchViewModel: SearchViewModel = viewModel(),
 ) {
@@ -155,13 +160,14 @@ fun SearchHistoryList(
         }
 
     val suggestionsState by searchViewModel.suggestions.collectAsStateWithLifecycle()
+    val userSuggestions by searchViewModel.userSuggestions.collectAsStateWithLifecycle()
     LaunchedEffect(typed) {
         searchViewModel.onQueryChanged(typed, SUGGEST_DEBOUNCE_MS, SUGGEST_MIN_CHARS)
     }
     val suggestions = (suggestionsState as? UiState.Ready)?.value.orEmpty()
     val loading = suggestionsState is UiState.Loading
 
-    if (shown.isEmpty() && suggestions.isEmpty()) {
+    if (shown.isEmpty() && suggestions.isEmpty() && userSuggestions.isEmpty()) {
         when {
             loading ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -203,6 +209,79 @@ fun SearchHistoryList(
             ),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        if (userSuggestions.isNotEmpty()) {
+            item(key = "user-suggest-header") {
+                Text(
+                    AppStrings.get(R.string.str_search_users_header),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
+                )
+            }
+            itemsIndexed(
+                userSuggestions,
+                key = { index, user -> "user-$index-${user.id}" },
+                contentType = { _, _ -> "user-suggestion" },
+            ) { index, user ->
+                val shape = groupedItemShape(index, userSuggestions.size)
+                Surface(
+                    shape = shape,
+                    color = cardColor,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(shape)
+                            .clickable(
+                                onClick =
+                                    hapticClick {
+                                        onOpenUser(user.id, user.username, user.avatar.orEmpty())
+                                    },
+                            ),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        UserAvatar(
+                            username = user.username,
+                            size = 38.dp,
+                            pokemon = user.avatar,
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = "@${user.username}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = cs.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            val sub = user.rank?.takeIf { it.isNotBlank() }?.let { "Rank $it" }.orEmpty()
+                            if (sub.isNotBlank()) {
+                                Text(
+                                    text = sub,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = cs.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        Icon(
+                            imageVector = SolarIcons.LineDuotone.AltArrowRight.imageVector,
+                            contentDescription = null,
+                            tint = cs.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
         if (suggestions.isNotEmpty()) {
             item(key = "suggest-header") {
                 Text(

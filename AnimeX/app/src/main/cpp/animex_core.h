@@ -140,6 +140,12 @@ enum EndpointOperation {
   MANRA_CAST_GIFT_SEND = 125,
   TV_VOTE_MOVIES = 126,
   TV_VOTE_EPISODES = 127,
+  USER_FIND = 128,
+  PROFILE_GALLERY = 129,
+  PROFILE_MEDAL = 130,
+  USER_PROFILE_MEDAL = 131,
+  USER_LOVE_LOPERS = 132,
+  USER_LOVE_LOPING = 133,
 };
 
 std::string decodeSecret(const char *maskedHexText);

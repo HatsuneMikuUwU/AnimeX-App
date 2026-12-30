@@ -3,6 +3,7 @@
 package com.uwu.animex.ui.notifications
 
 import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,6 +90,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.Inbox
+import io.github.wolfeleo2.solaricons.lineduotone.Confetti
 import io.github.wolfeleo2.solaricons.lineduotone.Megaphone
 
 private enum class CenterTab(
@@ -146,6 +150,12 @@ fun NotificationCenterScreen(
             CenterTab.Inbox to inbox.items.size,
         )
 
+    val ctx = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { msg ->
+            if (msg.isNotBlank()) Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
     val backdrop = rememberBlurBackdrop()
     Scaffold(
         topBar = {
@@ -367,11 +377,56 @@ fun NotificationCenterScreen(
                                             }
                                         }
                                         else -> {
+                                            val hasClaimable = inbox.items.any { it.hasClaimableBonus }
                                             LazyColumn(
                                                 state = inboxState,
                                                 contentPadding = contentPadding,
                                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                             ) {
+                                                if (hasClaimable) {
+                                                    item(key = "inbox-claim-all", contentType = "claim-all") {
+                                                        val cs = MaterialTheme.colorScheme
+                                                        Row(
+                                                            modifier =
+                                                                Modifier
+                                                                    .fillMaxWidth()
+                                                                    .clip(RoundedCornerShape(24.dp))
+                                                                    .cardBackground()
+                                                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = SolarIcons.LineDuotone.Confetti.imageVector,
+                                                                contentDescription = null,
+                                                                tint = cs.primary,
+                                                                modifier = Modifier.size(22.dp),
+                                                            )
+                                                            Text(
+                                                                text = AppStrings.get(R.string.str_claim_bonus),
+                                                                style = MaterialTheme.typography.titleSmall,
+                                                                fontWeight = FontWeight.SemiBold,
+                                                                color = cs.onSurface,
+                                                                modifier = Modifier.weight(1f),
+                                                            )
+                                                            FilledTonalButton(
+                                                                onClick = hapticClick { viewModel.claimAllBonuses() },
+                                                                enabled = !inbox.claimingAll,
+                                                                shapes = ButtonDefaults.shapes(),
+                                                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                                            ) {
+                                                                if (inbox.claimingAll) {
+                                                                    AppLoadingIndicator(Modifier.size(16.dp))
+                                                                } else {
+                                                                    Text(
+                                                                        AppStrings.get(R.string.str_claim_all_bonus),
+                                                                        style = MaterialTheme.typography.labelMedium,
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                                 itemsIndexed(
                                                     inbox.items,
                                                     key = { idx, item ->
@@ -380,8 +435,11 @@ fun NotificationCenterScreen(
                                                     },
                                                     contentType = { _, _ -> "inbox" },
                                                 ) { _, item ->
+                                                    val claiming = item.id != null && item.id in inbox.claimingIds
                                                     AnimeinInboxCard(
                                                         item = item,
+                                                        claiming = claiming || inbox.claimingAll,
+                                                        onClaim = { item.id?.let(viewModel::claimBonus) },
                                                         onClick = {
                                                             if (item.code.equals("chat", true)) {
                                                                 onOpenGlobalChat()
@@ -451,6 +509,8 @@ fun NotificationCenterScreen(
 @Composable
 private fun AnimeinInboxCard(
     item: AnimeinNotification,
+    claiming: Boolean = false,
+    onClaim: () -> Unit = {},
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -513,6 +573,72 @@ private fun AnimeinInboxCard(
                 color = cs.onSurface,
                 fontWeight = if (unread) FontWeight.Medium else FontWeight.Normal,
             )
+            val bonuses = item.data_bonus.orEmpty().filter { !it.type.isNullOrBlank() || !it.value.isNullOrBlank() }
+            if (bonuses.isNotEmpty() || item.hasClaimableBonus || item.isClaimed) {
+                Row(
+                    modifier = Modifier.padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    bonuses.take(3).forEach { bonus ->
+                        val label = listOfNotNull(bonus.value?.takeIf { it.isNotBlank() }, bonus.type?.takeIf { it.isNotBlank() }).joinToString(" ")
+                        if (label.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = cs.secondaryContainer,
+                                contentColor = cs.onSecondaryContainer,
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                    if (item.hasClaimableBonus && !item.id.isNullOrBlank()) {
+                        FilledTonalButton(
+                            onClick = hapticClick(block = onClaim),
+                            enabled = !claiming,
+                            shapes = ButtonDefaults.shapes(),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier.height(32.dp),
+                        ) {
+                            if (claiming) {
+                                AppLoadingIndicator(Modifier.size(14.dp))
+                            } else {
+                                Text(
+                                    text = AppStrings.get(R.string.str_claim_bonus),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
+                        }
+                    } else if (item.isClaimed) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = cs.surfaceContainerHighest,
+                            contentColor = cs.onSurfaceVariant,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = AppStrings.get(R.string.str_bonus_claimed),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -1556,4 +1556,28 @@
     <string name="str_icon_apply">Apply icon</string>
     <string name="str_icon_applied">Active icon</string>
     <string name="str_scroll_to_bottom">Scroll to bottom</string>
+
+    <string name="str_search_users_header">ANIMEIN Users</string>
+    <string name="str_profile_gallery">Contribution Gallery</string>
+    <string name="str_profile_gallery_subtitle">Uploaded posters &amp; covers</string>
+    <string name="fmt_profile_user_gallery_subtitle">Posters &amp; covers by %1$s</string>
+    <string name="str_profile_gallery_empty">No uploaded posters or covers yet</string>
+    <string name="str_profile_medals">Medals &amp; Badges</string>
+    <string name="str_profile_medals_subtitle">Achievements and earned badges</string>
+    <string name="fmt_profile_user_medals_subtitle">Earned badges of %1$s</string>
+    <string name="str_profile_medals_empty">No medals earned yet</string>
+    <string name="str_profile_love_list">Love List</string>
+    <string name="str_profile_love_list_subtitle">People who loved your profile &amp; vice versa</string>
+    <string name="str_profile_lopers_tab">Loved By</string>
+    <string name="str_profile_loping_tab">You Loved</string>
+    <string name="str_profile_love_empty">No users in this list yet</string>
+    <string name="str_profile_love_received">Loved You</string>
+    <string name="str_profile_love_given">You Loved</string>
+    <string name="str_claim_bonus">Claim Bonus</string>
+    <string name="str_claim_all_bonus">Claim All</string>
+    <string name="str_bonus_claimed">Claimed</string>
+    <string name="str_bonus_claimed_toast">Bonus claimed successfully</string>
+    <string name="str_gallery_posters">Posters</string>
+    <string name="str_gallery_covers">Covers</string>
+    <string name="str_gallery_all">All</string>
 </resources>

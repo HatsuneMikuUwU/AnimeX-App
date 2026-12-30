@@ -54,6 +54,9 @@ import com.uwu.animex.ui.profile.AnimeinMyCuplixScreen
 import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.profile.AnimeinUserFavoritesScreen
 import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
+import com.uwu.animex.ui.profile.ProfileGalleryScreen
+import com.uwu.animex.ui.profile.ProfileLoveScreen
+import com.uwu.animex.ui.profile.ProfileMedalsScreen
 import com.uwu.animex.ui.profile.WaifuScreen
 import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.CharacterScreen
@@ -159,6 +162,9 @@ internal fun AppNavHost(
                         onOpenYear = { nav.push(Route.Year()) },
                         onOpenType = { nav.push(Route.Type()) },
                         onOpenExploreChar = { nav.push(Route.ExploreChar()) },
+                        onOpenUser = { uid, uname, avatar ->
+                            nav.push(Route.AnimeinUser(uid, uname, avatar))
+                        },
                         onOpenCharTalk = { npcId, npcName, npcImage ->
                             nav.push(Route.ExploreCharTalk(npcId, npcName, npcImage))
                         },
@@ -282,6 +288,9 @@ internal fun AppNavHost(
                         onOpenHistory = { nav.push(Route.AnimeinHistory()) },
                         onOpenCuplix = { nav.push(Route.AnimeinCuplix()) },
                         onOpenWaifu = { nav.push(Route.Waifu()) },
+                        onOpenGallery = { nav.push(Route.ProfileGallery()) },
+                        onOpenMedals = { nav.push(Route.ProfileMedals()) },
+                        onOpenLove = { nav.push(Route.ProfileLove()) },
                     )
                 }
             }
@@ -322,6 +331,8 @@ internal fun AppNavHost(
                         onOpenDetail = state::openDetail,
                         onOpenFavorites = { uid, uname -> nav.push(Route.AnimeinUserFavorites(uid, uname)) },
                         onOpenWaifu = { uid, uname -> nav.push(Route.Waifu(uid, uname)) },
+                        onOpenGallery = { uid, uname -> nav.push(Route.ProfileGallery(uid, uname)) },
+                        onOpenMedals = { uid, uname -> nav.push(Route.ProfileMedals(uid, uname)) },
                         onNeedLogin = state.openAnimeinLogin,
                     )
                 }
@@ -345,6 +356,33 @@ internal fun AppNavHost(
                         onOpenCharacterTalk = { npcId, npcName, npcImage ->
                             nav.push(Route.ExploreCharTalk(npcId, npcName, npcImage))
                         },
+                    )
+                }
+            }
+            entry<Route.ProfileGallery>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    ProfileGalleryScreen(
+                        userId = key.userId,
+                        username = key.username,
+                        onBack = state::pop,
+                        onOpenDetail = state::openDetail,
+                    )
+                }
+            }
+            entry<Route.ProfileMedals>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    ProfileMedalsScreen(
+                        userId = key.userId,
+                        username = key.username,
+                        onBack = state::pop,
+                    )
+                }
+            }
+            entry<Route.ProfileLove>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    ProfileLoveScreen(
+                        onBack = state::pop,
+                        onOpenUser = state::openAnimeinProfile,
                     )
                 }
             }

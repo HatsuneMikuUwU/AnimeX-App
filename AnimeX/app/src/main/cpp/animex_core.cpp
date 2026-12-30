@@ -418,6 +418,18 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/tv/vote/movies");
   case TV_VOTE_EPISODES:
     return OBFUSCATED_TEXT("data/tv/vote/episodes");
+  case USER_FIND:
+    return OBFUSCATED_TEXT("data/user/find");
+  case PROFILE_GALLERY:
+    return OBFUSCATED_TEXT("3/2/profile/gallery");
+  case PROFILE_MEDAL:
+    return OBFUSCATED_TEXT("3/2/profile/medal");
+  case USER_PROFILE_MEDAL:
+    return OBFUSCATED_TEXT("3/2/user/profile/medal");
+  case USER_LOVE_LOPERS:
+    return OBFUSCATED_TEXT("3/2/user/love/lopers");
+  case USER_LOVE_LOPING:
+    return OBFUSCATED_TEXT("3/2/user/love/loping");
 
   default:
     return "";
