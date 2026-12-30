@@ -73,7 +73,6 @@ import com.uwu.animex.data.api.TraceMoe
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.model.ExploreData
-import com.uwu.animex.data.model.AnimeinSearchUser
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppMotion
@@ -532,7 +531,10 @@ private fun BrowseCategories(
         val exploreRefreshing by exploreVm.isRefreshing.collectAsStateWithLifecycle()
         ExpressivePullToRefreshBox(
             isRefreshing = exploreRefreshing,
-            onRefresh = { exploreVm.refresh() },
+            onRefresh = {
+                TypeCardPalette.reshuffle()
+                exploreVm.refresh()
+            },
             errors = exploreVm.refreshError,
             modifier = Modifier.fillMaxSize(),
         ) {

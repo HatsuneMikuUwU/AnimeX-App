@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -53,6 +55,7 @@ import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.common.hapticClick
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowRight
+import kotlin.random.Random
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -62,11 +65,13 @@ fun TypeCard(
     modifier: Modifier = Modifier,
     supporting: String? = null,
     showTrailing: Boolean = false,
+    shape: Shape? = null,
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val palette = remember(label, cs) { TypeCardPalette.pick(label, cs) }
-    val badgeShape = remember(label) { TypeCardPalette.badgePolygon(label) }.toShape()
+    val seed = TypeCardPalette.seed
+    val palette = remember(label, cs, seed) { TypeCardPalette.pick(label, cs, seed) }
+    val badgeShape = remember(label, seed) { TypeCardPalette.badgePolygon(label, seed) }.toShape()
 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -84,7 +89,7 @@ fun TypeCard(
     Surface(
         onClick = hapticClick(block = onClick),
         interactionSource = interaction,
-        shape = RoundedCornerShape(corner),
+        shape = shape ?: RoundedCornerShape(corner),
         color = palette.container,
         contentColor = palette.onContainer,
         modifier =
@@ -166,33 +171,53 @@ private class TypeCardColors(
     val onBadge: Color,
 )
 
-private object TypeCardPalette {
+internal object TypeCardPalette {
+    var seed by mutableIntStateOf(Random.nextInt())
+        private set
+
+    fun reshuffle() {
+        var next = Random.nextInt()
+        if (next == seed) next = seed xor 0x5bd1e995
+        seed = next
+    }
+
     fun pick(
         label: String,
         cs: androidx.compose.material3.ColorScheme,
+        seed: Int = this.seed,
     ): TypeCardColors =
-        when (index(label) % 3) {
+        when (index(label, seed) % 3) {
             0 -> TypeCardColors(cs.primaryContainer, cs.onPrimaryContainer, cs.primary, cs.onPrimary)
             1 -> TypeCardColors(cs.secondaryContainer, cs.onSecondaryContainer, cs.secondary, cs.onSecondary)
             else -> TypeCardColors(cs.tertiaryContainer, cs.onTertiaryContainer, cs.tertiary, cs.onTertiary)
         }
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    fun badgePolygon(label: String) =
-        run {
-            val shapes =
-                listOf(
-                    MaterialShapes.Cookie6Sided,
-                    MaterialShapes.Clover4Leaf,
-                    MaterialShapes.Flower,
-                    MaterialShapes.SoftBurst,
-                    MaterialShapes.Cookie9Sided,
-                    MaterialShapes.Pentagon,
-                )
-            shapes[(index(label) / 3) % shapes.size]
-        }
+    fun badgePolygon(
+        label: String,
+        seed: Int = this.seed,
+    ) = run {
+        val shapes =
+            listOf(
+                MaterialShapes.Cookie6Sided,
+                MaterialShapes.Clover4Leaf,
+                MaterialShapes.Flower,
+                MaterialShapes.SoftBurst,
+                MaterialShapes.Cookie9Sided,
+                MaterialShapes.Pentagon,
+            )
+        shapes[(index(label, seed) / 3) % shapes.size]
+    }
 
-    private fun index(label: String): Int = label.lowercase().hashCode().let { it xor (it ushr 16) } and 0x7fffffff
+    private fun index(
+        label: String,
+        seed: Int,
+    ): Int {
+        var h = label.lowercase().hashCode() xor seed
+        h = (h xor (h ushr 16)) * 0x45d9f3b
+        h = h xor (h ushr 16)
+        return h and 0x7fffffff
+    }
 }
 
 @Composable

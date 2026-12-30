@@ -2,15 +2,15 @@
 
 package com.uwu.animex.ui.search
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -38,6 +38,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UiStateContent
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.CharactersViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
@@ -60,7 +61,7 @@ fun CategoryScreen(
         onBack = onBack,
         emptyMessage = AppStrings.get(R.string.str_no_categories_found),
         viewModel = vm,
-    ) { item ->
+    ) { _, _, item ->
         GenreCard(item, modifier = Modifier.fillMaxWidth()) {
             val filterId = item.id?.takeIf { it.isNotBlank() } ?: item.displayName
             onFilter("genre", filterId, item.displayName)
@@ -80,12 +81,14 @@ fun StudioScreen(
         emptyMessage = AppStrings.get(R.string.str_no_studios_found),
         viewModel = vm,
         cardHeight = 80.dp,
-    ) { item ->
+        itemSpacing = 4.dp,
+    ) { index, count, item ->
         TypeCard(
             item.displayName,
             modifier = Modifier.fillMaxWidth(),
             supporting = AppStrings.get(R.string.str_anime_studios),
             showTrailing = true,
+            shape = groupedItemShape(index, count),
         ) {
             onFilter("studio", item.displayName, item.displayName)
         }
@@ -104,13 +107,15 @@ fun TypeScreen(
         emptyMessage = AppStrings.get(R.string.str_no_types_found),
         viewModel = vm,
         cardHeight = 80.dp,
-    ) { item ->
+        itemSpacing = 4.dp,
+    ) { index, count, item ->
         val label = AppStrings.animeType(item.displayName)
         TypeCard(
             label,
             modifier = Modifier.fillMaxWidth(),
             supporting = AppStrings.get(R.string.str_format),
             showTrailing = true,
+            shape = groupedItemShape(index, count),
         ) {
             onFilter("type", item.displayName, label)
         }
@@ -128,7 +133,7 @@ fun YearScreen(
         onBack = onBack,
         emptyMessage = AppStrings.get(R.string.str_no_years_found),
         viewModel = vm,
-    ) { item ->
+    ) { _, _, item ->
         YearCard(item, modifier = Modifier.fillMaxWidth()) {
             onFilter("year", item.displayName, item.displayName)
         }
@@ -146,7 +151,7 @@ fun CharacterScreen(
         onBack = onBack,
         emptyMessage = AppStrings.get(R.string.str_char_empty),
         viewModel = vm,
-    ) { item ->
+    ) { _, _, item ->
         CharacterCard(
             name = item.displayName,
             imageUrl = item.imageUrl,
@@ -166,7 +171,8 @@ private fun ExploreListScaffold(
     emptyMessage: String,
     viewModel: LoadViewModel<List<ExploreItem>>,
     cardHeight: Dp = 92.dp,
-    itemContent: @Composable (ExploreItem) -> Unit,
+    itemSpacing: Dp = 8.dp,
+    itemContent: @Composable (index: Int, count: Int, item: ExploreItem) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -187,13 +193,19 @@ private fun ExploreListScaffold(
             BlurContentBox(pad, backdrop) {
                 ExpressivePullToRefreshBox(
                     isRefreshing = isRefreshing,
-                    onRefresh = { viewModel.refresh() },
+                    onRefresh = {
+                        TypeCardPalette.reshuffle()
+                        viewModel.refresh()
+                    },
                     errors = viewModel.refreshError,
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     UiStateContent(
                         state = state,
-                        onRetry = { viewModel.refresh() },
+                        onRetry = {
+                            TypeCardPalette.reshuffle()
+                            viewModel.refresh()
+                        },
                         loading = { ExploreListPlaceholder(cardHeight) },
                     ) { list ->
                         if (list.isEmpty()) {
@@ -205,6 +217,7 @@ private fun ExploreListScaffold(
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
                                 state = listState,
+                                verticalArrangement = Arrangement.spacedBy(itemSpacing),
                                 contentPadding =
                                     PaddingValues(
                                         start = 16.dp,
@@ -214,14 +227,12 @@ private fun ExploreListScaffold(
                                     ),
                             ) {
                                 val unique = list.distinctBy { it.id ?: it.displayName }
-                                items(
+                                itemsIndexed(
                                     unique,
-                                    key = { it.id ?: it.displayName },
-                                    contentType = { "category-item" },
-                                ) { item ->
-                                    Box(Modifier.padding(vertical = 4.dp)) {
-                                        itemContent(item)
-                                    }
+                                    key = { _, it -> it.id ?: it.displayName },
+                                    contentType = { _, _ -> "category-item" },
+                                ) { index, item ->
+                                    itemContent(index, unique.size, item)
                                 }
                                 item { Spacer(Modifier.height(16.dp)) }
                             }
