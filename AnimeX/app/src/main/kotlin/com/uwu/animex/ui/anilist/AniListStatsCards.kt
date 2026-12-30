@@ -45,6 +45,7 @@ import com.uwu.animex.data.anilist.AniProfileFavourites
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.tracker.ListStats
 import com.uwu.animex.ui.common.AppMotion
+import com.uwu.animex.ui.common.ExpressiveToggleChip
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.profile.BarCard
 import com.uwu.animex.ui.profile.DonutCard
@@ -179,19 +180,12 @@ private fun AniListFavouritesCard(
             ) {
                 categories.forEachIndexed { idx, cat ->
                     val isSelected = idx == selected
-                    Surface(
-                        shape = CircleShape,
-                        color = if (isSelected) cs.primaryContainer else cs.surfaceContainerHigh,
-                        contentColor = if (isSelected) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                        modifier = Modifier.hapticClick { selected = idx },
-                    ) {
-                        Text(
-                            "${cat.label} (${cat.items.size})",
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        )
-                    }
+                    ExpressiveToggleChip(
+                        selected = isSelected,
+                        onClick = { selected = idx },
+                        label = cat.label,
+                        count = cat.items.size,
+                    )
                 }
             }
         }
