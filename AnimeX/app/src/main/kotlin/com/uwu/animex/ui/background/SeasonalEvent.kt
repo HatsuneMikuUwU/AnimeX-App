@@ -23,54 +23,14 @@ private val MonthNames: List<String>
 enum class SeasonalEvent(
     private val labelProvider: () -> String,
     val background: BackgroundType,
-    val greetings: List<Int>,
     private val startMonth: Int,
     private val startDay: Int,
     val endMonth: Int,
     val endDay: Int,
 ) {
-    HALLOWEEN(
-        { "Halloween" },
-        BackgroundType.HALLOWEEN,
-        listOf(
-            R.string.explore_greeting_halloween_1,
-            R.string.explore_greeting_halloween_2,
-            R.string.explore_greeting_halloween_3,
-            R.string.explore_greeting_halloween_4,
-        ),
-        10,
-        24,
-        11,
-        1,
-    ),
-    NEW_YEAR(
-        { AppStrings.get(R.string.str_new_year) },
-        BackgroundType.FIREWORKS,
-        listOf(
-            R.string.explore_greeting_new_year_1,
-            R.string.explore_greeting_new_year_2,
-            R.string.explore_greeting_new_year_3,
-            R.string.explore_greeting_new_year_4,
-        ),
-        12,
-        31,
-        1,
-        1,
-    ),
-    WINTER_HOLIDAYS(
-        { AppStrings.get(R.string.str_winter_holidays) },
-        BackgroundType.SNOW,
-        listOf(
-            R.string.explore_greeting_winter_1,
-            R.string.explore_greeting_winter_2,
-            R.string.explore_greeting_winter_3,
-            R.string.explore_greeting_winter_4,
-        ),
-        12,
-        20,
-        1,
-        7,
-    ),
+    HALLOWEEN({ "Halloween" }, BackgroundType.HALLOWEEN, 10, 24, 11, 1),
+    NEW_YEAR({ AppStrings.get(R.string.str_new_year) }, BackgroundType.FIREWORKS, 12, 31, 1, 1),
+    WINTER_HOLIDAYS({ AppStrings.get(R.string.str_winter_holidays) }, BackgroundType.SNOW, 12, 20, 1, 7),
     ;
 
     val label: String

@@ -59,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -72,11 +71,9 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.api.TraceMoe
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.model.ExploreData
 import com.uwu.animex.data.model.Movie
-import com.uwu.animex.ui.background.SeasonalEvent
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.ExplorePlaceholder
@@ -451,27 +448,12 @@ private fun BrowseCategories(
     }
 
     Box(Modifier.fillMaxSize()) {
-        val appearance by Appearance.settings.collectAsStateWithLifecycle()
-        val seasonalEvent =
-            remember(appearance.seasonalThemes) {
-                if (appearance.seasonalThemes) SeasonalEvent.on() else null
-            }
-        var greetingResId by remember(seasonalEvent) {
-            mutableStateOf(ExploreGreetings.getMessage(context, seasonalEvent))
-        }
-        val greetingMessage = stringResource(greetingResId)
-
         val exploreVm: ExploreViewModel = viewModel(factory = ExploreViewModels.exploreFactory())
         val exploreState by exploreVm.state.collectAsStateWithLifecycle()
         val exploreRefreshing by exploreVm.isRefreshing.collectAsStateWithLifecycle()
         ExpressivePullToRefreshBox(
             isRefreshing = exploreRefreshing,
-            onRefresh = {
-                ExploreGreetings.reset()
-                TypeCardPalette.reshuffle()
-                greetingResId = ExploreGreetings.getMessage(context, seasonalEvent)
-                exploreVm.refresh()
-            },
+            onRefresh = { exploreVm.refresh() },
             errors = exploreVm.refreshError,
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -490,8 +472,6 @@ private fun BrowseCategories(
                         onOpenType,
                         onOpenExploreChar,
                         onOpenCharTalk,
-                        greetingMessage = greetingMessage,
-                        seasonalEvent = seasonalEvent,
                     )
                 },
             ) { data ->
@@ -505,8 +485,6 @@ private fun BrowseCategories(
                     onOpenType,
                     onOpenExploreChar,
                     onOpenCharTalk,
-                    greetingMessage = greetingMessage,
-                    seasonalEvent = seasonalEvent,
                 )
             }
         }

@@ -187,10 +187,7 @@ private fun ExploreListScaffold(
             BlurContentBox(pad, backdrop) {
                 ExpressivePullToRefreshBox(
                     isRefreshing = isRefreshing,
-                    onRefresh = {
-                        TypeCardPalette.reshuffle()
-                        viewModel.refresh()
-                    },
+                    onRefresh = { viewModel.refresh() },
                     errors = viewModel.refreshError,
                     modifier = Modifier.fillMaxSize(),
                 ) {

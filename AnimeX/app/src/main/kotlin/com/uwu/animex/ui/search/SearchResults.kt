@@ -45,7 +45,6 @@ import com.uwu.animex.data.api.TraceMoe
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.ExploreData
-import com.uwu.animex.ui.background.SeasonalEvent
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
@@ -72,8 +71,6 @@ internal fun CategoryContent(
     onOpenType: () -> Unit,
     onOpenExploreChar: () -> Unit = {},
     onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
-    greetingMessage: String? = null,
-    seasonalEvent: SeasonalEvent? = null,
 ) {
     val types = data.typeOrDefault
     val genres = data.genre.take(PREVIEW_LIMIT)
@@ -87,28 +84,16 @@ internal fun CategoryContent(
         modifier = Modifier.fillMaxSize(),
         contentPadding =
             PaddingValues(
-                top = 16.dp + LocalTopInset.current,
+                top = 12.dp + LocalTopInset.current,
                 bottom = fabClearance() + LocalBottomInset.current,
             ),
     ) {
-        if (!greetingMessage.isNullOrEmpty()) {
-            item(key = "explore-greeting", contentType = "greeting") {
-                ExploreGreetingCard(
-                    message = greetingMessage,
-                    seasonalEvent = seasonalEvent,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                )
-            }
-        }
         if (genres.isNotEmpty()) {
             item {
                 SectionHeader(
                     AppStrings.get(R.string.str_categories),
                     onMore = onOpenCategory,
-                    topPadding = if (greetingMessage.isNullOrEmpty()) 4.dp else 18.dp,
+                    topPadding = 4.dp,
                     icon = SolarIcons.LineDuotone.Widget4.imageVector,
                 )
             }
@@ -144,7 +129,7 @@ internal fun CategoryContent(
             SectionHeader(
                 AppStrings.get(R.string.str_studios),
                 onMore = onOpenStudio,
-                topPadding = if (genres.isEmpty() && greetingMessage.isNullOrEmpty()) 4.dp else 18.dp,
+                topPadding = if (genres.isEmpty()) 4.dp else 18.dp,
                 icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
             )
             if (studios.isNotEmpty()) {
