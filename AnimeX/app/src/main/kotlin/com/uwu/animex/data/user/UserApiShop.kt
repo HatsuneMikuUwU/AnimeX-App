@@ -2,6 +2,7 @@ package com.uwu.animex.data.user
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.ui.common.PokemonAvatar
 import java.text.NumberFormat
 import java.util.Locale
@@ -102,11 +103,6 @@ data class CoinPackage(
 }
 
 internal object UserApiShop {
-    private const val PATH_SHOP_POKEMON = "3/2/user/shop/pokemon"
-    private const val PATH_SHOP_BUY = "3/2/user/shop/buy"
-    private const val PATH_EXCHANGE_GEM = "3/2/user/profile/money"
-    private const val PATH_COIN_LIST = "data/coin/list"
-    private const val PATH_TRANSACTION_CREATE = "transaction_external/create"
 
     private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
 
@@ -168,7 +164,7 @@ internal object UserApiShop {
         val root =
             UserApiCore.request(
                 method = "GET",
-                path = PATH_SHOP_POKEMON,
+                path = NativeCore.path(NativeCore.USER_SHOP_POKEMON),
                 authed = true,
             )
         val parsed = parseShop(root)
@@ -180,12 +176,11 @@ internal object UserApiShop {
         val root =
             UserApiCore.request(
                 method = "POST",
-                path = PATH_SHOP_BUY,
+                path = NativeCore.path(NativeCore.USER_SHOP_BUY),
                 form = mapOf("id_pokemon" to pokemonId),
                 authed = true,
             )
         UserDiskCache.clearPokemonBag()
-        UserDiskCache.clearPokemonShop()
         UserDiskCache.clearPokemonShop()
         UserDiskCache.clearBattleCaches()
         AnimeinProfileCache.clear()
@@ -196,7 +191,7 @@ internal object UserApiShop {
         val root =
             UserApiCore.request(
                 method = "POST",
-                path = PATH_EXCHANGE_GEM,
+                path = NativeCore.path(NativeCore.USER_PROFILE_MONEY),
                 form = emptyMap(),
                 authed = true,
             )
@@ -216,7 +211,7 @@ internal object UserApiShop {
         val root =
             UserApiCore.request(
                 method = "GET",
-                path = PATH_COIN_LIST,
+                path = NativeCore.path(NativeCore.COIN_LIST),
                 query = mapOf("country_code" to countryCode),
                 authed = true,
             )
@@ -259,7 +254,7 @@ internal object UserApiShop {
         val root =
             UserApiCore.request(
                 method = "GET",
-                path = PATH_TRANSACTION_CREATE,
+                path = NativeCore.path(NativeCore.TRANSACTION_EXTERNAL_CREATE),
                 query = mapOf("type" to "coin", "coin" to coinId),
                 authed = true,
             )

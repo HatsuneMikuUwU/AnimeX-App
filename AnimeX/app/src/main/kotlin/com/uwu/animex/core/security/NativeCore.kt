@@ -159,6 +159,14 @@ object NativeCore {
     const val USER_BATTLE_REALTIME_VS = 151
     const val USER_BATTLE_REALTIME_ROOM_INFO = 152
     const val USER_BATTLE_SLIDER = 153
+    const val USER_MEDAL_CALCULATE = 154
+    const val PROFILE_POKEMON = 155
+    const val USER_REPORT_UN = 156
+    const val USER_SHOP_POKEMON = 157
+    const val USER_SHOP_BUY = 158
+    const val USER_PROFILE_MONEY = 159
+    const val COIN_LIST = 160
+    const val TRANSACTION_EXTERNAL_CREATE = 161
 
     init {
         System.loadLibrary("animexcore")

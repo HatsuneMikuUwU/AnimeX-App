@@ -470,6 +470,22 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/user/battle/realtime/room_info");
   case USER_BATTLE_SLIDER:
     return OBFUSCATED_TEXT("data/slider/list/battle");
+  case USER_MEDAL_CALCULATE:
+    return OBFUSCATED_TEXT("3/2/user/medal/calculate");
+  case PROFILE_POKEMON:
+    return OBFUSCATED_TEXT("data/profile/pokemon");
+  case USER_REPORT_UN:
+    return OBFUSCATED_TEXT("data/user/report/un");
+  case USER_SHOP_POKEMON:
+    return OBFUSCATED_TEXT("3/2/user/shop/pokemon");
+  case USER_SHOP_BUY:
+    return OBFUSCATED_TEXT("3/2/user/shop/buy");
+  case USER_PROFILE_MONEY:
+    return OBFUSCATED_TEXT("3/2/user/profile/money");
+  case COIN_LIST:
+    return OBFUSCATED_TEXT("data/coin/list");
+  case TRANSACTION_EXTERNAL_CREATE:
+    return OBFUSCATED_TEXT("transaction_external/create");
 
   default:
     return "";

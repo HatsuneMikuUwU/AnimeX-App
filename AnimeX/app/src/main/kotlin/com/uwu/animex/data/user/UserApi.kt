@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.asStateFlow
 
 object UserApi {
     const val APK_VER = "5.3.1"
-    private const val PATH_USER_REPORT_UN = "data/user/report/un"
 
     private val gson: Gson get() = UserApiCore.gson
 
@@ -369,7 +368,7 @@ object UserApi {
         if (targetId.isEmpty()) return
         request(
             "POST",
-            PATH_USER_REPORT_UN,
+            NativeCore.path(NativeCore.USER_REPORT_UN),
             form = mapOf("id_user_report" to targetId),
             authed = true,
         )

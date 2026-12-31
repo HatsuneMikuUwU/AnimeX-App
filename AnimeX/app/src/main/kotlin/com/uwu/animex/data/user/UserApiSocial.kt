@@ -23,8 +23,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal object UserApiSocial {
-    private const val PATH_USER_MEDAL_CALCULATE = "3/2/user/medal/calculate"
-    private const val PATH_PROFILE_POKEMON = "data/profile/pokemon"
 
     private val gson: Gson get() = UserApiCore.gson
 
@@ -1091,7 +1089,7 @@ internal object UserApiSocial {
         val root =
             request(
                 method = "POST",
-                path = PATH_USER_MEDAL_CALCULATE,
+                path = NativeCore.path(NativeCore.USER_MEDAL_CALCULATE),
                 form = emptyMap(),
                 authed = true,
             )
@@ -1115,7 +1113,7 @@ internal object UserApiSocial {
         val root =
             request(
                 method = "GET",
-                path = PATH_PROFILE_POKEMON,
+                path = NativeCore.path(NativeCore.PROFILE_POKEMON),
                 query =
                     mapOf(
                         "id_other" to target,
