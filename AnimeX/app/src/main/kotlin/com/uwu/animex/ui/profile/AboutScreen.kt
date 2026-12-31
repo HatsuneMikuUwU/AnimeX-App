@@ -415,7 +415,7 @@ internal fun groupedShape(
 @Composable
 private fun LinkGroup(links: List<AboutLink>) {
     val cs = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         links.forEachIndexed { i, link ->
             Surface(
                 shape = groupedShape(i, links.size),

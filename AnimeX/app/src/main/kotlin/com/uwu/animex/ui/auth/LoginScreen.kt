@@ -216,7 +216,7 @@ fun LoginScreen(
                     exit = AppMotion.expandExit(),
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(19.dp),
+                        shape = RoundedCornerShape(24.dp),
                         color = cs.errorContainer,
                         contentColor = cs.onErrorContainer,
                         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
@@ -238,7 +238,7 @@ fun LoginScreen(
                     exit = AppMotion.expandExit(),
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(19.dp),
+                        shape = RoundedCornerShape(24.dp),
                         color = cs.primaryContainer,
                         contentColor = cs.onPrimaryContainer,
                         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),

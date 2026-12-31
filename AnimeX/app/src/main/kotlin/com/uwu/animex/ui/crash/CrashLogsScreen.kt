@@ -98,10 +98,10 @@ private fun logItemShape(
     count: Int,
 ): Shape =
     when {
-        count <= 1 -> RoundedCornerShape(20.dp)
-        index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-        index == count - 1 -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-        else -> RoundedCornerShape(6.dp)
+        count <= 1 -> RoundedCornerShape(24.dp)
+        index == 0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 4.dp, bottomEnd = 4.dp)
+        index == count - 1 -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+        else -> RoundedCornerShape(4.dp)
     }
 
 @Composable
@@ -460,7 +460,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                             top = 2.dp,
                                             bottom = bottomInset + 88.dp,
                                         ),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     itemsIndexed(filteredLive, key = {
                                         _,
@@ -498,7 +498,7 @@ fun CrashLogsScreen(onBack: () -> Unit) {
                                             top = 12.dp,
                                             bottom = bottomInset + 16.dp,
                                         ),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     itemsIndexed(crashLogs, key = {
                                         _,
