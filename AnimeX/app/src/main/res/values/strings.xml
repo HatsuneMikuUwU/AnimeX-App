@@ -1662,4 +1662,7 @@
     <string name="str_battle_cancelled_title">Match Cancelled</string>
     <string name="str_battle_cancelled_desc">The battle session was cancelled.</string>
     <string name="str_battle_error_title">Connection Error</string>
+    <string name="str_battle_banned_this_week">Banned This Week</string>
+    <string name="str_battle_banned_next_week">Leading for Next Week</string>
+    <string name="str_battle_banned_next_empty">No next-week candidates yet</string>
 </resources>

@@ -1661,4 +1661,7 @@
     <string name="str_battle_cancelled_title">Match Dibatalkan</string>
     <string name="str_battle_cancelled_desc">Sesi battle telah dibatalkan.</string>
     <string name="str_battle_error_title">Koneksi Terputus</string>
+    <string name="str_battle_banned_this_week">Dilarang Minggu Ini</string>
+    <string name="str_battle_banned_next_week">Kandidat Minggu Depan</string>
+    <string name="str_battle_banned_next_empty">Belum ada kandidat minggu depan</string>
 </resources>

@@ -125,6 +125,7 @@ fun PokemonBattleScreen(
     onBack: () -> Unit,
     onOpenUser: (userId: String, username: String?, avatar: String?) -> Unit,
     onOpenArena: (roomId: String, mode: String) -> Unit = { _, _ -> },
+    onOpenBanned: () -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
@@ -152,11 +153,9 @@ fun PokemonBattleScreen(
 
     var selectedPokemon by remember { mutableStateOf<BattlePokemon?>(null) }
     var editingSlotIndex by remember { mutableStateOf<Int?>(null) }
-    var showBannedVoteSheet by remember { mutableStateOf(false) }
     var showVsSheet by remember { mutableStateOf(false) }
     var startingMode by remember { mutableStateOf<String?>(null) }
     var bannedCandidates by remember { mutableStateOf<List<BattleBannedPokemon>>(emptyList()) }
-    var bannedLoading by remember { mutableStateOf(false) }
     var actionBusy by remember { mutableStateOf(false) }
 
     fun loadTab(
@@ -394,17 +393,7 @@ fun PokemonBattleScreen(
                                             item(key = "banned_card") {
                                                 BattleBannedCard(
                                                     banned = currentInfo.banned,
-                                                    onVoteClick = {
-                                                        showBannedVoteSheet = true
-                                                        if (bannedCandidates.isEmpty()) {
-                                                            bannedLoading = true
-                                                            scope.launch {
-                                                                runSuspendCatching { UserApi.battleBannedList(page = 1) }
-                                                                    .onSuccess { bannedCandidates = it }
-                                                                bannedLoading = false
-                                                            }
-                                                        }
-                                                    },
+                                                    onVoteClick = onOpenBanned,
                                                 )
                                             }
                                         }
@@ -703,45 +692,6 @@ fun PokemonBattleScreen(
     }
 
     // Banned vote sheet
-    if (showBannedVoteSheet) {
-        val sheetState =
-            rememberBottomSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            )
-        AppModalBottomSheet(
-            modifier = Modifier.statusBarsPadding(),
-            onDismissRequest = { if (!actionBusy) showBannedVoteSheet = false },
-            sheetState = sheetState,
-        ) {
-            BattleBannedVoteSheet(
-                candidates = bannedCandidates,
-                loading = bannedLoading,
-                busy = actionBusy,
-                onVote = { target ->
-                    actionBusy = true
-                    scope.launch {
-                        runSuspendCatching { UserApi.battleVoteBanned(target.id) }
-                            .onSuccess { msg ->
-                                showBannedVoteSheet = false
-                                snackbar.show(
-                                    this,
-                                    msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_vote_success),
-                                )
-                                loadTab(BattleTab.LOBBY, isPullRefresh = true)
-                            }.onFailure { err ->
-                                snackbar.show(
-                                    this,
-                                    err.message ?: AppStrings.get(R.string.str_server_returned_error),
-                                )
-                            }
-                        actionBusy = false
-                    }
-                },
-            )
-        }
-    }
-
     if (showVsSheet) {
         val sheetState =
             rememberBottomSheetState(
@@ -999,7 +949,8 @@ private fun BattleBannedCard(
     onVoteClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    Row(
+    val ctx = LocalPlatformContext.current
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -1007,55 +958,97 @@ private fun BattleBannedCard(
                 .cardBackground()
                 .clickable(onClick = hapticClick { onVoteClick() })
                 .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(cs.errorContainer),
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = SolarIcons.LineDuotone.ForbiddenCircle.imageVector,
-                contentDescription = null,
-                tint = cs.onErrorContainer,
-                modifier = Modifier.size(22.dp),
-            )
+            Box(
+                modifier =
+                    Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(cs.errorContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = SolarIcons.LineDuotone.ForbiddenCircle.imageVector,
+                    contentDescription = null,
+                    tint = cs.onErrorContainer,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_banned_this_week),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                )
+                Text(
+                    text =
+                        if (banned.isEmpty()) {
+                            AppStrings.get(R.string.str_battle_banned_none)
+                        } else {
+                            banned.joinToString(" \u2022 ") { it.name }
+                        },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Surface(
+                color = cs.secondaryContainer,
+                shape = CircleShape,
+            ) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_vote),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = AppStrings.get(R.string.str_battle_banned_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = cs.onSurface,
-            )
-            Text(
-                text =
-                    if (banned.isEmpty()) {
-                        AppStrings.get(R.string.str_battle_banned_none)
-                    } else {
-                        banned.joinToString(" \u2022 ") { it.name }
-                    },
-                style = MaterialTheme.typography.bodySmall,
-                color = cs.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Surface(
-            color = cs.secondaryContainer,
-            shape = CircleShape,
-        ) {
-            Text(
-                text = AppStrings.get(R.string.str_battle_vote),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = cs.onSecondaryContainer,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            )
+
+        if (banned.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                banned.take(3).forEach { pk ->
+                    Row(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(cs.surfaceContainerHigh)
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (pk.spriteUrl != null) {
+                            AsyncImage(
+                                model = ImageRequest.Builder(ctx).data(pk.spriteUrl).build(),
+                                contentDescription = pk.name,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                        Text(
+                            text = pk.name,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -1506,105 +1499,6 @@ private fun StatAllocateRow(
             modifier = Modifier.size(28.dp),
         ) {
             Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-@Composable
-private fun BattleBannedVoteSheet(
-    candidates: List<BattleBannedPokemon>,
-    loading: Boolean,
-    busy: Boolean,
-    onVote: (BattleBannedPokemon) -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val ctx = LocalPlatformContext.current
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            text = AppStrings.get(R.string.str_battle_vote_ban_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = cs.onSurface,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
-        when {
-            loading -> {
-                Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
-                    AppLoadingIndicator(Modifier.size(32.dp))
-                }
-            }
-            candidates.isEmpty() -> {
-                Text(
-                    text = AppStrings.get(R.string.str_battle_banned_none),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = cs.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                )
-            }
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().height(380.dp),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    itemsIndexed(candidates, key = { i, b -> "ban:${b.id}:$i" }) { index, item ->
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(groupedItemShape(index, candidates.size))
-                                    .cardBackground()
-                                    .clickable(enabled = !busy, onClick = hapticClick { onVote(item) })
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(cs.surfaceContainerHigh),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                if (item.spriteUrl != null) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(ctx).data(item.spriteUrl).build(),
-                                        contentDescription = item.name,
-                                        contentScale = ContentScale.Fit,
-                                        modifier = Modifier.size(34.dp),
-                                    )
-                                }
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = item.name,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = cs.onSurface,
-                                )
-                                Text(
-                                    text = "${item.votes} ${AppStrings.get(R.string.str_battle_votes)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cs.onSurfaceVariant,
-                                )
-                            }
-                            Surface(color = cs.errorContainer, shape = CircleShape) {
-                                Text(
-                                    text = AppStrings.get(R.string.str_battle_vote),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = cs.onErrorContainer,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

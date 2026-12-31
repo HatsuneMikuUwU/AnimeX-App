@@ -2,6 +2,7 @@ package com.uwu.animex.data.user
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.ui.common.PokemonAvatar
@@ -142,6 +143,27 @@ internal object UserApiBattle {
         )
     }
 
+    private fun parseBannedGroup(data: JsonObject?): List<BattleBannedPokemon> {
+        if (data == null) return emptyList()
+        val fromSlots =
+            listOfNotNull(
+                parseBanned(data.get("pokemon_banned_1")?.takeIf { it.isJsonObject }?.asJsonObject),
+                parseBanned(data.get("pokemon_banned_2")?.takeIf { it.isJsonObject }?.asJsonObject),
+                parseBanned(data.get("pokemon_banned_votes")?.takeIf { it.isJsonObject }?.asJsonObject),
+            )
+        if (fromSlots.isNotEmpty()) return fromSlots
+        val arr = firstArray(data, "pokemon", "banned", "list")
+        if (arr != null) {
+            return buildList {
+                for (el in arr) {
+                    val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                    parseBanned(obj)?.let(::add)
+                }
+            }
+        }
+        return emptyList()
+    }
+
     private fun parsePokemon(obj: JsonObject): BattlePokemon? {
         val id = obj.str("id").orEmpty().trim()
         val no = obj.str("no").orEmpty().trim()
@@ -201,12 +223,11 @@ internal object UserApiBattle {
                 parseSlot(data.get("pokemon_slot_2")?.takeIf { it.isJsonObject }?.asJsonObject),
                 parseSlot(data.get("pokemon_slot_3")?.takeIf { it.isJsonObject }?.asJsonObject),
             )
+        val infoBanned = parseBannedGroup(data)
         val banned =
-            listOfNotNull(
-                parseBanned(data.get("pokemon_banned_1")?.takeIf { it.isJsonObject }?.asJsonObject),
-                parseBanned(data.get("pokemon_banned_2")?.takeIf { it.isJsonObject }?.asJsonObject),
-                parseBanned(data.get("pokemon_banned_votes")?.takeIf { it.isJsonObject }?.asJsonObject),
-            )
+            infoBanned.ifEmpty {
+                runSuspendCatching { battleBannedNow() }.getOrDefault(emptyList())
+            }
         val info =
             BattleInfo(
                 rank = data.str("rank").orEmpty().trim(),
@@ -403,6 +424,28 @@ internal object UserApiBattle {
             }
         UserDiskCache.putBattleHistory(cacheKey, items)
         return items
+    }
+
+    suspend fun battleBannedNow(): List<BattleBannedPokemon> {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.USER_BATTLE_BANNED_NOW),
+                authed = true,
+            )
+        val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+        return parseBannedGroup(data).ifEmpty { parseBannedGroup(root) }
+    }
+
+    suspend fun battleBannedNext(): List<BattleBannedPokemon> {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.USER_BATTLE_BANNED_NEXT),
+                authed = true,
+            )
+        val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+        return parseBannedGroup(data).ifEmpty { parseBannedGroup(root) }
     }
 
     suspend fun battleBannedList(page: Int = 1): List<BattleBannedPokemon> {

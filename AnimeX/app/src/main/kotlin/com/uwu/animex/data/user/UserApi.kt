@@ -955,6 +955,10 @@ object UserApi {
     suspend fun battleHistory(forceRefresh: Boolean = false): List<BattleHistoryEntry> =
         UserApiBattle.battleHistory(forceRefresh)
 
+    suspend fun battleBannedNow(): List<BattleBannedPokemon> = UserApiBattle.battleBannedNow()
+
+    suspend fun battleBannedNext(): List<BattleBannedPokemon> = UserApiBattle.battleBannedNext()
+
     suspend fun battleBannedList(page: Int = 1): List<BattleBannedPokemon> = UserApiBattle.battleBannedList(page)
 
     suspend fun battleVoteBanned(pokemonId: String): String? = UserApiBattle.battleVoteBanned(pokemonId)
