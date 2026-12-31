@@ -98,7 +98,9 @@ private class ListDiskStore<T : Any>(
     private val ttlMs: () -> Long,
     private val stalePeekMs: () -> Long,
 ) {
-    private val listType = com.google.gson.reflect.TypeToken.getParameterized(ListEnvelope::class.java, itemClass).type
+    private val listType = com.google.gson.reflect.TypeToken
+        .getParameterized(ListEnvelope::class.java, itemClass)
+        .type
     private val mem = TtlCache<String, List<T>>(maxEntries = maxMem, ttlMs = ttlMs)
     private val disk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/$subDir", maxFiles = maxFiles)
 
@@ -163,7 +165,14 @@ object UserDiskCache {
     private val coinPackages =
         ListDiskStore("coin_packages", CoinPackage::class.java, 8, 16, ::stableTtlMs, ::stableStalePeekMs)
     private val profileGallery =
-        ListDiskStore("profile_gallery", AnimeinProfileGalleryItem::class.java, 64, 256, ::stableTtlMs, ::stableStalePeekMs)
+        ListDiskStore(
+            "profile_gallery",
+            AnimeinProfileGalleryItem::class.java,
+            64,
+            256,
+            ::stableTtlMs,
+            ::stableStalePeekMs,
+        )
     private val medals =
         ListDiskStore("medals", AnimeinMedal::class.java, 64, 256, ::stableTtlMs, ::stableStalePeekMs)
     private val loveUsers =
@@ -181,9 +190,18 @@ object UserDiskCache {
     private val battleBanned =
         ListDiskStore("battle_banned", BattleBannedPokemon::class.java, 16, 16, ::stableTtlMs, ::stableStalePeekMs)
     private val discussion =
-        ListDiskStore("discussions", UserApi.Discussion::class.java, 100, 512, { DISCUSSION_TTL_MS }, { DISCUSSION_TTL_MS })
+        ListDiskStore(
+            "discussions",
+            UserApi.Discussion::class.java,
+            100,
+            512,
+            { DISCUSSION_TTL_MS },
+            { DISCUSSION_TTL_MS },
+        )
     private val notification =
-        ListDiskStore("notifications", AnimeinNotification::class.java, 32, 256, { NOTIFICATION_TTL_MS }, { NOTIFICATION_STALE_PEEK_MS })
+        ListDiskStore("notifications", AnimeinNotification::class.java, 32, 256, {
+            NOTIFICATION_TTL_MS
+        }, { NOTIFICATION_STALE_PEEK_MS })
 
     private val profileDiskStores = listOf(otherProfile, userWaifu, pokemonBag, pokemonShop)
     private val profileListStores =
@@ -643,7 +661,11 @@ object ArtworkGalleryCache {
     @Synchronized
     fun init(context: Context) {
         if (dir != null) return
-        dir = File(context.applicationContext.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/artwork_gallery").also { it.mkdirs() }
+        dir =
+            File(
+                context.applicationContext.cacheDir,
+                "${AppCache.ANIMEIN_CACHE_DIR}/artwork_gallery",
+            ).also { it.mkdirs() }
     }
 
     fun key(

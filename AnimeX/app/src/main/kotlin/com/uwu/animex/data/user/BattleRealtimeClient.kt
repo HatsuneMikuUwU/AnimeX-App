@@ -36,7 +36,8 @@ enum class BattleTrainerSkill(
     ;
 
     companion object {
-        fun fromCode(code: String?): BattleTrainerSkill? = entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
+        fun fromCode(code: String?): BattleTrainerSkill? =
+            entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
     }
 }
 
@@ -169,8 +170,11 @@ class BattleRealtimeClient(
     val state: StateFlow<BattleRealtimeState> = _state.asStateFlow()
 
     @Volatile private var webSocket: WebSocket? = null
+
     @Volatile private var closedByUser = false
+
     @Volatile private var pingSentAtMs: Long = 0L
+
     @Volatile private var assetsRequested = false
     private var metaByPokemonId: Map<String, RealtimePokemonMeta> = emptyMap()
     private var activeRoomId: String = roomId
@@ -245,7 +249,10 @@ class BattleRealtimeClient(
                     ) {
                         if (closedByUser) return
                         _state.update { cur ->
-                            if (cur.phase == BattlePhase.DONE || cur.phase == BattlePhase.CANCELLED || cur.phase == BattlePhase.ERROR) {
+                            if (cur.phase == BattlePhase.DONE ||
+                                cur.phase == BattlePhase.CANCELLED ||
+                                cur.phase == BattlePhase.ERROR
+                            ) {
                                 cur
                             } else {
                                 cur.copy(
@@ -376,7 +383,10 @@ class BattleRealtimeClient(
                 _state.update {
                     it.copy(
                         phase = BattlePhase.ERROR,
-                        errorMessage = dataObj.optString("message").ifBlank { "Autentikasi battle ditolak. Silakan login ulang." },
+                        errorMessage = dataObj
+                            .optString(
+                                "message",
+                            ).ifBlank { "Autentikasi battle ditolak. Silakan login ulang." },
                     )
                 }
             }
@@ -385,7 +395,10 @@ class BattleRealtimeClient(
                 val msg = dataObj.optString("message").ifBlank { obj.optString("message") }
                 _state.update { cur ->
                     if (cur.phase == BattlePhase.BATTLING) {
-                        cur.copy(noticeMessage = msg.ifBlank { "Aksi battle ditolak server." }, noticeSeq = ++noticeSeqCounter)
+                        cur.copy(
+                            noticeMessage = msg.ifBlank { "Aksi battle ditolak server." },
+                            noticeSeq = ++noticeSeqCounter,
+                        )
                     } else {
                         cur.copy(
                             phase = BattlePhase.ERROR,
@@ -435,7 +448,8 @@ class BattleRealtimeClient(
 
             "stream_ready" -> {
                 val resolvedRoom =
-                    dataObj.optString("roomId", "")
+                    dataObj
+                        .optString("roomId", "")
                         .ifBlank { obj.optString("roomId", "") }
                 if (resolvedRoom.isNotBlank()) {
                     activeRoomId = resolvedRoom
@@ -487,7 +501,13 @@ class BattleRealtimeClient(
                     cur.copy(
                         phase = BattlePhase.LOADING,
                         myLoadingProgress = if (isMe) maxOf(cur.myLoadingProgress, progress) else cur.myLoadingProgress,
-                        enemyLoadingProgress = if (!isMe && uid.isNotBlank()) maxOf(cur.enemyLoadingProgress, progress) else cur.enemyLoadingProgress,
+                        enemyLoadingProgress = if (!isMe &&
+                            uid.isNotBlank()
+                        ) {
+                            maxOf(cur.enemyLoadingProgress, progress)
+                        } else {
+                            cur.enemyLoadingProgress
+                        },
                     )
                 }
             }
@@ -544,7 +564,8 @@ class BattleRealtimeClient(
                 val isCrit = optFlag(dataObj, obj, "isCrit")
                 val isGraze = optFlag(dataObj, obj, "isGraze")
                 val targetId =
-                    dataObj.optString("pokemonId", "")
+                    dataObj
+                        .optString("pokemonId", "")
                         .ifBlank { dataObj.optString("targetId", "") }
                         .ifBlank { obj.optString("pokemonId", "") }
                         .ifBlank { obj.optString("targetId", "") }
@@ -570,7 +591,8 @@ class BattleRealtimeClient(
 
             "battle_attack_miss" -> {
                 val targetId =
-                    dataObj.optString("pokemonId", "")
+                    dataObj
+                        .optString("pokemonId", "")
                         .ifBlank { dataObj.optString("targetId", "") }
                         .ifBlank { obj.optString("pokemonId", "") }
                         .ifBlank { obj.optString("targetId", "") }
@@ -928,7 +950,13 @@ class BattleRealtimeClient(
                     val meta =
                         metaByPokemonId[pkId]
                             ?: metaByPokemonId[unsignedId]
-                            ?: existing.pokemons.firstOrNull { it.id == pkId || it.id.removePrefix("-") == unsignedId }?.meta
+                            ?: existing.pokemons
+                                .firstOrNull {
+                                    it.id == pkId ||
+                                        it.id.removePrefix(
+                                            "-",
+                                        ) == unsignedId
+                                }?.meta
                     val rawPos =
                         if (pk.has("position") && !pk.isNull("position")) {
                             pk.optInt("position", -1)

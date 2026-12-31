@@ -2,9 +2,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.PokemonShopViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +58,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -96,6 +95,7 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.PokemonShopViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowRight
@@ -550,90 +550,90 @@ private fun PokemonShopWalletCard(
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ShapedIconBadge(
-                    icon = SolarIcons.LineDuotone.TagPrice.imageVector,
-                    style = BadgeStyle.Selected,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ShapedIconBadge(
+                icon = SolarIcons.LineDuotone.TagPrice.imageVector,
+                style = BadgeStyle.Selected,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = AppStrings.get(R.string.str_shop_balance_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = AppStrings.get(R.string.str_shop_balance_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (shop.infoReset.isNotBlank()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(top = 2.dp),
-                        ) {
-                            Icon(
-                                imageVector = SolarIcons.LineDuotone.ClockCircle.imageVector,
-                                contentDescription = null,
-                                tint = cs.onSurfaceVariant,
-                                modifier = Modifier.size(13.dp),
-                            )
-                            Text(
-                                text = shop.infoReset,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = cs.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    } else {
+                if (shop.infoReset.isNotBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(top = 2.dp),
+                    ) {
+                        Icon(
+                            imageVector = SolarIcons.LineDuotone.ClockCircle.imageVector,
+                            contentDescription = null,
+                            tint = cs.onSurfaceVariant,
+                            modifier = Modifier.size(13.dp),
+                        )
                         Text(
-                            text = AppStrings.get(R.string.fmt_shop_item_count, shop.items.size),
+                            text = shop.infoReset,
                             style = MaterialTheme.typography.bodySmall,
                             color = cs.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
+                } else {
+                    Text(
+                        text = AppStrings.get(R.string.fmt_shop_item_count, shop.items.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                    )
                 }
             }
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ShopCurrencyTile(
-                    icon = SolarIcons.LineDuotone.Star.imageVector,
-                    label = AppStrings.get(R.string.str_shop_coin_label),
-                    value = "${shop.moneyCoinText}C",
-                    containerColor = cs.primaryContainer.copy(alpha = 0.5f),
-                    contentColor = cs.onPrimaryContainer,
-                    modifier = Modifier.weight(1f),
-                )
-                ShopCurrencyTile(
-                    icon = SolarIcons.LineDuotone.Stars.imageVector,
-                    label = AppStrings.get(R.string.str_shop_gem_label),
-                    value = "${shop.moneyGemText}G",
-                    containerColor = cs.tertiaryContainer.copy(alpha = 0.5f),
-                    contentColor = cs.onTertiaryContainer,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            ExpressiveConnectedButtonGroup(
-                actions =
-                    listOf(
-                        ProfileHeroAction(
-                            label = AppStrings.get(R.string.str_shop_buy_coin),
-                            icon = SolarIcons.LineDuotone.AddCircle.imageVector,
-                            onClick = onOpenBuyCoin,
-                        ),
-                        ProfileHeroAction(
-                            label = AppStrings.get(R.string.str_shop_exchange_gem),
-                            icon = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
-                            onClick = onOpenExchangeGem,
-                        ),
-                    ),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ShopCurrencyTile(
+                icon = SolarIcons.LineDuotone.Star.imageVector,
+                label = AppStrings.get(R.string.str_shop_coin_label),
+                value = "${shop.moneyCoinText}C",
+                containerColor = cs.primaryContainer.copy(alpha = 0.5f),
+                contentColor = cs.onPrimaryContainer,
+                modifier = Modifier.weight(1f),
             )
+            ShopCurrencyTile(
+                icon = SolarIcons.LineDuotone.Stars.imageVector,
+                label = AppStrings.get(R.string.str_shop_gem_label),
+                value = "${shop.moneyGemText}G",
+                containerColor = cs.tertiaryContainer.copy(alpha = 0.5f),
+                contentColor = cs.onTertiaryContainer,
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        ExpressiveConnectedButtonGroup(
+            actions =
+                listOf(
+                    ProfileHeroAction(
+                        label = AppStrings.get(R.string.str_shop_buy_coin),
+                        icon = SolarIcons.LineDuotone.AddCircle.imageVector,
+                        onClick = onOpenBuyCoin,
+                    ),
+                    ProfileHeroAction(
+                        label = AppStrings.get(R.string.str_shop_exchange_gem),
+                        icon = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
+                        onClick = onOpenExchangeGem,
+                    ),
+                ),
+        )
     }
 }
 
@@ -701,79 +701,94 @@ private fun PokemonShopTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = item.formattedNo,
+                style = MaterialTheme.typography.labelSmall,
+                color = cs.onSurfaceVariant,
+                maxLines = 1,
+            )
+            if (affordable) {
+                Icon(
+                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                    contentDescription = null,
+                    tint = cs.primary,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+
+        Box(
+            modifier =
+                Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(cs.surfaceContainerHighest.copy(alpha = 0.45f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            AsyncImage(
+                model =
+                    ImageRequest
+                        .Builder(platformContext)
+                        .data(item.spriteUrl)
+                        .build(),
+                contentDescription = item.name,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(56.dp),
+            )
+        }
+
+        Text(
+            text = item.name,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color =
+                    if (affordable) {
+                        cs.primaryContainer.copy(alpha = 0.7f)
+                    } else {
+                        cs.surfaceContainerHighest
+                    },
+                contentColor =
+                    if (affordable) {
+                        cs.onPrimaryContainer
+                    } else {
+                        cs.onSurfaceVariant
+                    },
             ) {
                 Text(
-                    text = item.formattedNo,
+                    text = "${item.priceCoin}C",
                     style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                )
-                if (affordable) {
-                    Icon(
-                        imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
-                        contentDescription = null,
-                        tint = cs.primary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
-
-            Box(
-                modifier =
-                    Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(cs.surfaceContainerHighest.copy(alpha = 0.45f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                AsyncImage(
-                    model =
-                        ImageRequest
-                            .Builder(platformContext)
-                            .data(item.spriteUrl)
-                            .build(),
-                    contentDescription = item.name,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(56.dp),
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                 )
             }
-
-            Text(
-                text = item.name,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            if (item.priceGem > 0) {
                 Surface(
                     shape = CircleShape,
-                    color =
-                        if (affordable) {
-                            cs.primaryContainer.copy(alpha = 0.7f)
-                        } else {
-                            cs.surfaceContainerHighest
-                        },
-                    contentColor =
-                        if (affordable) {
-                            cs.onPrimaryContainer
-                        } else {
-                            cs.onSurfaceVariant
-                        },
+                    color = cs.tertiaryContainer.copy(alpha = 0.75f),
+                    contentColor = cs.onTertiaryContainer,
                 ) {
                     Text(
-                        text = "${item.priceCoin}C",
+                        text = "${item.priceGem}G",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -781,23 +796,8 @@ private fun PokemonShopTile(
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                     )
                 }
-                if (item.priceGem > 0) {
-                    Surface(
-                        shape = CircleShape,
-                        color = cs.tertiaryContainer.copy(alpha = 0.75f),
-                        contentColor = cs.onTertiaryContainer,
-                    ) {
-                        Text(
-                            text = "${item.priceGem}G",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                        )
-                    }
-                }
             }
+        }
     }
 }
 
@@ -1180,7 +1180,10 @@ private fun CoinTopUpSheetContent(
 ) {
     val cs = MaterialTheme.colorScheme
     val platformContext = LocalPlatformContext.current
-    val selectedPkg = remember(packages, selectedId) { packages.firstOrNull { it.id == selectedId } ?: packages.firstOrNull() }
+    val selectedPkg = remember(packages, selectedId) {
+        packages.firstOrNull { it.id == selectedId }
+            ?: packages.firstOrNull()
+    }
 
     Column(
         modifier =

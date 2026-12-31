@@ -2,9 +2,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.PokemonBattleRankViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +32,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -57,6 +56,7 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.PokemonBattleRankViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 
@@ -141,7 +141,11 @@ fun PokemonBattleRankScreen(
                                         count = rankList.size,
                                         onClick = {
                                             if (entry.userId.isNotBlank()) {
-                                                onOpenUser(entry.userId, entry.username, entry.pokemonUrls.firstOrNull())
+                                                onOpenUser(
+                                                    entry.userId,
+                                                    entry.username,
+                                                    entry.pokemonUrls.firstOrNull(),
+                                                )
                                             }
                                         },
                                     )

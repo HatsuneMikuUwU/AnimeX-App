@@ -1,11 +1,11 @@
 package com.uwu.animex.data.user
 
-import com.uwu.animex.core.cache.AnimeinProfileCache
-import com.uwu.animex.core.cache.ArtworkGalleryCache
-import com.uwu.animex.core.cache.UserDiskCache
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
+import com.uwu.animex.core.cache.AnimeinProfileCache
+import com.uwu.animex.core.cache.ArtworkGalleryCache
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.model.AnimeinLoveUser
@@ -26,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal object UserApiSocial {
-
     private val gson: Gson get() = UserApiCore.gson
 
     private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }

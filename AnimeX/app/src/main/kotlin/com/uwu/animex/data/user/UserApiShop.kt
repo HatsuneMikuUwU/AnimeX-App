@@ -1,9 +1,9 @@
 package com.uwu.animex.data.user
 
-import com.uwu.animex.core.cache.AnimeinProfileCache
-import com.uwu.animex.core.cache.UserDiskCache
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.uwu.animex.core.cache.AnimeinProfileCache
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.ui.common.PokemonAvatar
 import java.text.NumberFormat
@@ -105,13 +105,16 @@ data class CoinPackage(
 }
 
 internal object UserApiShop {
-
     private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
 
     private fun JsonObject.intVal(name: String): Int =
         get(name)?.takeIf { it.isJsonPrimitive }?.let { prim ->
             runCatching { prim.asInt }.getOrNull()
-                ?: prim.asString.trim().replace(",", "").replace(".", "").toIntOrNull()
+                ?: prim.asString
+                    .trim()
+                    .replace(",", "")
+                    .replace(".", "")
+                    .toIntOrNull()
         } ?: 0
 
     private fun parseShop(root: JsonObject): PokemonShopData {
@@ -121,7 +124,12 @@ internal object UserApiShop {
         val gemText = userObj?.str("money_gem")?.trim()?.takeIf { it.isNotEmpty() } ?: "0"
         val coinVal = userObj?.intVal("money_coin") ?: coinText.replace(",", "").replace(".", "").toIntOrNull() ?: 0
         val gemVal = userObj?.intVal("money_gem") ?: gemText.replace(",", "").replace(".", "").toIntOrNull() ?: 0
-        val infoReset = data.str("info_reset")?.trim().orEmpty().takeIf { it != "-" }.orEmpty()
+        val infoReset = data
+            .str("info_reset")
+            ?.trim()
+            .orEmpty()
+            .takeIf { it != "-" }
+            .orEmpty()
 
         val arr: JsonArray? = data.get("pokemon")?.takeIf { it.isJsonArray }?.asJsonArray
         val items =
@@ -136,7 +144,11 @@ internal object UserApiShop {
                             PokemonShopItem(
                                 id = id.ifBlank { no },
                                 no = no,
-                                name = obj.str("name").orEmpty().trim().ifBlank { "#$no" },
+                                name = obj
+                                    .str("name")
+                                    .orEmpty()
+                                    .trim()
+                                    .ifBlank { "#$no" },
                                 imageGif = obj.str("image_gif").orEmpty().trim(),
                                 priceCoin = obj.intVal("price_coin"),
                                 priceGem = obj.intVal("price_gem"),
@@ -238,9 +250,25 @@ internal object UserApiShop {
                             price =
                                 obj.str("price_country")?.trim()?.takeIf { it.isNotEmpty() }
                                     ?: obj.str("price").orEmpty().trim(),
-                            strikePrice = obj.str("price_coret").orEmpty().trim().takeIf { it != "0" && it != "-" }.orEmpty(),
-                            coins = obj.str("coins").orEmpty().trim().ifBlank { "0" },
-                            image = obj.str("image").orEmpty().trim().takeIf { !it.equals("null", ignoreCase = true) }.orEmpty(),
+                            strikePrice = obj
+                                .str(
+                                    "price_coret",
+                                ).orEmpty()
+                                .trim()
+                                .takeIf { it != "0" && it != "-" }
+                                .orEmpty(),
+                            coins = obj
+                                .str("coins")
+                                .orEmpty()
+                                .trim()
+                                .ifBlank { "0" },
+                            image = obj
+                                .str(
+                                    "image",
+                                ).orEmpty()
+                                .trim()
+                                .takeIf { !it.equals("null", ignoreCase = true) }
+                                .orEmpty(),
                         ),
                     )
                 }

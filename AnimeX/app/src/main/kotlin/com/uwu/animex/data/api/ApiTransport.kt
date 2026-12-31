@@ -1,6 +1,5 @@
 package com.uwu.animex.data.api
 
-import com.uwu.animex.core.cache.AnimeinApiCache
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
@@ -11,6 +10,7 @@ import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.uwu.animex.R
 import com.uwu.animex.core.AppScope
+import com.uwu.animex.core.cache.AnimeinApiCache
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.canonicalCacheKey
@@ -359,7 +359,9 @@ internal object ApiTransport {
         val key = cacheKey(path, params)
         val kind = kindOf(path)
         val maxAge = CachePolicy.ttlMs(kind) + CachePolicy.staleWhileRevalidateMs(kind)
-        val json = AnimeinApiCache.responses.getMemory(key, maxAge) ?: AnimeinApiCache.responses.getDisk(key, maxAge) ?: return null
+        val json =
+            AnimeinApiCache.responses.getMemory(key, maxAge) ?: AnimeinApiCache.responses.getDisk(key, maxAge)
+                ?: return null
         return try {
             val env: Envelope<T>? =
                 gson.fromJson(json, TypeToken.getParameterized(Envelope::class.java, type).type)
@@ -441,7 +443,13 @@ internal object ApiTransport {
                 if (swr > ttl) {
                     val stale =
                         AnimeinApiCache.responses.getMemory(key, swr)
-                            ?: if (persistToDisk) withContext(Dispatchers.IO) { AnimeinApiCache.responses.getDisk(key, swr) } else null
+                            ?: if (persistToDisk) {
+                                withContext(
+                                    Dispatchers.IO,
+                                ) { AnimeinApiCache.responses.getDisk(key, swr) }
+                            } else {
+                                null
+                            }
                     if (stale != null) {
                         refreshInBackground(key, path, params)
                         return stale

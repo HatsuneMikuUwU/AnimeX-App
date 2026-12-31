@@ -2,9 +2,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.PokemonBattleViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +64,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -106,6 +105,7 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.PokemonBattleViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
 import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
@@ -382,10 +382,17 @@ fun PokemonBattleScreen(
         val currentSlot = currentSlots.getOrNull(slotIdx)
         val hasCurrentSlot = currentSlot != null
 
-        fun saveSlotChange(newId: String, newMode: Int) {
+        fun saveSlotChange(
+            newId: String,
+            newMode: Int,
+        ) {
             val ids =
                 MutableList(3) { i ->
-                    currentSlots.getOrNull(i)?.id.orEmpty().ifBlank { "0" }
+                    currentSlots
+                        .getOrNull(i)
+                        ?.id
+                        .orEmpty()
+                        .ifBlank { "0" }
                 }
             val modes =
                 MutableList(3) { i ->
@@ -538,8 +545,7 @@ private fun BattleArenaStageCard(
                                 Color.Transparent,
                             ),
                     ),
-                )
-                .padding(16.dp),
+                ).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Header: BP + Win Rate + Ranking Pill
@@ -1219,8 +1225,9 @@ private fun PokemonBattlePlaceholder() {
                     Modifier
                         .weight(1.5f)
                         .height(54.dp)
-                        .clip(RoundedCornerShape(topStart = 27.dp, bottomStart = 27.dp, topEnd = 8.dp, bottomEnd = 8.dp))
-                        .defaultPlaceholder(visible = true),
+                        .clip(
+                            RoundedCornerShape(topStart = 27.dp, bottomStart = 27.dp, topEnd = 8.dp, bottomEnd = 8.dp),
+                        ).defaultPlaceholder(visible = true),
             )
             Box(
                 modifier =
@@ -1235,8 +1242,9 @@ private fun PokemonBattlePlaceholder() {
                     Modifier
                         .weight(0.65f)
                         .height(54.dp)
-                        .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 27.dp, bottomEnd = 27.dp))
-                        .defaultPlaceholder(visible = true),
+                        .clip(
+                            RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 27.dp, bottomEnd = 27.dp),
+                        ).defaultPlaceholder(visible = true),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1313,9 +1321,7 @@ private fun BattleVsChallengeSheet(
 }
 
 @Composable
-private fun BattleStreamSheet(
-    onWatch: (playerA: String, playerB: String) -> Unit,
-) {
+private fun BattleStreamSheet(onWatch: (playerA: String, playerB: String) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val playerAState = rememberTextFieldState()
     val playerBState = rememberTextFieldState()

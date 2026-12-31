@@ -1,9 +1,9 @@
 package com.uwu.animex.data.user
 
-import com.uwu.animex.core.cache.AnimeinProfileCache
-import com.uwu.animex.core.cache.UserDiskCache
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.uwu.animex.core.cache.AnimeinProfileCache
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
@@ -95,7 +95,9 @@ data class BattleRankEntry(
     val pk3: String = "",
 ) {
     val pokemonUrls: List<String>
-        get() = listOf(pk1, pk2, pk3).mapNotNull { raw -> raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl) }
+        get() = listOf(pk1, pk2, pk3).mapNotNull { raw ->
+            raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl)
+        }
 }
 
 data class BattleHistoryEntry(
@@ -131,7 +133,9 @@ data class BattleHistoryEntry(
                 status == "0"
 
     val pokemonUrls: List<String>
-        get() = listOf(pk1, pk2, pk3).mapNotNull { raw -> raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl) }
+        get() = listOf(pk1, pk2, pk3).mapNotNull { raw ->
+            raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl)
+        }
 }
 
 internal object UserApiBattle {
@@ -150,7 +154,11 @@ internal object UserApiBattle {
         return BattleSlot(
             id = id.ifBlank { no },
             no = no,
-            name = obj.str("name").orEmpty().trim().ifBlank { "#$no" },
+            name = obj
+                .str("name")
+                .orEmpty()
+                .trim()
+                .ifBlank { "#$no" },
             lv = obj.intVal("battle_lv").coerceAtLeast(1),
             mode = obj.intVal("battle_mode"),
         )
@@ -164,7 +172,11 @@ internal object UserApiBattle {
         return BattleBannedPokemon(
             id = id.ifBlank { no },
             no = no,
-            name = obj.str("name").orEmpty().trim().ifBlank { "#$no" },
+            name = obj
+                .str("name")
+                .orEmpty()
+                .trim()
+                .ifBlank { "#$no" },
             votes = obj.intVal("votes_banned"),
         )
     }
@@ -197,7 +209,11 @@ internal object UserApiBattle {
         return BattlePokemon(
             id = id.ifBlank { no },
             no = no,
-            name = obj.str("name").orEmpty().trim().ifBlank { "#$no" },
+            name = obj
+                .str("name")
+                .orEmpty()
+                .trim()
+                .ifBlank { "#$no" },
             battleLv = obj.intVal("battle_lv").coerceAtLeast(1),
             battleMode = obj.intVal("battle_mode"),
             battlePoint = obj.intVal("battle_point"),
@@ -226,7 +242,11 @@ internal object UserApiBattle {
         vararg keys: String,
     ): JsonArray? {
         for (k in keys) {
-            data.get(k)?.takeIf { it.isJsonArray }?.asJsonArray?.let { return it }
+            data
+                .get(k)
+                ?.takeIf { it.isJsonArray }
+                ?.asJsonArray
+                ?.let { return it }
         }
         return null
     }
@@ -261,7 +281,11 @@ internal object UserApiBattle {
                 ranking = data.str("ranking").orEmpty().trim(),
                 win = data.intVal("win"),
                 lose = data.intVal("lose"),
-                coin = data.str("coin").orEmpty().trim().ifBlank { "0" },
+                coin = data
+                    .str("coin")
+                    .orEmpty()
+                    .trim()
+                    .ifBlank { "0" },
                 limitMessage = data.str("battle_pokemon_limit_type_message").orEmpty().trim(),
                 slots = slots,
                 banned = banned,
@@ -405,10 +429,18 @@ internal object UserApiBattle {
                         if (username.isBlank()) continue
                         add(
                             BattleRankEntry(
-                                userId = obj.str("id_user").orEmpty().trim().ifBlank { obj.str("id").orEmpty().trim() },
+                                userId = obj
+                                    .str("id_user")
+                                    .orEmpty()
+                                    .trim()
+                                    .ifBlank { obj.str("id").orEmpty().trim() },
                                 username = username,
                                 rank = obj.str("rank").orEmpty().trim(),
-                                bp = obj.str("bp").orEmpty().trim().ifBlank { "0" },
+                                bp = obj
+                                    .str("bp")
+                                    .orEmpty()
+                                    .trim()
+                                    .ifBlank { "0" },
                                 pro = obj.str("pro").orEmpty().trim(),
                                 pk1 = obj.str("image_pk_1").orEmpty().trim(),
                                 pk2 = obj.str("image_pk_2").orEmpty().trim(),
@@ -444,7 +476,11 @@ internal object UserApiBattle {
                         if (username.isBlank()) continue
                         add(
                             BattleHistoryEntry(
-                                userId = obj.str("id_user").orEmpty().trim().ifBlank { obj.str("id").orEmpty().trim() },
+                                userId = obj
+                                    .str("id_user")
+                                    .orEmpty()
+                                    .trim()
+                                    .ifBlank { obj.str("id").orEmpty().trim() },
                                 username = username,
                                 rank = obj.str("rank").orEmpty().trim(),
                                 status = obj.str("status").orEmpty().trim(),
@@ -556,7 +592,11 @@ internal object UserApiBattle {
                 ?: root.str("id_room")
                 ?: root.str("roomId")
                 ?: root.str("room_id")
-                ?: root.get("data")?.takeIf { it.isJsonPrimitive }?.asString?.trim()
+                ?: root
+                    .get("data")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.asString
+                    ?.trim()
                 ?: ""
         if (roomId.isBlank() || roomId == "0") {
             throw IllegalStateException(UserApiCore.messageOf(root) ?: "Room battle tidak tersedia")
@@ -596,7 +636,6 @@ internal object UserApiBattle {
             )
         return extractRoomId(root)
     }
-
 
     suspend fun battleSliders(forceRefresh: Boolean = false): List<BattleSliderItem> {
         if (!forceRefresh) {

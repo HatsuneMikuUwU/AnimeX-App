@@ -250,7 +250,10 @@ fun AnimeinUserProfileScreen(
                                     count = 5,
                                     icon = SolarIcons.LineDuotone.Gamepad.imageVector,
                                     title = AppStrings.get(R.string.str_profile_pokemon),
-                                    subtitle = AppStrings.get(R.string.fmt_profile_user_pokemon_subtitle, resolvedTitle),
+                                    subtitle = AppStrings.get(
+                                        R.string.fmt_profile_user_pokemon_subtitle,
+                                        resolvedTitle,
+                                    ),
                                     onClick = { onOpenPokemon(userId, resolvedTitle) },
                                 )
                                 AccountActionRow(

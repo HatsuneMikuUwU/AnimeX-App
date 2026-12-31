@@ -2,9 +2,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.PokemonBattleHistoryViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +34,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -60,6 +59,7 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.discussion.formatDiscussionTime
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.PokemonBattleHistoryViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.History
 
@@ -136,14 +136,23 @@ fun PokemonBattleHistoryScreen(
                                     ),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                itemsIndexed(historyList, key = { i, h -> "hist:${h.userId}:${h.time}:$i" }) { index, entry ->
+                                itemsIndexed(historyList, key = {
+                                    i,
+                                    h,
+                                    ->
+                                    "hist:${h.userId}:${h.time}:$i"
+                                }) { index, entry ->
                                     BattleHistoryRow(
                                         entry = entry,
                                         index = index,
                                         count = historyList.size,
                                         onClick = {
                                             if (entry.userId.isNotBlank()) {
-                                                onOpenUser(entry.userId, entry.username, entry.pokemonUrls.firstOrNull())
+                                                onOpenUser(
+                                                    entry.userId,
+                                                    entry.username,
+                                                    entry.pokemonUrls.firstOrNull(),
+                                                )
                                             }
                                         },
                                     )
@@ -185,9 +194,17 @@ private fun BattleHistoryRow(
     ) {
         val (badgeBg, badgeFg, badgeText) =
             when {
-                entry.isWin -> Triple(cs.primaryContainer, cs.onPrimaryContainer, AppStrings.get(R.string.str_battle_win))
+                entry.isWin -> Triple(
+                    cs.primaryContainer,
+                    cs.onPrimaryContainer,
+                    AppStrings.get(R.string.str_battle_win),
+                )
                 entry.isLose -> Triple(cs.errorContainer, cs.onErrorContainer, AppStrings.get(R.string.str_battle_lose))
-                entry.isDraw -> Triple(cs.tertiaryContainer, cs.onTertiaryContainer, AppStrings.get(R.string.str_battle_draw))
+                entry.isDraw -> Triple(
+                    cs.tertiaryContainer,
+                    cs.onTertiaryContainer,
+                    AppStrings.get(R.string.str_battle_draw),
+                )
                 else -> Triple(cs.surfaceContainerHighest, cs.onSurfaceVariant, entry.status.ifBlank { "-" })
             }
         Surface(
@@ -213,7 +230,11 @@ private fun BattleHistoryRow(
             )
             val formattedTime = formatDiscussionTime(entry.time).orEmpty()
             Text(
-                text = listOf(entry.type, entry.rank, formattedTime).filter { it.isNotBlank() }.joinToString(" \u2022 "),
+                text = listOf(
+                    entry.type,
+                    entry.rank,
+                    formattedTime,
+                ).filter { it.isNotBlank() }.joinToString(" \u2022 "),
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 maxLines = 1,

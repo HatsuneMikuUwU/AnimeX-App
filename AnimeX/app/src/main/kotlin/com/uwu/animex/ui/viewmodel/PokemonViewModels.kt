@@ -16,8 +16,8 @@ import com.uwu.animex.data.user.BattlePhase
 import com.uwu.animex.data.user.BattlePokemon
 import com.uwu.animex.data.user.BattleRankEntry
 import com.uwu.animex.data.user.BattleRealtimeClient
-import com.uwu.animex.data.user.BattleSliderItem
 import com.uwu.animex.data.user.BattleRealtimeState
+import com.uwu.animex.data.user.BattleSliderItem
 import com.uwu.animex.data.user.CoinPackage
 import com.uwu.animex.data.user.PokemonBagData
 import com.uwu.animex.data.user.PokemonShopData
@@ -461,7 +461,10 @@ class PokemonBagViewModel : ViewModel() {
                     error = null,
                 )
             }
-            if (!forceRefresh && _ui.value.bag.items.isEmpty()) {
+            if (!forceRefresh &&
+                _ui.value.bag.items
+                    .isEmpty()
+            ) {
                 UserDiskCache.readStalePokemonBag(myId)?.takeIf { it.items.isNotEmpty() }?.let { stale ->
                     _ui.update { it.copy(bag = stale, loading = false) }
                 }
@@ -524,7 +527,10 @@ class PokemonShopViewModel : ViewModel() {
                     error = null,
                 )
             }
-            if (!forceRefresh && _ui.value.shop.items.isEmpty()) {
+            if (!forceRefresh &&
+                _ui.value.shop.items
+                    .isEmpty()
+            ) {
                 UserDiskCache.readStalePokemonShop(myId)?.takeIf { it.items.isNotEmpty() }?.let { stale ->
                     _ui.update { it.copy(shop = stale, loading = false) }
                 }

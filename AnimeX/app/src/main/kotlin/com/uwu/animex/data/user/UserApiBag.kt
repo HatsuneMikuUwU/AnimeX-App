@@ -1,9 +1,9 @@
 package com.uwu.animex.data.user
 
-import com.uwu.animex.core.cache.AnimeinProfileCache
-import com.uwu.animex.core.cache.UserDiskCache
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.uwu.animex.core.cache.AnimeinProfileCache
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.ui.common.PokemonAvatar
 
@@ -90,7 +90,11 @@ internal object UserApiBag {
                             PokemonBagItem(
                                 id = id.ifBlank { no },
                                 no = no,
-                                name = obj.str("name").orEmpty().trim().ifBlank { "#$no" },
+                                name = obj
+                                    .str("name")
+                                    .orEmpty()
+                                    .trim()
+                                    .ifBlank { "#$no" },
                                 imageGif = obj.str("image_gif").orEmpty().trim(),
                                 priceCoin = obj.intVal("price_coin"),
                                 priceGem = obj.intVal("price_gem"),

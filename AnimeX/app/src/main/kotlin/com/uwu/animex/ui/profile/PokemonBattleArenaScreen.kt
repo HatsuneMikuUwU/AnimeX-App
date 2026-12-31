@@ -2,8 +2,7 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.PokemonBattleArenaViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
+import android.media.MediaPlayer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -13,12 +12,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -66,20 +65,20 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.media.MediaPlayer
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -102,6 +101,7 @@ import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.PokemonBattleArenaViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Bolt
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
@@ -111,10 +111,10 @@ import io.github.wolfeleo2.solaricons.lineduotone.Restart
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
-import java.util.Calendar
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Calendar
+import kotlin.math.roundToInt
 
 // Exact ANIMEIN PlayerControler.EMOJI_RES index order: 0=crying, 1=angry, 2=happy, 3=cool
 private val BATTLE_QUICK_EMOJIS =
@@ -318,7 +318,6 @@ fun PokemonBattleArenaScreen(
             }
         }
     }
-
 }
 
 @Composable
@@ -388,7 +387,11 @@ private fun BattleMatchmakingView(
                 Text(
                     text =
                         if (state.enemy.name.isNotBlank()) {
-                            "${state.me.name.ifBlank { AppStrings.get(R.string.str_battle_you) }}  vs  ${state.enemy.name}"
+                            "${state.me.name.ifBlank {
+                                AppStrings.get(
+                                    R.string.str_battle_you,
+                                )
+                            }}  vs  ${state.enemy.name}"
                         } else {
                             "Room #${state.roomId}"
                         },
@@ -485,7 +488,6 @@ private fun BattleLiveArenaContent(
     onPopupFinished: (Long) -> Unit,
     onExit: () -> Unit,
 ) {
-
     var activeAttackId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(state.attackSeq, state.attackingPokemonId) {
         val id = state.attackingPokemonId
@@ -1046,7 +1048,8 @@ private fun BattleTopDownCourtBand(
                         // Mirrors MapControler.smali: player faces right (scaleX = -1), enemy faces left (scaleX = +1)
                         myOnTile.forEachIndexed { idx, pk ->
                             val isAtk = matchesPokemonId(pk.id, attackingPokemonId)
-                            val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
+                            val isHit =
+                                pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
                             val staggerX = (idx - (myOnTile.lastIndex / 2f)) * 7f
                             val staggerY = (idx - (myOnTile.lastIndex / 2f)) * -5f
                             ArenaSprite(
@@ -1067,7 +1070,8 @@ private fun BattleTopDownCourtBand(
                         }
                         enemyOnTile.forEachIndexed { idx, pk ->
                             val isAtk = matchesPokemonId(pk.id, attackingPokemonId)
-                            val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
+                            val isHit =
+                                pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
                             val staggerX = (idx - (enemyOnTile.lastIndex / 2f)) * 7f
                             val staggerY = (idx - (enemyOnTile.lastIndex / 2f)) * -5f
                             ArenaSprite(
@@ -1145,20 +1149,20 @@ private fun BattleTopDownCourtBand(
                     color = Color(0xFF0F172A).copy(alpha = 0.62f),
                     modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
                 ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BATTLE_QUICK_EMOJIS.forEachIndexed { idx, resId ->
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(30.dp)
-                                    .clip(CircleShape)
-                                    .hapticClick { onSendEmoji(idx) },
-                            contentAlignment = Alignment.Center,
-                        ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BATTLE_QUICK_EMOJIS.forEachIndexed { idx, resId ->
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(30.dp)
+                                        .clip(CircleShape)
+                                        .hapticClick { onSendEmoji(idx) },
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 Image(
                                     painter = painterResource(id = resId),
                                     contentDescription = null,
@@ -1681,10 +1685,26 @@ private fun BattleTrainerSkillSheet(
     val skillReady = maxCp > 0 && cp >= maxCp
     val skills =
         listOf(
-            Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
-            Triple(BattleTrainerSkill.RESET_ENEMY_MP, R.string.str_battle_skill_mana_desc, SolarIcons.LineDuotone.ForbiddenCircle.imageVector),
-            Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Star.imageVector),
-            Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
+            Triple(
+                BattleTrainerSkill.HEAL_ALL,
+                R.string.str_battle_skill_heal_desc,
+                SolarIcons.LineDuotone.CheckCircle.imageVector,
+            ),
+            Triple(
+                BattleTrainerSkill.RESET_ENEMY_MP,
+                R.string.str_battle_skill_mana_desc,
+                SolarIcons.LineDuotone.ForbiddenCircle.imageVector,
+            ),
+            Triple(
+                BattleTrainerSkill.BOOST_CRIT,
+                R.string.str_battle_skill_instinct_desc,
+                SolarIcons.LineDuotone.Star.imageVector,
+            ),
+            Triple(
+                BattleTrainerSkill.BOOST_ENEMY_GRAZE,
+                R.string.str_battle_skill_weakpoint_desc,
+                SolarIcons.LineDuotone.Bolt.imageVector,
+            ),
         )
 
     val sheetState =
@@ -1731,8 +1751,18 @@ private fun BattleTrainerSkillSheet(
                 skills.forEachIndexed { idx, (skill, descRes, icon) ->
                     val shape =
                         when {
-                            idx == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
-                            idx == skills.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
+                            idx == 0 -> RoundedCornerShape(
+                                topStart = 20.dp,
+                                topEnd = 20.dp,
+                                bottomStart = 8.dp,
+                                bottomEnd = 8.dp,
+                            )
+                            idx == skills.lastIndex -> RoundedCornerShape(
+                                topStart = 8.dp,
+                                topEnd = 8.dp,
+                                bottomStart = 20.dp,
+                                bottomEnd = 20.dp,
+                            )
                             else -> RoundedCornerShape(8.dp)
                         }
                     Surface(
@@ -1789,7 +1819,9 @@ private fun BattleDoneView(
     val winnerName =
         when {
             !state.winnerId.isNullOrBlank() && state.winnerId == state.me.userId -> state.me.name.ifBlank { "Player 1" }
-            !state.winnerId.isNullOrBlank() && state.winnerId == state.enemy.userId -> state.enemy.name.ifBlank { "Player 2" }
+            !state.winnerId.isNullOrBlank() && state.winnerId == state.enemy.userId -> state.enemy.name.ifBlank {
+                "Player 2"
+            }
             else -> ""
         }
     val (headline, accent, badgeStyle) =
@@ -1834,7 +1866,9 @@ private fun BattleDoneView(
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "${state.me.name.ifBlank { if (isSpectator) "Player 1" else "You" }}  vs  ${state.enemy.name.ifBlank { if (isSpectator) "Player 2" else "Opponent" }}",
+                    text = "${state.me.name.ifBlank {
+                        if (isSpectator) "Player 1" else "You"
+                    }}  vs  ${state.enemy.name.ifBlank { if (isSpectator) "Player 2" else "Opponent" }}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -1855,7 +1889,13 @@ private fun BattleDoneView(
                                 state.isVictory -> 10
                                 else -> 1
                             }
-                        else -> if (state.isVictory) 10 else if (state.isDraw) 5 else 1
+                        else -> if (state.isVictory) {
+                            10
+                        } else if (state.isDraw) {
+                            5
+                        } else {
+                            1
+                        }
                     }
                 if (state.me.pokemons.isNotEmpty() && !mode.equals("STREAM", ignoreCase = true)) {
                     Column(
@@ -1877,7 +1917,10 @@ private fun BattleDoneView(
                             val displayFrac =
                                 when {
                                     newExp >= expMax && lv >= 20 -> 1f
-                                    newExp >= expMax -> ((newExp - expMax).toFloat() / ((lv + 1) * 10).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                                    newExp >= expMax -> (
+                                        (newExp - expMax).toFloat() /
+                                            ((lv + 1) * 10).coerceAtLeast(1).toFloat()
+                                    ).coerceIn(0f, 1f)
                                     else -> (newExp.toFloat() / expMax.toFloat()).coerceIn(0f, 1f)
                                 }
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
