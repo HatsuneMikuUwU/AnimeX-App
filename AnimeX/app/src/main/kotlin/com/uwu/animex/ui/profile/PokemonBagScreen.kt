@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,18 +26,17 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,7 +81,11 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.PokemonAvatar
+import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.ScrollEdgeButtons
+import com.uwu.animex.ui.common.ShapedIconBadge
+import com.uwu.animex.ui.common.SheetItemSurface
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -403,8 +406,15 @@ fun PokemonBagScreen(onBack: () -> Unit) {
                     }
                 }
             }
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
         AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
             onDismissRequest = { if (!actionBusy) selectedItem = null },
+            sheetState = sheetState,
         ) {
             PokemonDetailSheetContent(
                 item = sheetItem,
@@ -645,180 +655,263 @@ private fun PokemonDetailSheetContent(
     onEvolve: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val totalCount =
+        when {
+            !item.isOwn -> 2
+            item.canEvolve -> 4
+            else -> 2
+        }
+    var idx = 0
+
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(88.dp)
-                    .clip(MaterialShapes.Cookie9Sided.toShape())
-                    .background(if (active) cs.primaryContainer else cs.surfaceContainerHighest),
-            contentAlignment = Alignment.Center,
+        // 1. Preview card (matching SettingsAppIconSheet / SheetItemSurface grouped structure)
+        SheetItemSurface(
+            shape = groupedItemShape(idx++, totalCount),
+            container = cs.surfaceContainer,
         ) {
-            item.spriteUrl?.let { url ->
-                PokemonSprite(
-                    url = url,
-                    contentDescription = item.name,
-                    modifier = Modifier.size(68.dp),
-                )
-            }
-        }
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = item.name,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = cs.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = item.formattedNo,
-                style = MaterialTheme.typography.bodyMedium,
-                color = cs.onSurfaceVariant,
-            )
-        }
-
-        Surface(
-            shape = CircleShape,
-            color =
-                when {
-                    active -> cs.primaryContainer
-                    item.isOwn -> cs.secondaryContainer
-                    else -> cs.surfaceContainerHighest
-                },
-            contentColor =
-                when {
-                    active -> cs.onPrimaryContainer
-                    item.isOwn -> cs.onSecondaryContainer
-                    else -> cs.onSurfaceVariant
-                },
-        ) {
-            Text(
-                text =
-                    when {
-                        active -> AppStrings.get(R.string.str_bag_status_active)
-                        item.isOwn -> AppStrings.get(R.string.str_bag_status_owned)
-                        else -> AppStrings.get(R.string.str_bag_status_locked)
-                    },
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-            )
-        }
-
-        if (item.canEvolve) {
-            Row(
+            Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .cardBackground()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                item.spriteUrl?.let { url ->
-                    PokemonSprite(url = url, contentDescription = item.name, modifier = Modifier.size(36.dp))
+                Box(
+                    modifier =
+                        Modifier
+                            .size(92.dp)
+                            .clip(MaterialShapes.Cookie9Sided.toShape())
+                            .background(if (active) cs.primaryContainer else cs.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    item.spriteUrl?.let { url ->
+                        PokemonSprite(
+                            url = url,
+                            contentDescription = item.name,
+                            modifier = Modifier.size(68.dp),
+                        )
+                    }
                 }
-                Icon(
-                    imageVector = SolarIcons.LineDuotone.ArrowRight.imageVector,
-                    contentDescription = null,
-                    tint = cs.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-                item.evoSpriteUrl?.let { url ->
-                    PokemonSprite(
-                        url = url,
-                        contentDescription = evoTarget?.name ?: item.noPokemonEvo,
-                        modifier = Modifier.size(36.dp),
-                    )
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     Text(
-                        text = AppStrings.get(R.string.str_bag_evolve_available),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        text = item.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = cs.onSurface,
+                        textAlign = TextAlign.Center,
                     )
-                    val targetLabel = evoTarget?.name ?: "#${item.noPokemonEvo}"
-                    val costParts =
-                        buildList {
-                            if (item.priceCoin > 0) add("${item.priceCoin} Coin")
-                            if (item.priceGem > 0) add("${item.priceGem} Gem")
-                        }
+                    Text(
+                        text = item.formattedNo,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+
+                Surface(
+                    shape = CircleShape,
+                    color =
+                        when {
+                            active -> cs.primaryContainer
+                            item.isOwn -> cs.secondaryContainer
+                            else -> cs.surfaceContainerHighest
+                        },
+                    contentColor =
+                        when {
+                            active -> cs.onPrimaryContainer
+                            item.isOwn -> cs.onSecondaryContainer
+                            else -> cs.onSurfaceVariant
+                        },
+                ) {
                     Text(
                         text =
-                            if (costParts.isNotEmpty()) {
-                                "$targetLabel \u2022 ${costParts.joinToString(" / ")}"
-                            } else {
-                                targetLabel
+                            when {
+                                active -> AppStrings.get(R.string.str_bag_status_active)
+                                item.isOwn -> AppStrings.get(R.string.str_bag_status_owned)
+                                else -> AppStrings.get(R.string.str_bag_status_locked)
                             },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     )
                 }
             }
         }
 
-        if (item.isOwn) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+        // 2. Evolution info card (when available)
+        if (item.isOwn && item.canEvolve) {
+            SheetItemSurface(
+                shape = groupedItemShape(idx++, totalCount),
+                container = cs.surfaceContainer,
             ) {
-                Button(
-                    onClick = hapticClick { onEquip() },
-                    enabled = !active && !busy,
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (busy) {
-                        AppLoadingIndicator(Modifier.size(18.dp), color = cs.onPrimary)
-                        Spacer(Modifier.width(8.dp))
+                    item.spriteUrl?.let { url ->
+                        PokemonSprite(url = url, contentDescription = item.name, modifier = Modifier.size(36.dp))
                     }
+                    Icon(
+                        imageVector = SolarIcons.LineDuotone.ArrowRight.imageVector,
+                        contentDescription = null,
+                        tint = cs.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    item.evoSpriteUrl?.let { url ->
+                        PokemonSprite(
+                            url = url,
+                            contentDescription = evoTarget?.name ?: item.noPokemonEvo,
+                            modifier = Modifier.size(36.dp),
+                        )
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = AppStrings.get(R.string.str_bag_evolve_available),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurface,
+                        )
+                        val targetLabel = evoTarget?.name ?: "#${item.noPokemonEvo}"
+                        val costParts =
+                            buildList {
+                                if (item.priceCoin > 0) add("${item.priceCoin} Coin")
+                                if (item.priceGem > 0) add("${item.priceGem} Gem")
+                            }
+                        Text(
+                            text =
+                                if (costParts.isNotEmpty()) {
+                                    "$targetLabel \u2022 ${costParts.joinToString(" / ")}"
+                                } else {
+                                    targetLabel
+                                },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+
+        // 3. Action rows (matching SheetOptionItem / EpisodeActionSheet style)
+        if (item.isOwn) {
+            SheetItemSurface(
+                shape = groupedItemShape(idx++, totalCount),
+                onClick = onEquip,
+                enabled = !active && !busy,
+                container = if (active) cs.primaryContainer else cs.surfaceContainer,
+            ) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ShapedIconBadge(
+                        icon =
+                            if (active) {
+                                SolarIcons.LineDuotone.CheckCircle.imageVector
+                            } else {
+                                SolarIcons.LineDuotone.UserCircle.imageVector
+                            },
+                        style = if (active) BadgeStyle.Selected else BadgeStyle.Default,
+                    )
                     Text(
                         text =
                             AppStrings.get(
                                 if (active) R.string.str_bag_status_active else R.string.str_bag_use_avatar,
                             ),
-                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f).padding(start = 16.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (active) cs.onPrimaryContainer else cs.onSurface,
                     )
-                }
-
-                if (item.canEvolve) {
-                    FilledTonalButton(
-                        onClick = hapticClick { onEvolve() },
-                        enabled = !busy,
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                    ) {
-                        Text(
-                            text = AppStrings.get(R.string.str_bag_evolve),
-                            fontWeight = FontWeight.SemiBold,
+                    if (busy) {
+                        AppLoadingIndicator(
+                            Modifier.size(18.dp),
+                            color = if (active) cs.onPrimaryContainer else cs.primary,
+                        )
+                    } else if (active) {
+                        Icon(
+                            imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                            contentDescription = null,
+                            tint = cs.onPrimaryContainer,
                         )
                     }
                 }
             }
+
+            if (item.canEvolve) {
+                SheetItemSurface(
+                    shape = groupedItemShape(idx++, totalCount),
+                    onClick = onEvolve,
+                    enabled = !busy,
+                    container = cs.surfaceContainer,
+                ) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ShapedIconBadge(
+                            icon = SolarIcons.LineDuotone.Star.imageVector,
+                            style = BadgeStyle.Tertiary,
+                        )
+                        Text(
+                            text = AppStrings.get(R.string.str_bag_evolve),
+                            modifier = Modifier.weight(1f).padding(start = 16.dp),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Normal,
+                            color = cs.tertiary,
+                        )
+                        if (busy) {
+                            AppLoadingIndicator(Modifier.size(18.dp), color = cs.tertiary)
+                        }
+                    }
+                }
+            }
         } else {
-            Text(
-                text = AppStrings.get(R.string.str_bag_locked_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = cs.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            SheetItemSurface(
+                shape = groupedItemShape(idx++, totalCount),
+                container = cs.surfaceContainer,
+            ) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    ShapedIconBadge(
+                        icon = SolarIcons.LineDuotone.Lock.imageVector,
+                        style = BadgeStyle.Default,
+                    )
+                    Text(
+                        text = AppStrings.get(R.string.str_bag_locked_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

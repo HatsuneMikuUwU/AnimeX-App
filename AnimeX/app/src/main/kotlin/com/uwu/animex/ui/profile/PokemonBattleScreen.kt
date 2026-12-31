@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,9 +37,11 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -526,7 +529,16 @@ fun PokemonBattleScreen(
 
     // Slot picker bottom sheet
     editingSlotIndex?.let { slotIdx ->
-        AppModalBottomSheet(onDismissRequest = { if (!actionBusy) editingSlotIndex = null }) {
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { if (!actionBusy) editingSlotIndex = null },
+            sheetState = sheetState,
+        ) {
             BattleSlotPickerSheet(
                 slotNumber = slotIdx + 1,
                 pokemonList = pokemonList,
@@ -569,7 +581,16 @@ fun PokemonBattleScreen(
 
     // Pokemon stats & upgrade bottom sheet
     selectedPokemon?.let { pk ->
-        AppModalBottomSheet(onDismissRequest = { if (!actionBusy) selectedPokemon = null }) {
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { if (!actionBusy) selectedPokemon = null },
+            sheetState = sheetState,
+        ) {
             BattlePokemonStatsSheet(
                 pokemon = pk,
                 busy = actionBusy,
@@ -640,7 +661,16 @@ fun PokemonBattleScreen(
 
     // Banned vote sheet
     if (showBannedVoteSheet) {
-        AppModalBottomSheet(onDismissRequest = { if (!actionBusy) showBannedVoteSheet = false }) {
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { if (!actionBusy) showBannedVoteSheet = false },
+            sheetState = sheetState,
+        ) {
             BattleBannedVoteSheet(
                 candidates = bannedCandidates,
                 loading = bannedLoading,
@@ -1535,7 +1565,8 @@ private fun PokemonBattlePlaceholder() {
                 Modifier
                     .fillMaxWidth()
                     .height(148.dp)
-                    .defaultPlaceholder(visible = true, shape = RoundedCornerShape(26.dp)),
+                    .clip(RoundedCornerShape(26.dp))
+                    .defaultPlaceholder(visible = true),
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(3) {
@@ -1544,7 +1575,8 @@ private fun PokemonBattlePlaceholder() {
                         Modifier
                             .weight(1f)
                             .height(118.dp)
-                            .defaultPlaceholder(visible = true, shape = RoundedCornerShape(22.dp)),
+                            .clip(RoundedCornerShape(22.dp))
+                            .defaultPlaceholder(visible = true),
                 )
             }
         }
@@ -1554,7 +1586,8 @@ private fun PokemonBattlePlaceholder() {
                     Modifier
                         .fillMaxWidth()
                         .height(68.dp)
-                        .defaultPlaceholder(visible = true, shape = groupedItemShape(i, 4)),
+                        .clip(groupedItemShape(i, 4))
+                        .defaultPlaceholder(visible = true),
             )
         }
     }
@@ -1579,7 +1612,8 @@ private fun PokemonBattleListPlaceholder() {
                     Modifier
                         .fillMaxWidth()
                         .height(66.dp)
-                        .defaultPlaceholder(visible = true, shape = groupedItemShape(i, 8)),
+                        .clip(groupedItemShape(i, 8))
+                        .defaultPlaceholder(visible = true),
             )
         }
     }
