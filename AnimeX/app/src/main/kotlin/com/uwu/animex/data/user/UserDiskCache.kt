@@ -1,6 +1,8 @@
 package com.uwu.animex.data.user
 
 import android.content.Context
+import com.uwu.animex.core.cache.CacheKind
+import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.data.model.AnimeinNotification
@@ -36,21 +38,24 @@ internal data class NotificationListDiskEnvelope(
 )
 
 object UserDiskCache {
-    private val PROFILE_TTL_MS = TimeUnit.MINUTES.toMillis(5)
     private val DISCUSSION_TTL_MS = TimeUnit.MINUTES.toMillis(3)
     private val NOTIFICATION_TTL_MS = TimeUnit.MINUTES.toMillis(5)
-    private val STALE_PEEK_MS = TimeUnit.HOURS.toMillis(24)
-    private val MAX_DISK_AGE_MS = TimeUnit.DAYS.toMillis(7)
+    private val NOTIFICATION_STALE_PEEK_MS = TimeUnit.HOURS.toMillis(24)
+    private val MAX_DISK_AGE_MS = TimeUnit.DAYS.toMillis(21)
 
-    private val otherProfileMem = TtlCache<String, OtherUserProfile>(maxEntries = 64, ttlMs = PROFILE_TTL_MS)
-    private val otherFavoritesMem = TtlCache<String, List<Movie>>(maxEntries = 64, ttlMs = PROFILE_TTL_MS)
-    private val userWaifuMem = TtlCache<String, WaifuCollection>(maxEntries = 8, ttlMs = PROFILE_TTL_MS)
-    private val otherWaifuMem = TtlCache<String, List<WaifuItem>>(maxEntries = 64, ttlMs = PROFILE_TTL_MS)
-    private val pokemonBagMem = TtlCache<String, PokemonBagData>(maxEntries = 8, ttlMs = PROFILE_TTL_MS)
+    private fun stableTtlMs(): Long = CachePolicy.ttlMs(CacheKind.STABLE)
+
+    private fun stableStalePeekMs(): Long = CachePolicy.staleWhileRevalidateMs(CacheKind.STABLE)
+
+    private val otherProfileMem = TtlCache<String, OtherUserProfile>(maxEntries = 64, ttlMs = ::stableTtlMs)
+    private val otherFavoritesMem = TtlCache<String, List<Movie>>(maxEntries = 64, ttlMs = ::stableTtlMs)
+    private val userWaifuMem = TtlCache<String, WaifuCollection>(maxEntries = 8, ttlMs = ::stableTtlMs)
+    private val otherWaifuMem = TtlCache<String, List<WaifuItem>>(maxEntries = 64, ttlMs = ::stableTtlMs)
+    private val pokemonBagMem = TtlCache<String, PokemonBagData>(maxEntries = 8, ttlMs = ::stableTtlMs)
     private val profileGalleryMem =
-        TtlCache<String, List<AnimeinProfileGalleryItem>>(maxEntries = 64, ttlMs = PROFILE_TTL_MS)
-    private val medalsMem = TtlCache<String, List<AnimeinMedal>>(maxEntries = 64, ttlMs = PROFILE_TTL_MS)
-    private val loveUsersMem = TtlCache<String, List<AnimeinLoveUser>>(maxEntries = 64, ttlMs = PROFILE_TTL_MS)
+        TtlCache<String, List<AnimeinProfileGalleryItem>>(maxEntries = 64, ttlMs = ::stableTtlMs)
+    private val medalsMem = TtlCache<String, List<AnimeinMedal>>(maxEntries = 64, ttlMs = ::stableTtlMs)
+    private val loveUsersMem = TtlCache<String, List<AnimeinLoveUser>>(maxEntries = 64, ttlMs = ::stableTtlMs)
     private val discussionMem = TtlCache<String, List<UserApi.Discussion>>(maxEntries = 100, ttlMs = DISCUSSION_TTL_MS)
     private val notificationMem =
         TtlCache<String, List<AnimeinNotification>>(maxEntries = 32, ttlMs = NOTIFICATION_TTL_MS)
@@ -85,7 +90,7 @@ object UserDiskCache {
             otherProfileDisk.read<OtherUserProfile>(
                 key = key,
                 type = OtherUserProfile::class.java,
-                ttlMs = PROFILE_TTL_MS,
+                ttlMs = stableTtlMs(),
             ) ?: return null
         otherProfileMem.put(key, fromDisk)
         return fromDisk
@@ -111,7 +116,7 @@ object UserDiskCache {
                 .read<OtherFavoritesDiskEnvelope>(
                     key = key,
                     type = OtherFavoritesDiskEnvelope::class.java,
-                    ttlMs = PROFILE_TTL_MS,
+                    ttlMs = stableTtlMs(),
                 )?.items ?: return null
         otherFavoritesMem.put(key, fromDisk)
         return fromDisk
@@ -136,7 +141,7 @@ object UserDiskCache {
         return userWaifuDisk.read(
             key = key,
             type = WaifuCollection::class.java,
-            ttlMs = STALE_PEEK_MS,
+            ttlMs = stableStalePeekMs(),
         )
     }
 
@@ -146,7 +151,7 @@ object UserDiskCache {
             userWaifuDisk.read<WaifuCollection>(
                 key = key,
                 type = WaifuCollection::class.java,
-                ttlMs = PROFILE_TTL_MS,
+                ttlMs = stableTtlMs(),
             ) ?: return null
         userWaifuMem.put(key, fromDisk)
         return fromDisk
@@ -168,7 +173,7 @@ object UserDiskCache {
             .read<OtherWaifuDiskEnvelope>(
                 key = key,
                 type = OtherWaifuDiskEnvelope::class.java,
-                ttlMs = STALE_PEEK_MS,
+                ttlMs = stableStalePeekMs(),
             )?.items
     }
 
@@ -179,7 +184,7 @@ object UserDiskCache {
                 .read<OtherWaifuDiskEnvelope>(
                     key = key,
                     type = OtherWaifuDiskEnvelope::class.java,
-                    ttlMs = PROFILE_TTL_MS,
+                    ttlMs = stableTtlMs(),
                 )?.items ?: return null
         otherWaifuMem.put(key, fromDisk)
         return fromDisk
@@ -204,7 +209,7 @@ object UserDiskCache {
         return pokemonBagDisk.read(
             key = key,
             type = PokemonBagData::class.java,
-            ttlMs = STALE_PEEK_MS,
+            ttlMs = stableStalePeekMs(),
         )
     }
 
@@ -214,7 +219,7 @@ object UserDiskCache {
             pokemonBagDisk.read<PokemonBagData>(
                 key = key,
                 type = PokemonBagData::class.java,
-                ttlMs = PROFILE_TTL_MS,
+                ttlMs = stableTtlMs(),
             ) ?: return null
         pokemonBagMem.put(key, fromDisk)
         return fromDisk
@@ -241,7 +246,7 @@ object UserDiskCache {
             .read<ProfileGalleryDiskEnvelope>(
                 key = key,
                 type = ProfileGalleryDiskEnvelope::class.java,
-                ttlMs = STALE_PEEK_MS,
+                ttlMs = stableStalePeekMs(),
             )?.items
     }
 
@@ -252,7 +257,7 @@ object UserDiskCache {
                 .read<ProfileGalleryDiskEnvelope>(
                     key = key,
                     type = ProfileGalleryDiskEnvelope::class.java,
-                    ttlMs = PROFILE_TTL_MS,
+                    ttlMs = stableTtlMs(),
                 )?.items ?: return null
         profileGalleryMem.put(key, fromDisk)
         return fromDisk
@@ -274,7 +279,7 @@ object UserDiskCache {
             .read<MedalsDiskEnvelope>(
                 key = key,
                 type = MedalsDiskEnvelope::class.java,
-                ttlMs = STALE_PEEK_MS,
+                ttlMs = stableStalePeekMs(),
             )?.items
     }
 
@@ -285,7 +290,7 @@ object UserDiskCache {
                 .read<MedalsDiskEnvelope>(
                     key = key,
                     type = MedalsDiskEnvelope::class.java,
-                    ttlMs = PROFILE_TTL_MS,
+                    ttlMs = stableTtlMs(),
                 )?.items ?: return null
         medalsMem.put(key, fromDisk)
         return fromDisk
@@ -307,7 +312,7 @@ object UserDiskCache {
             .read<LoveUsersDiskEnvelope>(
                 key = key,
                 type = LoveUsersDiskEnvelope::class.java,
-                ttlMs = STALE_PEEK_MS,
+                ttlMs = stableStalePeekMs(),
             )?.items
     }
 
@@ -318,7 +323,7 @@ object UserDiskCache {
                 .read<LoveUsersDiskEnvelope>(
                     key = key,
                     type = LoveUsersDiskEnvelope::class.java,
-                    ttlMs = PROFILE_TTL_MS,
+                    ttlMs = stableTtlMs(),
                 )?.items ?: return null
         loveUsersMem.put(key, fromDisk)
         return fromDisk
@@ -386,7 +391,7 @@ object UserDiskCache {
             .read<NotificationListDiskEnvelope>(
                 key = key,
                 type = NotificationListDiskEnvelope::class.java,
-                ttlMs = STALE_PEEK_MS,
+                ttlMs = NOTIFICATION_STALE_PEEK_MS,
             )?.items
     }
 
