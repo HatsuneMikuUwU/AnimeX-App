@@ -80,7 +80,6 @@ import com.uwu.animex.ui.common.AnimatedNavIcon
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.BlurContentBox
-import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingTabBarOverlay
@@ -108,12 +107,10 @@ import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Letter
 import io.github.wolfeleo2.solaricons.lineduotone.List
 import io.github.wolfeleo2.solaricons.lineduotone.Login2
-import io.github.wolfeleo2.solaricons.lineduotone.Logout2
 import io.github.wolfeleo2.solaricons.lineduotone.MapPoint
 import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Quote
 import io.github.wolfeleo2.solaricons.lineduotone.Repeat
-import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
@@ -312,25 +309,6 @@ internal class ProfileInfo(
     val joined: String? = null,
     val badges: List<String> = emptyList(),
 )
-
-@Composable
-internal fun ProfileActions(
-    openLabel: String,
-    onOpen: () -> Unit,
-    onLogout: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    DetailActionButton(enabled = true, onClick = hapticClick(block = onOpen)) {
-        Icon(SolarIcons.LineDuotone.SquareShareLine.imageVector, contentDescription = openLabel, tint = cs.onSurface)
-    }
-    DetailActionButton(enabled = true, onClick = hapticClick(block = onLogout)) {
-        Icon(
-            SolarIcons.LineDuotone.Logout2.imageVector,
-            contentDescription = AppStrings.get(R.string.str_log_out),
-            tint = cs.error,
-        )
-    }
-}
 
 internal data class ProfileHeroAction(
     val label: String,

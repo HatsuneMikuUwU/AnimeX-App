@@ -2,6 +2,7 @@ package com.uwu.animex.ui.anilist
 
 import android.content.Intent
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +24,6 @@ import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.profile.LoginPrompt
-import com.uwu.animex.ui.profile.ProfileActions
 import com.uwu.animex.ui.profile.ProfileContent
 import com.uwu.animex.ui.profile.ProfileHeroAction
 import com.uwu.animex.ui.profile.ProfileHistorySection
@@ -90,20 +90,10 @@ fun AniListProfileScreen(
         title = "AniList",
         onBack = onBack,
         snackbar = snackbar,
-        actions =
-            if (loggedIn) {
-                (
-                    {
-                        ProfileActions(
-                            openLabel = AppStrings.get(R.string.str_view_profile_on_anilist),
-                            onOpen = { user?.name?.let { uriHandler.openUri(AniList.PROFILE_URL + it) } },
-                            onLogout = { confirmLogout = true },
-                        )
-                    }
-                )
-            } else {
-                null
-            },
+        trailingIcon = if (loggedIn) SolarIcons.LineDuotone.Logout2.imageVector else null,
+        trailingDescription = AppStrings.get(R.string.str_log_out),
+        trailingTint = MaterialTheme.colorScheme.error,
+        onTrailingClick = { confirmLogout = true },
         tabs = if (loggedIn) ProfileTabState(tab) { mainPagerState.animateToPage(it) } else null,
         refreshing = pullRefreshing,
         onRefresh = if (loggedIn) ({ viewModel.refreshAll() }) else null,

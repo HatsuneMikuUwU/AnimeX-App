@@ -210,11 +210,7 @@ fun AboutScreen(
                         .padding(horizontal = 16.dp),
                 ) {
                     Spacer(Modifier.height(16.dp + LocalTopInset.current))
-                    AboutHero(
-                        onOpenUpdate = onOpenUpdate,
-                        onOpenReleases = { uri.openUri("$REPO_URL/releases/latest") },
-                        onOpenSource = { uri.openUri(REPO_URL) },
-                    )
+                    AboutHero()
                     Spacer(Modifier.height(14.dp))
                     HighlightGrid()
                     Spacer(Modifier.height(20.dp))
@@ -263,34 +259,11 @@ fun AboutScreen(
 }
 
 @Composable
-private fun AboutHero(
-    onOpenUpdate: () -> Unit,
-    onOpenReleases: () -> Unit,
-    onOpenSource: () -> Unit,
-) {
+private fun AboutHero() {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val appIcon by AppIconManager.selected.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { AppIconManager.syncFromSystem(context) }
-    val heroActions =
-        listOf(
-            ProfileHeroAction(
-                label = AppStrings.get(R.string.str_check_for_updates),
-                icon = SolarIcons.LineDuotone.SmartphoneUpdate.imageVector,
-                primary = true,
-                onClick = onOpenUpdate,
-            ),
-            ProfileHeroAction(
-                label = AppStrings.get(R.string.str_releases),
-                icon = SolarIcons.LineDuotone.StarShine.imageVector,
-                onClick = onOpenReleases,
-            ),
-            ProfileHeroAction(
-                label = "GitHub",
-                icon = SolarIcons.LineDuotone.Code.imageVector,
-                onClick = onOpenSource,
-            ),
-        )
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(32.dp),
@@ -308,33 +281,19 @@ private fun AboutHero(
                     ).padding(horizontal = 18.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(contentAlignment = Alignment.BottomEnd) {
-                RotatingCookieFrame {
-                    Image(
-                        painterResource(appIcon.backgroundRes),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                    Image(
-                        painterResource(appIcon.foregroundRes),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = cs.primary,
-                    contentColor = cs.onPrimary,
-                ) {
-                    Text(
-                        "v${BuildConfig.VERSION_NAME}",
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+            RotatingCookieFrame {
+                Image(
+                    painterResource(appIcon.backgroundRes),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+                Image(
+                    painterResource(appIcon.foregroundRes),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
             }
             Spacer(Modifier.height(14.dp))
             Text(
@@ -355,12 +314,11 @@ private fun AboutHero(
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                InfoPill(icon = null, text = "Material 3 Expressive", highlighted = true)
+                InfoPill(icon = null, text = "v${BuildConfig.VERSION_NAME}", highlighted = true)
+                InfoPill(icon = null, text = "Material 3 Expressive")
                 InfoPill(icon = null, text = "Open Source")
                 InfoPill(icon = null, text = "Android")
             }
-            Spacer(Modifier.height(16.dp))
-            ExpressiveConnectedButtonGroup(actions = heroActions)
         }
     }
 }
