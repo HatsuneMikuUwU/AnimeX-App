@@ -68,7 +68,6 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDropdownMenu
-import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
@@ -649,10 +648,6 @@ private fun BattlePokemonStatsSheet(
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
-            if (busy) {
-                AppLoadingIndicator(Modifier.size(18.dp), color = cs.onPrimary)
-                Spacer(Modifier.width(8.dp))
-            }
             Text(
                 text = AppStrings.get(R.string.str_battle_apply_stats),
                 fontWeight = FontWeight.SemiBold,

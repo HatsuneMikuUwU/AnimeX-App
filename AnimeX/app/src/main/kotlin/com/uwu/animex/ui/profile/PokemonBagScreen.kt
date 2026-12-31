@@ -69,7 +69,6 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDropdownMenu
-import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
@@ -844,12 +843,7 @@ private fun PokemonDetailSheetContent(
                         fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (active) cs.onPrimaryContainer else cs.onSurface,
                     )
-                    if (busy) {
-                        AppLoadingIndicator(
-                            Modifier.size(18.dp),
-                            color = if (active) cs.onPrimaryContainer else cs.primary,
-                        )
-                    } else if (active) {
+                    if (active) {
                         Icon(
                             imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
                             contentDescription = null,
@@ -884,9 +878,6 @@ private fun PokemonDetailSheetContent(
                             fontWeight = FontWeight.Normal,
                             color = cs.tertiary,
                         )
-                        if (busy) {
-                            AppLoadingIndicator(Modifier.size(18.dp), color = cs.tertiary)
-                        }
                     }
                 }
             }

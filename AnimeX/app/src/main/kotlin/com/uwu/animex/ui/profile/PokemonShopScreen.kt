@@ -1056,11 +1056,7 @@ private fun PokemonShopBuySheetContent(
                     ),
                 modifier = Modifier.weight(1.3f).height(48.dp),
             ) {
-                if (busy) {
-                    AppLoadingIndicator(modifier = Modifier.size(20.dp))
-                } else {
-                    Text(AppStrings.get(R.string.str_shop_buy_now), fontWeight = FontWeight.Bold)
-                }
+                Text(AppStrings.get(R.string.str_shop_buy_now), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1215,11 +1211,7 @@ private fun ExchangeGemSheetContent(
                     ),
                 modifier = Modifier.weight(1.3f).height(48.dp),
             ) {
-                if (busy) {
-                    AppLoadingIndicator(modifier = Modifier.size(20.dp))
-                } else {
-                    Text(AppStrings.get(R.string.str_shop_exchange_now), fontWeight = FontWeight.Bold)
-                }
+                Text(AppStrings.get(R.string.str_shop_exchange_now), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1425,11 +1417,7 @@ private fun CoinTopUpSheetContent(
                     ),
                 modifier = Modifier.weight(1.3f).height(48.dp),
             ) {
-                if (paying) {
-                    AppLoadingIndicator(modifier = Modifier.size(20.dp))
-                } else {
-                    Text(AppStrings.get(R.string.str_shop_continue_pay), fontWeight = FontWeight.Bold)
-                }
+                Text(AppStrings.get(R.string.str_shop_continue_pay), fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -504,14 +504,10 @@ private fun BattleVoteConfirmSheet(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.weight(1f).height(46.dp),
                 ) {
-                    if (busy) {
-                        AppLoadingIndicator(Modifier.size(16.dp), color = cs.onPrimary)
-                    } else {
-                        Text(
-                            text = AppStrings.get(R.string.str_battle_vote_confirm_yes),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_vote_confirm_yes),
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
         }
