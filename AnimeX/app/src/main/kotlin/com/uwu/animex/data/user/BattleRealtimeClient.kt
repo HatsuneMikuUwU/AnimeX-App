@@ -60,7 +60,7 @@ data class RealtimePokemonState(
     val maxHp: Int = 1,
     val mp: Int = 0,
     val maxMp: Int = 100,
-    val position: Int = 0,
+    val position: Int = -1,
     val isPlay: Boolean = false,
     val isLose: Boolean = false,
     val meta: RealtimePokemonMeta? = null,
@@ -105,12 +105,16 @@ data class RealtimePlayerState(
     val isEnemy: Boolean = false,
     val isLose: Boolean = false,
     val cp: Int = 0,
+    val maxCp: Int = 100,
     val pokemons: List<RealtimePokemonState> = emptyList(),
-)
+) {
+    val cpFraction: Float get() = if (maxCp > 0) (cp.toFloat() / maxCp.toFloat()).coerceIn(0f, 1f) else 0f
+}
 
 data class BattleCombatPopup(
     val id: Long,
     val text: String,
+    val tileIndex: Int? = null,
     val isCrit: Boolean = false,
     val isGraze: Boolean = false,
     val isMiss: Boolean = false,
@@ -472,18 +476,24 @@ class BattleRealtimeClient(
                 val dmg = dataObj.optInt("damage", 0)
                 val isCrit = dataObj.optBoolean("isCrit", false)
                 val isGraze = dataObj.optBoolean("isGraze", false)
+                val targetId =
+                    dataObj.optString("pokemonId", "")
+                        .ifBlank { dataObj.optString("targetId", "") }
+                        .ifBlank { obj.optString("pokemonId", "") }
                 val label =
                     when {
                         isCrit -> "CRIT -$dmg"
                         isGraze -> "GRAZE -$dmg"
                         else -> "-$dmg"
                     }
-                _state.update {
-                    it.copy(
+                _state.update { cur ->
+                    val tile = resolvePokemonTile(cur, targetId)
+                    cur.copy(
                         lastPopup =
                             BattleCombatPopup(
                                 id = ++popupSeq,
                                 text = label,
+                                tileIndex = tile,
                                 isCrit = isCrit,
                                 isGraze = isGraze,
                             ),
@@ -492,12 +502,18 @@ class BattleRealtimeClient(
             }
 
             "battle_attack_miss" -> {
-                _state.update {
-                    it.copy(
+                val targetId =
+                    dataObj.optString("pokemonId", "")
+                        .ifBlank { dataObj.optString("targetId", "") }
+                        .ifBlank { obj.optString("pokemonId", "") }
+                _state.update { cur ->
+                    val tile = resolvePokemonTile(cur, targetId)
+                    cur.copy(
                         lastPopup =
                             BattleCombatPopup(
                                 id = ++popupSeq,
-                                text = "MISS",
+                                text = "MISS!",
+                                tileIndex = tile,
                                 isMiss = true,
                             ),
                     )
@@ -661,7 +677,7 @@ class BattleRealtimeClient(
                     prev?.copy(meta = meta)
                         ?: RealtimePokemonState(
                             id = pkId,
-                            position = if (isMe) 0 else 9,
+                            position = -1,
                             meta = meta,
                         )
             }
@@ -736,6 +752,20 @@ class BattleRealtimeClient(
         _state.update { it.copy(me = myPlayer, enemy = enemyPlayer) }
     }
 
+    private fun resolvePokemonTile(
+        cur: BattleRealtimeState,
+        targetId: String,
+    ): Int? {
+        if (targetId.isBlank()) return null
+        val unsigned = targetId.removePrefix("-")
+        val match =
+            (cur.me.pokemons + cur.enemy.pokemons).firstOrNull {
+                it.id.equals(targetId, ignoreCase = true) ||
+                    it.id.removePrefix("-").equals(unsigned, ignoreCase = true)
+            }
+        return match?.position?.takeIf { it in 0..9 }
+    }
+
     private fun applyBattleTick(
         playersArr: JSONArray,
         timerSec: Int,
@@ -746,16 +776,24 @@ class BattleRealtimeClient(
         for (i in 0 until playersArr.length()) {
             val pObj = playersArr.optJSONObject(i) ?: continue
             val uid = pObj.optString("userId", "")
-            val isEnemyFlag =
-                if (pObj.has("isEnemy")) {
-                    pObj.optBoolean("isEnemy", false)
-                } else {
-                    uid.isNotBlank() && uid != myUserId
+            val serverIsEnemy = pObj.optBoolean("isEnemy", false)
+            val isLocalEnemy =
+                when {
+                    uid.isNotBlank() && myUserId.isNotBlank() -> uid != myUserId
+                    uid.isNotBlank() && myPlayer.userId.isNotBlank() -> uid != myPlayer.userId
+                    else -> serverIsEnemy
                 }
-            val cp = if (pObj.has("cp")) pObj.optInt("cp", 0) else pObj.optInt("sp", 0)
+            // Mirrors o.smali: player SP/energy arrives as "mp" / "maxMp" (fallback to "cp"/"sp")
+            val cp =
+                when {
+                    pObj.has("mp") -> pObj.optInt("mp", 0)
+                    pObj.has("cp") -> pObj.optInt("cp", 0)
+                    else -> pObj.optInt("sp", 0)
+                }
+            val maxCp = pObj.optInt("maxMp", 100).coerceAtLeast(1)
             val isLose = pObj.optBoolean("isLose", false)
             val pkArr = pObj.optJSONArray("pokemons") ?: pObj.optJSONArray("pokemon")
-            val existing = if (isEnemyFlag) enemyPlayer else myPlayer
+            val existing = if (isLocalEnemy) enemyPlayer else myPlayer
             val pkStates = mutableListOf<RealtimePokemonState>()
 
             if (pkArr != null) {
@@ -767,6 +805,19 @@ class BattleRealtimeClient(
                         metaByPokemonId[pkId]
                             ?: metaByPokemonId[unsignedId]
                             ?: existing.pokemons.firstOrNull { it.id == pkId || it.id.removePrefix("-") == unsignedId }?.meta
+                    val rawPos =
+                        if (pk.has("position") && !pk.isNull("position")) {
+                            pk.optInt("position", -1)
+                        } else {
+                            -1
+                        }
+                    // Mirrors o.smali lines 384-402: flip 9 - pos when server side != local perspective
+                    val mappedPos =
+                        if (rawPos in 0..9) {
+                            if (serverIsEnemy != isLocalEnemy) 9 - rawPos else rawPos
+                        } else {
+                            -1
+                        }
                     pkStates +=
                         RealtimePokemonState(
                             id = pkId,
@@ -775,7 +826,7 @@ class BattleRealtimeClient(
                             maxHp = pk.optInt("maxHp", 1).coerceAtLeast(1),
                             mp = pk.optInt("mp", 0),
                             maxMp = pk.optInt("maxMp", 100).coerceAtLeast(1),
-                            position = pk.optInt("position", if (isEnemyFlag) 9 else 0).coerceIn(0, 9),
+                            position = mappedPos,
                             isPlay = pk.optBoolean("isPlay", false),
                             isLose = pk.optBoolean("isLose", false),
                             meta = meta,
@@ -786,12 +837,13 @@ class BattleRealtimeClient(
             val updated =
                 existing.copy(
                     userId = uid.ifBlank { existing.userId },
-                    isEnemy = isEnemyFlag,
+                    isEnemy = isLocalEnemy,
                     isLose = isLose,
                     cp = cp,
+                    maxCp = maxCp,
                     pokemons = if (pkStates.isNotEmpty()) pkStates else existing.pokemons,
                 )
-            if (isEnemyFlag) {
+            if (isLocalEnemy) {
                 enemyPlayer = updated
             } else {
                 myPlayer = updated

@@ -92,7 +92,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.ForbiddenCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Restart
-import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
@@ -493,12 +492,12 @@ private fun BattleLiveArenaContent(
 
     var showSkillSheet by remember { mutableStateOf(false) }
 
-    val myActivePokemon =
-        state.me.pokemons.firstOrNull { it.isPlay && !it.isLose }
-            ?: state.me.pokemons.firstOrNull { !it.isLose }
-    val enemyActivePokemon =
-        state.enemy.pokemons.firstOrNull { it.isPlay && !it.isLose }
-            ?: state.enemy.pokemons.firstOrNull { !it.isLose }
+    val myActivePokemon = state.me.pokemons.firstOrNull { it.isPlay && !it.isLose }
+    val enemyActivePokemon = state.enemy.pokemons.firstOrNull { it.isPlay && !it.isLose }
+    val attackingIsEnemy =
+        remember(activeAttackId, state.enemy.pokemons) {
+            !activeAttackId.isNullOrBlank() && state.enemy.pokemons.any { it.id == activeAttackId }
+        }
     val attackingPokemon =
         remember(activeAttackId, state.me.pokemons, state.enemy.pokemons) {
             if (activeAttackId.isNullOrBlank()) {
@@ -523,10 +522,11 @@ private fun BattleLiveArenaContent(
             myActive = myActivePokemon,
             enemyActive = enemyActivePokemon,
             attackingPokemon = attackingPokemon,
+            attackingIsEnemy = attackingIsEnemy,
             skillBanner = visibleSkillBanner,
             skillIsEnemy = visibleSkillIsEnemy,
             onExit = onExit,
-            modifier = Modifier.fillMaxWidth().height(206.dp),
+            modifier = Modifier.fillMaxWidth().height(196.dp),
         )
 
         // Band 2: Enemy 3-Slot Roster (left) + Enemy Trainer Card (right)
@@ -561,6 +561,7 @@ private fun BattleLiveArenaContent(
     if (showSkillSheet) {
         BattleTrainerSkillSheet(
             cp = state.me.cp,
+            maxCp = state.me.maxCp,
             onDismiss = { showSkillSheet = false },
             onSelectSkill = { skill ->
                 showSkillSheet = false
@@ -577,6 +578,7 @@ private fun BattleDuelStageBand(
     myActive: RealtimePokemonState?,
     enemyActive: RealtimePokemonState?,
     attackingPokemon: RealtimePokemonState?,
+    attackingIsEnemy: Boolean,
     skillBanner: String?,
     skillIsEnemy: Boolean,
     onExit: () -> Unit,
@@ -644,35 +646,51 @@ private fun BattleDuelStageBand(
                 }
             }
 
-            // Dramatic Attack Cut-in Overlay (battle_attack -> atkUrl)
+            // Split Attack Cut-in Overlay (atkPk left blue / atkEPk right red)
             AnimatedVisibility(
                 visible = attackingPokemon != null,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors =
-                                        listOf(
-                                            Color(0xFF1D4ED8).copy(alpha = 0.85f),
-                                            Color(0xFF0EA5E9).copy(alpha = 0.72f),
-                                            Color(0xFF1D4ED8).copy(alpha = 0.85f),
-                                        ),
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (attackingIsEnemy) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    Box(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors =
+                                            if (attackingIsEnemy) {
+                                                listOf(
+                                                    Color(0xFFDC2626).copy(alpha = 0.88f),
+                                                    Color(0xFF991B1B).copy(alpha = 0.82f),
+                                                )
+                                            } else {
+                                                listOf(
+                                                    Color(0xFF2563EB).copy(alpha = 0.88f),
+                                                    Color(0xFF1D4ED8).copy(alpha = 0.82f),
+                                                )
+                                            },
+                                    ),
                                 ),
-                            ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    attackingPokemon?.let { atk ->
-                        ArenaSprite(
-                            url = atk.attackSpriteUrl,
-                            contentDescription = atk.displayName,
-                            modifier = Modifier.fillMaxSize().padding(14.dp),
-                        )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        attackingPokemon?.let { atk ->
+                            ArenaSprite(
+                                url = atk.attackSpriteUrl,
+                                contentDescription = atk.displayName,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().padding(8.dp).clip(RoundedCornerShape(16.dp)),
+                            )
+                        }
+                    }
+                    if (!attackingIsEnemy) {
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -794,78 +812,81 @@ private fun BattleEnemyRosterBand(
     emojiIndex: Int?,
 ) {
     val cs = MaterialTheme.colorScheme
+    val enemySkillReady = enemy.cp >= enemy.maxCp
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = cs.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            // Left: 3 Enemy Pokemon Slots
             Row(
-                modifier = Modifier.weight(0.68f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val list = enemy.pokemons.take(3)
-                for (slot in 0 until 3) {
-                    val pk = list.getOrNull(slot)
-                    BattleRosterSlotCard(
-                        pokemon = pk,
-                        hpColor = cs.error,
-                        mpColor = cs.tertiary,
-                        canSummon = false,
-                        summonCooldownSec = 0f,
-                        onClick = null,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-
-            // Right: Enemy Trainer Card
-            val enemySkillReady = enemy.cp >= 100
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (enemySkillReady) cs.errorContainer else cs.surfaceContainerHigh,
-                modifier = Modifier.weight(0.32f),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                // Left: 3 Enemy Pokemon Slots
+                Row(
+                    modifier = Modifier.weight(0.68f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = enemy.name.ifBlank { AppStrings.get(R.string.str_battle_opponent) },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (enemySkillReady) cs.onErrorContainer else cs.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Image(
-                        painter = painterResource(id = R.drawable.battle_trainer_female),
-                        contentDescription = enemy.name,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)),
-                    )
-                    if (emojiIndex != null && emojiIndex in BATTLE_QUICK_EMOJIS.indices) {
-                        Image(
-                            painter = painterResource(id = BATTLE_QUICK_EMOJIS[emojiIndex]),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    } else {
-                        Text(
-                            text = if (enemySkillReady) "SKILL READY" else "SP ${enemy.cp}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (enemySkillReady) cs.error else cs.onSurfaceVariant,
-                            maxLines = 1,
+                    val list = enemy.pokemons.take(3)
+                    for (slot in 0 until 3) {
+                        val pk = list.getOrNull(slot)
+                        val cooldownSec =
+                            if (pk != null && !pk.isPlay && !pk.isLose && pk.summonCp > enemy.cp) {
+                                (pk.summonCp - enemy.cp) / 10f
+                            } else {
+                                0f
+                            }
+                        BattleRosterSlotCard(
+                            pokemon = pk,
+                            hpColor = cs.error,
+                            mpColor = cs.tertiary,
+                            canSummon = false,
+                            summonCooldownSec = cooldownSec,
+                            onClick = null,
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
+
+                // Right: Enemy Trainer Card (flipped portrait facing left + name + SKILL READY/emoji)
+                BattleTrainerPortraitCard(
+                    name = enemy.name.ifBlank { AppStrings.get(R.string.str_battle_opponent) },
+                    isPro = enemy.isPro,
+                    rank = enemy.rank,
+                    portraitRes = R.drawable.battle_trainer_female,
+                    flipHorizontal = true,
+                    skillReady = enemySkillReady,
+                    emojiIndex = emojiIndex,
+                    accentColor = cs.error,
+                    onClick = null,
+                    modifier = Modifier.weight(0.32f),
+                )
+            }
+
+            // Full-width Enemy SP/Energy bar (pgEST)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LinearProgressIndicator(
+                    progress = { enemy.cpFraction },
+                    color = if (enemySkillReady) cs.error else cs.tertiary,
+                    trackColor = cs.surfaceContainerHighest.copy(alpha = 0.7f),
+                    modifier = Modifier.weight(1f).height(6.dp).clip(CircleShape),
+                )
+                Text(
+                    text = if (enemySkillReady) "SKILL READY" else "SP ${enemy.cp}/${enemy.maxCp}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (enemySkillReady) cs.error else cs.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -885,7 +906,6 @@ private fun BattleTopDownCourtBand(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    var showEmojiBar by remember { mutableStateOf(false) }
 
     Surface(
         shape = RoundedCornerShape(26.dp),
@@ -898,54 +918,46 @@ private fun BattleTopDownCourtBand(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            // Top-right: Live Ping Pill
+            // Top-right: Live Signal Dot + Ping Pill
+            val pingColor =
+                when {
+                    pingMs == null -> Color.White.copy(alpha = 0.75f)
+                    pingMs < 150 -> Color(0xFF86EFAC)
+                    else -> Color(0xFFFCA5A5)
+                }
             Surface(
                 shape = CircleShape,
-                color = Color(0xFF0F172A).copy(alpha = 0.56f),
+                color = Color(0xFF0F172A).copy(alpha = 0.62f),
                 contentColor = Color.White,
                 modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
             ) {
-                Text(
-                    text = if (pingMs != null) "$pingMs ms" else "-- ms",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color =
-                        when {
-                            pingMs == null -> Color.White.copy(alpha = 0.8f)
-                            pingMs < 150 -> Color(0xFF86EFAC)
-                            else -> Color(0xFFFCA5A5)
-                        },
+                Row(
                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                )
-            }
-
-            // Floating Combat Damage / CRIT / GRAZE / MISS indicator over the court
-            if (popup != null) {
-                Surface(
-                    shape = CircleShape,
-                    color =
-                        when {
-                            popup.isCrit -> cs.error
-                            popup.isMiss -> cs.surfaceContainerHighest
-                            popup.isGraze -> cs.tertiaryContainer
-                            else -> cs.primaryContainer
-                        },
-                    contentColor =
-                        when {
-                            popup.isCrit -> cs.onError
-                            popup.isMiss -> cs.onSurfaceVariant
-                            popup.isGraze -> cs.onTertiaryContainer
-                            else -> cs.onPrimaryContainer
-                        },
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(pingColor),
+                    )
                     Text(
-                        text = popup.text,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        text = if (pingMs != null) "$pingMs ms" else "-- ms",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = pingColor,
                     )
                 }
+            }
+
+            // Floating Combat Damage / CRIT / GRAZE / MISS indicator (above target tile when known)
+            if (popup != null && popup.tileIndex == null) {
+                BattleDamagePopupPill(
+                    popup = popup,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
+                )
             }
 
             // 10-Tile Horizontal Track (0..9) running straight across the center of the court
@@ -954,7 +966,7 @@ private fun BattleTopDownCourtBand(
                     Modifier
                         .fillMaxWidth()
                         .align(Alignment.Center)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -963,21 +975,28 @@ private fun BattleTopDownCourtBand(
                     val enemyActive = enemyPokemons.firstOrNull { it.isPlay && !it.isLose && it.position == tile }
 
                     Box(
-                        modifier = Modifier.weight(1f).height(64.dp),
+                        modifier = Modifier.weight(1f).height(86.dp),
                         contentAlignment = Alignment.Center,
                     ) {
+                        if (popup != null && popup.tileIndex == tile) {
+                            BattleDamagePopupPill(
+                                popup = popup,
+                                modifier = Modifier.align(Alignment.TopCenter),
+                            )
+                        }
                         if (myActive != null || enemyActive != null) {
                             Box(
                                 modifier =
                                     Modifier
                                         .align(Alignment.BottomCenter)
-                                        .padding(bottom = 10.dp)
+                                        .padding(bottom = 14.dp)
                                         .width(24.dp)
                                         .height(6.dp)
                                         .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.28f)),
+                                        .background(Color.Black.copy(alpha = 0.30f)),
                             )
                         }
+                        // Mirrors MapControler.smali: player faces right (scaleX = -1), enemy faces left (scaleX = +1)
                         myActive?.let { pk ->
                             val isAtk = pk.id == attackingPokemonId
                             ArenaSprite(
@@ -985,10 +1004,10 @@ private fun BattleTopDownCourtBand(
                                 contentDescription = pk.displayName,
                                 modifier =
                                     Modifier
-                                        .size(44.dp)
+                                        .size(46.dp)
                                         .graphicsLayer {
                                             val s = if (isAtk) 1.18f else 1f
-                                            scaleX = s
+                                            scaleX = -s
                                             scaleY = s
                                         },
                             )
@@ -1000,10 +1019,10 @@ private fun BattleTopDownCourtBand(
                                 contentDescription = pk.displayName,
                                 modifier =
                                     Modifier
-                                        .size(44.dp)
+                                        .size(46.dp)
                                         .graphicsLayer {
                                             val s = if (isAtk) 1.18f else 1f
-                                            scaleX = -s
+                                            scaleX = s
                                             scaleY = s
                                         },
                             )
@@ -1012,81 +1031,97 @@ private fun BattleTopDownCourtBand(
                 }
             }
 
-            // Bottom-left: Mute/Unmute BGM button + Quick Emoji toggle
-            Row(
-                modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            // Bottom-left: Mute/Unmute BGM button (btnSound)
+            Surface(
+                shape = CircleShape,
+                color = if (isMuted) cs.surfaceContainerHighest else cs.tertiaryContainer,
+                contentColor = if (isMuted) cs.onSurfaceVariant else cs.onTertiaryContainer,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(10.dp)
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .hapticClick { onToggleMute() },
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = if (isMuted) cs.surfaceContainerHighest else cs.tertiaryContainer,
-                    contentColor = if (isMuted) cs.onSurfaceVariant else cs.onTertiaryContainer,
-                    modifier =
-                        Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .hapticClick { onToggleMute() },
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector =
-                                if (isMuted) {
-                                    SolarIcons.LineDuotone.VolumeCross.imageVector
-                                } else {
-                                    SolarIcons.LineDuotone.VolumeLoud.imageVector
-                                },
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector =
+                            if (isMuted) {
+                                SolarIcons.LineDuotone.VolumeCross.imageVector
+                            } else {
+                                SolarIcons.LineDuotone.VolumeLoud.imageVector
+                            },
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
-                Surface(
-                    shape = CircleShape,
-                    color = cs.primaryContainer,
-                    contentColor = cs.onPrimaryContainer,
-                    modifier =
-                        Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .hapticClick { showEmojiBar = !showEmojiBar },
+            }
+
+            // Bottom-right: Direct 4-Emoji Bar (contentEmoji)
+            Surface(
+                shape = CircleShape,
+                color = Color(0xFF0F172A).copy(alpha = 0.62f),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = SolarIcons.LineDuotone.SmileCircle.imageVector,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-                AnimatedVisibility(visible = showEmojiBar, enter = fadeIn(), exit = fadeOut()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        BATTLE_QUICK_EMOJIS.forEachIndexed { idx, resId ->
-                            Surface(
-                                shape = CircleShape,
-                                color = Color(0xFF0F172A).copy(alpha = 0.72f),
-                                modifier =
-                                    Modifier
-                                        .size(34.dp)
-                                        .clip(CircleShape)
-                                        .hapticClick {
-                                            onSendEmoji(idx)
-                                            showEmojiBar = false
-                                        },
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Image(
-                                        painter = painterResource(id = resId),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
-                            }
+                    BATTLE_QUICK_EMOJIS.forEachIndexed { idx, resId ->
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(30.dp)
+                                    .clip(CircleShape)
+                                    .hapticClick { onSendEmoji(idx) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                painter = painterResource(id = resId),
+                                contentDescription = null,
+                                modifier = Modifier.size(22.dp),
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BattleDamagePopupPill(
+    popup: BattleCombatPopup,
+    modifier: Modifier = Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = CircleShape,
+        color =
+            when {
+                popup.isCrit -> cs.error
+                popup.isMiss -> cs.surfaceContainerHighest
+                popup.isGraze -> cs.tertiaryContainer
+                else -> cs.primaryContainer
+            },
+        contentColor =
+            when {
+                popup.isCrit -> cs.onError
+                popup.isMiss -> cs.onSurfaceVariant
+                popup.isGraze -> cs.onTertiaryContainer
+                else -> cs.onPrimaryContainer
+            },
+        modifier = modifier,
+    ) {
+        Text(
+            text = popup.text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+        )
     }
 }
 
@@ -1114,94 +1149,201 @@ private fun BattlePlayerRosterBand(
     onSummon: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val skillReady = me.cp >= 100
+    val skillReady = me.cp >= me.maxCp
 
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = cs.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            // Left: Player Trainer Card (tap to open 4-Skill Bottom Sheet)
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = if (skillReady) cs.primaryContainer else cs.surfaceContainerHigh,
-                modifier =
-                    Modifier
-                        .weight(0.32f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .hapticClick { onOpenSkills() },
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                // Left: Player Trainer Card (tap to open 4-Skill Bottom Sheet)
+                BattleTrainerPortraitCard(
+                    name = me.name.ifBlank { AppStrings.get(R.string.str_battle_you) },
+                    isPro = me.isPro,
+                    rank = me.rank,
+                    portraitRes = R.drawable.battle_trainer_male,
+                    flipHorizontal = false,
+                    skillReady = skillReady,
+                    emojiIndex = myEmojiIndex,
+                    accentColor = cs.primary,
+                    onClick = onOpenSkills,
+                    modifier = Modifier.weight(0.32f),
+                )
+
+                // Right: 3 Interactive Summon Pokemon Cards
+                Row(
+                    modifier = Modifier.weight(0.68f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = me.name.ifBlank { AppStrings.get(R.string.str_battle_you) },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (skillReady) cs.onPrimaryContainer else cs.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Image(
-                        painter = painterResource(id = R.drawable.battle_trainer_male),
-                        contentDescription = me.name,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)),
-                    )
-                    if (myEmojiIndex != null && myEmojiIndex in BATTLE_QUICK_EMOJIS.indices) {
-                        Image(
-                            painter = painterResource(id = BATTLE_QUICK_EMOJIS[myEmojiIndex]),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    } else {
-                        Text(
-                            text = if (skillReady) "SKILL READY" else "SP ${me.cp}/100",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (skillReady) cs.primary else cs.onSurfaceVariant,
-                            maxLines = 1,
+                    val list = me.pokemons.take(3)
+                    for (slot in 0 until 3) {
+                        val pk = list.getOrNull(slot)
+                        val cooldownSec =
+                            if (pk != null && !pk.isPlay && !pk.isLose && pk.summonCp > me.cp) {
+                                (pk.summonCp - me.cp) / 10f
+                            } else {
+                                0f
+                            }
+                        val canSummon = pk != null && !pk.isLose && !pk.isPlay && cooldownSec <= 0f
+                        BattleRosterSlotCard(
+                            pokemon = pk,
+                            hpColor = cs.primary,
+                            mpColor = cs.tertiary,
+                            canSummon = canSummon,
+                            summonCooldownSec = cooldownSec,
+                            onClick = pk?.takeIf { canSummon }?.let { target -> { onSummon(target.id) } },
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                    LinearProgressIndicator(
-                        progress = { (me.cp / 100f).coerceIn(0f, 1f) },
-                        color = cs.primary,
-                        trackColor = cs.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-                    )
                 }
             }
 
-            // Right: 3 Interactive Summon Pokemon Cards
+            // Full-width Player SP/Energy bar (pgST)
             Row(
-                modifier = Modifier.weight(0.68f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val list = me.pokemons.take(3)
-                for (slot in 0 until 3) {
-                    val pk = list.getOrNull(slot)
-                    val cooldownSec =
-                        if (pk != null && !pk.isPlay && !pk.isLose && pk.summonCp > me.cp) {
-                            (pk.summonCp - me.cp) / 10f
-                        } else {
-                            0f
-                        }
-                    val canSummon = pk != null && !pk.isLose && !pk.isPlay && cooldownSec <= 0f
-                    BattleRosterSlotCard(
-                        pokemon = pk,
-                        hpColor = cs.primary,
-                        mpColor = cs.tertiary,
-                        canSummon = canSummon,
-                        summonCooldownSec = cooldownSec,
-                        onClick = pk?.takeIf { canSummon }?.let { target -> { onSummon(target.id) } },
-                        modifier = Modifier.weight(1f),
+                LinearProgressIndicator(
+                    progress = { me.cpFraction },
+                    color = if (skillReady) cs.primary else cs.secondary,
+                    trackColor = cs.surfaceContainerHighest.copy(alpha = 0.7f),
+                    modifier = Modifier.weight(1f).height(7.dp).clip(CircleShape),
+                )
+                Text(
+                    text = if (skillReady) "SKILL READY" else "SP ${me.cp}/${me.maxCp}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (skillReady) cs.primary else cs.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BattleTrainerPortraitCard(
+    name: String,
+    isPro: Boolean,
+    rank: String,
+    portraitRes: Int,
+    flipHorizontal: Boolean,
+    skillReady: Boolean,
+    emojiIndex: Int?,
+    accentColor: Color,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (skillReady) accentColor.copy(alpha = 0.22f) else cs.surfaceContainerHigh,
+        modifier =
+            modifier
+                .height(92.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .then(if (onClick != null) Modifier.hapticClick { onClick() } else Modifier),
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = portraitRes),
+                contentDescription = name,
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            if (flipHorizontal) scaleX = -1f
+                        },
+            )
+
+            // Top name + PRO/Rank bar
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .background(Color(0xFF0F172A).copy(alpha = 0.74f))
+                        .padding(horizontal = 6.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                if (isPro) {
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = cs.tertiary,
+                        contentColor = cs.onTertiary,
+                    ) {
+                        Text(
+                            text = "PRO",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(horizontal = 3.dp),
+                        )
+                    }
+                } else if (rank.isNotBlank() && rank != "0") {
+                    Text(
+                        text = "#$rank",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFFFDE047),
+                        maxLines = 1,
+                    )
+                }
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            // Active emoji sticker bubble
+            if (emojiIndex != null && emojiIndex in BATTLE_QUICK_EMOJIS.indices) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFF0F172A).copy(alpha = 0.78f),
+                    modifier = Modifier.align(Alignment.Center).size(36.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Image(
+                            painter = painterResource(id = BATTLE_QUICK_EMOJIS[emojiIndex]),
+                            contentDescription = null,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                }
+            }
+
+            // Bottom SKILL READY pill (or tap hint for player)
+            if (skillReady) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.BottomCenter)
+                            .background(accentColor.copy(alpha = 0.90f))
+                            .padding(vertical = 2.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "SKILL READY",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        maxLines = 1,
                     )
                 }
             }
@@ -1339,6 +1481,7 @@ private fun BattleRosterSlotCard(
 @Composable
 private fun BattleTrainerSkillSheet(
     cp: Int,
+    maxCp: Int,
     onDismiss: () -> Unit,
     onSelectSkill: (BattleTrainerSkill) -> Unit,
 ) {
@@ -1379,11 +1522,11 @@ private fun BattleTrainerSkillSheet(
                 )
                 Surface(
                     shape = CircleShape,
-                    color = if (cp >= 100) cs.primaryContainer else cs.surfaceContainerHigh,
-                    contentColor = if (cp >= 100) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                    color = if (cp >= maxCp) cs.primaryContainer else cs.surfaceContainerHigh,
+                    contentColor = if (cp >= maxCp) cs.onPrimaryContainer else cs.onSurfaceVariant,
                 ) {
                     Text(
-                        text = if (cp >= 100) "SKILL READY" else "SP $cp/100",
+                        text = if (cp >= maxCp) "SKILL READY" else "SP $cp/$maxCp",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -1488,6 +1631,47 @@ private fun BattleDoneView(
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+                if (state.me.pokemons.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        state.me.pokemons.take(3).forEach { pk ->
+                            val exp = pk.meta?.exp ?: 0
+                            val expMax = (pk.meta?.expMax ?: 100).coerceAtLeast(1)
+                            val expFrac = (exp.toFloat() / expMax.toFloat()).coerceIn(0f, 1f)
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = pk.displayName,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = cs.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Text(
+                                        text = "Lv.${pk.meta?.lv ?: 1}  •  $exp/$expMax EXP",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = cs.onSurfaceVariant,
+                                    )
+                                }
+                                LinearProgressIndicator(
+                                    progress = { expFrac },
+                                    color = cs.primary,
+                                    trackColor = cs.surfaceContainerHighest,
+                                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                                )
+                            }
+                        }
+                    }
+                }
                 Button(
                     onClick = hapticClick { onFinish() },
                     shapes = ButtonDefaults.shapes(),
