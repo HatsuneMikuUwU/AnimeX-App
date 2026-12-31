@@ -277,7 +277,10 @@ class BattleRealtimeClient(
 
     fun disconnect() {
         closedByUser = true
-        runCatching { webSocket?.close(1000, "client_exit") }
+        try {
+            webSocket?.close(1000, "client_exit")
+        } catch (_: Throwable) {
+        }
         webSocket = null
     }
 
@@ -286,7 +289,10 @@ class BattleRealtimeClient(
         payload: JSONObject = JSONObject(),
     ) {
         payload.put("event", event)
-        runCatching { webSocket?.send(payload.toString()) }
+        try {
+            webSocket?.send(payload.toString())
+        } catch (_: Throwable) {
+        }
     }
 
     private fun handleMessage(raw: String) {

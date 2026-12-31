@@ -25,6 +25,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -1800,7 +1802,8 @@ private fun BattleVsChallengeSheet(
     onChallenge: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    var username by remember { mutableStateOf("") }
+    val usernameState = rememberTextFieldState()
+    val username = usernameState.text.toString().trim()
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
@@ -1820,9 +1823,8 @@ private fun BattleVsChallengeSheet(
                     color = cs.onSurface,
                 )
                 OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    singleLine = true,
+                    state = usernameState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !busy,
                     label = { Text(AppStrings.get(R.string.str_battle_vs_hint)) },
                     shape = RoundedCornerShape(16.dp),
@@ -1837,8 +1839,8 @@ private fun BattleVsChallengeSheet(
         ) {
             Box(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                 Button(
-                    onClick = hapticClick { onChallenge(username.trim()) },
-                    enabled = !busy && username.trim().isNotEmpty(),
+                    onClick = hapticClick { onChallenge(username) },
+                    enabled = !busy && username.isNotEmpty(),
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                 ) {
