@@ -1741,7 +1741,7 @@
     <string name="str_profile_medals_recalculate">Recalculate medals</string>
     <string name="str_profile_medals_recalculated">Medals recalculated</string>
     <string name="str_profile_pokemon">Pokemon</string>
-    <string name="fmt_profile_user_pokemon_subtitle">View %1$s's Pokemon collection</string>
+    <string name="fmt_profile_user_pokemon_subtitle">View %1$s\'s Pokemon collection</string>
     <string name="str_profile_pokemon_empty">No Pokemon collected yet</string>
     <string name="str_unreport">Unblock</string>
     <string name="str_unreport_profile_title">Unblock user?</string>
